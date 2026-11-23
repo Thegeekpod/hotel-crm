@@ -714,9 +714,10 @@
             </button>
             <button type="button" 
                     onclick="printFolioInvoice('room')" 
-                    class="py-1.5 px-3 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-xs inline-flex items-center gap-1.5 shadow-xs transition cursor-pointer border-none"
+                    class="py-1.5 px-3 rounded-lg text-white font-extrabold text-xs inline-flex items-center gap-1.5 shadow-xs transition cursor-pointer border-none hover:opacity-90"
+                    style="background-color: #0284c7 !important; color: #ffffff !important;"
                     title="Print Room Stay Bill Only">
-              <i class="fa-solid fa-bed text-sky-200"></i> Room Bill Only
+              <i class="fa-solid fa-bed text-sky-100"></i> Room Bill Only
             </button>
             <button type="button" 
                     id="fmdl-bar-print-food"
@@ -2801,9 +2802,9 @@
    * - 'room': Room Stay charges, Room GST, Advance and Room balance due only
    * - 'food': Restaurant POS & In-Room Dining orders, food GST and food balance due only
    */
-  function printFolioInvoice(mode = 'combined') {
-    if (!activeFolioData) return;
-    const f = activeFolioData;
+  function printFolioInvoice(mode = 'combined', customFolio = null) {
+    const f = customFolio || activeFolioData;
+    if (!f) return;
     const pg = f.primary_guest || {};
     const balance = Number(f.balance || 0);
 
@@ -3408,92 +3409,108 @@
       const foodCount = foodOrders.length;
       const extraCount = extraOrders.length;
 
-      const roomTotal = Number(f.room_payable_amount || f.total_amount || 0);
-      const foodTotal = Number(f.total_food_amount !== undefined ? f.total_food_amount : foodOrders.reduce((sum, o) => sum + Number(o.total_amount || 0), 0));
+      const roomTotal = Number(f.room_payable_amount || f.payable_amount || f.total_amount || 0);
+      const foodTotal = Number(f.total_food_amount !== undefined ? f.total_food_amount : (f.effective_food_charges !== undefined ? f.effective_food_charges : foodOrders.reduce((sum, o) => sum + Number(o.total_amount || 0), 0)));
       const extraTotal = Number(f.total_extra_services_amount !== undefined ? f.total_extra_services_amount : extraOrders.reduce((sum, o) => sum + Number(o.total_amount || 0), 0));
-
-      const roomBal = Number(f.room_balance !== undefined ? f.room_balance : Math.max(0, (f.room_payable_amount || 0) - (f.advance_amount || 0)));
-      const foodBal = Number(f.food_balance !== undefined ? f.food_balance : foodTotal);
-      const extraBal = Number(f.extra_services_balance !== undefined ? f.extra_services_balance : extraTotal);
+      const combinedTotal = Number(f.effective_payable !== undefined ? f.effective_payable : (f.grand_total_bill ?? (roomTotal + foodTotal + extraTotal)));
+      const isSettled = Number(f.balance || 0) <= 0.01 || ['settlement done', 'settled', 'checked out'].includes((f.status || '').toLowerCase());
 
       Swal.fire({
         title: 'Choose Bill Format to Print',
         html: `
           <div class="text-left text-xs text-slate-600 mb-4">
             Guest: <strong>${escapeHtml(f.primary_guest?.name || 'Guest')}</strong> &bull; Booking: <strong>#${escapeHtml(f.reserve_id)}</strong>
-            <div class="mt-1 text-slate-500">Customer wants to review the bill. Choose which format to generate:</div>
+            <div class="mt-1 text-slate-500">Choose which bill format you would like to generate &amp; print:</div>
           </div>
           <div class="flex flex-col gap-2.5 text-left">
             <button type="button" id="swal-btn-print-combined" class="p-3 rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 flex items-center justify-between cursor-pointer transition text-indigo-950">
               <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-xs"><i class="fa-solid fa-receipt"></i></div>
+                <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-xs shadow-xs"><i class="fa-solid fa-receipt"></i></div>
                 <div>
                   <div class="font-extrabold text-xs">Combined Bill (All-in-One)</div>
                   <div class="text-[10.5px] text-indigo-700">Consolidated Room + Food &amp; Dining + Extra Services in single bill</div>
                 </div>
               </div>
-              <span class="font-mono font-extrabold text-xs text-indigo-800">${formatINR(f.balance)}</span>
+              <div class="text-right">
+                <div class="font-mono font-extrabold text-xs text-indigo-800">${formatINR(combinedTotal)}</div>
+                ${isSettled ? '<div class="text-[9.5px] font-bold text-emerald-600">Settled (₹ 0.00 Due)</div>' : '<div class="text-[9.5px] font-bold text-rose-500">Due: ' + formatINR(f.balance) + '</div>'}
+              </div>
             </button>
 
             <button type="button" id="swal-btn-print-room" class="p-3 rounded-xl border border-sky-200 bg-sky-50/70 hover:bg-sky-100 flex items-center justify-between cursor-pointer transition text-sky-950">
               <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-lg bg-sky-600 text-white flex items-center justify-center font-bold text-xs"><i class="fa-solid fa-bed"></i></div>
+                <div class="w-8 h-8 rounded-lg text-white flex items-center justify-center font-bold text-xs shadow-xs" style="background-color: #0284c7 !important;"><i class="fa-solid fa-bed"></i></div>
                 <div>
                   <div class="font-extrabold text-xs">Room Bill Only</div>
-                  <div class="text-[10.5px] text-sky-700">Room Stay Tariff, GST, Advance &amp; Room balance</div>
+                  <div class="text-[10.5px] text-sky-700">Room Stay Tariff, GST, Advance &amp; Room charges</div>
                 </div>
               </div>
-              <span class="font-mono font-extrabold text-xs text-sky-800">${formatINR(roomBal)}</span>
+              <div class="text-right">
+                <div class="font-mono font-extrabold text-xs text-sky-800">${formatINR(roomTotal)}</div>
+                ${isSettled ? '<div class="text-[9.5px] font-bold text-emerald-600">Settled (₹ 0.00 Due)</div>' : '<div class="text-[9.5px] font-semibold text-slate-500">Gross Tariff &amp; Tax</div>'}
+              </div>
             </button>
 
             <button type="button" id="swal-btn-print-food" class="p-3 rounded-xl border border-amber-200 bg-amber-50/70 hover:bg-amber-100 flex items-center justify-between cursor-pointer transition text-amber-950">
               <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-lg bg-amber-600 text-white flex items-center justify-center font-bold text-xs"><i class="fa-solid fa-utensils"></i></div>
+                <div class="w-8 h-8 rounded-lg bg-amber-600 text-white flex items-center justify-center font-bold text-xs shadow-xs"><i class="fa-solid fa-utensils"></i></div>
                 <div>
                   <div class="font-extrabold text-xs">Food Bill Only (${foodCount} Orders)</div>
                   <div class="text-[10.5px] text-amber-700">Restaurant POS &amp; In-Room Dining items and food total</div>
                 </div>
               </div>
-              <span class="font-mono font-extrabold text-xs text-amber-800">${formatINR(foodBal)}</span>
+              <div class="text-right">
+                <div class="font-mono font-extrabold text-xs text-amber-800">${formatINR(foodTotal)}</div>
+                ${foodTotal <= 0.01 ? '<div class="text-[9.5px] text-slate-400">0 Items</div>' : (isSettled ? '<div class="text-[9.5px] font-bold text-emerald-600">Settled</div>' : '<div class="text-[9.5px] font-semibold text-slate-500">' + foodCount + ' Order(s)</div>')}
+              </div>
             </button>
 
             <button type="button" id="swal-btn-print-extra" class="p-3 rounded-xl border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 flex items-center justify-between cursor-pointer transition text-emerald-950">
               <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold text-xs"><i class="fa-solid fa-bell-concierge"></i></div>
+                <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold text-xs shadow-xs"><i class="fa-solid fa-bell-concierge"></i></div>
                 <div>
                   <div class="font-extrabold text-xs">Extra Services Bill Only (${extraCount} Services)</div>
                   <div class="text-[10.5px] text-emerald-700">Laundry, Spa, Paid Amenities &amp; Services separate bill</div>
                 </div>
               </div>
-              <span class="font-mono font-extrabold text-xs text-emerald-800">${formatINR(extraBal)}</span>
+              <div class="text-right">
+                <div class="font-mono font-extrabold text-xs text-emerald-800">${formatINR(extraTotal)}</div>
+                ${extraTotal <= 0.01 ? '<div class="text-[9.5px] text-slate-400">0 Services</div>' : (isSettled ? '<div class="text-[9.5px] font-bold text-emerald-600">Settled</div>' : '<div class="text-[9.5px] font-semibold text-slate-500">' + extraCount + ' Service(s)</div>')}
+              </div>
             </button>
           </div>
+          <div id="swal-print-status" class="mt-3.5 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold text-center hidden"></div>
         `,
         showConfirmButton: false,
         showCancelButton: true,
-        cancelButtonText: 'Close',
-        cancelButtonColor: '#64748b',
+        cancelButtonText: onDone ? '<i class="fa-solid fa-check"></i> Done &amp; Close' : 'Close',
+        cancelButtonColor: '#4f46e5',
         didOpen: () => {
+          const statusDiv = document.getElementById('swal-print-status');
+          const doPrint = (mode, label) => {
+            printFolioInvoice(mode, f);
+            if (statusDiv) {
+              statusDiv.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600"></i> <strong>${label}</strong> print preview generated! You may print another format or click <strong>Done &amp; Close</strong> below.`;
+              statusDiv.classList.remove('hidden');
+            }
+          };
+
           document.getElementById('swal-btn-print-combined')?.addEventListener('click', () => {
-            Swal.close();
-            printFolioInvoice('combined');
-            if (typeof onDone === 'function') onDone();
+            doPrint('combined', 'Combined Bill');
           });
           document.getElementById('swal-btn-print-room')?.addEventListener('click', () => {
-            Swal.close();
-            printFolioInvoice('room');
-            if (typeof onDone === 'function') onDone();
+            doPrint('room', 'Room Bill');
           });
           document.getElementById('swal-btn-print-food')?.addEventListener('click', () => {
-            Swal.close();
-            printFolioInvoice('food');
-            if (typeof onDone === 'function') onDone();
+            doPrint('food', 'Food Bill');
           });
           document.getElementById('swal-btn-print-extra')?.addEventListener('click', () => {
-            Swal.close();
-            printFolioInvoice('extra');
-            if (typeof onDone === 'function') onDone();
+            doPrint('extra', 'Extra Services Bill');
           });
+        }
+      }).then(() => {
+        if (typeof onDone === 'function') {
+          onDone();
         }
       });
     } catch (e) {

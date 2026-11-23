@@ -173,7 +173,7 @@ class FolioController extends Controller
         // Pre-fetch Room Service Orders grouped by booking_id
         $allOrdersGrouped = !empty($allAssociatedIds)
             ? \App\Models\RoomServiceOrder::whereIn('booking_id', $allAssociatedIds)
-                ->where('payment_status', 'Charged to Room Folio')
+                ->whereIn('payment_status', ['Charged to Room Folio', 'Settled in Folio'])
                 ->where('order_status', '!=', 'Cancelled')
                 ->get()
                 ->groupBy('booking_id')
@@ -1182,17 +1182,17 @@ class FolioController extends Controller
         });
 
         $totalExtraServicesAmount = (float)$extraServiceOrders
-            ->where('payment_status', 'Charged to Room Folio')
+            ->whereIn('payment_status', ['Charged to Room Folio', 'Settled in Folio'])
             ->where('order_status', '!=', 'Cancelled')
             ->sum('total_amount');
 
         $totalFoodChargesOnly = (float)$foodOrders
-            ->where('payment_status', 'Charged to Room Folio')
+            ->whereIn('payment_status', ['Charged to Room Folio', 'Settled in Folio'])
             ->where('order_status', '!=', 'Cancelled')
             ->sum('total_amount');
 
         $totalRoomServiceCharges = (float)$roomServiceOrders
-            ->where('payment_status', 'Charged to Room Folio')
+            ->whereIn('payment_status', ['Charged to Room Folio', 'Settled in Folio'])
             ->where('order_status', '!=', 'Cancelled')
             ->sum('total_amount');
 
@@ -1389,8 +1389,8 @@ class FolioController extends Controller
             'extra_services_balance' => (float)$totalExtraServicesAmount,
             'total_extra_services_amount' => (float)$extraServiceOrders->where('order_status', '!=', 'Cancelled')->sum('total_amount'),
             'total_food_amount' => (float)$foodOrders->where('order_status', '!=', 'Cancelled')->sum('total_amount'),
-            'food_paid_direct' => (float)$foodOrders->where('payment_status', '!=', 'Charged to Room Folio')->where('order_status', '!=', 'Cancelled')->sum('total_amount'),
-            'extra_paid_direct' => (float)$extraServiceOrders->where('payment_status', '!=', 'Charged to Room Folio')->where('order_status', '!=', 'Cancelled')->sum('total_amount'),
+            'food_paid_direct' => (float)$foodOrders->whereNotIn('payment_status', ['Charged to Room Folio', 'Settled in Folio'])->where('order_status', '!=', 'Cancelled')->sum('total_amount'),
+            'extra_paid_direct' => (float)$extraServiceOrders->whereNotIn('payment_status', ['Charged to Room Folio', 'Settled in Folio'])->where('order_status', '!=', 'Cancelled')->sum('total_amount'),
             'payment_mode' => $booking->payments?->first()?->paymentMode?->name ?? 'Cash / Direct',
             'payment_remarks' => $booking->remarks ?: ($booking->payments?->first()?->payment_remarks ?? 'None'),
             'checkin_date_fmt' => $checkinDateFmt,

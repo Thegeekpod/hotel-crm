@@ -1291,17 +1291,10 @@
     const hkSel = document.getElementById('rsp-hk-select');
     if (hkSel) {
       const allHk = window.allHousekeepingStates || [];
-      // Filter for assign_task types (or current state if already on the room)
-      const hkList = allHk.filter(hk => {
-        if (!hk.type || hk.type === 'assign_task') return true;
-        if (String(hk.id) === String(curHkId) || (hk.name && hk.name.toLowerCase() === curHkName.toLowerCase())) return true;
-        return false;
-      });
       let hkHtml = '<option value="">Select Housekeeping Status</option>';
-      hkList.forEach(hk => {
+      allHk.forEach(hk => {
         const isSel = (String(hk.id) === String(curHkId)) || (hk.name && hk.name.toLowerCase() === curHkName.toLowerCase());
-        const suffix = (hk.type === 'completed_task') ? ' (Current: Cleaned)' : '';
-        hkHtml += `<option value="${hk.id}" ${isSel ? 'selected' : ''}>${escapeHtml(hk.name)}${suffix}</option>`;
+        hkHtml += `<option value="${hk.id}" ${isSel ? 'selected' : ''}>${escapeHtml(hk.name)}</option>`;
       });
       hkSel.innerHTML = hkHtml;
     }
@@ -1370,8 +1363,24 @@
     const roomId = popover.dataset.roomId;
     if (!roomNo) return;
 
-    const hkId = document.getElementById('rsp-hk-select')?.value || null;
-    const opId = document.getElementById('rsp-op-select')?.value || null;
+    let hkId = document.getElementById('rsp-hk-select')?.value || null;
+    let opId = document.getElementById('rsp-op-select')?.value || null;
+
+    // If changing to a clean HK status, and operational was blocked/maintenance, auto-switch operational to Active
+    if (type === 'hk' && hkId) {
+      const selectedHk = (window.allHousekeepingStates || []).find(h => String(h.id) === String(hkId));
+      if (selectedHk && /clean|sanit|ready|inspect/i.test(selectedHk.name)) {
+        const curOp = (window.allOperationalStatuses || []).find(o => String(o.id) === String(opId));
+        if (curOp && /block|blok|maintenance|order|inactive/i.test(curOp.name)) {
+          const activeOp = (window.allOperationalStatuses || []).find(o => /^active/i.test(o.name)) || (window.allOperationalStatuses || []).find(o => !/block|blok|maintenance|order|inactive/i.test(o.name));
+          if (activeOp) {
+            opId = activeOp.id;
+            const opSel = document.getElementById('rsp-op-select');
+            if (opSel) opSel.value = activeOp.id;
+          }
+        }
+      }
+    }
 
     updateRoomStatusAjax(roomNo, roomId, hkId, opId, true);
   }

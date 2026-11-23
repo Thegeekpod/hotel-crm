@@ -261,14 +261,16 @@ class DashboardController extends Controller
                 $hkName = $latestHk?->housekeepingStatus?->name ?? '';
 
                 $isOpBlocked = (bool)preg_match('/block|blok|maintenance|order/i', $opName);
+                $isCleanHk = (bool)preg_match('/clean|sanit|ready|inspect/i', $hkName) && stripos($hkName, 'Dirty') === false;
+                $isDirtyHk = stripos($hkName, 'Dirty') !== false || ($latestHk && $latestHk->status === 'pending' && !$isCleanHk);
 
                 if ($isOpBlocked) {
                     $status = 'blocked';
                     $cleaning = 'Blocked';
                 } elseif ($guest) {
                     $status = 'occupied';
-                    $cleaning = 'Cleaned';
-                } elseif (stripos($hkName, 'Dirty') !== false || ($latestHk && $latestHk->status === 'pending')) {
+                    $cleaning = $isDirtyHk ? 'Dirty' : 'Cleaned';
+                } elseif ($isDirtyHk) {
                     $status = 'dirty';
                     $cleaning = 'Dirty';
                 } elseif ($r->status === 'Inactive' && empty($opName)) {
@@ -1748,13 +1750,15 @@ class DashboardController extends Controller
         try {
             $hkName = '';
             $opName = '';
+            $latestHk = null;
+            $latestOp = null;
 
             if (!empty($validated['housekeeping_status_id'])) {
                 $hkState = HousekeepingState::find($validated['housekeeping_status_id']);
                 if ($hkState) {
                     $hkName = $hkState->name;
-                    $isCompletedType = ($hkState->type === 'completed_task');
-                    RoomHousekeepingHistory::create([
+                    $isCompletedType = ($hkState->type === 'completed_task' || (bool)preg_match('/clean|sanit|ready|inspect/i', $hkState->name));
+                    $latestHk = RoomHousekeepingHistory::create([
                         'room_id' => $room->id,
                         'housekeeping_status_id' => $hkState->id,
                         'start_time' => now(),
@@ -1771,7 +1775,7 @@ class DashboardController extends Controller
                 $opState = OperationalStatus::find($validated['operational_status_id']);
                 if ($opState) {
                     $opName = $opState->name;
-                    RoomOperationalHistory::create([
+                    $latestOp = RoomOperationalHistory::create([
                         'room_id' => $room->id,
                         'operational_status_id' => $opState->id,
                     ]);
@@ -1781,17 +1785,28 @@ class DashboardController extends Controller
                 $opName = $latestOp?->operationalStatus?->name ?? 'Active In-Service';
             }
 
-            // Determine calculated rack status
-            $hasActiveGuests = $room->activeGuests()->exists();
-            $isOpBlocked = (bool)preg_match('/block|blok|maintenance|order/i', $opName);
+            // Determine calculated rack status for today
+            $today = today()->toDateString();
+            $hasActiveGuests = Booking::where('room_id', $room->id)
+                ->whereDate('reserve_date', '<=', $today)
+                ->where(function ($co) use ($today) {
+                    $co->whereDate('checkout_date', '>=', $today)
+                       ->orWhereNull('checkout_date');
+                })
+                ->whereIn('status', ['Confirmed', 'Arrived', 'Stay Over', 'Checked In', 'Settlement Done'])
+                ->exists();
 
-            if ($hasActiveGuests) {
-                $calculatedStatus = 'occupied';
-                $cleaningText = (stripos($hkName, 'Dirty') !== false) ? 'Dirty' : 'Cleaned';
-            } elseif ($isOpBlocked) {
+            $isOpBlocked = (bool)preg_match('/block|blok|maintenance|order/i', $opName);
+            $isCleanHk = (bool)preg_match('/clean|sanit|ready|inspect/i', $hkName) && stripos($hkName, 'Dirty') === false;
+            $isDirtyHk = stripos($hkName, 'Dirty') !== false || ($latestHk && $latestHk->status === 'pending' && !$isCleanHk);
+
+            if ($isOpBlocked) {
                 $calculatedStatus = 'blocked';
                 $cleaningText = 'Blocked';
-            } elseif (stripos($hkName, 'Dirty') !== false) {
+            } elseif ($hasActiveGuests) {
+                $calculatedStatus = 'occupied';
+                $cleaningText = $isDirtyHk ? 'Dirty' : 'Cleaned';
+            } elseif ($isDirtyHk) {
                 $calculatedStatus = 'dirty';
                 $cleaningText = 'Dirty';
             } else {

@@ -1006,8 +1006,8 @@
 <!-- ========================================================================= -->
 <!-- CONFIRMATION MODAL: EARLY CHECK-OUT INDIVIDUAL GUEST                     -->
 <!-- ========================================================================= -->
-<div class="modal-backdrop" id="early-checkout-confirm-modal">
-  <div class="modal-window max-w-md w-full rounded-2xl overflow-hidden shadow-2xl border border-slate-200 bg-white">
+<div class="modal-backdrop" id="early-checkout-confirm-modal" style="z-index: 100150 !important; background-color: rgba(15, 23, 42, 0.75) !important;">
+  <div class="modal-window max-w-md w-full rounded-2xl overflow-hidden shadow-2xl border border-slate-200 bg-white relative" style="z-index: 100160 !important;">
     
     <div class="bg-gradient-to-r from-rose-600 to-rose-700 px-5 py-3.5 flex justify-between items-center text-white border-b border-rose-500/30">
       <div class="flex items-center gap-2.5">
@@ -1075,8 +1075,8 @@
 <!-- ========================================================================= -->
 <!-- ROOM SWIPE / SHIFT MODAL                                                  -->
 <!-- ========================================================================= -->
-<div class="modal-backdrop" id="room-swipe-modal">
-  <div class="room-swipe-card max-w-xl w-full max-h-[90vh] bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col border border-slate-200">
+<div class="modal-backdrop" id="room-swipe-modal" style="z-index: 100150 !important; background-color: rgba(15, 23, 42, 0.75) !important;">
+  <div class="room-swipe-card max-w-xl w-full max-h-[90vh] bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col border border-slate-200 relative" style="z-index: 100160 !important;">
     <div class="room-swipe-header bg-gradient-to-r from-indigo-700 to-indigo-900 px-5 py-3.5 flex justify-between items-center text-white border-b border-indigo-600/30">
       <div class="flex items-center gap-2.5">
         <div class="w-8.5 h-8.5 rounded-lg bg-white/20 flex items-center justify-center text-sm text-white flex-shrink-0">
@@ -2633,6 +2633,9 @@
     if (modalEl) {
       modalEl.classList.add('open');
       modalEl.style.setProperty('display', 'flex', 'important');
+      modalEl.style.setProperty('visibility', 'visible', 'important');
+      modalEl.style.setProperty('opacity', '1', 'important');
+      modalEl.style.setProperty('z-index', '100150', 'important');
     }
   }
 
@@ -2746,8 +2749,21 @@
 
     document.addEventListener('keydown', function(e) {
       if (e.key === 'Escape') {
-        closeRoomSwipeModal();
-        closeEarlyCheckoutConfirmModal();
+        const swipeModal = document.getElementById('room-swipe-modal');
+        if (swipeModal && (swipeModal.classList.contains('open') || swipeModal.style.display === 'flex')) {
+          closeRoomSwipeModal();
+          return;
+        }
+        const earlyModal = document.getElementById('early-checkout-confirm-modal');
+        if (earlyModal && (earlyModal.classList.contains('open') || earlyModal.style.display === 'flex')) {
+          closeEarlyCheckoutConfirmModal();
+          return;
+        }
+        const docsModal = document.getElementById('folio-documents-viewer-modal');
+        if (docsModal && (docsModal.classList.contains('open') || docsModal.style.display === 'flex')) {
+          closeModal('folio-documents-viewer-modal');
+          return;
+        }
         closeFolioModal();
       }
     });
@@ -3508,6 +3524,9 @@
 
     modalEl.classList.add('open');
     modalEl.style.setProperty('display', 'flex', 'important');
+    modalEl.style.setProperty('visibility', 'visible', 'important');
+    modalEl.style.setProperty('opacity', '1', 'important');
+    modalEl.style.setProperty('z-index', '100150', 'important');
 
     const loadingEl = document.getElementById('rswipe-loading');
     const contentEl = document.getElementById('rswipe-content');
@@ -3987,4 +4006,26 @@
   window.promptPrintBillModal = promptPrintBillModal;
   window.openAndPrintFolioById = openAndPrintFolioById;
 </script>
+@endpush
+
+@push('styles')
+<style>
+  #room-swipe-modal {
+    z-index: 100150 !important;
+  }
+  #room-swipe-modal .room-swipe-card {
+    position: relative !important;
+    z-index: 100160 !important;
+  }
+  #early-checkout-confirm-modal {
+    z-index: 100150 !important;
+  }
+  #early-checkout-confirm-modal .modal-window {
+    position: relative !important;
+    z-index: 100160 !important;
+  }
+  .rswipe-select2-drop {
+    z-index: 100200 !important;
+  }
+</style>
 @endpush

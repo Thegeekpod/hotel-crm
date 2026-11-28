@@ -1478,6 +1478,16 @@
     const totalFoodGross = foodOrders.reduce((sum, o) => sum + Number(o.total_amount || 0), 0);
     const extraSubtotal = extraOrders.reduce((sum, o) => sum + Number(o.subtotal || o.total_amount || 0), 0);
     const extraTax = extraOrders.reduce((sum, o) => sum + Number(o.tax_amount || 0), 0);
+    let extraHalfRateModal = 2.5;
+    if (extraOrders.length > 0) {
+      const firstTaxPct = Number(extraOrders[0].tax_percentage || 0);
+      if (firstTaxPct > 0) {
+        extraHalfRateModal = Math.round((firstTaxPct / 2) * 100) / 100;
+      } else if (extraSubtotal > 0 && extraTax > 0) {
+        extraHalfRateModal = Math.round(((extraTax / extraSubtotal) * 100 / 2) * 100) / 100;
+      }
+    }
+    const extraHalfRateModalStr = (extraHalfRateModal % 1 === 0 ? extraHalfRateModal.toString() : extraHalfRateModal.toFixed(1));
     const extraBalance = Number(folio.extra_services_balance !== undefined ? folio.extra_services_balance : extraOrders.reduce((sum, o) => sum + Number(o.total_amount || 0), 0));
     const foodBalance = Number(folio.food_balance !== undefined ? folio.food_balance : (folio.total_food_amount !== undefined ? folio.total_food_amount : totalFoodGross));
     const cfd = folio.corporate_food_discount || {};
@@ -1603,7 +1613,7 @@
             </div>
             ${extraTax > 0 ? `
             <div class="flex justify-between items-center text-purple-800 font-semibold">
-              <span>CGST (2.5%) &amp; SGST (2.5%):</span>
+              <span>CGST (${extraHalfRateModalStr}%) &amp; SGST (${extraHalfRateModalStr}%):</span>
               <span class="font-mono font-bold">+ ${formatINR(extraTax)}</span>
             </div>` : ''}
             <div class="flex justify-between items-center pt-1.5 mt-1 border-t border-purple-200 font-black text-purple-950">
@@ -2751,6 +2761,17 @@
     const foodOrdersTax = foodOrders.reduce((sum, ro) => sum + Number(ro.tax_amount || 0), 0);
     const foodOrdersCgst = Math.round((foodOrdersTax / 2) * 100) / 100;
     const foodOrdersSgst = Math.round((foodOrdersTax - foodOrdersCgst) * 100) / 100;
+    const foodOrdersTaxableSubtotal = foodOrders.reduce((sum, ro) => sum + Number(ro.subtotal || (Number(ro.total_amount || 0) - Number(ro.tax_amount || 0))), 0);
+    let foodHalfRate = 2.5;
+    if (foodOrders.length > 0) {
+      const firstTaxPct = Number(foodOrders[0].tax_percentage || 0);
+      if (firstTaxPct > 0) {
+        foodHalfRate = Math.round((firstTaxPct / 2) * 100) / 100;
+      } else if (foodOrdersTaxableSubtotal > 0 && foodOrdersTax > 0) {
+        foodHalfRate = Math.round(((foodOrdersTax / foodOrdersTaxableSubtotal) * 100 / 2) * 100) / 100;
+      }
+    }
+    const foodHalfRateStr = (foodHalfRate % 1 === 0 ? foodHalfRate.toString() : foodHalfRate.toFixed(1));
 
     if (fa && fa.has_food_advance && mode !== 'room' && mode !== 'extra') {
       foodAdvBoxHtml = `
@@ -2866,6 +2887,16 @@
       const extraTax = extraOrders.reduce((sum, ro) => sum + Number(ro.tax_amount || 0), 0);
       const extraCgst = Math.round((extraTax / 2) * 100) / 100;
       const extraSgst = Math.round((extraTax - extraCgst) * 100) / 100;
+      let extraHalfRate = 2.5;
+      if (extraOrders.length > 0) {
+        const firstTaxPct = Number(extraOrders[0].tax_percentage || 0);
+        if (firstTaxPct > 0) {
+          extraHalfRate = Math.round((firstTaxPct / 2) * 100) / 100;
+        } else if (extraSubtotal > 0 && extraTax > 0) {
+          extraHalfRate = Math.round(((extraTax / extraSubtotal) * 100 / 2) * 100) / 100;
+        }
+      }
+      const extraHalfRateStr = (extraHalfRate % 1 === 0 ? extraHalfRate.toString() : extraHalfRate.toFixed(1));
       summaryBoxHtml = `
         <div class="summary-wrap">
           <div class="summary-box">
@@ -2877,11 +2908,11 @@
               </tr>
               ${extraTax > 0 ? `
               <tr style="color: #4338ca;">
-                <td>CGST (2.5%)</td>
+                <td>CGST (${extraHalfRateStr}%)</td>
                 <td class="text-right font-mono">+ ${formatINR(extraCgst)}</td>
               </tr>
               <tr style="color: #4338ca;">
-                <td>SGST (2.5%)</td>
+                <td>SGST (${extraHalfRateStr}%)</td>
                 <td class="text-right font-mono">+ ${formatINR(extraSgst)}</td>
               </tr>` : ''}
               <tr class="s-total">
@@ -2932,11 +2963,11 @@
                 <td class="text-right font-mono">+ ${formatINR(faSgst)}</td>
               </tr>` : (foodOrdersTax > 0 ? `
               <tr style="color: #4338ca;">
-                <td>Food CGST (2.5%)</td>
+                <td>Food CGST (${foodHalfRateStr}%)</td>
                 <td class="text-right font-mono">+ ${formatINR(foodOrdersCgst)}</td>
               </tr>
               <tr style="color: #4338ca;">
-                <td>Food SGST (2.5%)</td>
+                <td>Food SGST (${foodHalfRateStr}%)</td>
                 <td class="text-right font-mono">+ ${formatINR(foodOrdersSgst)}</td>
               </tr>` : '')}
               <tr class="s-total">

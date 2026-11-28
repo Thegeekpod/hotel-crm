@@ -29,7 +29,7 @@ class GstPercentageController extends Controller
 
         $defaultGstSettings = [
             'default_gst_room' => (float) AppSetting::get('default_gst_room', 12.00),
-            'default_gst_pos' => (float) AppSetting::get('default_gst_pos', 12.00),
+            'default_gst_pos' => (float) AppSetting::get('default_gst_pos', 5.00),
             'default_gst_extra_services' => (float) AppSetting::get('default_gst_extra_services', 5.00),
             'default_gst_banquet' => (float) AppSetting::get('default_gst_banquet', 5.00),
         ];
@@ -66,7 +66,7 @@ class GstPercentageController extends Controller
             'message' => 'Default GST rates updated successfully.',
             'data' => [
                 'default_gst_room' => (float) AppSetting::get('default_gst_room', 12.00),
-                'default_gst_pos' => (float) AppSetting::get('default_gst_pos', 12.00),
+                'default_gst_pos' => (float) AppSetting::get('default_gst_pos', 5.00),
                 'default_gst_extra_services' => (float) AppSetting::get('default_gst_extra_services', 5.00),
                 'default_gst_banquet' => (float) AppSetting::get('default_gst_banquet', 5.00),
             ],

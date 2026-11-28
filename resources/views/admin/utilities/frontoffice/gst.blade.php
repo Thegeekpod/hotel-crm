@@ -92,7 +92,7 @@
                 </div>
               </div>
               <span id="badge-default-gst-pos" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold font-mono bg-emerald-50 text-emerald-700 border border-emerald-200">
-                {{ number_format((float)($defaultGstSettings['default_gst_pos'] ?? 12), 2) }}%
+                {{ number_format((float)($defaultGstSettings['default_gst_pos'] ?? 5), 2) }}%
               </span>
             </div>
 
@@ -100,7 +100,7 @@
               <label for="select-default-gst-pos" class="block text-[11px] font-bold text-slate-600 mb-1.5">Select Default Slab</label>
               <select id="select-default-gst-pos" onchange="handleDepartmentGstChange('default_gst_pos', this.value)" class="w-full h-9.5 px-3 text-xs font-bold rounded-xl border border-slate-200 bg-white text-slate-800 focus:outline-none focus:border-emerald-500 cursor-pointer">
                 @foreach($items as $slab)
-                  <option value="{{ (float)$slab->gst_percentage }}" {{ (float)($defaultGstSettings['default_gst_pos'] ?? 12) == (float)$slab->gst_percentage ? 'selected' : '' }}>
+                  <option value="{{ (float)$slab->gst_percentage }}" {{ (float)($defaultGstSettings['default_gst_pos'] ?? 5) == (float)$slab->gst_percentage ? 'selected' : '' }}>
                     {{ number_format((float)$slab->gst_percentage, 2) }}% {{ $slab->status === 'Inactive' ? '(Inactive Slab)' : '' }}
                   </option>
                 @endforeach

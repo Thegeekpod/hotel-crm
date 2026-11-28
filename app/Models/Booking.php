@@ -20,6 +20,7 @@ class Booking extends Model
         'folio_number',
         'guest_id',
         'room_id',
+        'category_id',
         'registration_type_id',
         'reservation_mode_id',
         'company_id',
@@ -258,6 +259,11 @@ class Booking extends Model
     public function room(): BelongsTo
     {
         return $this->belongsTo(Room::class, 'room_id');
+    }
+
+    public function categoryRelation(): BelongsTo
+    {
+        return $this->belongsTo(RoomCategory::class, 'category_id');
     }
 
     public function registrationType(): BelongsTo

@@ -9,6 +9,7 @@ use App\Models\Company;
 use App\Models\IdCardType;
 use App\Models\ReservationMode;
 use App\Models\PaymentMode;
+use App\Models\Plan;
 use App\Models\Guest;
 use App\Models\Booking;
 use App\Models\Payment;
@@ -33,6 +34,7 @@ class ArrivalController extends Controller
         $idCardTypes = IdCardType::where('status', 'Active')->get();
         $reservationModes = ReservationMode::where('status', 'Active')->get();
         $paymentModes = PaymentMode::where('status', 'Active')->get();
+        $plans = Plan::where('status', 'Active')->get();
         $rackRooms = Room::with(['categoryRelation', 'floorRelation', 'beddingConfigRelation'])->get()->map(function($r) {
             return [
                 'id' => $r->id,
@@ -60,6 +62,7 @@ class ArrivalController extends Controller
             'room.categoryRelation',
             'room.floorRelation',
             'room.beddingConfigRelation',
+            'categoryRelation',
             'company',
             'payments.paymentMode',
             'settlements',
@@ -72,6 +75,7 @@ class ArrivalController extends Controller
             'additionalBookings.room.categoryRelation',
             'additionalBookings.room.floorRelation',
             'additionalBookings.room.beddingConfigRelation',
+            'additionalBookings.categoryRelation',
             'additionalBookings.plan',
         ])
         ->whereNull('primary_booking_id');
@@ -177,6 +181,7 @@ class ArrivalController extends Controller
             'idCardTypes',
             'reservationModes',
             'paymentModes',
+            'plans',
             'rackRooms'
         ));
     }
@@ -460,69 +465,123 @@ class ArrivalController extends Controller
             'checkin_date' => Carbon::parse($checkinDate)->format('d M Y'),
             'checkout_date' => Carbon::parse($checkoutDate)->format('d M Y'),
             'nights' => $nights,
-            'plan_name' => $booking->plan?->plan_name ?? 'None',
-            'plan_price' => (float)($booking->plan?->price ?? 0),
+            'plan_id' => $booking->plan_id,
+            'plan_name' => $booking->plan_name ?: ($booking->plan?->plan_name ?? 'Room Only (EP)'),
+            'plan_price' => (float)($booking->plan_price ?? ($booking->plan?->price ?? 0)),
             'advance_amount' => (float)($masterBooking->advance_amount ?? 0),
-            'gst_percentage' => (float)($masterBooking->gst_percentage ?? 0),
+            'discount_percentage' => (float)($masterBooking->discount_percentage ?? 0),
+            'discount_amount' => (float)($masterBooking->discount_amount ?? 0),
+            'gst_percentage' => 5.0,
             'current_room_id' => $booking->room_id,
+            'current_room_number' => $booking->room?->room_number,
+            'current_category_id' => $booking->category_id ?: $booking->room?->category_id,
+            'current_room_rate' => (float)($booking->room_rate ?: ($booking->room?->rate ?: 0)),
+            'categories' => RoomCategory::where('status', 'Active')->get(['id', 'name']),
+            'plans' => Plan::where('status', 'Active')->get(['id', 'plan_name', 'price']),
             'available_rooms' => $rooms,
         ]);
     }
 
     /**
-     * Assign Room to an Arrival / Unassigned Booking and optionally Check In
+     * Assign Room or Room Category to an Arrival / Unassigned Booking and optionally Check In
      */
     public function assignRoom(Request $request, $id)
     {
         $validated = $request->validate([
-            'room_id' => 'required|exists:rooms,id',
+            'room_id' => 'nullable|exists:rooms,id',
+            'category_id' => 'nullable|exists:room_categories,id',
             'status' => 'nullable|string|in:Confirmed,Checked In',
+            'room_rate' => 'nullable|numeric|min:0',
+            'plan_id' => 'nullable|exists:plans,id',
         ]);
 
-        $booking = Booking::with(['room', 'guest', 'plan', 'primaryBooking', 'additionalBookings'])->findOrFail($id);
+        $booking = Booking::with(['room', 'guest', 'plan', 'primaryBooking', 'additionalBookings', 'categoryRelation'])->findOrFail($id);
         $masterBooking = $booking->primary_booking_id ? $booking->primaryBooking : $booking;
-        $room = Room::with(['categoryRelation', 'floorRelation', 'beddingConfigRelation'])->findOrFail($validated['room_id']);
+
+        $newStatus = $validated['status'] ?? 'Confirmed';
+
+        if ($newStatus === 'Checked In' && empty($validated['room_id'])) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Please select a vacant room to check in the guest! Or click "Assign Room Only" to save room category and tariff.',
+                'error' => 'Please select a vacant room to check in the guest!'
+            ], 422);
+        }
 
         $checkinDate = $booking->reserve_date ?: ($masterBooking->reserve_date ?: now()->toDateString());
         $checkoutDate = $booking->checkout_date ?: ($masterBooking->checkout_date ?: Carbon::parse($checkinDate)->addDay()->toDateString());
 
-        // Check availability of chosen room during stay window
-        $hasConflict = Booking::where('room_id', $room->id)
-            ->where('reserve_id', '!=', $masterBooking->reserve_id)
-            ->whereIn('status', ['Confirmed', 'Checked In', 'Arrived', 'Stay Over', 'Settlement Done'])
-            ->where(function ($q) use ($checkinDate, $checkoutDate) {
-                $q->whereDate('reserve_date', '<', $checkoutDate)
-                  ->where(function ($sub) use ($checkinDate) {
-                      $sub->whereDate('checkout_date', '>', $checkinDate)
-                          ->orWhereNull('checkout_date');
-                  });
-            })
-            ->exists();
+        $room = null;
+        if (!empty($validated['room_id'])) {
+            $room = Room::with(['categoryRelation', 'floorRelation', 'beddingConfigRelation'])->findOrFail($validated['room_id']);
 
-        if ($hasConflict) {
-            return response()->json([
-                'success' => false,
-                'message' => "Room #{$room->room_number} is already booked between {$checkinDate} and {$checkoutDate}. Please select another room.",
-                'error' => "Room #{$room->room_number} is already booked between {$checkinDate} and {$checkoutDate}."
-            ], 422);
+            // Check availability of chosen room during stay window
+            $hasConflict = Booking::where('room_id', $room->id)
+                ->where('reserve_id', '!=', $masterBooking->reserve_id)
+                ->whereIn('status', ['Confirmed', 'Checked In', 'Arrived', 'Stay Over', 'Settlement Done'])
+                ->where(function ($q) use ($checkinDate, $checkoutDate) {
+                    $q->whereDate('reserve_date', '<', $checkoutDate)
+                      ->where(function ($sub) use ($checkinDate) {
+                          $sub->whereDate('checkout_date', '>', $checkinDate)
+                              ->orWhereNull('checkout_date');
+                      });
+                })
+                ->exists();
+
+            if ($hasConflict) {
+                return response()->json([
+                    'success' => false,
+                    'message' => "Room #{$room->room_number} is already booked between {$checkinDate} and {$checkoutDate}. Please select another room.",
+                    'error' => "Room #{$room->room_number} is already booked between {$checkinDate} and {$checkoutDate}."
+                ], 422);
+            }
         }
 
         DB::beginTransaction();
         try {
-            // Assign room to booking
-            $booking->room_id = $room->id;
-            $roomRate = (float)$room->rate;
+            if ($room) {
+                $booking->room_id = $room->id;
+                $booking->category_id = $room->category_id;
+                $roomRate = $request->filled('room_rate') ? (float)$request->input('room_rate') : (float)$room->rate;
+            } else {
+                // Room number is unassigned: save category and manual room rent
+                $booking->room_id = null;
+                if ($request->filled('category_id')) {
+                    $booking->category_id = $validated['category_id'];
+                }
+                if ($request->filled('room_rate')) {
+                    $roomRate = (float)$request->input('room_rate');
+                } else {
+                    $categoryRooms = Room::where('category_id', $booking->category_id)->first();
+                    $roomRate = (float)($booking->room_rate ?: ($categoryRooms?->rate ?: 0));
+                }
+            }
             $booking->room_rate = $roomRate;
+
+            // Meal Plan selection
+            if ($request->filled('plan_id')) {
+                $plan = Plan::find($request->input('plan_id'));
+                if ($plan) {
+                    $booking->plan_id = $plan->id;
+                    $booking->plan_name = $plan->plan_name;
+                    $booking->plan_price = (float)$plan->price;
+                    $booking->plan_original_price = (float)$plan->price;
+                    $planPrice = (float)$plan->price;
+                } else {
+                    $planPrice = (float)($booking->plan?->price ?? 0);
+                }
+            } else {
+                $planPrice = (float)($booking->plan?->price ?? 0);
+            }
 
             // Recalculate billing
             $dCheckin = Carbon::parse($checkinDate)->startOfDay();
             $dCheckout = Carbon::parse($checkoutDate)->startOfDay();
             $nights = max(1, (int)$dCheckin->diffInDays($dCheckout, false));
 
-            $roomTariff = $roomRate * $nights;
-            $planPrice = (float)($booking->plan?->price ?? 0);
-            $mealPlanTotal = $planPrice * $nights;
-            $grossTotal = $roomTariff + $mealPlanTotal;
+            $roomTariff = round($roomRate * $nights, 2);
+            $mealPlanTotal = round($planPrice * $nights, 2);
+            $grossTotal = round($roomTariff + $mealPlanTotal, 2);
 
             // Discount
             $discountAmt = 0.0;
@@ -531,31 +590,31 @@ class ArrivalController extends Controller
             } elseif ((float)$booking->discount_amount > 0) {
                 $discountAmt = min($grossTotal, (float)$booking->discount_amount);
             }
-            $netAfterDiscount = max(0, $grossTotal - $discountAmt);
+            $taxableValue = max(0, round($grossTotal - $discountAmt, 2));
 
-            // GST
-            $gstRate = (float)($booking->gst_percentage > 0 ? $booking->gst_percentage : 0);
-            $gstAmount = 0.0;
-            $payableAmount = $netAfterDiscount;
-            if ($gstRate > 0) {
-                $gstAmount = round(($netAfterDiscount * $gstRate) / 100, 2);
-                $payableAmount = $netAfterDiscount + $gstAmount;
-            }
+            // GST: SGST 2.5% + CGST 2.5% (Total 5% GST on room rent & meal plan)
+            $cgstRate = 2.5;
+            $sgstRate = 2.5;
+            $cgstAmount = round(($taxableValue * $cgstRate) / 100, 2);
+            $sgstAmount = round(($taxableValue * $sgstRate) / 100, 2);
+            $gstAmount = round($cgstAmount + $sgstAmount, 2);
+            $payableAmount = round($taxableValue + $gstAmount, 2);
 
             // Update master billing values if this is the primary booking
             if ($booking->primary_booking_id === null) {
                 $booking->total_amount = $grossTotal;
                 $booking->discount_amount = $discountAmt;
+                $booking->gst_type = 'exclusive';
+                $booking->gst_percentage = 5.0;
                 $booking->gst_amount = $gstAmount;
                 $booking->payable_amount = $payableAmount;
                 $advance = (float)($booking->advance_amount ?? 0);
-                $booking->balance = max(0, $payableAmount - $advance);
+                $booking->balance = max(0, round($payableAmount - $advance, 2));
             }
 
             // Status transition (e.g. 'Checked In' or keep 'Confirmed')
-            $newStatus = $validated['status'] ?? 'Confirmed';
             $booking->status = $newStatus;
-            if ($newStatus === 'Checked In') {
+            if ($newStatus === 'Checked In' && $room) {
                 if (empty($booking->checkin_date)) {
                     $booking->checkin_date = now()->toDateString();
                 }
@@ -574,11 +633,19 @@ class ArrivalController extends Controller
             $booking->save();
             DB::commit();
 
-            $statusText = $booking->status === 'Checked In' ? 'assigned and guest checked in successfully' : 'assigned successfully';
+            $categoryName = $booking->categoryRelation?->name ?? ($room?->categoryRelation?->name ?? 'Category');
+            if ($room) {
+                $statusText = $booking->status === 'Checked In' ? 'assigned and guest checked in successfully' : "assigned successfully ({$categoryName})";
+                $msg = "Room #{$room->room_number} {$statusText}!";
+            } else {
+                $msg = "Room category ({$categoryName}) and tariff saved successfully!";
+            }
+
             return response()->json([
                 'success' => true,
-                'message' => "Room #{$room->room_number} {$statusText}!",
-                'room_number' => $room->room_number,
+                'message' => $msg,
+                'room_number' => $room?->room_number ?? 'Unassigned',
+                'category' => $categoryName,
                 'status' => $booking->status,
                 'booking_id' => $booking->id,
             ]);
@@ -586,7 +653,7 @@ class ArrivalController extends Controller
             DB::rollBack();
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to assign room: ' . $e->getMessage(),
+                'message' => 'Failed to save room / tariff: ' . $e->getMessage(),
                 'error' => $e->getMessage()
             ], 500);
         }

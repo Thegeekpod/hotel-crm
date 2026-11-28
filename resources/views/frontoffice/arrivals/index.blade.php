@@ -26,14 +26,16 @@
         if (!isset($roomsMap[$rKey])) {
             $rawRoom = $r?->room_number ?? null;
             $cleanRoomNum = $rawRoom ? preg_replace('/^r[-_\s]?/i', '', trim($rawRoom)) : null;
+            $catName = $r?->categoryRelation?->name ?? ($b->categoryRelation?->name ?? ($r?->category ?? 'DELUXE'));
             $roomsMap[$rKey] = [
                 'room_id' => $r?->id,
                 'room_number' => $cleanRoomNum ? ('R' . $cleanRoomNum) : 'Unassigned',
                 'raw_number' => $rawRoom ?: 'Unassigned',
                 'floor' => (string)($r?->floorRelation?->floor ?? ($r?->floor ?? '1')),
-                'category' => strtoupper($r?->categoryRelation?->name ?? ($r?->category ?? 'DELUXE')),
+                'category' => strtoupper($catName),
+                'category_id' => $r?->category_id ?? $b->category_id,
                 'bedding' => $r?->beddingConfigRelation?->name ?? 'Standard',
-                'rate' => (float)($r?->rate ?? $b->room_rate),
+                'rate' => (float)($b->room_rate > 0 ? $b->room_rate : ($r?->rate ?? 0)),
                 'occupants' => [],
             ];
         }
@@ -77,11 +79,17 @@
       'reservation_mode' => $g->reservationMode?->name ?? 'Front Desk',
       'has_privilege_card' => (bool)$g->guest?->has_privilege_card,
       'privilege_card_no' => $g->guest?->privilege_card_no ?: 'N/A',
+      'plan_id' => $g->plan_id,
       'plan_name' => $g->plan_name ?: ($g->plan?->plan_name ?: 'Room Only (EP)'),
       'plan_code' => $g->plan?->plan_code ?: '',
       'plan_price' => (float)($g->plan_price ?? ($g->plan?->price ?? 0)),
       'plan_original_price' => (float)($g->plan_original_price ?? ($g->plan?->price ?? 0)),
       'plan_discount_amount' => (float)($g->plan_discount_amount ?? 0),
+      'room_rate' => (float)($g->room_rate ?: ($g->room?->rate ?: 0)),
+      'cgst_percentage' => 2.5,
+      'sgst_percentage' => 2.5,
+      'cgst_amount' => round((float)($g->gst_amount ?? 0) / 2, 2),
+      'sgst_amount' => round((float)($g->gst_amount ?? 0) - round((float)($g->gst_amount ?? 0) / 2, 2), 2),
       'total_guests_count' => $totalGuestsCount,
       'extra_guests_count' => $extraGuestsCount,
       'rooms' => $roomsList,
@@ -94,7 +102,7 @@
       'discount_percentage' => (float)$g->discount_percentage,
       'discount_amount' => (float)$g->discount_amount,
       'gst_type' => $g->gst_type ?: 'exclusive',
-      'gst_percentage' => (float)$g->gst_percentage,
+      'gst_percentage' => (float)($g->gst_percentage > 0 ? $g->gst_percentage : 5.0),
       'gst_amount' => (float)$g->gst_amount,
       'payable_amount' => (float)$g->payable_amount,
       'advance_amount' => (float)$g->advance_amount,
@@ -468,6 +476,74 @@
 
       </div>
 
+      <!-- CARD 2.5: Pricing & Billing Breakdown with SGST 2.5% + CGST 2.5% -->
+      <div class="dossier-card mb-4">
+        <div class="dossier-card-title flex justify-between items-center">
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-file-invoice-dollar text-indigo-600"></i> Pricing &amp; Billing Breakdown
+          </div>
+          <span class="text-[10px] font-extrabold bg-indigo-50 border border-indigo-200 text-indigo-700 px-2 py-0.5 rounded">
+            SGST 2.5% + CGST 2.5% (5% GST)
+          </span>
+        </div>
+
+        <!-- 4-Stat Metric Summary Cards with Distinct Colors -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-3">
+          <div class="bg-sky-50 border border-sky-200 rounded-xl p-2.5 text-center shadow-2xs">
+            <div class="text-[10px] font-extrabold text-sky-700 uppercase tracking-wider">Per-Night Rent</div>
+            <div class="text-sm font-black text-sky-900 font-mono mt-0.5" id="mdl-stat-room-rate">₹ 0.00</div>
+          </div>
+          <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-2.5 text-center shadow-2xs">
+            <div class="text-[10px] font-extrabold text-indigo-700 uppercase tracking-wider">Gross Total</div>
+            <div class="text-sm font-black text-indigo-900 font-mono mt-0.5" id="mdl-stat-gross">₹ 0.00</div>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-center shadow-2xs">
+            <div class="text-[10px] font-extrabold text-emerald-700 uppercase tracking-wider">Advance Paid</div>
+            <div class="text-sm font-black text-emerald-900 font-mono mt-0.5" id="mdl-stat-advance">₹ 0.00</div>
+          </div>
+          <div class="bg-rose-50 border border-rose-200 rounded-xl p-2.5 text-center shadow-2xs">
+            <div class="text-[10px] font-extrabold text-rose-700 uppercase tracking-wider">Balance Due</div>
+            <div class="text-sm font-black text-rose-900 font-mono mt-0.5" id="mdl-stat-balance">₹ 0.00</div>
+          </div>
+        </div>
+
+        <!-- Line items -->
+        <div class="space-y-1.5 text-xs text-slate-700 pt-1">
+          <div class="dossier-field-row py-1">
+            <span class="dossier-label">Room Tariff (<span id="mdl-bill-nights">1</span> Night(s))</span>
+            <span class="dossier-val font-mono" id="mdl-bill-room-tariff">₹ 0.00</span>
+          </div>
+          <div class="dossier-field-row py-1">
+            <span class="dossier-label">Meal Plan (<span id="mdl-bill-meal-name">Room Only (EP)</span>)</span>
+            <span class="dossier-val font-mono text-orange-700 font-bold" id="mdl-bill-meal-amount">₹ 0.00</span>
+          </div>
+          <div class="dossier-field-row py-1 hidden" id="mdl-bill-discount-row">
+            <span class="dossier-label text-emerald-700">Less Discount</span>
+            <span class="dossier-val font-mono text-emerald-700 font-bold" id="mdl-bill-discount">- ₹ 0.00</span>
+          </div>
+          <div class="dossier-field-row py-1">
+            <span class="dossier-label text-indigo-800">CGST (2.5%)</span>
+            <span class="dossier-val font-mono text-indigo-700 font-bold" id="mdl-bill-cgst">+ ₹ 0.00</span>
+          </div>
+          <div class="dossier-field-row py-1">
+            <span class="dossier-label text-indigo-800">SGST (2.5%)</span>
+            <span class="dossier-val font-mono text-indigo-700 font-bold" id="mdl-bill-sgst">+ ₹ 0.00</span>
+          </div>
+          <div class="dossier-field-row py-1.5 border-t border-slate-200 font-black text-slate-900">
+            <span>Grand Total Net Payable</span>
+            <span class="font-mono text-indigo-700 text-sm" id="mdl-bill-payable">₹ 0.00</span>
+          </div>
+          <div class="dossier-field-row py-1 font-bold text-emerald-700">
+            <span>Less Advance Deposit Paid</span>
+            <span class="font-mono" id="mdl-bill-advance">- ₹ 0.00</span>
+          </div>
+          <div class="dossier-field-row py-1.5 border-t border-slate-200 font-black text-rose-700">
+            <span>Net Balance Due</span>
+            <span class="font-mono text-sm" id="mdl-bill-balance">₹ 0.00</span>
+          </div>
+        </div>
+      </div>
+
       <!-- CARD 3: Allocated Rooms & Registered Occupants (Room-Wise) -->
       <div class="dossier-card mb-0">
         <div class="dossier-card-title">
@@ -750,38 +826,137 @@
         </div>
       </div>
 
-      <!-- Room Selection Dropdown -->
-      <div>
-        <label for="assign-room-select" class="block text-[11px] font-black text-slate-700 uppercase tracking-wider mb-1.5 flex items-center justify-between">
-          <span><i class="fa-solid fa-door-open text-indigo-600 mr-1"></i> Choose Vacant Room:</span>
-          <span id="assign-room-count-badge" class="text-[10px] text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full font-bold">Loading rooms...</span>
-        </label>
-        <select id="assign-room-select" class="w-full h-11 px-3 text-xs font-bold rounded-xl border border-slate-300 bg-white text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition" onchange="onAssignRoomSelectChange()">
-          <option value="">-- Select Room Number --</option>
-        </select>
+      <!-- 1. Room Category & Choose Room Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <!-- Room Category Selection -->
+        <div>
+          <label for="assign-category-select" class="block text-[11px] font-black text-slate-700 uppercase tracking-wider mb-1.5">
+            <i class="fa-solid fa-layer-group text-indigo-600 mr-1"></i> Room Category:
+          </label>
+          <select id="assign-category-select" class="w-full h-10 px-3 text-xs font-bold rounded-xl border border-slate-300 bg-white text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition cursor-pointer" onchange="onAssignCategorySelectChange()">
+            <option value="">-- All Categories --</option>
+            @foreach($categories as $cat)
+              <option value="{{ $cat->id }}">{{ $cat->name }}</option>
+            @endforeach
+          </select>
+        </div>
+
+        <!-- Room Selection Dropdown -->
+        <div>
+          <label for="assign-room-select" class="block text-[11px] font-black text-slate-700 uppercase tracking-wider mb-1.5 flex items-center justify-between">
+            <span><i class="fa-solid fa-door-open text-indigo-600 mr-1"></i> Choose Vacant Room:</span>
+            <span id="assign-room-count-badge" class="text-[10px] text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full font-bold">Loading...</span>
+          </label>
+          <select id="assign-room-select" class="w-full h-10 px-3 text-xs font-bold rounded-xl border border-slate-300 bg-white text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none transition cursor-pointer" onchange="onAssignRoomSelectChange()">
+            <option value="">-- Select Room Number --</option>
+          </select>
+        </div>
       </div>
 
-      <!-- Live Calculation Card -->
-      <div id="assign-calc-card" class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2 hidden">
-        <div class="text-[10px] font-black text-slate-500 uppercase tracking-wider border-b border-slate-200/60 pb-1 flex justify-between items-center">
-          <span>Billing Summary for Selected Room</span>
-          <span id="assign-calc-rate-label" class="text-indigo-600 font-mono font-bold">₹ 0 / night</span>
+      <!-- 2. Manual Per-Night Room Rent & Meal Plan Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <!-- Per-Night Room Rent (Manual Input) -->
+        <div>
+          <label for="assign-room-rate-input" class="block text-[11px] font-black text-slate-700 uppercase tracking-wider mb-1.5 flex items-center justify-between">
+            <span><i class="fa-solid fa-indian-rupee-sign text-emerald-600 mr-1"></i> Per-Night Room Rent:</span>
+            <span class="text-[9.5px] text-emerald-700 font-bold bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">Manual Edit</span>
+          </label>
+          <div class="relative">
+            <span class="absolute left-3 top-2.5 text-xs font-bold text-slate-400">₹</span>
+            <input type="number" 
+                   id="assign-room-rate-input" 
+                   step="0.01" 
+                   min="0" 
+                   placeholder="0.00" 
+                   class="w-full h-10 pl-7 pr-3 text-xs font-mono font-black rounded-xl border border-slate-300 bg-white text-slate-900 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none transition" 
+                   oninput="onAssignRateOrPlanChange()">
+          </div>
+          <div class="text-[9.5px] text-slate-500 mt-1">
+            Auto-fills from category/room rate. Editable manually.
+          </div>
         </div>
-        <div class="grid grid-cols-2 gap-2 text-xs">
-          <div class="flex justify-between"><span class="text-slate-500">Room Tariff:</span><strong id="assign-calc-tariff" class="font-mono text-slate-800">₹ 0.00</strong></div>
-          <div class="flex justify-between"><span class="text-slate-500">Meal Plan:</span><strong id="assign-calc-meal" class="font-mono text-slate-800">₹ 0.00</strong></div>
-          <div class="flex justify-between"><span class="text-slate-500">GST / Tax:</span><strong id="assign-calc-gst" class="font-mono text-slate-800">₹ 0.00</strong></div>
-          <div class="flex justify-between"><span class="text-slate-500">Payable Amount:</span><strong id="assign-calc-payable" class="font-mono text-indigo-700">₹ 0.00</strong></div>
-          <div class="flex justify-between"><span class="text-slate-500">Advance Paid:</span><strong id="assign-calc-advance" class="font-mono text-emerald-600">₹ 0.00</strong></div>
-          <div class="flex justify-between"><span class="text-slate-500">Remaining Balance:</span><strong id="assign-calc-balance" class="font-mono text-rose-600">₹ 0.00</strong></div>
+
+        <!-- Meal Plan Selection -->
+        <div>
+          <label for="assign-plan-select" class="block text-[11px] font-black text-slate-700 uppercase tracking-wider mb-1.5 flex items-center justify-between">
+            <span><i class="fa-solid fa-utensils text-orange-600 mr-1"></i> Meal Plan:</span>
+            <span id="assign-plan-rate-label" class="text-[10px] font-bold font-mono text-orange-700">+₹ 0 / night</span>
+          </label>
+          <select id="assign-plan-select" class="w-full h-10 px-3 text-xs font-bold rounded-xl border border-slate-300 bg-white text-slate-900 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none transition cursor-pointer" onchange="onAssignRateOrPlanChange()">
+            <option value="" data-price="0">None / Room Only (EP) - ₹ 0.00</option>
+            @foreach($plans ?? [] as $pl)
+              <option value="{{ $pl->id }}" data-price="{{ (float)$pl->price }}">
+                {{ $pl->plan_name }} (₹ {{ number_format((float)$pl->price, 2) }}/night)
+              </option>
+            @endforeach
+          </select>
+          <div class="text-[9.5px] text-slate-500 mt-1">
+            Added per night to room stay charges.
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Live Billing Summary Card with SGST 2.5% + CGST 2.5% -->
+      <div id="assign-calc-card" class="bg-gradient-to-br from-slate-50 to-indigo-50/40 border border-indigo-100 rounded-xl p-3.5 space-y-2.5">
+        <div class="text-[10.5px] font-black text-indigo-900 uppercase tracking-wider border-b border-indigo-100 pb-1.5 flex justify-between items-center">
+          <span class="flex items-center gap-1.5"><i class="fa-solid fa-receipt text-indigo-600"></i> Arrival Billing &amp; Tax Breakdown</span>
+          <span id="assign-calc-rate-label" class="text-indigo-700 font-mono font-extrabold text-xs">₹ 0 / night</span>
+        </div>
+        
+        <div class="space-y-1.5 text-xs">
+          <div class="flex justify-between items-center">
+            <span class="text-slate-600">Room Rent Tariff (<span id="assign-calc-nights">1</span>N):</span>
+            <strong id="assign-calc-tariff" class="font-mono text-slate-900">₹ 0.00</strong>
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="text-slate-600">Meal Plan (<span id="assign-calc-plan-name">None</span>):</span>
+            <strong id="assign-calc-meal" class="font-mono text-orange-700">₹ 0.00</strong>
+          </div>
+          <div class="flex justify-between items-center pt-1 border-t border-slate-200/60 font-semibold text-slate-700">
+            <span>Subtotal (Room + Meal):</span>
+            <strong id="assign-calc-subtotal" class="font-mono">₹ 0.00</strong>
+          </div>
+          <div id="assign-calc-disc-row" class="flex justify-between items-center text-emerald-700 hidden">
+            <span>Less Discount:</span>
+            <strong id="assign-calc-discount" class="font-mono">- ₹ 0.00</strong>
+          </div>
+
+          <!-- Tax Breakdown: SGST 2.5% + CGST 2.5% -->
+          <div class="bg-white/80 border border-indigo-100/80 rounded-lg p-2 space-y-1">
+            <div class="flex justify-between items-center text-indigo-950 font-bold text-[11px]">
+              <span><i class="fa-solid fa-percent text-indigo-500 text-[10px] mr-1"></i> CGST (2.5%):</span>
+              <strong id="assign-calc-cgst" class="font-mono text-indigo-800">+ ₹ 0.00</strong>
+            </div>
+            <div class="flex justify-between items-center text-indigo-950 font-bold text-[11px]">
+              <span><i class="fa-solid fa-percent text-indigo-500 text-[10px] mr-1"></i> SGST (2.5%):</span>
+              <strong id="assign-calc-sgst" class="font-mono text-indigo-800">+ ₹ 0.00</strong>
+            </div>
+            <div class="flex justify-between items-center text-[10px] text-slate-500 pt-0.5 border-t border-slate-100">
+              <span>Total GST Applicable (5%):</span>
+              <strong id="assign-calc-gst" class="font-mono text-indigo-900">+ ₹ 0.00</strong>
+            </div>
+          </div>
+
+          <div class="flex justify-between items-center pt-1.5 border-t border-indigo-200 text-sm font-black text-indigo-950">
+            <span>Grand Total Net Payable:</span>
+            <strong id="assign-calc-payable" class="font-mono text-indigo-700 text-sm">₹ 0.00</strong>
+          </div>
+          <div class="flex justify-between items-center text-xs font-bold text-emerald-700">
+            <span>Less Advance Paid:</span>
+            <strong id="assign-calc-advance" class="font-mono">- ₹ 0.00</strong>
+          </div>
+          <div class="flex justify-between items-center pt-1 border-t border-slate-200/80 text-xs font-black text-rose-700">
+            <span>Net Balance Due:</span>
+            <strong id="assign-calc-balance" class="font-mono text-sm">₹ 0.00</strong>
+          </div>
         </div>
       </div>
 
       <!-- Notice Alert -->
-      <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-[11px] text-amber-900 flex items-start gap-2">
-        <i class="fa-solid fa-circle-info text-amber-600 mt-0.5 shrink-0"></i>
+      <div class="bg-indigo-50/70 border border-indigo-200/80 rounded-xl p-3 text-[11px] text-indigo-950 flex items-start gap-2">
+        <i class="fa-solid fa-circle-info text-indigo-600 mt-0.5 shrink-0"></i>
         <div>
-          Selecting a room will allocate the room in Front Desk rack and update the reservation bill dynamically.
+          You can select only a <strong>Room Category</strong> and save pricing/meal plan without choosing a room number, or allocate a specific vacant room.
         </div>
       </div>
     </div>
@@ -792,10 +967,10 @@
         Cancel
       </button>
       <div class="flex items-center gap-2">
-        <button type="button" id="btn-assign-room-only" class="btn-ui-secondary px-3.5 py-1.5 rounded-lg text-xs font-bold border border-indigo-300 text-indigo-700 bg-indigo-50 hover:bg-indigo-100 cursor-pointer inline-flex items-center gap-1.5" onclick="submitRoomAssignment('Confirmed')">
-          <i class="fa-solid fa-bed"></i> Assign Room Only
+        <button type="button" id="btn-assign-room-only" class="btn-ui-secondary px-3.5 py-1.5 rounded-lg text-xs font-bold border border-indigo-300 text-indigo-700 bg-indigo-50 hover:bg-indigo-100 cursor-pointer inline-flex items-center gap-1.5" onclick="submitRoomAssignment('Confirmed')" title="Save Room Category, Tariff and Meal Plan (room number optional)">
+          <i class="fa-solid fa-floppy-disk"></i> Save Category / Room Only
         </button>
-        <button type="button" id="btn-assign-and-checkin" class="btn-ui-primary px-4 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer inline-flex items-center gap-1.5 shadow-sm" onclick="submitRoomAssignment('Checked In')">
+        <button type="button" id="btn-assign-and-checkin" class="btn-ui-primary px-4 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer inline-flex items-center gap-1.5 shadow-sm" onclick="submitRoomAssignment('Checked In')" title="Allocate room and check in guest">
           <i class="fa-solid fa-door-open"></i> Assign Room &amp; Check In
         </button>
       </div>
@@ -1491,15 +1666,17 @@
         </button>
       ` : '';
 
-      const canAssign = currentActiveGuest && !['checked out', 'cancelled', 'settlement done'].includes((currentActiveGuest.status || '').toLowerCase()) && isUnassigned;
-      const assignBtnMarkup = canAssign ? `
+      const canModify = currentActiveGuest && !['checked out', 'cancelled', 'settlement done'].includes((currentActiveGuest.status || '').toLowerCase());
+      const assignOrEditBtnMarkup = canModify ? `
         <button type="button" 
-                class="btn-ui-primary text-[11px] font-extrabold px-3 py-1 rounded-lg inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-600 text-slate-900 cursor-pointer shadow-xs border border-amber-600 transition" 
+                class="btn-ui-primary text-[11px] font-extrabold px-3 py-1 rounded-lg inline-flex items-center gap-1.5 ${isUnassigned ? 'bg-amber-500 hover:bg-amber-600 text-slate-900 border-amber-600' : 'bg-indigo-600 hover:bg-indigo-700 text-white border-indigo-700'} cursor-pointer shadow-xs border transition" 
                 onclick="closeModal('guest-details-modal'); openAssignRoomModal(${currentActiveGuest ? currentActiveGuest.id : 0}, false)" 
-                title="Choose a vacant room for this guest">
-          <i class="fa-solid fa-bed"></i> Choose Room
+                title="${isUnassigned ? 'Choose a vacant room for this guest' : 'Change Room, Category, Per-Night Rate or Meal Plan'}">
+          <i class="fa-solid ${isUnassigned ? 'fa-bed' : 'fa-sliders'}"></i> ${isUnassigned ? 'Choose Room' : 'Edit Room / Tariff / Plan'}
         </button>
       ` : '';
+
+      const rateDisplay = Number(r.rate || (currentActiveGuest ? currentActiveGuest.room_rate : 0) || 0);
 
       html += `
         <div class="room-alloc-card">
@@ -1513,13 +1690,19 @@
               <span class="text-[11px] text-slate-500 font-semibold">${escapeHtml(r.category)}</span>
               <span class="text-slate-300">•</span>
               <span class="text-[11px] text-slate-500">${escapeHtml(r.bedding)}</span>
+              ${rateDisplay > 0 ? `
+                <span class="text-slate-300">•</span>
+                <span class="text-xs font-mono font-extrabold text-indigo-700 bg-indigo-50 border border-indigo-200/80 px-2 py-0.5 rounded-md">
+                  ₹ ${rateDisplay.toLocaleString('en-IN')}/night
+                </span>
+              ` : ''}
             </div>
             <div class="flex items-center gap-2">
               <span class="text-[10px] font-extrabold bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded">
                 ${(r.occupants || []).length} Occupant(s)
               </span>
               ${swipeBtnMarkup}
-              ${assignBtnMarkup}
+              ${assignOrEditBtnMarkup}
             </div>
           </div>
           <div>
@@ -1669,6 +1852,61 @@
     } else {
       corpSection.style.display = 'none';
     }
+
+    // Populate Pricing & Billing Breakdown Card (SGST 2.5% + CGST 2.5%)
+    const elRoomRate = document.getElementById('mdl-stat-room-rate');
+    const elGross = document.getElementById('mdl-stat-gross');
+    const elAdvance = document.getElementById('mdl-stat-advance');
+    const elBalance = document.getElementById('mdl-stat-balance');
+    const elBillNights = document.getElementById('mdl-bill-nights');
+    const elBillTariff = document.getElementById('mdl-bill-room-tariff');
+    const elBillMealName = document.getElementById('mdl-bill-meal-name');
+    const elBillMealAmount = document.getElementById('mdl-bill-meal-amount');
+    const elBillDiscRow = document.getElementById('mdl-bill-discount-row');
+    const elBillDiscount = document.getElementById('mdl-bill-discount');
+    const elBillCgst = document.getElementById('mdl-bill-cgst');
+    const elBillSgst = document.getElementById('mdl-bill-sgst');
+    const elBillPayable = document.getElementById('mdl-bill-payable');
+    const elBillAdvance = document.getElementById('mdl-bill-advance');
+    const elBillBalance = document.getElementById('mdl-bill-balance');
+
+    const nights = Number(g.total_nights || 1);
+    const roomRate = Number(g.room_rate || (g.rooms && g.rooms[0] ? g.rooms[0].rate : 0) || 0);
+    const roomTariff = roomRate * nights;
+    const planPrice = Number(g.plan_price || 0);
+    const planTotal = planPrice * nights;
+    const grossTotal = Number(g.total_amount > 0 ? g.total_amount : (roomTariff + planTotal));
+    const advancePaid = Number(g.advance_amount || 0);
+    const payableAmount = Number(g.payable_amount > 0 ? g.payable_amount : grossTotal);
+    const balanceDue = Number(g.balance !== undefined ? g.balance : Math.max(0, payableAmount - advancePaid));
+    const discountAmt = Number(g.discount_amount || 0);
+    const cgstAmt = Number(g.cgst_amount !== undefined ? g.cgst_amount : (g.gst_amount ? (Math.round((g.gst_amount / 2) * 100) / 100) : 0));
+    const sgstAmt = Number(g.sgst_amount !== undefined ? g.sgst_amount : (g.gst_amount ? (Math.round((g.gst_amount - cgstAmt) * 100) / 100) : 0));
+
+    if (elRoomRate) elRoomRate.textContent = `₹ ${roomRate.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+    if (elGross) elGross.textContent = `₹ ${grossTotal.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+    if (elAdvance) elAdvance.textContent = `₹ ${advancePaid.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+    if (elBalance) elBalance.textContent = `₹ ${balanceDue.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+
+    if (elBillNights) elBillNights.textContent = nights;
+    if (elBillTariff) elBillTariff.textContent = `₹ ${roomTariff.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+    if (elBillMealName) elBillMealName.textContent = g.plan_name || 'Room Only (EP)';
+    if (elBillMealAmount) elBillMealAmount.textContent = `+ ₹ ${planTotal.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+    
+    if (elBillDiscRow && elBillDiscount) {
+      if (discountAmt > 0) {
+        elBillDiscRow.classList.remove('hidden');
+        elBillDiscount.textContent = `- ₹ ${discountAmt.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+      } else {
+        elBillDiscRow.classList.add('hidden');
+      }
+    }
+
+    if (elBillCgst) elBillCgst.textContent = `+ ₹ ${cgstAmt.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+    if (elBillSgst) elBillSgst.textContent = `+ ₹ ${sgstAmt.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+    if (elBillPayable) elBillPayable.textContent = `₹ ${payableAmount.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+    if (elBillAdvance) elBillAdvance.textContent = `- ₹ ${advancePaid.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+    if (elBillBalance) elBillBalance.textContent = `₹ ${balanceDue.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
 
     // Render Allocated Rooms and Registered Occupants Room-Wise
     renderRoomsOccupants(g.rooms || []);
@@ -2403,27 +2641,53 @@
       document.getElementById('assign-stay-dates').textContent = `${data.checkin_date} → ${data.checkout_date}`;
       document.getElementById('assign-nights-badge').textContent = `${data.nights} ${data.nights === 1 ? 'Night' : 'Nights'}`;
 
-      roomSelect.disabled = false;
-      roomSelect.innerHTML = '<option value="">-- Choose Vacant Room --</option>';
-
-      if (data.available_rooms && data.available_rooms.length > 0) {
-        data.available_rooms.forEach(r => {
+      // 1. Populate Category dropdown
+      const catSelect = document.getElementById('assign-category-select');
+      if (catSelect && data.categories) {
+        catSelect.innerHTML = '<option value="">-- All Categories --</option>';
+        data.categories.forEach(c => {
           const opt = document.createElement('option');
-          opt.value = r.id;
-          opt.dataset.rate = r.rate;
-          opt.dataset.category = r.category;
-          opt.dataset.floor = r.floor;
-          opt.dataset.roomNo = r.room_number;
-          opt.textContent = `Room #${r.room_number} • Floor ${r.floor} • ${r.category} (₹ ${Number(r.rate).toLocaleString('en-IN')}/night)`;
-          roomSelect.appendChild(opt);
+          opt.value = c.id;
+          opt.textContent = c.name;
+          catSelect.appendChild(opt);
         });
-        if (countBadge) countBadge.textContent = `${data.available_rooms.length} Rooms Available`;
-      } else {
-        roomSelect.innerHTML = '<option value="">No vacant rooms available for these dates</option>';
-        if (countBadge) countBadge.textContent = '0 Available';
+        if (data.current_category_id) {
+          catSelect.value = data.current_category_id;
+        }
       }
 
-      // Highlight Checkin button if autoCheckIn was requested
+      // 2. Populate Meal Plan dropdown
+      const planSelect = document.getElementById('assign-plan-select');
+      const planRateLabel = document.getElementById('assign-plan-rate-label');
+      if (planSelect && data.plans) {
+        planSelect.innerHTML = '<option value="" data-price="0">None / Room Only (EP) - ₹ 0.00</option>';
+        data.plans.forEach(pl => {
+          const opt = document.createElement('option');
+          opt.value = pl.id;
+          opt.dataset.price = pl.price;
+          opt.textContent = `${pl.plan_name} (₹ ${Number(pl.price).toLocaleString('en-IN', {minimumFractionDigits: 2})}/night)`;
+          planSelect.appendChild(opt);
+        });
+        if (data.plan_id) {
+          planSelect.value = data.plan_id;
+        }
+        if (planRateLabel) {
+          const selOpt = planSelect.options[planSelect.selectedIndex];
+          const pPrice = parseFloat(selOpt?.dataset?.price) || (data.plan_price || 0);
+          planRateLabel.textContent = `+₹ ${pPrice.toLocaleString('en-IN', {minimumFractionDigits: 2})} / night`;
+        }
+      }
+
+      // 3. Set Per-Night Room Rent (Manual editable input)
+      const rateInput = document.getElementById('assign-room-rate-input');
+      if (rateInput) {
+        rateInput.value = data.current_room_rate || (data.available_rooms && data.available_rooms[0] ? data.available_rooms[0].rate : '');
+      }
+
+      // 4. Render available rooms filtered by category
+      renderAssignRoomOptions(catSelect ? catSelect.value : '');
+
+      // 5. Highlight Checkin button if autoCheckIn was requested
       const checkInBtn = document.getElementById('btn-assign-and-checkin');
       if (checkInBtn) {
         if (autoCheckIn) {
@@ -2432,6 +2696,9 @@
           checkInBtn.classList.remove('ring-2', 'ring-indigo-400');
         }
       }
+
+      // 6. Calculate billing with 2.5% CGST + 2.5% SGST
+      calculateAssignBilling();
     })
     .catch(err => {
       console.error('Error fetching available rooms:', err);
@@ -2448,50 +2715,198 @@
     }
   }
 
-  function onAssignRoomSelectChange() {
+  function renderAssignRoomOptions(categoryId = '') {
     const roomSelect = document.getElementById('assign-room-select');
-    const calcCard = document.getElementById('assign-calc-card');
-    if (!roomSelect || !calcCard || !currentAssignData) return;
+    const countBadge = document.getElementById('assign-room-count-badge');
+    if (!roomSelect || !currentAssignData) return;
 
-    const opt = roomSelect.options[roomSelect.selectedIndex];
-    if (!opt || !opt.value) {
-      calcCard.classList.add('hidden');
-      return;
+    roomSelect.disabled = false;
+    roomSelect.innerHTML = '<option value="">-- Choose Vacant Room --</option>';
+
+    let rooms = currentAssignData.available_rooms || [];
+    if (categoryId) {
+      rooms = rooms.filter(r => String(r.category_id) === String(categoryId));
     }
 
-    const roomRate = parseFloat(opt.dataset.rate) || 0;
+    // If currently assigned room exists and matches filter, prepend it
+    if (currentAssignData.current_room_id && (!categoryId || String(currentAssignData.current_category_id) === String(categoryId))) {
+      const exists = rooms.some(r => String(r.id) === String(currentAssignData.current_room_id));
+      if (!exists && currentAssignData.current_room_number) {
+        const curOpt = document.createElement('option');
+        curOpt.value = currentAssignData.current_room_id;
+        curOpt.dataset.rate = currentAssignData.current_room_rate;
+        curOpt.dataset.categoryId = currentAssignData.current_category_id;
+        curOpt.dataset.roomNo = currentAssignData.current_room_number;
+        curOpt.textContent = `Room #${currentAssignData.current_room_number} (Currently Assigned) • ₹ ${Number(currentAssignData.current_room_rate).toLocaleString('en-IN')}/night`;
+        roomSelect.appendChild(curOpt);
+      }
+    }
+
+    if (rooms.length > 0) {
+      rooms.forEach(r => {
+        const opt = document.createElement('option');
+        opt.value = r.id;
+        opt.dataset.rate = r.rate;
+        opt.dataset.category = r.category;
+        opt.dataset.categoryId = r.category_id;
+        opt.dataset.floor = r.floor;
+        opt.dataset.roomNo = r.room_number;
+        opt.textContent = `Room #${r.room_number} • Floor ${r.floor} • ${r.category} (₹ ${Number(r.rate).toLocaleString('en-IN')}/night)`;
+        roomSelect.appendChild(opt);
+      });
+      if (countBadge) countBadge.textContent = `${rooms.length} Rooms Available`;
+    } else {
+      roomSelect.innerHTML = '<option value="">No vacant rooms available for these dates</option>';
+      if (countBadge) countBadge.textContent = '0 Available';
+    }
+
+    // Re-select current room if available in list
+    if (currentAssignData.current_room_id) {
+      roomSelect.value = currentAssignData.current_room_id;
+    }
+  }
+
+  function onAssignCategorySelectChange() {
+    const catSelect = document.getElementById('assign-category-select');
+    const catId = catSelect ? catSelect.value : '';
+    renderAssignRoomOptions(catId);
+
+    const roomSelect = document.getElementById('assign-room-select');
+    if (roomSelect && roomSelect.value) {
+      onAssignRoomSelectChange();
+    } else {
+      const firstRoom = (currentAssignData?.available_rooms || []).find(r => !catId || String(r.category_id) === String(catId));
+      if (firstRoom) {
+        const rateInput = document.getElementById('assign-room-rate-input');
+        if (rateInput) {
+          rateInput.value = firstRoom.rate;
+        }
+      }
+      calculateAssignBilling();
+    }
+  }
+
+  function onAssignRoomSelectChange() {
+    const roomSelect = document.getElementById('assign-room-select');
+    if (!roomSelect || !currentAssignData) return;
+
+    const opt = roomSelect.options[roomSelect.selectedIndex];
+    if (opt && opt.value) {
+      const rateInput = document.getElementById('assign-room-rate-input');
+      if (rateInput && opt.dataset.rate) {
+        rateInput.value = opt.dataset.rate;
+      }
+      if (opt.dataset.categoryId) {
+        const catSelect = document.getElementById('assign-category-select');
+        if (catSelect && !catSelect.value) {
+          catSelect.value = opt.dataset.categoryId;
+        }
+      }
+    }
+    calculateAssignBilling();
+  }
+
+  function onAssignRateOrPlanChange() {
+    const planSelect = document.getElementById('assign-plan-select');
+    const planRateLabel = document.getElementById('assign-plan-rate-label');
+    if (planSelect && planRateLabel) {
+      const opt = planSelect.options[planSelect.selectedIndex];
+      const p = parseFloat(opt?.dataset?.price) || 0;
+      planRateLabel.textContent = `+₹ ${p.toLocaleString('en-IN', {minimumFractionDigits: 2})} / night`;
+    }
+    calculateAssignBilling();
+  }
+
+  function calculateAssignBilling() {
+    const calcCard = document.getElementById('assign-calc-card');
+    if (!calcCard || !currentAssignData) return;
+
+    const rateInput = document.getElementById('assign-room-rate-input');
+    const roomRate = parseFloat(rateInput?.value) || 0;
     const nights = currentAssignData.nights || 1;
-    const roomTariff = roomRate * nights;
-    const mealPlanTotal = (currentAssignData.plan_price || 0) * nights;
-    const gross = roomTariff + mealPlanTotal;
+    const roomTariff = roundBillingVal(roomRate * nights);
 
-    const gstRate = currentAssignData.gst_percentage || 0;
-    const gstAmount = gstRate > 0 ? Math.round(((gross * gstRate) / 100) * 100) / 100 : 0;
-    const payable = gross + gstAmount;
+    const planSelect = document.getElementById('assign-plan-select');
+    let planPrice = 0;
+    let planName = 'Room Only (EP)';
+    if (planSelect && planSelect.selectedIndex >= 0) {
+      const opt = planSelect.options[planSelect.selectedIndex];
+      planPrice = parseFloat(opt.dataset.price) || 0;
+      planName = opt.text.split('(')[0].trim() || 'Room Only (EP)';
+    }
+    const mealPlanTotal = roundBillingVal(planPrice * nights);
+    const subtotal = roundBillingVal(roomTariff + mealPlanTotal);
+
+    let discount = 0;
+    if (currentAssignData.discount_percentage > 0) {
+      discount = roundBillingVal((subtotal * currentAssignData.discount_percentage) / 100);
+    } else if (currentAssignData.discount_amount > 0) {
+      discount = Math.min(subtotal, currentAssignData.discount_amount);
+    }
+    const taxable = Math.max(0, roundBillingVal(subtotal - discount));
+
+    // SGST 2.5% + CGST 2.5% = Total 5% GST on Room + Meal Plan
+    const cgst = roundBillingVal((taxable * 2.5) / 100);
+    const sgst = roundBillingVal((taxable * 2.5) / 100);
+    const totalGst = roundBillingVal(cgst + sgst);
+    const payable = roundBillingVal(taxable + totalGst);
     const advance = currentAssignData.advance_amount || 0;
-    const balance = Math.max(0, payable - advance);
+    const balance = Math.max(0, roundBillingVal(payable - advance));
 
-    document.getElementById('assign-calc-rate-label').textContent = `₹ ${roomRate.toLocaleString('en-IN')} / night`;
+    document.getElementById('assign-calc-rate-label').textContent = `₹ ${roomRate.toLocaleString('en-IN', {minimumFractionDigits: 2})} / night`;
+    document.getElementById('assign-calc-nights').textContent = nights;
     document.getElementById('assign-calc-tariff').textContent = `₹ ${roomTariff.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+    document.getElementById('assign-calc-plan-name').textContent = planName;
     document.getElementById('assign-calc-meal').textContent = `+ ₹ ${mealPlanTotal.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
-    document.getElementById('assign-calc-gst').textContent = `+ ₹ ${gstAmount.toLocaleString('en-IN', {minimumFractionDigits: 2})} (${gstRate}%)`;
+    document.getElementById('assign-calc-subtotal').textContent = `₹ ${subtotal.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+
+    const discRow = document.getElementById('assign-calc-disc-row');
+    if (discRow) {
+      if (discount > 0) {
+        discRow.classList.remove('hidden');
+        document.getElementById('assign-calc-discount').textContent = `- ₹ ${discount.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+      } else {
+        discRow.classList.add('hidden');
+      }
+    }
+
+    document.getElementById('assign-calc-cgst').textContent = `+ ₹ ${cgst.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+    document.getElementById('assign-calc-sgst').textContent = `+ ₹ ${sgst.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+    document.getElementById('assign-calc-gst').textContent = `+ ₹ ${totalGst.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
     document.getElementById('assign-calc-payable').textContent = `₹ ${payable.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
-    document.getElementById('assign-calc-advance').textContent = `₹ ${advance.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+    document.getElementById('assign-calc-advance').textContent = `- ₹ ${advance.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
     document.getElementById('assign-calc-balance').textContent = `₹ ${balance.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
 
     calcCard.classList.remove('hidden');
   }
 
+  function roundBillingVal(val) {
+    return Math.round((Number(val) + Number.EPSILON) * 100) / 100;
+  }
+
   function submitRoomAssignment(status = 'Confirmed') {
     const bookingId = document.getElementById('assign-booking-id')?.value;
     const roomSelect = document.getElementById('assign-room-select');
-    const roomId = roomSelect?.value;
+    const catSelect = document.getElementById('assign-category-select');
+    const roomId = roomSelect?.value || null;
+    const categoryId = catSelect?.value || null;
+    const roomRate = parseFloat(document.getElementById('assign-room-rate-input')?.value) || 0;
+    const planId = document.getElementById('assign-plan-select')?.value || null;
 
-    if (!roomId) {
+    if (status === 'Checked In' && !roomId) {
       if (typeof PmsAlert !== 'undefined') {
-        PmsAlert.toast('Please choose a vacant room first!', 'warning');
+        PmsAlert.toast('Please choose a vacant room to check in the guest! Or click "Save Category / Room Only" to save room category and tariff.', 'warning');
       } else {
-        alert('Please choose a vacant room first!');
+        alert('Please choose a vacant room to check in the guest!');
+      }
+      return;
+    }
+
+    if (!roomId && !categoryId && (!currentAssignData || !currentAssignData.current_category_id)) {
+      if (typeof PmsAlert !== 'undefined') {
+        PmsAlert.toast('Please choose a Room Category or a Vacant Room first!', 'warning');
+      } else {
+        alert('Please choose a Room Category or a Vacant Room first!');
       }
       return;
     }
@@ -2512,6 +2927,9 @@
       },
       body: JSON.stringify({
         room_id: roomId,
+        category_id: categoryId,
+        room_rate: roomRate,
+        plan_id: planId,
         status: status
       })
     })
@@ -2552,6 +2970,18 @@
 
   // Explicit window bindings
   window.openRoomSwipeModal = openRoomSwipeModal;
+  window.closeRoomSwipeModal = closeRoomSwipeModal;
+  window.toggleAllSwipeOccupants = toggleAllSwipeOccupants;
+  window.onSwipeRoomSelected = onSwipeRoomSelected;
+  window.calculateSwipePricing = calculateSwipePricing;
+  window.submitRoomSwipe = submitRoomSwipe;
+  window.openAssignRoomModal = openAssignRoomModal;
+  window.closeAssignRoomModal = closeAssignRoomModal;
+  window.onAssignCategorySelectChange = onAssignCategorySelectChange;
+  window.onAssignRoomSelectChange = onAssignRoomSelectChange;
+  window.onAssignRateOrPlanChange = onAssignRateOrPlanChange;
+  window.calculateAssignBilling = calculateAssignBilling;
+  window.submitRoomAssignment = submitRoomAssignment;
   window.closeRoomSwipeModal = closeRoomSwipeModal;
   window.toggleAllSwipeOccupants = toggleAllSwipeOccupants;
   window.onSwipeRoomSelected = onSwipeRoomSelected;

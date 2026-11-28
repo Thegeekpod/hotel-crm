@@ -1149,6 +1149,16 @@ class NightAuditController extends Controller
                 ];
             }
 
+            $dIn = Carbon::parse($master->reserve_date ?: ($master->checkin_date ?: now()));
+            $dOut = Carbon::parse($master->checkout_date ?: $dIn->copy()->addDay());
+            $nights = max(1, (int)$dIn->diffInDays($dOut));
+            $roomRate = (float)($master->room_rate ?: ($master->room?->rate ?: ($roomCharges / $nights)));
+            $planName = $master->plan_name ?: ($master->plan?->plan_name ?? 'Room Only (EP)');
+            $planPrice = (float)($master->plan_price ?? ($master->plan?->price ?? 0));
+            $gstAmount = (float)($master->gst_amount ?? 0);
+            $cgstAmount = round($gstAmount / 2, 2);
+            $sgstAmount = round($gstAmount - $cgstAmount, 2);
+
             $bookingLedgers[] = [
                 'id' => $master->id,
                 'booking_id' => $master->id,
@@ -1163,7 +1173,15 @@ class NightAuditController extends Controller
                 'total_occupants' => $totalOccupants,
                 'rooms' => array_values($roomsMap),
                 'room_number' => implode(', ', array_column($roomsMap, 'room_number')),
-                'category' => $master->room?->categoryRelation?->name ?? 'Standard',
+                'category' => $master->room?->categoryRelation?->name ?? ($master->categoryRelation?->name ?? 'Standard'),
+                'room_rate' => $roomRate,
+                'nights' => $nights,
+                'plan_name' => $planName,
+                'plan_price' => $planPrice,
+                'meal_plan_charges' => round($planPrice * $nights, 2),
+                'cgst_amount' => $cgstAmount,
+                'sgst_amount' => $sgstAmount,
+                'gst_amount' => $gstAmount,
                 'checkin_date' => $checkinFmt,
                 'checkout_date' => $checkoutFmt,
                 'transfers' => $transfersList,

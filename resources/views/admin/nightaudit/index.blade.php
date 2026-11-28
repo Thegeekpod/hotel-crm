@@ -716,8 +716,33 @@
                               ${escapeHtml(g.stay_status || g.status || 'Active')}
                             </span>
                           </td>
-                          <td class="px-3.5 py-2.5 text-right font-mono font-bold text-slate-800 whitespace-nowrap">
-                            ₹ ${fmt(g.room_charges !== undefined ? g.room_charges : (Number(g.total_bill || 0) - extraServicesVal))}
+                          <td class="px-3.5 py-2.5 text-right font-mono whitespace-nowrap text-xs">
+                            <div class="font-bold text-slate-800">
+                              ₹ ${fmt(g.room_charges !== undefined ? g.room_charges : (Number(g.total_bill || 0) - extraServicesVal))}
+                            </div>
+                            ${g.category && g.category !== 'N/A' ? `
+                              <div class="mt-0.5">
+                                <span class="text-[9px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200/70 px-1.5 py-0.5 rounded">
+                                  ${escapeHtml(g.category)}
+                                </span>
+                              </div>
+                            ` : ''}
+                            ${Number(g.room_rate || 0) > 0 ? `
+                              <div class="text-[9px] text-slate-500 font-medium mt-0.5">
+                                @ ₹${fmt(g.room_rate)}/N (${g.nights || 1}N)
+                              </div>
+                            ` : ''}
+                            ${g.plan_name && !['none', 'room only (ep)', 'ep', 'no meal plan'].includes(String(g.plan_name).toLowerCase()) ? `
+                              <div class="text-[9px] text-orange-700 font-bold mt-0.5">
+                                <i class="fa-solid fa-utensils text-[8px]"></i> ${escapeHtml(g.plan_name)}
+                                ${Number(g.plan_price || 0) > 0 ? `(+₹${fmt(g.plan_price)}/N)` : ''}
+                              </div>
+                            ` : ''}
+                            ${(Number(g.cgst_amount || 0) > 0 || Number(g.sgst_amount || 0) > 0) ? `
+                              <div class="text-[8px] text-indigo-900 bg-indigo-50/80 border border-indigo-100 rounded px-1.5 py-0.5 mt-0.5 text-right font-semibold">
+                                CGST 2.5%: ₹${fmt(g.cgst_amount || 0)} &bull; SGST 2.5%: ₹${fmt(g.sgst_amount || 0)}
+                              </div>
+                            ` : ''}
                           </td>
                           <td class="px-3.5 py-2.5 text-right font-mono whitespace-nowrap">
                             ${(extraServicesVal > 0 || Number(g.extra_paid_charges || 0) > 0) ? `
@@ -1467,7 +1492,12 @@
                     <td class="text-[8px] text-slate-600 whitespace-nowrap">${escapeHtml(inDate)}</td>
                     <td class="text-[8px] text-slate-600 whitespace-nowrap">${escapeHtml(outDate)}</td>
                     <td class="text-center text-[7.5px] whitespace-nowrap">${escapeHtml(g.stay_status || g.status || 'Active')}</td>
-                    <td class="text-right font-mono font-bold whitespace-nowrap">₹ ${fmt(rmCharges)}</td>
+                    <td class="text-right font-mono whitespace-nowrap text-[8px]">
+                      <div class="font-bold">₹ ${fmt(rmCharges)}</div>
+                      ${g.category && g.category !== 'N/A' ? `<div class="text-[7px] text-indigo-700 font-semibold">${escapeHtml(g.category)}</div>` : ''}
+                      ${g.plan_name && !['none', 'room only (ep)', 'ep', 'no meal plan'].includes(String(g.plan_name).toLowerCase()) ? `<div class="text-[7px] text-orange-800 font-semibold">${escapeHtml(g.plan_name)}</div>` : ''}
+                      ${(Number(g.cgst_amount || 0) > 0 || Number(g.sgst_amount || 0) > 0) ? `<div class="text-[6.5px] text-slate-500">GST 5%: ₹${fmt(g.cgst_amount)} + ₹${fmt(g.sgst_amount)}</div>` : ''}
+                    </td>
                     <td class="text-right font-mono font-bold ${exCharges > 0 ? 'text-amber-700' : 'text-slate-400'} whitespace-nowrap">
                       ${exCharges > 0 ? '+₹ ' + fmt(exCharges) : '₹ 0.00'}
                     </td>

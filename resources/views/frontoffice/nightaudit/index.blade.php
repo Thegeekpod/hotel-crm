@@ -286,9 +286,36 @@
                       {{ $b['stay_status'] }}
                     </span>
                   </td>
-                  <!-- Room Bill -->
-                  <td class="py-3 px-3.5 text-right font-bold font-mono text-xs text-slate-700 whitespace-nowrap">
-                    ₹ {{ number_format($b['room_charges'], 2) }}
+                  <!-- Room Bill (with Category, Per-Night Rate, Meal Plan & CGST 2.5% + SGST 2.5%) -->
+                  <td class="py-3 px-3.5 text-right font-mono text-xs whitespace-nowrap">
+                    <div class="font-extrabold text-slate-900 text-xs">
+                      ₹ {{ number_format($b['room_charges'], 2) }}
+                    </div>
+                    @if(!empty($b['category']) && $b['category'] !== 'N/A')
+                      <div class="mt-0.5">
+                        <span class="text-[9px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200/70 px-1.5 py-0.5 rounded">
+                          {{ $b['category'] }}
+                        </span>
+                      </div>
+                    @endif
+                    @if(!empty($b['room_rate']) && $b['room_rate'] > 0)
+                      <div class="text-[9px] text-slate-500 font-medium mt-0.5">
+                        @ ₹{{ number_format($b['room_rate'], 2) }}/N ({{ $b['nights'] ?? 1 }}N)
+                      </div>
+                    @endif
+                    @if(!empty($b['plan_name']) && !in_array(strtolower($b['plan_name']), ['none', 'room only (ep)', 'ep', 'no meal plan']))
+                      <div class="text-[9px] text-orange-700 font-bold mt-0.5">
+                        <i class="fa-solid fa-utensils text-[8px]"></i> {{ $b['plan_name'] }}
+                        @if(!empty($b['plan_price']) && $b['plan_price'] > 0)
+                          (+₹{{ number_format($b['plan_price'], 2) }}/N)
+                        @endif
+                      </div>
+                    @endif
+                    @if(!empty($b['cgst_amount']) || !empty($b['sgst_amount']))
+                      <div class="text-[8px] text-indigo-900 bg-indigo-50/80 border border-indigo-100 rounded px-1.5 py-0.5 mt-0.5 text-right font-semibold">
+                        CGST 2.5%: ₹{{ number_format($b['cgst_amount'] ?? 0, 2) }} &bull; SGST 2.5%: ₹{{ number_format($b['sgst_amount'] ?? 0, 2) }}
+                      </div>
+                    @endif
                   </td>
                   <!-- Extra Services -->
                   <td class="py-3 px-3.5 text-right font-mono text-xs whitespace-nowrap">

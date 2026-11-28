@@ -1990,36 +1990,58 @@
     renderTable();
   });
 
-  // Print Guest Dossier (Room-Wise without payment details)
+  // Print Guest Dossier (Clean Isolated Printable Document)
   function printGuestDossier() {
     if (!currentActiveGuest) return;
     const g = currentActiveGuest;
-    const printArea = document.getElementById('print-area');
-    if (!printArea) return;
+
+    const nights = Number(g.total_nights || 1);
+    const roomRate = Number(g.room_rate || (g.rooms && g.rooms[0] ? g.rooms[0].rate : 0) || 0);
+    const roomTariff = roomRate * nights;
+    const planPrice = Number(g.plan_price || 0);
+    const planTotal = planPrice * nights;
+    const subtotal = roomTariff + planTotal;
+    const grossTotal = Number(g.total_amount > 0 ? g.total_amount : subtotal);
+    const discountAmt = Number(g.discount_amount || 0);
+    const taxable = Math.max(0, grossTotal - discountAmt);
+    const cgstAmt = Number(g.cgst_amount !== undefined ? g.cgst_amount : (g.gst_amount ? Math.round((g.gst_amount / 2) * 100) / 100 : Math.round((taxable * 0.025) * 100) / 100));
+    const sgstAmt = Number(g.sgst_amount !== undefined ? g.sgst_amount : (g.gst_amount ? Math.round((g.gst_amount - cgstAmt) * 100) / 100 : Math.round((taxable * 0.025) * 100) / 100));
+    const totalGst = cgstAmt + sgstAmt;
+    const payableAmount = Number(g.payable_amount > 0 ? g.payable_amount : (taxable + totalGst));
+    const advancePaid = Number(g.advance_amount || 0);
+    const balanceDue = Number(g.balance !== undefined ? g.balance : Math.max(0, payableAmount - advancePaid));
 
     let roomsHtml = '';
     (g.rooms || []).forEach(r => {
+      const isUnassigned = !r.room_id || r.room_number === 'Unassigned';
+      const rNum = isUnassigned ? 'Unassigned' : r.room_number;
+      const rateStr = r.rate > 0 ? `₹ ${Number(r.rate).toLocaleString('en-IN')}/night` : (roomRate > 0 ? `₹ ${roomRate.toLocaleString('en-IN')}/night` : '');
+
       roomsHtml += `
-        <div class="mb-3 border border-slate-300 rounded-lg p-2.5">
-          <div class="font-extrabold text-xs text-slate-800 mb-1.5">
-            Room ${r.room_number} (Floor ${r.floor} • ${r.category} • ${r.bedding})
+        <div class="room-box">
+          <div class="room-box-header">
+            <div>
+              <strong>${isUnassigned ? 'Room: Unassigned' : 'Room ' + escapeHtml(rNum)}</strong>
+              <span class="text-muted">(Floor ${escapeHtml(r.floor)} • ${escapeHtml(r.category)} • ${escapeHtml(r.bedding)})</span>
+            </div>
+            ${rateStr ? `<div class="font-mono font-bold">${rateStr}</div>` : ''}
           </div>
-          <table class="w-full border-collapse text-[11px]">
+          <table class="items-table">
             <thead>
-              <tr class="bg-slate-100 text-left">
-                <th class="p-1 px-1.5">Occupant Name</th>
-                <th class="p-1 px-1.5">Phone</th>
-                <th class="p-1 px-1.5">ID Proof</th>
-                <th class="p-1 px-1.5">Type</th>
+              <tr>
+                <th style="width: 35%;">Registered Occupant</th>
+                <th style="width: 25%;">Phone / Mobile</th>
+                <th style="width: 25%;">Identity Proof</th>
+                <th style="width: 15%; text-align: center;">Role</th>
               </tr>
             </thead>
             <tbody>
               ${(r.occupants || []).map(occ => `
-                <tr class="border-b border-slate-100">
-                  <td class="p-1 px-1.5 font-bold">${occ.name}</td>
-                  <td class="p-1 px-1.5">${occ.mobile}</td>
-                  <td class="p-1 px-1.5">${occ.id_card_type} - ${occ.id_card_number}</td>
-                  <td class="p-1 px-1.5">${occ.is_primary ? 'Primary Guest' : 'Co-occupant'}</td>
+                <tr>
+                  <td><strong>${escapeHtml(occ.name)}</strong></td>
+                  <td class="font-mono">${escapeHtml(occ.mobile || 'N/A')}</td>
+                  <td>${escapeHtml(occ.id_card_type || 'ID')}: <span class="font-mono">${escapeHtml(occ.id_card_number || 'N/A')}</span></td>
+                  <td style="text-align: center;"><span class="badge ${occ.is_primary ? 'badge-primary' : 'badge-sub'}">${occ.is_primary ? 'Primary' : 'Occupant'}</span></td>
                 </tr>
               `).join('')}
             </tbody>
@@ -2028,50 +2050,417 @@
       `;
     });
 
-    printArea.innerHTML = `
-      <div class="p-8 font-sans text-slate-800 bg-white">
-        <div class="text-center border-b-2 border-slate-700 pb-3 mb-5">
-          <div class="text-2xl font-black text-indigo-700">HOTEL SAGAR SONNET</div>
-          <div class="text-xs text-slate-500 mt-1">Front Desk Property Management System • Arrival &amp; Stay Dossier</div>
+    const reportHtml = `
+      <div class="dossier-print-wrap">
+        
+        <!-- Header -->
+        <div class="header">
+          <div class="brand">HOTEL SAGAR SONNET</div>
+          <div class="subtitle">Front Desk Management System • Guest Arrival Dossier &amp; Registration Card</div>
+          <div class="address">Station Road, Purulia, West Bengal • Official Verification System</div>
         </div>
-        <div class="flex justify-between mb-4 bg-slate-50 p-2.5 px-3.5 border border-slate-300 text-xs font-bold rounded-lg">
-          <span>Reserve ID: ${g.reserve_id}</span>
-          <span>Folio No: ${g.folio_number}</span>
-          <span>Status: ${g.status}</span>
+
+        <!-- Info Strip -->
+        <div class="info-strip">
+          <div><span class="text-muted">RESERVATION REF:</span> <strong class="font-mono">${escapeHtml(g.reserve_id)}</strong></div>
+          <div><span class="text-muted">FOLIO NUMBER:</span> <strong class="font-mono">${escapeHtml(g.folio_number)}</strong></div>
+          <div><span class="text-muted">STATUS:</span> <span class="badge-status">${escapeHtml(g.status || 'Confirmed')}</span></div>
         </div>
-        <div class="mb-4 border border-slate-200 rounded-xl p-3.5">
-          <div class="text-xs font-extrabold uppercase mb-2 text-indigo-700 border-b border-slate-100 pb-1">Primary Guest Profile</div>
-          <table class="w-full border-collapse text-xs">
-            <tr><td class="w-[35%] text-slate-500 font-semibold p-1 px-1.5">Guest Name:</td><td class="font-bold text-slate-900 p-1 px-1.5">${g.guest_name}</td></tr>
-            <tr><td class="text-slate-500 font-semibold p-1 px-1.5">Phone / Mobile:</td><td class="font-bold text-slate-900 p-1 px-1.5">${g.mobile}</td></tr>
-            <tr><td class="text-slate-500 font-semibold p-1 px-1.5">Email:</td><td class="font-bold text-slate-900 p-1 px-1.5">${g.email}</td></tr>
-            <tr><td class="text-slate-500 font-semibold p-1 px-1.5">Address:</td><td class="font-bold text-slate-900 p-1 px-1.5">${g.guest_address}, ${g.city}</td></tr>
-            <tr><td class="text-slate-500 font-semibold p-1 px-1.5">ID Proof:</td><td class="font-bold text-slate-900 p-1 px-1.5">${g.id_card_type} - ${g.id_card_number}</td></tr>
-            <tr><td class="text-slate-500 font-semibold p-1 px-1.5">Nationality:</td><td class="font-bold text-slate-900 p-1 px-1.5">${g.nationality}</td></tr>
-          </table>
+
+        <!-- Two Columns: Guest Details & Stay Details -->
+        <div class="grid-2">
+          
+          <!-- Primary Guest Profile -->
+          <div class="section">
+            <div class="section-title">Primary Guest Profile</div>
+            <table class="data-table">
+              <tr><td class="data-label">Full Name:</td><td class="data-val">${escapeHtml(g.guest_name)}</td></tr>
+              <tr><td class="data-label">Mobile Number:</td><td class="data-val font-mono">${escapeHtml(g.mobile || 'N/A')}</td></tr>
+              <tr><td class="data-label">Email Address:</td><td class="data-val">${escapeHtml(g.email || 'N/A')}</td></tr>
+              <tr><td class="data-label">Address / City:</td><td class="data-val">${escapeHtml(g.guest_address || '')} ${escapeHtml(g.city || 'N/A')}</td></tr>
+              <tr><td class="data-label">Nationality:</td><td class="data-val">${escapeHtml(g.nationality || 'Indian')}</td></tr>
+              <tr><td class="data-label">Identity Proof:</td><td class="data-val">${escapeHtml(g.id_card_type || 'ID')}: <span class="font-mono">${escapeHtml(g.id_card_number || 'N/A')}</span></td></tr>
+              <tr><td class="data-label">Registration Type:</td><td class="data-val">${escapeHtml(g.registration_type || 'Regular')}</td></tr>
+              ${g.company ? `
+                <tr><td class="data-label">Corporate / Co:</td><td class="data-val"><strong>${escapeHtml(g.company.name)}</strong> (GSTIN: ${escapeHtml(g.company.gstin || 'N/A')})</td></tr>
+              ` : ''}
+            </table>
+          </div>
+
+          <!-- Stay & Accommodation Info -->
+          <div class="section">
+            <div class="section-title">Stay &amp; Reservation Details</div>
+            <table class="data-table">
+              <tr><td class="data-label">Scheduled Check-In:</td><td class="data-val font-mono">${escapeHtml(g.reserve_date)} (${escapeHtml(g.reserve_time)})</td></tr>
+              <tr><td class="data-label">Scheduled Check-Out:</td><td class="data-val font-mono">${escapeHtml(g.checkout_date)} (${escapeHtml(g.checkout_time)})</td></tr>
+              <tr><td class="data-label">Stay Duration:</td><td class="data-val"><strong>${nights} Night(s) Stay</strong></td></tr>
+              <tr><td class="data-label">Meal Plan:</td><td class="data-val font-bold" style="color: #c2410c;">${escapeHtml(g.plan_name || 'Room Only (EP)')}</td></tr>
+              <tr><td class="data-label">Reservation Mode:</td><td class="data-val">${escapeHtml(g.reservation_mode || 'Front Desk')}</td></tr>
+              <tr><td class="data-label">Total Occupants:</td><td class="data-val">${escapeHtml(g.total_guests_count || 1)} Person(s)</td></tr>
+              <tr><td class="data-label">Payment Mode:</td><td class="data-val">${escapeHtml(g.payment_mode || 'Cash / Direct')}</td></tr>
+            </table>
+          </div>
+
         </div>
-        <div class="mb-4 border border-slate-200 rounded-xl p-3.5">
-          <div class="text-xs font-extrabold uppercase mb-2 text-indigo-700 border-b border-slate-100 pb-1">Stay &amp; Meal Plan Information</div>
-          <table class="w-full border-collapse text-xs">
-            <tr><td class="w-[35%] text-slate-500 font-semibold p-1 px-1.5">Check-In:</td><td class="font-bold text-slate-900 p-1 px-1.5">${g.reserve_date} ${g.reserve_time}</td></tr>
-            <tr><td class="text-slate-500 font-semibold p-1 px-1.5">Check-Out:</td><td class="font-bold text-slate-900 p-1 px-1.5">${g.checkout_date} ${g.checkout_time}</td></tr>
-            <tr><td class="text-slate-500 font-semibold p-1 px-1.5">Duration:</td><td class="font-bold text-slate-900 p-1 px-1.5">${g.total_nights} Night(s)</td></tr>
-            <tr><td class="text-slate-500 font-semibold p-1 px-1.5">Meal Plan:</td><td class="font-bold text-orange-700 p-1 px-1.5">${g.plan_name}</td></tr>
-            <tr><td class="text-slate-500 font-semibold p-1 px-1.5">Reservation Mode:</td><td class="font-bold text-slate-900 p-1 px-1.5">${g.reservation_mode}</td></tr>
-            ${g.company ? `<tr><td class="text-slate-500 font-semibold p-1 px-1.5">Company:</td><td class="font-bold text-slate-900 p-1 px-1.5">${g.company.name} (GSTIN: ${g.company.gstin})</td></tr>` : ''}
-          </table>
+
+        <!-- Allocated Rooms & Occupants -->
+        <div class="section">
+          <div class="section-title">Allocated Room(s) &amp; Registered Occupants</div>
+          <div style="padding: 8px 10px;">
+            ${roomsHtml || '<div style="color:#64748b; font-size:10px;">No room allocated yet.</div>'}
+          </div>
         </div>
-        <div class="mb-4 border border-slate-200 rounded-xl p-3.5">
-          <div class="text-xs font-extrabold uppercase mb-2 text-indigo-700 border-b border-slate-100 pb-1">Allocated Room(s) &amp; Registered Occupants</div>
-          ${roomsHtml}
+
+        <!-- Pricing & Billing Breakdown -->
+        <div class="section">
+          <div class="section-title">Pricing &amp; Billing Breakdown (SGST 2.5% + CGST 2.5% - Total 5% GST)</div>
+          <div style="padding: 8px 12px;">
+            <div class="billing-row">
+              <span class="text-muted">Per-Night Room Rent:</span>
+              <strong class="font-mono">₹ ${roomRate.toLocaleString('en-IN', {minimumFractionDigits: 2})}</strong>
+            </div>
+            <div class="billing-row">
+              <span class="text-muted">Room Rent Tariff (${nights} Night(s)):</span>
+              <strong class="font-mono">₹ ${roomTariff.toLocaleString('en-IN', {minimumFractionDigits: 2})}</strong>
+            </div>
+            <div class="billing-row">
+              <span class="text-muted">Meal Plan Charges (${escapeHtml(g.plan_name || 'Room Only (EP)')}):</span>
+              <strong class="font-mono" style="color: #c2410c;">+ ₹ ${planTotal.toLocaleString('en-IN', {minimumFractionDigits: 2})}</strong>
+            </div>
+            <div class="billing-row border-t" style="font-weight: 700;">
+              <span>Subtotal (Room + Meal Plan):</span>
+              <strong class="font-mono">₹ ${subtotal.toLocaleString('en-IN', {minimumFractionDigits: 2})}</strong>
+            </div>
+            ${discountAmt > 0 ? `
+              <div class="billing-row" style="color: #047857; font-weight: 700;">
+                <span>Less Special Discount:</span>
+                <strong class="font-mono">- ₹ ${discountAmt.toLocaleString('en-IN', {minimumFractionDigits: 2})}</strong>
+              </div>
+            ` : ''}
+            <div class="billing-row" style="color: #4338ca; font-weight: 700;">
+              <span>CGST (2.5%):</span>
+              <strong class="font-mono">+ ₹ ${cgstAmt.toLocaleString('en-IN', {minimumFractionDigits: 2})}</strong>
+            </div>
+            <div class="billing-row" style="color: #4338ca; font-weight: 700;">
+              <span>SGST (2.5%):</span>
+              <strong class="font-mono">+ ₹ ${sgstAmt.toLocaleString('en-IN', {minimumFractionDigits: 2})}</strong>
+            </div>
+            <div class="billing-row grand-total">
+              <span>Grand Total Net Payable:</span>
+              <strong class="font-mono" style="color: #1e1b4b; font-size: 13px;">₹ ${payableAmount.toLocaleString('en-IN', {minimumFractionDigits: 2})}</strong>
+            </div>
+            <div class="billing-row" style="color: #047857; font-weight: 700;">
+              <span>Less Advance Deposit Paid:</span>
+              <strong class="font-mono">- ₹ ${advancePaid.toLocaleString('en-IN', {minimumFractionDigits: 2})}</strong>
+            </div>
+            <div class="billing-row border-t" style="color: #b91c1c; font-weight: 900; font-size: 12px;">
+              <span>Net Balance Due at Checkout:</span>
+              <strong class="font-mono">₹ ${balanceDue.toLocaleString('en-IN', {minimumFractionDigits: 2})}</strong>
+            </div>
+          </div>
         </div>
-        <div class="flex justify-between mt-10 text-xs font-bold text-slate-600">
-          <div>Guest Signature: __________________</div>
-          <div>Front Desk Staff: __________________</div>
+
+        <!-- Hotel Guest Declaration -->
+        <div class="declaration">
+          <strong>Guest Declaration:</strong> I hereby declare that the details provided above are true and accurate. I agree to abide by the hotel rules, regulations, and payment policies. All outstanding room tariffs, restaurant dining, and extra service bills will be settled prior to or upon departure.
         </div>
+
+        <!-- Signatures & Verification -->
+        <div class="signatures">
+          <div class="sign-box">
+            <div class="sign-line"></div>
+            <div class="sign-label">Guest Signature</div>
+            <div class="sign-sub">${escapeHtml(g.guest_name)}</div>
+          </div>
+          <div class="sign-box" style="width: 140px;">
+            <div class="seal-box">
+              OFFICIAL VERIFICATION<br>
+              HOTEL SAGAR SONNET
+            </div>
+          </div>
+          <div class="sign-box">
+            <div class="sign-line"></div>
+            <div class="sign-label">Front Desk Officer / Manager</div>
+            <div class="sign-sub">Signature &amp; Verification</div>
+          </div>
+        </div>
+
       </div>
     `;
-    window.print();
+
+    // Isolated Hidden Iframe for printing - eliminates any background page or modal leakage
+    let iframe = document.getElementById('dossier-print-frame');
+    if (iframe) {
+      iframe.parentNode.removeChild(iframe);
+    }
+    iframe = document.createElement('iframe');
+    iframe.id = 'dossier-print-frame';
+    iframe.style.position = 'fixed';
+    iframe.style.right = '0';
+    iframe.style.bottom = '0';
+    iframe.style.width = '0';
+    iframe.style.height = '0';
+    iframe.style.border = '0';
+    iframe.style.visibility = 'hidden';
+    document.body.appendChild(iframe);
+
+    const doc = iframe.contentWindow.document;
+    doc.open();
+    doc.write('<!DOCTYPE html><html><head><title>Arrival Dossier - ' + escapeHtml(g.guest_name || 'Guest') + ' - Hotel Sagar Sonnet<' + '/title><' + '/head><body><' + '/body><' + '/html>');
+    doc.close();
+
+    const styleEl = doc.createElement('style');
+    styleEl.textContent = getArrivalDossierPrintStyles();
+    doc.head.appendChild(styleEl);
+
+    doc.body.innerHTML = reportHtml;
+
+    setTimeout(function() {
+      iframe.contentWindow.focus();
+      iframe.contentWindow.print();
+      setTimeout(function() {
+        if (iframe && iframe.parentNode) {
+          iframe.parentNode.removeChild(iframe);
+        }
+      }, 4000);
+    }, 350);
+  }
+
+  function getArrivalDossierPrintStyles() {
+    return `
+      @page {
+        size: A4 portrait;
+        margin: 10mm 12mm;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        color: #0f172a;
+        background: #ffffff;
+        margin: 0;
+        padding: 0;
+        font-size: 10px;
+        line-height: 1.4;
+      }
+      .dossier-print-wrap {
+        width: 100%;
+        max-width: 100%;
+      }
+      .header {
+        text-align: center;
+        border-bottom: 2px solid #0f172a;
+        padding-bottom: 6px;
+        margin-bottom: 8px;
+      }
+      .brand {
+        font-size: 18px;
+        font-weight: 900;
+        color: #1e1b4b;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+      }
+      .subtitle {
+        font-size: 10px;
+        font-weight: 700;
+        color: #4338ca;
+        text-transform: uppercase;
+        margin-top: 1px;
+      }
+      .address {
+        font-size: 8.5px;
+        color: #64748b;
+        margin-top: 1px;
+      }
+      .info-strip {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        border-radius: 5px;
+        padding: 5px 10px;
+        font-size: 9.5px;
+        font-weight: 700;
+        margin-bottom: 8px;
+      }
+      .badge-status {
+        padding: 2px 7px;
+        border-radius: 3px;
+        background: #e0e7ff;
+        color: #3730a3;
+        font-size: 9px;
+        font-weight: 800;
+      }
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      .section {
+        border: 1px solid #cbd5e1;
+        border-radius: 5px;
+        margin-bottom: 8px;
+        overflow: hidden;
+        page-break-inside: avoid;
+      }
+      .section-title {
+        background: #f1f5f9;
+        border-bottom: 1px solid #cbd5e1;
+        padding: 4px 8px;
+        font-size: 9.5px;
+        font-weight: 800;
+        color: #1e293b;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+      }
+      .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 9.5px;
+      }
+      .data-table td {
+        padding: 3px 6px;
+        vertical-align: top;
+      }
+      .data-table tr:not(:last-child) td {
+        border-bottom: 1px solid #f1f5f9;
+      }
+      .data-label {
+        color: #64748b;
+        font-weight: 600;
+        width: 38%;
+      }
+      .data-val {
+        color: #0f172a;
+        font-weight: 700;
+      }
+      .font-mono {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      }
+      .font-bold {
+        font-weight: 700;
+      }
+      .text-muted {
+        color: #64748b;
+      }
+      .room-box {
+        border: 1px solid #e2e8f0;
+        border-radius: 4px;
+        padding: 5px;
+        margin-bottom: 5px;
+        background: #fafafa;
+      }
+      .room-box-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 4px;
+        font-size: 9.5px;
+      }
+      .items-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 9px;
+        background: #ffffff;
+      }
+      .items-table th {
+        background: #f1f5f9;
+        color: #475569;
+        font-weight: 800;
+        text-transform: uppercase;
+        font-size: 8px;
+        padding: 3px 5px;
+        border: 1px solid #e2e8f0;
+        text-align: left;
+      }
+      .items-table td {
+        padding: 3px 5px;
+        border: 1px solid #e2e8f0;
+      }
+      .badge {
+        padding: 1px 4px;
+        border-radius: 3px;
+        font-size: 8px;
+        font-weight: 700;
+        text-transform: uppercase;
+      }
+      .badge-primary {
+        background: #fef3c7;
+        color: #92400e;
+        border: 1px solid #fde68a;
+      }
+      .badge-sub {
+        background: #f1f5f9;
+        color: #475569;
+      }
+      .billing-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 2.5px 0;
+        font-size: 9.5px;
+      }
+      .billing-row.border-t {
+        border-top: 1px solid #cbd5e1;
+        padding-top: 4px;
+        margin-top: 2px;
+      }
+      .billing-row.grand-total {
+        border-top: 2px solid #0f172a;
+        font-size: 11px;
+        font-weight: 900;
+        color: #1e1b4b;
+        padding-top: 4px;
+      }
+      .declaration {
+        font-size: 8px;
+        color: #64748b;
+        line-height: 1.35;
+        margin-top: 6px;
+        border: 1px dashed #cbd5e1;
+        padding: 5px 8px;
+        border-radius: 4px;
+        background: #fafafa;
+      }
+      .signatures {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        margin-top: 20px;
+        padding-top: 4px;
+        page-break-inside: avoid;
+      }
+      .sign-box {
+        text-align: center;
+        width: 190px;
+      }
+      .sign-line {
+        border-bottom: 1px solid #0f172a;
+        height: 20px;
+        margin-bottom: 4px;
+      }
+      .sign-label {
+        font-size: 9.5px;
+        font-weight: 800;
+        color: #0f172a;
+      }
+      .sign-sub {
+        font-size: 8px;
+        color: #64748b;
+      }
+      .seal-box {
+        border: 1px dashed #cbd5e1;
+        border-radius: 4px;
+        padding: 6px;
+        text-align: center;
+        font-size: 7.5px;
+        font-weight: 800;
+        color: #94a3b8;
+        letter-spacing: 0.5px;
+      }
+    `;
   }
 
   /* ========================================================================= */
@@ -2992,6 +3381,7 @@
   window.onAssignRoomSelectChange = onAssignRoomSelectChange;
   window.submitRoomAssignment = submitRoomAssignment;
   window.goToTodayArrivals = goToTodayArrivals;
+  window.printGuestDossier = printGuestDossier;
 </script>
 @endpush
 
@@ -3006,6 +3396,11 @@
   }
   .rswipe-select2-drop {
     z-index: 100200 !important;
+  }
+  @media print {
+    body > *:not(#dossier-print-frame) {
+      display: none !important;
+    }
   }
 </style>
 @endpush

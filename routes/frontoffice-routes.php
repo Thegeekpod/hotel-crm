@@ -47,6 +47,7 @@ Route::prefix('front-office')->name('frontoffice.')->middleware('section:frontof
 
     // Checkout Management
     Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout');
+    Route::get('/checkout/lookup', [CheckoutController::class, 'lookupBooking'])->name('checkout.lookup');
     Route::get('/checkout/{id}/details', [CheckoutController::class, 'getDetails'])->name('checkout.details');
     Route::post('/checkout/{id}/settle', [CheckoutController::class, 'settle'])->name('checkout.settle');
     Route::post('/checkout/{id}/checkout', [CheckoutController::class, 'checkout'])->name('checkout.checkout');

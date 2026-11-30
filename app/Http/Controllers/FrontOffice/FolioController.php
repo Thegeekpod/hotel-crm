@@ -1891,4 +1891,138 @@ class FolioController extends Controller
             ], 500);
         }
     }
+
+    /**
+     * Direct Checkout Lookup: Search booking by Room Number, Booking Number, or Phone Number
+     */
+    public function lookupBooking(Request $request)
+    {
+        $by = strtolower(trim($request->query('by', 'room')));
+        $rawQuery = trim($request->query('query', ''));
+
+        if ($rawQuery === '') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Please enter a search value.',
+            ], 422);
+        }
+
+        $cleanRoom = preg_replace('/^[rR]\s*/', '', $rawQuery);
+        $cleanResId = preg_replace('/^RES-/i', '', $rawQuery);
+
+        $baseQuery = Booking::with([
+            'guest.title',
+            'room',
+            'additionalBookings.guest.title',
+            'additionalBookings.room',
+        ])
+        ->whereNull('primary_booking_id');
+
+        if ($by === 'room') {
+            $baseQuery->where(function ($q) use ($cleanRoom, $rawQuery) {
+                $q->whereHas('room', function ($rq) use ($cleanRoom, $rawQuery) {
+                    $rq->where('room_number', $cleanRoom)
+                       ->orWhere('room_number', $rawQuery);
+                })->orWhereHas('additionalBookings.room', function ($arq) use ($cleanRoom, $rawQuery) {
+                    $arq->where('room_number', $cleanRoom)
+                        ->orWhere('room_number', $rawQuery);
+                });
+            });
+        } elseif ($by === 'booking') {
+            $baseQuery->where(function ($q) use ($rawQuery, $cleanResId) {
+                $q->where('reserve_id', 'like', "%{$rawQuery}%")
+                  ->orWhere('settle_number', 'like', "%{$rawQuery}%");
+                if (is_numeric($cleanResId)) {
+                    $q->orWhere('id', (int)$cleanResId);
+                }
+            });
+        } elseif ($by === 'phone') {
+            $baseQuery->where(function ($q) use ($rawQuery) {
+                $q->whereHas('guest', function ($gq) use ($rawQuery) {
+                    $gq->where('mobile', 'like', "%{$rawQuery}%");
+                })->orWhereHas('additionalBookings.guest', function ($agq) use ($rawQuery) {
+                    $agq->where('mobile', 'like', "%{$rawQuery}%");
+                });
+            });
+        } else {
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid search type.',
+            ], 422);
+        }
+
+        $candidates = $baseQuery
+            ->orderByRaw("CASE
+                WHEN status = 'Checked In' THEN 1
+                WHEN status = 'Stay Over' THEN 2
+                WHEN status = 'Arrived' THEN 3
+                WHEN status = 'Settlement Done' THEN 4
+                WHEN status = 'Confirmed' THEN 5
+                WHEN status = 'Checked Out' THEN 6
+                ELSE 7
+            END ASC")
+            ->orderBy('id', 'desc')
+            ->limit(10)
+            ->get();
+
+        if ($candidates->isEmpty()) {
+            $labelMap = [
+                'room' => 'Room Number',
+                'booking' => 'Booking Number',
+                'phone' => 'Phone Number',
+            ];
+            return response()->json([
+                'success' => false,
+                'message' => "No reservation found for {$labelMap[$by]} \"{$rawQuery}\".",
+            ], 404);
+        }
+
+        $topBooking = Booking::with([
+            'guest.title',
+            'guest.nationality',
+            'guest.idCardType',
+            'guest.company',
+            'company',
+            'room.floorRelation',
+            'room.categoryRelation',
+            'room.beddingConfigRelation',
+            'registrationType',
+            'reservationMode',
+            'plan',
+            'payments.paymentMode',
+            'settlements.paymentMode',
+            'additionalBookings.guest.title',
+            'additionalBookings.guest.nationality',
+            'additionalBookings.guest.idCardType',
+            'additionalBookings.room.floorRelation',
+            'additionalBookings.room.categoryRelation',
+            'additionalBookings.room.beddingConfigRelation',
+            'roomServiceOrders.items',
+        ])->find($candidates->first()->id);
+
+        $matches = $candidates->map(function ($b) {
+            $roomNums = collect([$b->room?->room_number])
+                ->concat($b->additionalBookings->pluck('room.room_number'))
+                ->filter()
+                ->unique()
+                ->values()
+                ->implode(', ');
+            $gName = ($b->guest?->title?->name ? $b->guest->title->name . ' ' : '') . ($b->guest?->guest_name ?? 'Guest');
+            return [
+                'id' => $b->id,
+                'reserve_id' => $b->reserve_id ?: ('RES-' . $b->id),
+                'guest_name' => $gName,
+                'mobile' => $b->guest?->mobile ?: '-',
+                'rooms' => $roomNums ?: 'Unassigned',
+                'status' => $b->status,
+                'checkin_date' => $b->checkin_date ? $b->checkin_date->format('d M Y') : ($b->reserve_date ? $b->reserve_date->format('d M Y') : '-'),
+            ];
+        })->values();
+
+        return response()->json([
+            'success' => true,
+            'folio' => $this->formatFolioData($topBooking),
+            'matches' => $matches,
+        ]);
+    }
 }

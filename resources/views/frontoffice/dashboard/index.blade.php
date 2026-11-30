@@ -169,12 +169,7 @@
       </div>
       @endif
 
-      <!-- Expected Arrival 
-      <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 hover:bg-cyan-50/80 border border-slate-100 hover:border-cyan-200 text-xs font-bold stat-strip cursor-pointer transition-all active:scale-[0.98] group" onclick="openStatsDrilldownModal('expected_arrival')" title="Click to view Expected Arrivals for today">
-        <span class="flex items-center gap-2 text-slate-600 group-hover:text-cyan-700 lbl"><i class="fa-solid fa-plane-arrival text-cyan-500"></i>Expected Arrival</span>
-        <span class="font-mono text-slate-900 group-hover:text-cyan-700 font-extrabold val">{{ $stats['expected_arrival'] }}</span>
-      </div>
-      -->
+
 
       <!-- Today's In -->
       <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 hover:bg-emerald-50/80 border border-slate-100 hover:border-emerald-200 text-xs font-bold stat-strip cursor-pointer transition-all active:scale-[0.98] group" onclick="openStatsDrilldownModal('checked_in')" title="Click to view guests who checked in today">

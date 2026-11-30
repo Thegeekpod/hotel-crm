@@ -41,6 +41,14 @@
             @endif
           </div>
         </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button"
+                  onclick="openDirectCheckoutModal()"
+                  class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-700 hover:to-rose-800 text-white text-xs font-extrabold shadow-sm hover:shadow transition-all cursor-pointer active:scale-[0.98]">
+            <i class="fa-solid fa-bolt"></i>
+            <span>Direct Checkout</span>
+          </button>
+        </div>
       </div>
     </div>
 
@@ -1082,6 +1090,7 @@
 <div id="folio-print-area" class="hidden"></div>
 
 @include('frontoffice.includes.extend-stay-modal')
+@include('frontoffice.includes.direct-checkout-modal')
 
 @endsection
 

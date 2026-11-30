@@ -29,6 +29,7 @@ use App\Models\Plan;
 use App\Models\GuestUploadSession;
 use App\Models\FoodAdvance;
 use App\Services\FoodAdvanceService;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -386,10 +387,20 @@ class DashboardController extends Controller
             'vacant' => $vacantCount,
             'physical_vacant' => $physicalVacantCount,
             'arrival_hold' => $unassignedArrivalsCount,
-            'expected_arrival' => Booking::whereDate('reserve_date', $selectedDate)->where('status', 'Confirmed')->count(),
+            'expected_arrival' => Booking::where(function ($q) use ($selectedDate) {
+                $q->whereDate('checkin_date', $selectedDate)
+                  ->orWhere(function ($sub) use ($selectedDate) {
+                      $sub->whereNull('checkin_date')->whereDate('reserve_date', $selectedDate);
+                  });
+            })->where('status', 'Confirmed')->count(),
             'expected_departure' => Booking::whereDate('checkout_date', $selectedDate)->whereIn('status', ['Stay Over', 'Arrived', 'Checked In', 'Settlement Done'])->count(),
             'rooms_to_sale' => $vacantCount,
-            'checked_in' => Booking::whereDate('reserve_date', $selectedDate)->whereIn('status', ['Arrived', 'Stay Over', 'Checked In', 'Settlement Done'])->count(),
+            'checked_in' => Booking::where(function ($q) use ($selectedDate) {
+                $q->whereDate('checkin_date', $selectedDate)
+                  ->orWhere(function ($sub) use ($selectedDate) {
+                      $sub->whereNull('checkin_date')->whereDate('reserve_date', $selectedDate);
+                  });
+            })->whereIn('status', ['Arrived', 'Stay Over', 'Checked In', 'Settlement Done'])->count(),
             'checked_out' => Booking::whereDate('checkout_date', $selectedDate)->where('status', 'Checked Out')->count(),
             'total_pax' => $totalPax > 0 ? $totalPax : 0,
             'cleaned_ratio' => $cleanRatio,
@@ -2106,6 +2117,425 @@ class DashboardController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to add guest: ' . $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    /**
+     * Get dynamic drill-down data for front office dashboard right sidebar statistics
+     */
+    public function getDrilldownData(Request $request)
+    {
+        try {
+            $type = strtolower($request->query('type', 'occupied'));
+            $dateParam = $request->query('date');
+            $selectedDate = $dateParam ? Carbon::parse($dateParam)->toDateString() : now()->toDateString();
+
+            // 1. Process all rooms with HK, OP, and active bookings matching index() logic
+            $dbRooms = Room::with([
+                'floorRelation',
+                'categoryRelation',
+                'beddingConfigRelation',
+                'housekeepingHistories.housekeepingStatus',
+                'operationalHistories.operationalStatus',
+            ])->orderByRaw('CAST(room_number AS UNSIGNED) ASC, room_number ASC')->get();
+
+            $activeGuestsByRoom = Booking::where(function ($q) use ($selectedDate) {
+                $q->where(function ($sub) use ($selectedDate) {
+                    $sub->whereDate('checkin_date', '<=', $selectedDate)
+                        ->orWhere(function ($sub2) use ($selectedDate) {
+                            $sub2->whereNull('checkin_date')->whereDate('reserve_date', '<=', $selectedDate);
+                        });
+                })
+                ->where(function ($co) use ($selectedDate) {
+                    $co->whereDate('checkout_date', '>=', $selectedDate)
+                       ->orWhereNull('checkout_date');
+                });
+            })
+            ->whereIn('status', ['Confirmed', 'Arrived', 'Stay Over', 'Checked In', 'Settlement Done'])
+            ->with(['guest.title', 'additionalBookings.guest', 'plan'])
+            ->orderByRaw("CASE WHEN status = 'Checked In' THEN 1 WHEN status = 'Stay Over' THEN 2 WHEN status = 'Arrived' THEN 3 WHEN status = 'Confirmed' THEN 4 ELSE 5 END")
+            ->orderBy('id', 'desc')
+            ->get()
+            ->groupBy('room_id');
+
+            $processedRooms = [];
+            foreach ($dbRooms as $r) {
+                $latestOp = $r->operationalHistories->sortByDesc('id')->first();
+                $latestHk = $r->housekeepingHistories->sortByDesc('id')->first();
+                $opName = $latestOp?->operationalStatus?->name ?? '';
+                $hkName = $latestHk?->housekeepingStatus?->name ?? '';
+
+                $isOpBlocked = (bool)preg_match('/block|blok|maintenance|order/i', $opName);
+                $isCleanHk = (bool)preg_match('/clean|sanit|ready|inspect/i', $hkName) && stripos($hkName, 'Dirty') === false;
+                $isDirtyHk = stripos($hkName, 'Dirty') !== false || ($latestHk && $latestHk->status === 'pending' && !$isCleanHk);
+
+                $activeGuests = $activeGuestsByRoom->get($r->id, collect());
+                $primaryBooking = $activeGuests->first();
+                $guest = $primaryBooking?->guest;
+
+                if ($isOpBlocked) {
+                    $status = 'blocked';
+                    $cleaning = 'Blocked';
+                } elseif ($primaryBooking) {
+                    $status = 'occupied';
+                    $cleaning = $isDirtyHk ? 'Dirty' : 'Cleaned';
+                } elseif ($isDirtyHk) {
+                    $status = 'dirty';
+                    $cleaning = 'Dirty';
+                } elseif ($r->status === 'Inactive' && empty($opName)) {
+                    $status = 'blocked';
+                    $cleaning = 'Blocked';
+                } else {
+                    $status = 'available';
+                    $cleaning = 'Cleaned';
+                }
+
+                $additionalGuests = [];
+                if ($primaryBooking && $primaryBooking->additionalBookings) {
+                    foreach ($primaryBooking->additionalBookings as $ab) {
+                        if ($ab->guest) {
+                            $additionalGuests[] = [
+                                'name' => trim(($ab->guest->title?->name ? $ab->guest->title->name . ' ' : '') . $ab->guest->guest_name),
+                                'mobile' => $ab->guest->mobile ?? '-',
+                            ];
+                        }
+                    }
+                }
+
+                $guestFullName = $guest ? trim(($guest->title?->name ? $guest->title->name . ' ' : '') . $guest->guest_name) : null;
+
+                $processedRooms[] = [
+                    'id' => $r->id,
+                    'room_id' => $r->id,
+                    'room_number' => (string)$r->room_number,
+                    'floor' => $r->floorRelation?->floor ? 'Floor ' . $r->floorRelation->floor : ('Floor ' . ($r->floor ?? '1')),
+                    'category' => $r->categoryRelation?->name ?? $r->category ?? 'Deluxe',
+                    'bedding' => $r->beddingConfigRelation?->name ?? $r->bedding_config ?? 'Queen Bed',
+                    'rate' => (float)($r->rate > 0 ? $r->rate : 3500),
+                    'status' => $status,
+                    'cleaning' => $cleaning,
+                    'housekeeping_status' => $hkName ?: ($status === 'dirty' ? 'Dirty / Housekeeping Due' : 'Cleaned & Inspected'),
+                    'operational_status' => $opName ?: ($status === 'blocked' ? 'Out of Order / Blocked' : 'Active In-Service'),
+                    'is_occupied' => ($status === 'occupied'),
+                    'is_clean' => ($status === 'available' || $cleaning === 'Cleaned'),
+                    'is_dirty' => ($status === 'dirty' || $cleaning === 'Dirty'),
+                    'is_blocked' => ($status === 'blocked'),
+                    'booking_id' => $primaryBooking?->id,
+                    'reserve_id' => $primaryBooking?->reserve_id ?: ($primaryBooking ? ('RES-' . $primaryBooking->id) : null),
+                    'guest_name' => $guestFullName,
+                    'guest_mobile' => $guest?->mobile ?? '-',
+                    'guest_city' => $guest?->city ?? '',
+                    'checkin_date' => $primaryBooking?->checkin_date ? $primaryBooking->checkin_date->format('d M, Y') : ($primaryBooking?->reserve_date ? $primaryBooking->reserve_date->format('d M, Y') : null),
+                    'checkout_date' => $primaryBooking?->checkout_date ? $primaryBooking->checkout_date->format('d M, Y') : null,
+                    'total_nights' => (int)($primaryBooking?->total_nights ?? 1),
+                    'balance' => (float)($primaryBooking?->balance ?? 0),
+                    'advance' => (float)($primaryBooking?->advance_amount ?? 0),
+                    'payable' => (float)($primaryBooking?->payable_amount ?? 0),
+                    'pax_count' => 1 + count($additionalGuests),
+                    'additional_guests' => $additionalGuests,
+                ];
+            }
+
+            // 2. Unassigned Arrivals (holding inventory)
+            $unassignedArrivals = Booking::with(['guest.title', 'categoryRelation', 'plan'])
+                ->where(function ($q) use ($selectedDate) {
+                    $q->whereDate('reserve_date', '<=', $selectedDate)
+                      ->where(function ($co) use ($selectedDate) {
+                          $co->whereDate('checkout_date', '>=', $selectedDate)
+                             ->orWhereNull('checkout_date');
+                      });
+                })
+                ->whereNull('room_id')
+                ->whereIn('status', ['Confirmed', 'Arrived', 'Stay Over'])
+                ->get()
+                ->map(function ($b) {
+                    $g = $b->guest;
+                    return [
+                        'id' => $b->id,
+                        'booking_id' => $b->id,
+                        'reserve_id' => $b->reserve_id ?: ('RES-' . $b->id),
+                        'guest_name' => $g ? trim(($g->title?->name ? $g->title->name . ' ' : '') . $g->guest_name) : 'Guest',
+                        'mobile' => $g?->mobile ?? '-',
+                        'city' => $g?->city ?? '',
+                        'category' => $b->categoryRelation?->name ?? 'Standard',
+                        'plan_name' => $b->plan_name ?: ($b->plan?->plan_name ?? 'EP'),
+                        'checkin_date' => $b->checkin_date ? $b->checkin_date->format('d M, Y') : ($b->reserve_date ? $b->reserve_date->format('d M, Y') : '-'),
+                        'checkout_date' => $b->checkout_date ? $b->checkout_date->format('d M, Y') : '-',
+                        'nights' => (int)($b->total_nights ?? 1),
+                        'advance' => (float)$b->advance_amount,
+                        'balance' => (float)$b->balance,
+                        'status' => $b->status,
+                        'room_number' => 'Unassigned (Hold)',
+                    ];
+                });
+
+            // 3. Expected Arrivals today
+            $expectedArrivals = Booking::with(['guest.title', 'room.categoryRelation', 'categoryRelation', 'plan'])
+                ->where(function ($q) use ($selectedDate) {
+                    $q->whereDate('checkin_date', $selectedDate)
+                      ->orWhere(function ($sub) use ($selectedDate) {
+                          $sub->whereNull('checkin_date')->whereDate('reserve_date', $selectedDate);
+                      });
+                })
+                ->where('status', 'Confirmed')
+                ->get()
+                ->map(function ($b) {
+                    $g = $b->guest;
+                    return [
+                        'id' => $b->id,
+                        'booking_id' => $b->id,
+                        'reserve_id' => $b->reserve_id ?: ('RES-' . $b->id),
+                        'guest_name' => $g ? trim(($g->title?->name ? $g->title->name . ' ' : '') . $g->guest_name) : 'Guest',
+                        'mobile' => $g?->mobile ?? '-',
+                        'city' => $g?->city ?? '',
+                        'room_number' => $b->room?->room_number ? (string)$b->room->room_number : 'Unassigned',
+                        'category' => $b->room?->categoryRelation?->name ?? ($b->categoryRelation?->name ?? 'Standard'),
+                        'checkin_time' => $b->checkin_time ?: ($b->reserve_time ?: '11:00 AM'),
+                        'checkin_date' => $b->checkin_date ? $b->checkin_date->format('d M, Y') : ($b->reserve_date ? $b->reserve_date->format('d M, Y') : '-'),
+                        'checkout_date' => $b->checkout_date ? $b->checkout_date->format('d M, Y') : '-',
+                        'nights' => (int)($b->total_nights ?? 1),
+                        'advance' => (float)$b->advance_amount,
+                        'balance' => (float)$b->balance,
+                        'status' => $b->status,
+                    ];
+                });
+
+            // 4. Today's In (Checked In)
+            $todaysIn = Booking::with(['guest.title', 'room.categoryRelation', 'categoryRelation', 'plan'])
+                ->where(function ($q) use ($selectedDate) {
+                    $q->whereDate('checkin_date', $selectedDate)
+                      ->orWhere(function ($sub) use ($selectedDate) {
+                          $sub->whereNull('checkin_date')->whereDate('reserve_date', $selectedDate);
+                      });
+                })
+                ->whereIn('status', ['Arrived', 'Stay Over', 'Checked In', 'Settlement Done'])
+                ->get()
+                ->map(function ($b) {
+                    $g = $b->guest;
+                    $cIn = $b->checkin_date ? ($b->checkin_date instanceof \Carbon\Carbon ? $b->checkin_date->format('d M, Y') : \Carbon\Carbon::parse($b->checkin_date)->format('d M, Y')) : ($b->reserve_date ? ($b->reserve_date instanceof \Carbon\Carbon ? $b->reserve_date->format('d M, Y') : \Carbon\Carbon::parse($b->reserve_date)->format('d M, Y')) : '-');
+                    $cOut = $b->checkout_date ? ($b->checkout_date instanceof \Carbon\Carbon ? $b->checkout_date->format('d M, Y') : \Carbon\Carbon::parse($b->checkout_date)->format('d M, Y')) : '-';
+                    return [
+                        'id' => $b->id,
+                        'booking_id' => $b->id,
+                        'reserve_id' => $b->reserve_id ?: ('RES-' . $b->id),
+                        'guest_name' => $g ? trim(($g->title?->name ? $g->title->name . ' ' : '') . $g->guest_name) : 'Guest',
+                        'mobile' => $g?->mobile ?? '-',
+                        'city' => $g?->city ?? '',
+                        'room_number' => $b->room?->room_number ? (string)$b->room->room_number : 'Assigned',
+                        'category' => $b->room?->categoryRelation?->name ?? ($b->categoryRelation?->name ?? 'Standard'),
+                        'checkin_time' => $b->checkin_time ?: ($b->reserve_time ?: '11:00 AM'),
+                        'checkin_date' => $cIn,
+                        'checkout_date' => $cOut,
+                        'nights' => (int)($b->total_nights ?? 1),
+                        'advance' => (float)$b->advance_amount,
+                        'balance' => (float)$b->balance,
+                        'status' => $b->status,
+                    ];
+                });
+
+            // 5. Today's Out (Departures)
+            $todaysOut = Booking::with(['guest.title', 'room.categoryRelation', 'categoryRelation', 'plan'])
+                ->where(function ($q) use ($selectedDate) {
+                    $q->whereDate('checkout_date', $selectedDate)
+                      ->orWhere(function ($sub) use ($selectedDate) {
+                          $sub->where('status', 'Checked Out')
+                              ->whereDate('updated_at', $selectedDate);
+                      });
+                })
+                ->get()
+                ->map(function ($b) {
+                    $g = $b->guest;
+                    $cIn = $b->checkin_date ? ($b->checkin_date instanceof \Carbon\Carbon ? $b->checkin_date->format('d M, Y') : \Carbon\Carbon::parse($b->checkin_date)->format('d M, Y')) : ($b->reserve_date ? ($b->reserve_date instanceof \Carbon\Carbon ? $b->reserve_date->format('d M, Y') : \Carbon\Carbon::parse($b->reserve_date)->format('d M, Y')) : '-');
+                    $cOut = $b->checkout_date ? ($b->checkout_date instanceof \Carbon\Carbon ? $b->checkout_date->format('d M, Y') : \Carbon\Carbon::parse($b->checkout_date)->format('d M, Y')) : '-';
+                    return [
+                        'id' => $b->id,
+                        'booking_id' => $b->id,
+                        'reserve_id' => $b->reserve_id ?: ('RES-' . $b->id),
+                        'guest_name' => $g ? trim(($g->title?->name ? $g->title->name . ' ' : '') . $g->guest_name) : 'Guest',
+                        'mobile' => $g?->mobile ?? '-',
+                        'city' => $g?->city ?? '',
+                        'room_number' => $b->room?->room_number ? (string)$b->room->room_number : '-',
+                        'category' => $b->room?->categoryRelation?->name ?? ($b->categoryRelation?->name ?? 'Standard'),
+                        'checkout_time' => $b->checkout_time ?: '11:00 AM',
+                        'checkin_date' => $cIn,
+                        'checkout_date' => $cOut,
+                        'nights' => (int)($b->total_nights ?? 1),
+                        'balance' => (float)$b->balance,
+                        'status' => $b->status,
+                        'is_settled' => (float)$b->balance <= 0.01,
+                    ];
+                });
+
+            // 6. Total Pax Directory (all residing guests and additional occupants)
+            $totalPaxList = [];
+            foreach ($processedRooms as $prm) {
+                if ($prm['is_occupied']) {
+                    $totalPaxList[] = [
+                        'room_number' => $prm['room_number'],
+                        'category' => $prm['category'],
+                        'floor' => $prm['floor'],
+                        'guest_name' => $prm['guest_name'],
+                        'mobile' => $prm['guest_mobile'],
+                        'city' => $prm['guest_city'],
+                        'pax_count' => $prm['pax_count'],
+                        'additional_guests' => $prm['additional_guests'],
+                        'checkin_date' => $prm['checkin_date'],
+                        'checkout_date' => $prm['checkout_date'],
+                        'booking_id' => $prm['booking_id'],
+                        'reserve_id' => $prm['reserve_id'],
+                        'balance' => $prm['balance'],
+                    ];
+                }
+            }
+            foreach ($unassignedArrivals as $ua) {
+                $totalPaxList[] = [
+                    'room_number' => 'Unassigned (Hold)',
+                    'category' => $ua['category'],
+                    'floor' => '-',
+                    'guest_name' => $ua['guest_name'],
+                    'mobile' => $ua['mobile'],
+                    'city' => $ua['city'],
+                    'pax_count' => 2,
+                    'additional_guests' => [],
+                    'checkin_date' => $ua['checkin_date'],
+                    'checkout_date' => $ua['checkout_date'],
+                    'booking_id' => $ua['id'],
+                    'reserve_id' => $ua['reserve_id'],
+                    'balance' => $ua['balance'],
+                ];
+            }
+
+            // Groupings for drilldown
+            $occupiedRooms = array_values(array_filter($processedRooms, fn($r) => $r['is_occupied']));
+            $cleanRooms = array_values(array_filter($processedRooms, fn($r) => $r['is_clean'] && !$r['is_blocked'] && !$r['is_occupied']));
+            $dirtyRooms = array_values(array_filter($processedRooms, fn($r) => $r['is_dirty'] && !$r['is_blocked'] && !$r['is_occupied']));
+            $blockedRooms = array_values(array_filter($processedRooms, fn($r) => $r['is_blocked']));
+
+            $counts = [
+                'occupied' => count($occupiedRooms) + count($unassignedArrivals),
+                'physical_occupied' => count($occupiedRooms),
+                'arrival_hold' => count($unassignedArrivals),
+                'expected_arrival' => count($expectedArrivals),
+                'checked_in' => count($todaysIn),
+                'checked_out' => count($todaysOut),
+                'total_pax' => array_sum(array_column($totalPaxList, 'pax_count')),
+                'cleaned' => count($cleanRooms) + count($occupiedRooms),
+                'available' => count($cleanRooms),
+                'dirty' => count($dirtyRooms),
+                'blocked' => count($blockedRooms),
+                'total_rooms' => count($processedRooms),
+            ];
+
+            // Resolve target view metadata and records according to requested type
+            $viewMode = 'guest';
+            $title = '';
+            $subtitle = '';
+            $badgeColor = 'indigo';
+            $items = [];
+
+            switch ($type) {
+                case 'occupied':
+                case 'occ':
+                    $viewMode = 'room';
+                    $title = 'Occupied Rooms & Residing Guests';
+                    $subtitle = count($occupiedRooms) . ' room(s) actively occupied (' . $counts['occupied'] . ' reserved including arrival holds)';
+                    $badgeColor = 'rose';
+                    $items = $occupiedRooms;
+                    break;
+
+                case 'cleaned':
+                case 'clean':
+                    $viewMode = 'room';
+                    $title = 'Cleaned & Ready Rooms';
+                    $subtitle = count($cleanRooms) . ' vacant room(s) cleaned & inspected for arrivals';
+                    $badgeColor = 'emerald';
+                    $items = $cleanRooms;
+                    break;
+
+                case 'dirty':
+                    $viewMode = 'room';
+                    $title = 'Dirty / Housekeeping Due Rooms';
+                    $subtitle = count($dirtyRooms) . ' room(s) require cleaning or inspection';
+                    $badgeColor = 'amber';
+                    $items = $dirtyRooms;
+                    break;
+
+                case 'blocked':
+                case 'block':
+                    $viewMode = 'room';
+                    $title = 'Blocked / Out of Order Rooms';
+                    $subtitle = count($blockedRooms) . ' room(s) currently under maintenance or blocked';
+                    $badgeColor = 'slate';
+                    $items = $blockedRooms;
+                    break;
+
+                case 'arrival_hold':
+                    $viewMode = 'guest';
+                    $title = 'Arrivals Holding Room Inventory';
+                    $subtitle = count($unassignedArrivals) . ' confirmed arrival(s) holding rooms without assignment';
+                    $badgeColor = 'amber';
+                    $items = $unassignedArrivals;
+                    break;
+
+                case 'expected_arrival':
+                    $viewMode = 'guest';
+                    $title = 'Expected Arrivals for ' . Carbon::parse($selectedDate)->format('d M, Y');
+                    $subtitle = count($expectedArrivals) . ' guest(s) expected to arrive';
+                    $badgeColor = 'cyan';
+                    $items = $expectedArrivals;
+                    break;
+
+                case 'checked_in':
+                case 'today_in':
+                    $viewMode = 'guest';
+                    $title = 'Today\'s Checked-In Guests';
+                    $subtitle = count($todaysIn) . ' check-in record(s) on ' . Carbon::parse($selectedDate)->format('d M, Y');
+                    $badgeColor = 'emerald';
+                    $items = $todaysIn;
+                    break;
+
+                case 'checked_out':
+                case 'today_out':
+                    $viewMode = 'guest';
+                    $title = 'Today\'s Departures & Checked-Out';
+                    $subtitle = count($todaysOut) . ' checkout record(s) on ' . Carbon::parse($selectedDate)->format('d M, Y');
+                    $badgeColor = 'rose';
+                    $items = $todaysOut;
+                    break;
+
+                case 'total_pax':
+                    $viewMode = 'guest';
+                    $title = 'Total Residing Pax & Occupants';
+                    $subtitle = $counts['total_pax'] . ' total guest occupant(s) across in-house rooms';
+                    $badgeColor = 'indigo';
+                    $items = $totalPaxList;
+                    break;
+
+                case 'occupancy':
+                default:
+                    $viewMode = 'room';
+                    $title = 'Hotel Sagar Sonnet - Live Occupancy Directory';
+                    $subtitle = $counts['occupied'] . '/' . $counts['total_rooms'] . ' Rooms Occupied (' . ($counts['total_rooms'] > 0 ? round(($counts['occupied'] / $counts['total_rooms']) * 100, 1) : 0) . '%)';
+                    $badgeColor = 'indigo';
+                    $items = $processedRooms;
+                    break;
+            }
+
+            return response()->json([
+                'success' => true,
+                'type' => $type,
+                'view_mode' => $viewMode,
+                'title' => $title,
+                'subtitle' => $subtitle,
+                'badge_color' => $badgeColor,
+                'counts' => $counts,
+                'items' => $items,
+            ]);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to load drilldown data: ' . $e->getMessage(),
             ], 500);
         }
     }

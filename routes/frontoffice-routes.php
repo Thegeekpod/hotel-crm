@@ -16,6 +16,7 @@ Route::prefix('front-office')->name('frontoffice.')->middleware('section:frontof
     Route::get('/', [DashboardController::class, 'index'])->name('index');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/fdesk', [DashboardController::class, 'index'])->name('fdesk');
+    Route::get('/dashboard-drilldown', [DashboardController::class, 'getDrilldownData'])->name('dashboard.drilldown');
 
     Route::get('/arrivals', [ArrivalController::class, 'index'])->name('arrivals');
     Route::post('/arrivals/{id}/status', [ArrivalController::class, 'updateStatus'])->name('arrivals.update-status');

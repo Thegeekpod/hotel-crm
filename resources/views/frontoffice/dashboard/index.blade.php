@@ -150,56 +150,70 @@
 
   <!-- Right Sidebar: Statistics & Occupancy Pie Chart (Sticky on Desktop) -->
   <aside class="w-full lg:w-72 bg-white border border-slate-200 rounded-2xl shadow-xs p-4 flex flex-col gap-3 shrink-0 lg:sticky lg:top-18 lg:self-start max-h-[calc(100vh-5.5rem)] overflow-y-auto scrollbar-none z-20 pms-stats-sidebar">
-    <div class="bg-linear-to-r from-amber-500 to-amber-600 text-slate-950 font-black text-xs uppercase tracking-wider px-3 py-2 rounded-xl flex items-center justify-center gap-1.5 shadow-xs stats-gold-top">
+    <div class="bg-linear-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-black text-xs uppercase tracking-wider px-3 py-2 rounded-xl flex items-center justify-center gap-1.5 shadow-xs stats-gold-top cursor-pointer transition-all active:scale-[0.99]" onclick="openStatsDrilldownModal('occupancy')" title="Click to view full room occupancy directory">
       <i class="fa-solid fa-crown text-amber-100"></i> SAGAR SONNET
     </div>
 
     <div class="flex flex-col gap-1.5 stats-rows-list">
-      <div class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-100 text-xs font-bold stat-strip">
-        <span class="flex items-center gap-2 text-slate-600 lbl"><i class="fa-solid fa-bed text-rose-500"></i>Occupied</span>
-        <span class="font-mono text-slate-900 val">{{ $stats['occupied'] }}</span>
+      <!-- Occupied -->
+      <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 hover:bg-rose-50/80 border border-slate-100 hover:border-rose-200 text-xs font-bold stat-strip cursor-pointer transition-all active:scale-[0.98] group" onclick="openStatsDrilldownModal('occupied')" title="Click to view all Occupied Rooms & Residing Guests">
+        <span class="flex items-center gap-2 text-slate-600 group-hover:text-rose-700 lbl"><i class="fa-solid fa-bed text-rose-500"></i>Occupied</span>
+        <span class="font-mono text-slate-900 group-hover:text-rose-700 font-extrabold val">{{ $stats['occupied'] }}</span>
       </div>
+
+      <!-- Arrivals Hold (visible if there are unassigned confirmed arrivals) -->
       @if(!empty($stats['arrival_hold']) && $stats['arrival_hold'] > 0)
-      <div class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-xs font-bold stat-strip" title="{{ $stats['arrival_hold'] }} unassigned arrival(s) holding room inventory">
-        <span class="flex items-center gap-2 text-amber-800 lbl"><i class="fa-solid fa-clock text-amber-600"></i>Arrivals Hold</span>
-        <span class="font-mono text-amber-900 font-extrabold val">{{ $stats['arrival_hold'] }}</span>
+      <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100/80 border border-amber-200 hover:border-amber-300 text-xs font-bold stat-strip cursor-pointer transition-all active:scale-[0.98] group" onclick="openStatsDrilldownModal('arrival_hold')" title="{{ $stats['arrival_hold'] }} unassigned arrival(s) holding room inventory - Click to view">
+        <span class="flex items-center gap-2 text-amber-800 group-hover:text-amber-950 lbl"><i class="fa-solid fa-clock text-amber-600"></i>Arrivals Hold</span>
+        <span class="font-mono text-amber-900 group-hover:text-amber-950 font-black val">{{ $stats['arrival_hold'] }}</span>
       </div>
       @endif
-      <div class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-100 text-xs font-bold stat-strip">
-        <span class="flex items-center gap-2 text-slate-600 lbl"><i class="fa-solid fa-plane-arrival text-cyan-500"></i>Expected Arrival</span>
-        <span class="font-mono text-slate-900 val">{{ $stats['expected_arrival'] }}</span>
+
+      <!-- Expected Arrival 
+      <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 hover:bg-cyan-50/80 border border-slate-100 hover:border-cyan-200 text-xs font-bold stat-strip cursor-pointer transition-all active:scale-[0.98] group" onclick="openStatsDrilldownModal('expected_arrival')" title="Click to view Expected Arrivals for today">
+        <span class="flex items-center gap-2 text-slate-600 group-hover:text-cyan-700 lbl"><i class="fa-solid fa-plane-arrival text-cyan-500"></i>Expected Arrival</span>
+        <span class="font-mono text-slate-900 group-hover:text-cyan-700 font-extrabold val">{{ $stats['expected_arrival'] }}</span>
       </div>
-      <div class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-100 text-xs font-bold stat-strip">
-        <span class="flex items-center gap-2 text-slate-600 lbl"><i class="fa-solid fa-arrow-right-to-bracket text-emerald-600"></i>Today's In</span>
-        <span class="font-mono text-slate-900 val">{{ $stats['checked_in'] }}</span>
+      -->
+
+      <!-- Today's In -->
+      <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 hover:bg-emerald-50/80 border border-slate-100 hover:border-emerald-200 text-xs font-bold stat-strip cursor-pointer transition-all active:scale-[0.98] group" onclick="openStatsDrilldownModal('checked_in')" title="Click to view guests who checked in today">
+        <span class="flex items-center gap-2 text-slate-600 group-hover:text-emerald-700 lbl"><i class="fa-solid fa-arrow-right-to-bracket text-emerald-600"></i>Today's In</span>
+        <span class="font-mono text-slate-900 group-hover:text-emerald-700 font-extrabold val">{{ $stats['checked_in'] }}</span>
       </div>
-      <div class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-100 text-xs font-bold stat-strip">
-        <span class="flex items-center gap-2 text-slate-600 lbl"><i class="fa-solid fa-arrow-right-from-bracket text-rose-500"></i>Today's Out</span>
-        <span class="font-mono text-slate-900 val">{{ $stats['checked_out'] }}</span>
+
+      <!-- Today's Out -->
+      <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 hover:bg-rose-50/80 border border-slate-100 hover:border-rose-200 text-xs font-bold stat-strip cursor-pointer transition-all active:scale-[0.98] group" onclick="openStatsDrilldownModal('checked_out')" title="Click to view guests departing today">
+        <span class="flex items-center gap-2 text-slate-600 group-hover:text-rose-700 lbl"><i class="fa-solid fa-arrow-right-from-bracket text-rose-500"></i>Today's Out</span>
+        <span class="font-mono text-slate-900 group-hover:text-rose-700 font-extrabold val">{{ $stats['checked_out'] }}</span>
       </div>
-      <div class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-100 text-xs font-bold stat-strip">
-        <span class="flex items-center gap-2 text-slate-600 lbl"><i class="fa-solid fa-user-group text-indigo-500"></i>Total Pax</span>
-        <span class="font-mono text-slate-900 val">{{ $stats['total_pax'] }}</span>
+
+      <!-- Total Pax -->
+      <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 hover:bg-indigo-50/80 border border-slate-100 hover:border-indigo-200 text-xs font-bold stat-strip cursor-pointer transition-all active:scale-[0.98] group" onclick="openStatsDrilldownModal('total_pax')" title="Click to view total in-house occupants & pax directory">
+        <span class="flex items-center gap-2 text-slate-600 group-hover:text-indigo-700 lbl"><i class="fa-solid fa-user-group text-indigo-500"></i>Total Pax</span>
+        <span class="font-mono text-slate-900 group-hover:text-indigo-700 font-extrabold val">{{ $stats['total_pax'] }}</span>
       </div>
-      <div class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-100 text-xs font-bold stat-strip">
-        <span class="flex items-center gap-2 text-slate-600 lbl"><i class="fa-solid fa-broom text-amber-500"></i>Cleaned</span>
-        <span class="font-mono text-slate-900 val">{{ $stats['cleaned_ratio'] }}</span>
+
+      <!-- Cleaned (Static Info) -->
+      <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 border border-slate-100 text-xs font-bold stat-strip select-none" title="Cleaned Rooms: {{ $stats['cleaned_ratio'] }}">
+        <span class="flex items-center gap-2 text-slate-600 lbl"><i class="fa-solid fa-broom text-emerald-500"></i>Cleaned</span>
+        <span class="font-mono text-slate-900 font-extrabold val">{{ $stats['cleaned_ratio'] }}</span>
       </div>
     </div>
 
     <!-- Occupancy & Status Pie Chart Section -->
     <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-col items-center stats-pie-section">
-      <div class="w-full flex justify-between items-center pb-2 mb-2 border-b border-slate-200">
-        <span class="text-[10px] font-black uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+      <div class="w-full flex justify-between items-center pb-2 mb-2 border-b border-slate-200 cursor-pointer group" onclick="openStatsDrilldownModal('occupancy')" title="Click to open Occupancy Directory">
+        <span class="text-[10px] font-black uppercase tracking-wider text-slate-600 group-hover:text-indigo-600 flex items-center gap-1.5 transition-colors">
           <i class="fa-solid fa-chart-pie text-indigo-500"></i> Room Occupancy
         </span>
-        <span class="text-xs font-black text-indigo-700 font-mono">
+        <span class="text-xs font-black text-indigo-700 font-mono group-hover:underline">
           {{ $stats['occupied'] }}/{{ $stats['total'] }}
         </span>
       </div>
 
-      <!-- Donut Chart -->
-      <div class="relative w-28 h-28 my-1 flex items-center justify-center pie-donut-container">
+      <!-- Donut Chart (Clickable) -->
+      <div class="relative w-28 h-28 my-1 flex items-center justify-center pie-donut-container cursor-pointer hover:scale-105 transition-transform" onclick="openStatsDrilldownModal('occupancy')" title="Click to inspect all room statuses">
         <div class="w-full h-full rounded-full shadow-xs" style="background: conic-gradient(
             #e11d48 0% {{ $stats['percentages']['occupied'] }}%,
             #10b981 {{ $stats['percentages']['occupied'] }}% {{ $stats['percentages']['occupied'] + $stats['percentages']['available'] }}%,
@@ -216,7 +230,8 @@
 
       <!-- Breakdown Grid -->
       <div class="grid grid-cols-2 gap-1.5 w-full mt-2">
-        <div class="bg-rose-50/80 border border-rose-200 rounded-lg p-1.5 flex flex-col">
+        <!-- Occ Card (Clickable) -->
+        <div class="bg-rose-50/80 hover:bg-rose-100 border border-rose-200 rounded-lg p-1.5 flex flex-col cursor-pointer transition-all active:scale-[0.98]" onclick="openStatsDrilldownModal('occupied')" title="View Occupied Rooms">
           <div class="flex items-center justify-between text-[10px] font-bold text-rose-800">
             <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> Occ</span>
             <span class="font-mono font-black text-rose-700">{{ $stats['occupied'] }}</span>
@@ -224,7 +239,8 @@
           <div class="text-[9px] font-bold text-rose-600 text-right opacity-80">{{ $stats['percentages']['occupied'] }}%</div>
         </div>
 
-        <div class="bg-emerald-50/80 border border-emerald-200 rounded-lg p-1.5 flex flex-col">
+        <!-- Clean Card (Static, No modal) -->
+        <div class="bg-emerald-50/80 border border-emerald-200 rounded-lg p-1.5 flex flex-col select-none" title="Cleaned & Ready Rooms: {{ $stats['available'] }}">
           <div class="flex items-center justify-between text-[10px] font-bold text-emerald-800">
             <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Clean</span>
             <span class="font-mono font-black text-emerald-700">{{ $stats['available'] }}</span>
@@ -232,7 +248,8 @@
           <div class="text-[9px] font-bold text-emerald-600 text-right opacity-80">{{ $stats['percentages']['available'] }}%</div>
         </div>
 
-        <div class="bg-amber-50/80 border border-amber-200 rounded-lg p-1.5 flex flex-col">
+        <!-- Dirty Card (Clickable) -->
+        <div class="bg-amber-50/80 hover:bg-amber-100 border border-amber-200 rounded-lg p-1.5 flex flex-col cursor-pointer transition-all active:scale-[0.98]" onclick="openStatsDrilldownModal('dirty')" title="View Dirty / Housekeeping Due Rooms">
           <div class="flex items-center justify-between text-[10px] font-bold text-amber-800">
             <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Dirty</span>
             <span class="font-mono font-black text-amber-700">{{ $stats['dirty'] }}</span>
@@ -240,7 +257,8 @@
           <div class="text-[9px] font-bold text-amber-600 text-right opacity-80">{{ $stats['percentages']['dirty'] }}%</div>
         </div>
 
-        <div class="bg-indigo-50/80 border border-indigo-200 rounded-lg p-1.5 flex flex-col">
+        <!-- Block Card (Clickable) -->
+        <div class="bg-indigo-50/80 hover:bg-indigo-100 border border-indigo-200 rounded-lg p-1.5 flex flex-col cursor-pointer transition-all active:scale-[0.98]" onclick="openStatsDrilldownModal('blocked')" title="View Blocked / Maintenance Rooms">
           <div class="flex items-center justify-between text-[10px] font-bold text-indigo-800">
             <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span> Block</span>
             <span class="font-mono font-black text-indigo-700">{{ $stats['blocked'] }}</span>
@@ -348,4 +366,6 @@
     </select>
   </form>
 </footer>
+
+@include('frontoffice.includes.stats-drilldown-modal')
 @endsection

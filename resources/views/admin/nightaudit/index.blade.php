@@ -50,59 +50,59 @@
       </div>
 
       <!-- Top 4 KPI Metrics Row -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
         <!-- Card 1: Completed Audits -->
-        <div class="bg-white p-4.5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between gap-3 hover:shadow-md transition-all">
-          <div>
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Completed Audits</span>
-            <div class="text-2xl font-black font-mono text-purple-600 mt-1">{{ $totalAuditsCount }}</div>
-            <div class="text-[11px] font-semibold text-slate-500 flex items-center gap-1.5 mt-1">
-              <i class="fa-solid fa-lock text-emerald-500 text-[10px]"></i> Archived Locked Audits
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between gap-3 hover:shadow-md transition-all min-w-0">
+          <div class="min-w-0">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block truncate">Completed Audits</span>
+            <div class="text-xl xl:text-2xl font-black font-mono text-purple-600 mt-1 truncate">{{ $totalAuditsCount }}</div>
+            <div class="text-[11px] font-semibold text-slate-500 flex items-center gap-1.5 mt-1 truncate">
+              <i class="fa-solid fa-lock text-emerald-500 text-[10px] shrink-0"></i> <span class="truncate">Archived Locked Audits</span>
             </div>
           </div>
-          <div class="w-12 h-12 rounded-xl bg-purple-50 border border-purple-200/80 text-purple-600 flex items-center justify-center text-lg shrink-0">
+          <div class="w-11 h-11 xl:w-12 xl:h-12 rounded-xl bg-purple-50 border border-purple-200/80 text-purple-600 flex items-center justify-center text-lg shrink-0">
             <i class="fa-solid fa-calendar-check"></i>
           </div>
         </div>
 
         <!-- Card 2: Audited Total Bill -->
-        <div class="bg-white p-4.5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between gap-3 hover:shadow-md transition-all">
-          <div>
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Audited Total Bill</span>
-            <div class="text-2xl font-black font-mono text-indigo-600 mt-1">₹ {{ number_format($totalAuditedRevenue, 2) }}</div>
-            <div class="text-[11px] font-semibold text-slate-500 flex items-center gap-1.5 mt-1">
-              <i class="fa-solid fa-receipt text-indigo-500 text-[10px]"></i> Total Hotel Billing Recorded
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between gap-3 hover:shadow-md transition-all min-w-0">
+          <div class="min-w-0">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block truncate">Audited Total Bill</span>
+            <div class="text-xl xl:text-2xl font-black font-mono text-indigo-600 mt-1 truncate">₹ {{ number_format($totalAuditedRevenue, 2) }}</div>
+            <div class="text-[11px] font-semibold text-slate-500 flex items-center gap-1.5 mt-1 truncate">
+              <i class="fa-solid fa-receipt text-indigo-500 text-[10px] shrink-0"></i> <span class="truncate">Total Hotel Billing Recorded</span>
             </div>
           </div>
-          <div class="w-12 h-12 rounded-xl bg-indigo-50 border border-indigo-200/80 text-indigo-600 flex items-center justify-center text-lg shrink-0">
+          <div class="w-11 h-11 xl:w-12 xl:h-12 rounded-xl bg-indigo-50 border border-indigo-200/80 text-indigo-600 flex items-center justify-center text-lg shrink-0">
             <i class="fa-solid fa-receipt"></i>
           </div>
         </div>
 
         <!-- Card 3: Audited Collections -->
-        <div class="bg-white p-4.5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between gap-3 hover:shadow-md transition-all">
-          <div>
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Audited Collections</span>
-            <div class="text-2xl font-black font-mono text-emerald-600 mt-1">₹ {{ number_format($totalAuditedPayments, 2) }}</div>
-            <div class="text-[11px] font-semibold text-slate-500 flex items-center gap-1.5 mt-1">
-              <i class="fa-solid fa-cash-register text-emerald-500 text-[10px]"></i> Total Payments Reconciled
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between gap-3 hover:shadow-md transition-all min-w-0">
+          <div class="min-w-0">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block truncate">Audited Collections</span>
+            <div class="text-xl xl:text-2xl font-black font-mono text-emerald-600 mt-1 truncate">₹ {{ number_format($totalAuditedPayments, 2) }}</div>
+            <div class="text-[11px] font-semibold text-slate-500 flex items-center gap-1.5 mt-1 truncate">
+              <i class="fa-solid fa-cash-register text-emerald-500 text-[10px] shrink-0"></i> <span class="truncate">Total Payments Reconciled</span>
             </div>
           </div>
-          <div class="w-12 h-12 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-600 flex items-center justify-center text-lg shrink-0">
+          <div class="w-11 h-11 xl:w-12 xl:h-12 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-600 flex items-center justify-center text-lg shrink-0">
             <i class="fa-solid fa-hand-holding-dollar"></i>
           </div>
         </div>
 
         <!-- Card 4: Average Occupancy -->
-        <div class="bg-white p-4.5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between gap-3 hover:shadow-md transition-all">
-          <div>
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Avg Occupancy</span>
-            <div class="text-2xl font-black font-mono text-amber-600 mt-1">{{ number_format($avgOccupancy, 1) }}%</div>
-            <div class="text-[11px] font-semibold text-slate-500 flex items-center gap-1.5 mt-1">
-              <i class="fa-solid fa-percent text-amber-500 text-[10px]"></i> Overall Historical Average
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between gap-3 hover:shadow-md transition-all min-w-0">
+          <div class="min-w-0">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block truncate">Avg Occupancy</span>
+            <div class="text-xl xl:text-2xl font-black font-mono text-amber-600 mt-1 truncate">{{ number_format($avgOccupancy, 1) }}%</div>
+            <div class="text-[11px] font-semibold text-slate-500 flex items-center gap-1.5 mt-1 truncate">
+              <i class="fa-solid fa-percent text-amber-500 text-[10px] shrink-0"></i> <span class="truncate">Overall Historical Average</span>
             </div>
           </div>
-          <div class="w-12 h-12 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-600 flex items-center justify-center text-lg shrink-0">
+          <div class="w-11 h-11 xl:w-12 xl:h-12 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-600 flex items-center justify-center text-lg shrink-0">
             <i class="fa-solid fa-door-open"></i>
           </div>
         </div>
@@ -129,9 +129,9 @@
           </div>
 
           <!-- Search Input -->
-          <div class="relative">
+          <div class="relative w-full sm:w-56">
             <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-            <input type="text" name="search" value="{{ $search }}" placeholder="Search auditor, remarks, date..." class="h-9.5 pl-8 pr-3 w-56 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-indigo-500 focus:outline-none transition-all placeholder:text-slate-400">
+            <input type="text" name="search" value="{{ $search }}" placeholder="Search auditor, remarks, date..." class="h-9.5 pl-8 pr-3 w-full text-xs font-medium rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-indigo-500 focus:outline-none transition-all placeholder:text-slate-400">
           </div>
 
           <!-- Submit Filter Button -->
@@ -318,8 +318,8 @@
 </div>
 
 <!-- AUDIT DOSSIER MODAL -->
-<div class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6 hidden" id="audit-dossier-modal">
-  <div class="bg-white w-full max-w-6xl h-[90vh] max-h-[92vh] rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+<div class="fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-5 hidden" id="audit-dossier-modal">
+  <div class="bg-white w-full max-w-6xl h-[94vh] sm:h-[90vh] max-h-[95vh] rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
     
     <!-- Modal Top Header -->
     <div class="bg-gradient-to-r from-indigo-600 to-indigo-700 text-white px-6 py-4 flex items-center justify-between shrink-0">
@@ -471,7 +471,7 @@
           </div>
 
           <!-- Scrollable Tab Panes Container -->
-          <div class="overflow-y-auto p-4 sm:p-5 flex-1 space-y-4">
+          <div class="overflow-y-auto p-3.5 sm:p-5 flex-1 min-h-0 space-y-4 overscroll-contain">
 
             <!-- TAB 1: SUMMARY & RECONCILIATIONS -->
             <div id="md-tab-summary" class="dossier-tab-pane space-y-4">

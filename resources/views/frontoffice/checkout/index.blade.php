@@ -185,8 +185,8 @@
               <th class="min-w-[140px] text-left whitespace-nowrap py-3 px-3">Booking Number</th>
               <th class="min-w-[180px] whitespace-nowrap py-3 px-3">Primary Guest Details</th>
               <th class="min-w-[130px] whitespace-nowrap py-3 px-3">Mobile / Phone</th>
-              <th class="min-w-[120px] text-right whitespace-nowrap py-3 px-3">Paid Amount</th>
-              <th class="min-w-[130px] text-right whitespace-nowrap py-3 px-3">Remaining Amount</th>
+              {{-- <th class="min-w-[120px] text-right whitespace-nowrap py-3 px-3">Paid Amount</th>
+              <th class="min-w-[130px] text-right whitespace-nowrap py-3 px-3">Remaining Amount</th> --}}
               <th class="min-w-[135px] whitespace-nowrap py-3 px-3">Check-in</th>
               <th class="min-w-[135px] whitespace-nowrap py-3 px-3">Check-out</th>
               <th class="min-w-[100px] text-center whitespace-nowrap py-3 px-3">Status</th>
@@ -313,7 +313,7 @@
                   </div>
                 </td>
 
-                <!-- 5. Paid Amount -->
+                {{-- 5. Paid Amount & 6. Remaining Amount (Commented out)
                 <td class="text-right whitespace-nowrap py-3 px-3">
                   <div class="font-mono font-extrabold text-xs text-emerald-600">
                     ₹ {{ number_format($totalPaid, 2) }}
@@ -327,7 +327,6 @@
                   </div>
                 </td>
 
-                <!-- 6. Remaining Amount -->
                 <td class="text-right whitespace-nowrap py-3 px-3">
                   <div class="font-mono font-extrabold text-xs {{ $balanceVal > 0 ? 'text-rose-600' : 'text-emerald-600' }}">
                     ₹ {{ number_format($balanceVal, 2) }}
@@ -344,6 +343,7 @@
                     @endif
                   </div>
                 </td>
+                --}}
 
                 <!-- 7. Check-in Date & Time -->
                 <td class="whitespace-nowrap py-3 px-3">

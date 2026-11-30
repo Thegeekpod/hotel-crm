@@ -274,9 +274,9 @@
               <th class="min-w-[145px] whitespace-nowrap">Booking Ref</th>
               <th class="min-w-[175px]">Guest Details</th>
               <th class="min-w-[140px]">Stay Dates</th>
-              <th class="min-w-[90px] text-right">Total Gross</th>
+              {{-- <th class="min-w-[90px] text-right">Total Gross</th>
               <th class="min-w-[90px] text-right">Advance</th>
-              <th class="min-w-[90px] text-right">Balance</th>
+              <th class="min-w-[90px] text-right">Balance</th> --}}
               <th class="min-w-[105px] text-center">Status</th>
               <th class="w-[70px] text-center">Action</th>
             </tr>
@@ -1306,20 +1306,17 @@
             </div>
           </td>
 
-          <!-- Total Gross -->
+          {{-- Total Gross, Advance Paid & Balance Pending (Commented out)
           <td class="text-right font-mono font-bold text-xs text-slate-700">
             ${formatINR(item.total_amount)}
           </td>
-
-          <!-- Advance Paid -->
           <td class="text-right font-mono font-bold text-xs text-emerald-600">
             ${formatINR(item.advance_amount)}
           </td>
-
-          <!-- Balance Pending -->
           <td class="text-right font-mono font-extrabold text-xs ${item.balance > 0 ? 'text-rose-600' : 'text-emerald-600'}">
             ${formatINR(item.balance)}
           </td>
+          --}}
 
           <!-- Status Badge -->
           <td class="text-center">

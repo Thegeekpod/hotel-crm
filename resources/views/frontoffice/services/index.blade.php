@@ -693,6 +693,25 @@
       dropdownParent: $('#modal-new-room-order'),
       width: '100%'
     });
+
+    // Auto open New Room Order modal if URL contains room_id or action=new-order
+    const urlParams = new URLSearchParams(window.location.search);
+    const qRoomId = urlParams.get('room_id');
+    const qRoomNo = urlParams.get('room');
+    const qAction = urlParams.get('action');
+    if (qAction === 'new-order' || qRoomId || qRoomNo) {
+      setTimeout(() => {
+        openNewRoomOrderModal();
+        if (qRoomId) {
+          $('#ro-room-select').val(qRoomId).trigger('change');
+        } else if (qRoomNo) {
+          const opt = $(`#ro-room-select option[data-room="${qRoomNo}"]`);
+          if (opt.length) {
+            $('#ro-room-select').val(opt.val()).trigger('change');
+          }
+        }
+      }, 350);
+    }
   });
 </script>
 @endpush

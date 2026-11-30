@@ -135,7 +135,13 @@
         <div id="m-title" class="m-0 text-sm font-extrabold flex items-center gap-2 text-white flex-1 min-w-0">
           <i class="fa-solid fa-door-open"></i> Room Details
         </div>
-        <button type="button" class="modal-close" onclick="closeModal('room-modal')">&times;</button>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="btn-room-modal-share" class="hidden items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-white/20 hover:bg-white/30 border border-white/30 rounded-lg shadow-2xs transition-all cursor-pointer" onclick="handleShareOccupiedRoomDetails()" title="Download PDF & Share Details">
+            <i class="fa-solid fa-share-nodes text-[11px]"></i>
+            <span>Share</span>
+          </button>
+          <button type="button" class="modal-close" onclick="closeModal('room-modal')">&times;</button>
+        </div>
       </div>
       <div class="modal-content-area p-5 bg-slate-50 flex-1 overflow-y-auto" id="m-body"></div>
       <div class="modal-bot px-5 py-3 bg-white border-t border-slate-200 flex justify-end gap-2 shrink-0" id="m-footer">
@@ -144,59 +150,307 @@
     </div>
   </div>
 
-  <!-- ROOM STATUS QUICK POPOVER (HOUSEKEEPING & OPERATIONAL) -->
-  <div id="room-card-status-popover" class="room-status-popover hidden" onclick="event.stopPropagation()">
-    <div class="rsp-header">
-      <div class="rsp-title">
-        <i class="fa-solid fa-door-open"></i>
-        <span>Room <strong id="rsp-room-num">--</strong></span>
-        <span class="rsp-room-type" id="rsp-room-type">--</span>
-      </div>
-      <button type="button" class="rsp-close" onclick="closeRoomStatusPopover(event)">&times;</button>
-    </div>
-    <div class="rsp-body">
-      <!-- Housekeeping Status -->
-      <div class="rsp-field">
-        <label class="rsp-label">
-          <i class="fa-solid fa-broom text-amber-500"></i> Housekeeping Status
-        </label>
-        <select id="rsp-hk-select" class="rsp-select" onchange="onRspSelectChanged('hk')">
-          <option value="">Select Housekeeping Status</option>
-        </select>
+  <!-- GUEST SHARE & FOLIO MODAL -->
+  <div class="modal-backdrop" id="share-guest-modal" style="display: none; z-index: 100050;">
+    <div class="modal-window w-full max-w-lg rounded-2xl shadow-2xl border border-slate-100 overflow-hidden flex flex-col bg-white animate-in fade-in zoom-in-95 duration-150">
+      
+      <!-- Modal Header -->
+      <div class="modal-top bg-linear-to-r from-emerald-600 via-teal-600 to-indigo-600 text-white px-5 py-4 flex justify-between items-center shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-white/20 border border-white/30 text-white flex items-center justify-center text-lg shrink-0 shadow-xs">
+            <i class="fa-solid fa-share-nodes"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 class="text-sm font-black text-white leading-tight">Share Guest Folio &amp; Bill</h3>
+            <p class="text-[11px] text-emerald-100/90 mt-0.5 truncate">PDF Generated! Choose where to share this statement</p>
+          </div>
+        </div>
+        <button type="button" class="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/30 border border-white/30 text-white flex items-center justify-center text-sm transition-all cursor-pointer" onclick="closeModal('share-guest-modal')">&times;</button>
       </div>
 
-      <!-- Operational Status -->
-      <div class="rsp-field">
-        <label class="rsp-label">
-          <i class="fa-solid fa-shield-halved text-indigo-500"></i> Operational Status
-        </label>
-        <select id="rsp-op-select" class="rsp-select" onchange="onRspSelectChanged('op')">
-          <option value="">Select Operational Status</option>
-        </select>
+      <!-- Modal Body -->
+      <div class="p-5 space-y-4 bg-slate-50/70 max-h-[80vh] overflow-y-auto">
+
+        <!-- Download Success Banner -->
+        <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center gap-3">
+          <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0 text-sm shadow-2xs">
+            <i class="fa-solid fa-circle-check"></i>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-black text-emerald-950 flex items-center gap-1.5">
+              <span>PDF Statement Generated</span>
+              <span class="text-[9.5px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.2 rounded font-mono truncate max-w-[170px]" id="share-modal-pdf-filename">Folio.pdf</span>
+            </div>
+            <p class="text-[11px] text-emerald-800 mt-0.5">The complete PDF bill breakdown is ready for download &amp; sharing.</p>
+          </div>
+        </div>
+
+        <!-- Guest & Room Summary Card -->
+        <div class="p-3.5 bg-white border border-slate-200 rounded-xl shadow-2xs space-y-2.5">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-black text-slate-800" id="share-modal-guest-name">Mr. Guest</span>
+              <span class="text-[9.5px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200" id="share-modal-room-badge">Room 105</span>
+            </div>
+            <span class="text-xs font-black font-mono" id="share-modal-balance-badge">Due: ₹ 0.00</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-slate-600">
+            <div>
+              <label class="text-[10px] uppercase font-bold text-slate-500 block mb-1">WhatsApp / Mobile Number</label>
+              <input type="text" id="share-modal-phone-input" class="w-full h-8.5 px-2.5 text-xs rounded-lg border border-slate-200 bg-slate-50 text-slate-800 font-mono font-bold focus:bg-white focus:outline-none focus:border-emerald-500" placeholder="+91 Phone number">
+            </div>
+            <div>
+              <label class="text-[10px] uppercase font-bold text-slate-500 block mb-1">Email Address</label>
+              <input type="email" id="share-modal-email-input" class="w-full h-8.5 px-2.5 text-xs rounded-lg border border-slate-200 bg-slate-50 text-slate-800 font-bold focus:bg-white focus:outline-none focus:border-indigo-500" placeholder="guest@example.com">
+            </div>
+          </div>
+        </div>
+
+        <!-- Share Options Grid -->
+        <div class="space-y-2.5">
+          <div class="text-[11px] font-black uppercase tracking-wider text-slate-500">Direct Share Channels</div>
+
+          <!-- WhatsApp Option -->
+          <button type="button" onclick="executeWhatsAppShare()" class="w-full p-3.5 bg-white hover:bg-emerald-50/70 border-2 border-emerald-300 hover:border-emerald-500 rounded-xl shadow-xs flex items-center justify-between transition-all group cursor-pointer text-left">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center text-xl shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+                <i class="fa-brands fa-whatsapp"></i>
+              </div>
+              <div>
+                <div class="text-xs font-black text-slate-900 group-hover:text-emerald-900 flex items-center gap-1.5">
+                  <span>Share on WhatsApp</span>
+                  <span class="text-[9px] font-extrabold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded-full uppercase">Instant</span>
+                </div>
+                <div class="text-[11px] text-slate-500 group-hover:text-emerald-800 mt-0.5">Opens WhatsApp with pre-filled guest folio &amp; bill breakdown</div>
+              </div>
+            </div>
+            <i class="fa-solid fa-arrow-right text-slate-300 group-hover:text-emerald-600 transition-colors"></i>
+          </button>
+
+          <!-- Email Option -->
+          <button type="button" onclick="executeEmailShare()" class="w-full p-3.5 bg-white hover:bg-indigo-50/70 border-2 border-indigo-200 hover:border-indigo-400 rounded-xl shadow-xs flex items-center justify-between transition-all group cursor-pointer text-left">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-lg shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+                <i class="fa-solid fa-envelope"></i>
+              </div>
+              <div>
+                <div class="text-xs font-black text-slate-900 group-hover:text-indigo-950 flex items-center gap-1.5">
+                  <span>Send via Email</span>
+                  <span class="text-[9px] font-extrabold text-indigo-700 bg-indigo-100 px-1.5 py-0.5 rounded-full uppercase">Email Client</span>
+                </div>
+                <div class="text-[11px] text-slate-500 group-hover:text-indigo-800 mt-0.5">Opens email draft pre-filled with guest email &amp; statement</div>
+              </div>
+            </div>
+            <i class="fa-solid fa-arrow-right text-slate-300 group-hover:text-indigo-600 transition-colors"></i>
+          </button>
+
+          <!-- Native System Share (if supported) -->
+          <button type="button" id="share-modal-native-btn" onclick="executeNativeShare()" class="w-full p-3.5 bg-white hover:bg-purple-50/70 border-2 border-purple-200 hover:border-purple-400 rounded-xl shadow-xs flex items-center justify-between transition-all group cursor-pointer text-left hidden">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-purple-600 text-white flex items-center justify-center text-lg shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+                <i class="fa-solid fa-paper-plane"></i>
+              </div>
+              <div>
+                <div class="text-xs font-black text-slate-900 group-hover:text-purple-950 flex items-center gap-1.5">
+                  <span>Share PDF File Directly</span>
+                  <span class="text-[9px] font-extrabold text-purple-700 bg-purple-100 px-1.5 py-0.5 rounded-full uppercase">Device Share</span>
+                </div>
+                <div class="text-[11px] text-slate-500 group-hover:text-purple-800 mt-0.5">Attach and share downloaded PDF via installed device apps</div>
+              </div>
+            </div>
+            <i class="fa-solid fa-arrow-right text-slate-300 group-hover:text-purple-600 transition-colors"></i>
+          </button>
+
+          <!-- Copy Bill Summary -->
+          <button type="button" onclick="copyBillSummaryText()" class="w-full p-3 bg-white hover:bg-slate-100 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 flex items-center justify-center gap-2 transition-colors cursor-pointer">
+            <i class="fa-regular fa-copy text-indigo-600"></i>
+            <span>Copy Bill Summary Text to Clipboard</span>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-5 py-3.5 bg-slate-100/80 border-t border-slate-200 flex justify-between items-center shrink-0">
+        <button type="button" onclick="reDownloadPdf()" class="text-xs font-bold text-indigo-700 hover:text-indigo-900 flex items-center gap-1.5 bg-transparent border-0 cursor-pointer">
+          <i class="fa-solid fa-arrow-down"></i> Download / Print Bill (PDF)
+        </button>
+        <button type="button" class="btn-ui-secondary text-xs font-bold px-4 py-1.5" onclick="closeModal('share-guest-modal')">Close</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ROOM STATUS QUICK POPOVER (HOUSEKEEPING & OPERATIONAL & DIRECT ACTIONS) -->
+  <div id="room-card-status-popover" class="fixed z-[999999] w-84 bg-white border border-slate-200/90 rounded-2xl shadow-2xl overflow-hidden hidden flex-col transition-all duration-150 ring-1 ring-black/5" style="display: none;" onclick="event.stopPropagation()">
+    <!-- Header (Fixed Top) -->
+    <div class="bg-linear-to-r from-indigo-600 via-indigo-700 to-purple-700 text-white px-3.5 py-2.5 flex items-center justify-between shadow-xs shrink-0">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-6.5 h-6.5 rounded-lg bg-white/20 flex items-center justify-center text-xs shadow-2xs shrink-0">
+          <i class="fa-solid fa-door-open text-amber-300 text-[11px]"></i>
+        </div>
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span class="text-xs font-black tracking-wide text-white">Room <strong id="rsp-room-num" class="font-mono text-amber-300">--</strong></span>
+          <span id="rsp-room-type" class="text-[9.5px] font-bold text-indigo-100 bg-white/15 px-1.5 py-0.2 rounded-full truncate max-w-[100px]">--</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span id="rsp-status-badge" class="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/20 text-white shadow-2xs">--</span>
+        <button type="button" onclick="closeRoomStatusPopover(event)" class="w-6 h-6 rounded-lg bg-white/15 hover:bg-white/25 active:scale-95 text-white flex items-center justify-center text-sm transition-all cursor-pointer font-bold leading-none">&times;</button>
+      </div>
+    </div>
+
+    <!-- Scrollable Body (Smooth scrolling, never gets cut off) -->
+    <div class="p-3 space-y-2.5 bg-slate-50/60 overflow-y-auto flex-1 min-h-0 text-xs">
+      
+      <!-- Occupied Guest Info Banner -->
+      <div id="rsp-occupied-info" class="p-2 bg-linear-to-br from-indigo-50 to-purple-50 border border-indigo-200/80 rounded-xl shadow-2xs space-y-1 hidden">
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-[11.5px] font-black text-slate-900 truncate flex items-center gap-1.5 min-w-0">
+            <i class="fa-solid fa-user text-indigo-600 text-[9.5px] shrink-0"></i>
+            <span id="rsp-guest-name" class="truncate">--</span>
+          </div>
+          <span class="text-[9px] font-extrabold px-1.5 py-0.2 rounded-md bg-indigo-600 text-white shadow-2xs shrink-0" id="rsp-nights-badge">1 Night</span>
+        </div>
+        <div class="flex items-center justify-between text-[9.5px] text-slate-500 pt-1 border-t border-indigo-100/80">
+          <span id="rsp-stay-dates" class="font-medium text-slate-600 flex items-center gap-1 truncate">
+            <i class="fa-solid fa-plane-arrival text-emerald-600 text-[8.5px]"></i> --
+          </span>
+          <span id="rsp-balance-badge" class="font-black font-mono text-rose-600 bg-rose-50 px-1.5 py-0.2 rounded border border-rose-200 shrink-0">Due: ₹ 0.00</span>
+        </div>
+      </div>
+
+      <!-- Occupied Operations (visible if room is occupied) -->
+      <div id="rsp-occupied-actions" class="flex flex-col gap-1.5 hidden">
+        <div class="flex items-center justify-between text-[9.5px] font-black uppercase tracking-wider text-slate-500 px-0.5">
+          <span class="flex items-center gap-1 text-indigo-700 font-extrabold">
+            <i class="fa-solid fa-bolt text-amber-500"></i> Room Operations
+          </span>
+          <span class="text-[8.5px] text-slate-400 font-semibold bg-slate-200/70 px-1.5 py-0.2 rounded">1-Click</span>
+        </div>
+        
+        <div class="grid grid-cols-2 gap-1.5">
+          <!-- Check-Out -->
+          <button type="button" class="flex items-center gap-1.5 p-1.5 px-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 hover:text-rose-900 font-bold text-[11px] shadow-2xs hover:shadow-xs transition-all active:scale-[0.98] cursor-pointer text-left group" onclick="handlePopoverCheckout(event)" title="Check-Out this Room">
+            <span class="w-5.5 h-5.5 rounded-lg bg-rose-500 text-white flex items-center justify-center text-[9px] shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+              <i class="fa-solid fa-right-from-bracket"></i>
+            </span>
+            <span class="truncate">Check-Out</span>
+          </button>
+
+          <!-- Direct POS -->
+          <button type="button" class="flex items-center gap-1.5 p-1.5 px-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 hover:text-emerald-950 font-bold text-[11px] shadow-2xs hover:shadow-xs transition-all active:scale-[0.98] cursor-pointer text-left group" onclick="handlePopoverPOS(event)" title="Direct POS In-Room Dining">
+            <span class="w-5.5 h-5.5 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-[9px] shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+              <i class="fa-solid fa-utensils"></i>
+            </span>
+            <span class="truncate">Direct POS</span>
+          </button>
+
+          <!-- Folio Settlement -->
+          <button type="button" class="flex items-center gap-1.5 p-1.5 px-2 rounded-xl border border-purple-200 bg-purple-50 hover:bg-purple-100 text-purple-800 hover:text-purple-950 font-bold text-[11px] shadow-2xs hover:shadow-xs transition-all active:scale-[0.98] cursor-pointer text-left group" onclick="handlePopoverSettle(event)" title="Direct Folio Settlement">
+            <span class="w-5.5 h-5.5 rounded-lg bg-purple-600 text-white flex items-center justify-center text-[9px] shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+              <i class="fa-solid fa-file-invoice-dollar"></i>
+            </span>
+            <span class="truncate">Settlement</span>
+          </button>
+
+          <!-- Room Service -->
+          <button type="button" class="flex items-center gap-1.5 p-1.5 px-2 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-800 hover:text-blue-950 font-bold text-[11px] shadow-2xs hover:shadow-xs transition-all active:scale-[0.98] cursor-pointer text-left group" onclick="handlePopoverRoomService(event)" title="Room Service / Extra Amenities">
+            <span class="w-5.5 h-5.5 rounded-lg bg-blue-600 text-white flex items-center justify-center text-[9px] shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+              <i class="fa-solid fa-bell-concierge"></i>
+            </span>
+            <span class="truncate">Room Service</span>
+          </button>
+
+          <!-- Quick Balance -->
+          <button type="button" class="flex items-center gap-1.5 p-1.5 px-2 rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-800 hover:text-amber-950 font-bold text-[11px] shadow-2xs hover:shadow-xs transition-all active:scale-[0.98] cursor-pointer text-left group" onclick="handlePopoverQuickBalance(event)" title="View Quick Balance Breakdown">
+            <span class="w-5.5 h-5.5 rounded-lg bg-amber-500 text-white flex items-center justify-center text-[9px] shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+              <i class="fa-solid fa-calculator"></i>
+            </span>
+            <span class="truncate">Quick Balance</span>
+          </button>
+
+          <!-- Share PDF -->
+          <button type="button" class="flex items-center gap-1.5 p-1.5 px-2 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 hover:text-indigo-900 font-bold text-[11px] shadow-2xs hover:shadow-xs transition-all active:scale-[0.98] cursor-pointer text-left group" onclick="handlePopoverSharePdf(event)" title="Download Folio PDF & Share">
+            <span class="w-5.5 h-5.5 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-[9px] shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+              <i class="fa-solid fa-share-nodes"></i>
+            </span>
+            <span class="truncate">Share PDF</span>
+          </button>
+
+          <!-- Guest Dossier -->
+          <button type="button" class="flex items-center gap-1.5 p-1.5 px-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 hover:text-slate-900 font-bold text-[11px] shadow-2xs hover:shadow-xs transition-all active:scale-[0.98] cursor-pointer text-left group" onclick="handlePopoverViewDetails(event)" title="View Residing Guest Details">
+            <span class="w-5.5 h-5.5 rounded-lg bg-slate-700 text-white flex items-center justify-center text-[9px] shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+              <i class="fa-solid fa-user-check"></i>
+            </span>
+            <span class="truncate">Guest Dossier</span>
+          </button>
+
+          <!-- Extend Stay -->
+          <button type="button" class="flex items-center gap-1.5 p-1.5 px-2 rounded-xl border border-teal-200 bg-teal-50 hover:bg-teal-100 text-teal-800 hover:text-teal-950 font-bold text-[11px] shadow-2xs hover:shadow-xs transition-all active:scale-[0.98] cursor-pointer text-left group" onclick="handlePopoverExtendStay(event)" title="Extend Stay / Change Departure Date">
+            <span class="w-5.5 h-5.5 rounded-lg bg-teal-600 text-white flex items-center justify-center text-[9px] shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+              <i class="fa-solid fa-calendar-plus"></i>
+            </span>
+            <span class="truncate">Extend Stay</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Vacant Operations (visible if room is vacant/dirty/clean/blocked) -->
+      <div id="rsp-vacant-actions" class="flex flex-col gap-1.5 hidden">
+        <button type="button" class="w-full flex items-center justify-center gap-2 p-2 rounded-xl border border-emerald-300 bg-linear-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-black text-xs shadow-xs hover:shadow-sm transition-all active:scale-[0.98] cursor-pointer" onclick="handlePopoverNewCheckin(event)">
+          <i class="fa-solid fa-key text-amber-300 text-xs"></i>
+          <span>New Check-In This Room</span>
+        </button>
+      </div>
+
+      <!-- Housekeeping & Operational Status Dropdowns -->
+      <div class="border-t border-slate-200 pt-2 space-y-1.5">
+        <div>
+          <label class="block text-[9.5px] font-extrabold uppercase tracking-wider text-slate-500 mb-0.5 flex items-center gap-1">
+            <i class="fa-solid fa-broom text-amber-500"></i> Housekeeping Status
+          </label>
+          <select id="rsp-hk-select" class="w-full h-8 px-2 text-[11px] font-bold rounded-lg border border-slate-300 bg-white text-slate-800 shadow-2xs focus:outline-none focus:border-indigo-500 cursor-pointer" onchange="onRspSelectChanged('hk')">
+            <option value="">Select Housekeeping Status</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-[9.5px] font-extrabold uppercase tracking-wider text-slate-500 mb-0.5 flex items-center gap-1">
+            <i class="fa-solid fa-shield-halved text-indigo-500"></i> Operational Status
+          </label>
+          <select id="rsp-op-select" class="w-full h-8 px-2 text-[11px] font-bold rounded-lg border border-slate-300 bg-white text-slate-800 shadow-2xs focus:outline-none focus:border-indigo-500 cursor-pointer" onchange="onRspSelectChanged('op')">
+            <option value="">Select Operational Status</option>
+          </select>
+        </div>
       </div>
 
       <!-- Quick Shortcuts -->
-      <div class="rsp-quick-section">
-        <div class="rsp-quick-title">Quick Actions</div>
-        <div class="rsp-quick-chips">
-          <button type="button" class="rsp-chip chip-clean" onclick="rspQuickSet('clean', event)" title="Mark Clean & Active">
-            <i class="fa-solid fa-check"></i> Clean
+      <div class="border-t border-slate-200 pt-2 space-y-1">
+        <div class="text-[9.5px] font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1">
+          <i class="fa-solid fa-sparkles text-amber-500"></i> Quick Housekeeping
+        </div>
+        <div class="grid grid-cols-4 gap-1">
+          <button type="button" class="flex items-center justify-center gap-1 py-1 text-[9.5px] font-black rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-600 hover:text-white text-emerald-800 transition-all cursor-pointer shadow-2xs" onclick="rspQuickSet('clean', event)" title="Mark Clean & Active">
+            <i class="fa-solid fa-check text-[8.5px]"></i> Clean
           </button>
-          <button type="button" class="rsp-chip chip-dirty" onclick="rspQuickSet('dirty', event)" title="Mark Dirty">
-            <i class="fa-solid fa-broom"></i> Dirty
+          <button type="button" class="flex items-center justify-center gap-1 py-1 text-[9.5px] font-black rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-600 hover:text-white text-amber-800 transition-all cursor-pointer shadow-2xs" onclick="rspQuickSet('dirty', event)" title="Mark Dirty">
+            <i class="fa-solid fa-broom text-[8.5px]"></i> Dirty
           </button>
-          <button type="button" class="rsp-chip chip-maint" onclick="rspQuickSet('maintenance', event)" title="Under Maintenance">
-            <i class="fa-solid fa-wrench"></i> Maint.
+          <button type="button" class="flex items-center justify-center gap-1 py-1 text-[9.5px] font-black rounded-lg border border-blue-300 bg-blue-50 hover:bg-blue-600 hover:text-white text-blue-800 transition-all cursor-pointer shadow-2xs" onclick="rspQuickSet('maintenance', event)" title="Under Maintenance">
+            <i class="fa-solid fa-wrench text-[8.5px]"></i> Maint.
           </button>
-          <button type="button" class="rsp-chip chip-block" onclick="rspQuickSet('blocked', event)" title="Out of Order / Blocked">
-            <i class="fa-solid fa-ban"></i> Block
+          <button type="button" class="flex items-center justify-center gap-1 py-1 text-[9.5px] font-black rounded-lg border border-rose-300 bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-800 transition-all cursor-pointer shadow-2xs" onclick="rspQuickSet('blocked', event)" title="Out of Order / Blocked">
+            <i class="fa-solid fa-ban text-[8.5px]"></i> Block
           </button>
         </div>
       </div>
     </div>
-    <div class="rsp-footer">
-      <span class="rsp-status-hint"><i class="fa-solid fa-clock-rotate-left"></i> Updates status history</span>
-      <span class="rsp-spinner hidden" id="rsp-spinner">
+
+    <!-- Footer (Fixed Bottom) -->
+    <div class="px-3 py-1.5 bg-slate-100 border-t border-slate-200 flex items-center justify-between text-[9.5px] text-slate-500 font-semibold shrink-0">
+      <span class="flex items-center gap-1"><i class="fa-solid fa-clock-rotate-left text-slate-400"></i> Updates status history</span>
+      <span class="hidden items-center gap-1.5 text-indigo-600 font-bold" id="rsp-spinner">
         <i class="fa-solid fa-spinner fa-spin"></i> Saving...
       </span>
     </div>
@@ -1086,6 +1340,7 @@
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <script>
     const PmsAlert = {
       toast: function(title, icon = 'success') {

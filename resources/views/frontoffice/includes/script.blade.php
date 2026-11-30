@@ -656,6 +656,17 @@
       `;
     }
 
+    const topShareBtn = document.getElementById('btn-room-modal-share');
+    if (topShareBtn) {
+      if (isOccupied) {
+        topShareBtn.classList.remove('hidden');
+        topShareBtn.classList.add('inline-flex');
+      } else {
+        topShareBtn.classList.add('hidden');
+        topShareBtn.classList.remove('inline-flex');
+      }
+    }
+
     const amenitiesHtml = amenities.map(amn => {
       return `<span class="bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-bold px-2.5 py-1 rounded-full inline-flex items-center gap-1.5">
         <i class="fa-solid fa-circle-check text-[9px] text-emerald-600"></i> ${escapeHtml(amn)}
@@ -1006,6 +1017,9 @@
         <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 rounded-lg shadow-xs transition-colors cursor-pointer" onclick="toggleAddOccupiedGuestForm(true)">
           <i class="fa-solid fa-user-plus"></i> Add Guest
         </button>
+        <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 rounded-lg shadow-xs transition-colors cursor-pointer" onclick="handleShareOccupiedRoomDetails()" title="Download PDF & Share via WhatsApp / Email">
+          <i class="fa-solid fa-share-nodes"></i> Share Details &amp; PDF
+        </button>
         <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg shadow-xs transition-colors cursor-pointer" onclick="printFolioInvoiceForBooking('${bookingId}')">
           <i class="fa-solid fa-print"></i> Print Pre-Settlement Bill (A4)
         </button>
@@ -1255,6 +1269,17 @@
   window.onRspSelectChanged = onRspSelectChanged;
   window.rspQuickSet = rspQuickSet;
 
+  // Direct Room Popover Actions
+  window.handlePopoverCheckout = handlePopoverCheckout;
+  window.handlePopoverPOS = handlePopoverPOS;
+  window.handlePopoverSettle = handlePopoverSettle;
+  window.handlePopoverRoomService = handlePopoverRoomService;
+  window.handlePopoverQuickBalance = handlePopoverQuickBalance;
+  window.handlePopoverSharePdf = handlePopoverSharePdf;
+  window.handlePopoverViewDetails = handlePopoverViewDetails;
+  window.handlePopoverExtendStay = handlePopoverExtendStay;
+  window.handlePopoverNewCheckin = handlePopoverNewCheckin;
+
   function openRoomStatusPopover(event, triggerEl) {
     if (event) {
       event.stopPropagation();
@@ -1267,11 +1292,26 @@
     const popover = document.getElementById('room-card-status-popover');
     if (!popover) return;
 
+    const roomNo = card.getAttribute('data-room') || '';
+
+    // If popover is already open for this exact room, clicking the badge toggles it closed!
+    if (popover.dataset.roomNo === roomNo && popover.style.display !== 'none' && !popover.classList.contains('hidden')) {
+      closeRoomStatusPopover();
+      return;
+    }
+
     // Remove active state from other cards
     document.querySelectorAll('.rack-card.is-popover-active').forEach(c => c.classList.remove('is-popover-active'));
     card.classList.add('is-popover-active');
 
-    const roomNo = card.getAttribute('data-room') || '';
+    let roomData = null;
+    try {
+      const jsonStr = card.getAttribute('data-room-json');
+      if (jsonStr) roomData = JSON.parse(jsonStr);
+    } catch (e) {}
+
+    window.currentActiveRoomData = roomData;
+
     const roomId = card.getAttribute('data-room-id') || '';
     const roomType = card.querySelector('.rack-room-type')?.textContent?.trim() || card.getAttribute('data-type') || '';
     const curHkId = card.getAttribute('data-housekeeping-id') || '';
@@ -1279,13 +1319,56 @@
     const curOpId = card.getAttribute('data-operational-id') || '';
     const curOpName = card.getAttribute('data-operational') || '';
 
+    const isOccupied = (card.getAttribute('data-status') === 'occupied') || (roomData && roomData.status === 'occupied');
+    const guestObj = roomData ? roomData.guest : null;
+    const bookingId = (guestObj && guestObj.id) || (roomData && roomData.booking_id) || '';
+    const guestName = (guestObj && guestObj.name) || card.getAttribute('data-guest') || '';
+    const balance = parseFloat((guestObj && guestObj.balance) || 0);
+
     popover.dataset.roomNo = roomNo;
     popover.dataset.roomId = roomId;
+    popover.dataset.bookingId = bookingId;
+    popover.dataset.guestName = guestName;
+    popover.dataset.balance = balance;
 
     const numEl = document.getElementById('rsp-room-num');
     const typeEl = document.getElementById('rsp-room-type');
+    const badgeEl = document.getElementById('rsp-status-badge');
+    const occInfoEl = document.getElementById('rsp-occupied-info');
+    const occActionsEl = document.getElementById('rsp-occupied-actions');
+    const vacActionsEl = document.getElementById('rsp-vacant-actions');
+
     if (numEl) numEl.textContent = roomNo;
     if (typeEl) typeEl.textContent = roomType;
+
+    if (isOccupied) {
+      if (badgeEl) {
+        badgeEl.textContent = 'Occupied';
+        badgeEl.className = 'text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-rose-500 text-white';
+      }
+      if (occInfoEl) {
+        occInfoEl.classList.remove('hidden');
+        const gNameEl = document.getElementById('rsp-guest-name');
+        const nightsEl = document.getElementById('rsp-nights-badge');
+        const stayEl = document.getElementById('rsp-stay-dates');
+        const balEl = document.getElementById('rsp-balance-badge');
+        if (gNameEl) gNameEl.textContent = guestName || 'In-House Guest';
+        if (nightsEl) nightsEl.textContent = `${guestObj?.nights || 1} Night(s)`;
+        if (stayEl) stayEl.textContent = `In: ${guestObj?.checkin_date || 'Today'}`;
+        if (balEl) balEl.textContent = `Due: ₹ ${balance.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+      }
+      if (occActionsEl) occActionsEl.classList.remove('hidden');
+      if (vacActionsEl) vacActionsEl.classList.add('hidden');
+    } else {
+      const statusText = card.getAttribute('data-status') || 'Vacant';
+      if (badgeEl) {
+        badgeEl.textContent = statusText.toUpperCase();
+        badgeEl.className = 'text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-emerald-500 text-white';
+      }
+      if (occInfoEl) occInfoEl.classList.add('hidden');
+      if (occActionsEl) occActionsEl.classList.add('hidden');
+      if (vacActionsEl) vacActionsEl.classList.remove('hidden');
+    }
 
     // Populate Housekeeping Dropdown (Front Office dashboard assigns cleaning tasks to HK team)
     const hkSel = document.getElementById('rsp-hk-select');
@@ -1311,49 +1394,341 @@
       opSel.innerHTML = opHtml;
     }
 
-    // Position Popover
-    popover.style.display = 'block';
+    // Show Popover & Position it relative to the clicked badge trigger
+    popover.classList.remove('hidden');
+    popover.classList.add('flex');
+    popover.style.display = 'flex';
+    popover.style.flexDirection = 'column';
     popover.style.visibility = 'hidden';
     popover.style.position = 'fixed';
     popover.style.zIndex = '999999';
 
     const triggerRect = triggerEl.getBoundingClientRect();
     const cardRect = card.getBoundingClientRect();
-    const popWidth = 285;
-    const popHeight = popover.offsetHeight || 270;
+    const popWidth = Math.min(336, window.innerWidth - 24);
 
-    // Calculate left: align center with trigger or card
+    // Horizontal positioning: centered on trigger, clamped to screen margins
     let left = triggerRect.left + (triggerRect.width / 2) - (popWidth / 2);
     if (left + popWidth > window.innerWidth - 12) {
       left = window.innerWidth - popWidth - 12;
     }
     if (left < 12) left = 12;
 
-    // Calculate top: open below if space allows, otherwise open above
-    let top = triggerRect.bottom + 6;
-    if (top + popHeight > window.innerHeight - 12) {
-      top = triggerRect.top - popHeight - 6;
-      if (top < 12) {
-        top = Math.max(12, Math.min(window.innerHeight - popHeight - 12, cardRect.top));
-      }
+    // Reset maxHeight first to accurately measure natural content height
+    popover.style.maxHeight = 'none';
+    const naturalHeight = popover.scrollHeight || popover.offsetHeight || 420;
+
+    const spaceBelow = window.innerHeight - triggerRect.bottom - 12;
+    const spaceAbove = triggerRect.top - 12;
+
+    let top = 12;
+    let maxH = window.innerHeight - 24;
+
+    if (naturalHeight <= spaceBelow) {
+      // 1. Fits comfortably below the badge
+      top = triggerRect.bottom + 6;
+      maxH = spaceBelow;
+    } else if (naturalHeight <= spaceAbove) {
+      // 2. Fits comfortably above the badge
+      top = triggerRect.top - naturalHeight - 6;
+      maxH = spaceAbove;
+    } else if (spaceBelow >= spaceAbove && spaceBelow >= 220) {
+      // 3. More space below: open below with max-height constrained so it fits screen
+      top = triggerRect.bottom + 6;
+      maxH = spaceBelow;
+    } else if (spaceAbove > spaceBelow && spaceAbove >= 220) {
+      // 4. More space above: open above with max-height constrained
+      maxH = spaceAbove;
+      top = triggerRect.top - maxH - 6;
+    } else {
+      // 5. Very compact screen: place from top margin and allow full inner scroll
+      top = Math.max(12, Math.min(triggerRect.bottom + 6, window.innerHeight - 280));
+      maxH = window.innerHeight - top - 12;
     }
 
+    // Absolute bounds enforcement: never clip top or bottom
+    top = Math.max(12, top);
+    maxH = Math.max(180, Math.min(maxH, window.innerHeight - top - 12));
+
+    popover.style.width = `${Math.round(popWidth)}px`;
     popover.style.left = `${Math.round(left)}px`;
     popover.style.top = `${Math.round(top)}px`;
+    popover.style.maxHeight = `${Math.round(maxH)}px`;
     popover.style.visibility = 'visible';
   }
 
   function closeRoomStatusPopover(event) {
-    if (event) event.stopPropagation();
+    if (event) {
+      event.stopPropagation();
+      event.preventDefault();
+    }
     const popover = document.getElementById('room-card-status-popover');
     if (popover) {
+      popover.classList.add('hidden');
+      popover.classList.remove('flex');
       popover.style.display = 'none';
+      popover.style.visibility = 'hidden';
       popover.dataset.roomNo = '';
       popover.dataset.roomId = '';
+      popover.dataset.bookingId = '';
+      popover.dataset.guestName = '';
+      popover.dataset.balance = '';
     }
     const spinner = document.getElementById('rsp-spinner');
     if (spinner) spinner.style.display = 'none';
     document.querySelectorAll('.rack-card.is-popover-active').forEach(c => c.classList.remove('is-popover-active'));
+  }
+
+  // Action 1: Check-Out Room
+  function handlePopoverCheckout(event) {
+    if (event) event.stopPropagation();
+    const popover = document.getElementById('room-card-status-popover');
+    if (!popover) return;
+    const roomNo = popover.dataset.roomNo;
+    const bookingId = popover.dataset.bookingId;
+    const guestName = popover.dataset.guestName || 'Guest';
+    const balance = parseFloat(popover.dataset.balance || 0);
+
+    if (!bookingId) {
+      closeRoomStatusPopover();
+      window.location.href = `{{ url('front-office/checkout') }}?search=R${roomNo}`;
+      return;
+    }
+
+    if (balance > 0.01) {
+      closeRoomStatusPopover();
+      Swal.fire({
+        title: 'Outstanding Balance Due!',
+        html: `
+          <div class="text-left text-xs text-slate-600 space-y-2 p-1">
+            <p class="m-0">Room <b>${escapeHtml(roomNo)}</b> (${escapeHtml(guestName)}) has an outstanding balance of:</p>
+            <div class="p-3 bg-rose-50 border border-rose-200 rounded-xl text-center">
+              <span class="text-lg font-black font-mono text-rose-600">₹ ${balance.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
+            </div>
+            <p class="m-0 text-slate-500">Please complete folio settlement before final check-out.</p>
+          </div>
+        `,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#4f46e5',
+        cancelButtonColor: '#64748b',
+        confirmButtonText: '<i class="fa-solid fa-file-invoice-dollar mr-1"></i> Proceed to Settle & Checkout',
+        cancelButtonText: 'Cancel'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          window.location.href = `{{ url('front-office/checkout') }}?search=R${roomNo}`;
+        }
+      });
+      return;
+    }
+
+    closeRoomStatusPopover();
+    Swal.fire({
+      title: 'Confirm Room Check-Out',
+      html: `
+        <div class="text-left text-xs text-slate-600 space-y-2 p-1">
+          <p class="m-0">Check out Room <b>${escapeHtml(roomNo)}</b> (${escapeHtml(guestName)})?</p>
+          <div class="p-2.5 bg-emerald-50 border border-emerald-200 rounded-xl text-[11px] text-emerald-800">
+            ✓ Balance is <strong>₹0.00 (Fully Settled)</strong>. The room will be marked as Dirty and ready for housekeeping.
+          </div>
+        </div>
+      `,
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonColor: '#e11d48',
+      cancelButtonColor: '#64748b',
+      confirmButtonText: '<i class="fa-solid fa-right-from-bracket mr-1"></i> Check-Out Room',
+      cancelButtonText: 'Cancel'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        if (typeof PmsAlert !== 'undefined') PmsAlert.toast('Processing check-out...', 'info');
+        fetch(`{{ url('front-office/folio') }}/${bookingId}/checkout`, {
+          method: 'POST',
+          headers: {
+            'Accept': 'application/json',
+            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+          }
+        })
+        .then(res => res.json())
+        .then(data => {
+          if (data.success) {
+            Swal.fire({
+              icon: 'success',
+              title: 'Check-Out Complete!',
+              text: `Room ${roomNo} has been successfully checked out and marked as Dirty.`,
+              timer: 1800,
+              showConfirmButton: false
+            });
+            setTimeout(() => window.location.reload(), 1500);
+          } else {
+            Swal.fire({
+              icon: 'error',
+              title: 'Check-Out Failed',
+              text: data.error || 'Could not complete check-out.'
+            });
+          }
+        })
+        .catch(err => {
+          Swal.fire({ icon: 'error', title: 'Error', text: err.message });
+        });
+      }
+    });
+  }
+
+  // Action 2: Direct POS
+  function handlePopoverPOS(event) {
+    if (event) event.stopPropagation();
+    const popover = document.getElementById('room-card-status-popover');
+    const roomNo = popover?.dataset.roomNo || '';
+    const roomId = popover?.dataset.roomId || '';
+    closeRoomStatusPopover();
+    window.location.href = `{{ url('pos') }}?room_id=${roomId}&room=${roomNo}`;
+  }
+
+  // Action 3: Direct Settlement
+  function handlePopoverSettle(event) {
+    if (event) event.stopPropagation();
+    const popover = document.getElementById('room-card-status-popover');
+    const roomNo = popover?.dataset.roomNo || '';
+    closeRoomStatusPopover();
+    window.location.href = `{{ url('front-office/checkout') }}?search=R${roomNo}`;
+  }
+
+  // Action 4: Room Service / Extra Services
+  function handlePopoverRoomService(event) {
+    if (event) event.stopPropagation();
+    const popover = document.getElementById('room-card-status-popover');
+    const roomNo = popover?.dataset.roomNo || '';
+    const roomId = popover?.dataset.roomId || '';
+    closeRoomStatusPopover();
+    window.location.href = `{{ url('front-office/services') }}?room_id=${roomId}&room=${roomNo}&action=new-order`;
+  }
+
+  // Action 5: Quick Balance Breakdown
+  async function handlePopoverQuickBalance(event) {
+    if (event) event.stopPropagation();
+    const popover = document.getElementById('room-card-status-popover');
+    const bookingId = popover?.dataset.bookingId;
+    const roomNo = popover?.dataset.roomNo || '';
+    const guestName = popover?.dataset.guestName || 'Guest';
+
+    if (!bookingId) {
+      if (typeof PmsAlert !== 'undefined') PmsAlert.toast('Booking ID not found for this room.', 'warning');
+      return;
+    }
+
+    closeRoomStatusPopover();
+    if (typeof PmsAlert !== 'undefined') PmsAlert.toast('Fetching quick balance...', 'info');
+
+    try {
+      const res = await fetch(`{{ url('front-office/folio') }}/${bookingId}/details`, {
+        headers: { 'Accept': 'application/json' }
+      });
+      const data = await res.json();
+      if (!data.success || !data.folio) throw new Error(data.error || 'Failed to fetch folio details');
+
+      const f = data.folio;
+      const formatINR = num => '₹ ' + Number(num || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const balance = Number(f.balance || 0);
+      const roomPayable = Number(f.room_payable_amount !== undefined ? f.room_payable_amount : (f.payable_amount || 0));
+      const foodCharges = Number(f.total_room_service_charges || 0);
+      const advancePaid = Number(f.advance_amount || 0);
+      const netPayable = Number(f.effective_payable !== undefined ? f.effective_payable : (roomPayable + foodCharges));
+
+      Swal.fire({
+        title: `Room ${roomNo} - Quick Balance`,
+        html: `
+          <div class="text-left text-xs text-slate-700 space-y-2.5 p-1">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+              <span class="font-bold text-slate-800">${escapeHtml(f.primary_guest?.name || guestName)}</span>
+              <span class="text-[10px] font-mono text-slate-500">Ref: ${escapeHtml(f.folio_number || f.reserve_id)}</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="p-2 bg-slate-50 rounded-lg border border-slate-100">
+                <span class="text-[10px] text-slate-400 uppercase font-bold block">Room Tariff</span>
+                <span class="font-bold font-mono text-slate-800">${formatINR(f.room_total_amount || f.total_amount)}</span>
+              </div>
+              <div class="p-2 bg-slate-50 rounded-lg border border-slate-100">
+                <span class="text-[10px] text-slate-400 uppercase font-bold block">Food & Dining POS</span>
+                <span class="font-bold font-mono text-slate-800">${formatINR(foodCharges)}</span>
+              </div>
+              <div class="p-2 bg-slate-50 rounded-lg border border-slate-100">
+                <span class="text-[10px] text-slate-400 uppercase font-bold block">Advance Paid</span>
+                <span class="font-bold font-mono text-emerald-600">- ${formatINR(advancePaid)}</span>
+              </div>
+              <div class="p-2 bg-slate-50 rounded-lg border border-slate-100">
+                <span class="text-[10px] text-slate-400 uppercase font-bold block">Net Payable</span>
+                <span class="font-bold font-mono text-indigo-700">${formatINR(netPayable)}</span>
+              </div>
+            </div>
+            <div class="p-3 ${balance > 0.01 ? 'bg-rose-50 border border-rose-200' : 'bg-emerald-50 border border-emerald-200'} rounded-xl flex items-center justify-between">
+              <span class="font-extrabold ${balance > 0.01 ? 'text-rose-900' : 'text-emerald-900'}">Outstanding Balance Due:</span>
+              <span class="text-base font-black font-mono ${balance > 0.01 ? 'text-rose-600' : 'text-emerald-600'}">${formatINR(balance)}</span>
+            </div>
+          </div>
+        `,
+        icon: balance > 0.01 ? 'info' : 'success',
+        showCancelButton: true,
+        showDenyButton: true,
+        confirmButtonColor: '#4f46e5',
+        denyButtonColor: '#059669',
+        cancelButtonColor: '#64748b',
+        confirmButtonText: '<i class="fa-solid fa-file-invoice-dollar mr-1"></i> Settle Folio',
+        denyButtonText: '<i class="fa-solid fa-share-nodes mr-1"></i> Share PDF',
+        cancelButtonText: 'Close'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          window.location.href = `{{ url('front-office/checkout') }}?search=R${roomNo}`;
+        } else if (result.isDenied) {
+          window.currentModalRoomGuest = { id: bookingId };
+          handleShareOccupiedRoomDetails();
+        }
+      });
+    } catch (err) {
+      Swal.fire({ icon: 'error', title: 'Error', text: err.message });
+    }
+  }
+
+  // Action 6: Folio PDF & Share
+  function handlePopoverSharePdf(event) {
+    if (event) event.stopPropagation();
+    const popover = document.getElementById('room-card-status-popover');
+    const bookingId = popover?.dataset.bookingId;
+    closeRoomStatusPopover();
+    if (bookingId) {
+      window.currentModalRoomGuest = { id: bookingId };
+    }
+    handleShareOccupiedRoomDetails();
+  }
+
+  // Action 7: Full Guest Details Modal
+  function handlePopoverViewDetails(event) {
+    if (event) event.stopPropagation();
+    const popover = document.getElementById('room-card-status-popover');
+    const roomNo = popover?.dataset.roomNo;
+    closeRoomStatusPopover();
+    const card = document.querySelector(`.rack-card[data-room="${roomNo}"]`);
+    if (card) {
+      openRoomDetailsModal(card);
+    }
+  }
+
+  // Action 8: Extend Stay / Departure Date
+  function handlePopoverExtendStay(event) {
+    if (event) event.stopPropagation();
+    const popover = document.getElementById('room-card-status-popover');
+    const roomNo = popover?.dataset.roomNo;
+    closeRoomStatusPopover();
+    window.location.href = `{{ url('front-office/checkout') }}?search=R${roomNo}`;
+  }
+
+  // Action 9: New Check-In This Room
+  function handlePopoverNewCheckin(event) {
+    if (event) event.stopPropagation();
+    const popover = document.getElementById('room-card-status-popover');
+    const roomNo = popover?.dataset.roomNo;
+    closeRoomStatusPopover();
+    openReservationModal(roomNo);
   }
 
   function onRspSelectChanged(type) {
@@ -1574,6 +1949,13 @@
     }
   });
 
+  window.addEventListener('scroll', function() {
+    const pop = document.getElementById('room-card-status-popover');
+    if (pop && pop.style.display !== 'none' && !pop.classList.contains('hidden')) {
+      closeRoomStatusPopover();
+    }
+  }, { passive: true });
+
   function checkoutGuest(roomNo, guestName) {
     const performCheckout = () => {
       if (typeof PmsAlert !== 'undefined') {
@@ -1717,157 +2099,140 @@
     window.print();
   }
 
-  async function printFolioInvoiceForBooking(bookingId) {
-    if (!bookingId) {
-      if (typeof PmsAlert !== 'undefined') {
-        PmsAlert.toast('Booking ID not available for this room.', 'warning');
-      } else {
-        alert('Booking ID not available for this room.');
-      }
-      return;
-    }
+// Helper to construct complete Folio & Invoice printable HTML and styles
+  function buildFolioInvoiceHtml(f) {
+    const pg = f.primary_guest || {};
+    const balance = Number(f.balance || 0);
+    const isPreSettlement = balance > 0.01 && !['settlement done', 'settled', 'checked out'].includes((f.status || '').toLowerCase());
+    const formatINR = num => '₹ ' + Number(num || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const esc = s => (typeof escapeHtml === 'function' ? escapeHtml(s) : String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'));
 
-    try {
-      if (typeof PmsAlert !== 'undefined') {
-        PmsAlert.toast('Generating comprehensive A4 bill...', 'info');
-      }
-      const res = await fetch(`{{ url('front-office/folio') }}/${bookingId}/details`, {
-        headers: { 'Accept': 'application/json' }
-      });
-      const data = await res.json();
-      if (!data.success || !data.folio) {
-        throw new Error(data.error || 'Failed to retrieve folio details');
-      }
+    // 1. Room rows
+    let roomRowsHtml = '';
+    (f.rooms || []).forEach(r => {
+      const occupantNames = (r.occupants || []).map(o => o.name).join(', ');
+      const nights = Number(f.total_nights || 1);
+      const roomRate = Number(r.rate || 0);
+      const roomTotal = roomRate * nights;
+      roomRowsHtml += `
+        <tr>
+          <td class="p-2 border border-slate-200 font-bold">${esc(r.room_number)} (Floor ${esc(r.floor)})</td>
+          <td class="p-2 border border-slate-200">${esc(r.category)} &bull; ${esc(r.bedding)}</td>
+          <td class="p-2 border border-slate-200">${esc(occupantNames || pg.name || 'Primary Guest')}</td>
+          <td class="p-2 border border-slate-200 text-right font-mono">${formatINR(roomRate)} &times; ${nights}N</td>
+          <td class="p-2 border border-slate-200 text-right font-mono font-bold">${formatINR(roomTotal)}</td>
+        </tr>
+      `;
+    });
 
-      const f = data.folio;
-      const pg = f.primary_guest || {};
-      const balance = Number(f.balance || 0);
-      const isPreSettlement = balance > 0.01 && !['settlement done', 'settled', 'checked out'].includes((f.status || '').toLowerCase());
-      const formatINR = num => '₹ ' + Number(num || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      const esc = s => (typeof escapeHtml === 'function' ? escapeHtml(s) : String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'));
-
-      // 1. Room rows
-      let roomRowsHtml = '';
-      (f.rooms || []).forEach(r => {
-        const occupantNames = (r.occupants || []).map(o => o.name).join(', ');
-        const nights = Number(f.total_nights || 1);
-        const roomRate = Number(r.rate || 0);
-        const roomTotal = roomRate * nights;
-        roomRowsHtml += `
+    // 2. Extra Services & Food Orders rows
+    let serviceRowsHtml = '';
+    let serviceTableHtml = '';
+    const serviceOrders = f.room_service_orders || [];
+    if (serviceOrders.length > 0) {
+      serviceOrders.forEach(ro => {
+        const itemsList = (ro.items || []).map(i => `${i.quantity}x ${esc(i.item_name)}`).join(', ');
+        const dest = ro.table_number ? `Table: ${esc(ro.table_number)}` : (ro.room_number ? `Room ${esc(ro.room_number)}` : 'POS Dining');
+        serviceRowsHtml += `
           <tr>
-            <td class="p-2 border border-slate-200 font-bold">${esc(r.room_number)} (Floor ${esc(r.floor)})</td>
-            <td class="p-2 border border-slate-200">${esc(r.category)} &bull; ${esc(r.bedding)}</td>
-            <td class="p-2 border border-slate-200">${esc(occupantNames || pg.name || 'Primary Guest')}</td>
-            <td class="p-2 border border-slate-200 text-right font-mono">${formatINR(roomRate)} &times; ${nights}N</td>
-            <td class="p-2 border border-slate-200 text-right font-mono font-bold">${formatINR(roomTotal)}</td>
+            <td class="p-1.5 px-2 border border-slate-200 font-mono font-bold text-slate-800">${esc(ro.order_number)}</td>
+            <td class="p-1.5 px-2 border border-slate-200 text-slate-600">${esc(ro.date || '-')}</td>
+            <td class="p-1.5 px-2 border border-slate-200 font-semibold text-slate-700">${dest}</td>
+            <td class="p-1.5 px-2 border border-slate-200 text-slate-800">${itemsList || 'Kitchen Provision'}</td>
+            <td class="p-1.5 px-2 border border-slate-200 text-right font-mono font-bold">${formatINR(ro.total_amount)}</td>
           </tr>
         `;
       });
-
-      // 2. Extra Services & Food Orders rows (ALL THINGS INCLUDED)
-      let serviceRowsHtml = '';
-      let serviceTableHtml = '';
-      const serviceOrders = f.room_service_orders || [];
-      if (serviceOrders.length > 0) {
-        serviceOrders.forEach(ro => {
-          const itemsList = (ro.items || []).map(i => `${i.quantity}x ${esc(i.item_name)}`).join(', ');
-          const dest = ro.table_number ? `Table: ${esc(ro.table_number)}` : (ro.room_number ? `Room ${esc(ro.room_number)}` : 'POS Dining');
-          serviceRowsHtml += `
+      serviceTableHtml = `
+        <div class="section-title">2. In-Room Dining, Restaurant POS &amp; Extra Services (${serviceOrders.length} Order(s))</div>
+        <table class="data-table mb-3">
+          <thead>
             <tr>
-              <td class="p-1.5 px-2 border border-slate-200 font-mono font-bold text-slate-800">${esc(ro.order_number)}</td>
-              <td class="p-1.5 px-2 border border-slate-200 text-slate-600">${esc(ro.date || '-')}</td>
-              <td class="p-1.5 px-2 border border-slate-200 font-semibold text-slate-700">${dest}</td>
-              <td class="p-1.5 px-2 border border-slate-200 text-slate-800">${itemsList || 'Kitchen Provision'}</td>
-              <td class="p-1.5 px-2 border border-slate-200 text-right font-mono font-bold">${formatINR(ro.total_amount)}</td>
+              <th style="width: 110px;">Order #</th>
+              <th style="width: 140px;">Date &amp; Time</th>
+              <th style="width: 120px;">Destination</th>
+              <th>Ordered Items &amp; Service</th>
+              <th style="width: 110px;" class="text-right">Amount</th>
             </tr>
-          `;
-        });
-        serviceTableHtml = `
-          <div class="section-title">2. In-Room Dining, Restaurant POS &amp; Extra Services (${serviceOrders.length} Order(s))</div>
-          <table class="data-table mb-3">
-            <thead>
-              <tr>
-                <th style="width: 110px;">Order #</th>
-                <th style="width: 140px;">Date &amp; Time</th>
-                <th style="width: 120px;">Destination</th>
-                <th>Ordered Items &amp; Service</th>
-                <th style="width: 110px;" class="text-right">Amount</th>
-              </tr>
-            </thead>
-            <tbody>${serviceRowsHtml}</tbody>
-          </table>
-        `;
-      }
+          </thead>
+          <tbody>${serviceRowsHtml}</tbody>
+        </table>
+      `;
+    }
 
-      // 3. Company Food Advance Allowance Box
-      let foodAdvBoxHtml = '';
-      if (f.food_advance && f.food_advance.has_food_advance) {
-        const fa = f.food_advance;
-        const faCgst = Number(fa.excess_cgst !== undefined ? fa.excess_cgst : (fa.excess_gst ? Math.round((fa.excess_gst / 2) * 100) / 100 : 0));
-        const faSgst = Number(fa.excess_sgst !== undefined ? fa.excess_sgst : (fa.excess_gst ? Math.round((fa.excess_gst - faCgst) * 100) / 100 : 0));
-        foodAdvBoxHtml = `
-          <div class="food-adv-card">
-            <div class="food-adv-header">
-              <strong><i class="fa-solid fa-utensils"></i> Company Pre-Allocated Food Advance Allowance</strong>
-              <span class="font-mono font-bold">${formatINR(fa.advance_amount)}</span>
-            </div>
-            <div class="food-adv-body">
-              <div>Total Food Consumed: <strong>${formatINR(fa.total_food_subtotal)}</strong></div>
-              <div>Covered by Food Advance: <strong class="text-emerald-700 font-mono">- ${formatINR(fa.used_amount)}</strong></div>
-              ${fa.unused_advance > 0 ? `<div class="food-adv-note credit">✓ Unused Food Advance Credit of <strong>${formatINR(fa.unused_advance)}</strong> will be deducted from remaining settlement bill.</div>` : ''}
-              ${fa.excess_total > 0 ? `<div class="food-adv-note excess">! Excess Food of ${formatINR(fa.excess_food)} + CGST 2.5% (${formatINR(faCgst)}) &amp; SGST 2.5% (${formatINR(faSgst)}) = <strong>+ ${formatINR(fa.excess_total)}</strong> added to Room Folio.</div>` : ''}
-            </div>
+    // 3. Company Food Advance Allowance Box
+    let foodAdvBoxHtml = '';
+    if (f.food_advance && f.food_advance.has_food_advance) {
+      const fa = f.food_advance;
+      const faCgst = Number(fa.excess_cgst !== undefined ? fa.excess_cgst : (fa.excess_gst ? Math.round((fa.excess_gst / 2) * 100) / 100 : 0));
+      const faSgst = Number(fa.excess_sgst !== undefined ? fa.excess_sgst : (fa.excess_gst ? Math.round((fa.excess_gst - faCgst) * 100) / 100 : 0));
+      foodAdvBoxHtml = `
+        <div class="food-adv-card">
+          <div class="food-adv-header">
+            <strong><i class="fa-solid fa-utensils"></i> Company Pre-Allocated Food Advance Allowance</strong>
+            <span class="font-mono font-bold">${formatINR(fa.advance_amount)}</span>
           </div>
+          <div class="food-adv-body">
+            <div>Total Food Consumed: <strong>${formatINR(fa.total_food_subtotal)}</strong></div>
+            <div>Covered by Food Advance: <strong class="text-emerald-700 font-mono">- ${formatINR(fa.used_amount)}</strong></div>
+            ${fa.unused_advance > 0 ? `<div class="food-adv-note credit">✓ Unused Food Advance Credit of <strong>${formatINR(fa.unused_advance)}</strong> will be deducted from remaining settlement bill.</div>` : ''}
+            ${fa.excess_total > 0 ? `<div class="food-adv-note excess">! Excess Food of ${formatINR(fa.excess_food)} + CGST 2.5% (${formatINR(faCgst)}) &amp; SGST 2.5% (${formatINR(faSgst)}) = <strong>+ ${formatINR(fa.excess_total)}</strong> added to Room Folio.</div>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    // 4. Financial Calculations
+    const grossRoom      = Number(f.room_total_amount !== undefined ? f.room_total_amount : (f.total_amount || 0));
+    const serviceChrg    = Number(f.total_room_service_charges || 0);
+    const rawServiceChrg = Number(f.raw_room_service_charges || serviceChrg);
+    const discAmt        = Number(f.discount_amount || 0);
+    const discPct        = Number(f.discount_percentage || 0);
+    const gstAmt         = Number(f.gst_amount || 0);
+    const gstPct         = Number(f.gst_percentage || 0);
+    const roomPayable    = Number(f.room_payable_amount !== undefined ? f.room_payable_amount : (f.payable_amount || 0));
+    const advancePaid    = Number(f.advance_amount || 0);
+    const settlePaid     = Number(f.settlement_paid || 0);
+    const totalPaid      = Number(f.total_paid || 0);
+    const netPayable     = Number(f.effective_payable !== undefined ? f.effective_payable : (roomPayable + serviceChrg));
+
+    // 5. Settlements History
+    let settlementsHtml = '';
+    if (f.settlements_history && f.settlements_history.length > 0) {
+      let sRows = '';
+      f.settlements_history.forEach(s => {
+        sRows += `
+          <tr>
+            <td class="p-1 px-2 border border-slate-200 font-mono font-bold">${esc(s.settlement_number || s.id)}</td>
+            <td class="p-1 px-2 border border-slate-200">${esc(s.date || '')} ${esc(s.time || '')}</td>
+            <td class="p-1 px-2 border border-slate-200">${esc(s.payment_mode || 'Cash')}</td>
+            <td class="p-1 px-2 border border-slate-200 font-mono">${esc(s.txn_id || '-')}</td>
+            <td class="p-1 px-2 border border-slate-200 text-right font-mono font-bold">${formatINR(s.amount || s.paid_amount)}</td>
+          </tr>
         `;
-      }
-
-      // 4. Financial Calculations
-      const grossRoom      = Number(f.room_total_amount !== undefined ? f.room_total_amount : (f.total_amount || 0));
-      const serviceChrg    = Number(f.total_room_service_charges || 0);
-      const rawServiceChrg = Number(f.raw_room_service_charges || serviceChrg);
-      const discAmt        = Number(f.discount_amount || 0);
-      const discPct        = Number(f.discount_percentage || 0);
-      const gstAmt         = Number(f.gst_amount || 0);
-      const gstPct         = Number(f.gst_percentage || 0);
-      const roomPayable    = Number(f.room_payable_amount !== undefined ? f.room_payable_amount : (f.payable_amount || 0));
-      const advancePaid    = Number(f.advance_amount || 0);
-      const settlePaid     = Number(f.settlement_paid || 0);
-      const totalPaid      = Number(f.total_paid || 0);
-      const netPayable     = Number(f.effective_payable !== undefined ? f.effective_payable : (roomPayable + serviceChrg));
-
-      // 5. Settlements History
-      let settlementsHtml = '';
-      if (f.settlements_history && f.settlements_history.length > 0) {
-        let sRows = '';
-        f.settlements_history.forEach(s => {
-          sRows += `
+      });
+      settlementsHtml = `
+        <div class="section-title">Settlement &amp; Partial Payment History</div>
+        <table class="data-table mb-3">
+          <thead>
             <tr>
-              <td class="p-1 px-2 border border-slate-200 font-mono font-bold">${esc(s.settlement_number || s.id)}</td>
-              <td class="p-1 px-2 border border-slate-200">${esc(s.date || '')} ${esc(s.time || '')}</td>
-              <td class="p-1 px-2 border border-slate-200">${esc(s.payment_mode || 'Cash')}</td>
-              <td class="p-1 px-2 border border-slate-200 font-mono">${esc(s.txn_id || '-')}</td>
-              <td class="p-1 px-2 border border-slate-200 text-right font-mono font-bold">${formatINR(s.amount || s.paid_amount)}</td>
+              <th style="width: 120px;">Settlement #</th>
+              <th style="width: 140px;">Date &amp; Time</th>
+              <th style="width: 120px;">Payment Mode</th>
+              <th>Txn Reference</th>
+              <th style="width: 120px;" class="text-right">Amount Paid</th>
             </tr>
-          `;
-        });
-        settlementsHtml = `
-          <div class="section-title">Settlement &amp; Partial Payment History</div>
-          <table class="data-table mb-3">
-            <thead>
-              <tr>
-                <th style="width: 120px;">Settlement #</th>
-                <th style="width: 140px;">Date &amp; Time</th>
-                <th style="width: 120px;">Payment Mode</th>
-                <th>Txn Reference</th>
-                <th style="width: 120px;" class="text-right">Amount Paid</th>
-              </tr>
-            </thead>
-            <tbody>${sRows}</tbody>
-          </table>
-        `;
-      }
+          </thead>
+          <tbody>${sRows}</tbody>
+        </table>
+      `;
+    }
 
-      const invoiceBodyContent = `
+    const companyName = pg.company_name || pg.company || f.company?.name || '';
+    const companyGstin = pg.company_gst || f.company?.gstin || '';
+    const privilegeNo = pg.privilege_card_no || (pg.has_privilege_card ? 'Yes' : '');
+
+    const invoiceBodyContent = `
 <div class="inv-wrap">
   <div class="inv-header">
     <div>
@@ -1893,7 +2258,8 @@
       <span class="info-label">Guest Information</span>
       <div class="info-content">
         <strong>${esc(pg.name || 'In-House Guest')}</strong><br>
-        ${pg.company ? `Company: <strong>${esc(pg.company)}</strong> (${esc(pg.registration_type || 'Corporate')})<br>` : ''}
+        ${companyName ? `Company: <strong>${esc(companyName)}</strong>${companyGstin ? ` &bull; GSTIN: <strong>${esc(companyGstin)}</strong>` : ''}<br>` : ''}
+        ${privilegeNo ? `<span style="color:#d97706; font-weight: bold;">★ Privilege Card: ${esc(privilegeNo)}</span><br>` : ''}
         Phone: ${esc(pg.mobile || 'N/A')}<br>
         Email: ${esc(pg.email || 'N/A')}<br>
         Address: ${esc(pg.address || 'N/A')}<br>
@@ -1999,52 +2365,81 @@
   </div>
 </div>`;
 
-      const printStyles = `
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        @page { size: A4 portrait; margin: 10mm 12mm; }
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; color: #0f172a; background: #fff; padding: 0; font-size: 11px; line-height: 1.4; }
-        .inv-wrap { width: 100%; max-width: 800px; margin: 0 auto; }
-        .inv-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2.5px solid #4f46e5; padding-bottom: 10px; margin-bottom: 12px; }
-        .hotel-name { font-size: 20px; font-weight: 900; color: #1e1b4b; text-transform: uppercase; letter-spacing: 0.5px; }
-        .hotel-sub { font-size: 10.5px; font-weight: 600; color: #475569; margin-top: 2px; }
-        .hotel-contact { font-size: 9.5px; color: #64748b; margin-top: 2px; }
-        .inv-title { font-size: 13.5px; font-weight: 900; color: #4f46e5; text-transform: uppercase; }
-        .inv-ref { font-size: 10.5px; font-family: monospace; color: #334155; margin-top: 2px; }
-        .status-chip { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 9.5px; font-weight: 800; text-transform: uppercase; }
-        .status-chip.unsettled { background: #ffe4e6; color: #be123c; border: 1px solid #fecdd3; }
-        .status-chip.settled { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
-        .info-grid { display: flex; justify-content: space-between; margin-bottom: 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 14px; }
-        .info-block { flex: 1; font-size: 10.5px; line-height: 1.6; }
-        .info-block.right { text-align: right; }
-        .info-label { font-weight: 800; color: #4f46e5; font-size: 10.5px; display: block; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
-        .section-title { font-weight: 800; font-size: 11px; color: #334155; text-transform: uppercase; letter-spacing: 0.5px; border-left: 3.5px solid #4f46e5; padding-left: 6px; margin: 12px 0 6px; }
-        .data-table { width: 100%; border-collapse: collapse; font-size: 10.5px; margin-bottom: 10px; page-break-inside: avoid; }
-        .data-table thead tr { background: #f1f5f9; }
-        .data-table th { padding: 6px 8px; border: 1px solid #cbd5e1; text-align: left; font-size: 10px; font-weight: 800; color: #334155; text-transform: uppercase; }
-        .data-table td { padding: 5px 8px; border: 1px solid #e2e8f0; }
-        .text-right { text-align: right; }
-        .font-mono { font-family: monospace, Courier, monospace; }
-        .food-adv-card { background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 8px; padding: 8px 12px; margin-bottom: 10px; font-size: 10.5px; page-break-inside: avoid; }
-        .food-adv-header { display: flex; justify-content: space-between; font-size: 11px; color: #065f46; border-bottom: 1px dashed #6ee7b7; padding-bottom: 4px; margin-bottom: 6px; }
-        .food-adv-body { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; color: #047857; }
-        .food-adv-note { grid-column: span 2; font-weight: bold; margin-top: 3px; font-size: 10px; }
-        .food-adv-note.credit { color: #065f46; }
-        .food-adv-note.excess { color: #9a3412; }
-        .summary-wrap { display: flex; justify-content: flex-end; margin: 8px 0 14px; page-break-inside: avoid; }
-        .summary-box { width: 360px; font-size: 11px; border: 1px solid #cbd5e1; border-radius: 6px; overflow: hidden; }
-        .summary-box table { width: 100%; border-collapse: collapse; margin: 0; }
-        .summary-box td { border: 1px solid #e2e8f0; padding: 5px 10px; }
-        .s-head td { background: #f1f5f9; font-weight: 800; font-size: 10.5px; color: #334155; text-transform: uppercase; }
-        .s-total td { background: #f8fafc; font-weight: 800; font-size: 11.5px; color: #0f172a; border-top: 2px solid #cbd5e1; border-bottom: 2px solid #cbd5e1; }
-        .s-paid td { color: #059669; }
-        .s-bal td { font-weight: 900; font-size: 13px; background: ${balance > 0.01 ? '#fff1f2' : '#f0fdf4'}; color: ${balance > 0.01 ? '#be123c' : '#15803d'}; }
-        .footer-notice { font-size: 9.5px; color: #64748b; background: #f8fafc; border: 1px dashed #cbd5e1; padding: 6px 10px; border-radius: 6px; margin-top: 8px; line-height: 1.4; }
-        .footer { border-top: 1px dashed #94a3b8; padding-top: 14px; display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: #475569; margin-top: 18px; }
-        @media print {
-          body { padding: 0; }
-          .no-print { display: none !important; }
-        }
-      `;
+    const printStyles = `
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      @page { size: A4 portrait; margin: 10mm 12mm; }
+      body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; color: #0f172a; background: #fff; padding: 0; font-size: 11px; line-height: 1.4; }
+      .inv-wrap { width: 100%; max-width: 800px; margin: 0 auto; background: #fff; padding: 4px; }
+      .inv-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2.5px solid #4f46e5; padding-bottom: 10px; margin-bottom: 12px; }
+      .hotel-name { font-size: 20px; font-weight: 900; color: #1e1b4b; text-transform: uppercase; letter-spacing: 0.5px; }
+      .hotel-sub { font-size: 10.5px; font-weight: 600; color: #475569; margin-top: 2px; }
+      .hotel-contact { font-size: 9.5px; color: #64748b; margin-top: 2px; }
+      .inv-title { font-size: 13.5px; font-weight: 900; color: #4f46e5; text-transform: uppercase; }
+      .inv-ref { font-size: 10.5px; font-family: monospace; color: #334155; margin-top: 2px; }
+      .status-chip { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 9.5px; font-weight: 800; text-transform: uppercase; }
+      .status-chip.unsettled { background: #ffe4e6; color: #be123c; border: 1px solid #fecdd3; }
+      .status-chip.settled { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+      .info-grid { display: flex; justify-content: space-between; margin-bottom: 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 14px; }
+      .info-block { flex: 1; font-size: 10.5px; line-height: 1.6; }
+      .info-block.right { text-align: right; }
+      .info-label { font-weight: 800; color: #4f46e5; font-size: 10.5px; display: block; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+      .section-title { font-weight: 800; font-size: 11px; color: #334155; text-transform: uppercase; letter-spacing: 0.5px; border-left: 3.5px solid #4f46e5; padding-left: 6px; margin: 12px 0 6px; }
+      .data-table { width: 100%; border-collapse: collapse; font-size: 10.5px; margin-bottom: 10px; page-break-inside: avoid; }
+      .data-table thead tr { background: #f1f5f9; }
+      .data-table th { padding: 6px 8px; border: 1px solid #cbd5e1; text-align: left; font-size: 10px; font-weight: 800; color: #334155; text-transform: uppercase; }
+      .data-table td { padding: 5px 8px; border: 1px solid #e2e8f0; }
+      .text-right { text-align: right; }
+      .font-mono { font-family: monospace, Courier, monospace; }
+      .food-adv-card { background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 8px; padding: 8px 12px; margin-bottom: 10px; font-size: 10.5px; page-break-inside: avoid; }
+      .food-adv-header { display: flex; justify-content: space-between; font-size: 11px; color: #065f46; border-bottom: 1px dashed #6ee7b7; padding-bottom: 4px; margin-bottom: 6px; }
+      .food-adv-body { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; color: #047857; }
+      .food-adv-note { grid-column: span 2; font-weight: bold; margin-top: 3px; font-size: 10px; }
+      .food-adv-note.credit { color: #065f46; }
+      .food-adv-note.excess { color: #9a3412; }
+      .summary-wrap { display: flex; justify-content: flex-end; margin: 8px 0 14px; page-break-inside: avoid; }
+      .summary-box { width: 360px; font-size: 11px; border: 1px solid #cbd5e1; border-radius: 6px; overflow: hidden; }
+      .summary-box table { width: 100%; border-collapse: collapse; margin: 0; }
+      .summary-box td { border: 1px solid #e2e8f0; padding: 5px 10px; }
+      .s-head td { background: #f1f5f9; font-weight: 800; font-size: 10.5px; color: #334155; text-transform: uppercase; }
+      .s-total td { background: #f8fafc; font-weight: 800; font-size: 11.5px; color: #0f172a; border-top: 2px solid #cbd5e1; border-bottom: 2px solid #cbd5e1; }
+      .s-paid td { color: #059669; }
+      .s-bal td { font-weight: 900; font-size: 13px; background: ${balance > 0.01 ? '#fff1f2' : '#f0fdf4'}; color: ${balance > 0.01 ? '#be123c' : '#15803d'}; }
+      .footer-notice { font-size: 9.5px; color: #64748b; background: #f8fafc; border: 1px dashed #cbd5e1; padding: 6px 10px; border-radius: 6px; margin-top: 8px; line-height: 1.4; }
+      .footer { border-top: 1px dashed #94a3b8; padding-top: 14px; display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: #475569; margin-top: 18px; }
+      @media print {
+        body { padding: 0; }
+        .no-print { display: none !important; }
+      }
+    `;
+
+    return { html: invoiceBodyContent, styles: printStyles };
+  }
+
+  async function printFolioInvoiceForBooking(bookingId) {
+    if (!bookingId) {
+      if (typeof PmsAlert !== 'undefined') {
+        PmsAlert.toast('Booking ID not available for this room.', 'warning');
+      } else {
+        alert('Booking ID not available for this room.');
+      }
+      return;
+    }
+
+    try {
+      if (typeof PmsAlert !== 'undefined') {
+        PmsAlert.toast('Generating comprehensive A4 bill...', 'info');
+      }
+      const res = await fetch(`{{ url('front-office/folio') }}/${bookingId}/details`, {
+        headers: { 'Accept': 'application/json' }
+      });
+      const data = await res.json();
+      if (!data.success || !data.folio) {
+        throw new Error(data.error || 'Failed to retrieve folio details');
+      }
+
+      const f = data.folio;
+      const esc = s => (typeof escapeHtml === 'function' ? escapeHtml(s) : String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'));
+      const { html, styles } = buildFolioInvoiceHtml(f);
 
       let iframe = document.getElementById('folio-print-frame');
       if (iframe) iframe.remove();
@@ -2056,7 +2451,8 @@
 
       const doc = iframe.contentWindow.document;
       doc.open();
-      doc.write('<!DOCTYPE html><html><' + 'head><title>A4 Bill - ' + esc(f.folio_number) + '</title><style>' + printStyles + '</style></' + 'head><' + 'body>' + invoiceBodyContent + '</' + 'body></html>');
+      const docHtml = '<!' + 'DOCTYPE html><html><' + 'head><title>A4 Bill - ' + esc(f.folio_number) + '</title><' + 'style>' + styles + '</' + 'style></' + 'head><' + 'body>' + html + '</' + 'body></' + 'html>';
+      doc.write(docHtml);
       doc.close();
 
       setTimeout(() => {
@@ -2074,7 +2470,323 @@
       }
     }
   }
+
+  // Global variables to hold last generated statement for Sharing
+  let lastGeneratedFolioData = null;
+  let lastGeneratedPdfBlob = null;
+  let lastGeneratedPdfFilename = '';
+
+  // SHARE & PDF DOWNLOAD WORKFLOW FOR OCCUPIED ROOM MODAL
+  async function handleShareOccupiedRoomDetails() {
+    const roomData = window.currentActiveRoomData;
+    const primaryGuest = window.currentModalRoomGuest;
+    const bookingId = primaryGuest?.id || (roomData && roomData.booking_id) || '';
+
+    if (!bookingId) {
+      if (typeof PmsAlert !== 'undefined') {
+        PmsAlert.toast('Booking ID not available for this room.', 'warning');
+      } else {
+        alert('Booking ID not available for this room.');
+      }
+      return;
+    }
+
+    const shareBtn = document.getElementById('btn-room-modal-share');
+    const origShareBtnHtml = shareBtn ? shareBtn.innerHTML : '';
+    if (shareBtn) {
+      shareBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-xs"></i> <span>Preparing PDF...</span>';
+      shareBtn.disabled = true;
+    }
+
+    try {
+      if (typeof PmsAlert !== 'undefined') {
+        PmsAlert.toast('Generating comprehensive PDF statement & bill breakdown...', 'info');
+      }
+
+      const res = await fetch(`{{ url('front-office/folio') }}/${bookingId}/details`, {
+        headers: { 'Accept': 'application/json' }
+      });
+      const data = await res.json();
+      if (!data.success || !data.folio) {
+        throw new Error(data.error || 'Failed to retrieve folio details');
+      }
+
+      const f = data.folio;
+      lastGeneratedFolioData = f;
+
+      const roomNo = roomData?.room || f.room_number || 'Folio';
+      const filename = `Hotel_Sagar_Sonnet_Room_${roomNo}_Folio_${f.folio_number || f.reserve_id || f.id}.pdf`;
+      lastGeneratedPdfFilename = filename;
+
+      // Build printable invoice HTML
+      const { html, styles } = buildFolioInvoiceHtml(f);
+
+      // Create an isolated iframe for clean rendering without Tailwind / oklch style inheritance
+      let renderIframe = document.getElementById('folio-pdf-render-frame');
+      if (renderIframe) renderIframe.remove();
+
+      renderIframe = document.createElement('iframe');
+      renderIframe.id = 'folio-pdf-render-frame';
+      renderIframe.style.cssText = 'position:fixed;top:-9999px;left:-9999px;width:800px;height:1200px;border:none;background:#ffffff;';
+      document.body.appendChild(renderIframe);
+
+      const iframeDoc = renderIframe.contentWindow.document;
+      iframeDoc.open();
+      const iframeHtml = '<!' + 'DOCTYPE html><html><' + 'head><meta charset="utf-8"><title>' + filename + '</title><' + 'style>' + styles + '</' + 'style></' + 'head><' + 'body>' + html + '</' + 'body></' + 'html>';
+      iframeDoc.write(iframeHtml);
+      iframeDoc.close();
+
+      // Convert to PDF and download using html2pdf from isolated iframe body
+      if (typeof html2pdf !== 'undefined') {
+        const opt = {
+          margin: [8, 8, 8, 8],
+          filename: filename,
+          image: { type: 'jpeg', quality: 0.98 },
+          html2canvas: { scale: 2, useCORS: true, letterRendering: true, logging: false },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+
+        const worker = html2pdf().set(opt).from(iframeDoc.body);
+
+        try {
+          const blob = await worker.outputPdf('blob');
+          lastGeneratedPdfBlob = blob;
+        } catch (bErr) {
+          console.warn('Blob capture warning:', bErr);
+        }
+
+        await worker.save();
+      } else {
+        // Fallback: trigger print on isolated iframe
+        renderIframe.contentWindow.focus();
+        renderIframe.contentWindow.print();
+      }
+
+      setTimeout(() => {
+        if (renderIframe) renderIframe.remove();
+      }, 2000);
+
+      if (shareBtn) {
+        shareBtn.innerHTML = origShareBtnHtml;
+        shareBtn.disabled = false;
+      }
+
+      // Open Share Modal
+      openShareGuestModal(f, filename);
+
+    } catch (err) {
+      console.error('Error generating PDF:', err);
+      if (shareBtn) {
+        shareBtn.innerHTML = origShareBtnHtml;
+        shareBtn.disabled = false;
+      }
+      if (typeof Swal !== 'undefined') {
+        Swal.fire({
+          icon: 'error',
+          title: 'PDF Generation Error',
+          text: err.message || 'Could not generate PDF.'
+        });
+      } else {
+        alert('Could not generate PDF: ' + err.message);
+      }
+    }
+  }
+
+  function openShareGuestModal(f, filename) {
+    const pg = f.primary_guest || {};
+    const roomNo = window.currentActiveRoomData?.room || f.room_number || 'Room';
+    const balance = Number(f.balance || 0);
+
+    const nameEl = document.getElementById('share-modal-guest-name');
+    const roomEl = document.getElementById('share-modal-room-badge');
+    const balEl = document.getElementById('share-modal-balance-badge');
+    const fileEl = document.getElementById('share-modal-pdf-filename');
+    const phoneInp = document.getElementById('share-modal-phone-input');
+    const emailInp = document.getElementById('share-modal-email-input');
+
+    if (nameEl) nameEl.textContent = pg.name || 'Guest';
+    if (roomEl) roomEl.textContent = `Room ${roomNo}`;
+    if (balEl) {
+      balEl.textContent = `Balance Due: ₹ ${balance.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      balEl.className = `text-xs font-black font-mono ${balance > 0.01 ? 'text-rose-600' : 'text-emerald-600'}`;
+    }
+    if (fileEl) fileEl.textContent = filename;
+    if (phoneInp) phoneInp.value = pg.mobile || '';
+    if (emailInp) emailInp.value = pg.email || '';
+
+    // Check if navigator.canShare with files is supported
+    const nativeBtn = document.getElementById('share-modal-native-btn');
+    if (nativeBtn) {
+      try {
+        if (navigator.share && lastGeneratedPdfBlob && navigator.canShare && navigator.canShare({ files: [new File([lastGeneratedPdfBlob], filename, { type: 'application/pdf' })] })) {
+          nativeBtn.classList.remove('hidden');
+        } else {
+          nativeBtn.classList.add('hidden');
+        }
+      } catch (e) {
+        nativeBtn.classList.add('hidden');
+      }
+    }
+
+    openModal('share-guest-modal');
+  }
+
+  function executeWhatsAppShare() {
+    if (!lastGeneratedFolioData) return;
+    const f = lastGeneratedFolioData;
+    const pg = f.primary_guest || {};
+    const roomNo = window.currentActiveRoomData?.room || f.room_number || '';
+    const phoneInput = document.getElementById('share-modal-phone-input')?.value?.trim();
+    
+    // Clean phone: keep only numbers
+    let cleanPhone = (phoneInput || pg.mobile || '').replace(/[^0-9]/g, '');
+    if (cleanPhone.length === 10) {
+      cleanPhone = '91' + cleanPhone; // add India code if 10 digits
+    }
+
+    const formatINR = num => '₹ ' + Number(num || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const balance = Number(f.balance || 0);
+    const advancePaid = Number(f.advance_amount || 0);
+    const netPayable = Number(f.effective_payable !== undefined ? f.effective_payable : (f.payable_amount || 0));
+
+    const lines = [
+      `🏨 *HOTEL SAGAR SONNET*`,
+      `*Guest Stay Folio & Bill Breakdown*`,
+      `━━━━━━━━━━━━━━━━━━━━━━━━━`,
+      `👤 *Guest Name:* ${pg.name || 'Valued Guest'}`,
+      `🚪 *Room:* ${roomNo} (${f.rooms?.[0]?.category || 'Standard'})`,
+      `📅 *Check-In:* ${f.checkin_date_fmt || ''} ${f.checkin_time_fmt || ''}`,
+      `📅 *Check-Out:* ${f.checkout_date_fmt || ''} ${f.checkout_time_fmt || ''}`,
+      `🌙 *Duration:* ${f.total_nights || 1} Night(s)`,
+      `🍽️ *Meal Plan:* ${f.plan_name || 'Room Only (EP)'}`,
+      `━━━━━━━━━━━━━━━━━━━━━━━━━`,
+      `💰 *FINANCIAL BREAKDOWN:*`,
+      `• Gross Room Tariff: ${formatINR(f.room_total_amount || f.total_amount)}`,
+      (f.total_room_service_charges > 0) ? `• In-Room Dining & Services: + ${formatINR(f.total_room_service_charges)}` : null,
+      (f.discount_amount > 0) ? `• Special Discount: - ${formatINR(f.discount_amount)}` : null,
+      (f.gst_amount > 0) ? `• Taxes / GST: + ${formatINR(f.gst_amount)}` : null,
+      `• *Total Net Payable:* ${formatINR(netPayable)}`,
+      `• *Advance Deposit Paid:* - ${formatINR(advancePaid)}`,
+      `• *Outstanding Balance Due:* ${formatINR(balance)}`,
+      `━━━━━━━━━━━━━━━━━━━━━━━━━`,
+      `📄 *Your comprehensive PDF statement has been downloaded (${lastGeneratedPdfFilename}).*`,
+      `Thank you for staying with Hotel Sagar Sonnet!`,
+      `📞 Front Desk: +91 98765 43210`
+    ].filter(Boolean);
+
+    const message = lines.join('\n');
+
+    let waUrl = '';
+    if (cleanPhone) {
+      waUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
+    } else {
+      waUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`;
+    }
+
+    window.open(waUrl, '_blank');
+  }
+
+  function executeEmailShare() {
+    if (!lastGeneratedFolioData) return;
+    const f = lastGeneratedFolioData;
+    const pg = f.primary_guest || {};
+    const roomNo = window.currentActiveRoomData?.room || f.room_number || '';
+    const emailInput = document.getElementById('share-modal-email-input')?.value?.trim();
+    const guestEmail = emailInput || pg.email || '';
+
+    const formatINR = num => '₹ ' + Number(num || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const balance = Number(f.balance || 0);
+    const advancePaid = Number(f.advance_amount || 0);
+    const netPayable = Number(f.effective_payable !== undefined ? f.effective_payable : (f.payable_amount || 0));
+
+    const subject = `Hotel Sagar Sonnet - Guest Folio & Bill Statement [Room ${roomNo} - Ref: ${f.folio_number || f.reserve_id || f.id}]`;
+
+    const bodyLines = [
+      `Dear ${pg.name || 'Guest'},`,
+      ``,
+      `Greetings from Hotel Sagar Sonnet!`,
+      ``,
+      `Please find below your itemized stay statement and bill breakdown:`,
+      `----------------------------------------------------`,
+      `Booking Reference: ${f.reserve_id || f.id}`,
+      `Folio Number: ${f.folio_number || 'FOL-' + f.id}`,
+      `Room Allocated: Room ${roomNo} (${f.rooms?.[0]?.category || 'Standard'})`,
+      `Stay Schedule: ${f.checkin_date_fmt || ''} to ${f.checkout_date_fmt || ''} (${f.total_nights || 1} Night(s))`,
+      `Meal Plan: ${f.plan_name || 'Room Only (EP)'}`,
+      ``,
+      `FINANCIAL BREAKDOWN:`,
+      `- Gross Room Tariff: ${formatINR(f.room_total_amount || f.total_amount)}`,
+      (f.total_room_service_charges > 0) ? `- Restaurant POS & Dining Services: ${formatINR(f.total_room_service_charges)}` : null,
+      (f.discount_amount > 0) ? `- Discount: - ${formatINR(f.discount_amount)}` : null,
+      (f.gst_amount > 0) ? `- Taxes (GST): + ${formatINR(f.gst_amount)}` : null,
+      `- Total Net Payable: ${formatINR(netPayable)}`,
+      `- Less Advance Paid: - ${formatINR(advancePaid)}`,
+      `- Outstanding Balance Due: ${formatINR(balance)}`,
+      `----------------------------------------------------`,
+      `A complete PDF copy (${lastGeneratedPdfFilename}) has been generated and downloaded.`,
+      ``,
+      `We hope you enjoyed your stay with us!`,
+      ``,
+      `Warm Regards,`,
+      `Front Office & Guest Services`,
+      `Hotel Sagar Sonnet`,
+      `Phone: +91 98765 43210 | Email: reservations@hotelsagarsonnet.com`
+    ].filter(l => l !== null);
+
+    const mailtoUrl = `mailto:${encodeURIComponent(guestEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyLines.join('\r\n'))}`;
+    window.location.href = mailtoUrl;
+  }
+
+  async function executeNativeShare() {
+    if (!lastGeneratedPdfBlob || !navigator.share) return;
+    try {
+      const file = new File([lastGeneratedPdfBlob], lastGeneratedPdfFilename, { type: 'application/pdf' });
+      await navigator.share({
+        title: 'Guest Folio & Bill - Hotel Sagar Sonnet',
+        text: `Guest folio and bill breakdown for ${lastGeneratedFolioData?.primary_guest?.name || 'Guest'} (Room ${window.currentActiveRoomData?.room || ''})`,
+        files: [file]
+      });
+    } catch (e) {
+      if (e.name !== 'AbortError') {
+        console.error('Native share error:', e);
+      }
+    }
+  }
+
+  function copyBillSummaryText() {
+    if (!lastGeneratedFolioData) return;
+    const f = lastGeneratedFolioData;
+    const pg = f.primary_guest || {};
+    const roomNo = window.currentActiveRoomData?.room || f.room_number || '';
+    const formatINR = num => '₹ ' + Number(num || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const balance = Number(f.balance || 0);
+
+    const summaryText = `Hotel Sagar Sonnet - Guest Bill\nGuest: ${pg.name || 'Guest'} | Room: ${roomNo}\nRef: ${f.folio_number || f.reserve_id || f.id}\nCheck-in: ${f.checkin_date_fmt || ''}\nCheck-out: ${f.checkout_date_fmt || ''}\nNet Payable: ${formatINR(f.effective_payable || f.payable_amount)}\nAdvance Paid: ${formatINR(f.advance_amount)}\nBalance Due: ${formatINR(balance)}`;
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(summaryText).then(() => {
+        if (typeof PmsAlert !== 'undefined') {
+          PmsAlert.toast('Bill summary copied to clipboard!', 'success');
+        } else {
+          alert('Bill summary copied to clipboard!');
+        }
+      });
+    }
+  }
+
+  function reDownloadPdf() {
+    if (!lastGeneratedFolioData) return;
+    handleShareOccupiedRoomDetails();
+  }
+
   window.printFolioInvoiceForBooking = printFolioInvoiceForBooking;
+  window.handleShareOccupiedRoomDetails = handleShareOccupiedRoomDetails;
+  window.openShareGuestModal = openShareGuestModal;
+  window.executeWhatsAppShare = executeWhatsAppShare;
+  window.executeEmailShare = executeEmailShare;
+  window.executeNativeShare = executeNativeShare;
+  window.copyBillSummaryText = copyBillSummaryText;
+  window.reDownloadPdf = reDownloadPdf;
 
   // Master Rooms, Floors, Statuses & Categories JSON Data for Dynamic Front Office Controls
   (function() {

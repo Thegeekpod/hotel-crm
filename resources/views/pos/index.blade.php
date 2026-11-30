@@ -1204,8 +1204,14 @@
 
     const urlParams = new URLSearchParams(window.location.search);
     const qRoomId = urlParams.get('room_id');
+    const qRoomNo = urlParams.get('room');
     if (qRoomId) {
       syncRoomSelectors(qRoomId);
+    } else if (qRoomNo) {
+      const opt = $(`#pos-room-select option[data-room="${qRoomNo}"]`);
+      if (opt.length) {
+        syncRoomSelectors(opt.val());
+      }
     }
 
     // Default to Room Dining

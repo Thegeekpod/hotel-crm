@@ -575,25 +575,51 @@
                 $isSoldOut = ($plates <= 0);
                 $isLow = ($plates > 0 && $plates <= ($dish->min_alert_plates ?: 10));
                 $dishCode = $dish->code ?: ($dish->storeItem?->sku ?? '');
+                $recipeIngredients = $dish->recipe_ingredients;
+                $ingSearchText = $recipeIngredients->pluck('name')->implode(' ');
               @endphp
-              <div class="pos-dish-card select-none bg-white rounded-xl border border-slate-200 hover:border-emerald-500 hover:shadow-md transition-all p-3.5 flex flex-col justify-between cursor-pointer group {{ $isSoldOut ? 'opacity-55 border-rose-200 bg-rose-50/20' : '' }}" 
+              <div class="pos-dish-card select-none bg-white rounded-xl border border-slate-200 hover:border-emerald-500 hover:shadow-md transition-all p-3 sm:p-3.5 flex flex-col justify-between cursor-pointer group {{ $isSoldOut ? 'opacity-55 border-rose-200 bg-rose-50/20' : '' }}" 
                    data-cat="{{ $dish->category }}" 
                    data-name="{{ strtolower($dish->name) }}"
                    data-code="{{ strtolower($dish->code ?? '') }}"
                    data-sku="{{ strtolower($dish->storeItem?->sku ?? '') }}"
+                   data-ingredients="{{ strtolower($ingSearchText) }}"
                    onclick="onDishCardClick({{ $dish->id }}, @js($dish->name), {{ (float) $dish->price }}, {{ (int) $plates }}, {{ $isSoldOut ? 'true' : 'false' }})">
                 <div>
                   <div class="text-3xl text-center py-1 group-hover:scale-110 transition-transform">{{ $dish->emoji ?: '🍽️' }}</div>
                   <div class="font-bold text-xs text-slate-800 truncate group-hover:text-emerald-700 transition-colors mt-1" title="{{ $dish->name }}">{{ $dish->name }}</div>
-                  @if(!empty($dishCode))
-                    <div class="text-[10px] font-mono font-bold text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded border border-indigo-100 inline-flex items-center gap-1 mt-0.5" title="Code / SKU: {{ $dishCode }}">
-                      <i class="fa-solid fa-barcode text-[9px] opacity-70"></i> {{ $dishCode }}
+                  
+                  <div class="flex items-center justify-between gap-1 mt-1">
+                    <div class="text-sm font-black font-mono text-slate-900">₹ {{ number_format($dish->price, 0) }}</div>
+                    @if(!empty($dishCode))
+                      <span class="text-[9.5px] font-mono font-bold text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded border border-indigo-100" title="Code: {{ $dishCode }}">
+                        {{ $dishCode }}
+                      </span>
+                    @endif
+                  </div>
+
+                  <!-- Ingredients Per Plate Badge / List -->
+                  @if($recipeIngredients->isNotEmpty())
+                    <div class="mt-2 pt-1.5 border-t border-slate-100 flex flex-col gap-1">
+                      <div class="text-[9.5px] font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                        <i class="fa-solid fa-mortar-pestle text-emerald-600 text-[9px]"></i> Ingredients:
+                      </div>
+                      <div class="flex flex-wrap gap-1">
+                        @foreach($recipeIngredients as $ing)
+                          <span class="inline-flex items-center text-[10px] font-medium text-slate-700 bg-emerald-50/80 hover:bg-emerald-100/70 border border-emerald-200/70 px-1.5 py-0.5 rounded leading-tight transition-colors" title="{{ $ing['full_name'] }} ({{ $ing['qty'] }} {{ $ing['unit'] }} / plate) • In Store: {{ $ing['stock'] }} {{ $ing['stock_unit'] }}">
+                            <span class="font-semibold text-slate-800">{{ $ing['name'] }}:</span>&nbsp;<span class="text-emerald-700 font-mono font-bold">{{ $ing['qty'] }} {{ $ing['unit'] }}</span>
+                          </span>
+                        @endforeach
+                      </div>
                     </div>
-                  @endif
-                  <div class="text-sm font-black font-mono text-slate-900 mt-0.5">₹ {{ number_format($dish->price, 0) }}</div>
-                  @if($dish->ingredient_name)
-                    <div class="text-[10px] text-slate-400 truncate mt-1 flex items-center gap-1" title="{{ $dish->ingredient_display }}">
-                      <i class="fa-solid fa-mortar-pestle text-slate-300 text-[9px]"></i> {{ $dish->ingredient_display }}
+                  @elseif(!empty($dish->ingredient_name))
+                    <div class="mt-2 pt-1.5 border-t border-slate-100 flex flex-col gap-1">
+                      <div class="text-[9.5px] font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                        <i class="fa-solid fa-mortar-pestle text-emerald-600 text-[9px]"></i> Ingredients:
+                      </div>
+                      <span class="inline-flex items-center text-[10px] font-medium text-slate-700 bg-emerald-50/80 border border-emerald-200/70 px-1.5 py-0.5 rounded leading-tight" title="{{ $dish->ingredient_display }}">
+                        <span class="font-semibold text-slate-800">{{ $dish->ingredient_name }}:</span>&nbsp;<span class="text-emerald-700 font-mono font-bold">{{ (float)$dish->per_plate_qty }} {{ $dish->per_plate_unit }}</span>
+                      </span>
                     </div>
                   @endif
                 </div>
@@ -1963,7 +1989,8 @@
       const code = (card.getAttribute('data-code') || '').toLowerCase();
       const sku = (card.getAttribute('data-sku') || '').toLowerCase();
       const cat = (card.getAttribute('data-cat') || '').toLowerCase();
-      if (!q || name.includes(q) || code.includes(q) || sku.includes(q) || cat.includes(q)) {
+      const ing = (card.getAttribute('data-ingredients') || '').toLowerCase();
+      if (!q || name.includes(q) || code.includes(q) || sku.includes(q) || cat.includes(q) || ing.includes(q)) {
         card.style.display = 'flex';
       } else {
         card.style.display = 'none';

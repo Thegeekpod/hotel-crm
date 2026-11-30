@@ -272,6 +272,48 @@ class RestaurantKitchenStoreSeeder extends Seeder
                 'description' => 'Cooking oil tins and fragrant Bilona cow ghee for gravies, parathas and dum biryani',
                 'status' => 'Optimal',
             ],
+            [
+                'sku' => 'KIT-15',
+                'name' => 'Artisanal Croissants & Breakfast Fruit Basket',
+                'store_category_id' => $catMap['Grains, Rice & Flour']->id,
+                'default_supplier_id' => $supMap['Kolkata Wholesale Grains & Spices Syndicate']->id,
+                'unit' => 'Pcs',
+                'plates_per_unit' => 1.00,
+                'unit_cost' => 120.00,
+                'current_stock' => 50,
+                'min_threshold' => 15,
+                'location' => 'Bakery & Bread Store B-1',
+                'description' => 'Fresh butter croissants, pain au chocolat & fruits for continental breakfast',
+                'status' => 'Optimal',
+            ],
+            [
+                'sku' => 'KIT-16',
+                'name' => 'Sweet American Corn Kernels',
+                'store_category_id' => $catMap['Spices, Oils & Dry Pantry']->id,
+                'default_supplier_id' => $supMap['Kolkata Wholesale Grains & Spices Syndicate']->id,
+                'unit' => 'Kg',
+                'plates_per_unit' => 4.00,
+                'unit_cost' => 140.00,
+                'current_stock' => 20,
+                'min_threshold' => 5,
+                'location' => 'Dry Pantry Shelf P-3',
+                'description' => 'Premium tender sweet corn kernels for crispy corn salt & pepper starter',
+                'status' => 'Optimal',
+            ],
+            [
+                'sku' => 'KIT-17',
+                'name' => 'Fresh Juicy Lemons & Garden Mint',
+                'store_category_id' => $catMap['Beverages, Mocktails & Bar']->id,
+                'default_supplier_id' => $supMap['Blue Mountain Coffee Roasters & Syrups']->id,
+                'unit' => 'Kg',
+                'plates_per_unit' => 12.50,
+                'unit_cost' => 90.00,
+                'current_stock' => 10,
+                'min_threshold' => 3,
+                'location' => 'Beverage Produce Basket B-2',
+                'description' => 'Fresh lemons and hand-picked mint leaves for fresh lime soda and coolers',
+                'status' => 'Optimal',
+            ],
         ];
 
         $createdStoreItems = [];
@@ -336,11 +378,26 @@ class RestaurantKitchenStoreSeeder extends Seeder
             'Royal Kesar Kulfi Falooda' => [
                 ['sku' => 'KIT-13', 'qty' => 0.200, 'unit' => 'Pcs'], // 1/5 Brick Kulfi
             ],
+            'Continental Breakfast Tray' => [
+                ['sku' => 'KIT-15', 'qty' => 1.000, 'unit' => 'Pcs'], // 1 Croissant Basket
+            ],
+            'Crispy Corn Salt & Pepper' => [
+                ['sku' => 'KIT-16', 'qty' => 0.250, 'unit' => 'Kg'], // 250g Sweet Corn
+            ],
+            'Fresh Lime Soda / Mint Cooler' => [
+                ['sku' => 'KIT-17', 'qty' => 0.080, 'unit' => 'Kg'], // 80g Lemon & Mint
+                ['sku' => 'KIT-11', 'qty' => 1.000, 'unit' => 'Bottles'], // 1 bottle soda
+            ],
         ];
 
         foreach ($recipes as $dishName => $ings) {
             $dish = $posDishes[$dishName] ?? null;
             if (!$dish) continue;
+
+            $primaryIngName = '';
+            $primaryPerPlate = 0;
+            $primaryUnit = '';
+            $primaryStock = 0;
 
             foreach ($ings as $ingData) {
                 $storeItem = $createdStoreItems[$ingData['sku']] ?? null;
@@ -352,6 +409,24 @@ class RestaurantKitchenStoreSeeder extends Seeder
                 ], [
                     'quantity_per_plate' => $ingData['qty'],
                     'unit' => $ingData['unit'],
+                ]);
+
+                if (empty($primaryIngName)) {
+                    $primaryIngName = trim(preg_replace('/\s*\([^)]*\)/', '', $storeItem->name));
+                    $primaryPerPlate = $ingData['qty'];
+                    $primaryUnit = $ingData['unit'];
+                    $primaryStock = $storeItem->current_stock;
+                }
+            }
+
+            // Sync direct fields on PosItem table
+            if (!empty($primaryIngName)) {
+                $dish->update([
+                    'ingredient_name' => $primaryIngName,
+                    'per_plate_qty' => $primaryPerPlate,
+                    'per_plate_unit' => $primaryUnit,
+                    'raw_stock_qty' => $primaryStock,
+                    'raw_stock_unit' => $primaryUnit,
                 ]);
             }
         }

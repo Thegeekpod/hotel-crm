@@ -855,6 +855,72 @@ class PosController extends Controller
                             'remarks' => "Order #{$orderNumber}: {$item['name']} ({$platesOrdered} plates. Remaining: {$platesAfter} plates)",
                             'performed_by' => 'POS Auto Kitchen Deduction',
                         ]);
+
+                        // Automatically deduct raw StoreItem ingredient stock in real-time
+                        $posDish->load('ingredients.storeItem', 'storeItem');
+                        if ($posDish->ingredients && $posDish->ingredients->isNotEmpty()) {
+                            foreach ($posDish->ingredients as $recipe) {
+                                $stItem = $recipe->storeItem;
+                                if ($stItem && $recipe->quantity_per_plate > 0) {
+                                    $stItemLocked = StoreItem::lockForUpdate()->find($stItem->id);
+                                    if ($stItemLocked) {
+                                        $stockBefore = (float) $stItemLocked->current_stock;
+                                        $deductQty = round($recipe->quantity_per_plate * $platesOrdered, 3);
+                                        $stockAfter = max(0, round($stockBefore - $deductQty, 3));
+
+                                        $stItemLocked->current_stock = $stockAfter;
+                                        if ($stockAfter <= 0) {
+                                            $stItemLocked->status = 'Out of Stock';
+                                        } elseif ($stockAfter <= $stItemLocked->min_threshold) {
+                                            $stItemLocked->status = 'Low Stock Alert';
+                                        }
+                                        $stItemLocked->save();
+
+                                        StoreMovement::create([
+                                            'store_item_id' => $stItemLocked->id,
+                                            'pos_item_id' => $posDish->id,
+                                            'type' => 'OUT',
+                                            'quantity' => $deductQty,
+                                            'stock_before' => $stockBefore,
+                                            'stock_after' => $stockAfter,
+                                            'reference_no' => $orderNumber,
+                                            'issued_to_department' => 'Kitchen Food Production',
+                                            'remarks' => "Order #{$orderNumber}: Prepared {$platesOrdered} plates of '{$posDish->name}' - Deducted {$deductQty} {$stItemLocked->unit} of {$stItemLocked->name} (Balance: {$stockAfter} {$stItemLocked->unit})",
+                                            'performed_by' => 'POS Auto Kitchen Deduction',
+                                        ]);
+                                    }
+                                }
+                            }
+                        } elseif ($posDish->storeItem) {
+                            $stItemLocked = StoreItem::lockForUpdate()->find($posDish->storeItem->id);
+                            if ($stItemLocked) {
+                                $stockBefore = (float) $stItemLocked->current_stock;
+                                $platesPerUnit = (float)($stItemLocked->plates_per_unit ?: 1.0);
+                                $deductQty = round($platesOrdered / $platesPerUnit, 3);
+                                $stockAfter = max(0, round($stockBefore - $deductQty, 3));
+
+                                $stItemLocked->current_stock = $stockAfter;
+                                if ($stockAfter <= 0) {
+                                    $stItemLocked->status = 'Out of Stock';
+                                } elseif ($stockAfter <= $stItemLocked->min_threshold) {
+                                    $stItemLocked->status = 'Low Stock Alert';
+                                }
+                                $stItemLocked->save();
+
+                                StoreMovement::create([
+                                    'store_item_id' => $stItemLocked->id,
+                                    'pos_item_id' => $posDish->id,
+                                    'type' => 'OUT',
+                                    'quantity' => $deductQty,
+                                    'stock_before' => $stockBefore,
+                                    'stock_after' => $stockAfter,
+                                    'reference_no' => $orderNumber,
+                                    'issued_to_department' => 'Kitchen Food Production',
+                                    'remarks' => "Order #{$orderNumber}: Served {$platesOrdered} plates of '{$posDish->name}' - Deducted {$deductQty} {$stItemLocked->unit} of {$stItemLocked->name} (Balance: {$stockAfter} {$stItemLocked->unit})",
+                                    'performed_by' => 'POS Auto Kitchen Deduction',
+                                ]);
+                            }
+                        }
                     }
                 }
             }
@@ -1664,6 +1730,68 @@ class PosController extends Controller
                         'remarks' => "Cancelled from KOT #{$order->order_number}: {$itemName} (+{$qtyCancelled} plates returned. Current: {$platesAfter})",
                         'performed_by' => 'POS Cashier',
                     ]);
+
+                    // Automatically restore raw StoreItem ingredient stock
+                    $posDish->load('ingredients.storeItem', 'storeItem');
+                    if ($posDish->ingredients && $posDish->ingredients->isNotEmpty()) {
+                        foreach ($posDish->ingredients as $recipe) {
+                            $stItem = $recipe->storeItem;
+                            if ($stItem && $recipe->quantity_per_plate > 0) {
+                                $stItemLocked = StoreItem::lockForUpdate()->find($stItem->id);
+                                if ($stItemLocked) {
+                                    $stockBefore = (float) $stItemLocked->current_stock;
+                                    $restoreQty = round($recipe->quantity_per_plate * $qtyCancelled, 3);
+                                    $stockAfter = round($stockBefore + $restoreQty, 3);
+
+                                    $stItemLocked->current_stock = $stockAfter;
+                                    if ($stItemLocked->status === 'Out of Stock' && $stockAfter > 0) {
+                                        $stItemLocked->status = ($stockAfter <= $stItemLocked->min_threshold) ? 'Low Stock Alert' : 'Optimal';
+                                    }
+                                    $stItemLocked->save();
+
+                                    StoreMovement::create([
+                                        'store_item_id' => $stItemLocked->id,
+                                        'pos_item_id' => $posDish->id,
+                                        'type' => 'IN',
+                                        'quantity' => $restoreQty,
+                                        'stock_before' => $stockBefore,
+                                        'stock_after' => $stockAfter,
+                                        'reference_no' => $order->order_number,
+                                        'issued_to_department' => 'Kitchen Return (KOT Item Cancelled)',
+                                        'remarks' => "Restored {$restoreQty} {$stItemLocked->unit} {$stItemLocked->name} due to cancellation of {$qtyCancelled} plates of '{$posDish->name}'",
+                                        'performed_by' => 'POS Cashier',
+                                    ]);
+                                }
+                            }
+                        }
+                    } elseif ($posDish->storeItem) {
+                        $stItemLocked = StoreItem::lockForUpdate()->find($posDish->storeItem->id);
+                        if ($stItemLocked) {
+                            $stockBefore = (float) $stItemLocked->current_stock;
+                            $platesPerUnit = (float)($stItemLocked->plates_per_unit ?: 1.0);
+                            $restoreQty = round($qtyCancelled / $platesPerUnit, 3);
+                            $stockAfter = round($stockBefore + $restoreQty, 3);
+
+                            $stItemLocked->current_stock = $stockAfter;
+                            if ($stItemLocked->status === 'Out of Stock' && $stockAfter > 0) {
+                                $stItemLocked->status = ($stockAfter <= $stItemLocked->min_threshold) ? 'Low Stock Alert' : 'Optimal';
+                            }
+                            $stItemLocked->save();
+
+                            StoreMovement::create([
+                                'store_item_id' => $stItemLocked->id,
+                                'pos_item_id' => $posDish->id,
+                                'type' => 'IN',
+                                'quantity' => $restoreQty,
+                                'stock_before' => $stockBefore,
+                                'stock_after' => $stockAfter,
+                                'reference_no' => $order->order_number,
+                                'issued_to_department' => 'Kitchen Return (KOT Item Cancelled)',
+                                'remarks' => "Restored {$restoreQty} {$stItemLocked->unit} {$stItemLocked->name} due to cancellation of {$qtyCancelled} plates of '{$posDish->name}'",
+                                'performed_by' => 'POS Cashier',
+                            ]);
+                        }
+                    }
                 }
             }
 

@@ -46,12 +46,62 @@ class PosItem extends Model
      */
     public function getIngredientDisplayAttribute()
     {
-        if (!$this->ingredient_name) {
-            return 'No ingredient configured';
+        if ($this->relationLoaded('ingredients') && $this->ingredients && $this->ingredients->isNotEmpty()) {
+            $parts = [];
+            foreach ($this->ingredients as $recipe) {
+                $name = $recipe->storeItem ? trim(preg_replace('/\s*\([^)]*\)/', '', $recipe->storeItem->name)) : 'Ingredient';
+                $qty = (float) $recipe->quantity_per_plate;
+                $unit = $recipe->unit ?: ($recipe->storeItem ? $recipe->storeItem->unit : '');
+                $parts[] = "{$name} ({$qty} {$unit})";
+            }
+            return implode(', ', $parts);
         }
-        $perPlate = (float) $this->per_plate_qty;
-        $unit = $this->per_plate_unit ?: 'gm';
-        return "{$this->ingredient_name} ({$perPlate} {$unit} / plate)";
+
+        if ($this->ingredient_name) {
+            $perPlate = (float) $this->per_plate_qty;
+            $unit = $this->per_plate_unit ?: 'gm';
+            return "{$this->ingredient_name} ({$perPlate} {$unit} / plate)";
+        }
+
+        return 'No ingredient configured';
+    }
+
+    /**
+     * Structured ingredients list with quantities and units for badges
+     */
+    public function getRecipeIngredientsAttribute()
+    {
+        if ($this->relationLoaded('ingredients') && $this->ingredients && $this->ingredients->isNotEmpty()) {
+            return $this->ingredients->map(function ($recipe) {
+                $name = $recipe->storeItem ? trim(preg_replace('/\s*\([^)]*\)/', '', $recipe->storeItem->name)) : 'Ingredient';
+                $fullName = $recipe->storeItem ? $recipe->storeItem->name : $name;
+                $qty = (float) $recipe->quantity_per_plate;
+                $unit = $recipe->unit ?: ($recipe->storeItem ? $recipe->storeItem->unit : '');
+                $stock = $recipe->storeItem ? (float)$recipe->storeItem->current_stock : null;
+                $stockUnit = $recipe->storeItem ? $recipe->storeItem->unit : '';
+                return [
+                    'name' => $name,
+                    'full_name' => $fullName,
+                    'qty' => $qty,
+                    'unit' => $unit,
+                    'stock' => $stock,
+                    'stock_unit' => $stockUnit,
+                ];
+            });
+        }
+
+        if ($this->ingredient_name) {
+            return collect([[
+                'name' => $this->ingredient_name,
+                'full_name' => $this->ingredient_name,
+                'qty' => (float) $this->per_plate_qty,
+                'unit' => $this->per_plate_unit ?: 'gm',
+                'stock' => (float) $this->raw_stock_qty,
+                'stock_unit' => $this->raw_stock_unit ?: 'Kg',
+            ]]);
+        }
+
+        return collect();
     }
 
     public function orderItems()

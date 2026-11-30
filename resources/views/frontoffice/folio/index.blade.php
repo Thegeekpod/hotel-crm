@@ -222,7 +222,7 @@
                 $cOutDate = $item->checkout_date;
                 $cOutTime = $item->checkout_time;
               @endphp
-              <tr class="folio-row" id="row-folio-{{ $item->id }}">
+              <tr class="folio-row" id="row-folio-{{ $item->id }}" data-booking-id="{{ $item->id }}" data-room-numbers="{{ $uniqueRooms->pluck('room_number')->join(',') }}">
                 
                 <!-- 0. SL -->
                 <td class="text-center font-mono font-extrabold text-slate-500 text-xs">
@@ -2804,6 +2804,52 @@
         }
       }
     });
+
+    // Auto-open related modal when redirected with query action (checkout, settle, extend, etc.)
+    const urlParams = new URLSearchParams(window.location.search);
+    const qBookingId = urlParams.get('booking_id');
+    const qRoom = urlParams.get('room');
+    const qAction = urlParams.get('action');
+
+    let targetBookingId = qBookingId;
+    if (!targetBookingId && qRoom) {
+      const cleanR = qRoom.replace(/^r/i, '');
+      const rowMatch = document.querySelector(`tr[data-room-numbers*="${cleanR}"]`) || document.querySelector(`tr.folio-row`);
+      if (rowMatch) {
+        targetBookingId = rowMatch.getAttribute('data-booking-id');
+      }
+    }
+    if (!targetBookingId && (urlParams.has('search') || qAction)) {
+      const firstRow = document.querySelector('tr.folio-row[data-booking-id]');
+      if (firstRow) {
+        targetBookingId = firstRow.getAttribute('data-booking-id');
+      }
+    }
+
+    if (targetBookingId && qAction) {
+      setTimeout(() => {
+        if (qAction === 'settle' || qAction === 'settlement') {
+          openFolioModalById(targetBookingId, false, true);
+        } else if (qAction === 'checkout') {
+          const rowBtn = document.querySelector(`#row-folio-${targetBookingId} .btn-action-checkout`);
+          if (rowBtn) {
+            rowBtn.click();
+          } else {
+            openFolioModalById(targetBookingId, false, true);
+          }
+        } else if (qAction === 'extend') {
+          if (typeof openExtendStayModal === 'function') {
+            openExtendStayModal(targetBookingId);
+          }
+        } else if (qAction === 'early-checkout') {
+          if (typeof openEarlyCheckoutRoomsModalById === 'function') {
+            openEarlyCheckoutRoomsModalById(targetBookingId);
+          }
+        } else if (qAction === 'details') {
+          openFolioModalById(targetBookingId);
+        }
+      }, 400);
+    }
   });
 
   /**

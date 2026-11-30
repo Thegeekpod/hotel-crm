@@ -321,86 +321,60 @@
       </div>
 
       <!-- Occupied Operations (visible if room is occupied) -->
+      <!-- Occupied Guest Quick Operations -->
       <div id="rsp-occupied-actions" class="flex flex-col gap-1.5 hidden">
         <div class="flex items-center justify-between text-[9.5px] font-black uppercase tracking-wider text-slate-500 px-0.5">
-          <span class="flex items-center gap-1 text-indigo-700 font-extrabold">
-            <i class="fa-solid fa-bolt text-amber-500"></i> Room Operations
-          </span>
+          <span class="text-indigo-700 font-extrabold">Room Operations</span>
           <span class="text-[8.5px] text-slate-400 font-semibold bg-slate-200/70 px-1.5 py-0.2 rounded">1-Click</span>
         </div>
         
         <div class="grid grid-cols-2 gap-1.5">
           <!-- Check-Out -->
-          <button type="button" class="flex items-center gap-1.5 p-1.5 px-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 hover:text-rose-900 font-bold text-[11px] shadow-2xs hover:shadow-xs transition-all active:scale-[0.98] cursor-pointer text-left group" onclick="handlePopoverCheckout(event)" title="Check-Out this Room">
-            <span class="w-5.5 h-5.5 rounded-lg bg-rose-500 text-white flex items-center justify-center text-[9px] shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
-              <i class="fa-solid fa-right-from-bracket"></i>
-            </span>
-            <span class="truncate">Check-Out</span>
+          <button type="button" class="w-full h-8 px-2.5 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 active:bg-rose-200 text-rose-700 font-bold text-xs flex items-center justify-center transition-all cursor-pointer text-center" onclick="handlePopoverCheckout(event)" title="Check-Out this Room">
+            Check-Out
           </button>
 
           <!-- Direct POS -->
-          <button type="button" class="flex items-center gap-1.5 p-1.5 px-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 hover:text-emerald-950 font-bold text-[11px] shadow-2xs hover:shadow-xs transition-all active:scale-[0.98] cursor-pointer text-left group" onclick="handlePopoverPOS(event)" title="Direct POS In-Room Dining">
-            <span class="w-5.5 h-5.5 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-[9px] shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
-              <i class="fa-solid fa-utensils"></i>
-            </span>
-            <span class="truncate">Direct POS</span>
+          <button type="button" class="w-full h-8 px-2.5 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 active:bg-emerald-200 text-emerald-800 font-bold text-xs flex items-center justify-center transition-all cursor-pointer text-center" onclick="handlePopoverPOS(event)" title="Direct POS In-Room Dining">
+            Direct POS
           </button>
 
           <!-- Folio Settlement -->
-          <button type="button" class="flex items-center gap-1.5 p-1.5 px-2 rounded-xl border border-purple-200 bg-purple-50 hover:bg-purple-100 text-purple-800 hover:text-purple-950 font-bold text-[11px] shadow-2xs hover:shadow-xs transition-all active:scale-[0.98] cursor-pointer text-left group" onclick="handlePopoverSettle(event)" title="Direct Folio Settlement">
-            <span class="w-5.5 h-5.5 rounded-lg bg-purple-600 text-white flex items-center justify-center text-[9px] shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
-              <i class="fa-solid fa-file-invoice-dollar"></i>
-            </span>
-            <span class="truncate">Settlement</span>
+          <button type="button" class="w-full h-8 px-2.5 rounded-lg border border-purple-200 bg-purple-50 hover:bg-purple-100 active:bg-purple-200 text-purple-800 font-bold text-xs flex items-center justify-center transition-all cursor-pointer text-center" onclick="handlePopoverSettle(event)" title="Direct Folio Settlement">
+            Settlement
           </button>
 
           <!-- Room Service -->
-          <button type="button" class="flex items-center gap-1.5 p-1.5 px-2 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-800 hover:text-blue-950 font-bold text-[11px] shadow-2xs hover:shadow-xs transition-all active:scale-[0.98] cursor-pointer text-left group" onclick="handlePopoverRoomService(event)" title="Room Service / Extra Amenities">
-            <span class="w-5.5 h-5.5 rounded-lg bg-blue-600 text-white flex items-center justify-center text-[9px] shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
-              <i class="fa-solid fa-bell-concierge"></i>
-            </span>
-            <span class="truncate">Room Service</span>
+          <button type="button" class="w-full h-8 px-2.5 rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-100 active:bg-blue-200 text-blue-800 font-bold text-xs flex items-center justify-center transition-all cursor-pointer text-center" onclick="handlePopoverRoomService(event)" title="Room Service / Extra Amenities">
+            Room Service
           </button>
 
           <!-- Quick Balance -->
-          <button type="button" class="flex items-center gap-1.5 p-1.5 px-2 rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-800 hover:text-amber-950 font-bold text-[11px] shadow-2xs hover:shadow-xs transition-all active:scale-[0.98] cursor-pointer text-left group" onclick="handlePopoverQuickBalance(event)" title="View Quick Balance Breakdown">
-            <span class="w-5.5 h-5.5 rounded-lg bg-amber-500 text-white flex items-center justify-center text-[9px] shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
-              <i class="fa-solid fa-calculator"></i>
-            </span>
-            <span class="truncate">Quick Balance</span>
+          <button type="button" class="w-full h-8 px-2.5 rounded-lg border border-amber-200 bg-amber-50 hover:bg-amber-100 active:bg-amber-200 text-amber-800 font-bold text-xs flex items-center justify-center transition-all cursor-pointer text-center" onclick="handlePopoverQuickBalance(event)" title="View Quick Balance Breakdown">
+            Quick Balance
           </button>
 
           <!-- Share PDF -->
-          <button type="button" class="flex items-center gap-1.5 p-1.5 px-2 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 hover:text-indigo-900 font-bold text-[11px] shadow-2xs hover:shadow-xs transition-all active:scale-[0.98] cursor-pointer text-left group" onclick="handlePopoverSharePdf(event)" title="Download Folio PDF & Share">
-            <span class="w-5.5 h-5.5 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-[9px] shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
-              <i class="fa-solid fa-share-nodes"></i>
-            </span>
-            <span class="truncate">Share PDF</span>
+          <button type="button" class="w-full h-8 px-2.5 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 active:bg-indigo-200 text-indigo-700 font-bold text-xs flex items-center justify-center transition-all cursor-pointer text-center" onclick="handlePopoverSharePdf(event)" title="Download Folio PDF & Share">
+            Share PDF
           </button>
 
           <!-- Guest Dossier -->
-          <button type="button" class="flex items-center gap-1.5 p-1.5 px-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 hover:text-slate-900 font-bold text-[11px] shadow-2xs hover:shadow-xs transition-all active:scale-[0.98] cursor-pointer text-left group" onclick="handlePopoverViewDetails(event)" title="View Residing Guest Details">
-            <span class="w-5.5 h-5.5 rounded-lg bg-slate-700 text-white flex items-center justify-center text-[9px] shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
-              <i class="fa-solid fa-user-check"></i>
-            </span>
-            <span class="truncate">Guest Dossier</span>
+          <button type="button" class="w-full h-8 px-2.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 active:bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center transition-all cursor-pointer text-center" onclick="handlePopoverViewDetails(event)" title="View Residing Guest Details">
+            Guest Dossier
           </button>
 
           <!-- Extend Stay -->
-          <button type="button" class="flex items-center gap-1.5 p-1.5 px-2 rounded-xl border border-teal-200 bg-teal-50 hover:bg-teal-100 text-teal-800 hover:text-teal-950 font-bold text-[11px] shadow-2xs hover:shadow-xs transition-all active:scale-[0.98] cursor-pointer text-left group" onclick="handlePopoverExtendStay(event)" title="Extend Stay / Change Departure Date">
-            <span class="w-5.5 h-5.5 rounded-lg bg-teal-600 text-white flex items-center justify-center text-[9px] shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
-              <i class="fa-solid fa-calendar-plus"></i>
-            </span>
-            <span class="truncate">Extend Stay</span>
+          <button type="button" class="w-full h-8 px-2.5 rounded-lg border border-teal-200 bg-teal-50 hover:bg-teal-100 active:bg-teal-200 text-teal-800 font-bold text-xs flex items-center justify-center transition-all cursor-pointer text-center" onclick="handlePopoverExtendStay(event)" title="Extend Stay / Change Departure Date">
+            Extend Stay
           </button>
         </div>
       </div>
 
       <!-- Vacant Operations (visible if room is vacant/dirty/clean/blocked) -->
       <div id="rsp-vacant-actions" class="flex flex-col gap-1.5 hidden">
-        <button type="button" class="w-full flex items-center justify-center gap-2 p-2 rounded-xl border border-emerald-300 bg-linear-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-black text-xs shadow-xs hover:shadow-sm transition-all active:scale-[0.98] cursor-pointer" onclick="handlePopoverNewCheckin(event)">
-          <i class="fa-solid fa-key text-amber-300 text-xs"></i>
-          <span>New Check-In This Room</span>
+        <button type="button" class="w-full h-8.5 px-3 rounded-lg border border-emerald-300 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center shadow-xs hover:shadow-sm transition-all active:scale-[0.98] cursor-pointer" onclick="handlePopoverNewCheckin(event)">
+          New Check-In This Room
         </button>
       </div>
 

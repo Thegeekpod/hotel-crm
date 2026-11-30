@@ -702,13 +702,17 @@
     if (qAction === 'new-order' || qRoomId || qRoomNo) {
       setTimeout(() => {
         openNewRoomOrderModal();
-        if (qRoomId) {
-          $('#ro-room-select').val(qRoomId).trigger('change');
+        let targetId = null;
+        if (qRoomId && $(`#ro-room-select option[value="${qRoomId}"]`).length) {
+          targetId = qRoomId;
         } else if (qRoomNo) {
           const opt = $(`#ro-room-select option[data-room="${qRoomNo}"]`);
-          if (opt.length) {
-            $('#ro-room-select').val(opt.val()).trigger('change');
-          }
+          if (opt.length) targetId = opt.val();
+        } else if (qRoomId) {
+          targetId = qRoomId;
+        }
+        if (targetId) {
+          $('#ro-room-select').val(targetId).trigger('change');
         }
       }, 350);
     }

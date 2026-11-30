@@ -1046,21 +1046,29 @@
   // Active table sessions data provided from backend
   let tableSessions = @json($tableSessions ?? []);
   let allTablesData = @json($allTables ?? []);
+  let isSyncingRooms = false;
 
   // Sync room selectors between Header and Cart
   function syncRoomSelectors(val) {
-    if (typeof $ !== 'undefined') {
-      if ($('#pos-room-select').val() !== val) {
-        $('#pos-room-select').val(val).trigger('change.select2Sync');
+    if (isSyncingRooms) return;
+    isSyncingRooms = true;
+    try {
+      const strVal = (val !== null && val !== undefined) ? String(val) : '';
+      if (typeof $ !== 'undefined') {
+        if ($('#pos-room-select').length && $('#pos-room-select').val() !== strVal) {
+          $('#pos-room-select').val(strVal).trigger('change');
+        }
+        if ($('#cart-room-folio-select').length && $('#cart-room-folio-select').val() !== strVal) {
+          $('#cart-room-folio-select').val(strVal).trigger('change');
+        }
+      } else {
+        const headRm = document.getElementById('pos-room-select');
+        const cartRm = document.getElementById('cart-room-folio-select');
+        if (headRm && headRm.value !== strVal) headRm.value = strVal;
+        if (cartRm && cartRm.value !== strVal) cartRm.value = strVal;
       }
-      if ($('#cart-room-folio-select').val() !== val) {
-        $('#cart-room-folio-select').val(val).trigger('change.select2Sync');
-      }
-    } else {
-      const headRm = document.getElementById('pos-room-select');
-      const cartRm = document.getElementById('cart-room-folio-select');
-      if (headRm && headRm.value !== val) headRm.value = val;
-      if (cartRm && cartRm.value !== val) cartRm.value = val;
+    } finally {
+      isSyncingRooms = false;
     }
     renderCart();
     updateRoomPickerNote();
@@ -1179,7 +1187,7 @@
         placeholder: 'Search Room # or Guest Name...',
         allowClear: true
       }).on('change', function(e) {
-        if (e.namespace !== 'select2Sync') {
+        if (!isSyncingRooms) {
           syncRoomSelectors($(this).val() || '');
         }
       });
@@ -1196,26 +1204,35 @@
         placeholder: 'Search Room # or Guest Name...',
         allowClear: true
       }).on('change', function(e) {
-        if (e.namespace !== 'select2Sync') {
+        if (!isSyncingRooms) {
           syncRoomSelectors($(this).val() || '');
         }
       });
     }
 
+    // Default to Room Dining
+    selectOrderType('Room Dining');
+
     const urlParams = new URLSearchParams(window.location.search);
     const qRoomId = urlParams.get('room_id');
     const qRoomNo = urlParams.get('room');
-    if (qRoomId) {
-      syncRoomSelectors(qRoomId);
+    let targetRoomVal = null;
+    if (qRoomId && $(`#pos-room-select option[value="${qRoomId}"]`).length) {
+      targetRoomVal = qRoomId;
     } else if (qRoomNo) {
       const opt = $(`#pos-room-select option[data-room="${qRoomNo}"]`);
       if (opt.length) {
-        syncRoomSelectors(opt.val());
+        targetRoomVal = opt.val();
       }
+    } else if (qRoomId) {
+      targetRoomVal = qRoomId;
     }
 
-    // Default to Room Dining
-    selectOrderType('Room Dining');
+    if (targetRoomVal) {
+      setTimeout(() => {
+        syncRoomSelectors(targetRoomVal);
+      }, 50);
+    }
   });
 
   // 1. Order Type Switching

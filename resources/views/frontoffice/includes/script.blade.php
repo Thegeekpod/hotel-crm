@@ -1484,95 +1484,10 @@
     if (event) event.stopPropagation();
     const popover = document.getElementById('room-card-status-popover');
     if (!popover) return;
-    const roomNo = popover.dataset.roomNo;
-    const bookingId = popover.dataset.bookingId;
-    const guestName = popover.dataset.guestName || 'Guest';
-    const balance = parseFloat(popover.dataset.balance || 0);
-
-    if (!bookingId) {
-      closeRoomStatusPopover();
-      window.location.href = `{{ url('front-office/checkout') }}?search=R${roomNo}`;
-      return;
-    }
-
-    if (balance > 0.01) {
-      closeRoomStatusPopover();
-      Swal.fire({
-        title: 'Outstanding Balance Due!',
-        html: `
-          <div class="text-left text-xs text-slate-600 space-y-2 p-1">
-            <p class="m-0">Room <b>${escapeHtml(roomNo)}</b> (${escapeHtml(guestName)}) has an outstanding balance of:</p>
-            <div class="p-3 bg-rose-50 border border-rose-200 rounded-xl text-center">
-              <span class="text-lg font-black font-mono text-rose-600">₹ ${balance.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
-            </div>
-            <p class="m-0 text-slate-500">Please complete folio settlement before final check-out.</p>
-          </div>
-        `,
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#4f46e5',
-        cancelButtonColor: '#64748b',
-        confirmButtonText: '<i class="fa-solid fa-file-invoice-dollar mr-1"></i> Proceed to Settle & Checkout',
-        cancelButtonText: 'Cancel'
-      }).then((result) => {
-        if (result.isConfirmed) {
-          window.location.href = `{{ url('front-office/checkout') }}?search=R${roomNo}`;
-        }
-      });
-      return;
-    }
-
+    const roomNo = popover.dataset.roomNo || '';
+    const bookingId = popover.dataset.bookingId || '';
     closeRoomStatusPopover();
-    Swal.fire({
-      title: 'Confirm Room Check-Out',
-      html: `
-        <div class="text-left text-xs text-slate-600 space-y-2 p-1">
-          <p class="m-0">Check out Room <b>${escapeHtml(roomNo)}</b> (${escapeHtml(guestName)})?</p>
-          <div class="p-2.5 bg-emerald-50 border border-emerald-200 rounded-xl text-[11px] text-emerald-800">
-            ✓ Balance is <strong>₹0.00 (Fully Settled)</strong>. The room will be marked as Dirty and ready for housekeeping.
-          </div>
-        </div>
-      `,
-      icon: 'question',
-      showCancelButton: true,
-      confirmButtonColor: '#e11d48',
-      cancelButtonColor: '#64748b',
-      confirmButtonText: '<i class="fa-solid fa-right-from-bracket mr-1"></i> Check-Out Room',
-      cancelButtonText: 'Cancel'
-    }).then((result) => {
-      if (result.isConfirmed) {
-        if (typeof PmsAlert !== 'undefined') PmsAlert.toast('Processing check-out...', 'info');
-        fetch(`{{ url('front-office/folio') }}/${bookingId}/checkout`, {
-          method: 'POST',
-          headers: {
-            'Accept': 'application/json',
-            'X-CSRF-TOKEN': '{{ csrf_token() }}'
-          }
-        })
-        .then(res => res.json())
-        .then(data => {
-          if (data.success) {
-            Swal.fire({
-              icon: 'success',
-              title: 'Check-Out Complete!',
-              text: `Room ${roomNo} has been successfully checked out and marked as Dirty.`,
-              timer: 1800,
-              showConfirmButton: false
-            });
-            setTimeout(() => window.location.reload(), 1500);
-          } else {
-            Swal.fire({
-              icon: 'error',
-              title: 'Check-Out Failed',
-              text: data.error || 'Could not complete check-out.'
-            });
-          }
-        })
-        .catch(err => {
-          Swal.fire({ icon: 'error', title: 'Error', text: err.message });
-        });
-      }
-    });
+    window.location.href = `{{ url('front-office/checkout') }}?search=R${encodeURIComponent(roomNo)}&all_dates=1&booking_id=${encodeURIComponent(bookingId)}&room=${encodeURIComponent(roomNo)}&action=checkout`;
   }
 
   // Action 2: Direct POS
@@ -1582,7 +1497,7 @@
     const roomNo = popover?.dataset.roomNo || '';
     const roomId = popover?.dataset.roomId || '';
     closeRoomStatusPopover();
-    window.location.href = `{{ url('pos') }}?room_id=${roomId}&room=${roomNo}`;
+    window.location.href = `{{ url('pos') }}?room_id=${encodeURIComponent(roomId)}&room=${encodeURIComponent(roomNo)}`;
   }
 
   // Action 3: Direct Settlement
@@ -1590,8 +1505,9 @@
     if (event) event.stopPropagation();
     const popover = document.getElementById('room-card-status-popover');
     const roomNo = popover?.dataset.roomNo || '';
+    const bookingId = popover?.dataset.bookingId || '';
     closeRoomStatusPopover();
-    window.location.href = `{{ url('front-office/checkout') }}?search=R${roomNo}`;
+    window.location.href = `{{ url('front-office/checkout') }}?search=R${encodeURIComponent(roomNo)}&all_dates=1&booking_id=${encodeURIComponent(bookingId)}&room=${encodeURIComponent(roomNo)}&action=settle`;
   }
 
   // Action 4: Room Service / Extra Services
@@ -1601,7 +1517,7 @@
     const roomNo = popover?.dataset.roomNo || '';
     const roomId = popover?.dataset.roomId || '';
     closeRoomStatusPopover();
-    window.location.href = `{{ url('front-office/services') }}?room_id=${roomId}&room=${roomNo}&action=new-order`;
+    window.location.href = `{{ url('front-office/services') }}?room_id=${encodeURIComponent(roomId)}&room=${encodeURIComponent(roomNo)}&action=new-order`;
   }
 
   // Action 5: Quick Balance Breakdown
@@ -1717,9 +1633,10 @@
   function handlePopoverExtendStay(event) {
     if (event) event.stopPropagation();
     const popover = document.getElementById('room-card-status-popover');
-    const roomNo = popover?.dataset.roomNo;
+    const roomNo = popover?.dataset.roomNo || '';
+    const bookingId = popover?.dataset.bookingId || '';
     closeRoomStatusPopover();
-    window.location.href = `{{ url('front-office/checkout') }}?search=R${roomNo}`;
+    window.location.href = `{{ url('front-office/checkout') }}?search=R${encodeURIComponent(roomNo)}&all_dates=1&booking_id=${encodeURIComponent(bookingId)}&room=${encodeURIComponent(roomNo)}&action=extend`;
   }
 
   // Action 9: New Check-In This Room

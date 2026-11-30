@@ -112,6 +112,10 @@
       'status' => $currentStatus,
       'is_locked' => $isLocked,
       'has_settled' => $hasSettled,
+      'has_gst' => (bool)($g->has_gst ?: ($g->guest?->has_gst ?? false)),
+      'company_name' => $g->company_name ?: ($g->guest?->company_name ?? ''),
+      'company_gst' => $g->company_gst ?: ($g->guest?->company_gst ?? ''),
+      'company_address' => $g->company_address ?: ($g->guest?->company_address ?? ''),
       'company' => $g->company ? [
         'name' => $g->company->name,
         'gstin' => $g->company->gstin ?: 'N/A',
@@ -126,7 +130,14 @@
         'phone' => $g->new_company_phone ?: 'N/A',
         'discount_type' => 'percentage',
         'discount_value' => 0,
-      ] : null),
+      ] : (($g->has_gst || !empty($g->company_name) || !empty($g->company_gst) || ($g->guest && ($g->guest->has_gst || !empty($g->guest->company_name) || !empty($g->guest->company_gst)))) ? [
+        'name' => $g->company_name ?: ($g->guest?->company_name ?: 'Registered Business / GST'),
+        'gstin' => $g->company_gst ?: ($g->guest?->company_gst ?: 'N/A'),
+        'address' => $g->company_address ?: ($g->guest?->company_address ?: 'N/A'),
+        'phone' => $g->guest?->mobile ?: 'N/A',
+        'discount_type' => 'percentage',
+        'discount_value' => 0,
+      ] : null)),
     ];
   })->values();
 @endphp

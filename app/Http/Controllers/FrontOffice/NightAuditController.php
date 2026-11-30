@@ -1159,6 +1159,8 @@ class NightAuditController extends Controller
             $cgstAmount = round($gstAmount / 2, 2);
             $sgstAmount = round($gstAmount - $cgstAmount, 2);
 
+            $custGstin = $master->company_gst ?: ($master->company?->gstin ?: ($master->guest?->company_gst ?: ($master->guest?->company?->gstin ?: null)));
+
             $bookingLedgers[] = [
                 'id' => $master->id,
                 'booking_id' => $master->id,
@@ -1167,6 +1169,7 @@ class NightAuditController extends Controller
                 'folio_number' => $settleNo,
                 'primary_guest_name' => $pName,
                 'guest_name' => $pName,
+                'customer_gstin' => $custGstin,
                 'primary_mobile' => $pPhone,
                 'mobile_no' => $pPhone,
                 'occupants_names' => $occupantNames,

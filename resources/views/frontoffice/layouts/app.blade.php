@@ -527,11 +527,86 @@
 
                     <!-- Privilege Card Row -->
                     <div class="privilege-checkbox-container flex flex-col gap-2 p-3 bg-emerald-50/50 border border-emerald-200 rounded-lg">
-                      <label class="flex items-center gap-2 font-bold text-xs cursor-pointer text-emerald-800">
-                        <input type="checkbox" class="chk-privilege accent-emerald-600 cursor-pointer" onchange="togglePrivilegeInput(this)"> Has Privilege Card
-                      </label>
-                      <div class="privilege-input-container hidden w-full">
-                        <input type="text" name="privilege_card_no" class="pms-input-field w-full max-w-xs border-emerald-400" placeholder="Privilege Card No.">
+                      <div class="flex items-center justify-between">
+                        <label class="flex items-center gap-2 font-bold text-xs cursor-pointer text-emerald-800">
+                          <input type="checkbox" class="chk-privilege accent-emerald-600 cursor-pointer" onchange="togglePrivilegeInput(this)"> Has Privilege Card
+                        </label>
+                        <span class="text-[9px] font-extrabold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full uppercase tracking-wider">Privilege Member</span>
+                      </div>
+                      
+                      <div class="privilege-input-container hidden w-full space-y-2 pt-1 border-t border-emerald-200/60">
+                        <div>
+                          <label class="block text-[10px] font-black mb-1 text-emerald-900 uppercase tracking-wider">
+                            Privilege Card Number <span class="text-rose-500">*</span>
+                          </label>
+                          <div class="flex gap-2">
+                            <input type="text" name="privilege_card_no" class="privilege-card-input pms-input-field flex-1 border-emerald-400 font-mono font-black uppercase text-emerald-800" placeholder="e.g. PRV-1001" oninput="handlePrivilegeCodeInput(this)">
+                            <button type="button" class="btn-ui-primary px-3 text-xs font-bold" onclick="lookupPrivilegeCard(this)">
+                              <i class="fa-solid fa-magnifying-glass"></i> Apply
+                            </button>
+                          </div>
+                          <div class="privilege-status-msg text-[10px] font-bold mt-1 hidden"></div>
+                        </div>
+
+                        <!-- Editable Privilege Discounts -->
+                        <div class="privilege-discounts-grid grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                          <!-- Room Discount -->
+                          <div class="p-2 bg-white border border-indigo-200 rounded-lg">
+                            <div class="flex justify-between items-center mb-1">
+                              <label class="text-[10px] font-black text-indigo-700 uppercase">Room Discount</label>
+                              <span class="text-[8.5px] font-bold text-indigo-400 lowercase">(editable)</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-1.5">
+                              <select name="privilege_room_discount_type" class="priv-room-disc-type pms-input-field text-xs font-bold" onchange="onPrivilegeDiscountChange(this)">
+                                <option value="percentage">Percentage (%)</option>
+                                <option value="amount">Amount (₹)</option>
+                              </select>
+                              <input type="number" name="privilege_room_discount_value" class="priv-room-disc-val pms-input-field text-xs font-bold font-mono" min="0" step="any" placeholder="0" value="0" oninput="onPrivilegeDiscountChange(this)">
+                            </div>
+                          </div>
+
+                          <!-- Food Discount -->
+                          <div class="p-2 bg-white border border-rose-200 rounded-lg">
+                            <div class="flex justify-between items-center mb-1">
+                              <label class="text-[10px] font-black text-rose-700 uppercase">Food Discount (POS)</label>
+                              <span class="text-[8.5px] font-bold text-rose-400 lowercase">(editable)</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-1.5">
+                              <select name="privilege_food_discount_type" class="priv-food-disc-type pms-input-field text-xs font-bold" onchange="onPrivilegeDiscountChange(this)">
+                                <option value="percentage">Percentage (%)</option>
+                                <option value="amount">Amount (₹)</option>
+                              </select>
+                              <input type="number" name="privilege_food_discount_value" class="priv-food-disc-val pms-input-field text-xs font-bold font-mono" min="0" step="any" placeholder="0" value="0" oninput="onPrivilegeDiscountChange(this)">
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Has GST / Business Details Section (For all types EXCEPT Company) -->
+                    <div class="guest-gst-container flex flex-col gap-2 p-3 bg-slate-50 border border-slate-200 rounded-lg">
+                      <div class="flex items-center justify-between">
+                        <label class="flex items-center gap-2 font-bold text-xs cursor-pointer text-slate-800">
+                          <input type="checkbox" name="has_gst" class="chk-has-gst accent-indigo-600 cursor-pointer" onchange="toggleHasGstInput(this)"> Has GST / Business Details
+                        </label>
+                        <span class="text-[9px] font-extrabold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-full uppercase tracking-wider">GST Invoice</span>
+                      </div>
+                      
+                      <div class="gst-fields-container hidden flex flex-col gap-2.5 pt-2 border-t border-slate-200">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div>
+                            <label class="block text-[10px] font-black mb-1 text-slate-600 uppercase tracking-wider">Company / Entity Name <span class="text-rose-500">*</span></label>
+                            <input type="text" name="company_name" class="guest-company-name pms-input-field w-full" placeholder="e.g. ABC Enterprises">
+                          </div>
+                          <div>
+                            <label class="block text-[10px] font-black mb-1 text-slate-600 uppercase tracking-wider">Company GSTIN <span class="text-rose-500">*</span></label>
+                            <input type="text" name="company_gst" class="guest-company-gst pms-input-field w-full font-mono uppercase" placeholder="e.g. 19ABCDE1234F1Z5">
+                          </div>
+                        </div>
+                        <div>
+                          <label class="block text-[10px] font-black mb-1 text-slate-600 uppercase tracking-wider">Company / Billing Address</label>
+                          <input type="text" name="company_address" class="guest-company-address pms-input-field w-full" placeholder="Full registered company address">
+                        </div>
                       </div>
                     </div>
 
@@ -572,7 +647,7 @@
                         </button>
                       </div>
 
-                      <div class="room-assignment-grid grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+                      <div class="room-assignment-grid grid grid-cols-1 sm:grid-cols-4 gap-3 mb-3">
                         <div>
                           <label class="block text-[10px] font-black mb-1 text-slate-500 uppercase tracking-wider">Room Category</label>
                           <select name="category_id" class="select-room-category pms-input-field w-full font-semibold" onchange="onCategoryChange(this)">
@@ -604,6 +679,16 @@
                               <option value="{{ $rm['id'] ?? $rm['room'] }}" data-room-no="{{ $rm['room'] }}" data-rate="{{ $rm['rate'] }}" data-bedding="{{ $rm['bedding'] ?? 'King Size Master (72x78)' }}" data-max-adults="{{ $rm['max_adults'] ?? 2 }}" data-max-children="{{ $rm['max_children'] ?? 1 }}" data-max-pax="{{ $rm['max_pax'] ?? 3 }}" data-plan-id="{{ $rm['plan_id'] ?? '' }}" data-plan-name="{{ $rm['plan_name'] ?? '' }}" data-plan-price="{{ $rm['plan_price'] ?? 0 }}">{{ $rm['room'] }} ({{ $rm['type'] }})</option>
                             @endforeach
                           </select>
+                        </div>
+                        <div>
+                          <label class="block text-[10px] font-black mb-1 text-emerald-700 uppercase tracking-wider flex items-center justify-between">
+                            <span>Room Tariff (₹)</span>
+                            <span class="text-[8.5px] font-bold text-slate-400 lowercase">(editable)</span>
+                          </label>
+                          <div class="relative">
+                            <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-xs pointer-events-none">₹</span>
+                            <input type="number" name="custom_room_rate" class="custom-room-rate-input pms-input-field w-full pl-6 font-mono font-bold text-emerald-700 border-emerald-300 focus:border-emerald-500" min="0" step="any" placeholder="0.00" oninput="onCustomRoomRateChange(this)">
+                          </div>
                         </div>
                       </div>
 
@@ -791,16 +876,6 @@
                   </select>
                 </div>
 
-                <div>
-                  <label class="block text-[10px] font-black mb-1 text-slate-500 uppercase tracking-wider">Payment Type</label>
-                  <select name="payment_mode_id" id="payment-type-select" onchange="togglePaymentFields(this)" class="pms-input-field w-full font-bold">
-                    <option value="None" selected>None</option>
-                    @foreach($paymentModes ?? \App\Models\PaymentMode::where('status', 'Active')->get() as $pm)
-                      <option value="{{ $pm->id }}">{{ $pm->name }}</option>
-                    @endforeach
-                  </select>
-                </div>
-
                 <!-- Dynamic Calculation & Billing Breakdown Panel -->
                 <div id="payment-details-container" class="flex flex-col gap-2">
                   
@@ -959,6 +1034,17 @@
                   <div>
                     <label class="block text-[10px] font-black mb-1 text-slate-500 uppercase tracking-wider">Advance Amount (₹)</label>
                     <input type="number" name="advance_amount" id="payment-advance-amount" oninput="calculateReservationBilling()" min="0" step="any" class="pms-input-field w-full font-mono font-bold" placeholder="0.00">
+                  </div>
+
+                  <!-- Payment Type (Moved below Advance Amount) -->
+                  <div>
+                    <label class="block text-[10px] font-black mb-1 text-slate-500 uppercase tracking-wider">Payment Type</label>
+                    <select name="payment_mode_id" id="payment-type-select" onchange="togglePaymentFields(this)" class="pms-input-field w-full font-bold">
+                      <option value="None" selected>None</option>
+                      @foreach($paymentModes ?? \App\Models\PaymentMode::where('status', 'Active')->get() as $pm)
+                        <option value="{{ $pm->id }}">{{ $pm->name }}</option>
+                      @endforeach
+                    </select>
                   </div>
 
                   <!-- Remaining / Balance Amount Display -->

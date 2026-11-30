@@ -993,6 +993,52 @@ class DashboardController extends Controller
     }
 
     /**
+     * Look up active Privilege Card by privilege_number or guest mobile
+     */
+    public function lookupPrivilege(Request $request)
+    {
+        $code = trim($request->input('privilege_number', $request->input('code', '')));
+        $phone = trim($request->input('mobile', $request->input('phone', '')));
+
+        $query = \App\Models\PrivilegeMember::where('status', 'Active');
+
+        if ($code) {
+            $query->where('privilege_number', $code);
+        } elseif ($phone) {
+            $cleanPhone = preg_replace('/[^0-9]/', '', $phone);
+            $query->where(function ($q) use ($phone, $cleanPhone) {
+                $q->where('guest_phone', $phone);
+                if (strlen($cleanPhone) >= 7) {
+                    $q->orWhere('guest_phone', 'like', "%{$cleanPhone}%");
+                }
+            });
+        } else {
+            return response()->json(['success' => false, 'message' => 'Please provide a privilege number or phone.'], 422);
+        }
+
+        $member = $query->with('guest')->latest('id')->first();
+
+        if ($member) {
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'id' => $member->id,
+                    'privilege_number' => $member->privilege_number,
+                    'guest_name' => $member->guest_name,
+                    'guest_phone' => $member->guest_phone,
+                    'room_discount_type' => $member->room_discount_type,
+                    'room_discount_value' => (float)$member->room_discount_value,
+                    'food_discount_type' => $member->food_discount_type,
+                    'food_discount_value' => (float)$member->food_discount_value,
+                    'status' => $member->status,
+                ]
+            ]);
+        }
+
+        return response()->json(['success' => false, 'message' => 'Privilege Card not found or inactive.']);
+    }
+
+    /**
      * Check real-time room availability & conflict for given dates and suggest matching alternative rooms
      */
     public function checkRoomAvailability(Request $request)
@@ -1402,13 +1448,24 @@ class DashboardController extends Controller
                     }
                 }
 
-                if ($roomObj) {
+                // Check if custom editable room rate was provided
+                $customRate = null;
+                if (isset($gData['custom_room_rate']) && is_numeric($gData['custom_room_rate'])) {
+                    $customRate = (float)$gData['custom_room_rate'];
+                } elseif (isset($gData['room_rate']) && is_numeric($gData['room_rate'])) {
+                    $customRate = (float)$gData['room_rate'];
+                } elseif ($idx === 0 && $request->filled('custom_room_rate') && is_numeric($request->input('custom_room_rate'))) {
+                    $customRate = (float)$request->input('custom_room_rate');
+                } elseif ($idx === 0 && $request->filled('room_rate') && is_numeric($request->input('room_rate'))) {
+                    $customRate = (float)$request->input('room_rate');
+                }
+
+                if ($customRate !== null && $customRate >= 0) {
+                    $roomRate = $customRate;
+                } elseif ($roomObj) {
                     $roomRate = (float)($roomObj->rate > 0 ? $roomObj->rate : 4500);
                 } else {
-                    $roomRate = (float)($request->input('room_rate', 0));
-                    if ($roomRate < 0) {
-                        $roomRate = 0;
-                    }
+                    $roomRate = 0.0;
                 }
                 $planModel = $planId ? Plan::find($planId) : null;
                 $planOriginalPrice = (float)($planModel?->price ?? 0);
@@ -1487,6 +1544,13 @@ class DashboardController extends Controller
                 $nationalityId = (!empty($gData['nationality_id']) && Nationality::where('id', $gData['nationality_id'])->exists()) ? (int)$gData['nationality_id'] : null;
                 $idCardTypeId = (!empty($gData['id_card_type_id']) && IdCardType::where('id', $gData['id_card_type_id'])->exists()) ? (int)$gData['id_card_type_id'] : null;
 
+                $hasGst = !empty($gData['has_gst']) || ($idx === 0 && $request->boolean('has_gst')) || ($idx === 0 && $request->has('chk_has_gst'));
+                $companyName = !empty($gData['company_name']) ? $gData['company_name'] : ($idx === 0 ? $request->input('company_name') : null);
+                $companyAddress = !empty($gData['company_address']) ? $gData['company_address'] : ($idx === 0 ? $request->input('company_address') : null);
+                $companyGst = !empty($gData['company_gst']) ? $gData['company_gst'] : ($idx === 0 ? $request->input('company_gst') : null);
+                $hasPrivilege = !empty($gData['has_privilege_card']) || ($idx === 0 && $request->has('has_privilege_card')) || ($idx === 0 && $request->has('chk_privilege')) || ($idx === 0 && $request->filled('privilege_card_no'));
+                $privilegeCardNo = !empty($gData['privilege_card_no']) ? $gData['privilege_card_no'] : ($idx === 0 ? $request->input('privilege_card_no') : null);
+
                 // 1. Find or create the Guest profile
                 $guestFields = [
                     'title_id' => $titleId,
@@ -1495,8 +1559,12 @@ class DashboardController extends Controller
                     'nationality_id' => $nationalityId,
                     'city' => $gData['city'] ?? null,
                     'email' => $gData['email'] ?? null,
-                    'has_privilege_card' => !empty($gData['has_privilege_card']),
-                    'privilege_card_no' => $gData['privilege_card_no'] ?? null,
+                    'has_privilege_card' => $hasPrivilege,
+                    'privilege_card_no' => $privilegeCardNo,
+                    'has_gst' => $hasGst,
+                    'company_name' => $companyName,
+                    'company_address' => $companyAddress,
+                    'company_gst' => $companyGst,
                     'id_card_type_id' => $idCardTypeId,
                     'id_card_number' => $gData['id_card_number'] ?? null,
                     'company_id' => $companyId,
@@ -1512,6 +1580,18 @@ class DashboardController extends Controller
                         ->first();
                     if (!$guestModel) {
                         $guestModel = Guest::create($guestFields);
+                    } else {
+                        if ($hasGst) {
+                            $guestModel->has_gst = true;
+                            if ($companyName) $guestModel->company_name = $companyName;
+                            if ($companyAddress) $guestModel->company_address = $companyAddress;
+                            if ($companyGst) $guestModel->company_gst = $companyGst;
+                        }
+                        if ($hasPrivilege) {
+                            $guestModel->has_privilege_card = true;
+                            if ($privilegeCardNo) $guestModel->privilege_card_no = $privilegeCardNo;
+                        }
+                        $guestModel->save();
                     }
                 } else {
                     $guestModel = Guest::create($guestFields);
@@ -1580,6 +1660,10 @@ class DashboardController extends Controller
                     'registration_type_id' => $registrationTypeId,
                     'reservation_mode_id' => $reservationModeId,
                     'company_id' => $companyId,
+                    'has_gst' => $hasGst,
+                    'company_name' => $companyName,
+                    'company_address' => $companyAddress,
+                    'company_gst' => $companyGst,
                     'new_company_name' => $request->input('new_company_name'),
                     'new_company_address' => $request->input('new_company_address'),
                     'new_company_gstin' => $request->input('new_company_gstin'),

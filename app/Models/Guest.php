@@ -28,6 +28,10 @@ class Guest extends Model
         'has_privilege_card',
         'privilege_card_no',
         'company_id',
+        'has_gst',
+        'company_name',
+        'company_address',
+        'company_gst',
         'new_company_name',
         'new_company_address',
         'new_company_gstin',
@@ -36,6 +40,7 @@ class Guest extends Model
 
     protected $casts = [
         'has_privilege_card' => 'boolean',
+        'has_gst' => 'boolean',
         'documents' => 'array',
     ];
 
@@ -275,6 +280,11 @@ class Guest extends Model
     public function checkouts(): HasMany
     {
         return $this->hasMany(Checkout::class, 'guest_id');
+    }
+
+    public function privilegeMember(): HasOne
+    {
+        return $this->hasOne(PrivilegeMember::class, 'guest_id');
     }
 
     public function company(): BelongsTo

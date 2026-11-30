@@ -2247,6 +2247,12 @@
     if (kidsEl) kidsEl.textContent = maxChildren;
     if (rateEl) rateEl.textContent = '₹ ' + Number(rate).toLocaleString() + '/night';
 
+    // Auto-populate editable custom room rate input
+    const customRateInp = block.querySelector('.custom-room-rate-input');
+    if (customRateInp) {
+      customRateInp.value = rate;
+    }
+
     if (banner) banner.style.display = 'block';
 
     // Auto-sync category and floor if they are currently unselected
@@ -2290,6 +2296,17 @@
 
     calculateReservationBilling();
     checkSelectedRoomAvailability(roomSelect);
+  }
+
+  function onCustomRoomRateChange(inputEl) {
+    const block = inputEl.closest('.guest-block') || inputEl.closest('.section-guest-details');
+    const banner = block?.querySelector('.room-capacity-banner');
+    const rateEl = banner?.querySelector('.room-rate-text');
+    const val = parseFloat(inputEl.value) || 0;
+    if (rateEl) {
+      rateEl.textContent = '₹ ' + Number(val).toLocaleString() + '/night';
+    }
+    calculateReservationBilling();
   }
 
   function toggleSameRoom(checkboxElem) {
@@ -2441,9 +2458,15 @@
       const privContainer = block.querySelector('.privilege-checkbox-container');
       const privInput = block.querySelector('.privilege-input-container');
       const chkPriv = block.querySelector('.chk-privilege');
+      const gstContainer = block.querySelector('.guest-gst-container');
       
       if (regSearch) regSearch.style.display = (type === 'regular') ? 'block' : 'none';
       
+      // Has GST: Show for ALL guest types EXCEPT Company
+      if (gstContainer) {
+        gstContainer.style.display = (type === 'company') ? 'none' : 'flex';
+      }
+
       if (privContainer) {
         if (type === 'company') {
           privContainer.style.display = 'none';
@@ -2479,6 +2502,145 @@
         privInput.style.display = checkboxElem.checked ? 'block' : 'none';
       }
     }
+
+    if (checkboxElem.checked) {
+      const codeInp = block.querySelector('.privilege-card-input');
+      const mobInp = block.querySelector('input[name="mobile"]');
+      if (codeInp && !codeInp.value && mobInp && mobInp.value) {
+        lookupPrivilegeCard(codeInp);
+      }
+    }
+  }
+
+  function toggleHasGstInput(checkboxElem) {
+    const block = checkboxElem.closest('.guest-block');
+    if (!block) return;
+    const gstFields = block.querySelector('.gst-fields-container');
+    if (gstFields) {
+      gstFields.style.display = checkboxElem.checked ? 'flex' : 'none';
+      if (!checkboxElem.checked) {
+        gstFields.querySelectorAll('input').forEach(i => i.value = '');
+      }
+    }
+  }
+
+  let privLookupTimer = null;
+  function handlePrivilegeCodeInput(inputEl) {
+    clearTimeout(privLookupTimer);
+    const code = inputEl.value.trim();
+    if (code.length >= 3) {
+      privLookupTimer = setTimeout(() => {
+        lookupPrivilegeCard(inputEl);
+      }, 500);
+    }
+  }
+
+  function lookupPrivilegeCard(elem) {
+    const block = elem.closest('.guest-block') || document.querySelector('.guest-block');
+    if (!block) return;
+    const inputEl = block.querySelector('.privilege-card-input') || block.querySelector('input[name="privilege_card_no"]');
+    const code = inputEl ? inputEl.value.trim() : '';
+    const mobileInp = block.querySelector('input[name="mobile"]');
+    const mobile = mobileInp ? mobileInp.value.trim() : '';
+    const statusMsg = block.querySelector('.privilege-status-msg');
+
+    if (!code && !mobile) {
+      if (statusMsg) {
+        statusMsg.className = 'privilege-status-msg text-[10px] font-bold mt-1 text-amber-700 block';
+        statusMsg.textContent = 'Please enter a Privilege Number or Mobile number to search.';
+      }
+      return;
+    }
+
+    if (statusMsg) {
+      statusMsg.className = 'privilege-status-msg text-[10px] font-bold mt-1 text-slate-500 block';
+      statusMsg.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Checking Privilege Card...';
+    }
+
+    fetch(`{{ route('frontoffice.reserve.lookup-privilege') }}?code=${encodeURIComponent(code)}&mobile=${encodeURIComponent(mobile)}`, {
+      headers: { 'Accept': 'application/json' }
+    })
+    .then(res => res.json())
+    .then(res => {
+      if (res.success && res.data) {
+        const d = res.data;
+        if (inputEl) inputEl.value = d.privilege_number;
+
+        const nameInp = block.querySelector('input[name="guest_name"]');
+        if (nameInp && !nameInp.value && d.guest_name) {
+          nameInp.value = d.guest_name;
+        }
+        if (mobileInp && !mobileInp.value && d.guest_phone) {
+          mobileInp.value = d.guest_phone;
+        }
+
+        const rTypeSel = block.querySelector('.priv-room-disc-type');
+        const rValInp = block.querySelector('.priv-room-disc-val');
+        const fTypeSel = block.querySelector('.priv-food-disc-type');
+        const fValInp = block.querySelector('.priv-food-disc-val');
+
+        if (rTypeSel) rTypeSel.value = d.room_discount_type || 'percentage';
+        if (rValInp) rValInp.value = d.room_discount_value || 0;
+        if (fTypeSel) fTypeSel.value = d.food_discount_type || 'percentage';
+        if (fValInp) fValInp.value = d.food_discount_value || 0;
+
+        applyPrivilegeRoomDiscountToBilling(d.room_discount_type, d.room_discount_value, d.privilege_number);
+
+        if (statusMsg) {
+          statusMsg.className = 'privilege-status-msg text-[10px] font-bold mt-1 text-emerald-700 block';
+          statusMsg.innerHTML = `<i class="fa-solid fa-circle-check"></i> Verified Member: <strong>${escapeHtml(d.guest_name)}</strong> (${escapeHtml(d.privilege_number)}) • Room Disc: <strong>${d.room_discount_type === 'amount' ? '₹' : ''}${d.room_discount_value}${d.room_discount_type === 'percentage' ? '%' : ''}</strong> &bull; Food Disc: <strong>${d.food_discount_type === 'amount' ? '₹' : ''}${d.food_discount_value}${d.food_discount_type === 'percentage' ? '%' : ''}</strong>`;
+        }
+      } else {
+        if (statusMsg) {
+          statusMsg.className = 'privilege-status-msg text-[10px] font-bold mt-1 text-rose-600 block';
+          statusMsg.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> ${res.message || 'Privilege Card not found or inactive.'}`;
+        }
+      }
+    })
+    .catch(() => {
+      if (statusMsg) {
+        statusMsg.className = 'privilege-status-msg text-[10px] font-bold mt-1 text-rose-600 block';
+        statusMsg.textContent = 'Could not verify privilege card.';
+      }
+    });
+  }
+
+  function applyPrivilegeRoomDiscountToBilling(type, value, privNo) {
+    const form = document.getElementById('reservation-form');
+    if (!form) return;
+
+    if (type === 'amount') {
+      const amtRadio = form.querySelector('input[name="discount_type"][value="amount"]');
+      if (amtRadio) amtRadio.checked = true;
+      if (typeof onDiscountTypeChange === 'function') onDiscountTypeChange('amount');
+      const amtInp = document.getElementById('calc-discount-amount');
+      if (amtInp) amtInp.value = value;
+    } else {
+      const pctRadio = form.querySelector('input[name="discount_type"][value="percentage"]');
+      if (pctRadio) pctRadio.checked = true;
+      if (typeof onDiscountTypeChange === 'function') onDiscountTypeChange('percentage');
+      const pctInp = document.getElementById('calc-discount-percentage');
+      if (pctInp) pctInp.value = value;
+    }
+
+    const appliedText = document.getElementById('company-discount-applied-text');
+    const noteSpan = document.getElementById('company-discount-note');
+    if (appliedText && noteSpan) {
+      appliedText.classList.remove('hidden');
+      appliedText.classList.add('flex');
+      noteSpan.textContent = `Privilege Club discount auto-applied (${privNo})`;
+    }
+
+    calculateReservationBilling();
+  }
+
+  function onPrivilegeDiscountChange(elem) {
+    const block = elem.closest('.guest-block') || document.querySelector('.guest-block');
+    if (!block) return;
+    const rType = block.querySelector('.priv-room-disc-type')?.value || 'percentage';
+    const rVal = parseFloat(block.querySelector('.priv-room-disc-val')?.value) || 0;
+    const privNo = block.querySelector('.privilege-card-input')?.value || 'Privilege Card';
+    applyPrivilegeRoomDiscountToBilling(rType, rVal, privNo);
   }
 
   function addAnotherGuest() {
@@ -2532,6 +2694,18 @@
     if (chkPriv) {
       chkPriv.checked = (type === 'privilege');
     }
+    const privInput = newBlock.querySelector('.privilege-input-container');
+    if (privInput && type !== 'privilege') privInput.style.display = 'none';
+    const statusMsg = newBlock.querySelector('.privilege-status-msg');
+    if (statusMsg) {
+      statusMsg.textContent = '';
+      statusMsg.className = 'privilege-status-msg text-[10px] font-bold mt-1 hidden';
+    }
+
+    const chkGst = newBlock.querySelector('.chk-has-gst');
+    const gstFields = newBlock.querySelector('.gst-fields-container');
+    if (chkGst) chkGst.checked = false;
+    if (gstFields) gstFields.style.display = 'none';
     
     container.appendChild(newBlock);
     toggleResType();
@@ -2949,13 +3123,22 @@
 
     guestBlocks.forEach((block, idx) => {
       const rmSel = block.querySelector('.select-room-no');
+      const customRateInp = block.querySelector('.custom-room-rate-input');
       if (rmSel && rmSel.selectedIndex >= 0 && rmSel.value) {
         const opt = rmSel.options[rmSel.selectedIndex];
-        const rRate = (opt && opt.dataset.rate) ? parseFloat(opt.dataset.rate) : 0;
-        const rKey = (opt && opt.dataset.roomNo) ? opt.dataset.roomNo : rmSel.value;
-        if (rRate > 0) {
+        let rRate = 0;
+        if (customRateInp && customRateInp.value !== '' && !isNaN(parseFloat(customRateInp.value))) {
+          rRate = parseFloat(customRateInp.value);
+        } else {
+          rRate = (opt && opt.dataset.rate) ? parseFloat(opt.dataset.rate) : 0;
+        }
+        const rKey = (opt && opt.dataset.roomNo) ? opt.dataset.roomNo : (rmSel.value || ('room_' + idx));
+        if (rRate >= 0) {
           assignedRooms.set(rKey, rRate);
         }
+      } else if (customRateInp && customRateInp.value !== '' && parseFloat(customRateInp.value) > 0) {
+        const rRate = parseFloat(customRateInp.value);
+        assignedRooms.set('unassigned_' + idx, rRate);
       }
     });
 
@@ -3539,6 +3722,11 @@
       const roomId = block.querySelector('select[name="room_id"]')?.value;
       const idCardTypeId = block.querySelector('select[name="id_card_type_id"]')?.value;
       const idCardNumber = block.querySelector('input[name="id_card_number"]')?.value?.trim();
+      const customRoomRate = block.querySelector('.custom-room-rate-input')?.value ? parseFloat(block.querySelector('.custom-room-rate-input').value) : null;
+      const hasGst = block.querySelector('.chk-has-gst')?.checked || false;
+      const compName = block.querySelector('.guest-company-name')?.value?.trim() || '';
+      const compAddress = block.querySelector('.guest-company-address')?.value?.trim() || '';
+      const compGst = block.querySelector('.guest-company-gst')?.value?.trim() || '';
 
       if (guestName) {
         guests.push({
@@ -3555,6 +3743,11 @@
           room_id: roomId,
           id_card_type_id: idCardTypeId,
           id_card_number: idCardNumber,
+          custom_room_rate: customRoomRate,
+          has_gst: hasGst,
+          company_name: compName,
+          company_address: compAddress,
+          company_gst: compGst,
         });
       }
     });
@@ -3599,6 +3792,21 @@
     const advanceAmount = form.querySelector('input[name="advance_amount"]')?.value || 0;
     const paymentRemarks = form.querySelector('input[name="payment_remarks"]')?.value || '';
 
+    const isCompanyRes = resTypeSlug === 'company' || (registrationTypeId && document.querySelector('input[name="res_type"]:checked')?.dataset?.slug === 'company');
+    const hasPrivilegeSelected = resTypeSlug === 'privilege' || guests.some(g => g.has_privilege_card) || (form.querySelector('.chk-privilege')?.checked);
+    const privFoodDiscount = form.querySelector('select[name="privilege_food_discount_type"]')?.value || 'percentage';
+    const privFoodValue = parseFloat(form.querySelector('input[name="privilege_food_discount_value"]')?.value) || 0;
+
+    let resolvedFoodDiscount = null;
+    let resolvedFoodValue = 0;
+    if (isCompanyRes) {
+      resolvedFoodDiscount = form.querySelector('select[name="food_discount"]')?.value || 'percentage';
+      resolvedFoodValue = parseFloat(form.querySelector('input[name="food_value"]')?.value) || 0;
+    } else if (hasPrivilegeSelected && privFoodValue > 0) {
+      resolvedFoodDiscount = privFoodDiscount;
+      resolvedFoodValue = privFoodValue;
+    }
+
     const payload = {
       guest_upload_token: document.getElementById('reserve-guest-upload-token')?.value || null,
       uploaded_documents: parsedUploadedDocs,
@@ -3618,15 +3826,17 @@
       new_company_discount_value: newCompDiscValue,
       new_company_food_discount: form.querySelector('select[name="new_company_food_discount"]')?.value || 'percentage',
       new_company_food_value: parseFloat(form.querySelector('input[name="new_company_food_value"]')?.value) || 0,
-      food_discount: (resTypeSlug === 'company' || (registrationTypeId && document.querySelector('input[name="res_type"]:checked')?.dataset?.slug === 'company'))
-        ? (form.querySelector('select[name="food_discount"]')?.value || 'percentage')
-        : null,
-      food_value: (resTypeSlug === 'company' || (registrationTypeId && document.querySelector('input[name="res_type"]:checked')?.dataset?.slug === 'company'))
-        ? (parseFloat(form.querySelector('input[name="food_value"]')?.value) || 0)
-        : 0,
-      food_advance_amount: (resTypeSlug === 'company' || (registrationTypeId && document.querySelector('input[name="res_type"]:checked')?.dataset?.slug === 'company'))
+      food_discount: resolvedFoodDiscount,
+      food_value: resolvedFoodValue,
+      food_advance_amount: isCompanyRes
         ? (parseFloat(form.querySelector('input[name="food_advance_amount"]')?.value) || 0)
         : 0,
+      has_gst: guests[0]?.has_gst || form.querySelector('.chk-has-gst')?.checked || false,
+      company_name: guests[0]?.company_name || form.querySelector('.guest-company-name')?.value || '',
+      company_address: guests[0]?.company_address || form.querySelector('.guest-company-address')?.value || '',
+      company_gst: guests[0]?.company_gst || form.querySelector('.guest-company-gst')?.value || '',
+      custom_room_rate: guests[0]?.custom_room_rate || (form.querySelector('.custom-room-rate-input')?.value ? parseFloat(form.querySelector('.custom-room-rate-input').value) : null),
+      privilege_card_no: guests[0]?.privilege_card_no || form.querySelector('input[name="privilege_card_no"]')?.value || null,
       guests: guests,
       payment_mode_id: paymentModeId,
       plan_id: planId,

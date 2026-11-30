@@ -77,6 +77,10 @@
       'balance' => $balVal,
       'payment_mode' => $g->paymentMode?->name ?? 'Cash / Direct',
       'payment_remarks' => $g->payment_remarks ?: 'None',
+      'has_gst' => (bool)($g->has_gst ?: ($g->latestBooking?->has_gst ?? false)),
+      'company_name' => $g->company_name ?: ($g->latestBooking?->company_name ?? ''),
+      'company_gst' => $g->company_gst ?: ($g->latestBooking?->company_gst ?? ''),
+      'company_address' => $g->company_address ?: ($g->latestBooking?->company_address ?? ''),
       'status' => $g->status ?: 'Confirmed',
       'created_at_fmt' => $g->created_at ? $g->created_at->format('d M Y, h:i A') : 'N/A',
       'company' => $g->company ? [
@@ -93,7 +97,14 @@
         'phone' => $g->new_company_phone ?: 'N/A',
         'discount_type' => 'percentage',
         'discount_value' => 0,
-      ] : null),
+      ] : (($g->has_gst || !empty($g->company_name) || !empty($g->company_gst) || ($g->latestBooking && ($g->latestBooking->has_gst || !empty($g->latestBooking->company_name) || !empty($g->latestBooking->company_gst)))) ? [
+        'name' => $g->company_name ?: ($g->latestBooking?->company_name ?: 'Registered Business / GST'),
+        'gstin' => $g->company_gst ?: ($g->latestBooking?->company_gst ?: 'N/A'),
+        'address' => $g->company_address ?: ($g->latestBooking?->company_address ?: 'N/A'),
+        'phone' => $g->mobile ?: 'N/A',
+        'discount_type' => 'percentage',
+        'discount_value' => 0,
+      ] : null)),
     ];
   })->values();
 @endphp

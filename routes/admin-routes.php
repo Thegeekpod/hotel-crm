@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\Utilities\IdCardTypeController;
 use App\Http\Controllers\Admin\Utilities\PaymentModeController;
 use App\Http\Controllers\Admin\Utilities\GstPercentageController;
 use App\Http\Controllers\Admin\Utilities\CompanyController;
+use App\Http\Controllers\Admin\Utilities\PrivilegeController;
 use App\Http\Controllers\Admin\Utilities\PlanController;
 use App\Http\Controllers\Admin\Utilities\TableManageController;
 use App\Http\Controllers\Admin\Utilities\RoomCategoryController;
@@ -106,6 +107,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
             Route::post('company/bulk-delete', [CompanyController::class, 'bulkDestroy'])->name('company.bulk-delete');
             Route::resource('company', CompanyController::class)->except(['create', 'edit', 'show']);
+
+            Route::get('privilege/search-guests', [PrivilegeController::class, 'searchGuests'])->name('privilege.search-guests');
+            Route::post('privilege/bulk-delete', [PrivilegeController::class, 'bulkDestroy'])->name('privilege.bulk-destroy');
+            Route::post('privilege/bulk-destroy', [PrivilegeController::class, 'bulkDestroy'])->name('privilege.bulk-delete');
+            Route::resource('privilege', PrivilegeController::class)->except(['create', 'edit', 'show']);
 
             Route::post('plans/bulk-delete', [PlanController::class, 'bulkDestroy'])->name('plans.bulk-destroy');
             Route::resource('plans', PlanController::class)->except(['create', 'edit', 'show']);

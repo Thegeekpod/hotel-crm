@@ -112,6 +112,12 @@
           </a>
         </li>
         <li>
+          <a href="{{ route('admin.utilities.frontoffice.privilege.index') }}" class="flex items-center gap-2.5 px-3 py-2 text-xs font-semibold rounded-lg transition-all admin-sub-item {{ request()->routeIs('admin.utilities.frontoffice.privilege.*') ? 'active' : 'text-slate-600 hover:bg-indigo-50 hover:text-indigo-700' }}">
+            <i class="fa-solid fa-id-card-clip text-xs w-4 text-center {{ request()->routeIs('admin.utilities.frontoffice.privilege.*') ? 'text-indigo-600' : 'text-slate-400 group-hover:text-indigo-600' }}"></i>
+            <span class="truncate">Privilege Manage</span>
+          </a>
+        </li>
+        <li>
           <a href="{{ route('admin.utilities.frontoffice.plans.index') }}" class="flex items-center gap-2.5 px-3 py-2 text-xs font-semibold rounded-lg transition-all admin-sub-item {{ request()->routeIs('admin.utilities.frontoffice.plans.*') ? 'active' : 'text-slate-600 hover:bg-indigo-50 hover:text-indigo-700' }}">
             <i class="fa-solid fa-utensils text-xs w-4 text-center {{ request()->routeIs('admin.utilities.frontoffice.plans.*') ? 'text-indigo-600' : 'text-slate-400 group-hover:text-indigo-600' }}"></i>
             <span class="truncate">Meal Plans</span>

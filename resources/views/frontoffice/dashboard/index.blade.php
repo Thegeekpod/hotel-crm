@@ -170,14 +170,6 @@
         <span class="font-mono text-slate-900 val">{{ $stats['expected_arrival'] }}</span>
       </div>
       <div class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-100 text-xs font-bold stat-strip">
-        <span class="flex items-center gap-2 text-slate-600 lbl"><i class="fa-solid fa-plane-departure text-amber-500"></i>Expected Departure</span>
-        <span class="font-mono text-slate-900 val">{{ $stats['expected_departure'] }}</span>
-      </div>
-      <div class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-100 text-xs font-bold stat-strip">
-        <span class="flex items-center gap-2 text-slate-600 lbl"><i class="fa-solid fa-tags text-emerald-500"></i>Rooms to Sale</span>
-        <span class="font-mono text-slate-900 val">{{ $stats['rooms_to_sale'] }}</span>
-      </div>
-      <div class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-100 text-xs font-bold stat-strip">
         <span class="flex items-center gap-2 text-slate-600 lbl"><i class="fa-solid fa-arrow-right-to-bracket text-emerald-600"></i>Today's In</span>
         <span class="font-mono text-slate-900 val">{{ $stats['checked_in'] }}</span>
       </div>

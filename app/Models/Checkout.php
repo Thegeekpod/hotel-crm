@@ -30,6 +30,7 @@ class Checkout extends Model
         'paid_amount',
         'balance_amount',
         'status',
+        'checked_out_by',
         'remarks',
     ];
 
@@ -65,5 +66,10 @@ class Checkout extends Model
     public function settlement(): BelongsTo
     {
         return $this->belongsTo(Settlement::class, 'settlement_id');
+    }
+
+    public function checkedOutBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'checked_out_by');
     }
 }

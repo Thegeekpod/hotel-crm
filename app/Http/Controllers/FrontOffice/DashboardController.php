@@ -1762,6 +1762,7 @@ class DashboardController extends Controller
                         'paid_amount' => $advanceAmount,
                         'balance_amount' => $calculatedBalance,
                         'status' => 'Completed',
+                        'checked_out_by' => auth()->id(),
                         'remarks' => $paymentRemarks,
                     ]);
                 }

@@ -322,6 +322,7 @@ class ArrivalController extends Controller
                         'paid_amount' => $totalPaid ?: $b->payable_amount,
                         'balance_amount' => 0.00,
                         'status' => 'Completed',
+                        'checked_out_by' => auth()->id(),
                         'remarks' => 'Checked out via Arrivals manager',
                     ]
                 );

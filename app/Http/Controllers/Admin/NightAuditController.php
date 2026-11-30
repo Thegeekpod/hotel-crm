@@ -169,8 +169,16 @@ class NightAuditController extends Controller
         $allRoomsList = Room::with(['categoryRelation', 'floorRelation', 'beddingConfigRelation', 'operationalHistories.operationalStatus', 'housekeepingHistories.housekeepingStatus'])->get();
         $activeBookings = Booking::with(['guest.title', 'room.categoryRelation', 'plan', 'payments'])
             ->where(function($q) use ($auditDate) {
-                $q->whereDate('reserve_date', '<=', $auditDate)
-                  ->whereDate('checkout_date', '>=', $auditDate);
+                $q->where(function($sub) use ($auditDate) {
+                    $sub->whereDate('checkin_date', '<=', $auditDate)
+                        ->orWhere(function($sub2) use ($auditDate) {
+                            $sub2->whereNull('checkin_date')->whereDate('reserve_date', '<=', $auditDate);
+                        });
+                })
+                ->where(function($co) use ($auditDate) {
+                    $co->whereDate('checkout_date', '>=', $auditDate)
+                       ->orWhereNull('checkout_date');
+                });
             })
             ->whereNotIn('status', ['Cancelled', 'Checked Out'])
             ->get();
@@ -421,12 +429,17 @@ class NightAuditController extends Controller
                 ];
             }
 
+            $baseFoodForDiscount = $faSummary['has_food_advance'] ? $faSummary['excess_total'] : $foodCharges;
+            $corpFoodDiscount = FoodAdvanceService::calculateCorporateFoodDiscount($master, $baseFoodForDiscount);
+            $effectiveFoodCharges = $corpFoodDiscount['net_food_charges'];
+            $effectiveExtra = round($extraServicesOnlyCharges + $effectiveFoodCharges, 2);
+
             $grandTotal = round($roomCharges + $effectiveExtra - $unusedAdvanceCredit, 2);
 
-            $paid = (float)\App\Models\Payment::whereIn('booking_id', $allResBookingIds)->sum('amount');
-            if ($paid <= 0 && (float)$master->advance_amount > 0) {
-                $paid = (float)$master->advance_amount;
-            }
+            $paymentsSum = (float)\App\Models\Payment::whereIn('booking_id', $allResBookingIds)->sum('amount');
+            $advAmount = (float)$master->advance_amount;
+            $settleAmount = (float)($master->settlements?->sum('paid_amount') ?? 0);
+            $paid = max($paymentsSum, round($advAmount + $settleAmount, 2));
 
             $rem = max(0, round($grandTotal - $paid, 2));
             $isSettled = ($rem <= 0.01);
@@ -504,7 +517,10 @@ class NightAuditController extends Controller
                 'pax_count' => $totalOccupants,
                 'room_charges' => $roomCharges,
                 'extra_service_charges' => $effectiveExtra,
-                'food_charges' => $foodCharges,
+                'food_charges' => $effectiveFoodCharges,
+                'raw_food_charges' => $foodCharges,
+                'corporate_food_discount' => $corpFoodDiscount,
+                'total_food_discount' => $corpFoodDiscount['discount_amount'],
                 'food_orders_count' => $foodOrdersCount,
                 'extra_services_only_charges' => $extraServicesOnlyCharges,
                 'extra_services_only_count' => $extraServicesOnlyCount,
@@ -622,6 +638,26 @@ class NightAuditController extends Controller
             ];
         })->values()->all();
 
+        // 7. Completed Checkouts with Staff Tracking
+        $checkoutsList = \App\Models\Checkout::with(['guest.title', 'room', 'booking', 'checkedOutBy'])
+            ->whereDate('checkout_date', $auditDate)
+            ->orderBy('id', 'desc')
+            ->get()
+            ->map(function($co) {
+                return [
+                    'id' => $co->id,
+                    'booking_id' => $co->booking_id,
+                    'booking_number' => $co->booking?->reserve_id ?: ('RES-' . $co->booking_id),
+                    'guest_name' => ($co->guest?->title?->name ? $co->guest->title->name . ' ' : '') . ($co->guest?->guest_name ?? 'Guest'),
+                    'room_number' => $co->room?->room_number ? ('R' . preg_replace('/^r[-_\s]?/i', '', trim($co->room->room_number))) : '-',
+                    'checkout_time' => $co->checkout_time ? Carbon::parse($co->checkout_time)->format('h:i A') : '-',
+                    'grand_total' => (float)$co->grand_total,
+                    'paid_amount' => (float)$co->paid_amount,
+                    'checked_out_by' => $co->checked_out_by,
+                    'checked_out_by_name' => $co->checkedOutBy?->name ?? 'System / Front Desk',
+                ];
+            })->values()->all();
+
         return [
             'payments_list' => $paymentsListItems,
             'occupied_rooms' => $occupiedRoomsList,
@@ -630,6 +666,7 @@ class NightAuditController extends Controller
             'guests_list' => $guestsList,
             'inward_stock' => $inwardStockList,
             'total_inward_amount' => $totalInwardAmount,
+            'checkouts_completed' => $checkoutsList,
             'unsettled_summary' => [
                 'total_unsettled_amount' => $totalUnsettledAmount,
                 'unsettled_bookings_count' => $unsettledBookingsCount,

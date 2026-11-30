@@ -142,8 +142,16 @@ class NightAuditController extends Controller
         // Active bookings occupying rooms on selected date
         $activeBookingsOnDate = Booking::with(['guest.title', 'room.categoryRelation', 'plan', 'payments'])
             ->where(function($q) use ($selectedDate) {
-                $q->whereDate('reserve_date', '<=', $selectedDate)
-                  ->whereDate('checkout_date', '>=', $selectedDate);
+                $q->where(function($sub) use ($selectedDate) {
+                    $sub->whereDate('checkin_date', '<=', $selectedDate)
+                        ->orWhere(function($sub2) use ($selectedDate) {
+                            $sub2->whereNull('checkin_date')->whereDate('reserve_date', '<=', $selectedDate);
+                        });
+                })
+                ->where(function($co) use ($selectedDate) {
+                    $co->whereDate('checkout_date', '>=', $selectedDate)
+                       ->orWhereNull('checkout_date');
+                });
             })
             ->whereNotIn('status', ['Cancelled', 'Checked Out'])
             ->get();
@@ -188,33 +196,43 @@ class NightAuditController extends Controller
             ->orderBy('id', 'desc')
             ->get();
 
-        // Room Revenue for the day
+        // Room Revenue for the day (synced with editable room_rate, plan_price, plan_discount_amount & gst_type)
         $dailyRoomRevenue = 0;
         $dailyFoodRevenue = 0;
         $dailyTaxAmount = 0;
         $dailyDiscountAmount = 0;
+        $totalDailyRevenue = 0;
 
         foreach ($activeBookingsOnDate as $b) {
             $nights = max(1, (int)$b->total_nights);
-            $roomRatePerDay = (float)($b->room_rate ?: ($b->total_amount / $nights));
+            $roomRatePerDay = (float)($b->room_rate > 0 ? $b->room_rate : ($b->total_amount / $nights));
             $dailyRoomRevenue += $roomRatePerDay;
 
             $planObj = $b->plan;
-            $planPricePerDay = (float)($planObj?->price ?? 0);
+            $planPricePerDay = (float)($b->plan_price !== null ? $b->plan_price : ($planObj?->price ?? 0));
             $dailyFoodRevenue += $planPricePerDay;
 
             $taxPerDay = (float)($b->gst_amount / $nights);
             $dailyTaxAmount += $taxPerDay;
 
-            $discountPerDay = (float)($b->discount_amount / $nights);
+            $discountPerDay = (float)(($b->discount_amount + ($b->plan_discount_amount ?? 0)) / $nights);
             $dailyDiscountAmount += $discountPerDay;
+
+            if ((float)$b->payable_amount > 0) {
+                $totalDailyRevenue += (float)($b->payable_amount / $nights);
+            } else {
+                $isInclusive = ($b->gst_type === 'inclusive');
+                $totalDailyRevenue += ($isInclusive
+                    ? ($roomRatePerDay + $planPricePerDay - $discountPerDay)
+                    : ($roomRatePerDay + $planPricePerDay + $taxPerDay - $discountPerDay));
+            }
         }
 
         $dailyRoomRevenue = round($dailyRoomRevenue, 2);
         $dailyFoodRevenue = round($dailyFoodRevenue, 2);
         $dailyTaxAmount = round($dailyTaxAmount, 2);
         $dailyDiscountAmount = round($dailyDiscountAmount, 2);
-        $totalDailyRevenue = round($dailyRoomRevenue + $dailyFoodRevenue + $dailyTaxAmount - $dailyDiscountAmount, 2);
+        $totalDailyRevenue = round($totalDailyRevenue, 2);
 
         $adr = $occupiedRoomsCount > 0 ? round($dailyRoomRevenue / $occupiedRoomsCount, 2) : 0.00;
         $revpar = $totalRoomsCount > 0 ? round($dailyRoomRevenue / $totalRoomsCount, 2) : 0.00;
@@ -230,7 +248,7 @@ class NightAuditController extends Controller
 
         $mealPlansList = [];
         foreach ($activeBookingsOnDate as $b) {
-            $planName = $b->plan?->plan_name ?: 'Room Only (EP)';
+            $planName = $b->plan_name ?: ($b->plan?->plan_name ?: 'Room Only (EP)');
             $planUpper = strtoupper($planName);
             $pax = 1; // 1 primary guest
 
@@ -263,10 +281,16 @@ class NightAuditController extends Controller
         // 5. GUEST MOVEMENT & ACTIVITY (Guests Sob Kichu)
         // Today's arrivals (scheduled check-in on this date)
         $arrivalsQuery = Booking::with(['guest.title', 'room.categoryRelation', 'registrationType'])
-            ->whereDate('reserve_date', $selectedDate)
+            ->where(function($q) use ($selectedDate) {
+                $q->whereDate('checkin_date', $selectedDate)
+                  ->orWhere(function($sub) use ($selectedDate) {
+                      $sub->whereNull('checkin_date')->whereDate('reserve_date', $selectedDate);
+                  });
+            })
+            ->where('status', '!=', 'Cancelled')
             ->get();
         $arrivalsCount = $arrivalsQuery->count();
-        $checkedInArrivalsCount = $arrivalsQuery->whereIn('status', ['Checked In', 'Stay Over'])->count();
+        $checkedInArrivalsCount = $arrivalsQuery->whereIn('status', ['Checked In', 'Stay Over', 'Settlement Done'])->count();
         $pendingArrivalsCount = $arrivalsQuery->whereIn('status', ['Confirmed', 'Arrived', 'Tentative'])->count();
 
         // Today's departures (scheduled or actual checkouts on this date)
@@ -275,8 +299,8 @@ class NightAuditController extends Controller
             ->get();
         $departuresCount = $departuresQuery->count();
 
-        // Actual checkouts completed today from checkouts table
-        $checkoutsCompletedToday = Checkout::with(['guest.title', 'room', 'booking'])
+        // Actual checkouts completed today from checkouts table (with staff who checked out)
+        $checkoutsCompletedToday = Checkout::with(['guest.title', 'room', 'booking', 'checkedOutBy'])
             ->whereDate('checkout_date', $selectedDate)
             ->get();
         $completedCheckoutsCount = $checkoutsCompletedToday->count();
@@ -612,8 +636,16 @@ class NightAuditController extends Controller
 
             $activeBookings = Booking::with(['guest.title', 'room.categoryRelation', 'plan', 'payments'])
                 ->where(function($q) use ($auditDate) {
-                    $q->whereDate('reserve_date', '<=', $auditDate)
-                      ->whereDate('checkout_date', '>=', $auditDate);
+                    $q->where(function($sub) use ($auditDate) {
+                        $sub->whereDate('checkin_date', '<=', $auditDate)
+                            ->orWhere(function($sub2) use ($auditDate) {
+                                $sub2->whereNull('checkin_date')->whereDate('reserve_date', '<=', $auditDate);
+                            });
+                    })
+                    ->where(function($co) use ($auditDate) {
+                        $co->whereDate('checkout_date', '>=', $auditDate)
+                           ->orWhereNull('checkout_date');
+                    });
                 })
                 ->whereNotIn('status', ['Cancelled', 'Checked Out'])
                 ->get();
@@ -657,18 +689,32 @@ class NightAuditController extends Controller
             $vacantRooms = max(0, $totalRooms - $occupiedRooms - $maintenanceRooms);
             $occupancyRate = $totalRooms > 0 ? round(($occupiedRooms / $totalRooms) * 100, 2) : 0.00;
 
-            // 3. Room and Food Revenues
-            $roomRev = 0; $foodRev = 0; $taxRev = 0; $discRev = 0;
+            // 3. Room and Food Revenues (synced with editable room_rate, plan_price, plan_discount_amount & gst_type)
+            $roomRev = 0; $foodRev = 0; $taxRev = 0; $discRev = 0; $totalRev = 0;
             $ep = 0; $cp = 0; $map = 0; $ap = 0;
 
             foreach ($activeBookings as $b) {
                 $n = max(1, (int)$b->total_nights);
-                $roomRev += (float)($b->room_rate ?: ($b->total_amount / $n));
-                $foodRev += (float)($b->plan?->price ?? 0);
-                $taxRev += (float)($b->gst_amount / $n);
-                $discRev += (float)($b->discount_amount / $n);
+                $rDay = (float)($b->room_rate > 0 ? $b->room_rate : ($b->total_amount / $n));
+                $fDay = (float)($b->plan_price !== null ? $b->plan_price : ($b->plan?->price ?? 0));
+                $tDay = (float)($b->gst_amount / $n);
+                $dDay = (float)(($b->discount_amount + ($b->plan_discount_amount ?? 0)) / $n);
 
-                $planName = strtoupper($b->plan?->plan_name ?? '');
+                $roomRev += $rDay;
+                $foodRev += $fDay;
+                $taxRev += $tDay;
+                $discRev += $dDay;
+
+                if ((float)$b->payable_amount > 0) {
+                    $totalRev += (float)($b->payable_amount / $n);
+                } else {
+                    $isInclusive = ($b->gst_type === 'inclusive');
+                    $totalRev += ($isInclusive
+                        ? ($rDay + $fDay - $dDay)
+                        : ($rDay + $fDay + $tDay - $dDay));
+                }
+
+                $planName = strtoupper($b->plan_name ?: ($b->plan?->plan_name ?? ''));
                 if (str_contains($planName, 'AP') || str_contains($planName, 'AMERICAN')) $ap++;
                 elseif (str_contains($planName, 'MAP')) $map++;
                 elseif (str_contains($planName, 'CP') || str_contains($planName, 'BREAKFAST')) $cp++;
@@ -679,7 +725,7 @@ class NightAuditController extends Controller
             $foodRev = round($foodRev, 2);
             $taxRev = round($taxRev, 2);
             $discRev = round($discRev, 2);
-            $totalRev = round($roomRev + $foodRev + $taxRev - $discRev, 2);
+            $totalRev = round($totalRev, 2);
             $adr = $occupiedRooms > 0 ? round($roomRev / $occupiedRooms, 2) : 0.00;
             $revpar = $totalRooms > 0 ? round($roomRev / $totalRooms, 2) : 0.00;
 
@@ -728,10 +774,20 @@ class NightAuditController extends Controller
             })->values()->all();
 
             // 6. Movements & Today All Guests List
-            $arrivals = Booking::whereDate('reserve_date', $auditDate)->count();
+            $arrivals = Booking::where(function($q) use ($auditDate) {
+                $q->whereDate('checkin_date', $auditDate)
+                  ->orWhere(function($sub) use ($auditDate) {
+                      $sub->whereNull('checkin_date')->whereDate('reserve_date', $auditDate);
+                  });
+            })->where('status', '!=', 'Cancelled')->count();
             $departures = Booking::whereDate('checkout_date', $auditDate)->count();
             $inhouse = Booking::whereIn('status', ['Checked In', 'Stay Over', 'Arrived'])->count();
-            $pendingArr = Booking::whereDate('reserve_date', $auditDate)->whereIn('status', ['Confirmed', 'Arrived'])->count();
+            $pendingArr = Booking::where(function($q) use ($auditDate) {
+                $q->whereDate('checkin_date', $auditDate)
+                  ->orWhere(function($sub) use ($auditDate) {
+                      $sub->whereNull('checkin_date')->whereDate('reserve_date', $auditDate);
+                  });
+            })->whereIn('status', ['Confirmed', 'Arrived'])->count();
             $pendingDep = Booking::whereDate('checkout_date', '<=', $auditDate)->whereNotIn('status', ['Checked Out', 'Cancelled'])->count();
 
             $todayGuestsQuery = Booking::with([
@@ -1107,10 +1163,10 @@ class NightAuditController extends Controller
 
             $grandTotal = round($roomCharges + $effectiveExtra - $unusedAdvanceCredit, 2);
 
-            $paid = (float)\App\Models\Payment::whereIn('booking_id', $allResBookingIds)->sum('amount');
-            if ($paid <= 0 && (float)$master->advance_amount > 0) {
-                $paid = (float)$master->advance_amount;
-            }
+            $paymentsSum = (float)\App\Models\Payment::whereIn('booking_id', $allResBookingIds)->sum('amount');
+            $advAmount = (float)$master->advance_amount;
+            $settleAmount = (float)($master->settlements?->sum('paid_amount') ?? 0);
+            $paid = max($paymentsSum, round($advAmount + $settleAmount, 2));
 
             $rem = max(0, round($grandTotal - $paid, 2));
             $isSettled = ($rem <= 0.01);

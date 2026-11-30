@@ -502,6 +502,7 @@ class FolioController extends Controller
                     'paid_amount' => round((float)$booking->advance_amount + $settleAmount, 2),
                     'balance_amount' => 0.00,
                     'status' => 'Completed',
+                    'checked_out_by' => auth()->id(),
                     'remarks' => $request->input('remarks', 'Settled & Checked out via Folio Management'),
                 ]);
 
@@ -614,6 +615,7 @@ class FolioController extends Controller
                 'paid_amount' => $totalPaid ?: $booking->payable_amount,
                 'balance_amount' => 0.00,
                 'status' => 'Completed',
+                'checked_out_by' => auth()->id(),
                 'remarks' => $request->input('remarks', 'Checked out via Folio Management'),
             ]);
 
@@ -691,6 +693,7 @@ class FolioController extends Controller
                 'paid_amount' => 0.00,
                 'balance_amount' => 0.00,
                 'status' => 'Completed',
+                'checked_out_by' => auth()->id(),
                 'remarks' => $request->input('remarks', 'Early check-out for individual occupant'),
             ]);
 

@@ -33,14 +33,8 @@
       <button type="button" class="sdm-tab-btn px-2.5 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer whitespace-nowrap bg-transparent text-slate-600 hover:bg-white hover:text-slate-800 border border-transparent" data-type="dirty" onclick="switchStatsDrilldownTab('dirty')">
         <i class="fa-solid fa-hand-sparkles text-amber-500 mr-1"></i> Dirty <span id="tab-cnt-dirty" class="ml-1 px-1.5 py-0.2 rounded-md bg-amber-50 text-amber-700 text-[10px] font-mono">0</span>
       </button>
-      <button type="button" class="sdm-tab-btn px-2.5 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer whitespace-nowrap bg-transparent text-slate-600 hover:bg-white hover:text-slate-800 border border-transparent" data-type="blocked" onclick="switchStatsDrilldownTab('blocked')">
-        <i class="fa-solid fa-ban text-slate-500 mr-1"></i> Blocked <span id="tab-cnt-blocked" class="ml-1 px-1.5 py-0.2 rounded-md bg-slate-200 text-slate-700 text-[10px] font-mono">0</span>
-      </button>
       <button type="button" class="sdm-tab-btn px-2.5 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer whitespace-nowrap bg-transparent text-slate-600 hover:bg-white hover:text-slate-800 border border-transparent" data-type="arrival_hold" onclick="switchStatsDrilldownTab('arrival_hold')">
         <i class="fa-solid fa-clock text-amber-600 mr-1"></i> Arrivals Hold <span id="tab-cnt-arrival_hold" class="ml-1 px-1.5 py-0.2 rounded-md bg-amber-50 text-amber-700 text-[10px] font-mono">0</span>
-      </button>
-      <button type="button" class="sdm-tab-btn px-2.5 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer whitespace-nowrap bg-transparent text-slate-600 hover:bg-white hover:text-slate-800 border border-transparent" data-type="expected_arrival" onclick="switchStatsDrilldownTab('expected_arrival')">
-        <i class="fa-solid fa-plane-arrival text-cyan-500 mr-1"></i> Expected Arrival <span id="tab-cnt-expected_arrival" class="ml-1 px-1.5 py-0.2 rounded-md bg-cyan-50 text-cyan-700 text-[10px] font-mono">0</span>
       </button>
       <button type="button" class="sdm-tab-btn px-2.5 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer whitespace-nowrap bg-transparent text-slate-600 hover:bg-white hover:text-slate-800 border border-transparent" data-type="checked_in" onclick="switchStatsDrilldownTab('checked_in')">
         <i class="fa-solid fa-arrow-right-to-bracket text-emerald-600 mr-1"></i> Today's In <span id="tab-cnt-checked_in" class="ml-1 px-1.5 py-0.2 rounded-md bg-emerald-50 text-emerald-700 text-[10px] font-mono">0</span>

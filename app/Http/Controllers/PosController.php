@@ -132,7 +132,7 @@ class PosController extends Controller
 
         $allTables = TableManage::with(['activeKots' => function ($q) {
             $q->with(['items', 'room', 'booking.guest'])->orderBy('id', 'asc');
-        }])->orderBy('table_number')->get();
+        }])->orderBy('id', 'asc')->get();
 
         $availableTables = $allTables->where('status', 'available')->values();
 
@@ -461,7 +461,7 @@ class PosController extends Controller
         }
 
         // Dropdowns data
-        $tablesList = TableManage::orderBy('table_number')->get();
+        $tablesList = TableManage::orderBy('id', 'asc')->get();
         $roomsList = Room::orderBy('room_number')->get();
 
         return view('pos.reports', compact(
@@ -1280,9 +1280,9 @@ class PosController extends Controller
     public function getTablesList()
     {
         $tables = TableManage::with(['activeKots.items', 'activeKots.room', 'activeKots.booking.guest'])
-            ->orderBy('table_number')
+            ->orderBy('id', 'asc')
             ->get();
-        $available = TableManage::where('status', 'available')->orderBy('table_number')->get();
+        $available = TableManage::where('status', 'available')->orderBy('id', 'asc')->get();
 
         return response()->json([
             'success' => true,
@@ -1307,9 +1307,9 @@ class PosController extends Controller
         ]);
 
         $allTables = TableManage::with(['activeKots.items', 'activeKots.room', 'activeKots.booking.guest'])
-            ->orderBy('table_number')
+            ->orderBy('id', 'asc')
             ->get();
-        $availableTables = TableManage::where('status', 'available')->orderBy('table_number')->get();
+        $availableTables = TableManage::where('status', 'available')->orderBy('id', 'asc')->get();
 
         return response()->json([
             'success' => true,
@@ -1392,7 +1392,7 @@ class PosController extends Controller
         if ($allTables === null) {
             $allTables = TableManage::with(['activeKots' => function ($q) {
                 $q->with(['items', 'room', 'booking.guest'])->orderBy('id', 'asc');
-            }])->orderBy('table_number')->get();
+            }])->orderBy('id', 'asc')->get();
         }
 
         $tableSessions = [];
@@ -1577,7 +1577,7 @@ class PosController extends Controller
 
             $allTables = TableManage::with(['activeKots' => function ($q) {
                 $q->with(['items', 'room', 'booking.guest'])->orderBy('id', 'asc');
-            }])->orderBy('table_number')->get();
+            }])->orderBy('id', 'asc')->get();
 
             $availableTables = $allTables->where('status', 'available')->values();
             $tableSessions = $this->buildTableSessionsMap($allTables);
@@ -1741,7 +1741,7 @@ class PosController extends Controller
 
             $allTables = TableManage::with(['activeKots' => function ($q) {
                 $q->with(['items', 'room', 'booking.guest'])->orderBy('id', 'asc');
-            }])->orderBy('table_number')->get();
+            }])->orderBy('id', 'asc')->get();
 
             $availableTables = $allTables->where('status', 'available')->values();
             $tableSessions = $this->buildTableSessionsMap($allTables);
@@ -1861,7 +1861,7 @@ class PosController extends Controller
 
             $allTables = TableManage::with(['activeKots' => function ($q) {
                 $q->with(['items', 'room', 'booking.guest'])->orderBy('id', 'asc');
-            }])->orderBy('table_number')->get();
+            }])->orderBy('id', 'asc')->get();
 
             $availableTables = $allTables->where('status', 'available')->values();
             $tableSessions = $this->buildTableSessionsMap($allTables);

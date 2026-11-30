@@ -3,63 +3,61 @@
 @section('title', 'POS Sales - Dining & In-Room Dining - Hotel Sagar Sonnet')
 
 @section('content')
+<style>
+  /* POS Terminal UX: Prevent text selection & caret cursor on tap/click */
+  .pos-dish-card, .pos-table-grid-card, .pos-cat-pill, .billing-pill, .pos-order-type-btn, .table-filter-btn {
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+</style>
 <main class="flex-1 w-full p-3 sm:p-4 lg:p-5 flex flex-col gap-4 pms-main-viewport">
   <div class="w-full flex flex-col gap-4 pms-page-container">
 
-  <!-- 1. Top KPI Summary Cards -->
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+  <!-- 1. Top KPI Summary Cards (Compact) -->
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
     <!-- Today's Orders -->
-    <div class="bg-white p-4.5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between gap-3 hover:shadow-md transition-all">
+    <div class="bg-white px-3.5 py-2.5 rounded-xl border border-slate-200/80 shadow-2xs flex items-center justify-between gap-2 hover:shadow-xs transition-all">
       <div>
-        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Today's Orders</span>
-        <div class="text-2xl font-black font-mono text-emerald-600 mt-1">{{ $todayOrdersCount }}</div>
-        <div class="text-[11px] font-semibold text-slate-500 flex items-center gap-1.5 mt-1">
-          <i class="fa-solid fa-receipt text-emerald-500 text-[10px]"></i> Total Orders Placed
-        </div>
+        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Today's Orders</span>
+        <div class="text-xl font-black font-mono text-emerald-600 mt-0.5">{{ $todayOrdersCount }}</div>
       </div>
-      <div class="w-12 h-12 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-600 flex items-center justify-center text-lg shrink-0">
+      <div class="w-9 h-9 rounded-lg bg-emerald-50 border border-emerald-200/80 text-emerald-600 flex items-center justify-center text-sm shrink-0">
         <i class="fa-solid fa-receipt"></i>
       </div>
     </div>
 
     <!-- Today's POS Sales -->
-    <div class="bg-white p-4.5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between gap-3 hover:shadow-md transition-all">
+    <div class="bg-white px-3.5 py-2.5 rounded-xl border border-slate-200/80 shadow-2xs flex items-center justify-between gap-2 hover:shadow-xs transition-all">
       <div>
-        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Today's POS Sales</span>
-        <div class="text-2xl font-black font-mono text-cyan-600 mt-1">₹ {{ number_format($todaySalesTotal, 2) }}</div>
-        <div class="text-[11px] font-semibold text-slate-500 flex items-center gap-1.5 mt-1">
-          <i class="fa-solid fa-indian-rupee-sign text-cyan-500 text-[10px]"></i> Settled Dining Revenue
-        </div>
+        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Today's Sales</span>
+        <div class="text-xl font-black font-mono text-cyan-600 mt-0.5">₹ {{ number_format($todaySalesTotal, 2) }}</div>
       </div>
-      <div class="w-12 h-12 rounded-xl bg-cyan-50 border border-cyan-200/80 text-cyan-600 flex items-center justify-center text-lg shrink-0">
+      <div class="w-9 h-9 rounded-lg bg-cyan-50 border border-cyan-200/80 text-cyan-600 flex items-center justify-center text-sm shrink-0">
         <i class="fa-solid fa-indian-rupee-sign"></i>
       </div>
     </div>
 
     <!-- KOTs in Kitchen -->
-    <div class="bg-white p-4.5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between gap-3 hover:shadow-md transition-all">
+    <div class="bg-white px-3.5 py-2.5 rounded-xl border border-slate-200/80 shadow-2xs flex items-center justify-between gap-2 hover:shadow-xs transition-all">
       <div>
-        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">KOTs in Kitchen</span>
-        <div class="text-2xl font-black font-mono text-amber-600 mt-1">{{ $activeKotCount }}</div>
-        <div class="text-[11px] font-semibold text-slate-500 flex items-center gap-1.5 mt-1">
-          <i class="fa-solid fa-fire-burner text-amber-500 text-[10px]"></i> Active Live Prep
-        </div>
+        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Live KOTs</span>
+        <div class="text-xl font-black font-mono text-amber-600 mt-0.5">{{ $activeKotCount }}</div>
       </div>
-      <div class="w-12 h-12 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-600 flex items-center justify-center text-lg shrink-0">
+      <div class="w-9 h-9 rounded-lg bg-amber-50 border border-amber-200/80 text-amber-600 flex items-center justify-center text-sm shrink-0">
         <i class="fa-solid fa-fire-burner"></i>
       </div>
     </div>
 
     <!-- Room Folio Bills -->
-    <div class="bg-white p-4.5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between gap-3 hover:shadow-md transition-all">
+    <div class="bg-white px-3.5 py-2.5 rounded-xl border border-slate-200/80 shadow-2xs flex items-center justify-between gap-2 hover:shadow-xs transition-all">
       <div>
-        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Room Folio Bills</span>
-        <div class="text-2xl font-black font-mono text-indigo-600 mt-1">{{ $chargedToRoomCount }}</div>
-        <div class="text-[11px] font-semibold text-slate-500 flex items-center gap-1.5 mt-1">
-          <i class="fa-solid fa-door-open text-indigo-500 text-[10px]"></i> Charged to Room Ledger
-        </div>
+        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Room Folio Bills</span>
+        <div class="text-xl font-black font-mono text-indigo-600 mt-0.5">{{ $chargedToRoomCount }}</div>
       </div>
-      <div class="w-12 h-12 rounded-xl bg-indigo-50 border border-indigo-200/80 text-indigo-600 flex items-center justify-center text-lg shrink-0">
+      <div class="w-9 h-9 rounded-lg bg-indigo-50 border border-indigo-200/80 text-indigo-600 flex items-center justify-center text-sm shrink-0">
         <i class="fa-solid fa-door-open"></i>
       </div>
     </div>
@@ -83,10 +81,10 @@
       <div class="flex items-center gap-3 flex-wrap">
         <!-- Order Type Switcher -->
         <div class="inline-flex items-center p-1 bg-slate-200/70 rounded-xl gap-1">
-          <button type="button" class="pos-order-type-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-emerald-700 shadow-xs cursor-pointer" id="type-room" onclick="selectOrderType('Room Dining')">
+          <button type="button" class="pos-order-type-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all cursor-pointer" id="type-room" onclick="selectOrderType('Room Dining')">
             <i class="fa-solid fa-bell-concierge mr-1 text-[11px]"></i> Room Dining
           </button>
-          <button type="button" class="pos-order-type-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all cursor-pointer" id="type-dinein" onclick="selectOrderType('Table Dine-in')">
+          <button type="button" class="pos-order-type-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-emerald-700 shadow-xs cursor-pointer" id="type-dinein" onclick="selectOrderType('Table Dine-in')">
             <i class="fa-solid fa-chair mr-1 text-[11px]"></i> Table Dine-in
           </button>
           <button type="button" class="pos-order-type-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all cursor-pointer" id="type-takeaway" onclick="selectOrderType('Takeaway')">
@@ -108,10 +106,9 @@
           </select>
         </div>
 
-        <!-- Table Selector (Visible for Table Dine-in & Takeaway) -->
-        <div id="table-select-group" class="items-center gap-2 hidden">
-          <span class="font-bold text-xs text-slate-500 whitespace-nowrap"><i class="fa-solid fa-chair text-purple-600 mr-1"></i> Table:</span>
-          <select class="h-9.5 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-slate-700 px-3 focus:outline-none focus:border-indigo-500 min-w-[240px]" id="pos-table-select" onchange="onTableSelectDropdownChange(this.value)">
+        <!-- Table Selector (Used internally for syncing, hidden from header) -->
+        <div id="table-select-group" class="hidden" style="display: none !important;">
+          <select id="pos-table-select" onchange="onTableSelectDropdownChange(this.value)">
             <option value="">-- Select Dining Table --</option>
             @foreach($allTables as $tbl)
               @php
@@ -137,9 +134,6 @@
         </div>
 
         <!-- Quick Action Buttons -->
-        <button type="button" onclick="openTableManageModal()" class="inline-flex items-center gap-1.5 h-9.5 px-3.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-xs cursor-pointer" title="Manage Tables">
-          <i class="fa-solid fa-chair text-purple-600"></i> Tables
-        </button>
         <a href="{{ route('stores.index') }}" class="inline-flex items-center gap-1.5 h-9.5 px-3.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-xs" title="Manage Store & Menus">
           <i class="fa-solid fa-boxes-stacked text-emerald-600"></i> Store
         </a>
@@ -152,132 +146,54 @@
       </div>
     </div>
 
-    <!-- Live Table Quick-Bar (Visible for Table Dine-In and Takeaway) -->
-    <div id="pos-live-table-bar" class="bg-slate-100/80 px-5 py-2.5 border-b border-slate-200/80 flex items-center justify-between gap-3 overflow-x-auto hidden">
-      <div class="flex items-center gap-2 shrink-0">
-        <span class="text-xs font-black text-slate-700 flex items-center gap-1.5 uppercase tracking-wider">
-          <i class="fa-solid fa-chair text-purple-600"></i> Active Tables:
-        </span>
-      </div>
-      <div class="flex items-center gap-2 overflow-x-auto pb-0.5" id="pos-table-pills-container">
-        @foreach($allTables as $tbl)
-          @php
-            $sess = $tableSessions[$tbl->id] ?? null;
-            $isBooked = ($tbl->status === 'booked' || $sess !== null);
-          @endphp
-          <button type="button" 
-                  onclick="onTablePillClick({{ $tbl->id }})" 
-                  id="tbl-pill-{{ $tbl->id }}"
-                  class="pos-table-pill px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap {{ $isBooked ? 'bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100 shadow-2xs' : 'bg-white text-slate-700 border-slate-200 hover:border-emerald-500 hover:text-emerald-700' }}">
-            <span class="w-2 h-2 rounded-full {{ $isBooked ? 'bg-amber-500 animate-pulse' : 'bg-emerald-500' }}"></span>
-            <span>{{ $tbl->table_number }}</span>
-            <span class="text-[10px] font-medium opacity-75">({{ $tbl->table_name }})</span>
-            @if($isBooked && $sess)
-              <span class="bg-amber-200/80 text-amber-900 text-[10px] font-black px-1.5 py-0.2 rounded-md">
-                {{ $sess['kots_count'] }} KOT{{ $sess['kots_count'] > 1 ? 's' : '' }}
-              </span>
-              @if(!empty($sess['room_number']))
-                <span class="text-[10px] font-bold text-indigo-700">R-{{ $sess['room_number'] }}</span>
-              @endif
-            @else
-              <span class="text-[10px] font-semibold text-emerald-600">Free</span>
-            @endif
-          </button>
-        @endforeach
-      </div>
-      <div class="shrink-0 text-[11px] text-slate-500 font-medium">
-        Click any table to view or add orders
-      </div>
-    </div>
+
 
     <!-- 2-Column POS Body -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-200/80">
+    <div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-200/80 min-h-[750px]">
       
-      <!-- Left Column: Menu Catalog -->
-      <div class="lg:col-span-7 xl:col-span-8 p-5 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <!-- Category Pills -->
-          <div class="flex items-center gap-1.5 overflow-x-auto pb-1 max-w-full">
-            <button class="pos-cat-pill inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap bg-emerald-600 text-white shadow-xs" onclick="filterMenu('all', this)">
-              <i class="fa-solid fa-grip text-[10px]"></i> All Menu
-            </button>
-            @foreach($menuCategories as $cat)
-              <button class="pos-cat-pill inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-all cursor-pointer whitespace-nowrap" onclick="filterMenu('{{ $cat }}', this)">
-                {{ $cat }}
-              </button>
-            @endforeach
-          </div>
+      <!-- ========================================================= -->
+      <!-- LEFT COLUMN: Order Ticket & Billing Console (lg:col-span-5) -->
+      <!-- ========================================================= -->
+      <div class="lg:col-span-5 xl:col-span-5 p-4 sm:p-5 bg-white flex flex-col justify-between space-y-4">
+        <div class="space-y-3.5">
 
-          <!-- Instant Search Input -->
-          <div class="relative w-full sm:w-64 shrink-0">
-            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-            <input type="text" id="menu-search-input" placeholder="Search dish, code, SKU..." onkeyup="searchMenu(this.value)" class="h-9 pl-8 pr-3 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-indigo-500 focus:outline-none transition-all w-full">
-          </div>
-        </div>
-
-        <!-- Food Grid -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3.5" id="pos-menu-grid">
-          @forelse($menuItems as $dish)
-            @php
-              $plates = $dish->available_plates;
-              $isSoldOut = ($plates <= 0);
-              $isLow = ($plates > 0 && $plates <= ($dish->min_alert_plates ?: 10));
-              $dishCode = $dish->code ?: ($dish->storeItem?->sku ?? '');
-            @endphp
-            <div class="pos-dish-card bg-white rounded-xl border border-slate-200 hover:border-emerald-500 hover:shadow-md transition-all p-3.5 flex flex-col justify-between cursor-pointer group {{ $isSoldOut ? 'opacity-55 border-rose-200 bg-rose-50/20' : '' }}" 
-                 data-cat="{{ $dish->category }}" 
-                 data-name="{{ strtolower($dish->name) }}"
-                 data-code="{{ strtolower($dish->code ?? '') }}"
-                 data-sku="{{ strtolower($dish->storeItem?->sku ?? '') }}"
-                 onclick="{{ $isSoldOut ? 'if(typeof PmsAlert!==\'undefined\'){PmsAlert.toast(\'This dish is OUT OF STOCK in kitchen store!\', \'warning\');}else{alert(\'This dish is OUT OF STOCK in kitchen store!\');}' : 'addToCart(' . $dish->id . ', \'' . addslashes($dish->name) . '\', ' . $dish->price . ', ' . $plates . ')' }}">
-              <div>
-                <div class="text-3xl text-center py-1 group-hover:scale-110 transition-transform">{{ $dish->emoji ?: '🍽️' }}</div>
-                <div class="font-bold text-xs text-slate-800 truncate group-hover:text-emerald-700 transition-colors mt-1" title="{{ $dish->name }}">{{ $dish->name }}</div>
-                @if(!empty($dishCode))
-                  <div class="text-[10px] font-mono font-bold text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded border border-indigo-100 inline-flex items-center gap-1 mt-0.5" title="Code / SKU: {{ $dishCode }}">
-                    <i class="fa-solid fa-barcode text-[9px] opacity-70"></i> {{ $dishCode }}
-                  </div>
-                @endif
-                <div class="text-sm font-black font-mono text-slate-900 mt-0.5">₹ {{ number_format($dish->price, 0) }}</div>
-                @if($dish->ingredient_name)
-                  <div class="text-[10px] text-slate-400 truncate mt-1 flex items-center gap-1" title="{{ $dish->ingredient_display }}">
-                    <i class="fa-solid fa-mortar-pestle text-slate-300 text-[9px]"></i> {{ $dish->ingredient_display }}
-                  </div>
-                @endif
+          <!-- 1. Ticket Header & Destination Indicator -->
+          <div class="bg-slate-50/90 rounded-2xl border border-slate-200/80 p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span class="font-extrabold text-xs text-slate-900 tracking-wide uppercase">Active Order Ticket</span>
+                <span class="text-[10px] font-mono font-bold text-slate-400 bg-white px-2 py-0.5 rounded-md border border-slate-200">
+                  {{ now()->format('d M, H:i') }}
+                </span>
               </div>
-              <div class="flex items-center justify-between gap-1.5 mt-2.5 pt-2 border-t border-slate-100">
-                <span class="text-[10px] font-semibold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">{{ $dish->category }}</span>
-                @if($isSoldOut)
-                  <span class="text-[10px] font-bold font-mono text-rose-700 bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200 whitespace-nowrap">
-                    <i class="fa-solid fa-circle-xmark"></i> Sold Out
-                  </span>
-                @elseif($isLow)
-                  <span class="text-[10px] font-bold font-mono text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 whitespace-nowrap">
-                    <i class="fa-solid fa-triangle-exclamation"></i> Low: {{ $plates }}
-                  </span>
-                @else
-                  <span class="text-[10px] font-bold font-mono text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200 whitespace-nowrap">
-                    <i class="fa-solid fa-circle-check"></i> {{ $plates }} Plates
-                  </span>
-                @endif
+              <div class="text-[11px] font-bold text-slate-600 flex items-center gap-1">
+                <i class="fa-solid fa-desktop text-emerald-600 text-[10px]"></i> POS-01
               </div>
             </div>
-          @empty
-            <div class="col-span-full text-center py-12 text-slate-400">
-              <i class="fa-solid fa-utensils text-4xl mb-3 text-slate-300 block"></i>
-              <div class="text-sm font-bold text-slate-600">No dishes found in menu catalog.</div>
-              <div class="text-xs text-slate-400 mt-1">Please create items in <a href="{{ route('stores.index') }}" class="text-emerald-600 font-bold hover:underline">Kitchen Store</a>.</div>
-            </div>
-          @endforelse
-        </div>
-      </div>
 
-      <!-- Right Column: Active Cart / KOT Ticket / Table Session -->
-      <div class="lg:col-span-5 xl:col-span-4 p-5 bg-slate-50/50 flex flex-col justify-between">
-        <div>
-          
-          <!-- Active Table Session Summary Box (Shown when occupied table is selected) -->
-          <div id="active-table-session-box" class="mb-3 bg-linear-to-r from-amber-50 to-orange-50 border border-amber-300 rounded-2xl p-3.5 space-y-2.5 hidden shadow-xs">
+            <!-- Destination / Table Indicator -->
+            <div id="active-table-left-indicator">
+              <!-- Rendered dynamically by updateActiveTableIndicator() -->
+              <div class="flex items-center justify-between p-2.5 rounded-xl border border-dashed border-emerald-300 bg-emerald-50/50 cursor-pointer hover:bg-emerald-50 transition-colors" onclick="switchRightView('tables')">
+                <div class="flex items-center gap-2 min-w-0">
+                  <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-sm shrink-0">
+                    <i class="fa-solid fa-chair"></i>
+                  </div>
+                  <div class="truncate">
+                    <div class="text-xs font-black text-slate-900" id="indicator-table-label">Table Dine-in (No Table Selected)</div>
+                    <div class="text-[10px] text-slate-500 font-medium" id="indicator-table-sub">Click here or choose a table from the right</div>
+                  </div>
+                </div>
+                <button type="button" class="shrink-0 px-2.5 py-1 text-[11px] font-bold text-emerald-700 bg-white hover:bg-emerald-100 rounded-lg border border-emerald-300 shadow-2xs transition-all">
+                  <i class="fa-solid fa-arrow-right-arrow-left text-[10px] mr-1"></i> Choose Table
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Active Table Session Summary Box (Visible when an occupied table is selected) -->
+          <div id="active-table-session-box" class="bg-linear-to-r from-amber-50 to-orange-50 border border-amber-300 rounded-2xl p-3.5 space-y-2.5 hidden shadow-xs">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
@@ -290,7 +206,7 @@
               </div>
             </div>
 
-            <div class="text-[11px] text-amber-900 flex items-center justify-between flex-wrap gap-1 bg-white/70 p-2 rounded-xl border border-amber-200">
+            <div class="text-[11px] text-amber-900 flex items-center justify-between flex-wrap gap-1 bg-white/80 p-2 rounded-xl border border-amber-200">
               <span id="sess-guest-line"><i class="fa-solid fa-user text-amber-600 mr-1"></i> Guest: In-House Guest</span>
               <span id="sess-room-line" class="font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200">Room --</span>
             </div>
@@ -308,36 +224,47 @@
             </div>
           </div>
 
-          <!-- Cart Header -->
-          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
-            <div class="flex items-center gap-2">
-              <i class="fa-solid fa-cart-shopping text-emerald-600"></i>
-              <span class="font-extrabold text-xs text-slate-900" id="cart-header-title">Active Order / KOT Items</span>
-              <span id="cart-count-badge" class="bg-emerald-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full">0</span>
+          <!-- 3. Cart / Ticket Items Table -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
+            <!-- Header -->
+            <div class="flex items-center justify-between px-3.5 py-2.5 bg-slate-50 border-b border-slate-200">
+              <div class="flex items-center gap-2">
+                <i class="fa-solid fa-cart-shopping text-emerald-600 text-xs"></i>
+                <span class="font-extrabold text-xs text-slate-900" id="cart-header-title">Active Order / KOT Items</span>
+                <span id="cart-count-badge" class="bg-emerald-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full">0</span>
+              </div>
+              <button type="button" class="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200/80 rounded-lg transition-all cursor-pointer" onclick="clearCart()">
+                <i class="fa-solid fa-trash-can text-[10px]"></i> Clear
+              </button>
             </div>
-            <button type="button" class="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200/80 rounded-lg transition-all cursor-pointer" onclick="clearCart()">
-              <i class="fa-solid fa-trash-can text-[10px]"></i> Clear
-            </button>
-          </div>
 
-          <!-- Scrollable Cart Line Items -->
-          <div id="cart-items" class="h-60 overflow-y-auto divide-y divide-slate-100 pr-1 my-2">
-            <div class="text-center text-slate-400 py-12 text-xs">
-              <i class="fa-solid fa-basket-shopping text-3xl block mb-2 text-slate-300"></i>
-              Cart is empty.<br>Click any food card on the left to add items.
+            <!-- Table Header Row -->
+            <div class="grid grid-cols-12 px-3.5 py-1.5 bg-slate-100/70 border-b border-slate-200/70 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+              <div class="col-span-6">Item</div>
+              <div class="col-span-3 text-center">Qty</div>
+              <div class="col-span-3 text-right">Amount</div>
+            </div>
+
+            <!-- Scrollable Cart Line Items -->
+            <div id="cart-items" class="max-h-[220px] sm:max-h-[240px] overflow-y-auto divide-y divide-slate-100 px-3.5 py-1">
+              <div class="text-center text-slate-400 py-10 text-xs">
+                <i class="fa-solid fa-basket-shopping text-3xl block mb-2 text-slate-300"></i>
+                Cart is empty.<br>Choose a table or select dishes from the right side.
+              </div>
             </div>
           </div>
 
-          <!-- Special Instructions / Notes -->
-          <div class="mt-2">
-            <input type="text" id="order-instructions" class="h-9 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-indigo-500 w-full placeholder:text-slate-400" placeholder="Kitchen instructions (e.g., Less spicy, no onion)...">
+          <!-- 4. Special Kitchen Instructions -->
+          <div class="relative">
+            <i class="fa-solid fa-pen-to-square absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input type="text" id="order-instructions" class="h-9.5 pl-8 pr-3 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:border-indigo-500 w-full placeholder:text-slate-400 transition-all" placeholder="Kitchen instructions (e.g., Less spicy, no onion, extra crispy)...">
           </div>
 
-          <!-- Section: Billing Mode Selector (Visible for Room Dining, or informative for Dine-in) -->
-          <div class="mt-4" id="billing-mode-container">
+          <!-- 5. Section: Billing Mode & Guest Assignment -->
+          <div id="billing-mode-container" class="space-y-3">
             <!-- Room Dining Immediate Billing Mode -->
-            <div id="room-dining-billing-options">
-              <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">Billing &amp; Payment Mode</label>
+            <div id="room-dining-billing-options" style="display: none;">
+              <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1.5">Billing &amp; Payment Mode</label>
               <div class="grid grid-cols-3 gap-2">
                 <div class="billing-pill active px-3 py-2 rounded-xl text-xs font-bold text-center cursor-pointer transition-all border border-emerald-300 bg-emerald-50 text-emerald-700 shadow-xs" id="bill-folio" onclick="setBillingType('Charged to Room Folio')">
                   <i class="fa-solid fa-door-closed mr-1"></i> Room Folio
@@ -352,7 +279,7 @@
             </div>
 
             <!-- Table Dine-In / Takeaway Multiple KOT Guide Note -->
-            <div id="table-kot-mode-note" class="bg-indigo-50/80 border border-indigo-200 rounded-xl p-3 text-[11px] text-indigo-900 hidden space-y-1">
+            <div id="table-kot-mode-note" class="bg-indigo-50/80 border border-indigo-200 rounded-xl p-3 text-[11px] text-indigo-900 space-y-1">
               <div class="font-extrabold flex items-center gap-1.5 text-xs text-indigo-950">
                 <i class="fa-solid fa-kitchen-set text-indigo-600"></i> Running Table KOT Mode
               </div>
@@ -366,7 +293,7 @@
             </div>
 
             <!-- Room Folio Picker -->
-            <div id="room-folio-picker-box" class="mt-3 bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 space-y-2">
+            <div id="room-folio-picker-box" class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 space-y-2">
               <label id="room-picker-label" class="text-xs font-bold text-emerald-800 flex items-center justify-between">
                 <span id="room-picker-title" class="flex items-center gap-1.5"><i class="fa-solid fa-door-open text-emerald-600"></i> Select Residing Guest Room: *</span>
                 <span id="room-picker-badge" class="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold">In-House Guest</span>
@@ -385,7 +312,7 @@
             </div>
 
             <!-- Takeaway Customer Form (Visible ONLY for Takeaway) -->
-            <div id="takeaway-customer-box" class="mt-3 bg-amber-50/70 border border-amber-200 rounded-xl p-3 space-y-2 hidden">
+            <div id="takeaway-customer-box" class="bg-amber-50/70 border border-amber-200 rounded-xl p-3 space-y-2 hidden">
               <label class="text-xs font-bold text-amber-800 flex items-center justify-between">
                 <span class="flex items-center gap-1.5"><i class="fa-solid fa-user-tag text-amber-600"></i> Outside Takeaway Guest Details: *</span>
                 <span class="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold">Outside Customer</span>
@@ -406,14 +333,16 @@
               </div>
             </div>
           </div>
+
         </div>
 
-        <div>
+        <!-- Bottom: Financial Totals & Action Button -->
+        <div class="pt-3 border-t border-slate-200/80 space-y-3">
           <!-- Cart Calculation Breakdown -->
-          <div class="bg-white rounded-xl border border-slate-200 p-3 mt-4 space-y-1.5 text-xs">
-            <div class="flex items-center justify-between text-slate-500 font-medium">
+          <div class="bg-slate-50/80 rounded-2xl border border-slate-200/80 p-3.5 space-y-2 text-xs">
+            <div class="flex items-center justify-between text-slate-600 font-medium">
               <span>Subtotal:</span>
-              <span id="sub-val" class="font-mono font-bold text-slate-800">₹ 0</span>
+              <span id="sub-val" class="font-mono font-bold text-slate-800">₹ 0.00</span>
             </div>
             <div id="row-food-discount" class="flex items-center justify-between text-rose-700 font-bold hidden">
               <span><i class="fa-solid fa-utensils text-rose-600 mr-1"></i> Food Discount (<span id="food-disc-rate-label">0%</span>):</span>
@@ -425,31 +354,277 @@
             </div>
             <div class="flex items-center justify-between text-slate-500 font-medium" id="row-pos-cgst">
               <span>CGST (<span id="pos-cgst-label-rate">{{ rtrim(rtrim(number_format(($defaultGstPos ?? 5) / 2, 2), '0'), '.') }}</span>%):</span>
-              <span id="cgst-val" class="font-mono text-slate-500">₹ 0.00</span>
+              <span id="cgst-val" class="font-mono text-slate-600">₹ 0.00</span>
             </div>
             <div class="flex items-center justify-between text-slate-500 font-medium" id="row-pos-sgst">
               <span>SGST (<span id="pos-sgst-label-rate">{{ rtrim(rtrim(number_format(($defaultGstPos ?? 5) / 2, 2), '0'), '.') }}</span>%):</span>
-              <span id="sgst-val" class="font-mono text-slate-500">₹ 0.00</span>
+              <span id="sgst-val" class="font-mono text-slate-600">₹ 0.00</span>
             </div>
             <div class="hidden" id="row-pos-gst">
               <span id="pos-gst-label-rate">{{ rtrim(rtrim(number_format($defaultGstPos ?? 5, 2), '0'), '.') }}</span>
               <span id="tax-val">₹ 0</span>
             </div>
-            <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-sm font-black text-slate-900">
-              <span id="tot-label">Order Total:</span>
-              <span id="tot-val" class="font-mono text-emerald-600">₹ 0</span>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-200 text-sm font-black text-slate-900">
+              <span id="tot-label">Net Total:</span>
+              <span id="tot-val" class="font-mono text-base font-black text-emerald-600">₹ 0.00</span>
             </div>
-            <div id="row-folio-charge-due" class="flex items-center justify-between text-xs font-black text-indigo-700 bg-indigo-50/70 p-1.5 rounded-lg border border-indigo-200 hidden">
+            <div id="row-folio-charge-due" class="flex items-center justify-between text-xs font-black text-indigo-700 bg-indigo-50/70 p-2 rounded-xl border border-indigo-200 hidden">
               <span>Net Charge to Room Folio:</span>
               <span id="folio-charge-due-val" class="font-mono">₹ 0</span>
             </div>
           </div>
 
           <!-- Main Submission Button -->
-          <button type="button" class="w-full h-11 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer mt-3" id="btn-post-order" onclick="postOrder()">
-            <i class="fa-solid fa-check" id="btn-order-icon"></i> <span id="btn-order-label">Post Bill to Room Folio</span>
+          <button type="button" class="w-full h-11 text-xs font-extrabold text-white bg-linear-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer" id="btn-post-order" onclick="postOrder()">
+            <i class="fa-solid fa-kitchen-set text-sm" id="btn-order-icon"></i> <span id="btn-order-label">Send KOT #1 to Kitchen</span>
           </button>
         </div>
+
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- RIGHT COLUMN: Table Chooser & Food Menu (lg:col-span-7)   -->
+      <!-- ========================================================= -->
+      <div class="lg:col-span-7 xl:col-span-7 p-4 sm:p-5 bg-slate-50/50 flex flex-col space-y-4">
+        
+        <!-- Right Header Toolbar & View Switcher -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-2.5 rounded-2xl border border-slate-200/80 shadow-2xs">
+          <!-- View Switcher Tabs -->
+          <div class="inline-flex p-1 bg-slate-100 rounded-xl gap-1 shrink-0">
+            <button type="button" id="pos-tab-tables" onclick="switchRightView('tables')" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer flex items-center gap-1.5 bg-white text-emerald-700 shadow-xs">
+              <i class="fa-solid fa-chair text-purple-600"></i>
+              <span>Floor / Tables</span>
+              <span class="bg-emerald-100 text-emerald-800 text-[10px] font-black px-1.5 py-0.2 rounded-md" id="right-tab-tables-count">{{ count($allTables) }}</span>
+            </button>
+            <button type="button" id="pos-tab-menu" onclick="switchRightView('menu')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all cursor-pointer flex items-center gap-1.5">
+              <i class="fa-solid fa-utensils text-emerald-600"></i>
+              <span>Food Menu</span>
+              <span class="bg-slate-200 text-slate-700 text-[10px] font-black px-1.5 py-0.2 rounded-md">{{ count($menuItems) }}</span>
+            </button>
+          </div>
+
+          <!-- Dynamic Right Header Status / Search -->
+          <div class="flex items-center gap-2 shrink-0">
+            <!-- Filter Pills for Tables View -->
+            <div id="table-filter-pills" class="flex items-center gap-1">
+              <button type="button" onclick="filterTableGrid('all', this)" class="table-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-200 text-slate-800 hover:bg-slate-300 transition-colors cursor-pointer">
+                All ({{ count($allTables) }})
+              </button>
+              <button type="button" onclick="filterTableGrid('available', this)" class="table-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-colors cursor-pointer">
+                Free ({{ $allTables->where('status', 'available')->count() }})
+              </button>
+              <button type="button" onclick="filterTableGrid('booked', this)" class="table-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition-colors cursor-pointer">
+                Occupied ({{ $allTables->where('status', 'booked')->count() }})
+              </button>
+            </div>
+
+            <!-- Instant Search Bar for Menu View (Visible on Menu) -->
+            <div id="menu-search-wrapper" class="relative w-full sm:w-60 hidden">
+              <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+              <input type="text" id="menu-search-input" placeholder="Search dish, code, SKU..." onkeyup="searchMenu(this.value)" class="h-8.5 pl-8 pr-3 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:outline-none transition-all w-full">
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- VIEW A: TABLE CHOOSER GRID (#pos-right-tables-view)       -->
+        <!-- ========================================================= -->
+        <div id="pos-right-tables-view" class="space-y-4">
+          <!-- Floor Guide Banner -->
+          <div class="flex items-center justify-between px-1">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-black uppercase tracking-wider text-slate-700">Dining Floor Layout</span>
+              <span class="text-[11px] text-slate-400 font-medium">• Serial-wise as configured in Admin</span>
+            </div>
+            <div class="flex items-center gap-3 text-[11px] font-semibold text-slate-500">
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Available (Free)</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span> Occupied (KOT Active)</span>
+              <button type="button" onclick="openTableManageModal()" class="inline-flex items-center gap-1 text-[11px] font-bold text-purple-700 bg-purple-50 hover:bg-purple-100 border border-purple-200/80 px-2 py-0.5 rounded-lg transition-all cursor-pointer" title="Manage Table Status">
+                <i class="fa-solid fa-sliders text-purple-600"></i> Table Status
+              </button>
+            </div>
+          </div>
+
+          <!-- The Table Cards Grid (Ordered serial-wise from Admin) -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3.5" id="pos-tables-grid">
+            @forelse($allTables as $tbl)
+              @php
+                $sess = $tableSessions[$tbl->id] ?? null;
+                $isBooked = ($tbl->status === 'booked' || $sess !== null);
+                $isInactive = ($tbl->status === 'inactive');
+              @endphp
+              <div id="tbl-card-{{ $tbl->id }}" 
+                   data-table-id="{{ $tbl->id }}"
+                   data-status="{{ $tbl->status }}"
+                   data-is-booked="{{ $isBooked ? '1' : '0' }}"
+                   onclick="onTableCardClick({{ $tbl->id }})"
+                   class="pos-table-grid-card select-none relative p-3 sm:p-3.5 rounded-2xl border-2 transition-all cursor-pointer flex flex-col justify-between min-h-[115px] group {{ $isInactive ? 'bg-slate-100 border-slate-200 text-slate-400 opacity-60 cursor-not-allowed' : ($isBooked ? 'bg-linear-to-b from-amber-50/90 to-orange-50/80 border-amber-300 hover:border-amber-500 hover:shadow-md' : 'bg-linear-to-b from-white to-emerald-50/40 border-emerald-200/90 hover:from-emerald-50 hover:to-emerald-100/70 hover:border-emerald-500 hover:shadow-md') }}">
+                
+                <!-- Card Top: Table Number & Status Pill -->
+                <div>
+                  <div class="flex items-center justify-between gap-1.5">
+                    <div class="flex items-center gap-2">
+                      <div class="w-8 h-8 rounded-xl flex items-center justify-center text-sm font-black {{ $isBooked ? 'bg-amber-200 text-amber-900' : 'bg-emerald-100 text-emerald-800' }}">
+                        <i class="fa-solid fa-chair"></i>
+                      </div>
+                      <div>
+                        <div class="text-sm font-black {{ $isBooked ? 'text-amber-950' : 'text-slate-900' }} group-hover:text-emerald-700 transition-colors">
+                          {{ $tbl->table_number }}
+                        </div>
+                        <div class="text-[10px] font-bold text-slate-400">
+                          #{{ $loop->iteration }}
+                        </div>
+                      </div>
+                    </div>
+
+                    @if($isBooked)
+                      <span class="bg-amber-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full flex items-center gap-1 shadow-2xs">
+                        <span class="w-1.5 h-1.5 rounded-full bg-white animate-ping"></span>
+                        {{ $sess['kots_count'] ?? 1 }} KOT{{ ($sess['kots_count'] ?? 1) > 1 ? 's' : '' }}
+                      </span>
+                    @elseif($isInactive)
+                      <span class="bg-slate-200 text-slate-600 text-[10px] font-bold px-2 py-0.5 rounded-full">Inactive</span>
+                    @else
+                      <span class="bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-extrabold px-2 py-0.5 rounded-full flex items-center gap-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Free
+                      </span>
+                    @endif
+                  </div>
+
+                  <!-- Table Name / Area -->
+                  <div class="text-xs font-semibold {{ $isBooked ? 'text-amber-900' : 'text-slate-600' }} truncate mt-2">
+                    {{ $tbl->table_name }}
+                  </div>
+                </div>
+
+                <!-- Card Bottom: Running Details or Free CTA -->
+                <div class="mt-2.5 pt-2 border-t {{ $isBooked ? 'border-amber-200/80' : 'border-emerald-100/80' }}">
+                  @if($isBooked && $sess)
+                    <div class="flex items-center justify-between text-[11px]">
+                      <span class="font-bold text-amber-800">
+                        @if(!empty($sess['room_number']))
+                          <span class="text-indigo-700 font-extrabold">Room {{ $sess['room_number'] }}</span>
+                        @else
+                          <span>Walk-in</span>
+                        @endif
+                      </span>
+                      <span class="font-mono font-black text-amber-950">
+                        ₹ {{ number_format($sess['total_amount'] ?? 0, 0) }}
+                      </span>
+                    </div>
+                  @elseif($isInactive)
+                    <div class="text-[11px] text-slate-400 font-medium">Table not in service</div>
+                  @else
+                    <div class="flex items-center justify-between text-[11px] font-bold text-emerald-700">
+                      <span>Available</span>
+                      <span class="text-[10px] opacity-80 group-hover:opacity-100">Tap to Order &rarr;</span>
+                    </div>
+                  @endif
+                </div>
+
+              </div>
+            @empty
+              <div class="col-span-full text-center py-12 text-slate-400 bg-white rounded-2xl border border-dashed border-slate-200">
+                <i class="fa-solid fa-chair text-4xl mb-2 text-slate-300 block"></i>
+                <div class="text-sm font-bold text-slate-600">No dining tables found.</div>
+                <div class="text-xs text-slate-400 mt-1">Please create tables in <a href="{{ route('admin.utilities.frontoffice.table-manage.index') }}" target="_blank" class="text-indigo-600 font-bold hover:underline">Admin Table Master</a>.</div>
+              </div>
+            @endforelse
+          </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- VIEW B: FOOD MENU CATALOG (#pos-right-menu-view)          -->
+        <!-- ========================================================= -->
+        <div id="pos-right-menu-view" class="space-y-4 hidden">
+          
+          <!-- Menu Top Bar: Active Table Breadcrumb & Back Button -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-linear-to-r from-emerald-50 to-teal-50 p-3 rounded-2xl border border-emerald-200">
+            <div class="flex items-center gap-2.5 min-w-0" id="menu-active-table-breadcrumb">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+              <div class="truncate">
+                <span class="text-xs font-bold text-emerald-950" id="menu-breadcrumb-table-name">Ordering for Table: Selected Table</span>
+                <span class="text-[11px] text-emerald-700 font-medium block" id="menu-breadcrumb-table-status">Tap any dish below to add to ticket</span>
+              </div>
+            </div>
+
+            <button type="button" onclick="switchRightView('tables')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 shadow-2xs transition-all cursor-pointer shrink-0">
+              <i class="fa-solid fa-arrow-left text-[11px] text-slate-500"></i>
+              <i class="fa-solid fa-chair text-purple-600"></i>
+              <span>Back to Tables</span>
+            </button>
+          </div>
+
+          <!-- Category Filter Pills -->
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-1 max-w-full">
+            <button class="pos-cat-pill inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap bg-emerald-600 text-white shadow-xs" onclick="filterMenu('all', this)">
+              <i class="fa-solid fa-grip text-[10px]"></i> All Menu
+            </button>
+            @foreach($menuCategories as $cat)
+              <button class="pos-cat-pill inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 bg-white hover:bg-slate-100 border border-slate-200 transition-all cursor-pointer whitespace-nowrap" onclick="filterMenu('{{ $cat }}', this)">
+                {{ $cat }}
+              </button>
+            @endforeach
+          </div>
+
+          <!-- Food Grid -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3.5 max-h-[620px] overflow-y-auto pr-1" id="pos-menu-grid">
+            @forelse($menuItems as $dish)
+              @php
+                $plates = $dish->available_plates;
+                $isSoldOut = ($plates <= 0);
+                $isLow = ($plates > 0 && $plates <= ($dish->min_alert_plates ?: 10));
+                $dishCode = $dish->code ?: ($dish->storeItem?->sku ?? '');
+              @endphp
+              <div class="pos-dish-card select-none bg-white rounded-xl border border-slate-200 hover:border-emerald-500 hover:shadow-md transition-all p-3.5 flex flex-col justify-between cursor-pointer group {{ $isSoldOut ? 'opacity-55 border-rose-200 bg-rose-50/20' : '' }}" 
+                   data-cat="{{ $dish->category }}" 
+                   data-name="{{ strtolower($dish->name) }}"
+                   data-code="{{ strtolower($dish->code ?? '') }}"
+                   data-sku="{{ strtolower($dish->storeItem?->sku ?? '') }}"
+                   onclick="onDishCardClick({{ $dish->id }}, @js($dish->name), {{ (float) $dish->price }}, {{ (int) $plates }}, {{ $isSoldOut ? 'true' : 'false' }})">
+                <div>
+                  <div class="text-3xl text-center py-1 group-hover:scale-110 transition-transform">{{ $dish->emoji ?: '🍽️' }}</div>
+                  <div class="font-bold text-xs text-slate-800 truncate group-hover:text-emerald-700 transition-colors mt-1" title="{{ $dish->name }}">{{ $dish->name }}</div>
+                  @if(!empty($dishCode))
+                    <div class="text-[10px] font-mono font-bold text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded border border-indigo-100 inline-flex items-center gap-1 mt-0.5" title="Code / SKU: {{ $dishCode }}">
+                      <i class="fa-solid fa-barcode text-[9px] opacity-70"></i> {{ $dishCode }}
+                    </div>
+                  @endif
+                  <div class="text-sm font-black font-mono text-slate-900 mt-0.5">₹ {{ number_format($dish->price, 0) }}</div>
+                  @if($dish->ingredient_name)
+                    <div class="text-[10px] text-slate-400 truncate mt-1 flex items-center gap-1" title="{{ $dish->ingredient_display }}">
+                      <i class="fa-solid fa-mortar-pestle text-slate-300 text-[9px]"></i> {{ $dish->ingredient_display }}
+                    </div>
+                  @endif
+                </div>
+                <div class="flex items-center justify-between gap-1.5 mt-2.5 pt-2 border-t border-slate-100">
+                  <span class="text-[10px] font-semibold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">{{ $dish->category }}</span>
+                  @if($isSoldOut)
+                    <span class="text-[10px] font-bold font-mono text-rose-700 bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200 whitespace-nowrap">
+                      <i class="fa-solid fa-circle-xmark"></i> Sold Out
+                    </span>
+                  @elseif($isLow)
+                    <span class="text-[10px] font-bold font-mono text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 whitespace-nowrap">
+                      <i class="fa-solid fa-triangle-exclamation"></i> Low: {{ $plates }}
+                    </span>
+                  @else
+                    <span class="text-[10px] font-bold font-mono text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200 whitespace-nowrap">
+                      <i class="fa-solid fa-circle-check"></i> {{ $plates }} Plates
+                    </span>
+                  @endif
+                </div>
+              </div>
+            @empty
+              <div class="col-span-full text-center py-12 text-slate-400">
+                <i class="fa-solid fa-utensils text-4xl mb-3 text-slate-300 block"></i>
+                <div class="text-sm font-bold text-slate-600">No dishes found in menu catalog.</div>
+                <div class="text-xs text-slate-400 mt-1">Please create items in <a href="{{ route('stores.index') }}" class="text-emerald-600 font-bold hover:underline">Kitchen Store</a>.</div>
+              </div>
+            @endforelse
+          </div>
+
+        </div>
+
       </div>
 
     </div>
@@ -1192,13 +1367,6 @@
         }
       });
 
-      $('#pos-table-select').select2({
-        width: '240px',
-        placeholder: 'Select Dining Table'
-      }).on('change', function() {
-        onTableSelectDropdownChange($(this).val());
-      });
-
       $('#cart-room-folio-select').select2({
         width: '100%',
         placeholder: 'Search Room # or Guest Name...',
@@ -1209,9 +1377,6 @@
         }
       });
     }
-
-    // Default to Room Dining
-    selectOrderType('Room Dining');
 
     const urlParams = new URLSearchParams(window.location.search);
     const qRoomId = urlParams.get('room_id');
@@ -1229,9 +1394,12 @@
     }
 
     if (targetRoomVal) {
+      selectOrderType('Room Dining');
       setTimeout(() => {
         syncRoomSelectors(targetRoomVal);
       }, 50);
+    } else {
+      selectOrderType('Table Dine-in');
     }
   });
 
@@ -1243,7 +1411,6 @@
     });
     
     const tableGrp = document.getElementById('table-select-group');
-    const tableBar = document.getElementById('pos-live-table-bar');
     const takeawayGrp = document.getElementById('takeaway-name-group');
     const folioBox = document.getElementById('room-folio-picker-box');
     const takeawayCustBox = document.getElementById('takeaway-customer-box');
@@ -1256,7 +1423,6 @@
       if (btn) btn.className = 'pos-order-type-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-emerald-700 shadow-xs cursor-pointer';
       
       if (tableGrp) tableGrp.style.display = 'none';
-      if (tableBar) tableBar.style.display = 'none';
       if (takeawayGrp) takeawayGrp.style.display = 'none';
       if (takeawayCustBox) takeawayCustBox.style.display = 'none';
       if (folioBox) folioBox.style.display = 'block';
@@ -1266,14 +1432,15 @@
       selectedTableId = null;
       renderActiveTableSessionBox();
       setBillingType('Charged to Room Folio');
+      switchRightView('menu');
+      updateActiveTableIndicator();
 
     } else if (type === 'Table Dine-in') {
       // Scenario 2: Room-wise guest with table, supports multiple KOTs, settled at end
       const btn = document.getElementById('type-dinein');
       if (btn) btn.className = 'pos-order-type-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-emerald-700 shadow-xs cursor-pointer';
       
-      if (tableGrp) tableGrp.style.display = 'flex';
-      if (tableBar) tableBar.style.display = 'flex';
+      if (tableGrp) tableGrp.style.display = 'none';
       if (takeawayGrp) takeawayGrp.style.display = 'none';
       if (takeawayCustBox) takeawayCustBox.style.display = 'none';
       if (folioBox) folioBox.style.display = 'block';
@@ -1282,14 +1449,19 @@
 
       renderActiveTableSessionBox();
       updateRoomPickerNote();
+      if (!selectedTableId) {
+        switchRightView('tables');
+      } else {
+        switchRightView('menu');
+      }
+      updateActiveTableIndicator();
 
     } else if (type === 'Takeaway') {
       // Scenario 3: Outside guest with table, supports multiple KOTs, settled via Cash/UPI
       const btn = document.getElementById('type-takeaway');
       if (btn) btn.className = 'pos-order-type-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-emerald-700 shadow-xs cursor-pointer';
       
-      if (tableGrp) tableGrp.style.display = 'flex';
-      if (tableBar) tableBar.style.display = 'flex';
+      if (tableGrp) tableGrp.style.display = 'none';
       if (takeawayGrp) takeawayGrp.style.display = 'none';
       if (folioBox) folioBox.style.display = 'none';
       if (takeawayCustBox) takeawayCustBox.style.display = 'block';
@@ -1298,6 +1470,7 @@
 
       renderActiveTableSessionBox();
       updateRoomPickerNote();
+      updateActiveTableIndicator();
     }
   }
 
@@ -1323,8 +1496,8 @@
     updateRoomPickerNote();
   }
 
-  // 3. Table Pill / Dropdown Interaction
-  function onTablePillClick(tableId) {
+  // 3. Table Pill / Card / Dropdown Interaction
+  function onTablePillClick(tableId, autoSwitch = true) {
     if (currentOrderType === 'Room Dining') {
       selectOrderType('Table Dine-in');
     }
@@ -1342,6 +1515,20 @@
     highlightSelectedTablePill();
     renderActiveTableSessionBox();
     updateRoomPickerNote();
+    updateActiveTableIndicator();
+
+    if (autoSwitch) {
+      switchRightView('menu');
+      if (typeof PmsAlert !== 'undefined') {
+        const tblObj = allTablesData.find(t => t.id == tableId);
+        const name = tblObj ? `${tblObj.table_number} (${tblObj.table_name})` : `Table #${tableId}`;
+        PmsAlert.toast(`Selected ${name} - Select dishes from menu`, 'info');
+      }
+    }
+  }
+
+  function onTableCardClick(tableId) {
+    onTablePillClick(tableId, true);
   }
 
   function onTableSelectDropdownChange(val) {
@@ -1349,16 +1536,200 @@
     highlightSelectedTablePill();
     renderActiveTableSessionBox();
     updateRoomPickerNote();
+    updateActiveTableIndicator();
+    if (selectedTableId) {
+      switchRightView('menu');
+    }
+  }
+
+  function switchRightView(view) {
+    const tablesView = document.getElementById('pos-right-tables-view');
+    const menuView = document.getElementById('pos-right-menu-view');
+    const tabTables = document.getElementById('pos-tab-tables');
+    const tabMenu = document.getElementById('pos-tab-menu');
+    const searchWrapper = document.getElementById('menu-search-wrapper');
+    const tableFilterPills = document.getElementById('table-filter-pills');
+
+    if (view === 'tables') {
+      if (tablesView) tablesView.style.display = 'block';
+      if (menuView) menuView.style.display = 'none';
+      if (tabTables) {
+        tabTables.className = 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer flex items-center gap-1.5 bg-white text-emerald-700 shadow-xs';
+      }
+      if (tabMenu) {
+        tabMenu.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all cursor-pointer flex items-center gap-1.5';
+      }
+      if (searchWrapper) searchWrapper.style.display = 'none';
+      if (tableFilterPills) tableFilterPills.style.display = 'flex';
+    } else {
+      if (tablesView) tablesView.style.display = 'none';
+      if (menuView) menuView.style.display = 'block';
+      if (tabTables) {
+        tabTables.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all cursor-pointer flex items-center gap-1.5';
+      }
+      if (tabMenu) {
+        tabMenu.className = 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer flex items-center gap-1.5 bg-white text-emerald-700 shadow-xs';
+      }
+      if (searchWrapper) searchWrapper.style.display = 'block';
+      if (tableFilterPills) tableFilterPills.style.display = 'none';
+    }
+    updateActiveTableIndicator();
+  }
+
+  function filterTableGrid(filter, btn) {
+    document.querySelectorAll('.table-filter-btn').forEach(b => {
+      b.className = 'table-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors cursor-pointer';
+    });
+    if (btn) {
+      btn.className = 'table-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-900 text-white shadow-2xs transition-colors cursor-pointer';
+    }
+    const cards = document.querySelectorAll('.pos-table-grid-card');
+    cards.forEach(card => {
+      const isBooked = card.getAttribute('data-is-booked') === '1';
+      const status = card.getAttribute('data-status');
+      if (filter === 'all') {
+        card.style.display = 'flex';
+      } else if (filter === 'available') {
+        card.style.display = (!isBooked && status === 'available') ? 'flex' : 'none';
+      } else if (filter === 'booked') {
+        card.style.display = isBooked ? 'flex' : 'none';
+      }
+    });
+  }
+
+  function updateActiveTableIndicator() {
+    const leftInd = document.getElementById('active-table-left-indicator');
+    const breadcrumbName = document.getElementById('menu-breadcrumb-table-name');
+    const breadcrumbStatus = document.getElementById('menu-breadcrumb-table-status');
+
+    if (currentOrderType === 'Room Dining') {
+      if (leftInd) {
+        leftInd.innerHTML = `
+          <div class="flex items-center justify-between p-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-sm shrink-0">
+                <i class="fa-solid fa-bell-concierge"></i>
+              </div>
+              <div>
+                <div class="text-xs font-black text-slate-900">In-Room Dining POS</div>
+                <div class="text-[10px] text-emerald-700 font-semibold">Billed to Checked-in Guest Room Folio</div>
+              </div>
+            </div>
+            <span class="text-[10px] font-extrabold bg-emerald-200 text-emerald-900 px-2 py-0.5 rounded-full">Room Mode</span>
+          </div>
+        `;
+      }
+      if (breadcrumbName) breadcrumbName.textContent = 'In-Room Dining: Direct Folio / Cash Billing';
+      if (breadcrumbStatus) breadcrumbStatus.textContent = 'Select dishes below to add to room bill';
+      return;
+    }
+
+    if (currentOrderType === 'Takeaway') {
+      const tblObj = selectedTableId ? allTablesData.find(t => t.id == selectedTableId) : null;
+      if (leftInd) {
+        leftInd.innerHTML = `
+          <div class="flex items-center justify-between p-2.5 rounded-xl border border-amber-200 bg-amber-50/70 cursor-pointer" onclick="switchRightView('tables')">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-lg bg-amber-500 text-white flex items-center justify-center text-sm shrink-0">
+                <i class="fa-solid fa-bag-shopping"></i>
+              </div>
+              <div>
+                <div class="text-xs font-black text-slate-900">Takeaway / Counter Pickup</div>
+                <div class="text-[10px] text-amber-800 font-semibold">${tblObj ? `Linked: ${escapeHtml(tblObj.table_number)}` : 'Walk-in Guest • Counter Billing'}</div>
+              </div>
+            </div>
+            <button type="button" class="shrink-0 px-2 py-1 text-[10px] font-bold text-amber-800 bg-white rounded-lg border border-amber-300">
+              ${tblObj ? 'Change' : 'Assign Table'}
+            </button>
+          </div>
+        `;
+      }
+      if (breadcrumbName) breadcrumbName.textContent = `Takeaway Order ${tblObj ? `(Host Table: ${tblObj.table_number})` : ''}`;
+      if (breadcrumbStatus) breadcrumbStatus.textContent = 'Select dishes below for takeaway packaging';
+      return;
+    }
+
+    // Table Dine-in
+    const tblObj = selectedTableId ? allTablesData.find(t => t.id == selectedTableId) : null;
+    const sess = selectedTableId ? tableSessions[selectedTableId] : null;
+    const isBooked = tblObj ? (tblObj.status === 'booked' || sess !== null) : false;
+
+    if (!selectedTableId || !tblObj) {
+      if (leftInd) {
+        leftInd.innerHTML = `
+          <div class="flex items-center justify-between p-2.5 rounded-xl border border-dashed border-purple-300 bg-purple-50/50 cursor-pointer hover:bg-purple-100/60 transition-colors" onclick="switchRightView('tables')">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="w-8 h-8 rounded-lg bg-purple-600 text-white flex items-center justify-center text-sm shrink-0">
+                <i class="fa-solid fa-chair"></i>
+              </div>
+              <div class="truncate">
+                <div class="text-xs font-black text-purple-950">No Table Selected</div>
+                <div class="text-[10px] text-purple-700 font-medium">Click here or choose table from the right &rarr;</div>
+              </div>
+            </div>
+            <button type="button" class="shrink-0 px-2.5 py-1 text-[11px] font-bold text-purple-700 bg-white hover:bg-purple-50 rounded-lg border border-purple-300 shadow-2xs transition-all">
+              <i class="fa-solid fa-chair mr-1 text-[10px]"></i> Choose Table
+            </button>
+          </div>
+        `;
+      }
+      if (breadcrumbName) breadcrumbName.textContent = 'No Table Selected';
+      if (breadcrumbStatus) breadcrumbStatus.textContent = 'Please choose a dining table to send KOT';
+      return;
+    }
+
+    // Table is selected!
+    if (leftInd) {
+      leftInd.innerHTML = `
+        <div class="flex items-center justify-between p-2.5 rounded-xl border ${isBooked ? 'border-amber-300 bg-amber-50/80' : 'border-emerald-300 bg-emerald-50/80'}">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-8 h-8 rounded-lg ${isBooked ? 'bg-amber-500 text-white' : 'bg-emerald-600 text-white'} flex items-center justify-center text-sm shrink-0">
+              <i class="fa-solid fa-chair"></i>
+            </div>
+            <div class="truncate">
+              <div class="text-xs font-black text-slate-900 flex items-center gap-1.5">
+                <span>${escapeHtml(tblObj.table_number)}</span>
+                <span class="text-[10px] font-normal text-slate-500">(${escapeHtml(tblObj.table_name)})</span>
+              </div>
+              <div class="text-[10px] font-bold ${isBooked ? 'text-amber-800' : 'text-emerald-700'} flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full ${isBooked ? 'bg-amber-500 animate-pulse' : 'bg-emerald-500'}"></span>
+                <span>${isBooked ? `Occupied (${sess ? sess.kots_count : 1} KOT${(sess && sess.kots_count > 1) ? 's' : ''})` : 'Free / Available'}</span>
+                ${(sess && sess.room_number) ? `<span class="text-indigo-700 font-black ml-1">• Room ${escapeHtml(sess.room_number)}</span>` : ''}
+              </div>
+            </div>
+          </div>
+          <button type="button" onclick="switchRightView('tables')" class="shrink-0 px-2.5 py-1 text-[11px] font-bold text-slate-700 bg-white hover:bg-slate-100 rounded-lg border border-slate-200 shadow-2xs transition-all cursor-pointer">
+            <i class="fa-solid fa-arrow-right-arrow-left text-[10px] mr-1 text-slate-400"></i> Change
+          </button>
+        </div>
+      `;
+    }
+
+    if (breadcrumbName) {
+      breadcrumbName.innerHTML = `Ordering for: <strong>${escapeHtml(tblObj.table_number)} (${escapeHtml(tblObj.table_name)})</strong>`;
+    }
+    if (breadcrumbStatus) {
+      breadcrumbStatus.innerHTML = isBooked 
+        ? `<span class="text-amber-800 font-bold">• Active Session (${sess ? sess.kots_count : 1} KOTs placed) - Add extra dishes or beverages</span>`
+        : `<span class="text-emerald-800 font-bold">• Available Table - Tap dishes below to build KOT #1</span>`;
+    }
   }
 
   function highlightSelectedTablePill() {
     document.querySelectorAll('.pos-table-pill').forEach(btn => {
       btn.classList.remove('ring-2', 'ring-indigo-600', 'scale-105');
     });
+    document.querySelectorAll('.pos-table-grid-card').forEach(c => {
+      c.classList.remove('ring-3', 'ring-indigo-600', 'border-indigo-600', 'shadow-lg');
+    });
     if (selectedTableId) {
       const activePill = document.getElementById('tbl-pill-' + selectedTableId);
       if (activePill) {
         activePill.classList.add('ring-2', 'ring-indigo-600', 'scale-105');
+      }
+      const activeCard = document.getElementById('tbl-card-' + selectedTableId);
+      if (activeCard) {
+        activeCard.classList.add('ring-3', 'ring-indigo-600', 'border-indigo-600', 'shadow-lg');
       }
     }
   }
@@ -1398,6 +1769,18 @@
         document.getElementById('takeaway-customer-name').value = sess.customer_name;
       }
     }
+  }
+
+  function onDishCardClick(id, name, price, maxPlates, isSoldOut) {
+    if (isSoldOut) {
+      if (typeof PmsAlert !== 'undefined') {
+        PmsAlert.toast(`"${name}" is OUT OF STOCK in kitchen store!`, 'warning');
+      } else {
+        alert(`"${name}" is OUT OF STOCK in kitchen store!`);
+      }
+      return;
+    }
+    addToCart(id, name, price, maxPlates);
   }
 
   // 4. Cart Operations
@@ -1779,36 +2162,143 @@
     }
   }
 
-  // Update UI table pills with latest session info
+  // Update UI table pills and cards with latest session info
   function updateTablePillsDom() {
-    allTablesData.forEach(tbl => {
-      const pill = document.getElementById('tbl-pill-' + tbl.id);
-      if (!pill) return;
-      const sess = tableSessions[tbl.id];
-      const isBooked = (sess && sess.kots_count > 0);
+    let availableCount = 0;
+    let bookedCount = 0;
+    let totalCount = allTablesData.length;
 
-      if (isBooked) {
-        pill.className = 'pos-table-pill px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100 shadow-2xs';
-        pill.innerHTML = `
-          <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-          <span>${escapeHtml(tbl.table_number)}</span>
-          <span class="text-[10px] font-medium opacity-75">(${escapeHtml(tbl.table_name)})</span>
-          <span class="bg-amber-200/80 text-amber-900 text-[10px] font-black px-1.5 py-0.2 rounded-md">
-            ${sess.kots_count} KOT${sess.kots_count > 1 ? 's' : ''}
-          </span>
-          ${sess.room_number ? `<span class="text-[10px] font-bold text-indigo-700">R-${escapeHtml(sess.room_number)}</span>` : ''}
-        `;
-      } else {
-        pill.className = 'pos-table-pill px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap bg-white text-slate-700 border-slate-200 hover:border-emerald-500 hover:text-emerald-700';
-        pill.innerHTML = `
-          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-          <span>${escapeHtml(tbl.table_number)}</span>
-          <span class="text-[10px] font-medium opacity-75">(${escapeHtml(tbl.table_name)})</span>
-          <span class="text-[10px] font-semibold text-emerald-600">Free</span>
-        `;
+    allTablesData.forEach((tbl, idx) => {
+      const sess = tableSessions[tbl.id];
+      const isBooked = (tbl.status === 'booked' || (sess && sess.kots_count > 0));
+      const isInactive = (tbl.status === 'inactive');
+
+      if (isBooked) bookedCount++;
+      else if (!isInactive) availableCount++;
+
+      // 1. Update quick pill (if present in DOM)
+      const pill = document.getElementById('tbl-pill-' + tbl.id);
+      if (pill) {
+        if (isBooked) {
+          pill.className = 'pos-table-pill px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100 shadow-2xs';
+          pill.innerHTML = `
+            <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+            <span>${escapeHtml(tbl.table_number)}</span>
+            <span class="text-[10px] font-medium opacity-75">(${escapeHtml(tbl.table_name)})</span>
+            <span class="bg-amber-200/80 text-amber-900 text-[10px] font-black px-1.5 py-0.2 rounded-md">
+              ${sess ? sess.kots_count : 1} KOT${(sess && sess.kots_count > 1) ? 's' : ''}
+            </span>
+            ${(sess && sess.room_number) ? `<span class="text-[10px] font-bold text-indigo-700">R-${escapeHtml(sess.room_number)}</span>` : ''}
+          `;
+        } else {
+          pill.className = 'pos-table-pill px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap bg-white text-slate-700 border-slate-200 hover:border-emerald-500 hover:text-emerald-700';
+          pill.innerHTML = `
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span>${escapeHtml(tbl.table_number)}</span>
+            <span class="text-[10px] font-medium opacity-75">(${escapeHtml(tbl.table_name)})</span>
+            <span class="text-[10px] font-semibold text-emerald-600">Free</span>
+          `;
+        }
+      }
+
+      // 2. Update Table Grid Card
+      const card = document.getElementById('tbl-card-' + tbl.id);
+      if (card) {
+        card.setAttribute('data-is-booked', isBooked ? '1' : '0');
+        card.setAttribute('data-status', tbl.status);
+
+        if (isInactive) {
+          card.className = 'pos-table-grid-card select-none relative p-3.5 rounded-2xl border-2 transition-all cursor-pointer flex flex-col justify-between min-h-[115px] group bg-slate-100 border-slate-200 text-slate-400 opacity-60 cursor-not-allowed';
+          card.innerHTML = `
+            <div>
+              <div class="flex items-center justify-between gap-1.5">
+                <div class="flex items-center gap-2">
+                  <div class="w-8 h-8 rounded-xl flex items-center justify-center text-sm font-black bg-slate-200 text-slate-500">
+                    <i class="fa-solid fa-chair"></i>
+                  </div>
+                  <div>
+                    <div class="text-sm font-black text-slate-600">${escapeHtml(tbl.table_number)}</div>
+                    <div class="text-[10px] font-bold text-slate-400">#${idx + 1}</div>
+                  </div>
+                </div>
+                <span class="bg-slate-200 text-slate-600 text-[10px] font-bold px-2 py-0.5 rounded-full">Inactive</span>
+              </div>
+              <div class="text-xs font-semibold text-slate-500 truncate mt-2">${escapeHtml(tbl.table_name)}</div>
+            </div>
+            <div class="mt-2.5 pt-2 border-t border-slate-200 text-[11px] text-slate-400 font-medium">Table not in service</div>
+          `;
+        } else if (isBooked) {
+          card.className = 'pos-table-grid-card select-none relative p-3.5 rounded-2xl border-2 transition-all cursor-pointer flex flex-col justify-between min-h-[115px] group bg-linear-to-b from-amber-50/90 to-orange-50/80 border-amber-300 hover:border-amber-500 hover:shadow-md';
+          card.innerHTML = `
+            <div>
+              <div class="flex items-center justify-between gap-1.5">
+                <div class="flex items-center gap-2">
+                  <div class="w-8 h-8 rounded-xl flex items-center justify-center text-sm font-black bg-amber-200 text-amber-900">
+                    <i class="fa-solid fa-chair"></i>
+                  </div>
+                  <div>
+                    <div class="text-sm font-black text-amber-950 group-hover:text-emerald-700 transition-colors">${escapeHtml(tbl.table_number)}</div>
+                    <div class="text-[10px] font-bold text-slate-400">#${idx + 1}</div>
+                  </div>
+                </div>
+                <span class="bg-amber-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full flex items-center gap-1 shadow-2xs">
+                  <span class="w-1.5 h-1.5 rounded-full bg-white animate-ping"></span>
+                  ${sess ? sess.kots_count : 1} KOT${(sess && sess.kots_count > 1) ? 's' : ''}
+                </span>
+              </div>
+              <div class="text-xs font-semibold text-amber-900 truncate mt-2">${escapeHtml(tbl.table_name)}</div>
+            </div>
+            <div class="mt-2.5 pt-2 border-t border-amber-200/80">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="font-bold text-amber-800">
+                  ${(sess && sess.room_number) ? `<span class="text-indigo-700 font-extrabold">Room ${escapeHtml(sess.room_number)}</span>` : '<span>Walk-in</span>'}
+                </span>
+                <span class="font-mono font-black text-amber-950">
+                  ₹ ${sess ? Number(sess.total_amount).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 }) : '0'}
+                </span>
+              </div>
+            </div>
+          `;
+        } else {
+          card.className = 'pos-table-grid-card select-none relative p-3.5 rounded-2xl border-2 transition-all cursor-pointer flex flex-col justify-between min-h-[115px] group bg-linear-to-b from-white to-emerald-50/40 border-emerald-200/90 hover:from-emerald-50 hover:to-emerald-100/70 hover:border-emerald-500 hover:shadow-md';
+          card.innerHTML = `
+            <div>
+              <div class="flex items-center justify-between gap-1.5">
+                <div class="flex items-center gap-2">
+                  <div class="w-8 h-8 rounded-xl flex items-center justify-center text-sm font-black bg-emerald-100 text-emerald-800">
+                    <i class="fa-solid fa-chair"></i>
+                  </div>
+                  <div>
+                    <div class="text-sm font-black text-slate-900 group-hover:text-emerald-700 transition-colors">${escapeHtml(tbl.table_number)}</div>
+                    <div class="text-[10px] font-bold text-slate-400">#${idx + 1}</div>
+                  </div>
+                </div>
+                <span class="bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-extrabold px-2 py-0.5 rounded-full flex items-center gap-1">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Free
+                </span>
+              </div>
+              <div class="text-xs font-semibold text-slate-600 truncate mt-2">${escapeHtml(tbl.table_name)}</div>
+            </div>
+            <div class="mt-2.5 pt-2 border-t border-emerald-100/80">
+              <div class="flex items-center justify-between text-[11px] font-bold text-emerald-700">
+                <span>Available</span>
+                <span class="text-[10px] opacity-80 group-hover:opacity-100">Tap to Order &rarr;</span>
+              </div>
+            </div>
+          `;
+        }
       }
     });
+
+    const tmTotal = document.getElementById('tm-total-count');
+    if (tmTotal) tmTotal.textContent = totalCount;
+    const tmAvail = document.getElementById('tm-available-count');
+    if (tmAvail) tmAvail.textContent = availableCount;
+    const tmBooked = document.getElementById('tm-booked-count');
+    if (tmBooked) tmBooked.textContent = bookedCount;
+
     highlightSelectedTablePill();
+    updateActiveTableIndicator();
   }
 
   // 7. Settlement Modal Logic (Single Bill from Multiple KOTs)
@@ -2637,7 +3127,7 @@
     }
     const doc = iframe.contentWindow.document;
     doc.open();
-    doc.write('<!DOCTYPE html><html><' + 'head><title>Thermal Ticket</title><style>');
+    doc.write('<!DOCTYPE html><html><' + 'head><' + 'title>Thermal Ticket</' + 'title><' + 'style>');
     doc.write(`
       @page { size: 80mm auto; margin: 2mm; }
       body { font-family: 'Courier New', Courier, monospace, -apple-system; padding: 2mm; font-size: 11.5px; color: #000; margin: 0; background: #fff; }
@@ -2650,9 +3140,9 @@
       th { border-bottom: 1px dashed #000; font-weight: 800; }
       .print-cut-line { text-align: center; font-family: monospace; font-size: 10px; margin: 12px 0; color: #555; }
     `);
-    doc.write('</style></' + 'head><body>');
+    doc.write('</' + 'style></' + 'head><' + 'body>');
     doc.write(printHtml);
-    doc.write('</body></html>');
+    doc.write('</' + 'body></' + 'html>');
     doc.close();
 
     setTimeout(() => {

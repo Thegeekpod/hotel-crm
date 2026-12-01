@@ -2670,8 +2670,8 @@
 
     try {
       const targetUrl = (itemId && itemId !== 'undefined' && parseInt(itemId) > 0)
-        ? `/pos/orders/${orderId}/items/${itemId}/cancel`
-        : `/pos/orders/${orderId}/cancel-item`;
+        ? `{{ url('pos/orders') }}/${orderId}/items/${itemId}/cancel`
+        : `{{ url('pos/orders') }}/${orderId}/cancel-item`;
 
       const resp = await fetch(targetUrl, {
         method: 'POST',
@@ -2841,7 +2841,7 @@
     if (btn) btn.disabled = true;
 
     try {
-      const resp = await fetch(`/pos/orders/${activeEditingKotId}/update-items`, {
+      const resp = await fetch(`{{ url('pos/orders') }}/${activeEditingKotId}/update-items`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -2932,7 +2932,7 @@
     if (btn) btn.disabled = true;
 
     try {
-      const resp = await fetch(`/pos/tables/${sourceTableId}/shift`, {
+      const resp = await fetch(`{{ url('pos/tables') }}/${sourceTableId}/shift`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

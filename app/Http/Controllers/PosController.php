@@ -2126,7 +2126,7 @@ class PosController extends Controller
             });
         }
 
-        $orders = $query->orderBy('created_at', 'asc')->orderBy('id', 'asc')->get();
+        $orders = $query->orderBy('created_at', 'desc')->orderBy('id', 'desc')->get();
 
         $restaurantBills = collect();
         $roomServiceBills = collect();
@@ -2142,6 +2142,13 @@ class PosController extends Controller
 
             $netAmount = max(0, round((float)$o->subtotal - (float)$o->discount_amount, 2));
             $billAmount = round((float)$o->total_amount, 2);
+            $isTransferred = ($o->payment_status === 'Transferred to Room');
+            $hasRoomGuest = !empty($o->room_id) || !empty($o->booking_id) || !empty($o->room_number);
+            $canTransferToRoom = !$isRoomService
+                && $billAmount > 0
+                && !$isTransferred
+                && $hasRoomGuest
+                && $o->billing_type !== 'Charged to Room Folio';
 
             $tableOrRoom = $isRoomService
                 ? ($o->room_number ?: ($o->room?->room_number ?? '-'))
@@ -2153,12 +2160,16 @@ class PosController extends Controller
                 'bill_date' => $o->created_at ? $o->created_at->format('d-M-Y') : '-',
                 'bill_time' => $o->created_at ? $o->created_at->format('H:i:s') : '-',
                 'table_or_room' => $tableOrRoom,
+                'room_id' => $o->room_id,
                 'guest_name' => $o->customer_name ?: 'Guest',
                 'billing_type' => $o->billing_type ?: '-',
                 'payment_status' => $o->payment_status ?: '-',
+                'remarks' => $o->special_instructions ?: '',
                 'net_amount' => $netAmount,
                 'bill_amount' => $billAmount,
                 'is_zero' => ($billAmount <= 0),
+                'is_transferred' => $isTransferred,
+                'can_transfer_to_room' => $canTransferToRoom,
                 'section' => $isRoomService ? 'RMF' : 'RF',
             ];
 
@@ -2176,6 +2187,28 @@ class PosController extends Controller
         $grandNetTotal = round($restaurantNetTotal + $roomNetTotal, 2);
         $grandBillTotal = round($restaurantBillTotal + $roomBillTotal, 2);
 
+        $activeRooms = Room::with(['bookings' => function ($q) {
+            $q->whereIn('status', ['Checked In', 'Stay Over'])
+              ->whereNull('primary_booking_id')
+              ->with('guest.title')
+              ->latest('id');
+        }])
+        ->whereHas('bookings', function ($q) {
+            $q->whereIn('status', ['Checked In', 'Stay Over']);
+        })
+        ->orderByRaw('CAST(room_number AS UNSIGNED) ASC, room_number ASC')
+        ->get()
+        ->map(function ($rm) {
+            $bk = $rm->bookings->first() ?? Booking::where('room_id', $rm->id)->whereIn('status', ['Checked In', 'Stay Over'])->with('guest.title')->latest('id')->first();
+            $g = $bk?->primaryBooking?->guest ?? $bk?->guest;
+            $gName = $g ? trim(($g->title?->name ? $g->title->name . ' ' : '') . $g->guest_name) : 'Guest';
+            return (object)[
+                'id' => $rm->id,
+                'room_number' => $rm->room_number,
+                'guest_name' => $gName,
+            ];
+        });
+
         return view('pos.food-settlement', compact(
             'restaurantBills',
             'roomServiceBills',
@@ -2185,6 +2218,7 @@ class PosController extends Controller
             'roomBillTotal',
             'grandNetTotal',
             'grandBillTotal',
+            'activeRooms',
             'fromDate',
             'toDate',
             'preset',
@@ -2193,5 +2227,155 @@ class PosController extends Controller
             'zeroOnly',
             'search'
         ));
+    }
+
+    /**
+     * Transfer a Restaurant (/RF) bill to a Residing Guest's Room Folio (creates new /RMF bill & zeroes /RF bill)
+     */
+    public function transferFoodBillToRoom(Request $request, PosOrder $order)
+    {
+        $validated = $request->validate([
+            'room_id' => 'required|exists:rooms,id',
+            'remarks' => 'nullable|string|max:500',
+        ]);
+
+        if ($order->is_kot) {
+            return response()->json(['success' => false, 'message' => 'Only settled bills can be transferred to a room.'], 422);
+        }
+
+        if ((float)$order->total_amount <= 0 || $order->payment_status === 'Transferred to Room') {
+            return response()->json(['success' => false, 'message' => 'This bill has already been cancelled or transferred.'], 422);
+        }
+
+        return DB::transaction(function () use ($validated, $order) {
+            $order->load('items');
+
+            $room = Room::with(['bookings' => function ($q) {
+                $q->whereIn('status', ['Checked In', 'Stay Over'])
+                  ->with(['guest.title', 'primaryBooking.guest.title'])
+                  ->orderByRaw('CASE WHEN primary_booking_id IS NULL THEN 0 ELSE 1 END')
+                  ->latest('id');
+            }])->findOrFail($validated['room_id']);
+
+            $booking = $room->bookings->first(fn($b) => is_null($b->primary_booking_id)) ?? $room->bookings->first();
+            if (!$booking) {
+                return response()->json([
+                    'success' => false,
+                    'message' => "No active Checked-In guest found in Room #{$room->room_number}.",
+                ], 422);
+            }
+
+            $primaryBooking = $booking->primaryBooking ?? $booking;
+            $primaryGuest = $primaryBooking->guest;
+            $guestName = $primaryGuest
+                ? trim(($primaryGuest->title?->name ? $primaryGuest->title->name . ' ' : '') . $primaryGuest->guest_name)
+                : ($order->customer_name ?: 'Guest');
+
+            $rmfNumber = $this->generateUniqueBillNumber('RMF');
+            $customRemark = trim((string)($validated['remarks'] ?? ''));
+            $rmfRemark = $customRemark !== ''
+                ? $customRemark
+                : "Transferred to Room #{$room->room_number} bill from Restaurant Bill {$order->order_number}.";
+            $rfRemark = "Transferred to Room #{$room->room_number} bill ({$rmfNumber}).";
+
+            // 1. Create RoomServiceOrder so it reflects in Guest Folio / Settlement / Checkout
+            $rsOrderSeq = RoomServiceOrder::count() + 1;
+            $rsOrderNo = 'ORD-' . date('Y') . '-' . str_pad($rsOrderSeq, 4, '0', STR_PAD_LEFT);
+
+            $rsOrder = RoomServiceOrder::create([
+                'order_number' => $rsOrderNo,
+                'booking_id' => $primaryBooking->id,
+                'room_id' => $room->id,
+                'room_number' => $room->room_number,
+                'table_number' => $order->table_number,
+                'guest_name' => $guestName,
+                'subtotal' => $order->subtotal,
+                'discount_type' => $order->discount_type,
+                'discount_percentage' => $order->discount_percentage,
+                'discount_amount' => $order->discount_amount,
+                'tax_amount' => $order->tax_amount,
+                'total_amount' => $order->total_amount,
+                'payment_status' => 'Charged to Room Folio',
+                'order_status' => 'Delivered',
+                'special_instructions' => $rmfRemark,
+                'served_by' => $order->server_name ?: 'POS Cashier',
+            ]);
+
+            foreach ($order->items as $it) {
+                RoomServiceOrderItem::create([
+                    'room_service_order_id' => $rsOrder->id,
+                    'hotel_service_id' => null,
+                    'item_name' => $it->item_name,
+                    'unit_price' => $it->unit_price,
+                    'quantity' => $it->quantity,
+                    'line_total' => $it->line_total,
+                    'instructions' => $it->instructions,
+                ]);
+            }
+
+            // 2. Create new /RMF PosOrder with exact same items & amounts
+            $rmfOrder = PosOrder::create([
+                'order_number' => $rmfNumber,
+                'order_type' => 'Room Dining',
+                'is_kot' => false,
+                'kot_number' => null,
+                'kot_sequence' => 1,
+                'table_number' => $order->table_number,
+                'table_id' => $order->table_id,
+                'room_id' => $room->id,
+                'booking_id' => $primaryBooking->id,
+                'customer_name' => $guestName,
+                'customer_phone' => $primaryGuest?->mobile ?? $order->customer_phone,
+                'customer_gstin' => $order->customer_gstin,
+                'room_number' => $room->room_number,
+                'subtotal' => $order->subtotal,
+                'discount_type' => $order->discount_type,
+                'discount_percentage' => $order->discount_percentage,
+                'discount_amount' => $order->discount_amount,
+                'tax_percentage' => $order->tax_percentage,
+                'tax_amount' => $order->tax_amount,
+                'total_amount' => $order->total_amount,
+                'billing_type' => 'Charged to Room Folio',
+                'payment_status' => 'Charged to Room Folio',
+                'status' => 'Delivered',
+                'server_name' => $order->server_name ?: 'POS Cashier',
+                'special_instructions' => $rmfRemark,
+                'room_service_order_id' => $rsOrder->id,
+            ]);
+
+            foreach ($order->items as $it) {
+                PosOrderItem::create([
+                    'pos_order_id' => $rmfOrder->id,
+                    'pos_item_id' => $it->pos_item_id,
+                    'item_name' => $it->item_name,
+                    'unit_price' => $it->unit_price,
+                    'quantity' => $it->quantity,
+                    'line_total' => $it->line_total,
+                    'instructions' => $it->instructions,
+                ]);
+            }
+
+            // 3. Cancel old RoomServiceOrder if any
+            if ($order->room_service_order_id) {
+                RoomServiceOrder::where('id', $order->room_service_order_id)
+                    ->update(['order_status' => 'Cancelled']);
+            }
+
+            // 4. Zero-out original /RF bill and mark as cancelled/transferred (shown in RED)
+            $order->update([
+                'subtotal' => 0.00,
+                'discount_amount' => 0.00,
+                'tax_amount' => 0.00,
+                'total_amount' => 0.00,
+                'payment_status' => 'Transferred to Room',
+                'special_instructions' => $rfRemark,
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => "Bill {$order->order_number} transferred to Room #{$room->room_number} as {$rmfNumber}.",
+                'rmf_bill_no' => $rmfNumber,
+            ]);
+        });
     }
 }

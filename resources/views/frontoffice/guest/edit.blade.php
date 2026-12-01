@@ -12,11 +12,11 @@
 
     <!-- Header -->
     <div class="bg-white border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
+      <div class="flex items-center gap-3 flex-1 min-w-0">
         <a href="{{ route('frontoffice.guest') }}" class="w-9 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition-colors shrink-0" title="Back to Guest CRM">
           <i class="fa-solid fa-arrow-left text-xs"></i>
         </a>
-        <div class="min-w-0">
+        <div class="min-w-0 flex-1">
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-base sm:text-lg font-bold text-slate-900 m-0 truncate">Edit Guest Profile</h1>
             <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-mono font-semibold">{{ $guest->reserve_id ?: ('RES-' . $guest->id) }}</span>

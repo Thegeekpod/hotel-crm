@@ -32,16 +32,16 @@
     @endphp
     <div class="bg-white border border-slate-200 rounded-xl p-4 flex flex-col gap-3">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
+        <div class="flex items-center gap-3 flex-1 min-w-0">
           <a href="{{ $backUrl }}" class="w-9 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition-colors shrink-0" title="{{ $backLabel }}">
             <i class="fa-solid fa-arrow-left text-xs"></i>
           </a>
-          <div class="min-w-0">
+          <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2 flex-wrap">
-              <h1 class="text-base sm:text-lg font-bold text-slate-900 m-0 truncate">{{ $pg['name'] ?? 'Guest' }}</h1>
-              <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-mono font-semibold">{{ $folio['reserve_id'] }}</span>
-              <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-600 text-[11px] font-mono">{{ $folio['settle_number'] }}</span>
-              <span class="px-2 py-0.5 rounded bg-slate-800 text-white text-[11px] font-semibold uppercase">{{ $folio['status'] }}</span>
+              <h1 class="text-base sm:text-lg font-bold text-slate-900 m-0">{{ $pg['name'] ?? 'Guest' }}</h1>
+              <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-mono font-semibold shrink-0">{{ $folio['reserve_id'] }}</span>
+              <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-600 text-[11px] font-mono shrink-0">{{ $folio['settle_number'] }}</span>
+              <span class="px-2 py-0.5 rounded bg-slate-800 text-white text-[11px] font-semibold uppercase shrink-0">{{ $folio['status'] }}</span>
             </div>
             <p class="text-xs text-slate-500 mt-0.5 m-0">
               {{ $folio['registration_type'] ?? 'Regular' }} &bull; Check-In: {{ $folio['checkin_date_fmt'] }} &bull; Check-Out: {{ $folio['checkout_date_fmt'] }} ({{ $folio['total_nights'] }} Night{{ $folio['total_nights'] > 1 ? 's' : '' }})
@@ -49,7 +49,7 @@
           </div>
         </div>
 
-        <div class="w-full md:w-auto flex items-center gap-1.5 flex-wrap">
+        <div class="flex items-center gap-1.5 flex-wrap shrink-0">
           <button type="button" onclick="printViewPageBill('combined')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold transition-colors cursor-pointer">
             <i class="fa-solid fa-receipt text-slate-400"></i>
             <span>Combined Bill</span>

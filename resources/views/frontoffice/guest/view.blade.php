@@ -35,18 +35,18 @@
 
     <!-- Header -->
     <div class="bg-white border border-slate-200 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
+      <div class="flex items-center gap-3 flex-1 min-w-0">
         <a href="{{ route('frontoffice.guest') }}" class="no-print w-9 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition-colors shrink-0" title="Back to Guest CRM">
           <i class="fa-solid fa-arrow-left text-xs"></i>
         </a>
-        <div class="min-w-0">
+        <div class="min-w-0 flex-1">
           <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-base sm:text-lg font-bold text-slate-900 m-0 truncate">{{ $guest['guest_name'] ?? 'Guest' }}</h1>
-            <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-mono font-semibold">{{ $guest['reserve_id'] ?? '-' }}</span>
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 m-0">{{ $guest['guest_name'] ?? 'Guest' }}</h1>
+            <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-mono font-semibold shrink-0">{{ $guest['reserve_id'] ?? '-' }}</span>
             @if(!empty($guest['folio_number']) && $guest['folio_number'] !== '-')
-              <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-600 text-[11px] font-mono">{{ $guest['folio_number'] }}</span>
+              <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-600 text-[11px] font-mono shrink-0">{{ $guest['folio_number'] }}</span>
             @endif
-            <span class="px-2 py-0.5 rounded bg-slate-800 text-white text-[11px] font-semibold uppercase">{{ $guest['status'] ?? 'Confirmed' }}</span>
+            <span class="px-2 py-0.5 rounded bg-slate-800 text-white text-[11px] font-semibold uppercase shrink-0">{{ $guest['status'] ?? 'Confirmed' }}</span>
           </div>
           <p class="text-xs text-slate-500 mt-0.5 m-0">
             {{ $guest['registration_type'] ?? 'Regular' }} &bull; {{ $guest['reservation_mode'] ?? 'Front Desk' }} &bull; Registered: {{ $guest['created_at_fmt'] ?? '-' }}
@@ -54,7 +54,7 @@
         </div>
       </div>
 
-      <div class="no-print w-full md:w-auto flex items-center gap-1.5 flex-wrap">
+      <div class="no-print flex items-center gap-1.5 flex-wrap shrink-0">
         @if(!$isLocked)
           <a href="{{ route('frontoffice.guest.edit', $guest['id']) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition-colors">
             <i class="fa-solid fa-pen-to-square"></i>

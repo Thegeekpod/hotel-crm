@@ -24,15 +24,15 @@
 
     <!-- Header -->
     <div class="bg-white border border-slate-200 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
+      <div class="flex items-center gap-3 flex-1 min-w-0">
         <a href="{{ route('frontoffice.arrivals') }}" class="w-9 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition-colors shrink-0" title="Back to Arrivals">
           <i class="fa-solid fa-arrow-left text-xs"></i>
         </a>
-        <div class="min-w-0">
+        <div class="min-w-0 flex-1">
           <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-base sm:text-lg font-bold text-slate-900 m-0 truncate">{{ $primaryName }}</h1>
-            <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-mono font-semibold">{{ $reserveId }}</span>
-            <span class="px-2 py-0.5 rounded bg-slate-800 text-white text-[11px] font-semibold uppercase">{{ $booking->status }}</span>
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 m-0">{{ $primaryName }}</h1>
+            <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-mono font-semibold shrink-0">{{ $reserveId }}</span>
+            <span class="px-2 py-0.5 rounded bg-slate-800 text-white text-[11px] font-semibold uppercase shrink-0">{{ $booking->status }}</span>
           </div>
           <p class="text-xs text-slate-500 mt-0.5 m-0">
             {{ $booking->registrationType?->name ?? 'Regular' }} &bull; {{ $booking->reservationMode?->name ?? 'Front Desk' }} &bull; {{ $allBookings->count() }} Guest(s)
@@ -40,7 +40,7 @@
         </div>
       </div>
 
-      <div class="w-full md:w-auto flex items-center gap-1.5 flex-wrap">
+      <div class="flex items-center gap-1.5 flex-wrap shrink-0">
         @if(!$isLocked)
           <a href="{{ route('frontoffice.folio.extend-stay', ['id' => $booking->id, 'back' => 'arrivals']) }}"
              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold transition-colors">

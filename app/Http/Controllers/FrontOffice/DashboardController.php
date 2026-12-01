@@ -1608,6 +1608,33 @@ class DashboardController extends Controller
                     $guestModel = Guest::create($guestFields);
                 }
 
+                // Make Privilege: Create/update PrivilegeMember when Make Privilege is checked on non-Privilege tabs
+                if ($hasPrivilege && ($request->boolean('make_privilege') || empty($privilegeCardNo))) {
+                    if (empty($privilegeCardNo)) {
+                        $privilegeCardNo = 'PRV-' . str_pad((string)$guestModel->id, 4, '0', STR_PAD_LEFT);
+                        if (\App\Models\PrivilegeMember::where('privilege_number', $privilegeCardNo)->exists()) {
+                            $privilegeCardNo = 'PRV-' . rand(1000, 9999) . '-' . $guestModel->id;
+                        }
+                    }
+                    $guestModel->has_privilege_card = true;
+                    $guestModel->privilege_card_no = strtoupper($privilegeCardNo);
+                    $guestModel->save();
+
+                    \App\Models\PrivilegeMember::updateOrCreate(
+                        ['privilege_number' => $guestModel->privilege_card_no],
+                        [
+                            'guest_id' => $guestModel->id,
+                            'guest_name' => $guestModel->guest_name,
+                            'guest_phone' => $gData['mobile'] ?? $guestModel->mobile,
+                            'room_discount_type' => $request->input('privilege_room_discount_type', 'percentage'),
+                            'room_discount_value' => (float)$request->input('privilege_room_discount_value', 0),
+                            'food_discount_type' => $request->input('privilege_food_discount_type', 'percentage'),
+                            'food_discount_value' => (float)$request->input('privilege_food_discount_value', 0),
+                            'status' => 'Active',
+                        ]
+                    );
+                }
+
                 // Attach multiple uploaded KYC documents from scan session
                 $attachedDocs = [];
                 if (!empty($guestModel->documents) && is_array($guestModel->documents)) {

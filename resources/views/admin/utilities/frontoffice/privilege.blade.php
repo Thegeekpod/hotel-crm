@@ -380,8 +380,8 @@
           resultsContainer.classList.remove('hidden');
         } else {
           resultsContainer.innerHTML = `
-            <div class="p-3 text-xs text-rose-600 font-bold text-center">
-              No matching past guest found! Guests must have at least one previous record.
+            <div class="p-3 text-xs text-slate-600 font-semibold text-center">
+              No existing guest matched — enter Guest Name &amp; Phone below to create a new Privilege Member directly.
             </div>
           `;
           resultsContainer.classList.remove('hidden');

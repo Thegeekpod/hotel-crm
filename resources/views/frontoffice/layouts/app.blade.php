@@ -753,23 +753,24 @@
                       </div>
                     </div>
 
-                    <!-- Privilege Card Row -->
+                    <!-- Privilege Card Row (Has Privilege Card on Privilege tab, Make Privilege on all other tabs) -->
                     <div class="privilege-checkbox-container flex flex-col gap-2 p-3 bg-emerald-50/50 border border-emerald-200 rounded-lg">
                       <div class="flex items-center justify-between">
                         <label class="flex items-center gap-2 font-bold text-xs cursor-pointer text-emerald-800">
-                          <input type="checkbox" class="chk-privilege accent-emerald-600 cursor-pointer" onchange="togglePrivilegeInput(this)"> Has Privilege Card
+                          <input type="checkbox" class="chk-privilege accent-emerald-600 cursor-pointer" onchange="togglePrivilegeInput(this)">
+                          <span class="privilege-label-text">Make Privilege</span>
                         </label>
-                        <span class="text-[9px] font-extrabold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full uppercase tracking-wider">Privilege Member</span>
+                        <span class="privilege-badge-text text-[9px] font-extrabold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full uppercase tracking-wider">New Membership</span>
                       </div>
                       
                       <div class="privilege-input-container hidden w-full space-y-2 pt-1 border-t border-emerald-200/60">
                         <div>
-                          <label class="block text-[10px] font-black mb-1 text-emerald-900 uppercase tracking-wider">
-                            Privilege Card Number <span class="text-rose-500">*</span>
+                          <label class="privilege-card-label block text-[10px] font-black mb-1 text-emerald-900 uppercase tracking-wider">
+                            Privilege Card Number <span class="text-slate-400 font-normal">(Auto if blank)</span>
                           </label>
                           <div class="flex gap-2">
-                            <input type="text" name="privilege_card_no" class="privilege-card-input pms-input-field flex-1 border-emerald-400 font-mono font-black uppercase text-emerald-800" placeholder="e.g. PRV-1001" oninput="handlePrivilegeCodeInput(this)">
-                            <button type="button" class="btn-ui-primary px-3 text-xs font-bold" onclick="lookupPrivilegeCard(this)">
+                            <input type="text" name="privilege_card_no" data-mode="make" class="privilege-card-input pms-input-field flex-1 border-emerald-400 font-mono font-black uppercase text-emerald-800" placeholder="Auto-generated (e.g. PRV-1001) or enter custom" oninput="handlePrivilegeCodeInput(this)">
+                            <button type="button" class="privilege-apply-btn hidden btn-ui-primary px-3 text-xs font-bold" onclick="lookupPrivilegeCard(this)">
                               <i class="fa-solid fa-magnifying-glass"></i> Apply
                             </button>
                           </div>

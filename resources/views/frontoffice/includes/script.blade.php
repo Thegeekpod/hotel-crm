@@ -1127,10 +1127,10 @@
           <!-- Privilege Card Row -->
           <div class="flex flex-col gap-2 p-2.5 bg-emerald-50/50 border border-emerald-200 rounded-lg">
             <label class="flex items-center gap-2 font-bold text-xs cursor-pointer text-emerald-800">
-              <input type="checkbox" name="has_privilege_card" value="1" class="accent-emerald-600 cursor-pointer" onchange="const inp = this.closest('div').querySelector('.priv-input-wrap'); if(inp) inp.style.display = this.checked ? 'block' : 'none';"> Has Privilege Card
+              <input type="checkbox" name="has_privilege_card" value="1" class="accent-emerald-600 cursor-pointer" onchange="const inp = this.closest('div').querySelector('.priv-input-wrap'); if(inp) inp.style.display = this.checked ? 'block' : 'none';"> Make Privilege
             </label>
             <div class="priv-input-wrap hidden">
-              <input type="text" name="privilege_card_no" class="pms-input-field w-full text-xs h-9" placeholder="Privilege Card Number">
+              <input type="text" name="privilege_card_no" class="pms-input-field w-full text-xs h-9" placeholder="Privilege Card Number (Auto if blank)">
             </div>
           </div>
 
@@ -3097,18 +3097,44 @@
       }
 
       if (privContainer) {
-        if (type === 'company') {
-          privContainer.style.display = 'none';
-          if (privInput) privInput.style.display = 'none';
-          if (chkPriv) chkPriv.checked = false;
-        } else if (type === 'privilege') {
-          privContainer.style.display = 'flex';
+        const labelText = privContainer.querySelector('.privilege-label-text');
+        const badgeText = privContainer.querySelector('.privilege-badge-text');
+        const cardLabel = privContainer.querySelector('.privilege-card-label');
+        const applyBtn = privContainer.querySelector('.privilege-apply-btn');
+        const cardInp = privContainer.querySelector('.privilege-card-input');
+        const statusMsg = privContainer.querySelector('.privilege-status-msg');
+
+        privContainer.style.display = 'flex';
+
+        if (type === 'privilege') {
           privContainer.style.order = '-1';
+          if (labelText) labelText.textContent = 'Has Privilege Card';
+          if (badgeText) badgeText.textContent = 'Privilege Member';
+          if (cardLabel) cardLabel.innerHTML = 'Privilege Card Number <span class="text-rose-500">*</span>';
+          if (applyBtn) {
+            applyBtn.classList.remove('hidden');
+            applyBtn.style.display = 'inline-flex';
+          }
+          if (cardInp) {
+            cardInp.placeholder = 'e.g. PRV-1001';
+            cardInp.dataset.mode = 'has';
+          }
           if (chkPriv) chkPriv.checked = true;
           if (privInput) privInput.style.display = 'block';
         } else {
-          privContainer.style.display = 'flex';
           privContainer.style.order = '0';
+          if (labelText) labelText.textContent = 'Make Privilege';
+          if (badgeText) badgeText.textContent = 'New Membership';
+          if (cardLabel) cardLabel.innerHTML = 'Privilege Card Number <span class="text-slate-400 font-normal">(Auto if blank)</span>';
+          if (applyBtn) {
+            applyBtn.classList.add('hidden');
+            applyBtn.style.display = 'none';
+          }
+          if (cardInp) {
+            cardInp.placeholder = 'Auto-generated (e.g. PRV-1001) or enter custom';
+            cardInp.dataset.mode = 'make';
+          }
+          if (statusMsg) statusMsg.classList.add('hidden');
           if (privInput) privInput.style.display = (chkPriv && chkPriv.checked) ? 'block' : 'none';
         }
       }
@@ -3123,16 +3149,14 @@
     const privInput = block.querySelector('.privilege-input-container');
     
     if (privInput) {
-      if (type === 'company') {
-        privInput.style.display = 'none';
-      } else if (type === 'privilege') {
+      if (type === 'privilege') {
         privInput.style.display = 'block';
       } else {
         privInput.style.display = checkboxElem.checked ? 'block' : 'none';
       }
     }
 
-    if (checkboxElem.checked) {
+    if (checkboxElem.checked && type === 'privilege') {
       const codeInp = block.querySelector('.privilege-card-input');
       const mobInp = block.querySelector('input[name="mobile"]');
       if (codeInp && !codeInp.value && mobInp && mobInp.value) {
@@ -3155,6 +3179,7 @@
 
   let privLookupTimer = null;
   function handlePrivilegeCodeInput(inputEl) {
+    if (inputEl?.dataset?.mode === 'make') return;
     clearTimeout(privLookupTimer);
     const code = inputEl.value.trim();
     if (code.length >= 3) {
@@ -4465,7 +4490,12 @@
       company_address: guests[0]?.company_address || form.querySelector('.guest-company-address')?.value || '',
       company_gst: guests[0]?.company_gst || form.querySelector('.guest-company-gst')?.value || '',
       custom_room_rate: guests[0]?.custom_room_rate || (form.querySelector('.custom-room-rate-input')?.value ? parseFloat(form.querySelector('.custom-room-rate-input').value) : null),
+      make_privilege: (resTypeSlug !== 'privilege' && hasPrivilegeSelected) ? 1 : 0,
       privilege_card_no: guests[0]?.privilege_card_no || form.querySelector('input[name="privilege_card_no"]')?.value || null,
+      privilege_room_discount_type: form.querySelector('select[name="privilege_room_discount_type"]')?.value || 'percentage',
+      privilege_room_discount_value: parseFloat(form.querySelector('input[name="privilege_room_discount_value"]')?.value) || 0,
+      privilege_food_discount_type: form.querySelector('select[name="privilege_food_discount_type"]')?.value || 'percentage',
+      privilege_food_discount_value: parseFloat(form.querySelector('input[name="privilege_food_discount_value"]')?.value) || 0,
       guests: guests,
       payment_mode_id: paymentModeId,
       plan_id: planId,

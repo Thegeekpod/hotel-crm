@@ -95,7 +95,7 @@ class PrivilegeController extends Controller
             'status' => 'required|string|in:Active,Inactive',
         ]);
 
-        // Verify that the guest exists in the system (at least one previous stay/record)
+        // Find existing guest or create a new guest profile directly (no prior stay required)
         $guest = null;
 
         if (!empty($validated['guest_id'])) {
@@ -119,10 +119,12 @@ class PrivilegeController extends Controller
         }
 
         if (!$guest) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Guest profile not found! A privilege card can only be assigned to a guest who has at least one previous stay / profile in the CRM.',
-            ], 422);
+            $guest = Guest::create([
+                'guest_name' => $validated['guest_name'],
+                'mobile' => (!empty($validated['guest_phone']) && $validated['guest_phone'] !== 'N/A') ? $validated['guest_phone'] : null,
+                'has_privilege_card' => true,
+                'privilege_card_no' => $validated['privilege_number'],
+            ]);
         }
 
         $validated['guest_id'] = $guest->id;

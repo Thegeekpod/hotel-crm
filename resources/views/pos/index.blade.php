@@ -669,7 +669,7 @@
 </main>
 
 <!-- MODAL 1: KOT & POS Thermal Slip Modal (Supports KOT tickets and Final Bills) -->
-<div class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden" id="kot-modal">
+<div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden" id="kot-modal" style="z-index: 9999;">
   <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
     <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between">
       <div>
@@ -2615,6 +2615,9 @@
               <button type="button" onclick="openEditKotModal(${k.id})" class="px-2 py-0.5 text-[11px] font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-md transition-colors cursor-pointer flex items-center gap-1" title="Edit items in this KOT">
                 <i class="fa-solid fa-pen-to-square text-[10px]"></i> Edit KOT
               </button>
+              <button type="button" onclick="reprintOrderKot(${k.id})" class="px-2 py-0.5 text-[11px] font-bold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md transition-colors cursor-pointer flex items-center gap-1" title="Print KOT Slip">
+                <i class="fa-solid fa-print text-[10px] text-indigo-600"></i> Print KOT
+              </button>
               <div class="text-[11px] text-slate-500 font-medium">
                 <i class="fa-regular fa-clock text-[10px]"></i> ${k.time}
               </div>
@@ -2855,24 +2858,32 @@
 
       const data = await resp.json();
       if (data.success) {
-        if (typeof Swal !== 'undefined') {
-          Swal.fire({
-            icon: 'success',
-            title: 'KOT Updated',
-            text: data.message,
-            timer: 2000,
-            showConfirmButton: false
-          });
-        }
-
         tableSessions = data.tableSessions;
         if (data.allTables) allTablesData = data.allTables;
 
         closeEditKotModal();
+        closeRunningKotsModal();
         updateTablePillsDom();
         renderActiveTableSessionBox();
         renderCart();
-        openRunningKotsModal();
+
+        if (typeof Swal !== 'undefined') {
+          await Swal.fire({
+            icon: 'success',
+            title: 'KOT Updated',
+            text: data.message,
+            timer: 1500,
+            showConfirmButton: false
+          });
+        } else {
+          alert(data.message || 'KOT Updated');
+        }
+
+        if (data.order) {
+          showKotModal(data.order);
+        } else {
+          openRunningKotsModal();
+        }
       } else {
         alert(data.message || 'Failed to update KOT.');
       }
@@ -2990,6 +3001,7 @@
   let activeKotOrder = null;
 
   function showKotModal(order) {
+    closeRunningKotsModal();
     activeKotOrder = order;
     const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 

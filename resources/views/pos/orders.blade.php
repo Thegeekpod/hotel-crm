@@ -368,11 +368,16 @@
                   @endif
                 </td>
 
-                <!-- Action Button -->
+                <!-- Action Buttons -->
                 <td class="px-4 py-3 text-center">
-                  <button type="button" class="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-2xs hover:border-slate-300 cursor-pointer" onclick="reprintOrderKot({{ $order->id }})" title="View and Print Thermal KOT Slip">
-                    <i class="fa-solid fa-print text-indigo-600"></i> KOT
-                  </button>
+                  <div class="inline-flex items-center justify-center gap-1.5">
+                    <button type="button" class="inline-flex items-center gap-1 h-8 px-2.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-2xs hover:border-slate-300 cursor-pointer" onclick="reprintOrderKot({{ $order->id }}, 'guest')" title="Print Guest Bill Copy">
+                      <i class="fa-solid fa-file-invoice text-emerald-600"></i> Bill
+                    </button>
+                    <button type="button" class="inline-flex items-center gap-1 h-8 px-2.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-2xs hover:border-slate-300 cursor-pointer" onclick="reprintOrderKot({{ $order->id }}, 'kitchen')" title="Print Kitchen KOT Copy">
+                      <i class="fa-solid fa-print text-indigo-600"></i> KOT
+                    </button>
+                  </div>
                 </td>
               </tr>
             @empty
@@ -553,7 +558,7 @@
   }
 
   // 2. KOT Ticket Retrieval & Modal
-  async function reprintOrderKot(orderId) {
+  async function reprintOrderKot(orderId, mode = 'both') {
     try {
       const url = "{{ url('pos/orders') }}/" + orderId;
       const res = await fetch(url, {
@@ -561,7 +566,10 @@
       });
       const data = await res.json();
       if (data.success && data.order) {
-        showKotModal(data.order);
+        showKotModal(data.order, mode);
+        if (mode === 'guest' || mode === 'kitchen') {
+          printThermalTicket(mode);
+        }
       } else {
         alert(data.message || 'Unable to retrieve KOT.');
       }
@@ -572,7 +580,7 @@
 
   let activeKotOrder = null;
 
-  function showKotModal(order) {
+  function showKotModal(order, previewMode = 'both') {
     activeKotOrder = order;
     const createdAt = order.created_at ? new Date(order.created_at) : new Date();
     const timeStr = createdAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -722,7 +730,7 @@
     document.getElementById('kot-kitchen-total-qty').textContent = totQty;
     document.getElementById('kot-kitchen-notes-line').textContent = notesStr;
 
-    switchKotPreview('both');
+    switchKotPreview(previewMode);
 
     const m = document.getElementById('kot-modal');
     if (m) {

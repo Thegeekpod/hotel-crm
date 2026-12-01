@@ -1996,9 +1996,12 @@ class PosController extends Controller
             $availableTables = $allTables->where('status', 'available')->values();
             $tableSessions = $this->buildTableSessionsMap($allTables);
 
+            $order->load(['items', 'room', 'booking.guest', 'tableManage']);
+
             return response()->json([
                 'success' => true,
                 'message' => "KOT #{$order->order_number} items successfully updated!",
+                'order' => $order,
                 'tableSessions' => $tableSessions,
                 'allTables' => $allTables,
                 'availableTables' => $availableTables,

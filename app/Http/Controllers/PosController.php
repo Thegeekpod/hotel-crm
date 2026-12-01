@@ -685,7 +685,8 @@ class PosController extends Controller
                 $paymentStatus = 'Pending';
                 $status = 'In Kitchen';
             } else {
-                $orderNumber = $this->generateUniqueBillNumber();
+                $billSuffix = $isRoomDining ? 'RMF' : 'RF';
+                $orderNumber = $this->generateUniqueBillNumber($billSuffix);
                 $billingType = $validated['billing_type'] ?? 'Cash Paid';
                 $paymentStatus = match ($billingType) {
                     'Charged to Room Folio' => 'Charged to Room Folio',
@@ -1134,7 +1135,8 @@ class PosController extends Controller
             }
 
             // Master Bill Number: POS-YYYYMMDD-XXXX
-            $billNumber = $this->generateUniqueBillNumber();
+            $billSuffix = ($orderType === 'Room Dining') ? 'RMF' : 'RF';
+            $billNumber = $this->generateUniqueBillNumber($billSuffix);
 
             $paymentStatus = match ($validated['billing_type']) {
                 'Charged to Room Folio' => 'Charged to Room Folio',
@@ -2028,25 +2030,168 @@ class PosController extends Controller
     }
 
     /**
-     * Generate unique Bill order number: POS-YYYYMMDD-XXXX
+     * Generate unique Bill order number: {serial}/RF (Restaurant) or {serial}/RMF (Room Service)
      */
-    private function generateUniqueBillNumber(): string
+    private function generateUniqueBillNumber(string $suffix = 'RF'): string
     {
-        $datePrefix = 'POS-' . date('Ymd') . '-';
-        $lastOrder = PosOrder::where('order_number', 'like', $datePrefix . '%')
-            ->orderBy('id', 'desc')
-            ->first();
+        $suffix = strtoupper($suffix) === 'RMF' ? 'RMF' : 'RF';
+        $existing = PosOrder::where('order_number', 'like', '%/' . $suffix)
+            ->pluck('order_number');
 
-        $nextSeq = 1;
-        if ($lastOrder && preg_match('/POS-\d+-(\d+)/', $lastOrder->order_number, $matches)) {
-            $nextSeq = ((int)$matches[1]) + 1;
+        $maxSeq = 0;
+        foreach ($existing as $ordNo) {
+            if (preg_match('/^(\d+)\/' . $suffix . '$/i', trim($ordNo), $m)) {
+                $val = (int)$m[1];
+                if ($val > $maxSeq) {
+                    $maxSeq = $val;
+                }
+            }
         }
 
+        $nextSeq = $maxSeq + 1;
         do {
-            $num = $datePrefix . str_pad($nextSeq, 4, '0', STR_PAD_LEFT);
+            $num = $nextSeq . '/' . $suffix;
             $nextSeq++;
         } while (PosOrder::where('order_number', $num)->exists());
 
         return $num;
+    }
+
+    /**
+     * Food Settlement & Sales Register Page (Grouped by Restaurant /RF & Room Service /RMF)
+     */
+    public function foodSettlementIndex(Request $request)
+    {
+        $today = now()->toDateString();
+        $preset = $request->query('preset', 'today');
+
+        if ($request->filled('from_date') || $request->filled('to_date')) {
+            $fromDate = $request->query('from_date', $today);
+            $toDate = $request->query('to_date', $today);
+            $preset = 'custom';
+        } else {
+            switch ($preset) {
+                case 'yesterday':
+                    $fromDate = now()->subDay()->toDateString();
+                    $toDate = $fromDate;
+                    break;
+                case 'this_week':
+                    $fromDate = now()->startOfWeek()->toDateString();
+                    $toDate = now()->endOfWeek()->toDateString();
+                    break;
+                case 'this_month':
+                    $fromDate = now()->startOfMonth()->toDateString();
+                    $toDate = now()->endOfMonth()->toDateString();
+                    break;
+                case 'all':
+                    $fromDate = null;
+                    $toDate = null;
+                    break;
+                case 'today':
+                default:
+                    $fromDate = $today;
+                    $toDate = $today;
+                    break;
+            }
+        }
+
+        $outlet = $request->query('outlet', 'all');
+        $billingType = $request->query('billing_type', 'all');
+        $zeroOnly = $request->boolean('zero_only');
+        $search = trim((string)$request->query('search', ''));
+
+        $query = PosOrder::with(['items', 'room', 'booking.guest.title', 'tableManage'])
+            ->where('is_kot', false)
+            ->where('status', '!=', 'Cancelled');
+
+        if ($fromDate && $toDate) {
+            $query->whereDate('created_at', '>=', $fromDate)
+                  ->whereDate('created_at', '<=', $toDate);
+        }
+
+        if ($billingType !== 'all' && $billingType !== '') {
+            $query->where('billing_type', $billingType);
+        }
+
+        if ($zeroOnly) {
+            $query->where('total_amount', '<=', 0);
+        }
+
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('order_number', 'like', "%{$search}%")
+                  ->orWhere('table_number', 'like', "%{$search}%")
+                  ->orWhere('room_number', 'like', "%{$search}%")
+                  ->orWhere('customer_name', 'like', "%{$search}%");
+            });
+        }
+
+        $orders = $query->orderBy('created_at', 'asc')->orderBy('id', 'asc')->get();
+
+        $restaurantBills = collect();
+        $roomServiceBills = collect();
+
+        foreach ($orders as $o) {
+            $isRoomService = ($o->order_type === 'Room Dining') || str_ends_with(strtoupper((string)$o->order_number), '/RMF');
+            if ($outlet === 'RF' && $isRoomService) {
+                continue;
+            }
+            if ($outlet === 'RMF' && !$isRoomService) {
+                continue;
+            }
+
+            $netAmount = max(0, round((float)$o->subtotal - (float)$o->discount_amount, 2));
+            $billAmount = round((float)$o->total_amount, 2);
+
+            $tableOrRoom = $isRoomService
+                ? ($o->room_number ?: ($o->room?->room_number ?? '-'))
+                : ($o->tableManage?->table_number ?: ($o->table_number ?: 'Takeaway'));
+
+            $row = (object)[
+                'id' => $o->id,
+                'bill_no' => $o->order_number,
+                'bill_date' => $o->created_at ? $o->created_at->format('d-M-Y') : '-',
+                'bill_time' => $o->created_at ? $o->created_at->format('H:i:s') : '-',
+                'table_or_room' => $tableOrRoom,
+                'guest_name' => $o->customer_name ?: 'Guest',
+                'billing_type' => $o->billing_type ?: '-',
+                'payment_status' => $o->payment_status ?: '-',
+                'net_amount' => $netAmount,
+                'bill_amount' => $billAmount,
+                'is_zero' => ($billAmount <= 0),
+                'section' => $isRoomService ? 'RMF' : 'RF',
+            ];
+
+            if ($isRoomService) {
+                $roomServiceBills->push($row);
+            } else {
+                $restaurantBills->push($row);
+            }
+        }
+
+        $restaurantNetTotal = round($restaurantBills->sum('net_amount'), 2);
+        $restaurantBillTotal = round($restaurantBills->sum('bill_amount'), 2);
+        $roomNetTotal = round($roomServiceBills->sum('net_amount'), 2);
+        $roomBillTotal = round($roomServiceBills->sum('bill_amount'), 2);
+        $grandNetTotal = round($restaurantNetTotal + $roomNetTotal, 2);
+        $grandBillTotal = round($restaurantBillTotal + $roomBillTotal, 2);
+
+        return view('pos.food-settlement', compact(
+            'restaurantBills',
+            'roomServiceBills',
+            'restaurantNetTotal',
+            'restaurantBillTotal',
+            'roomNetTotal',
+            'roomBillTotal',
+            'grandNetTotal',
+            'grandBillTotal',
+            'fromDate',
+            'toDate',
+            'preset',
+            'outlet',
+            'billingType',
+            'zeroOnly',
+            'search'
+        ));
     }
 }

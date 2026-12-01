@@ -58,6 +58,9 @@
           <a href="{{ route('pos.orders.index') }}" class="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-xs cursor-pointer">
             <i class="fa-solid fa-clock-rotate-left text-cyan-600"></i> KOT History
           </a>
+          <a href="{{ route('pos.food-settlement') }}" class="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-xs cursor-pointer">
+            <i class="fa-solid fa-file-invoice-dollar text-amber-600"></i> Food Settlement
+          </a>
           <button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-xs cursor-pointer">
             <i class="fa-solid fa-print text-slate-500"></i> Print Report
           </button>

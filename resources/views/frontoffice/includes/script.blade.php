@@ -2018,6 +2018,9 @@
 
 // Helper to construct complete Folio & Invoice printable HTML and styles
   function buildFolioInvoiceHtml(f) {
+    if (typeof window.buildSagarSonnetBillDocument === 'function') {
+      return window.buildSagarSonnetBillDocument(f, 'combined');
+    }
     const pg = f.primary_guest || {};
     const balance = Number(f.balance || 0);
     const isPreSettlement = balance > 0.01 && !['settlement done', 'settled', 'checked out'].includes((f.status || '').toLowerCase());

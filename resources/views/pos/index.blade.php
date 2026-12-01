@@ -692,120 +692,7 @@
     </div>
 
     <div class="p-5 bg-slate-50 overflow-y-auto max-h-[68vh]">
-      <div id="printable-kot-area" class="space-y-4">
-        
-        <!-- 1. ORIGINAL COPY (FOR GUEST / INVOICE) -->
-        <div id="kot-ticket-guest" class="kot-ticket-slip bg-white p-4 border border-dashed border-slate-300 rounded-xl font-mono text-xs shadow-xs text-slate-900">
-          <h3 class="text-center font-black text-sm tracking-wide">HOTEL SAGAR SONNET</h3>
-          <div class="center-sub text-center text-[11px] text-slate-500 font-semibold my-1">
-            Sea Breeze Dining &amp; Room Dining<br>
-            <strong class="text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200 inline-block mt-0.5" id="kot-guest-badge-header">*** ORIGINAL COPY (FOR GUEST) ***</strong>
-          </div>
-          <div class="divider-line border-b border-dashed border-slate-300 my-2"></div>
-          <div class="flex justify-between text-[11px]">
-            <span id="kot-guest-order-num"><strong>BILL: POS-2026-0001</strong></span>
-            <span id="kot-guest-time">Time: --:--</span>
-          </div>
-          <div class="text-[11px] mt-0.5"><strong>Destination:</strong> <span id="kot-guest-dest">Room 102</span></div>
-          <div class="text-[11px] mt-0.5"><strong>Guest / Host:</strong> <span id="kot-guest-name">In-House Guest</span></div>
-          <div class="text-[11px] mt-0.5" id="row-kot-guest-gstin" style="display:none;"><strong>GSTIN:</strong> <span id="kot-guest-gstin" class="font-bold font-mono text-indigo-900">--</span></div>
-          <div class="text-[11px] mt-0.5"><strong>Billing Mode:</strong> <span id="kot-guest-billing" class="font-bold text-indigo-700">Charged to Room Folio</span></div>
-          <div class="divider-line border-b border-dashed border-slate-300 my-2"></div>
-          <table class="w-full border-collapse text-left text-[11px]">
-            <thead>
-              <tr class="border-b border-slate-300">
-                <th class="py-1">Item</th>
-                <th class="text-center w-12 py-1">Qty</th>
-                <th class="text-right w-16 py-1" id="kot-guest-amount-header">Amount</th>
-              </tr>
-            </thead>
-            <tbody id="kot-guest-items-table" class="divide-y divide-slate-100">
-              <!-- Dynamic Guest Items -->
-            </tbody>
-          </table>
-          <div class="divider-line border-b border-dashed border-slate-300 my-2" id="divider-kot-guest-tax"></div>
-          <div id="kot-guest-tax-breakdown" class="space-y-1 text-[11px] text-slate-700">
-            <div class="flex justify-between font-medium">
-              <span>Subtotal:</span>
-              <span class="font-mono">₹ <span id="kot-guest-subtotal">0.00</span></span>
-            </div>
-            <div class="flex justify-between font-bold text-rose-700 hidden" id="row-kot-guest-discount">
-              <span>Food Discount (<span id="kot-guest-discount-rate">0%</span>):</span>
-              <span class="font-mono">- ₹ <span id="kot-guest-discount-amount">0.00</span></span>
-            </div>
-            <div class="flex justify-between font-medium text-slate-600" id="row-kot-guest-cgst">
-              <span>CGST (<span id="kot-guest-cgst-rate">2.5</span>%):</span>
-              <span class="font-mono">₹ <span id="kot-guest-cgst-amount">0.00</span></span>
-            </div>
-            <div class="flex justify-between font-medium text-slate-600" id="row-kot-guest-sgst">
-              <span>SGST (<span id="kot-guest-sgst-rate">2.5</span>%):</span>
-              <span class="font-mono">₹ <span id="kot-guest-sgst-amount">0.00</span></span>
-            </div>
-          </div>
-          <div class="divider-line border-b border-dashed border-slate-300 my-2" id="divider-kot-guest-total"></div>
-          <div class="flex justify-between font-black text-xs" id="row-kot-guest-totals">
-            <span>Total Qty: <span id="kot-guest-total-qty">0</span></span>
-            <span id="wrap-kot-guest-grand-total">Grand Total: ₹ <span id="kot-guest-grand-total">0.00</span></span>
-          </div>
-          <div id="kot-guest-unsettled-note" class="text-center font-bold text-[10px] text-amber-800 bg-amber-50 p-1.5 rounded border border-amber-200 mt-2" style="display:none;">
-            *** KITCHEN ORDER TICKET (KOT) • RATES SHOWN ON FINAL BILL ***
-          </div>
-          <div class="divider-line border-b border-dashed border-slate-300 my-2"></div>
-          <div id="kot-guest-notes-line" class="italic text-[10px] text-slate-600">
-            Instructions: None
-          </div>
-          <div class="divider-line border-b border-dashed border-slate-300 my-2"></div>
-          <div class="center-sub text-center text-[10px] text-slate-400 mt-1">Served by: Debashis Roy | Hotel Sagar Sonnet Dining</div>
-        </div>
-
-        <!-- Perforation / Tear Strip -->
-        <div id="kot-tear-strip" class="kot-tear-strip text-center py-2 text-[10px] text-slate-400 font-mono select-none">
-          - - - - - - - - - - - - - - - - - - - - - - - - - - -<br>
-          ✂ TEAR / CUT HERE (KITCHEN COPY BELOW) ✂<br>
-          - - - - - - - - - - - - - - - - - - - - - - - - - - -
-        </div>
-
-        <!-- 2. DUPLICATE COPY (FOR KITCHEN) -->
-        <div id="kot-ticket-kitchen" class="kot-ticket-slip bg-white p-4 border border-dashed border-amber-300 rounded-xl font-mono text-xs shadow-xs text-slate-900 bg-amber-50/20">
-          <h3 class="text-center font-black text-sm tracking-wide">HOTEL SAGAR SONNET</h3>
-          <div class="center-sub text-center text-[11px] text-slate-500 font-semibold my-1">
-            Kitchen Order Routing (KOT)<br>
-            <strong class="text-rose-700 bg-rose-50 px-2 py-0.5 rounded border border-rose-200 inline-block mt-0.5" id="kot-kitchen-badge-header">*** DUPLICATE COPY (FOR KITCHEN) ***</strong>
-          </div>
-          <div class="divider-line border-b border-dashed border-amber-300 my-2"></div>
-          <div class="flex justify-between text-[11px]">
-            <span id="kot-kitchen-order-num"><strong>KOT: POS-2026-0001</strong></span>
-            <span id="kot-kitchen-time">Time: --:--</span>
-          </div>
-          <div class="text-[11px] mt-0.5"><strong>Destination:</strong> <span id="kot-kitchen-dest" class="font-extrabold text-indigo-800">Room 102</span></div>
-          <div class="text-[11px] mt-0.5"><strong>Guest / Host:</strong> <span id="kot-kitchen-name">In-House Guest</span></div>
-          <div class="text-[11px] mt-0.5"><strong>Billing Mode:</strong> <span id="kot-kitchen-billing">Pending Settlement</span></div>
-          <div class="divider-line border-b border-dashed border-amber-300 my-2"></div>
-          <table class="w-full border-collapse text-left text-[11px]">
-            <thead>
-              <tr class="border-b border-slate-300">
-                <th class="py-1">Kitchen Preparation Item</th>
-                <th class="text-center w-16 py-1">Qty</th>
-              </tr>
-            </thead>
-            <tbody id="kot-kitchen-items-table" class="divide-y divide-slate-100">
-              <!-- Dynamic Kitchen Items -->
-            </tbody>
-          </table>
-          <div class="divider-line border-b border-dashed border-amber-300 my-2"></div>
-          <div class="flex justify-between font-black text-xs">
-            <span>Total Items / Qty:</span>
-            <span class="font-mono text-sm" id="kot-kitchen-total-qty">0</span>
-          </div>
-          <div class="divider-line border-b border-dashed border-amber-300 my-2"></div>
-          <div id="kot-kitchen-notes-line" class="text-[10.5px] font-bold text-amber-900 bg-amber-50 p-2 rounded-lg border border-amber-200">
-            Kitchen Instructions: None
-          </div>
-          <div class="divider-line border-b border-dashed border-amber-300 my-2"></div>
-          <div class="center-sub text-center text-[10px] text-slate-400 mt-1">Kitchen Order Routing | DUPLICATE KITCHEN COPY</div>
-        </div>
-
-      </div>
+      @include('pos.includes.thermal-ticket-body')
     </div>
     
     <!-- Modal Footer Actions -->
@@ -3348,15 +3235,23 @@
     doc.write('<!DOCTYPE html><html><' + 'head><' + 'title>Thermal Ticket</' + 'title><' + 'style>');
     doc.write(`
       @page { size: 80mm auto; margin: 2mm; }
-      body { font-family: 'Courier New', Courier, monospace, -apple-system; padding: 2mm; font-size: 11.5px; color: #000; margin: 0; background: #fff; }
-      .kot-ticket-slip { width: 100%; max-width: 310px; margin: 0 auto; page-break-inside: avoid; }
-      h3 { text-align: center; margin: 0 0 3px; font-size: 14px; font-weight: 900; }
-      .center-sub { text-align: center; font-size: 10.5px; margin: 3px 0; }
-      .divider-line { border-bottom: 1px dashed #000; margin: 6px 0; }
-      table { width: 100%; border-collapse: collapse; margin: 5px 0; font-size: 11px; }
-      th, td { padding: 3px 0; vertical-align: top; }
-      th { border-bottom: 1px dashed #000; font-weight: 800; }
-      .print-cut-line { text-align: center; font-family: monospace; font-size: 10px; margin: 12px 0; color: #555; }
+      body { font-family: Arial, Helvetica, sans-serif; padding: 2mm; font-size: 11px; color: #000; margin: 0; background: #fff; }
+      * { color: #000 !important; background: transparent !important; border-color: #000 !important; box-sizing: border-box; }
+      .kot-ticket-slip { width: 100%; max-width: 310px; margin: 0 auto; page-break-inside: avoid; border: none !important; padding: 0 !important; }
+      h3 { text-align: center; margin: 0 0 2px; font-size: 13.5px; font-weight: 700; text-transform: uppercase; }
+      .text-center { text-align: center; }
+      .text-right { text-align: right; }
+      .font-bold, .font-black { font-weight: 700; }
+      .font-mono { font-family: monospace; }
+      .flex { display: flex; }
+      .justify-between { justify-content: space-between; }
+      .hidden { display: none !important; }
+      .leading-tight { line-height: 1.3; }
+      .divider-line { border-bottom: 1px dashed #000; margin: 5px 0; }
+      table { width: 100%; border-collapse: collapse; margin: 4px 0; font-size: 11px; }
+      th, td { padding: 2.5px 0; vertical-align: top; }
+      th { border-bottom: 1px dashed #000; font-weight: 700; }
+      .print-cut-line { text-align: center; font-family: monospace; font-size: 10px; margin: 12px 0; }
     `);
     doc.write('</' + 'style></' + 'head><' + 'body>');
     doc.write(printHtml);

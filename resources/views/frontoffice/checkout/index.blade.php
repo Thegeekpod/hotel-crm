@@ -742,6 +742,12 @@
                     title="Print Food &amp; Dining Bill Only">
               <i class="fa-solid fa-utensils text-amber-200"></i> Food Bill Only
             </button>
+            <button type="button" 
+                    onclick="printFolioInvoice('extra')" 
+                    class="py-1.5 px-3 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-extrabold text-xs inline-flex items-center gap-1.5 shadow-xs transition cursor-pointer border-none"
+                    title="Print Extra Services Bill Only">
+              <i class="fa-solid fa-bell-concierge text-slate-300"></i> Extra Services Bill
+            </button>
           </div>
         </div>
 
@@ -945,6 +951,9 @@
           </button>
           <button type="button" id="fmdl-footer-print-food" class="btn-ui-secondary py-1.5 px-2.5 rounded-lg border border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100 font-bold text-xs inline-flex items-center gap-1 cursor-pointer" onclick="printFolioInvoice('food')" title="Print Food Bill Only">
             <i class="fa-solid fa-utensils"></i> Food Bill
+          </button>
+          <button type="button" class="btn-ui-secondary py-1.5 px-2.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 font-bold text-xs inline-flex items-center gap-1 cursor-pointer" onclick="printFolioInvoice('extra')" title="Print Extra Services Bill Only">
+            <i class="fa-solid fa-bell-concierge"></i> Extra Services
           </button>
         </div>
 
@@ -2677,6 +2686,24 @@
   function printFolioInvoice(mode = 'combined', customFolio = null) {
     const f = customFolio || activeFolioData;
     if (!f) return;
+    if (typeof window.buildSagarSonnetBillDocument === 'function') {
+      const built = window.buildSagarSonnetBillDocument(f, mode);
+      let iframe = document.getElementById('folio-print-frame');
+      if (iframe) iframe.remove();
+      iframe = document.createElement('iframe');
+      iframe.id = 'folio-print-frame';
+      iframe.style.cssText = 'position:fixed;top:-9999px;left:-9999px;width:1px;height:1px;border:none;opacity:0;';
+      document.body.appendChild(iframe);
+      const doc = iframe.contentWindow.document;
+      doc.open();
+      doc.write('<!DOCTYPE html><html><' + 'head><title>Tax Invoice - ' + escapeHtml(f.folio_number || f.id) + '</title><style>' + built.styles + '</style></' + 'head><' + 'body>' + built.html + '</' + 'body></html>');
+      doc.close();
+      setTimeout(function() {
+        try { iframe.contentWindow.focus(); iframe.contentWindow.print(); } catch (err) { console.error('Print iframe error:', err); }
+        setTimeout(function() { if (iframe && iframe.parentNode) iframe.parentNode.removeChild(iframe); }, 2500);
+      }, 200);
+      return;
+    }
     const pg = f.primary_guest || {};
     const balance = Number(f.balance || 0);
 

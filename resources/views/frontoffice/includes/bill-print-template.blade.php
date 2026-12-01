@@ -1,0 +1,582 @@
+<script>
+  /**
+   * Shared Normal Black & White Tax Invoice Builder (Hotel Sagar Sonnet)
+   * Modes:
+   *  - 'combined' : All Bill (Room + Food + Extra Services) with separate Room/Food/Extra GST split (CGST = GST/2, SGST = GST/2)
+   *  - 'room'     : Room Stay Separate Bill
+   *  - 'food'     : Food & Restaurant Separate Bill
+   *  - 'extra'    : Extra Services Separate Bill
+   */
+  window.buildSagarSonnetBillDocument = function (f, mode = 'combined') {
+    const esc = (str) => {
+      if (str === null || str === undefined) return '';
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m]));
+    };
+    const r2 = (n) => Math.round((Number(n || 0) + Number.EPSILON) * 100) / 100;
+    const fmt = (num) => r2(num).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    const numberToWordsINR = (num) => {
+      const n = Math.round(Number(num || 0));
+      if (n <= 0) return 'Rupees Zero Only';
+      const a = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+      const b = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+      const two = (v) => v < 20 ? a[v] : b[Math.floor(v / 10)] + (v % 10 ? ' ' + a[v % 10] : '');
+      const three = (v) => (Math.floor(v / 100) ? a[Math.floor(v / 100)] + ' Hundred' + (v % 100 ? ' ' : '') : '') + (v % 100 ? two(v % 100) : '');
+      let rem = n, parts = [];
+      const crore = Math.floor(rem / 10000000); rem %= 10000000;
+      const lakh = Math.floor(rem / 100000); rem %= 100000;
+      const thou = Math.floor(rem / 1000); rem %= 1000;
+      if (crore) parts.push(three(crore) + ' Crore');
+      if (lakh) parts.push(two(lakh) + ' Lakh');
+      if (thou) parts.push(two(thou) + ' Thousand');
+      if (rem) parts.push(three(rem));
+      return 'Rupees ' + parts.join(' ').trim() + ' and Zero Paise Only';
+    };
+
+    const pg = f.primary_guest || {};
+    const balance = r2(f.balance || 0);
+    const isPreSettlement = balance > 0.01 && !['settlement done', 'settled', 'checked out'].includes((f.status || '').toLowerCase());
+
+    const isExtraOrder = o => Boolean(
+      o.is_extra_service ||
+      o.order_type === 'extra_service' ||
+      (o.items && o.items.some(it => it.hotel_service_id)) ||
+      (o.served_by && o.served_by !== 'POS Cashier' && !o.table_number)
+    );
+    const activeOrders = (f.room_service_orders || []).filter(o => (o.order_status || '').toLowerCase() !== 'cancelled');
+    const foodOrders = activeOrders.filter(o => !isExtraOrder(o));
+    const extraOrders = activeOrders.filter(isExtraOrder);
+
+    const roomNumbers = (f.rooms || []).map(r => r.room_number).filter(Boolean).join(', ') || '-';
+    const companyName = pg.company_name || pg.company || f.company?.name || '';
+    const companyGstin = pg.company_gst || f.company?.gstin || '';
+    const invDate = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    const invDateTime = new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    const logoUrl = @json(asset('bill-logo.png'));
+    const preparedBy = @json(auth()->user()->name ?? 'Front Desk');
+
+    // Helper: compute dynamic taxable, tax, CGST (tax/2), SGST (tax/2) for a list of service/food orders
+    const summarizeOrders = (ordersList) => {
+      let rawSub = 0, disc = 0, tax = 0, total = 0, qty = 0;
+      ordersList.forEach(o => {
+        const oSub = Number(o.subtotal || 0);
+        const oDisc = Number(o.discount_amount || 0);
+        const oTax = Number(o.tax_amount || 0);
+        const oTot = Number(o.total_amount || 0);
+        rawSub += oSub > 0 ? oSub : Math.max(0, oTot - oTax + oDisc);
+        disc += oDisc;
+        tax += oTax;
+        total += oTot;
+        if (o.items && o.items.length > 0) {
+          o.items.forEach(it => { qty += Number(it.quantity || 1); });
+        } else {
+          qty += 1;
+        }
+      });
+      const sgst = r2(tax / 2);
+      const cgst = r2(tax - sgst);
+      const taxable = Math.max(0, r2(total - tax));
+      const fullPct = taxable > 0 ? r2((tax / taxable) * 100) : 0;
+      const halfPct = r2(fullPct / 2).toFixed(2);
+      return { rawSub: r2(rawSub), disc: r2(disc), tax: r2(tax), sgst, cgst, taxable, total: r2(total), qty, halfPct };
+    };
+
+    const foodSum = summarizeOrders(foodOrders);
+    const extraSum = summarizeOrders(extraOrders);
+
+    // =========================================================================
+    // SEPARATE BILL LAYOUT (Food or Extra Services - matching Image 3)
+    // =========================================================================
+    if (mode === 'food' || mode === 'extra') {
+      const targetOrders = mode === 'food' ? foodOrders : extraOrders;
+      const targetSum = mode === 'food' ? foodSum : extraSum;
+      const hsnCode = mode === 'food' ? '996331' : '999711';
+      const billSubTitle = mode === 'food' ? 'FOOD & RESTAURANT BILL' : 'HOTEL EXTRA SERVICES BILL';
+
+      let itemRows = '';
+      targetOrders.forEach(o => {
+        if (o.items && o.items.length > 0) {
+          o.items.forEach(it => {
+            const qty = Number(it.quantity || 1);
+            const rate = Number(it.price || it.unit_price || 0);
+            const lineAmt = Number(it.subtotal || (qty * rate));
+            itemRows += `
+              <tr>
+                <td>${esc(it.item_name || it.name || 'Item')} <span style="font-size:9.5px;">(${esc(o.order_number || '')})</span></td>
+                <td class="num">${qty}</td>
+                <td class="num">${fmt(rate)}</td>
+                <td class="num">${fmt(lineAmt)}</td>
+              </tr>`;
+          });
+        } else {
+          const lineAmt = Number(o.subtotal || o.total_amount || 0);
+          itemRows += `
+            <tr>
+              <td>${esc(o.order_number || 'Order')} - ${esc(o.order_type || 'Service')}</td>
+              <td class="num">1</td>
+              <td class="num">${fmt(lineAmt)}</td>
+              <td class="num">${fmt(lineAmt)}</td>
+            </tr>`;
+        }
+      });
+
+      if (!itemRows) {
+        itemRows = `<tr><td colspan="4" style="text-align:center; padding:12px;">No ${mode === 'food' ? 'food / restaurant' : 'extra service'} charges recorded.</td></tr>`;
+      }
+
+      const cfd = f.corporate_food_discount || {};
+      const corpFoodDisc = mode === 'food' ? r2(cfd.amount !== undefined ? cfd.amount : (f.total_food_discount || 0)) : 0;
+      const foodAdvUsed = (mode === 'food' && f.food_advance && f.food_advance.has_food_advance) ? r2(f.food_advance.used_amount || 0) : 0;
+      const paidDirect = mode === 'food' ? r2(f.food_paid_direct || 0) : r2(f.extra_paid_direct || 0);
+
+      // Dynamic GST split (GST / 2 into SGST and CGST)
+      const sepSgst = targetSum.sgst;
+      const sepCgst = targetSum.cgst;
+      const sepHalfPct = targetSum.halfPct;
+      const totalBeforeAdjust = targetSum.total;
+      const finalPayable = mode === 'food'
+        ? r2(f.food_balance !== undefined ? f.food_balance : Math.max(0, totalBeforeAdjust - corpFoodDisc - foodAdvUsed))
+        : r2(f.extra_services_balance !== undefined ? f.extra_services_balance : totalBeforeAdjust);
+
+      const html = `
+        <div class="sep-wrap">
+          <div class="sep-header">
+            <img src="${logoUrl}" alt="Hotel Logo" class="sep-logo">
+            <div class="h-name">HOTEL SAGAR SONNET</div>
+            <div>A unit of Narshima Infrastructure Inn Pvt.Ltd</div>
+            <div>H.P.L.Link Road, Manjushree, Basudevpur, Haldia</div>
+            <div>Purba Medinipur, West Bengal - 721602</div>
+            <div>Phone: 9564900677 / 377 / 277</div>
+            <div>www.hotelsagarsonnet.com</div>
+            <div>hotelsagarsonnet777@gmail.com</div>
+            <div style="margin-top:6px;">GST # 19AAHCN4907F1ZD</div>
+            <div style="font-weight:700; margin-top:2px;">${isPreSettlement ? 'PROFORMA TAX INVOICE' : 'TAX INVOICE'} (${billSubTitle})</div>
+          </div>
+
+          <div class="sep-rule"></div>
+
+          <table class="sep-meta">
+            <tr><td class="lbl">Invoice No.</td><td>: ${esc(f.folio_number || 'FOL-' + f.id)}/${mode === 'food' ? 'FB' : 'EB'}</td></tr>
+            <tr><td class="lbl">Date</td><td>: ${invDateTime}</td></tr>
+            <tr><td class="lbl">Guest</td><td>: ${esc(pg.name || 'In-House Guest')}</td></tr>
+            <tr><td class="lbl">Room No</td><td>: ${esc(roomNumbers)}</td></tr>
+            ${companyName ? `<tr><td class="lbl">Company Name</td><td>: ${esc(companyName)}</td></tr>` : ''}
+            ${companyGstin ? `<tr><td class="lbl">GST #</td><td>: ${esc(companyGstin)}</td></tr>` : ''}
+            <tr><td class="lbl">HSN/SAC Code</td><td>: ${hsnCode}</td></tr>
+          </table>
+
+          <table class="sep-items">
+            <thead>
+              <tr>
+                <th>Item Name</th>
+                <th class="num" style="width:45px;">Qty</th>
+                <th class="num" style="width:75px;">Rate</th>
+                <th class="num" style="width:90px;">Amount</th>
+              </tr>
+            </thead>
+            <tbody>${itemRows}</tbody>
+          </table>
+
+          <table class="sep-totals">
+            <tr>
+              <td>Sub Total (Taxable)</td>
+              <td class="num" style="width:45px;">${targetSum.qty}</td>
+              <td class="num" style="width:90px;">${fmt(targetSum.taxable)}</td>
+            </tr>
+            ${targetSum.disc > 0 ? `<tr><td>Order Discount</td><td></td><td class="num">- ${fmt(targetSum.disc)}</td></tr>` : ''}
+            <tr>
+              <td>State GST (SGST) &nbsp;&nbsp; ${sepHalfPct}%</td>
+              <td></td>
+              <td class="num">${fmt(sepSgst)}</td>
+            </tr>
+            <tr>
+              <td>Central GST (CGST) &nbsp; ${sepHalfPct}%</td>
+              <td></td>
+              <td class="num">${fmt(sepCgst)}</td>
+            </tr>
+            ${corpFoodDisc > 0 ? `<tr><td>Less: Corporate Food Discount</td><td></td><td class="num">- ${fmt(corpFoodDisc)}</td></tr>` : ''}
+            ${foodAdvUsed > 0 ? `<tr><td>Less: Company Food Advance</td><td></td><td class="num">- ${fmt(foodAdvUsed)}</td></tr>` : ''}
+            ${paidDirect > 0 ? `<tr><td>Less: Already Paid Direct</td><td></td><td class="num">- ${fmt(paidDirect)}</td></tr>` : ''}
+          </table>
+
+          <div class="sep-grand">
+            Total Amount : ₹ ${fmt(finalPayable)}
+          </div>
+
+          <div class="sep-footer">
+            <div>Guest Name : ${esc(pg.name || 'In-House Guest')}</div>
+            <div>Room Number : ${esc(roomNumbers)}</div>
+            <div style="margin-top:16px;">Signature : _________________________________</div>
+          </div>
+        </div>
+      `;
+
+      const styles = `
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        @page { size: A4 portrait; margin: 12mm 14mm; }
+        body { font-family: Arial, Helvetica, sans-serif; color: #000; background: #fff; font-size: 11.5px; line-height: 1.45; }
+        .sep-wrap { width: 100%; max-width: 720px; margin: 0 auto; color: #000; }
+        .sep-header { text-align: center; font-size: 11px; line-height: 1.4; margin-bottom: 8px; }
+        .sep-logo { width: 54px; height: 54px; object-fit: contain; display: block; margin: 0 auto 4px; }
+        .sep-header .h-name { font-size: 15px; font-weight: 700; letter-spacing: 0.4px; }
+        .sep-rule { border-top: 1px dashed #000; margin: 8px 0; }
+        .sep-meta { width: 100%; border-collapse: collapse; font-size: 11px; margin-bottom: 10px; }
+        .sep-meta td { padding: 1.5px 0; vertical-align: top; }
+        .sep-meta td.lbl { width: 130px; font-weight: 600; }
+        .sep-items { width: 100%; border-collapse: collapse; font-size: 11px; margin-bottom: 8px; }
+        .sep-items th { border-top: 1px dashed #000; border-bottom: 1px dashed #000; padding: 5px 4px; text-align: left; font-weight: 700; }
+        .sep-items td { padding: 4px; vertical-align: top; }
+        .sep-items th.num, .sep-items td.num, .sep-totals td.num { text-align: right; font-variant-numeric: tabular-nums; }
+        .sep-totals { width: 100%; border-collapse: collapse; border-top: 1px dashed #000; font-size: 11px; }
+        .sep-totals td { padding: 3px 4px; }
+        .sep-grand { text-align: right; font-size: 13px; font-weight: 700; margin: 10px 0 18px; padding-top: 6px; border-top: 1px dashed #000; }
+        .sep-footer { font-size: 11px; line-height: 1.7; margin-top: 10px; }
+      `;
+      return { html, styles };
+    }
+
+    // =========================================================================
+    // COMBINED / ROOM A4 TAX INVOICE (matching Image 1 - Black & White + Logo)
+    // =========================================================================
+    const nights = Number(f.total_nights || 1);
+    const grossRoom = r2(f.room_total_amount !== undefined ? f.room_total_amount : (f.total_amount || 0));
+    const discAmt = r2(f.discount_amount || 0);
+    const discPct = Number(f.discount_percentage || 0);
+    const roomGstAmt = r2(f.gst_amount || 0);
+    const roomGstPct = Number(f.gst_percentage || 0);
+    const roomPayable = r2(f.room_payable_amount !== undefined ? f.room_payable_amount : (f.payable_amount || 0));
+    const roomTaxable = Math.max(0, r2(roomPayable - roomGstAmt));
+    const roomSgst = r2(roomGstAmt / 2);
+    const roomCgst = r2(roomGstAmt - roomSgst);
+    const roomHalfPct = roomGstPct > 0 ? (roomGstPct / 2).toFixed(2) : '0.00';
+
+    const advancePaid = r2(f.advance_amount || 0);
+    const totalPaid = r2(f.total_paid || 0);
+
+    const cfd = f.corporate_food_discount || {};
+    const allFoodDiscount = r2(cfd.amount !== undefined ? cfd.amount : (f.total_food_discount || 0));
+    const foodAdvUsed = (f.food_advance && f.food_advance.has_food_advance) ? r2(f.food_advance.used_amount || 0) : 0;
+    const foodAdvUnused = (f.food_advance && f.food_advance.has_food_advance) ? r2(f.food_advance.unused_advance || 0) : 0;
+
+    // Build itemized ledger rows (Date | Description | HSN/SAC | Charge | Credit)
+    let ledgerRows = '';
+    const checkinDateShort = f.checkin_date_fmt || invDate;
+
+    (f.rooms || []).forEach(r => {
+      const rate = Number(r.rate || 0);
+      const roomTot = r2(rate * nights);
+      ledgerRows += `
+        <tr>
+          <td>${esc(checkinDateShort)}</td>
+          <td>Room Tariff - ${esc(r.room_number)} (${esc(r.category || '')}${nights > 1 ? ` &times; ${nights} Nights` : ''})</td>
+          <td class="num">996311</td>
+          <td class="num">${fmt(roomTot)}</td>
+          <td class="num">0.00</td>
+        </tr>`;
+    });
+
+    if (mode === 'combined') {
+      activeOrders.forEach(o => {
+        const isEx = isExtraOrder(o);
+        const hsn = isEx ? '999711' : '996331';
+        const dt = o.created_at_fmt || checkinDateShort;
+        const subExclTax = Math.max(0, r2(Number(o.total_amount || 0) - Number(o.tax_amount || 0)));
+        ledgerRows += `
+          <tr>
+            <td>${esc(dt)}</td>
+            <td>${isEx ? 'Extra Service' : 'Restaurant / Food'} (${esc(o.order_number || '')})</td>
+            <td class="num">${hsn}</td>
+            <td class="num">${fmt(subExclTax)}</td>
+            <td class="num">0.00</td>
+          </tr>`;
+      });
+    }
+
+    if (discAmt > 0) {
+      ledgerRows += `
+        <tr>
+          <td>${esc(invDate)}</td>
+          <td>Special Room Discount (${discPct}%)</td>
+          <td class="num">-</td>
+          <td class="num">0.00</td>
+          <td class="num">${fmt(discAmt)}</td>
+        </tr>`;
+    }
+    if (mode === 'combined' && allFoodDiscount > 0) {
+      ledgerRows += `
+        <tr>
+          <td>${esc(invDate)}</td>
+          <td>Corporate Food Discount (${esc(cfd.label || '')})</td>
+          <td class="num">-</td>
+          <td class="num">0.00</td>
+          <td class="num">${fmt(allFoodDiscount)}</td>
+        </tr>`;
+    }
+    if (mode === 'combined' && foodAdvUsed > 0) {
+      ledgerRows += `
+        <tr>
+          <td>${esc(invDate)}</td>
+          <td>Company Food Advance Covered</td>
+          <td class="num">-</td>
+          <td class="num">0.00</td>
+          <td class="num">${fmt(foodAdvUsed)}</td>
+        </tr>`;
+    }
+    if (mode === 'combined' && foodAdvUnused > 0) {
+      ledgerRows += `
+        <tr>
+          <td>${esc(invDate)}</td>
+          <td>Unused Food Advance Credit</td>
+          <td class="num">-</td>
+          <td class="num">0.00</td>
+          <td class="num">${fmt(foodAdvUnused)}</td>
+        </tr>`;
+    }
+
+    // Separate Tax Summary rows: Room GST != Food GST != Extra Services GST, each split by /2 into SGST & CGST
+    const taxSlabs = [];
+    if (roomTaxable > 0 || roomGstAmt > 0) {
+      taxSlabs.push({
+        label: 'Room',
+        sgstPct: roomHalfPct,
+        cgstPct: roomHalfPct,
+        taxable: roomTaxable,
+        sgst: roomSgst,
+        cgst: roomCgst,
+        tax: roomGstAmt
+      });
+    }
+    if (mode === 'combined' && (foodSum.taxable > 0 || foodSum.tax > 0)) {
+      taxSlabs.push({
+        label: 'Food',
+        sgstPct: foodSum.halfPct,
+        cgstPct: foodSum.halfPct,
+        taxable: foodSum.taxable,
+        sgst: foodSum.sgst,
+        cgst: foodSum.cgst,
+        tax: foodSum.tax
+      });
+    }
+    if (mode === 'combined' && (extraSum.taxable > 0 || extraSum.tax > 0)) {
+      taxSlabs.push({
+        label: 'Extra',
+        sgstPct: extraSum.halfPct,
+        cgstPct: extraSum.halfPct,
+        taxable: extraSum.taxable,
+        sgst: extraSum.sgst,
+        cgst: extraSum.cgst,
+        tax: extraSum.tax
+      });
+    }
+
+    let taxRowsHtml = '';
+    taxSlabs.forEach(t => {
+      taxRowsHtml += `
+        <tr>
+          <td>${t.label}</td>
+          <td>${t.sgstPct}%</td>
+          <td>${t.cgstPct}%</td>
+          <td class="num">${fmt(t.taxable)}</td>
+          <td class="num">${fmt(t.tax)}</td>
+        </tr>`;
+    });
+
+    const totalTaxableSum = r2(taxSlabs.reduce((s, t) => s + t.taxable, 0));
+    const totalSgstSum = r2(taxSlabs.reduce((s, t) => s + t.sgst, 0));
+    const totalCgstSum = r2(taxSlabs.reduce((s, t) => s + t.cgst, 0));
+
+    let gstSummaryRowsHtml = '';
+    if (taxSlabs.length === 1) {
+      gstSummaryRowsHtml = `
+        <tr><td>Add SGST ${taxSlabs[0].sgstPct}%</td><td class="num">${fmt(totalSgstSum)}</td></tr>
+        <tr><td>Add CGST ${taxSlabs[0].cgstPct}%</td><td class="num">${fmt(totalCgstSum)}</td></tr>
+      `;
+    } else if (taxSlabs.length > 1) {
+      taxSlabs.forEach(t => {
+        gstSummaryRowsHtml += `
+          <tr><td>Add ${t.label} SGST ${t.sgstPct}%</td><td class="num">${fmt(t.sgst)}</td></tr>
+          <tr><td>Add ${t.label} CGST ${t.cgstPct}%</td><td class="num">${fmt(t.cgst)}</td></tr>
+        `;
+      });
+    } else {
+      gstSummaryRowsHtml = `
+        <tr><td>Add SGST 0.00%</td><td class="num">0.00</td></tr>
+        <tr><td>Add CGST 0.00%</td><td class="num">0.00</td></tr>
+      `;
+    }
+
+    const invoiceTotal = mode === 'room'
+      ? roomPayable
+      : r2(f.effective_payable !== undefined ? f.effective_payable : (roomPayable + Number(f.total_room_service_charges || 0)));
+    const displayPaid = mode === 'room' ? Math.min(totalPaid, invoiceTotal) : totalPaid;
+    const displayBalance = mode === 'room'
+      ? r2(f.room_balance !== undefined ? f.room_balance : Math.max(0, invoiceTotal - advancePaid))
+      : balance;
+
+    let settlementText = 'Direct Payment';
+    if (f.settlements_history && f.settlements_history.length > 0) {
+      settlementText = f.settlements_history.map(s => `${esc(s.payment_mode || 'Cash')} ${fmt(s.amount || s.paid_amount)}`).join(', ');
+    } else if (advancePaid > 0) {
+      settlementText = `Advance Paid ${fmt(advancePaid)}`;
+    }
+
+    const invoiceTitle = isPreSettlement ? 'PROFORMA TAX INVOICE' : 'TAX INVOICE';
+    const recipientTag = mode === 'room' ? 'ROOM STAY BILL ONLY' : 'ORIGINAL FOR RECIPIENT';
+
+    const html = `
+      <div class="a4-wrap">
+        <div class="a4-header">
+          <div class="a4-logo-box">
+            <img src="${logoUrl}" alt="Hotel Sagar Sonnet Logo">
+          </div>
+          <div class="a4-hotel-info">
+            <div class="h-name">HOTEL SAGAR SONNET</div>
+            <div class="h-unit">A unit of Narshima Infrastructure Inn Pvt.Ltd</div>
+            <div>H.P.L.Link Road, Manjushree, Basudevpur, Haldia</div>
+            <div>Purba Medinipur, West Bengal - 721602</div>
+            <div>Phone : 9564900677 / 377 / 277</div>
+            <div>www.hotelsagarsonnet.com</div>
+            <div>Email : hotelsagarsonnet777@gmail.com</div>
+          </div>
+          <div class="a4-logo-spacer"></div>
+        </div>
+
+        <div class="a4-title-bar">
+          <div>GST # 19AAHCN4907F1ZD</div>
+          <div class="t-center">${invoiceTitle}</div>
+          <div class="t-right">${recipientTag}</div>
+        </div>
+
+        <div class="a4-meta-box">
+          <table class="a4-meta-left">
+            <tr><td class="lbl">Room No</td><td>: <strong>${esc(roomNumbers)}</strong></td></tr>
+            <tr><td class="lbl">Invoice No.</td><td>: <strong>${esc(f.folio_number || 'FOL-' + f.id)}</strong></td></tr>
+            <tr><td class="lbl">Check-in ID</td><td>: ${esc(f.reserve_id || ('RES-' + f.id))}</td></tr>
+            <tr><td class="lbl">Guest Name</td><td>: <strong>${esc(pg.name || 'In-House Guest')}</strong></td></tr>
+            <tr><td class="lbl">Company Name</td><td>: <strong>${esc(companyName || '-')}</strong></td></tr>
+            <tr><td class="lbl">Address</td><td>: ${esc(pg.address || '-')}</td></tr>
+            <tr><td class="lbl">Phone</td><td>: ${esc(pg.mobile || '-')}</td></tr>
+            <tr><td class="lbl">GST #</td><td>: ${esc(companyGstin || '-')}</td></tr>
+            <tr><td class="lbl">Place of supply</td><td>: WEST BENGAL - 19</td></tr>
+          </table>
+          <table class="a4-meta-right">
+            <tr><td class="lbl">Page</td><td>: 1</td></tr>
+            <tr><td class="lbl">Date</td><td>: ${invDate}</td></tr>
+            <tr><td class="lbl">Pax</td><td>: ${esc(String(f.total_guests_count || 1))}</td></tr>
+            <tr><td class="lbl">Check In</td><td>: ${esc(f.checkin_date_fmt || '')} ${esc(f.checkin_time_fmt || '')}</td></tr>
+            <tr><td class="lbl">Check Out</td><td>: ${esc(f.checkout_date_fmt || '')} ${esc(f.checkout_time_fmt || '')}</td></tr>
+            <tr><td class="lbl">No. of Day(s)</td><td>: ${nights}</td></tr>
+            <tr><td class="lbl">Pay Inst.</td><td>: ${esc(f.reservation_mode || 'Direct Payment')}</td></tr>
+          </table>
+        </div>
+
+        <div class="a4-ledger-box">
+          <table class="a4-ledger">
+            <thead>
+              <tr>
+                <th style="width:95px;">Date</th>
+                <th>Description</th>
+                <th class="num" style="width:75px;">HSN/SAC</th>
+                <th class="num" style="width:95px;">Charge</th>
+                <th class="num" style="width:85px;">Credit</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${ledgerRows}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="a4-summary-box">
+          <div class="a4-sum-left">
+            <table class="a4-tax-tbl">
+              <tr>
+                <th>Type</th>
+                <th>SGST%</th>
+                <th>CGST%</th>
+                <th class="num">Amount</th>
+                <th class="num">Tax Amt.</th>
+              </tr>
+              ${taxRowsHtml}
+            </table>
+            <div class="a4-settle">
+              <strong>Settlement Details:</strong><br>
+              ${settlementText}
+            </div>
+          </div>
+          <div class="a4-sum-right">
+            <table class="a4-tot-tbl">
+              <tr><td>Gross Amount</td><td class="num">${fmt(totalTaxableSum)}</td></tr>
+              ${gstSummaryRowsHtml}
+              ${mode === 'combined' && (allFoodDiscount + foodAdvUsed + foodAdvUnused) > 0 ? `<tr><td>Less Food Credits / Disc.</td><td class="num">- ${fmt(allFoodDiscount + foodAdvUsed + foodAdvUnused)}</td></tr>` : ''}
+              <tr class="bold-row"><td>Invoice Amount</td><td class="num">${fmt(invoiceTotal)}</td></tr>
+              <tr><td>Less Advance / Paid</td><td class="num">${fmt(displayPaid)}</td></tr>
+              <tr class="bold-row"><td>Balance</td><td class="num">${fmt(displayBalance)}</td></tr>
+            </table>
+          </div>
+        </div>
+
+        <div class="a4-words">
+          <strong>Amount in Words :</strong> ${numberToWordsINR(invoiceTotal)}
+        </div>
+
+        <div class="a4-decl">
+          <div>Prepared By: ${esc(preparedBy)}</div>
+          <div style="font-size:9px; margin-top:3px; line-height:1.35;">
+            I AGREE THAT I AM RESPONSIBLE FOR THE FULL PAYMENT OF THIS INVOICE, IN THE EVENT IT IS NOT PAID BY THE COMPANY, ORGANISATION OR PERSON INDICATED ABOVE.
+          </div>
+        </div>
+
+        <div class="a4-sign-row">
+          <div>GUEST SIGNATURE</div>
+          <div style="font-weight:700; font-size:12px;">Thank you for staying with us.</div>
+          <div>CASHIER / FO SIGNATURE</div>
+        </div>
+      </div>
+    `;
+
+    const styles = `
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      @page { size: A4 portrait; margin: 10mm 12mm; }
+      body { font-family: Arial, Helvetica, sans-serif; color: #000; background: #fff; font-size: 11px; line-height: 1.4; }
+      .a4-wrap { width: 100%; max-width: 780px; margin: 0 auto; color: #000; }
+      .a4-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 6px; }
+      .a4-logo-box { width: 85px; flex-shrink: 0; }
+      .a4-logo-box img { width: 76px; height: 76px; object-fit: contain; display: block; }
+      .a4-logo-spacer { width: 85px; flex-shrink: 0; }
+      .a4-hotel-info { flex: 1; text-align: center; font-size: 10.5px; line-height: 1.35; }
+      .a4-hotel-info .h-name { font-size: 15px; font-weight: 700; letter-spacing: 0.4px; }
+      .a4-hotel-info .h-unit { font-weight: 700; }
+      .a4-title-bar { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #000; border-bottom: 1px solid #000; padding: 3px 4px; font-size: 10.5px; font-weight: 700; }
+      .a4-title-bar .t-center { font-size: 12px; text-align: center; }
+      .a4-title-bar .t-right { text-align: right; }
+      .a4-meta-box { display: flex; justify-content: space-between; gap: 16px; border-left: 1px solid #000; border-right: 1px solid #000; border-bottom: 1px solid #000; padding: 6px 8px; }
+      .a4-meta-left { width: 58%; border-collapse: collapse; font-size: 10.5px; }
+      .a4-meta-right { width: 40%; border-collapse: collapse; font-size: 10.5px; }
+      .a4-meta-left td, .a4-meta-right td { padding: 1.5px 2px; vertical-align: top; }
+      .a4-meta-left td.lbl { width: 105px; }
+      .a4-meta-right td.lbl { width: 85px; }
+      .a4-ledger-box { border-left: 1px solid #000; border-right: 1px solid #000; border-bottom: 1px solid #000; min-height: 210px; }
+      .a4-ledger { width: 100%; border-collapse: collapse; font-size: 10.5px; }
+      .a4-ledger th { border-bottom: 1px solid #000; padding: 4px 6px; text-align: left; font-weight: 700; }
+      .a4-ledger td { padding: 3.5px 6px; vertical-align: top; }
+      .num { text-align: right; font-variant-numeric: tabular-nums; }
+      .a4-summary-box { display: flex; justify-content: space-between; border-left: 1px solid #000; border-right: 1px solid #000; border-bottom: 1px solid #000; padding: 6px 8px; gap: 16px; }
+      .a4-sum-left { width: 54%; display: flex; flex-direction: column; justify-content: space-between; }
+      .a4-sum-right { width: 44%; }
+      .a4-tax-tbl { width: 100%; border-collapse: collapse; font-size: 10px; margin-bottom: 8px; }
+      .a4-tax-tbl th, .a4-tax-tbl td { padding: 2px 4px; text-align: left; }
+      .a4-tax-tbl th.num, .a4-tax-tbl td.num { text-align: right; }
+      .a4-settle { font-size: 10.5px; line-height: 1.4; }
+      .a4-tot-tbl { width: 100%; border-collapse: collapse; font-size: 10.5px; }
+      .a4-tot-tbl td { padding: 2px 4px; }
+      .a4-tot-tbl tr.bold-row td { font-weight: 700; }
+      .a4-words { border-left: 1px solid #000; border-right: 1px solid #000; border-bottom: 1px solid #000; padding: 4px 8px; font-size: 10.5px; }
+      .a4-decl { padding: 6px 4px; font-size: 10px; }
+      .a4-sign-row { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 28px; padding: 0 4px; font-size: 10px; font-weight: 700; }
+      @media print { body { padding: 0; } }
+    `;
+
+    return { html, styles };
+  };
+</script>

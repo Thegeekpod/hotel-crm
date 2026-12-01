@@ -1337,6 +1337,7 @@
     window.pmsAddGuestRoute = "{{ route('frontoffice.room.add-guest') }}";
   </script>
 
+  @include('frontoffice.includes.bill-print-template')
   @include('frontoffice.includes.script')
   @stack('scripts')
 

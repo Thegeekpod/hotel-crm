@@ -12,61 +12,61 @@
 @endif
 
     <!-- Modal / Page Header -->
-    <div class="bg-gradient-to-r from-rose-600 via-rose-700 to-indigo-700 text-white px-4 py-3 sm:px-6 sm:py-3.5 flex justify-between items-center shrink-0">
-      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+    <div class="bg-white border-b border-slate-200 px-4 py-3.5 sm:px-6 flex justify-between items-center shrink-0">
+      <div class="flex items-center gap-3 min-w-0">
         @if($isPage)
-          <a href="{{ route('frontoffice.checkout') }}" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center text-sm sm:text-base text-white shadow-xs shrink-0 transition-all" title="Back to Checkout">
+          <a href="{{ route('frontoffice.checkout') }}" class="w-9 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-xs text-slate-700 shrink-0 transition-colors" title="Back to Checkout">
             <i class="fa-solid fa-arrow-left"></i>
           </a>
         @else
-          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/20 flex items-center justify-center text-base sm:text-lg text-white shadow-xs shrink-0">
+          <div class="w-9 h-9 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-sm text-slate-700 shrink-0">
             <i class="fa-solid fa-bolt"></i>
           </div>
         @endif
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
-            <h3 class="text-sm sm:text-base font-black text-white tracking-tight m-0 leading-tight truncate">Direct Checkout & Settlement</h3>
-            <span id="dcm-header-status-badge" class="hidden text-[10px] font-black px-2 py-0.5 rounded-full bg-white/25 text-white uppercase tracking-wide shrink-0">-</span>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight m-0 leading-tight truncate">Direct Checkout &amp; Settlement</h3>
+            <span id="dcm-header-status-badge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 uppercase tracking-wide shrink-0">-</span>
           </div>
-          <p class="text-[10px] sm:text-xs text-white/80 font-medium mt-0.5 m-0 leading-tight truncate">
-            Instant lookup by Room, Booking #, or Phone &bull; Complete Stay, POS, Room Services & GST Settlement
+          <p class="text-xs text-slate-500 mt-0.5 m-0 leading-tight truncate">
+            Instant lookup by Room, Booking #, or Phone &bull; Complete Stay, POS, Room Services &amp; GST Settlement
           </p>
         </div>
       </div>
       @if($isPage)
-        <a href="{{ route('frontoffice.checkout') }}" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold flex items-center gap-1.5 transition-all shrink-0 ml-2">
-          <i class="fa-solid fa-arrow-left"></i>
+        <a href="{{ route('frontoffice.checkout') }}" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-colors shrink-0 ml-2">
+          <i class="fa-solid fa-arrow-left text-slate-400"></i>
           <span class="hidden sm:inline">Back to Checkout</span>
         </a>
       @else
-        <button type="button" onclick="closeDirectCheckoutModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-xl transition-all cursor-pointer leading-none border-none shrink-0 ml-2" title="Close">
+        <button type="button" onclick="closeDirectCheckoutModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-lg transition-colors cursor-pointer leading-none border-none shrink-0 ml-2" title="Close">
           &times;
         </button>
       @endif
     </div>
 
     <!-- Search Controls Bar (Radios + Input) -->
-    <div class="bg-slate-50 border-b border-slate-200 px-3.5 py-3 sm:px-6 shrink-0 space-y-2.5">
+    <div class="bg-slate-50/70 border-b border-slate-200 px-4 py-3 sm:px-6 shrink-0 space-y-2.5">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
         <!-- Search Type Radios -->
         <div class="flex flex-wrap items-center gap-2" role="radiogroup" aria-label="Search booking by">
-          <span class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider mr-1">Search By:</span>
+          <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mr-1">Search By:</span>
 
-          <label class="dcm-radio-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer transition-all bg-rose-50 border-rose-300 text-rose-800 shadow-2xs">
-            <input type="radio" name="dcm_search_by" value="room" checked onchange="onDcmSearchTypeChange(this.value)" class="accent-rose-600 cursor-pointer">
-            <i class="fa-solid fa-door-open text-rose-600"></i>
+          <label class="dcm-radio-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer transition-colors bg-slate-800 border-slate-800 text-white">
+            <input type="radio" name="dcm_search_by" value="room" checked onchange="onDcmSearchTypeChange(this.value)" class="accent-slate-800 cursor-pointer hidden">
+            <i class="fa-solid fa-door-open text-[11px]"></i>
             <span>Room Number</span>
           </label>
 
-          <label class="dcm-radio-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer transition-all bg-white border-slate-200 text-slate-700 hover:bg-slate-100">
-            <input type="radio" name="dcm_search_by" value="booking" onchange="onDcmSearchTypeChange(this.value)" class="accent-rose-600 cursor-pointer">
-            <i class="fa-solid fa-receipt text-indigo-600"></i>
+          <label class="dcm-radio-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer transition-colors bg-white border-slate-200 text-slate-700 hover:bg-slate-100">
+            <input type="radio" name="dcm_search_by" value="booking" onchange="onDcmSearchTypeChange(this.value)" class="accent-slate-800 cursor-pointer hidden">
+            <i class="fa-solid fa-receipt text-[11px]"></i>
             <span>Booking Number</span>
           </label>
 
-          <label class="dcm-radio-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer transition-all bg-white border-slate-200 text-slate-700 hover:bg-slate-100">
-            <input type="radio" name="dcm_search_by" value="phone" onchange="onDcmSearchTypeChange(this.value)" class="accent-rose-600 cursor-pointer">
-            <i class="fa-solid fa-phone text-emerald-600"></i>
+          <label class="dcm-radio-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer transition-colors bg-white border-slate-200 text-slate-700 hover:bg-slate-100">
+            <input type="radio" name="dcm_search_by" value="phone" onchange="onDcmSearchTypeChange(this.value)" class="accent-slate-800 cursor-pointer hidden">
+            <i class="fa-solid fa-phone text-[11px]"></i>
             <span>Phone Number</span>
           </label>
         </div>
@@ -81,12 +81,12 @@
                    oninput="onDcmSearchInputDebounce(this.value)"
                    onkeydown="if(event.key==='Enter'){event.preventDefault(); performDirectCheckoutLookup();}"
                    autocomplete="off"
-                   class="w-full pl-9 pr-8 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20 transition-all">
+                   class="w-full pl-9 pr-8 py-1.5 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:border-slate-400 transition-colors">
             <button type="button" id="dcm-clear-search-btn" onclick="clearDcmSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs cursor-pointer" title="Clear">
               <i class="fa-solid fa-xmark"></i>
             </button>
           </div>
-          <button type="button" onclick="performDirectCheckoutLookup()" id="dcm-search-btn" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shadow-xs transition-all cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1.5">
+          <button type="button" onclick="performDirectCheckoutLookup()" id="dcm-search-btn" class="px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1.5">
             <i class="fa-solid fa-magnifying-glass"></i>
             <span>Find</span>
           </button>
@@ -95,20 +95,20 @@
 
       <!-- Multiple Matches Switcher (visible if >1 bookings match) -->
       <div id="dcm-matches-bar" class="hidden pt-1 border-t border-slate-200/80 flex items-center gap-1.5 overflow-x-auto scrollbar-none">
-        <span class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider shrink-0">Matches:</span>
+        <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider shrink-0">Matches:</span>
         <div id="dcm-matches-list" class="flex items-center gap-1.5"></div>
       </div>
     </div>
 
     <!-- Scrollable Modal Body -->
-    <div class="flex-1 min-h-0 overflow-y-auto p-3 sm:p-5 bg-slate-100/70 overscroll-contain" id="dcm-body-scroll">
+    <div class="flex-1 min-h-0 overflow-y-auto p-3 sm:p-5 bg-slate-50/40 overscroll-contain" id="dcm-body-scroll">
 
       <!-- Initial Prompt State -->
       <div id="dcm-initial-state" class="h-full min-h-[260px] flex flex-col items-center justify-center text-center px-4 py-10">
-        <div class="w-16 h-16 rounded-2xl bg-rose-50 border border-rose-100 text-rose-500 flex items-center justify-center text-2xl mb-3 shadow-xs">
+        <div class="w-14 h-14 rounded-xl bg-slate-100 border border-slate-200 text-slate-500 flex items-center justify-center text-xl mb-3">
           <i class="fa-solid fa-magnifying-glass-dollar"></i>
         </div>
-        <h4 class="text-sm sm:text-base font-extrabold text-slate-800 m-0">Enter Room, Booking #, or Phone Number</h4>
+        <h4 class="text-sm sm:text-base font-bold text-slate-800 m-0">Enter Room, Booking #, or Phone Number</h4>
         <p class="text-xs text-slate-500 max-w-md mt-1.5 m-0">
           Select a search option above and type the guest's Room Number, Booking Number, or Phone Number to load complete stay details, Room Services, POS Food bills, and GST Settlement breakdown.
         </p>
@@ -224,9 +224,9 @@
     document.querySelectorAll('.dcm-radio-pill').forEach(pill => {
       const radio = pill.querySelector('input[type="radio"]');
       if (radio && radio.checked) {
-        pill.className = 'dcm-radio-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer transition-all bg-rose-50 border-rose-300 text-rose-800 shadow-2xs';
+        pill.className = 'dcm-radio-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer transition-colors bg-slate-800 border-slate-800 text-white';
       } else {
-        pill.className = 'dcm-radio-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer transition-all bg-white border-slate-200 text-slate-700 hover:bg-slate-100';
+        pill.className = 'dcm-radio-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer transition-colors bg-white border-slate-200 text-slate-700 hover:bg-slate-100';
       }
     });
 
@@ -234,13 +234,13 @@
     const icon = document.getElementById('dcm-search-input-icon');
     if (type === 'room') {
       input.placeholder = 'Enter Room Number (e.g. 105)...';
-      icon.className = 'fa-solid fa-door-open absolute left-3 top-1/2 -translate-y-1/2 text-rose-500 text-xs pointer-events-none';
+      icon.className = 'fa-solid fa-door-open absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none';
     } else if (type === 'booking') {
       input.placeholder = 'Enter Booking / Reserve # (e.g. 863\\2026-2027)...';
-      icon.className = 'fa-solid fa-receipt absolute left-3 top-1/2 -translate-y-1/2 text-indigo-500 text-xs pointer-events-none';
+      icon.className = 'fa-solid fa-receipt absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none';
     } else {
       input.placeholder = 'Enter Guest Phone Number (e.g. 9876543210)...';
-      icon.className = 'fa-solid fa-phone absolute left-3 top-1/2 -translate-y-1/2 text-emerald-500 text-xs pointer-events-none';
+      icon.className = 'fa-solid fa-phone absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none';
     }
 
     input.focus();

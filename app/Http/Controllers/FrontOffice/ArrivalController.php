@@ -659,4 +659,35 @@ class ArrivalController extends Controller
             ], 500);
         }
     }
+
+    /**
+     * Dedicated Arrival / Reservation Details Page
+     */
+    public function viewPage($id)
+    {
+        $booking = Booking::with([
+            'guest.title',
+            'guest.nationality',
+            'guest.idCardType',
+            'guest.company',
+            'room.categoryRelation',
+            'room.floorRelation',
+            'room.beddingConfigRelation',
+            'company',
+            'plan',
+            'registrationType',
+            'reservationMode',
+            'payments.paymentMode',
+            'settlements.paymentMode',
+            'additionalBookings.guest.title',
+            'additionalBookings.guest.nationality',
+            'additionalBookings.guest.idCardType',
+            'additionalBookings.room.categoryRelation',
+            'additionalBookings.room.floorRelation',
+            'additionalBookings.room.beddingConfigRelation',
+            'additionalBookings.plan',
+        ])->findOrFail($id);
+
+        return view('frontoffice.arrivals.view', compact('booking'));
+    }
 }

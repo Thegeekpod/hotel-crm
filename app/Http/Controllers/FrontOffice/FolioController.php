@@ -2028,4 +2028,48 @@ class FolioController extends Controller
             'matches' => $matches,
         ]);
     }
+
+    /**
+     * Dedicated Settlement / Folio View Page
+     */
+    public function viewPage($id)
+    {
+        $detailsRes = $this->getDetails($id);
+        if ($detailsRes->getStatusCode() !== 200) {
+            abort(404, 'Reservation not found');
+        }
+        $folio = $detailsRes->getData(true)['folio'];
+        $paymentModes = PaymentMode::where('status', 'Active')->get();
+
+        return view('frontoffice.folio.view', compact('folio', 'paymentModes'));
+    }
+
+    /**
+     * Dedicated Room Swipe / Transfer Page
+     */
+    public function swipePage($id)
+    {
+        $detailsRes = $this->getDetails($id);
+        if ($detailsRes->getStatusCode() !== 200) {
+            abort(404, 'Reservation not found');
+        }
+        $folio = $detailsRes->getData(true)['folio'];
+
+        return view('frontoffice.folio.swipe', compact('folio'));
+    }
+
+    /**
+     * Dedicated Extend Stay Page
+     */
+    public function extendStayPage(Request $request, $id)
+    {
+        $detailsRes = $this->getDetails($id);
+        if ($detailsRes->getStatusCode() !== 200) {
+            abort(404, 'Reservation not found');
+        }
+        $folio = $detailsRes->getData(true)['folio'];
+        $back = $request->query('back', 'folio');
+
+        return view('frontoffice.folio.extend-stay', compact('folio', 'back'));
+    }
 }

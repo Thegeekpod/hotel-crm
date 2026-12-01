@@ -55,7 +55,7 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-2 flex-wrap shrink-0">
+      <div class="w-full md:w-auto flex items-center gap-2 flex-wrap">
         <form method="GET" action="{{ route('frontoffice.directory') }}" class="flex items-center gap-2">
           <input type="hidden" name="type" value="{{ $type }}">
           <div class="inline-flex items-center gap-1.5 bg-white/15 border border-white/25 rounded-xl px-3 py-1.5 text-xs">
@@ -94,7 +94,7 @@
 
     <!-- Search & Summary Bar -->
     <div class="bg-white border border-slate-200/80 rounded-2xl p-3 sm:p-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div class="relative flex-1 max-w-md">
+      <div class="relative w-full sm:flex-1 sm:max-w-md">
         <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
         <input type="text"
                id="dir-search-input"
@@ -146,7 +146,7 @@
                 </div>
               </div>
 
-              <div class="flex items-center justify-between sm:justify-end gap-2 flex-wrap pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 shrink-0">
+              <div class="w-full sm:w-auto flex items-center justify-start sm:justify-end gap-2 flex-wrap pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
                 @if($isOcc)
                   <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-rose-50 text-rose-700 border border-rose-200">Occupied</span>
                   <a href="{{ url('front-office/folio') }}?search=R{{ $rm['room_number'] }}&all_dates=1" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition-colors">
@@ -244,7 +244,7 @@
                 </div>
               </div>
 
-              <div class="flex items-center justify-end gap-2 flex-wrap shrink-0">
+              <div class="w-full sm:w-auto flex items-center justify-start sm:justify-end gap-2 flex-wrap pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
                 @if($isHold)
                   <a href="{{ url('front-office/arrivals') }}" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white transition-colors shadow-2xs">
                     Assign Room

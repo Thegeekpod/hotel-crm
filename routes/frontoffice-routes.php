@@ -20,6 +20,7 @@ Route::prefix('front-office')->name('frontoffice.')->middleware('section:frontof
     Route::get('/directory', [DashboardController::class, 'directoryPage'])->name('directory');
 
     Route::get('/arrivals', [ArrivalController::class, 'index'])->name('arrivals');
+    Route::get('/arrivals/{id}/view', [ArrivalController::class, 'viewPage'])->name('arrivals.view');
     Route::post('/arrivals/{id}/status', [ArrivalController::class, 'updateStatus'])->name('arrivals.update-status');
     Route::get('/arrivals/{id}/details', [ArrivalController::class, 'getDetails'])->name('arrivals.details');
     Route::get('/arrivals/{id}/available-rooms', [ArrivalController::class, 'getAvailableRooms'])->name('arrivals.available-rooms');
@@ -35,6 +36,9 @@ Route::prefix('front-office')->name('frontoffice.')->middleware('section:frontof
 
     // Folio Management (Booking table, dossier details, settlement & checkout)
     Route::get('/folio', [FolioController::class, 'index'])->name('folio');
+    Route::get('/folio/{id}/view', [FolioController::class, 'viewPage'])->name('folio.view');
+    Route::get('/folio/{id}/swipe', [FolioController::class, 'swipePage'])->name('folio.swipe');
+    Route::get('/folio/{id}/extend-stay', [FolioController::class, 'extendStayPage'])->name('folio.extend-stay');
     Route::get('/folio/{id}/details', [FolioController::class, 'getDetails'])->name('folio.details');
     Route::post('/folio/{id}/settle', [FolioController::class, 'settle'])->name('folio.settle');
     Route::post('/folio/{id}/checkout', [FolioController::class, 'checkout'])->name('folio.checkout');

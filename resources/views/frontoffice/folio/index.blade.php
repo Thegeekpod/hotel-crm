@@ -260,13 +260,13 @@
 
                 <!-- 2. Booking Number (Then Booking Number) -->
                 <td class="whitespace-nowrap">
-                  <div class="folio-id-text cursor-pointer" onclick="openFolioModalById({{ $item->id }})" data-booking-id="{{ $item->id }}" title="Click to open Settlement Dossier">
+                  <a href="{{ route('frontoffice.folio.view', $item->id) }}" class="folio-id-text cursor-pointer block no-underline" data-booking-id="{{ $item->id }}" title="Click to open Settlement Dossier Page">
                     <i class="fa-solid fa-receipt text-indigo-500 mr-1 text-[11px] pointer-events-none"></i>
                     {{ $item->reserve_id ?: ('RES-' . $item->id) }}
-                  </div>
-                  <div class="folio-number-sub cursor-pointer" onclick="openFolioModalById({{ $item->id }})" data-booking-id="{{ $item->id }}" title="Click to open Settlement Dossier">
+                  </a>
+                  <a href="{{ route('frontoffice.folio.view', $item->id) }}" class="folio-number-sub cursor-pointer block no-underline" data-booking-id="{{ $item->id }}" title="Click to open Settlement Dossier Page">
                     Settlement: {{ $item->folio_number ?: '-' }}
-                  </div>
+                  </a>
                 </td>
 
                 <!-- 3. Primary Guest Details with Dynamic +N persons -->
@@ -388,7 +388,7 @@
                   @endif
                 </td>
 
-                <!-- 10. Action: View Details Modal, Swipe & Extend Stay -->
+                <!-- 10. Action: View Details Page, Swipe Page & Extend Stay Page -->
                 <td class="text-center whitespace-nowrap">
                   <div class="inline-flex items-center gap-1.5">
                     <button type="button" 
@@ -397,30 +397,27 @@
                             title="Print Customer Bill (Combined / Room / Food)">
                       <i class="fa-solid fa-print pointer-events-none"></i>
                     </button>
-                    <button type="button" 
-                            class="btn-action-view" 
-                            data-booking-id="{{ $item->id }}"
-                            onclick="openFolioModalById({{ $item->id }})" 
-                            title="View Full Settlement Dossier (Rooms, Occupants, Billings, Settle &amp; Checkout)">
+                    <a href="{{ route('frontoffice.folio.view', $item->id) }}"
+                       class="btn-action-view inline-flex items-center justify-center no-underline"
+                       data-booking-id="{{ $item->id }}"
+                       title="View Full Settlement Dossier Page">
                       <i class="fa-solid fa-eye pointer-events-none"></i>
-                    </button>
+                    </a>
                     @if(!in_array($item->status, ['Checked Out', 'Cancelled', 'Settlement Done', 'Settled']) && !$isSettled)
-                      <button type="button" 
-                              class="btn-action-swipe" 
-                              data-booking-id="{{ $item->id }}"
-                              onclick="openFolioModalForSwipe({{ $item->id }})" 
-                              title="Swipe / Shift Guest Room">
+                      <a href="{{ route('frontoffice.folio.swipe', $item->id) }}"
+                         class="btn-action-swipe inline-flex items-center gap-1 no-underline"
+                         data-booking-id="{{ $item->id }}"
+                         title="Swipe / Shift Guest Room Page">
                         <i class="fa-solid fa-arrow-right-arrow-left pointer-events-none"></i>
                         <span>Swipe</span>
-                      </button>
+                      </a>
                     @endif
                     @if(!in_array($item->status, ['Checked Out', 'Cancelled', 'Settlement Done']))
-                      <button type="button" 
-                              class="btn-action-extend" 
-                              onclick="openExtendStayModal({{ $item->id }})" 
-                              title="Extend Stay Duration (Live Room Availability Check)">
+                      <a href="{{ route('frontoffice.folio.extend-stay', ['id' => $item->id, 'back' => 'folio']) }}"
+                         class="btn-action-extend inline-flex items-center justify-center no-underline"
+                         title="Extend Stay Duration Page">
                         <i class="fa-solid fa-calendar-plus pointer-events-none"></i>
-                      </button>
+                      </a>
                     @endif
                   </div>
                 </td>
@@ -2779,31 +2776,7 @@
       }
     });
 
-    // Delegated click handler for view buttons, swipe buttons & booking numbers
-    document.addEventListener('click', function(e) {
-      const swipeTrigger = e.target.closest('.btn-action-swipe');
-      if (swipeTrigger) {
-        const bookingId = swipeTrigger.getAttribute('data-booking-id');
-        if (bookingId) {
-          e.preventDefault();
-          e.stopPropagation();
-          openFolioModalForSwipe(bookingId);
-        }
-        return;
-      }
-
-      const trigger = e.target.closest('.btn-action-view, [data-booking-id], .folio-id-text, .folio-number-sub');
-      if (trigger) {
-        if (trigger.closest('.btn-action-extend, .btn-action-swipe, .btn-room-swipe, .btn-room-swipe-mini, .btn-early-checkout')) {
-          return;
-        }
-        const bookingId = trigger.getAttribute('data-booking-id');
-        if (bookingId) {
-          e.preventDefault();
-          openFolioModalById(bookingId);
-        }
-      }
-    });
+    // Direct page navigation is used for View, Swipe, and Extend Stay links.
 
     // Auto-open related modal when redirected with query action (checkout, settle, extend, etc.)
     const urlParams = new URLSearchParams(window.location.search);

@@ -1265,10 +1265,10 @@
 
           <!-- Booking Ref & Folio (Not in text wrap) -->
           <td class="whitespace-nowrap">
-            <div class="font-mono font-extrabold text-indigo-600 text-xs cursor-pointer whitespace-nowrap inline-flex items-center gap-1 hover:underline" onclick="openGuestDetailsModalById(${item.id})" title="Click to view Arrival Dossier">
+            <a href="{{ url('front-office/arrivals') }}/${item.id}/view" class="font-mono font-extrabold text-indigo-600 text-xs cursor-pointer whitespace-nowrap inline-flex items-center gap-1 hover:underline no-underline" title="Click to view Arrival Dossier Page">
               <i class="fa-solid fa-receipt text-indigo-500 text-[11px]"></i>
               <span>${escapeHtml(item.reserve_id)}</span>
-            </div>
+            </a>
             <div class="text-[10px] text-slate-500 font-mono mt-0.5 whitespace-nowrap flex items-center gap-1">
               <i class="fa-regular fa-file-lines"></i>
               <span>${escapeHtml(item.folio_number)}</span>
@@ -1326,22 +1326,20 @@
             </span>
           </td>
 
-          <!-- Actions: Eye View Button & Extend Stay Button -->
+          <!-- Actions: Eye View Page & Extend Stay Page -->
           <td class="text-center whitespace-nowrap">
             <div class="inline-flex items-center gap-1.5">
-              <button type="button" 
-                      class="btn-action-view" 
-                      onclick="openGuestDetailsModalById(${item.id})" 
-                      title="View Complete Arrival Dossier (Rooms, Occupants, Meal Plan, Schedule)">
+              <a href="{{ url('front-office/arrivals') }}/${item.id}/view"
+                 class="btn-action-view inline-flex items-center justify-center no-underline"
+                 title="View Complete Arrival Dossier Page">
                 <i class="fa-solid fa-eye"></i>
-              </button>
+              </a>
               ${!['checked out', 'cancelled', 'settlement done'].includes((item.status || '').toLowerCase()) ? `
-                <button type="button" 
-                        class="btn-action-extend" 
-                        onclick="openExtendStayModal(${item.id})" 
-                        title="Extend Stay Duration (Live Room Availability Check)">
+                <a href="{{ url('front-office/folio') }}/${item.id}/extend-stay?back=arrivals"
+                   class="btn-action-extend inline-flex items-center justify-center no-underline"
+                   title="Extend Stay Duration Page">
                   <i class="fa-solid fa-calendar-plus"></i>
-                </button>
+                </a>
               ` : ''}
             </div>
           </td>

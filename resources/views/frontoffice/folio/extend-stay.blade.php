@@ -13,24 +13,24 @@
   <div class="w-full flex flex-col gap-4 pms-page-container">
 
     <!-- Header -->
-    <div class="bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
+    <div class="bg-white border border-slate-200 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <a href="{{ $backUrl }}" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/30 hover:bg-white/50 text-slate-950 flex items-center justify-center transition-all shrink-0" title="{{ $backLabel }}">
-          <i class="fa-solid fa-arrow-left"></i>
+        <a href="{{ $backUrl }}" class="w-9 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition-colors shrink-0" title="{{ $backLabel }}">
+          <i class="fa-solid fa-arrow-left text-xs"></i>
         </a>
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-base sm:text-lg font-black text-slate-950 m-0">Extend Stay Duration</h1>
-            <span class="px-2.5 py-0.5 rounded-full bg-slate-950/15 text-slate-950 text-[11px] font-mono font-bold">{{ $folio['reserve_id'] }}</span>
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 m-0">Extend Stay Duration</h1>
+            <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-mono font-semibold">{{ $folio['reserve_id'] }}</span>
           </div>
-          <p class="text-xs text-slate-900/80 font-semibold mt-0.5 m-0">
+          <p class="text-xs text-slate-500 mt-0.5 m-0">
             {{ $pg['name'] ?? 'Guest' }} &bull; Current Check-In: {{ $folio['checkin_date_fmt'] }} &bull; Current Check-Out: {{ $folio['checkout_date_fmt'] }}
           </p>
         </div>
       </div>
       <div class="w-full md:w-auto flex items-center gap-2 flex-wrap">
-        <a href="{{ $back === 'arrivals' ? route('frontoffice.arrivals.view', $folio['id']) : route('frontoffice.folio.view', $folio['id']) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white text-slate-900 hover:bg-slate-100 text-xs font-extrabold shadow-xs transition-all">
-          <i class="fa-solid fa-eye text-indigo-600"></i>
+        <a href="{{ $back === 'arrivals' ? route('frontoffice.arrivals.view', $folio['id']) : route('frontoffice.folio.view', $folio['id']) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold transition-colors">
+          <i class="fa-solid fa-eye text-slate-400"></i>
           <span>View Dossier</span>
         </a>
       </div>

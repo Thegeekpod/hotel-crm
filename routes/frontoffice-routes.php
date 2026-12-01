@@ -27,6 +27,8 @@ Route::prefix('front-office')->name('frontoffice.')->middleware('section:frontof
     Route::post('/arrivals/{id}/assign-room', [ArrivalController::class, 'assignRoom'])->name('arrivals.assign-room');
     Route::get('/guest', [GuestController::class, 'index'])->name('guest');
     Route::get('/guest-crm', [GuestController::class, 'index'])->name('guest-crm');
+    Route::get('/guest/{id}/view', [GuestController::class, 'viewPage'])->name('guest.view');
+    Route::get('/guest/{id}/edit', [GuestController::class, 'editPage'])->name('guest.edit');
     Route::get('/guest/{id}/details', [GuestController::class, 'getDetails'])->name('guest.details');
     Route::post('/guest/{id}/update', [GuestController::class, 'update'])->name('guest.update');
     Route::put('/guest/{id}', [GuestController::class, 'update'])->name('guest.update-put');
@@ -54,6 +56,7 @@ Route::prefix('front-office')->name('frontoffice.')->middleware('section:frontof
     // Checkout Management
     Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout');
     Route::get('/checkout/direct', [CheckoutController::class, 'directPage'])->name('checkout.direct');
+    Route::get('/checkout/print-report', [CheckoutController::class, 'printReport'])->name('checkout.print');
     Route::get('/checkout/lookup', [CheckoutController::class, 'lookupBooking'])->name('checkout.lookup');
     Route::get('/checkout/{id}/details', [CheckoutController::class, 'getDetails'])->name('checkout.details');
     Route::post('/checkout/{id}/settle', [CheckoutController::class, 'settle'])->name('checkout.settle');

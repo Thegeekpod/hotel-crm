@@ -22,43 +22,43 @@
 <main class="flex-1 w-full p-3 sm:p-4 lg:p-5 flex flex-col gap-4 pms-main-viewport">
   <div class="w-full flex flex-col gap-4 pms-page-container">
 
-    <!-- Header Banner -->
-    <div class="bg-gradient-to-r from-indigo-600 to-indigo-700 text-white rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
+    <!-- Header -->
+    <div class="bg-white border border-slate-200 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <a href="{{ route('frontoffice.arrivals') }}" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/20 hover:bg-white/30 text-white flex items-center justify-center transition-all shrink-0" title="Back to Arrivals">
-          <i class="fa-solid fa-arrow-left"></i>
+        <a href="{{ route('frontoffice.arrivals') }}" class="w-9 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition-colors shrink-0" title="Back to Arrivals">
+          <i class="fa-solid fa-arrow-left text-xs"></i>
         </a>
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-base sm:text-lg font-black text-white m-0 truncate">{{ $primaryName }}</h1>
-            <span class="px-2.5 py-0.5 rounded-full bg-white/20 text-white text-[11px] font-mono font-bold">{{ $reserveId }}</span>
-            <span class="px-2.5 py-0.5 rounded-full bg-emerald-400/25 border border-emerald-200/40 text-white text-[11px] font-black uppercase">{{ $booking->status }}</span>
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 m-0 truncate">{{ $primaryName }}</h1>
+            <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-mono font-semibold">{{ $reserveId }}</span>
+            <span class="px-2 py-0.5 rounded bg-slate-800 text-white text-[11px] font-semibold uppercase">{{ $booking->status }}</span>
           </div>
-          <p class="text-xs text-indigo-100 font-medium mt-0.5 m-0">
+          <p class="text-xs text-slate-500 mt-0.5 m-0">
             {{ $booking->registrationType?->name ?? 'Regular' }} &bull; {{ $booking->reservationMode?->name ?? 'Front Desk' }} &bull; {{ $allBookings->count() }} Guest(s)
           </p>
         </div>
       </div>
 
-      <div class="w-full md:w-auto flex items-center gap-2 flex-wrap">
+      <div class="w-full md:w-auto flex items-center gap-1.5 flex-wrap">
         @if(!$isLocked)
           <a href="{{ route('frontoffice.folio.extend-stay', ['id' => $booking->id, 'back' => 'arrivals']) }}"
-             class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow-xs transition-all">
-            <i class="fa-solid fa-calendar-plus"></i>
+             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold transition-colors">
+            <i class="fa-solid fa-calendar-plus text-slate-400"></i>
             <span>Extend Stay</span>
           </a>
         @endif
         @if($booking->status === 'Confirmed' || $booking->status === 'Arrived')
           <button type="button"
                   onclick="updateArrivalStatusPage({{ $booking->id }}, 'Checked In')"
-                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-extrabold shadow-xs transition-all cursor-pointer">
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition-colors cursor-pointer">
             <i class="fa-solid fa-right-to-bracket"></i>
             <span>Check In Guest</span>
           </button>
         @endif
         <a href="{{ route('frontoffice.folio.view', $booking->id) }}"
-           class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white text-slate-800 hover:bg-slate-100 text-xs font-extrabold shadow-xs transition-all">
-          <i class="fa-solid fa-file-invoice-dollar text-indigo-600"></i>
+           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold transition-colors">
+          <i class="fa-solid fa-file-invoice-dollar text-slate-400"></i>
           <span>Open Folio</span>
         </a>
       </div>

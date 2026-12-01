@@ -445,25 +445,23 @@
                     @endphp
 
                     @if(!$isItemLocked)
-                      <button type="button" 
-                              class="btn-action-edit" 
-                              id="btn-edit-guest-{{ $item->id }}"
-                              onclick="openGuestEditModal({{ $item->id }})" 
-                              title="Edit Guest Details">
+                      <a href="{{ route('frontoffice.guest.edit', $item->id) }}"
+                         class="btn-action-edit inline-flex items-center justify-center no-underline"
+                         id="btn-edit-guest-{{ $item->id }}"
+                         title="Edit Guest Details">
                         <i class="fa-solid fa-pen-to-square"></i>
-                      </button>
+                      </a>
                     @else
                       <span class="badge-locked settled py-1 px-2 text-[10px]" title="Guest reservation is settled and locked. Edit is disabled.">
                         <i class="fa-solid fa-lock text-[9px]"></i> Settled
                       </span>
                     @endif
 
-                    <button type="button" 
-                            class="btn-action-view" 
-                            onclick="openGuestDetailsModalById({{ $item->id }})" 
-                            title="View Complete Guest Dossier">
+                    <a href="{{ route('frontoffice.guest.view', $item->id) }}"
+                       class="btn-action-view inline-flex items-center justify-center no-underline"
+                       title="View Complete Guest Dossier">
                       <i class="fa-solid fa-eye"></i>
-                    </button>
+                    </a>
                   </div>
                 </td>
               </tr>

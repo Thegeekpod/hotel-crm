@@ -42,6 +42,12 @@
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
+          <a href="{{ route('frontoffice.checkout.print') }}"
+             class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-extrabold shadow-2xs transition-all cursor-pointer active:scale-[0.98] no-underline"
+             title="View & Print All Checkouts with Staff Details">
+            <i class="fa-solid fa-print text-slate-500"></i>
+            <span>Print</span>
+          </a>
           <a href="{{ route('frontoffice.checkout.direct') }}"
              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-700 hover:to-rose-800 text-white text-xs font-extrabold shadow-sm hover:shadow transition-all cursor-pointer active:scale-[0.98] no-underline">
             <i class="fa-solid fa-bolt"></i>

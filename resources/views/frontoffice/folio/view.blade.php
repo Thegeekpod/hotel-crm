@@ -25,56 +25,58 @@
 <main class="flex-1 w-full p-3 sm:p-4 lg:p-5 flex flex-col gap-4 pms-main-viewport">
   <div class="w-full flex flex-col gap-4 pms-page-container">
 
-    <!-- Top Header Banner -->
+    <!-- Top Header -->
     @php
       $backUrl = request('back') === 'checkout' ? route('frontoffice.checkout') : route('frontoffice.folio');
       $backLabel = request('back') === 'checkout' ? 'Back to Checkout' : 'Back to Settlements';
     @endphp
-    <div class="bg-gradient-to-r from-indigo-600 via-indigo-700 to-purple-700 text-white rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <a href="{{ $backUrl }}" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/20 hover:bg-white/30 text-white flex items-center justify-center transition-all shrink-0" title="{{ $backLabel }}">
-          <i class="fa-solid fa-arrow-left"></i>
-        </a>
-        <div class="min-w-0">
-          <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-base sm:text-lg font-black text-white m-0 truncate">{{ $pg['name'] ?? 'Guest' }}</h1>
-            <span class="px-2.5 py-0.5 rounded-full bg-white/20 text-white text-[11px] font-mono font-bold">{{ $folio['reserve_id'] }}</span>
-            <span class="px-2.5 py-0.5 rounded-full bg-white/20 text-white text-[11px] font-mono">{{ $folio['settle_number'] }}</span>
-            <span class="px-2.5 py-0.5 rounded-full bg-emerald-400/25 border border-emerald-200/40 text-white text-[11px] font-black uppercase">{{ $folio['status'] }}</span>
+    <div class="bg-white border border-slate-200 rounded-xl p-4 flex flex-col gap-3">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <a href="{{ $backUrl }}" class="w-9 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition-colors shrink-0" title="{{ $backLabel }}">
+            <i class="fa-solid fa-arrow-left text-xs"></i>
+          </a>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-base sm:text-lg font-bold text-slate-900 m-0 truncate">{{ $pg['name'] ?? 'Guest' }}</h1>
+              <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-mono font-semibold">{{ $folio['reserve_id'] }}</span>
+              <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-600 text-[11px] font-mono">{{ $folio['settle_number'] }}</span>
+              <span class="px-2 py-0.5 rounded bg-slate-800 text-white text-[11px] font-semibold uppercase">{{ $folio['status'] }}</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5 m-0">
+              {{ $folio['registration_type'] ?? 'Regular' }} &bull; Check-In: {{ $folio['checkin_date_fmt'] }} &bull; Check-Out: {{ $folio['checkout_date_fmt'] }} ({{ $folio['total_nights'] }} Night{{ $folio['total_nights'] > 1 ? 's' : '' }})
+            </p>
           </div>
-          <p class="text-xs text-indigo-100 font-medium mt-0.5 m-0">
-            {{ $folio['registration_type'] ?? 'Regular' }} &bull; Check-In: {{ $folio['checkin_date_fmt'] }} &bull; Check-Out: {{ $folio['checkout_date_fmt'] }} ({{ $folio['total_nights'] }} Night{{ $folio['total_nights'] > 1 ? 's' : '' }})
-          </p>
         </div>
-      </div>
 
-      <div class="w-full md:w-auto flex items-center gap-2 flex-wrap">
-        <button type="button" onclick="printViewPageBill('combined')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-extrabold transition-all cursor-pointer">
-          <i class="fa-solid fa-receipt"></i>
-          <span>Combined Bill</span>
-        </button>
-        <button type="button" onclick="printViewPageBill('room')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-extrabold transition-all cursor-pointer">
-          <i class="fa-solid fa-bed"></i>
-          <span>Room Bill</span>
-        </button>
-        <button type="button" onclick="printViewPageBill('food')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-extrabold transition-all cursor-pointer">
-          <i class="fa-solid fa-utensils"></i>
-          <span>Food Bill</span>
-        </button>
-        <button type="button" onclick="printViewPageBill('extra')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-extrabold transition-all cursor-pointer">
-          <i class="fa-solid fa-bell-concierge"></i>
-          <span>Extra Services</span>
-        </button>
-        @if(!$isCheckedOut && ($folio['status'] ?? '') !== 'Cancelled')
-          <a href="{{ route('frontoffice.folio.swipe', $folio['id']) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-extrabold transition-all">
-            <i class="fa-solid fa-arrow-right-arrow-left"></i>
-            <span>Swipe Room</span>
-          </a>
-          <a href="{{ route('frontoffice.folio.extend-stay', ['id' => $folio['id'], 'back' => request('back', 'folio')]) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow-xs transition-all">
-            <i class="fa-solid fa-calendar-plus"></i>
-            <span>Extend Stay</span>
-          </a>
-        @endif
+        <div class="w-full md:w-auto flex items-center gap-1.5 flex-wrap">
+          <button type="button" onclick="printViewPageBill('combined')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold transition-colors cursor-pointer">
+            <i class="fa-solid fa-receipt text-slate-400"></i>
+            <span>Combined Bill</span>
+          </button>
+          <button type="button" onclick="printViewPageBill('room')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold transition-colors cursor-pointer">
+            <i class="fa-solid fa-bed text-slate-400"></i>
+            <span>Room Bill</span>
+          </button>
+          <button type="button" onclick="printViewPageBill('food')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold transition-colors cursor-pointer">
+            <i class="fa-solid fa-utensils text-slate-400"></i>
+            <span>Food Bill</span>
+          </button>
+          <button type="button" onclick="printViewPageBill('extra')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold transition-colors cursor-pointer">
+            <i class="fa-solid fa-bell-concierge text-slate-400"></i>
+            <span>Extra Services</span>
+          </button>
+          @if(!$isCheckedOut && ($folio['status'] ?? '') !== 'Cancelled')
+            <a href="{{ route('frontoffice.folio.swipe', $folio['id']) }}" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold transition-colors">
+              <i class="fa-solid fa-arrow-right-arrow-left text-slate-400"></i>
+              <span>Swipe Room</span>
+            </a>
+            <a href="{{ route('frontoffice.folio.extend-stay', ['id' => $folio['id'], 'back' => request('back', 'folio')]) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition-colors">
+              <i class="fa-solid fa-calendar-plus"></i>
+              <span>Extend Stay</span>
+            </a>
+          @endif
+        </div>
       </div>
     </div>
 

@@ -12,24 +12,24 @@
   <div class="w-full flex flex-col gap-4 pms-page-container">
 
     <!-- Header -->
-    <div class="bg-gradient-to-r from-indigo-600 to-violet-700 text-white rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
+    <div class="bg-white border border-slate-200 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <a href="{{ route('frontoffice.folio') }}" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/20 hover:bg-white/30 text-white flex items-center justify-center transition-all shrink-0" title="Back to Settlements">
-          <i class="fa-solid fa-arrow-left"></i>
+        <a href="{{ route('frontoffice.folio') }}" class="w-9 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition-colors shrink-0" title="Back to Settlements">
+          <i class="fa-solid fa-arrow-left text-xs"></i>
         </a>
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-base sm:text-lg font-black text-white m-0">Room Swipe / Transfer</h1>
-            <span class="px-2.5 py-0.5 rounded-full bg-white/20 text-white text-[11px] font-mono font-bold">{{ $folio['reserve_id'] }}</span>
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 m-0">Room Swipe / Transfer</h1>
+            <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-mono font-semibold">{{ $folio['reserve_id'] }}</span>
           </div>
-          <p class="text-xs text-indigo-100 font-medium mt-0.5 m-0">
+          <p class="text-xs text-slate-500 mt-0.5 m-0">
             {{ $pg['name'] ?? 'Guest' }} &bull; Check-In: {{ $folio['checkin_date_fmt'] }} &bull; Check-Out: {{ $folio['checkout_date_fmt'] }}
           </p>
         </div>
       </div>
       <div class="w-full md:w-auto flex items-center gap-2 flex-wrap">
-        <a href="{{ route('frontoffice.folio.view', $folio['id']) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white text-slate-800 hover:bg-slate-100 text-xs font-extrabold shadow-xs transition-all">
-          <i class="fa-solid fa-eye text-indigo-600"></i>
+        <a href="{{ route('frontoffice.folio.view', $folio['id']) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold transition-colors">
+          <i class="fa-solid fa-eye text-slate-400"></i>
           <span>View Folio</span>
         </a>
       </div>

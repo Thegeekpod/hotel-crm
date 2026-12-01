@@ -502,6 +502,68 @@ class GuestController extends Controller
         ]);
     }
 
+    /**
+     * Separate Guest View Page (no modal)
+     */
+    public function viewPage($id)
+    {
+        $res = $this->getDetails($id)->getData(true);
+        if (empty($res['success']) || empty($res['guest'])) {
+            abort(404, 'Guest record not found.');
+        }
+
+        $paymentModes = PaymentMode::where('status', 'Active')->get();
+
+        return view('frontoffice.guest.view', [
+            'guest' => $res['guest'],
+            'paymentModes' => $paymentModes,
+        ]);
+    }
+
+    /**
+     * Separate Guest Edit Page (no modal)
+     */
+    public function editPage($id)
+    {
+        $guest = Guest::with([
+            'title',
+            'nationality',
+            'idCardType',
+            'company',
+            'latestBooking.settlements',
+            'latestBooking.payments',
+            'settlements',
+        ])->findOrFail($id);
+
+        $booking = $guest->latestBooking;
+        $balVal = (float)($guest->balance ?? 0);
+        $advanceAmount = (float)$guest->advance_amount;
+        $hasSettled = ($guest->settlements && $guest->settlements->where('status', 'Settled')->isNotEmpty())
+            || ($booking?->settlements && $booking->settlements->where('status', 'Settled')->isNotEmpty())
+            || ($booking?->payments && $booking->payments->where('payment_type', 'Settlement')->isNotEmpty())
+            || strtolower($guest->status ?? '') === 'settlement done'
+            || ((float)$balVal <= 0.01 && (float)$guest->payable_amount > 0 && ($advanceAmount > 0 || ($booking?->payments && $booking->payments->isNotEmpty())));
+
+        $isLocked = $hasSettled || in_array($guest->status, ['Settlement Done', 'Checked Out']);
+        if ($isLocked) {
+            return redirect()->route('frontoffice.guest.view', $guest->id)
+                ->with('error', 'This guest record is settled / locked and cannot be edited.');
+        }
+
+        $titles = Title::where('status', 'Active')->get();
+        $nationalities = Nationality::where('status', 'Active')->get();
+        $idCardTypes = IdCardType::where('status', 'Active')->get();
+        $companies = Company::where('status', 'Active')->get();
+
+        return view('frontoffice.guest.edit', [
+            'guest' => $guest,
+            'titles' => $titles,
+            'nationalities' => $nationalities,
+            'idCardTypes' => $idCardTypes,
+            'companies' => $companies,
+        ]);
+    }
+
     public function update(Request $request, $id)
     {
         $guest = Guest::with(['latestBooking.settlements', 'latestBooking.payments', 'settlements'])->find($id);

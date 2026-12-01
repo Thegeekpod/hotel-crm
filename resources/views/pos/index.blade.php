@@ -157,39 +157,76 @@
       <div class="lg:col-span-5 xl:col-span-5 p-4 sm:p-5 bg-white flex flex-col justify-between space-y-4">
         <div class="space-y-3.5">
 
-          <!-- 1. Ticket Header & Destination Indicator -->
-          <div class="bg-slate-50/90 rounded-2xl border border-slate-200/80 p-3.5 space-y-2.5">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span class="font-extrabold text-xs text-slate-900 tracking-wide uppercase">Active Order Ticket</span>
-                <span class="text-[10px] font-mono font-bold text-slate-400 bg-white px-2 py-0.5 rounded-md border border-slate-200">
-                  {{ now()->format('d M, H:i') }}
-                </span>
+          <!-- 1. Ticket Header & Food Search (50% Left / 50% Right) -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch">
+
+            <!-- Left 50%: Active Order Ticket & Destination Indicator -->
+            <div class="bg-slate-50/90 rounded-2xl border border-slate-200/80 p-3 flex flex-col justify-between gap-2 min-w-0">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+                  <span class="font-extrabold text-[11px] text-slate-900 tracking-wide uppercase truncate">Active Order Ticket</span>
+                  <span class="text-[10px] font-mono font-bold text-slate-400 bg-white px-1.5 py-0.5 rounded border border-slate-200 shrink-0">
+                    {{ now()->format('d M, H:i') }}
+                  </span>
+                </div>
+                <div class="text-[10px] font-bold text-slate-600 flex items-center gap-1 shrink-0">
+                  <i class="fa-solid fa-desktop text-emerald-600 text-[10px]"></i> POS-01
+                </div>
               </div>
-              <div class="text-[11px] font-bold text-slate-600 flex items-center gap-1">
-                <i class="fa-solid fa-desktop text-emerald-600 text-[10px]"></i> POS-01
+
+              <!-- Destination / Table Indicator -->
+              <div id="active-table-left-indicator">
+                <!-- Rendered dynamically by updateActiveTableIndicator() -->
+                <div class="flex items-center justify-between gap-2 p-2 rounded-xl border border-dashed border-emerald-300 bg-emerald-50/50 cursor-pointer hover:bg-emerald-50 transition-colors" onclick="switchRightView('tables')">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <div class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs shrink-0">
+                      <i class="fa-solid fa-chair"></i>
+                    </div>
+                    <div class="min-w-0 truncate">
+                      <div class="text-xs font-black text-slate-900 truncate" id="indicator-table-label">No Table Selected</div>
+                      <div class="text-[10px] text-slate-500 font-medium truncate" id="indicator-table-sub">Choose table from right</div>
+                    </div>
+                  </div>
+                  <button type="button" class="shrink-0 px-2 py-1 text-[10px] font-bold text-emerald-700 bg-white hover:bg-emerald-100 rounded-lg border border-emerald-300 shadow-2xs transition-all">
+                    Choose
+                  </button>
+                </div>
               </div>
             </div>
 
-            <!-- Destination / Table Indicator -->
-            <div id="active-table-left-indicator">
-              <!-- Rendered dynamically by updateActiveTableIndicator() -->
-              <div class="flex items-center justify-between p-2.5 rounded-xl border border-dashed border-emerald-300 bg-emerald-50/50 cursor-pointer hover:bg-emerald-50 transition-colors" onclick="switchRightView('tables')">
-                <div class="flex items-center gap-2 min-w-0">
-                  <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-sm shrink-0">
-                    <i class="fa-solid fa-chair"></i>
-                  </div>
-                  <div class="truncate">
-                    <div class="text-xs font-black text-slate-900" id="indicator-table-label">Table Dine-in (No Table Selected)</div>
-                    <div class="text-[10px] text-slate-500 font-medium" id="indicator-table-sub">Click here or choose a table from the right</div>
-                  </div>
-                </div>
-                <button type="button" class="shrink-0 px-2.5 py-1 text-[11px] font-bold text-emerald-700 bg-white hover:bg-emerald-100 rounded-lg border border-emerald-300 shadow-2xs transition-all">
-                  <i class="fa-solid fa-arrow-right-arrow-left text-[10px] mr-1"></i> Choose Table
+            <!-- Right 50%: Food Search by Code or Name -->
+            <div class="bg-slate-50/90 rounded-2xl border border-slate-200/80 p-3 flex flex-col justify-between gap-2 relative min-w-0" id="pos-quick-food-search-box">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-extrabold text-[11px] text-slate-900 tracking-wide uppercase flex items-center gap-1.5 truncate">
+                  <i class="fa-solid fa-magnifying-glass text-indigo-600 text-[11px]"></i>
+                  <span>Food Search (Code / Name)</span>
+                </span>
+                <span class="text-[10px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200 shrink-0">Quick Add</span>
+              </div>
+
+              <div class="relative">
+                <i class="fa-solid fa-utensils absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
+                <input type="text"
+                       id="pos-quick-food-search"
+                       placeholder="Search food by code or name..."
+                       oninput="handleQuickFoodSearch(this.value)"
+                       onkeydown="if(event.key==='Enter'){event.preventDefault(); quickAddTopFoodMatch();}"
+                       autocomplete="off"
+                       class="w-full h-10 pl-8 pr-8 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all">
+                <button type="button"
+                        id="pos-quick-food-clear"
+                        onclick="clearQuickFoodSearch()"
+                        class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs cursor-pointer"
+                        title="Clear search">
+                  <i class="fa-solid fa-xmark"></i>
                 </button>
               </div>
+
+              <!-- Live Quick Search Dropdown -->
+              <div id="pos-quick-food-results" class="hidden absolute left-0 right-0 top-full mt-1.5 z-40 bg-white border border-slate-200 rounded-xl shadow-xl max-h-64 overflow-y-auto divide-y divide-slate-100"></div>
             </div>
+
           </div>
 
           <!-- 2. Active Table Session Summary Box (Visible when an occupied table is selected) -->
@@ -1997,6 +2034,120 @@
       }
     });
   }
+
+  function handleQuickFoodSearch(val) {
+    const clearBtn = document.getElementById('pos-quick-food-clear');
+    const resultsBox = document.getElementById('pos-quick-food-results');
+    const menuInput = document.getElementById('menu-search-input');
+    const q = (val || '').trim().toLowerCase();
+
+    if (clearBtn) clearBtn.classList.toggle('hidden', !q);
+    if (menuInput) menuInput.value = val || '';
+    searchMenu(val || '');
+
+    if (!resultsBox) return;
+    if (!q) {
+      resultsBox.classList.add('hidden');
+      resultsBox.innerHTML = '';
+      return;
+    }
+
+    const cards = Array.from(document.querySelectorAll('.pos-dish-card'));
+    const matches = cards.filter(card => {
+      const name = (card.getAttribute('data-name') || '').toLowerCase();
+      const code = (card.getAttribute('data-code') || '').toLowerCase();
+      const sku = (card.getAttribute('data-sku') || '').toLowerCase();
+      return name.includes(q) || code.includes(q) || sku.includes(q);
+    }).slice(0, 12);
+
+    if (matches.length === 0) {
+      resultsBox.innerHTML = `<div class="p-3 text-xs text-slate-400 text-center font-semibold">No dish found for "${escapeHtml(val)}"</div>`;
+      resultsBox.classList.remove('hidden');
+      return;
+    }
+
+    resultsBox.innerHTML = matches.map((card, idx) => {
+      const titleEl = card.querySelector('.font-bold.text-xs');
+      const priceEl = card.querySelector('.text-sm.font-black');
+      const nameText = titleEl ? titleEl.textContent.trim() : (card.getAttribute('data-name') || 'Dish');
+      const codeText = (card.getAttribute('data-code') || card.getAttribute('data-sku') || '').toUpperCase();
+      const priceText = priceEl ? priceEl.textContent.trim() : '';
+      const isSoldOut = card.classList.contains('opacity-55');
+
+      return `
+        <button type="button"
+                onclick="triggerQuickFoodCard(${idx}, '${escapeHtml(q).replace(/'/g, "\\'")}')"
+                class="w-full px-3 py-2 text-left hover:bg-indigo-50/70 flex items-center justify-between gap-2 transition-colors cursor-pointer ${isSoldOut ? 'opacity-60' : ''}">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-slate-800 truncate">${escapeHtml(nameText)}</div>
+            <div class="flex items-center gap-1.5 mt-0.5">
+              ${codeText ? `<span class="text-[10px] font-mono font-bold text-indigo-700 bg-indigo-50 px-1.5 py-0.2 rounded border border-indigo-200">${escapeHtml(codeText)}</span>` : ''}
+              <span class="text-[11px] font-mono font-black text-slate-700">${escapeHtml(priceText)}</span>
+            </div>
+          </div>
+          <span class="shrink-0 px-2 py-1 rounded-lg text-[10px] font-extrabold ${isSoldOut ? 'bg-rose-50 text-rose-600 border border-rose-200' : 'bg-emerald-600 text-white'}">
+            ${isSoldOut ? 'Sold Out' : '+ Add'}
+          </span>
+        </button>
+      `;
+    }).join('');
+    resultsBox.classList.remove('hidden');
+  }
+
+  function triggerQuickFoodCard(matchIdx, queryLower) {
+    const cards = Array.from(document.querySelectorAll('.pos-dish-card'));
+    const matches = cards.filter(card => {
+      const name = (card.getAttribute('data-name') || '').toLowerCase();
+      const code = (card.getAttribute('data-code') || '').toLowerCase();
+      const sku = (card.getAttribute('data-sku') || '').toLowerCase();
+      return name.includes(queryLower) || code.includes(queryLower) || sku.includes(queryLower);
+    });
+    if (matches[matchIdx]) {
+      matches[matchIdx].click();
+    }
+    clearQuickFoodSearch();
+  }
+
+  function quickAddTopFoodMatch() {
+    const inp = document.getElementById('pos-quick-food-search');
+    const q = (inp?.value || '').trim().toLowerCase();
+    if (!q) return;
+    const cards = Array.from(document.querySelectorAll('.pos-dish-card'));
+    const exactCode = cards.find(c => (c.getAttribute('data-code') || '').toLowerCase() === q || (c.getAttribute('data-sku') || '').toLowerCase() === q);
+    const firstMatch = exactCode || cards.find(c => {
+      const name = (c.getAttribute('data-name') || '').toLowerCase();
+      const code = (c.getAttribute('data-code') || '').toLowerCase();
+      const sku = (c.getAttribute('data-sku') || '').toLowerCase();
+      return name.includes(q) || code.includes(q) || sku.includes(q);
+    });
+    if (firstMatch) {
+      firstMatch.click();
+      clearQuickFoodSearch();
+    }
+  }
+
+  function clearQuickFoodSearch() {
+    const inp = document.getElementById('pos-quick-food-search');
+    const clearBtn = document.getElementById('pos-quick-food-clear');
+    const resultsBox = document.getElementById('pos-quick-food-results');
+    const menuInput = document.getElementById('menu-search-input');
+    if (inp) inp.value = '';
+    if (menuInput) menuInput.value = '';
+    if (clearBtn) clearBtn.classList.add('hidden');
+    if (resultsBox) {
+      resultsBox.classList.add('hidden');
+      resultsBox.innerHTML = '';
+    }
+    searchMenu('');
+  }
+
+  document.addEventListener('click', function(e) {
+    const box = document.getElementById('pos-quick-food-search-box');
+    const resultsBox = document.getElementById('pos-quick-food-results');
+    if (box && resultsBox && !box.contains(e.target)) {
+      resultsBox.classList.add('hidden');
+    }
+  });
 
   // 6. Post Order or KOT Ticket
   async function postOrder() {

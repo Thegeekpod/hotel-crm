@@ -210,7 +210,6 @@
               <th class="px-4 py-3">Items Ordered</th>
               <th class="px-4 py-3 text-right">Total Bill</th>
               <th class="px-4 py-3">Billing Mode</th>
-              <th class="px-4 py-3 text-center">Kitchen Status</th>
               <th class="px-4 py-3 text-center">Action</th>
             </tr>
           </thead>
@@ -369,16 +368,6 @@
                   @endif
                 </td>
 
-                <!-- Status Select -->
-                <td class="px-4 py-3 text-center">
-                  <select class="h-8 text-xs font-bold rounded-lg border border-slate-200 bg-white pl-2.5 pr-7 focus:outline-none focus:border-indigo-500 cursor-pointer shadow-2xs" onchange="updateOrderStatus({{ $order->id }}, this.value)">
-                    <option value="Received" {{ $order->status === 'Received' ? 'selected' : '' }}>Received</option>
-                    <option value="In Kitchen" {{ $order->status === 'In Kitchen' ? 'selected' : '' }}>In Kitchen</option>
-                    <option value="Completed" {{ $order->status === 'Completed' ? 'selected' : '' }}>Completed</option>
-                    <option value="Cancelled" {{ $order->status === 'Cancelled' ? 'selected' : '' }}>Cancelled</option>
-                  </select>
-                </td>
-
                 <!-- Action Button -->
                 <td class="px-4 py-3 text-center">
                   <button type="button" class="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-2xs hover:border-slate-300 cursor-pointer" onclick="reprintOrderKot({{ $order->id }})" title="View and Print Thermal KOT Slip">
@@ -388,7 +377,7 @@
               </tr>
             @empty
               <tr>
-                <td colspan="9" class="text-center text-slate-400 py-16 text-xs font-medium">
+                <td colspan="8" class="text-center text-slate-400 py-16 text-xs font-medium">
                   <i class="fa-solid fa-receipt text-3xl mb-2 block text-slate-300"></i>
                   No POS orders or KOT tickets found matching the selected criteria.
                 </td>
@@ -860,8 +849,8 @@
       let rowData = [];
       const cols = r.querySelectorAll('th, td');
       cols.forEach((c, idx) => {
-        // Skip status select & action button columns
-        if (idx === 6 || idx === 7) return;
+        // Skip action button column
+        if (idx === 7) return;
         let text = c.innerText.replace(/(\r\n|\n|\r)/gm, ' ').replace(/"/g, '""').trim();
         rowData.push('"' + text + '"');
       });

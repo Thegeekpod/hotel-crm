@@ -2157,7 +2157,12 @@ class DashboardController extends Controller
         try {
             $type = strtolower($request->query('type', 'occupied'));
             $dateParam = $request->query('date');
+            $endDateParam = $request->query('end_date');
             $selectedDate = $dateParam ? Carbon::parse($dateParam)->toDateString() : now()->toDateString();
+            $endDate = $endDateParam ? Carbon::parse($endDateParam)->toDateString() : $selectedDate;
+            if ($endDate < $selectedDate) {
+                $endDate = $selectedDate;
+            }
 
             // 1. Process all rooms with HK, OP, and active bookings matching index() logic
             $dbRooms = Room::with([
@@ -2168,11 +2173,11 @@ class DashboardController extends Controller
                 'operationalHistories.operationalStatus',
             ])->orderByRaw('CAST(room_number AS UNSIGNED) ASC, room_number ASC')->get();
 
-            $activeGuestsByRoom = Booking::where(function ($q) use ($selectedDate) {
-                $q->where(function ($sub) use ($selectedDate) {
-                    $sub->whereDate('checkin_date', '<=', $selectedDate)
-                        ->orWhere(function ($sub2) use ($selectedDate) {
-                            $sub2->whereNull('checkin_date')->whereDate('reserve_date', '<=', $selectedDate);
+            $activeGuestsByRoom = Booking::where(function ($q) use ($selectedDate, $endDate) {
+                $q->where(function ($sub) use ($endDate) {
+                    $sub->whereDate('checkin_date', '<=', $endDate)
+                        ->orWhere(function ($sub2) use ($endDate) {
+                            $sub2->whereNull('checkin_date')->whereDate('reserve_date', '<=', $endDate);
                         });
                 })
                 ->where(function ($co) use ($selectedDate) {
@@ -2267,8 +2272,8 @@ class DashboardController extends Controller
 
             // 2. Unassigned Arrivals (holding inventory)
             $unassignedArrivals = Booking::with(['guest.title', 'categoryRelation', 'plan'])
-                ->where(function ($q) use ($selectedDate) {
-                    $q->whereDate('reserve_date', '<=', $selectedDate)
+                ->where(function ($q) use ($selectedDate, $endDate) {
+                    $q->whereDate('reserve_date', '<=', $endDate)
                       ->where(function ($co) use ($selectedDate) {
                           $co->whereDate('checkout_date', '>=', $selectedDate)
                              ->orWhereNull('checkout_date');
@@ -2300,10 +2305,10 @@ class DashboardController extends Controller
 
             // 3. Expected Arrivals today
             $expectedArrivals = Booking::with(['guest.title', 'room.categoryRelation', 'categoryRelation', 'plan'])
-                ->where(function ($q) use ($selectedDate) {
-                    $q->whereDate('checkin_date', $selectedDate)
-                      ->orWhere(function ($sub) use ($selectedDate) {
-                          $sub->whereNull('checkin_date')->whereDate('reserve_date', $selectedDate);
+                ->where(function ($q) use ($selectedDate, $endDate) {
+                    $q->whereBetween(\DB::raw('DATE(checkin_date)'), [$selectedDate, $endDate])
+                      ->orWhere(function ($sub) use ($selectedDate, $endDate) {
+                          $sub->whereNull('checkin_date')->whereBetween(\DB::raw('DATE(reserve_date)'), [$selectedDate, $endDate]);
                       });
                 })
                 ->where('status', 'Confirmed')
@@ -2331,10 +2336,10 @@ class DashboardController extends Controller
 
             // 4. Today's In (Checked In)
             $todaysIn = Booking::with(['guest.title', 'room.categoryRelation', 'categoryRelation', 'plan'])
-                ->where(function ($q) use ($selectedDate) {
-                    $q->whereDate('checkin_date', $selectedDate)
-                      ->orWhere(function ($sub) use ($selectedDate) {
-                          $sub->whereNull('checkin_date')->whereDate('reserve_date', $selectedDate);
+                ->where(function ($q) use ($selectedDate, $endDate) {
+                    $q->whereBetween(\DB::raw('DATE(checkin_date)'), [$selectedDate, $endDate])
+                      ->orWhere(function ($sub) use ($selectedDate, $endDate) {
+                          $sub->whereNull('checkin_date')->whereBetween(\DB::raw('DATE(reserve_date)'), [$selectedDate, $endDate]);
                       });
                 })
                 ->whereIn('status', ['Arrived', 'Stay Over', 'Checked In', 'Settlement Done'])
@@ -2364,11 +2369,11 @@ class DashboardController extends Controller
 
             // 5. Today's Out (Departures)
             $todaysOut = Booking::with(['guest.title', 'room.categoryRelation', 'categoryRelation', 'plan'])
-                ->where(function ($q) use ($selectedDate) {
-                    $q->whereDate('checkout_date', $selectedDate)
-                      ->orWhere(function ($sub) use ($selectedDate) {
+                ->where(function ($q) use ($selectedDate, $endDate) {
+                    $q->whereBetween(\DB::raw('DATE(checkout_date)'), [$selectedDate, $endDate])
+                      ->orWhere(function ($sub) use ($selectedDate, $endDate) {
                           $sub->where('status', 'Checked Out')
-                              ->whereDate('updated_at', $selectedDate);
+                              ->whereBetween(\DB::raw('DATE(updated_at)'), [$selectedDate, $endDate]);
                       });
                 })
                 ->get()
@@ -2575,7 +2580,12 @@ class DashboardController extends Controller
     {
         $type = strtolower($request->query('type', 'occupied'));
         $dateParam = $request->query('date');
+        $endDateParam = $request->query('end_date');
         $selectedDate = $dateParam ? Carbon::parse($dateParam)->toDateString() : now()->toDateString();
+        $endDate = $endDateParam ? Carbon::parse($endDateParam)->toDateString() : $selectedDate;
+        if ($endDate < $selectedDate) {
+            $endDate = $selectedDate;
+        }
 
         $payload = $this->getDrilldownData($request)->getData(true);
 
@@ -2589,6 +2599,7 @@ class DashboardController extends Controller
         return view('frontoffice.dashboard.directory', [
             'type' => $type,
             'selectedDate' => $selectedDate,
+            'endDate' => $endDate,
             'payload' => $payload,
             'housekeepingStates' => $housekeepingStates,
             'operationalStatuses' => $operationalStatuses,

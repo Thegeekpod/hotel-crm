@@ -25,42 +25,68 @@
 <main class="flex-1 w-full p-3 sm:p-4 lg:p-5 flex flex-col gap-3.5 pms-main-viewport">
   <div class="w-full flex flex-col gap-3.5 pms-page-container">
 
-    <!-- Top Header -->
-    <div class="bg-white border border-slate-200 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <a href="{{ route('frontoffice.dashboard', ['date' => $selectedDate]) }}"
-           class="w-9 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition-colors shrink-0"
-           title="Back to Front Office Dashboard">
-          <i class="fa-solid fa-arrow-left text-xs"></i>
-        </a>
-        <div class="min-w-0">
-          <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-base sm:text-lg font-bold text-slate-900 m-0 tracking-tight truncate">{{ $title }}</h1>
-            <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 text-xs font-mono font-bold shrink-0">
-              {{ count($items) }}
-            </span>
+    <!-- Top Header & Filters -->
+    <div class="bg-white border border-slate-200 rounded-xl p-4 flex flex-col gap-3">
+      <!-- Row 1: Title & Room Rack -->
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <a href="{{ route('frontoffice.dashboard', ['date' => $selectedDate]) }}"
+             class="w-9 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition-colors shrink-0"
+             title="Back to Front Office Dashboard">
+            <i class="fa-solid fa-arrow-left text-xs"></i>
+          </a>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 class="text-sm sm:text-base md:text-lg font-bold text-slate-900 m-0 tracking-tight truncate">{{ $title }}</h1>
+              <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 text-xs font-mono font-bold shrink-0">
+                <span id="dir-showing-count">{{ count($items) }}</span>
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5 m-0 truncate">{{ $subtitle }}</p>
           </div>
-          <p class="text-xs text-slate-500 mt-0.5 m-0 truncate">{{ $subtitle }}</p>
         </div>
+
+        <a href="{{ route('frontoffice.dashboard', ['date' => $selectedDate]) }}"
+           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-slate-700 hover:bg-slate-50 border border-slate-200 text-xs font-semibold transition-colors whitespace-nowrap shrink-0">
+          <i class="fa-solid fa-table-cells-large text-slate-500"></i>
+          <span>Room Rack</span>
+        </a>
       </div>
 
-      <div class="w-full md:w-auto flex items-center gap-2 flex-wrap">
-        <form method="GET" action="{{ route('frontoffice.directory') }}" class="flex items-center gap-2">
+      <!-- Row 2: Search & Date Range Toolbar -->
+      <div class="pt-3 border-t border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+        <!-- Search Filter -->
+        <div class="relative w-full md:w-80">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
+          <input type="text"
+                 id="dir-search-input"
+                 oninput="filterDirectoryRows(this.value)"
+                 placeholder="Search room #, guest name, phone, ref..."
+                 class="w-full pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-slate-400 text-xs font-medium transition-colors">
+        </div>
+
+        <!-- Date to End Date Filter -->
+        <form method="GET" action="{{ route('frontoffice.directory') }}" class="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full md:w-auto">
           <input type="hidden" name="type" value="{{ $type }}">
-          <div class="inline-flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs">
-            <i class="fa-regular fa-calendar text-slate-400"></i>
+          <div class="inline-flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs flex-1 sm:flex-none">
+            <span class="text-[11px] font-semibold text-slate-400 shrink-0">From</span>
             <input type="date"
                    name="date"
                    value="{{ $selectedDate }}"
                    onchange="this.form.submit()"
-                   class="bg-transparent border-none text-slate-700 font-mono font-semibold text-xs focus:outline-none cursor-pointer">
+                   class="bg-transparent border-none text-slate-700 font-mono font-semibold text-xs focus:outline-none cursor-pointer w-full sm:w-auto">
+          </div>
+          <span class="text-slate-400 text-xs font-medium shrink-0">to</span>
+          <div class="inline-flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs flex-1 sm:flex-none">
+            <span class="text-[11px] font-semibold text-slate-400 shrink-0">To</span>
+            <input type="date"
+                   name="end_date"
+                   value="{{ $endDate ?? $selectedDate }}"
+                   min="{{ $selectedDate }}"
+                   onchange="this.form.submit()"
+                   class="bg-transparent border-none text-slate-700 font-mono font-semibold text-xs focus:outline-none cursor-pointer w-full sm:w-auto">
           </div>
         </form>
-        <a href="{{ route('frontoffice.dashboard', ['date' => $selectedDate]) }}"
-           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-slate-700 hover:bg-slate-50 border border-slate-200 text-xs font-semibold transition-colors">
-          <i class="fa-solid fa-table-cells-large text-slate-500"></i>
-          <span>Room Rack</span>
-        </a>
       </div>
     </div>
 
@@ -70,8 +96,8 @@
         @php
           $isActive = ($type === $t['key']) || ($type === 'occ' && $t['key'] === 'occupied') || ($type === 'block' && $t['key'] === 'blocked') || ($type === 'today_in' && $t['key'] === 'checked_in') || ($type === 'today_out' && $t['key'] === 'checked_out');
         @endphp
-        <a href="{{ route('frontoffice.directory', ['type' => $t['key'], 'date' => $selectedDate]) }}"
-           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors {{ $isActive ? 'bg-slate-800 text-white' : 'bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-slate-200/80' }}">
+        <a href="{{ route('frontoffice.directory', ['type' => $t['key'], 'date' => $selectedDate, 'end_date' => $endDate ?? $selectedDate]) }}"
+           class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors {{ $isActive ? 'bg-slate-800 text-white' : 'bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-slate-200/80' }}">
           <i class="fa-solid {{ $t['icon'] }} {{ $isActive ? 'text-white' : 'text-slate-400' }} text-[11px]"></i>
           <span>{{ $t['label'] }}</span>
           <span class="ml-0.5 px-1.5 py-0.2 rounded font-mono text-[10px] {{ $isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600' }}">
@@ -79,21 +105,6 @@
           </span>
         </a>
       @endforeach
-    </div>
-
-    <!-- Search & Summary Bar -->
-    <div class="bg-white border border-slate-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div class="relative w-full sm:flex-1 sm:max-w-md">
-        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
-        <input type="text"
-               id="dir-search-input"
-               oninput="filterDirectoryRows(this.value)"
-               placeholder="Search room #, guest name, phone, booking ref..."
-               class="w-full pl-9 pr-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-slate-400 text-xs font-medium transition-colors">
-      </div>
-      <div class="text-xs font-medium text-slate-500">
-        Showing <span id="dir-showing-count" class="text-slate-800 font-bold">{{ count($items) }}</span> record(s)
-      </div>
     </div>
 
     <!-- Records Table -->
@@ -108,9 +119,10 @@
         </div>
       @elseif($viewMode === 'room')
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs">
+          <table class="w-full min-w-[820px] text-left border-collapse text-xs">
             <thead>
               <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <th class="py-2.5 px-3 w-10 text-center whitespace-nowrap">#</th>
                 <th class="py-2.5 px-3.5 whitespace-nowrap">Room</th>
                 <th class="py-2.5 px-3.5 whitespace-nowrap">Category &amp; Bedding</th>
                 <th class="py-2.5 px-3.5 whitespace-nowrap text-right">Rate / Night</th>
@@ -131,6 +143,7 @@
                   $searchText = strtolower(($rm['room_number'] ?? '') . ' ' . ($rm['category'] ?? '') . ' ' . ($rm['floor'] ?? '') . ' ' . ($rm['guest_name'] ?? '') . ' ' . ($rm['guest_mobile'] ?? '') . ' ' . ($rm['reserve_id'] ?? ''));
                 @endphp
                 <tr class="dir-row-item hover:bg-slate-50/80 transition-colors" data-search="{{ $searchText }}">
+                  <td class="py-2.5 px-3 text-center font-mono text-slate-400 dir-row-index">{{ $loop->iteration }}</td>
                   <td class="py-2.5 px-3.5 whitespace-nowrap">
                     <div class="font-mono font-bold text-slate-900">{{ $rm['room_number'] }}</div>
                     <div class="text-[11px] text-slate-400">{{ $rm['floor'] ?? '-' }}</div>
@@ -210,9 +223,10 @@
         </div>
       @else
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs">
+          <table class="w-full min-w-[820px] text-left border-collapse text-xs">
             <thead>
               <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <th class="py-2.5 px-3 w-10 text-center whitespace-nowrap">#</th>
                 <th class="py-2.5 px-3.5 whitespace-nowrap">Room</th>
                 <th class="py-2.5 px-3.5 whitespace-nowrap">Guest Name</th>
                 <th class="py-2.5 px-3.5 whitespace-nowrap">Contact &amp; City</th>
@@ -233,6 +247,7 @@
                   $searchText = strtolower(($g['room_number'] ?? '') . ' ' . $gName . ' ' . ($g['mobile'] ?? '') . ' ' . ($g['reserve_id'] ?? '') . ' ' . ($g['category'] ?? '') . ' ' . ($g['city'] ?? ''));
                 @endphp
                 <tr class="dir-row-item hover:bg-slate-50/80 transition-colors" data-search="{{ $searchText }}">
+                  <td class="py-2.5 px-3 text-center font-mono text-slate-400 dir-row-index">{{ $loop->iteration }}</td>
                   <td class="py-2.5 px-3.5 whitespace-nowrap font-mono font-bold text-slate-900">
                     {{ $isHold ? 'HOLD' : ('R' . ($g['room_number'] ?? '-')) }}
                   </td>
@@ -333,7 +348,11 @@
       const hay = row.getAttribute('data-search') || '';
       const match = !q || hay.includes(q);
       row.classList.toggle('hidden', !match);
-      if (match) visibleCount++;
+      if (match) {
+        visibleCount++;
+        const idxEl = row.querySelector('.dir-row-index');
+        if (idxEl) idxEl.textContent = visibleCount;
+      }
     });
 
     const cntEl = document.getElementById('dir-showing-count');

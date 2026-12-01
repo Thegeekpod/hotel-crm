@@ -65,6 +65,41 @@ class CheckoutController extends FolioController
 
         $checkouts = $query->get();
 
+        if ($request->query('format') === 'json' || $request->wantsJson()) {
+            $rows = $checkouts->map(function ($co) {
+                $guestTitle = $co->guest?->title?->name ? $co->guest->title->name . ' ' : '';
+                $guestName = $co->guest ? trim($guestTitle . $co->guest->guest_name) : 'Guest';
+                $staffName = $co->checkedOutBy?->name ?? 'System / Front Desk';
+                $coDate = $co->actual_checkout_at
+                    ? $co->actual_checkout_at->format('d M Y, h:i A')
+                    : (($co->checkout_date ? $co->checkout_date->format('d M Y') : '-') . ($co->checkout_time ? ', ' . $co->checkout_time : ''));
+
+                return [
+                    'checkout_at' => $coDate,
+                    'room' => $co->room?->room_number ?? '-',
+                    'category' => $co->room?->categoryRelation?->name ?? '',
+                    'booking_no' => $co->booking?->reserve_id ?: ($co->booking_id ? 'RES-' . $co->booking_id : '-'),
+                    'guest_name' => $guestName,
+                    'mobile' => $co->guest?->mobile ?? '-',
+                    'nights' => (int) ($co->total_nights ?? 1),
+                    'grand_total' => (float) ($co->grand_total ?? 0),
+                    'paid_amount' => (float) ($co->paid_amount ?? 0),
+                    'balance_amount' => (float) ($co->balance_amount ?? 0),
+                    'status' => $co->status ?? 'Checked Out',
+                    'staff_name' => $staffName,
+                ];
+            })->values();
+
+            return response()->json([
+                'success' => true,
+                'count' => $rows->count(),
+                'total_paid' => (float) $checkouts->sum('paid_amount'),
+                'total_grand' => (float) $checkouts->sum('grand_total'),
+                'printed_at' => now()->format('d M Y, h:i A'),
+                'rows' => $rows,
+            ]);
+        }
+
         return view('frontoffice.checkout.print', [
             'checkouts' => $checkouts,
             'fromDate' => $fromDate,

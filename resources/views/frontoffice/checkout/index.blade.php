@@ -42,12 +42,14 @@
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <a href="{{ route('frontoffice.checkout.print') }}"
-             class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-extrabold shadow-2xs transition-all cursor-pointer active:scale-[0.98] no-underline"
-             title="View & Print All Checkouts with Staff Details">
+          <button type="button"
+                  id="btn-print-all-checkouts"
+                  onclick="printAllCheckoutsReport()"
+                  class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-extrabold shadow-2xs transition-all cursor-pointer active:scale-[0.98]"
+                  title="Print Black & White PDF Checkout Register with Staff Details">
             <i class="fa-solid fa-print text-slate-500"></i>
             <span>Print</span>
-          </a>
+          </button>
           <a href="{{ route('frontoffice.checkout.direct') }}"
              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-700 hover:to-rose-800 text-white text-xs font-extrabold shadow-sm hover:shadow transition-all cursor-pointer active:scale-[0.98] no-underline">
             <i class="fa-solid fa-bolt"></i>
@@ -3443,7 +3445,128 @@
     promptPrintBillModal(bookingId);
   }
 
+  // Direct Black & White Document Print for All Checkouts & Staff
+  async function printAllCheckoutsReport() {
+    const btn = document.getElementById('btn-print-all-checkouts');
+    if (btn) btn.disabled = true;
+
+    try {
+      const res = await fetch(`{{ route('frontoffice.checkout.print') }}?format=json`, {
+        headers: { 'Accept': 'application/json' }
+      });
+      const data = await res.json();
+      if (!data.success) {
+        alert('Unable to load checkout list for printing.');
+        return;
+      }
+
+      const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;' }[m]));
+      const fmt = (n) => Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      const rowsHtml = (data.rows || []).length > 0
+        ? data.rows.map((r, idx) => `
+            <tr>
+              <td class="tc">${idx + 1}</td>
+              <td>${esc(r.checkout_at)}</td>
+              <td class="tc"><strong>${esc(r.room)}</strong>${r.category ? '<br><small>' + esc(r.category) + '</small>' : ''}</td>
+              <td>${esc(r.booking_no)}</td>
+              <td><strong>${esc(r.guest_name)}</strong><br><small>${esc(r.mobile)}</small></td>
+              <td class="tc">${r.nights}</td>
+              <td class="tr">${fmt(r.grand_total)}</td>
+              <td class="tr">${fmt(r.paid_amount)}</td>
+              <td class="tr">${fmt(r.balance_amount)}</td>
+              <td class="tc">${esc(r.status)}</td>
+              <td><strong>${esc(r.staff_name)}</strong></td>
+            </tr>
+          `).join('')
+        : '<tr><td colspan="11" class="tc" style="padding:18px;">No checkout records found.</td></tr>';
+
+      let iframe = document.getElementById('checkout-print-frame');
+      if (!iframe) {
+        iframe = document.createElement('iframe');
+        iframe.id = 'checkout-print-frame';
+        iframe.style.position = 'fixed';
+        iframe.style.right = '0';
+        iframe.style.bottom = '0';
+        iframe.style.width = '0';
+        iframe.style.height = '0';
+        iframe.style.border = '0';
+        document.body.appendChild(iframe);
+      }
+
+      const doc = iframe.contentWindow.document;
+      doc.open();
+      doc.write('<!DOCTYPE html><html><' + 'head><title>Checkout Register - Hotel Sagar Sonnet</title><' + 'style>');
+      doc.write(`
+        @page { size: A4 landscape; margin: 10mm; }
+        * { box-sizing: border-box; color: #000 !important; background: #fff !important; }
+        body { font-family: Arial, Helvetica, sans-serif; font-size: 11px; margin: 0; padding: 0; color: #000; background: #fff; }
+        .doc-header { border-bottom: 2px solid #000; padding-bottom: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: flex-end; }
+        .doc-title { font-size: 16px; font-weight: 700; text-transform: uppercase; margin: 0; letter-spacing: 0.4px; }
+        .doc-sub { font-size: 10.5px; margin: 2px 0 0; }
+        .doc-meta { text-align: right; font-size: 10.5px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+        th, td { border: 1px solid #000; padding: 5px 6px; vertical-align: top; text-align: left; font-size: 10.5px; }
+        th { font-weight: 700; text-transform: uppercase; font-size: 9.5px; border-bottom: 2px solid #000; }
+        .tc { text-align: center; }
+        .tr { text-align: right; font-family: 'Courier New', monospace; }
+        small { font-size: 9px; }
+        .doc-footer { margin-top: 12px; padding-top: 6px; border-top: 1px solid #000; display: flex; justify-content: space-between; font-size: 10px; }
+      `);
+      doc.write('</' + 'style></' + 'head><' + 'body>');
+      doc.write(`
+        <div class="doc-header">
+          <div>
+            <h1 class="doc-title">Hotel Sagar Sonnet &mdash; Checkout Register</h1>
+            <p class="doc-sub">Complete Guest Checkout Statement &amp; Staff Audit Report</p>
+          </div>
+          <div class="doc-meta">
+            <div><strong>Printed:</strong> ${esc(data.printed_at)}</div>
+            <div><strong>Total Checkouts:</strong> ${data.count} &nbsp;|&nbsp; <strong>Total Paid:</strong> INR ${fmt(data.total_paid)}</div>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th class="tc" style="width:28px;">#</th>
+              <th>Checkout Date &amp; Time</th>
+              <th class="tc">Room</th>
+              <th>Booking #</th>
+              <th>Guest Name &amp; Mobile</th>
+              <th class="tc">Nights</th>
+              <th class="tr">Grand Total</th>
+              <th class="tr">Paid</th>
+              <th class="tr">Balance</th>
+              <th class="tc">Status</th>
+              <th>Checked Out By (Staff)</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+          </tbody>
+        </table>
+        <div class="doc-footer">
+          <span>System Generated Official Document</span>
+          <span>Authorized Front Office Signature: ___________________________</span>
+        </div>
+      `);
+      doc.write('</' + 'body></' + 'html>');
+      doc.close();
+
+      setTimeout(() => {
+        iframe.contentWindow.focus();
+        iframe.contentWindow.print();
+      }, 250);
+    } catch (e) {
+      console.error(e);
+      alert('Failed to generate printable checkout report.');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
   // Explicit window bindings
+  window.printAllCheckoutsReport = printAllCheckoutsReport;
   window.openFolioModalById = openFolioModalById;
   window.populateAndOpenFolioModal = populateAndOpenFolioModal;
   window.closeFolioModal = closeFolioModal;

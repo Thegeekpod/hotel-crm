@@ -2567,4 +2567,31 @@ class DashboardController extends Controller
             ], 500);
         }
     }
+
+    /**
+     * Dedicated Front Office Directory Page for right sidebar statistics
+     */
+    public function directoryPage(Request $request)
+    {
+        $type = strtolower($request->query('type', 'occupied'));
+        $dateParam = $request->query('date');
+        $selectedDate = $dateParam ? Carbon::parse($dateParam)->toDateString() : now()->toDateString();
+
+        $payload = $this->getDrilldownData($request)->getData(true);
+
+        if (empty($payload['success'])) {
+            abort(500, $payload['message'] ?? 'Unable to load directory data.');
+        }
+
+        $housekeepingStates = HousekeepingState::where('status', 'Active')->get();
+        $operationalStatuses = OperationalStatus::where('status', 'Active')->get();
+
+        return view('frontoffice.dashboard.directory', [
+            'type' => $type,
+            'selectedDate' => $selectedDate,
+            'payload' => $payload,
+            'housekeepingStates' => $housekeepingStates,
+            'operationalStatuses' => $operationalStatuses,
+        ]);
+    }
 }

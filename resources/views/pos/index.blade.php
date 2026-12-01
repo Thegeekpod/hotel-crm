@@ -79,18 +79,7 @@
       </div>
 
       <div class="flex items-center gap-3 flex-wrap">
-        <!-- Order Type Switcher -->
-        <div class="inline-flex items-center p-1 bg-slate-200/70 rounded-xl gap-1">
-          <button type="button" class="pos-order-type-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all cursor-pointer" id="type-room" onclick="selectOrderType('Room Dining')">
-            <i class="fa-solid fa-bell-concierge mr-1 text-[11px]"></i> Room Dining
-          </button>
-          <button type="button" class="pos-order-type-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-emerald-700 shadow-xs cursor-pointer" id="type-dinein" onclick="selectOrderType('Table Dine-in')">
-            <i class="fa-solid fa-chair mr-1 text-[11px]"></i> Table Dine-in
-          </button>
-          <button type="button" class="pos-order-type-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all cursor-pointer" id="type-takeaway" onclick="selectOrderType('Takeaway')">
-            <i class="fa-solid fa-bag-shopping mr-1 text-[11px]"></i> Takeaway
-          </button>
-        </div>
+        {{-- Order Type Switcher Tabs (Room Dining / Table Dine-in / Takeaway) removed as requested --}}
 
         <!-- Room Selector (Used for syncing) -->
         <div id="room-select-group" class="hidden" style="display: none !important;">
@@ -270,7 +259,7 @@
                 <span class="font-extrabold text-xs text-slate-900" id="cart-header-title">Active Order / KOT Items</span>
                 <span id="cart-count-badge" class="bg-emerald-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full">0</span>
               </div>
-              <button type="button" class="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200/80 rounded-lg transition-all cursor-pointer" onclick="clearCart()">
+              <button type="button" class="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200/80 rounded-lg transition-all cursor-pointer" onclick="clearWholePosPage()" title="Clear whole POS page">
                 <i class="fa-solid fa-trash-can text-[10px]"></i> Clear
               </button>
             </div>
@@ -315,25 +304,13 @@
               </div>
             </div>
 
-            <!-- Table Dine-In / Takeaway Multiple KOT Guide Note -->
-            <div id="table-kot-mode-note" class="bg-indigo-50/80 border border-indigo-200 rounded-xl p-3 text-[11px] text-indigo-900 space-y-1">
-              <div class="font-extrabold flex items-center gap-1.5 text-xs text-indigo-950">
-                <i class="fa-solid fa-kitchen-set text-indigo-600"></i> Running Table KOT Mode
-              </div>
-              <div>
-                Order items to generate a <strong>KOT ticket</strong> for the kitchen. Guests can order multiple times during their stay.
-              </div>
-              <div class="text-[10.5px] text-indigo-800 font-semibold pt-0.5">
-                • <strong>Table Dine-in:</strong> Room Attach (unpaid folio), Cash, or UPI selected during final bill settlement.<br>
-                • <strong>Takeaway:</strong> Cash or UPI selected during final bill settlement.
-              </div>
-            </div>
+            {{-- Running Table KOT Mode tutorial note removed as requested --}}
 
-            <!-- Room Folio Picker -->
+            <!-- Room Folio Picker (Always Visible & Optional) -->
             <div id="room-folio-picker-box" class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 space-y-2">
               <label id="room-picker-label" class="text-xs font-bold text-emerald-800 flex items-center justify-between">
-                <span id="room-picker-title" class="flex items-center gap-1.5"><i class="fa-solid fa-door-open text-emerald-600"></i> Select Residing Guest Room: *</span>
-                <span id="room-picker-badge" class="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold">In-House Guest</span>
+                <span id="room-picker-title" class="flex items-center gap-1.5"><i class="fa-solid fa-door-open text-emerald-600"></i> Residing Guest Room (for Table KOT) <span class="text-[10px] font-semibold text-slate-500">(Optional)</span></span>
+                <span id="room-picker-badge" class="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold">Optional</span>
               </label>
               <select class="w-full h-9 text-xs font-medium rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-indigo-500" id="cart-room-folio-select" onchange="onCartRoomChange(this.value)">
                 <option value="">-- Choose Room / Deselect --</option>
@@ -348,27 +325,7 @@
               <div id="room-picker-info-note" class="text-[11px] text-slate-500 mt-1"></div>
             </div>
 
-            <!-- Takeaway Customer Form (Visible ONLY for Takeaway) -->
-            <div id="takeaway-customer-box" class="bg-amber-50/70 border border-amber-200 rounded-xl p-3 space-y-2 hidden">
-              <label class="text-xs font-bold text-amber-800 flex items-center justify-between">
-                <span class="flex items-center gap-1.5"><i class="fa-solid fa-user-tag text-amber-600"></i> Outside Takeaway Guest Details: *</span>
-                <span class="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold">Outside Customer</span>
-              </label>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <div>
-                  <input type="text" id="takeaway-customer-name" class="w-full h-8.5 px-3 text-xs font-medium rounded-lg border border-amber-300 bg-white focus:outline-none focus:border-amber-500" placeholder="Customer Name *">
-                </div>
-                <div>
-                  <input type="text" id="takeaway-customer-phone" class="w-full h-8.5 px-3 text-xs font-medium rounded-lg border border-amber-300 bg-white focus:outline-none focus:border-amber-500" placeholder="Phone Number">
-                </div>
-                <div>
-                  <input type="text" id="takeaway-customer-gstin" class="w-full h-8.5 px-3 text-xs font-medium uppercase rounded-lg border border-amber-300 bg-white focus:outline-none focus:border-amber-500" placeholder="GST Number (Optional)">
-                </div>
-              </div>
-              <div class="text-[10px] text-amber-700 font-medium flex items-center gap-1 mt-1">
-                <i class="fa-solid fa-circle-info"></i> Direct restaurant walk-in order. Settle via Cash or UPI when dining concludes.
-              </div>
-            </div>
+            {{-- Takeaway customer name/phone box removed: indirect takeaway requires no guest name/phone --}}
           </div>
 
         </div>
@@ -1309,11 +1266,60 @@
       isSyncingRooms = false;
     }
     renderCart();
-    updateRoomPickerNote();
+    syncIndirectOrderMode();
   }
 
   function onCartRoomChange(val) {
     syncRoomSelectors(val);
+  }
+
+  function getSelectedRoomId() {
+    const cartRm = document.getElementById('cart-room-folio-select');
+    const headRm = document.getElementById('pos-room-select');
+    return (cartRm && cartRm.value) ? cartRm.value : (headRm && headRm.value ? headRm.value : null);
+  }
+
+  function syncIndirectOrderMode() {
+    const roomId = getSelectedRoomId();
+    const billingOpts = document.getElementById('room-dining-billing-options');
+    const billFolio = document.getElementById('bill-folio');
+    const billCash = document.getElementById('bill-cash');
+    const billDigital = document.getElementById('bill-digital');
+    const tableKotNote = document.getElementById('table-kot-mode-note');
+    const folioBox = document.getElementById('room-folio-picker-box');
+
+    if (folioBox) folioBox.style.display = 'block';
+
+    if (selectedTableId) {
+      // Case 3: Table Dine-in (with or without Room Guest)
+      currentOrderType = 'Table Dine-in';
+      if (billingOpts) billingOpts.style.display = 'none';
+      if (tableKotNote) tableKotNote.style.display = 'block';
+    } else if (roomId) {
+      // Case 2: Room Guest selected (no Table) -> Room Dining (Room Attach ONLY)
+      currentOrderType = 'Room Dining';
+      if (tableKotNote) tableKotNote.style.display = 'none';
+      if (billingOpts) billingOpts.style.display = 'block';
+      if (billFolio) billFolio.style.display = 'block';
+      if (billCash) billCash.style.display = 'none';
+      if (billDigital) billDigital.style.display = 'none';
+      setBillingType('Charged to Room Folio');
+    } else {
+      // Case 1: No Room & No Table -> Takeaway (All settlement options EXCEPT Room Attach)
+      currentOrderType = 'Takeaway';
+      if (tableKotNote) tableKotNote.style.display = 'none';
+      if (billingOpts) billingOpts.style.display = 'block';
+      if (billFolio) billFolio.style.display = 'none';
+      if (billCash) billCash.style.display = 'block';
+      if (billDigital) billDigital.style.display = 'block';
+      if (currentBillingType === 'Charged to Room Folio') {
+        setBillingType('Cash Paid');
+      }
+    }
+
+    renderActiveTableSessionBox();
+    updateRoomPickerNote();
+    updateActiveTableIndicator();
   }
 
   // Live note updating for Room Folio vs Cash/UPI Direct
@@ -1345,8 +1351,8 @@
     const btnLabel = document.getElementById('btn-order-label');
     const btnIcon = document.getElementById('btn-order-icon');
 
-    // 1. Scenario: Table Dine-in & Takeaway (Multiple KOT flow)
-    if (currentOrderType === 'Table Dine-in' || currentOrderType === 'Takeaway') {
+    // 1. Scenario: Table Dine-in (Multiple KOT flow)
+    if (currentOrderType === 'Table Dine-in') {
       const sess = selectedTableId ? tableSessions[selectedTableId] : null;
       const kotSeq = sess ? (sess.kots_count + 1) : 1;
 
@@ -1360,20 +1366,33 @@
         if (btnLabel) btnLabel.textContent = `Send KOT #1 to Kitchen`;
       }
 
-      if (currentOrderType === 'Table Dine-in') {
-        if (box) box.style.display = 'block';
-        if (title) title.innerHTML = '<span class="flex items-center gap-1.5"><i class="fa-solid fa-door-open text-emerald-600"></i> Residing Guest Room (for Table KOT): *</span>';
-        if (badge) {
-          badge.textContent = sess ? 'Active Session Room' : 'Select Room';
-          badge.className = 'text-[10px] bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-full font-bold';
+      if (box) box.style.display = 'block';
+      if (title) title.innerHTML = '<span class="flex items-center gap-1.5"><i class="fa-solid fa-door-open text-emerald-600"></i> Residing Guest Room (for Table KOT) <span class="text-[10px] font-semibold text-slate-500">(Optional)</span></span>';
+      if (badge) {
+        badge.textContent = sess ? 'Active Session Room' : 'Optional';
+        badge.className = 'text-[10px] bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-full font-bold';
+      }
+      if (note) {
+        if (roomId && roomNo) {
+          note.innerHTML = `<span class="text-emerald-800 font-semibold text-xs flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-emerald-600"></i> Linked to <strong>Room ${roomNo} (${guestName})</strong>. Multiple KOTs can be placed. Single bill will be settled at conclusion.</span>`;
+        } else {
+          note.innerHTML = `<span class="text-slate-500 font-medium text-xs flex items-center gap-1.5"><i class="fa-solid fa-circle-info text-indigo-500"></i> Optional: Select a guest room to tag dining KOTs to their stay.</span>`;
         }
-        if (note) {
-          if (roomId && roomNo) {
-            note.innerHTML = `<span class="text-emerald-800 font-semibold text-xs flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-emerald-600"></i> Linked to <strong>Room ${roomNo} (${guestName})</strong>. Multiple KOTs can be placed. Single bill will be settled at conclusion.</span>`;
-          } else {
-            note.innerHTML = `<span class="text-amber-700 font-semibold text-xs flex items-center gap-1.5"><i class="fa-solid fa-circle-info text-amber-500"></i> Select guest room to tag dining KOTs to their stay.</span>`;
-          }
-        }
+      }
+      return;
+    }
+
+    if (currentOrderType === 'Takeaway') {
+      if (btnIcon) btnIcon.className = 'fa-solid fa-bag-shopping';
+      if (btnLabel) btnLabel.textContent = `Place Takeaway Order (${grandFmt})`;
+      if (box) box.style.display = 'block';
+      if (title) title.innerHTML = '<span class="flex items-center gap-1.5"><i class="fa-solid fa-door-open text-emerald-600"></i> Residing Guest Room (for Table KOT) <span class="text-[10px] font-semibold text-slate-500">(Optional)</span></span>';
+      if (badge) {
+        badge.textContent = 'Optional';
+        badge.className = 'text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold';
+      }
+      if (note) {
+        note.innerHTML = `<span class="text-amber-700 font-semibold text-xs flex items-center gap-1.5"><i class="fa-solid fa-bag-shopping text-amber-600"></i> Takeaway Mode: Settle via Cash or UPI/Card (No Room Attach).</span>`;
       }
       return;
     }
@@ -1457,12 +1476,13 @@
     }
 
     if (targetRoomVal) {
-      selectOrderType('Room Dining');
       setTimeout(() => {
         syncRoomSelectors(targetRoomVal);
+        switchRightView('menu');
       }, 50);
     } else {
-      selectOrderType('Table Dine-in');
+      syncIndirectOrderMode();
+      switchRightView('tables');
     }
   });
 
@@ -1526,7 +1546,7 @@
       
       if (tableGrp) tableGrp.style.display = 'none';
       if (takeawayGrp) takeawayGrp.style.display = 'none';
-      if (folioBox) folioBox.style.display = 'none';
+      if (folioBox) folioBox.style.display = 'block';
       if (takeawayCustBox) takeawayCustBox.style.display = 'block';
       if (roomDiningBillingOpts) roomDiningBillingOpts.style.display = 'none';
       if (tableKotNote) tableKotNote.style.display = 'block';
@@ -1576,9 +1596,7 @@
     }
 
     highlightSelectedTablePill();
-    renderActiveTableSessionBox();
-    updateRoomPickerNote();
-    updateActiveTableIndicator();
+    syncIndirectOrderMode();
 
     if (autoSwitch) {
       switchRightView('menu');
@@ -1597,9 +1615,7 @@
   function onTableSelectDropdownChange(val) {
     selectedTableId = val ? parseInt(val, 10) : null;
     highlightSelectedTablePill();
-    renderActiveTableSessionBox();
-    updateRoomPickerNote();
-    updateActiveTableIndicator();
+    syncIndirectOrderMode();
     if (selectedTableId) {
       switchRightView('menu');
     }
@@ -1903,6 +1919,42 @@
   function clearCart() {
     cart = [];
     renderCart();
+  }
+
+  function clearWholePosPage() {
+    cart = [];
+    selectedTableId = null;
+    renderCart();
+
+    if (typeof syncRoomSelectors === 'function') {
+      syncRoomSelectors('');
+    }
+    const cartRoomSel = document.getElementById('cart-room-folio-select');
+    if (cartRoomSel) {
+      cartRoomSel.value = '';
+      if (window.$ && $(cartRoomSel).data('select2')) {
+        $(cartRoomSel).val('').trigger('change.select2');
+      }
+    }
+
+    const instr = document.getElementById('order-instructions');
+    if (instr) instr.value = '';
+
+    ['takeaway-customer-name', 'takeaway-customer-phone', 'takeaway-customer-gstin'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+
+    if (typeof clearQuickFoodSearch === 'function') {
+      clearQuickFoodSearch();
+    }
+
+    syncIndirectOrderMode();
+    switchRightView('tables');
+
+    if (window.location.search) {
+      window.history.replaceState({}, '', '{{ route('pos.index') }}');
+    }
   }
 
   function renderCart() {
@@ -2218,34 +2270,19 @@
       const headRm = document.getElementById('pos-room-select');
       const chosenRoomId = (cartRm && cartRm.value) ? cartRm.value : (headRm ? headRm.value : null);
 
-      if (currentBillingType === 'Charged to Room Folio' && !chosenRoomId && (!tableSessions[selectedTableId] || !tableSessions[selectedTableId].room_id)) {
-        if (typeof Swal !== 'undefined') {
-          Swal.fire({ icon: 'warning', title: 'Room Required', text: 'Please select residing guest Room to Charge Room Folio!' });
-        } else {
-          alert('Please select residing guest Room to Charge Room Folio!');
-        }
-        return;
-      }
+      // Residing Guest Room is optional for Table Dine-in KOT
       payload.room_id = chosenRoomId || tableSessions[selectedTableId]?.room_id || null;
-      if (!payload.room_id && selectedTable) {
-        payload.customer_name = `Table ${selectedTable.table_number} Guest`;
+      const tblObj = allTablesData.find(t => t.id == selectedTableId);
+      if (!payload.room_id && tblObj) {
+        payload.customer_name = `Table ${tblObj.table_number} Guest`;
       }
 
     } else if (currentOrderType === 'Takeaway') {
-      // Scenario 3: Outside guest with table -> Send KOT
-      payload.action = 'kot';
-      payload.is_kot = true;
-
-      const custName = document.getElementById('takeaway-customer-name')?.value?.trim();
-      const custPhone = document.getElementById('takeaway-customer-phone')?.value?.trim();
-      const custGstin = document.getElementById('takeaway-customer-gstin')?.value?.trim();
-
-      if (selectedTableId) {
-        payload.table_id = selectedTableId;
-      }
-      payload.customer_name = custName || 'Outside Walk-in Guest';
-      payload.customer_phone = custPhone || null;
-      payload.customer_gstin = custGstin || null;
+      // Scenario 3: No Room & No Table -> Direct Takeaway Settlement (no name/phone required, no Room Attach)
+      payload.action = 'bill';
+      payload.is_kot = false;
+      payload.billing_type = (currentBillingType === 'Charged to Room Folio') ? 'Cash Paid' : currentBillingType;
+      payload.customer_name = 'Takeaway Guest';
     }
 
     try {

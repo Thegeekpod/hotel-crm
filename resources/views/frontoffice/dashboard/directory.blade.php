@@ -130,7 +130,6 @@
                 <th class="py-2.5 px-3.5 whitespace-nowrap">Status</th>
                 <th class="py-2.5 px-3.5 whitespace-nowrap">Guest &amp; Stay</th>
                 <th class="py-2.5 px-3.5 whitespace-nowrap text-right">Due</th>
-                <th class="py-2.5 px-3.5 whitespace-nowrap text-right">Actions</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 text-slate-700">
@@ -189,33 +188,6 @@
                       -
                     @endif
                   </td>
-                  <td class="py-2.5 px-3.5 whitespace-nowrap text-right">
-                    <div class="inline-flex items-center justify-end gap-1.5">
-                      @if($isOcc)
-                        <a href="{{ url('front-office/folio') }}?search=R{{ $rm['room_number'] }}&all_dates=1" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors">
-                          Folio
-                        </a>
-                        <a href="{{ url('pos') }}?room_id={{ $rm['id'] }}&room={{ $rm['room_number'] }}" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors">
-                          POS
-                        </a>
-                        <a href="{{ url('front-office/checkout') }}?search=R{{ $rm['room_number'] }}&all_dates=1&booking_id={{ $rm['booking_id'] ?? '' }}&action=settle" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-slate-800 hover:bg-slate-900 text-white transition-colors">
-                          Settle
-                        </a>
-                      @elseif($isDirty)
-                        <button type="button" onclick="dirMarkRoomCleaned('{{ $rm['room_number'] }}')" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-slate-800 hover:bg-slate-900 text-white transition-colors cursor-pointer">
-                          Mark Cleaned
-                        </button>
-                      @elseif($isBlocked)
-                        <button type="button" onclick="dirActivateRoom('{{ $rm['room_number'] }}')" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-slate-800 hover:bg-slate-900 text-white transition-colors cursor-pointer">
-                          Activate
-                        </button>
-                      @else
-                        <a href="{{ route('frontoffice.reserve') }}" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors">
-                          Reserve
-                        </a>
-                      @endif
-                    </div>
-                  </td>
                 </tr>
               @endforeach
             </tbody>
@@ -235,7 +207,6 @@
                 <th class="py-2.5 px-3.5 whitespace-nowrap text-center">Pax</th>
                 <th class="py-2.5 px-3.5 whitespace-nowrap">Status</th>
                 <th class="py-2.5 px-3.5 whitespace-nowrap text-right">Advance / Due</th>
-                <th class="py-2.5 px-3.5 whitespace-nowrap text-right">Actions</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 text-slate-700">
@@ -289,28 +260,6 @@
                     @endif
                     <div class="font-semibold {{ ($g['balance'] ?? 0) > 0.01 ? 'text-slate-900' : 'text-slate-500' }}">
                       {{ ($g['balance'] ?? 0) > 0.01 ? ('Due: ₹ ' . number_format($g['balance'], 2)) : 'Settled' }}
-                    </div>
-                  </td>
-                  <td class="py-2.5 px-3.5 whitespace-nowrap text-right">
-                    <div class="inline-flex items-center justify-end gap-1.5">
-                      @if($isHold)
-                        <a href="{{ url('front-office/arrivals') }}" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-slate-800 hover:bg-slate-900 text-white transition-colors">
-                          Assign Room
-                        </a>
-                      @elseif($isOut)
-                        <a href="{{ url('front-office/checkout') }}?search=R{{ $g['room_number'] ?? '' }}&all_dates=1&booking_id={{ $g['booking_id'] ?? '' }}&action=checkout" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-slate-800 hover:bg-slate-900 text-white transition-colors">
-                          Checkout
-                        </a>
-                      @else
-                        <a href="{{ url('front-office/folio') }}?search={{ urlencode($g['reserve_id'] ?? $gName) }}&all_dates=1" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors">
-                          Folio
-                        </a>
-                        @if(!empty($g['room_number']) && $g['room_number'] !== '-' && $g['room_number'] !== 'Assigned')
-                          <a href="{{ url('front-office/checkout') }}?search=R{{ $g['room_number'] }}&all_dates=1&booking_id={{ $g['booking_id'] ?? '' }}&action=settle" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-slate-800 hover:bg-slate-900 text-white transition-colors">
-                            Settle
-                          </a>
-                        @endif
-                      @endif
                     </div>
                   </td>
                 </tr>

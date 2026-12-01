@@ -42,12 +42,11 @@
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <button type="button"
-                  onclick="openDirectCheckoutModal()"
-                  class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-700 hover:to-rose-800 text-white text-xs font-extrabold shadow-sm hover:shadow transition-all cursor-pointer active:scale-[0.98]">
+          <a href="{{ route('frontoffice.checkout.direct') }}"
+             class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-700 hover:to-rose-800 text-white text-xs font-extrabold shadow-sm hover:shadow transition-all cursor-pointer active:scale-[0.98] no-underline">
             <i class="fa-solid fa-bolt"></i>
             <span>Direct Checkout</span>
-          </button>
+          </a>
         </div>
       </div>
     </div>
@@ -261,13 +260,13 @@
 
                 <!-- 2. Booking Number (Then Booking Number) -->
                 <td class="whitespace-nowrap py-3 px-3">
-                  <div class="folio-id-text text-xs font-mono font-extrabold text-indigo-600 hover:text-indigo-800 cursor-pointer" onclick="openFolioModalById({{ $item->id }})" data-booking-id="{{ $item->id }}" title="Click to open Settlement Dossier">
+                  <a href="{{ route('frontoffice.folio.view', ['id' => $item->id, 'back' => 'checkout']) }}" class="folio-id-text text-xs font-mono font-extrabold text-indigo-600 hover:text-indigo-800 cursor-pointer block no-underline" data-booking-id="{{ $item->id }}" title="Click to open Settlement Dossier Page">
                     <i class="fa-solid fa-receipt text-indigo-500 mr-1 text-[11px] pointer-events-none"></i>
                     {{ $item->reserve_id ?: ('RES-' . $item->id) }}
-                  </div>
-                  <div class="folio-number-sub text-[10px] font-mono text-slate-400 cursor-pointer mt-0.5" onclick="openFolioModalById({{ $item->id }})" data-booking-id="{{ $item->id }}" title="Click to open Settlement Dossier">
+                  </a>
+                  <a href="{{ route('frontoffice.folio.view', ['id' => $item->id, 'back' => 'checkout']) }}" class="folio-number-sub text-[10px] font-mono text-slate-400 cursor-pointer mt-0.5 block no-underline" data-booking-id="{{ $item->id }}" title="Click to open Settlement Dossier Page">
                     Settlement: {{ $item->folio_number ?: '-' }}
-                  </div>
+                  </a>
                 </td>
 
                 <!-- 3. Primary Guest Details with Dynamic +N persons and Settled / Unsettled Badge -->
@@ -416,12 +415,11 @@
                             title="Print Customer Bill (Combined / Room / Food)">
                       <i class="fa-solid fa-print pointer-events-none"></i>
                     </button>
-                    <button type="button" 
-                            class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 flex items-center justify-center text-xs transition cursor-pointer shadow-2xs" 
-                            onclick="openFolioModalById({{ $item->id }})" 
-                            title="View Full Settlement Dossier">
+                    <a href="{{ route('frontoffice.folio.view', ['id' => $item->id, 'back' => 'checkout']) }}" 
+                       class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 flex items-center justify-center text-xs transition cursor-pointer shadow-2xs no-underline" 
+                       title="View Full Settlement Dossier Page">
                       <i class="fa-solid fa-eye pointer-events-none"></i>
-                    </button>
+                    </a>
 
                     <!-- Quick Checkout Button -->
                     @if(in_array(strtolower($item->status ?? ''), ['checked out', 'checkedout']))
@@ -2297,7 +2295,7 @@
         cancelButtonText: 'Cancel'
       }).then(result => {
         if (result.isConfirmed) {
-          openFolioModalById(bookingId, false, true); // Opens modal and auto-expands settlement panel
+          window.location.href = `{{ url('front-office/folio') }}/${bookingId}/settle?back=checkout`;
         } else if (result.isDenied) {
           promptPrintBillModal(bookingId);
         }
@@ -2619,18 +2617,7 @@
     });
 
     // Delegated click handler for booking numbers
-    document.addEventListener('click', function(e) {
-      const trigger = e.target.closest('.folio-id-text, .folio-number-sub');
-      if (trigger) {
-        const bookingId = trigger.getAttribute('data-booking-id');
-        if (bookingId) {
-          e.preventDefault();
-          openFolioModalById(bookingId);
-        }
-      }
-    });
-
-    // Auto-open related modal when redirected with query action (checkout, settle, extend, etc.)
+    // Auto-redirect to dedicated page when redirected with query action (settle, details, etc.)
     const urlParams = new URLSearchParams(window.location.search);
     const qBookingId = urlParams.get('booking_id');
     const qRoom = urlParams.get('room');
@@ -2654,13 +2641,13 @@
     if (targetBookingId && qAction) {
       setTimeout(() => {
         if (qAction === 'settle' || qAction === 'settlement') {
-          openFolioModalById(targetBookingId, false, true);
+          window.location.href = `{{ url('front-office/folio') }}/${targetBookingId}/settle?back=checkout`;
         } else if (qAction === 'checkout') {
           const rowBtn = document.querySelector(`#row-folio-${targetBookingId} .btn-action-checkout`);
           if (rowBtn) {
             rowBtn.click();
           } else {
-            openFolioModalById(targetBookingId, false, true);
+            window.location.href = `{{ url('front-office/folio') }}/${targetBookingId}/settle?back=checkout`;
           }
         } else if (qAction === 'extend') {
           if (typeof openExtendStayModal === 'function') {
@@ -2671,7 +2658,7 @@
             openEarlyCheckoutRoomsModalById(targetBookingId);
           }
         } else if (qAction === 'details') {
-          openFolioModalById(targetBookingId);
+          window.location.href = `{{ url('front-office/folio') }}/${targetBookingId}/view?back=checkout`;
         }
       }, 400);
     }

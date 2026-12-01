@@ -26,9 +26,13 @@
   <div class="w-full flex flex-col gap-4 pms-page-container">
 
     <!-- Top Header Banner -->
+    @php
+      $backUrl = request('back') === 'checkout' ? route('frontoffice.checkout') : route('frontoffice.folio');
+      $backLabel = request('back') === 'checkout' ? 'Back to Checkout' : 'Back to Settlements';
+    @endphp
     <div class="bg-gradient-to-r from-indigo-600 via-indigo-700 to-purple-700 text-white rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <a href="{{ route('frontoffice.folio') }}" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/20 hover:bg-white/30 text-white flex items-center justify-center transition-all shrink-0" title="Back to Settlements">
+        <a href="{{ $backUrl }}" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/20 hover:bg-white/30 text-white flex items-center justify-center transition-all shrink-0" title="{{ $backLabel }}">
           <i class="fa-solid fa-arrow-left"></i>
         </a>
         <div class="min-w-0">
@@ -45,12 +49,28 @@
       </div>
 
       <div class="w-full md:w-auto flex items-center gap-2 flex-wrap">
+        <button type="button" onclick="printViewPageBill('combined')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-extrabold transition-all cursor-pointer">
+          <i class="fa-solid fa-receipt"></i>
+          <span>Combined Bill</span>
+        </button>
+        <button type="button" onclick="printViewPageBill('room')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-extrabold transition-all cursor-pointer">
+          <i class="fa-solid fa-bed"></i>
+          <span>Room Bill</span>
+        </button>
+        <button type="button" onclick="printViewPageBill('food')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-extrabold transition-all cursor-pointer">
+          <i class="fa-solid fa-utensils"></i>
+          <span>Food Bill</span>
+        </button>
+        <button type="button" onclick="printViewPageBill('extra')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-extrabold transition-all cursor-pointer">
+          <i class="fa-solid fa-bell-concierge"></i>
+          <span>Extra Services</span>
+        </button>
         @if(!$isCheckedOut && ($folio['status'] ?? '') !== 'Cancelled')
           <a href="{{ route('frontoffice.folio.swipe', $folio['id']) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-extrabold transition-all">
             <i class="fa-solid fa-arrow-right-arrow-left"></i>
             <span>Swipe Room</span>
           </a>
-          <a href="{{ route('frontoffice.folio.extend-stay', ['id' => $folio['id'], 'back' => 'folio']) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow-xs transition-all">
+          <a href="{{ route('frontoffice.folio.extend-stay', ['id' => $folio['id'], 'back' => request('back', 'folio')]) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow-xs transition-all">
             <i class="fa-solid fa-calendar-plus"></i>
             <span>Extend Stay</span>
           </a>
@@ -332,7 +352,7 @@
             <p class="text-xs text-slate-300 m-0">This reservation has been checked out and locked.</p>
           </div>
         @elseif(!$isSettled)
-          <div class="bg-white border-2 border-emerald-200 rounded-2xl p-4 shadow-xs space-y-3">
+          <div id="fv-settlement-card" class="bg-white border-2 border-emerald-200 rounded-2xl p-4 shadow-xs space-y-3">
             <div class="flex items-center justify-between">
               <h3 class="text-xs font-black text-emerald-800 uppercase tracking-wider m-0 flex items-center gap-1.5">
                 <i class="fa-solid fa-money-bill-wave text-emerald-600"></i> Record Settlement
@@ -404,6 +424,38 @@
 
 @push('scripts')
 <script>
+  const viewFolioData = @json($folio);
+
+  function printViewPageBill(mode = 'combined') {
+    if (!viewFolioData || typeof window.buildSagarSonnetBillDocument !== 'function') return;
+    const built = window.buildSagarSonnetBillDocument(viewFolioData, mode);
+    let iframe = document.getElementById('folio-print-frame');
+    if (iframe) iframe.remove();
+    iframe = document.createElement('iframe');
+    iframe.id = 'folio-print-frame';
+    iframe.style.cssText = 'position:fixed;top:-9999px;left:-9999px;width:1px;height:1px;border:none;opacity:0;';
+    document.body.appendChild(iframe);
+    const doc = iframe.contentWindow.document;
+    doc.open();
+    doc.write('<!DOCTYPE html><html><' + 'head><title>Tax Invoice - ' + (viewFolioData.folio_number || viewFolioData.id) + '</title><style>' + built.styles + '</style></' + 'head><' + 'body>' + built.html + '</' + 'body></html>');
+    doc.close();
+    setTimeout(() => {
+      try { iframe.contentWindow.focus(); iframe.contentWindow.print(); } catch (err) { console.error(err); }
+      setTimeout(() => { if (iframe && iframe.parentNode) iframe.parentNode.removeChild(iframe); }, 2500);
+    }, 200);
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    @if(request('focus') === 'settle' || request()->routeIs('frontoffice.folio.settle-page'))
+      const sc = document.getElementById('fv-settlement-card');
+      if (sc) {
+        sc.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const amt = document.getElementById('fv-settle-amount');
+        if (amt) setTimeout(() => amt.focus(), 300);
+      }
+    @endif
+  });
+
   function fillSettleAmt(val) {
     const inp = document.getElementById('fv-settle-amount');
     if (inp) inp.value = Number(val || 0).toFixed(2);

@@ -37,6 +37,7 @@ Route::prefix('front-office')->name('frontoffice.')->middleware('section:frontof
     // Folio Management (Booking table, dossier details, settlement & checkout)
     Route::get('/folio', [FolioController::class, 'index'])->name('folio');
     Route::get('/folio/{id}/view', [FolioController::class, 'viewPage'])->name('folio.view');
+    Route::get('/folio/{id}/settle', [FolioController::class, 'viewPage'])->name('folio.settle-page');
     Route::get('/folio/{id}/swipe', [FolioController::class, 'swipePage'])->name('folio.swipe');
     Route::get('/folio/{id}/extend-stay', [FolioController::class, 'extendStayPage'])->name('folio.extend-stay');
     Route::get('/folio/{id}/details', [FolioController::class, 'getDetails'])->name('folio.details');
@@ -52,6 +53,7 @@ Route::prefix('front-office')->name('frontoffice.')->middleware('section:frontof
 
     // Checkout Management
     Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout');
+    Route::get('/checkout/direct', [CheckoutController::class, 'directPage'])->name('checkout.direct');
     Route::get('/checkout/lookup', [CheckoutController::class, 'lookupBooking'])->name('checkout.lookup');
     Route::get('/checkout/{id}/details', [CheckoutController::class, 'getDetails'])->name('checkout.details');
     Route::post('/checkout/{id}/settle', [CheckoutController::class, 'settle'])->name('checkout.settle');

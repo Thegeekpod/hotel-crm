@@ -1,15 +1,28 @@
+@php $isPage = $isPage ?? false; @endphp
 <!-- ========================================================================= -->
-<!-- DIRECT CHECKOUT & SETTLEMENT MODAL (Responsive Tailwind CSS)              -->
+<!-- DIRECT CHECKOUT & SETTLEMENT {{ $isPage ? 'PAGE' : 'MODAL' }}              -->
 <!-- ========================================================================= -->
+@if($isPage)
+<main class="flex-1 w-full p-3 sm:p-4 lg:p-5 flex flex-col gap-4 pms-main-viewport">
+  <div class="w-full flex flex-col gap-4 pms-page-container">
+    <div class="bg-white rounded-2xl shadow-xs border border-slate-200/90 w-full flex flex-col overflow-hidden">
+@else
 <div class="fixed inset-0 z-[65] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 hidden" id="direct-checkout-modal">
   <div class="bg-white rounded-2xl shadow-2xl border border-slate-200/90 w-full max-w-6xl h-[95vh] sm:h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+@endif
 
-    <!-- Modal Header -->
+    <!-- Modal / Page Header -->
     <div class="bg-gradient-to-r from-rose-600 via-rose-700 to-indigo-700 text-white px-4 py-3 sm:px-6 sm:py-3.5 flex justify-between items-center shrink-0">
       <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/20 flex items-center justify-center text-base sm:text-lg text-white shadow-xs shrink-0">
-          <i class="fa-solid fa-bolt"></i>
-        </div>
+        @if($isPage)
+          <a href="{{ route('frontoffice.checkout') }}" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center text-sm sm:text-base text-white shadow-xs shrink-0 transition-all" title="Back to Checkout">
+            <i class="fa-solid fa-arrow-left"></i>
+          </a>
+        @else
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/20 flex items-center justify-center text-base sm:text-lg text-white shadow-xs shrink-0">
+            <i class="fa-solid fa-bolt"></i>
+          </div>
+        @endif
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <h3 class="text-sm sm:text-base font-black text-white tracking-tight m-0 leading-tight truncate">Direct Checkout & Settlement</h3>
@@ -20,9 +33,16 @@
           </p>
         </div>
       </div>
-      <button type="button" onclick="closeDirectCheckoutModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-xl transition-all cursor-pointer leading-none border-none shrink-0 ml-2" title="Close">
-        &times;
-      </button>
+      @if($isPage)
+        <a href="{{ route('frontoffice.checkout') }}" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold flex items-center gap-1.5 transition-all shrink-0 ml-2">
+          <i class="fa-solid fa-arrow-left"></i>
+          <span class="hidden sm:inline">Back to Checkout</span>
+        </a>
+      @else
+        <button type="button" onclick="closeDirectCheckoutModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-xl transition-all cursor-pointer leading-none border-none shrink-0 ml-2" title="Close">
+          &times;
+        </button>
+      @endif
     </div>
 
     <!-- Search Controls Bar (Radios + Input) -->
@@ -142,14 +162,25 @@
         <button type="button" id="dcm-footer-print-btn" onclick="printDirectCheckoutInvoice()" class="hidden px-3.5 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold cursor-pointer transition-colors items-center gap-1.5">
           <i class="fa-solid fa-print"></i> Print Bill
         </button>
-        <button type="button" onclick="closeDirectCheckoutModal()" class="px-3.5 py-1.5 rounded-lg border border-slate-200 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer transition-colors">
-          Close
-        </button>
+        @if($isPage)
+          <a href="{{ route('frontoffice.checkout') }}" class="px-3.5 py-1.5 rounded-lg border border-slate-200 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors">
+            Back to Checkout
+          </a>
+        @else
+          <button type="button" onclick="closeDirectCheckoutModal()" class="px-3.5 py-1.5 rounded-lg border border-slate-200 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer transition-colors">
+            Close
+          </button>
+        @endif
       </div>
     </div>
 
   </div>
+@if($isPage)
+  </div>
+</main>
+@else
 </div>
+@endif
 
 <script>
   let dcmActiveFolio = null;
@@ -931,15 +962,37 @@
     }
   }
 
-  function printDirectCheckoutInvoice() {
+  function printDirectCheckoutInvoice(mode = 'combined') {
     if (!dcmActiveFolio) return;
+    if (typeof window.buildSagarSonnetBillDocument === 'function') {
+      const built = window.buildSagarSonnetBillDocument(dcmActiveFolio, mode);
+      let iframe = document.getElementById('folio-print-frame');
+      if (iframe) iframe.remove();
+      iframe = document.createElement('iframe');
+      iframe.id = 'folio-print-frame';
+      iframe.style.cssText = 'position:fixed;top:-9999px;left:-9999px;width:1px;height:1px;border:none;opacity:0;';
+      document.body.appendChild(iframe);
+      const doc = iframe.contentWindow.document;
+      doc.open();
+      doc.write('<!DOCTYPE html><html><' + 'head><title>Tax Invoice</title><style>' + built.styles + '</style></' + 'head><' + 'body>' + built.html + '</' + 'body></html>');
+      doc.close();
+      setTimeout(() => {
+        try { iframe.contentWindow.focus(); iframe.contentWindow.print(); } catch (err) { console.error(err); }
+        setTimeout(() => { if (iframe && iframe.parentNode) iframe.parentNode.removeChild(iframe); }, 2500);
+      }, 200);
+      return;
+    }
     if (typeof printFolioInvoice === 'function') {
-      printFolioInvoice('combined', dcmActiveFolio);
+      printFolioInvoice(mode, dcmActiveFolio);
     }
   }
 
-  // Close on backdrop click or ESC
+  // Close on backdrop click or ESC (modal mode) or auto-focus search (page mode)
   document.addEventListener('DOMContentLoaded', function() {
+    @if($isPage)
+      const inp = document.getElementById('dcm-search-input');
+      if (inp) inp.focus();
+    @endif
     const backdrop = document.getElementById('direct-checkout-modal');
     if (backdrop) {
       backdrop.addEventListener('click', function(e) {

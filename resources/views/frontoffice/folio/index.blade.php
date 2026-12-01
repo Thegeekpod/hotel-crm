@@ -2811,13 +2811,13 @@
     if (targetBookingId && qAction) {
       setTimeout(() => {
         if (qAction === 'settle' || qAction === 'settlement') {
-          openFolioModalById(targetBookingId, false, true);
+          window.location.href = `{{ url('front-office/folio') }}/${targetBookingId}/settle`;
         } else if (qAction === 'checkout') {
           const rowBtn = document.querySelector(`#row-folio-${targetBookingId} .btn-action-checkout`);
           if (rowBtn) {
             rowBtn.click();
           } else {
-            openFolioModalById(targetBookingId, false, true);
+            window.location.href = `{{ url('front-office/folio') }}/${targetBookingId}/settle`;
           }
         } else if (qAction === 'extend') {
           if (typeof openExtendStayModal === 'function') {
@@ -2828,7 +2828,7 @@
             openEarlyCheckoutRoomsModalById(targetBookingId);
           }
         } else if (qAction === 'details') {
-          openFolioModalById(targetBookingId);
+          window.location.href = `{{ url('front-office/folio') }}/${targetBookingId}/view`;
         }
       }, 400);
     }

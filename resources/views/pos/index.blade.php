@@ -150,10 +150,10 @@
       .pos-cats-list > button { flex-shrink: 0; }
       @media (min-width: 1024px) {
         .pos-3col-body { flex-direction: row; align-items: stretch; }
-        .pos-col-billing { width: 40%; flex: 0 0 40%; min-width: 0; border-bottom: none; border-right: 1px solid #e2e8f0; }
-        .pos-col-middle { width: 40%; flex: 0 0 40%; min-width: 0; border-bottom: none; border-right: 1px solid #e2e8f0; }
-        .pos-col-cats { width: 20%; flex: 0 0 20%; min-width: 0; padding: 14px 12px; }
-        .pos-cats-list { flex-direction: column; overflow-x: visible; gap: 5px; max-height: 690px; overflow-y: auto; }
+        .pos-col-billing { width: 45%; flex: 0 0 45%; min-width: 0; border-bottom: none; border-right: 1px solid #e2e8f0; }
+        .pos-col-middle { width: 45%; flex: 0 0 45%; min-width: 0; border-bottom: none; border-right: 1px solid #e2e8f0; }
+        .pos-col-cats { width: 10%; flex: 0 0 10%; min-width: 0; padding: 12px 8px; }
+        .pos-cats-list { flex-direction: column; overflow-x: visible; gap: 4px; }
       }
     </style>
 
@@ -647,14 +647,14 @@
       <!-- RIGHT COLUMN: Menu Categories Sidebar                     -->
       <!-- ========================================================= -->
       <aside class="pos-col-cats">
-        <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 px-1 mb-2">Menu Categories</div>
+        <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 px-1 mb-2">Categories</div>
         <div class="pos-cats-list">
-          <button type="button" class="pos-cat-pill w-full text-left flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer bg-emerald-600 text-white shadow-xs" onclick="filterMenu('all', this)">
-            <span class="flex items-center gap-1.5 truncate"><i class="fa-solid fa-grip text-[10px]"></i> All Menu</span>
-            <span class="text-[10px] font-mono opacity-80">{{ count($menuItems) }}</span>
+          <button type="button" class="pos-cat-pill w-full text-left flex items-center justify-between gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer bg-emerald-600 text-white shadow-xs" onclick="filterMenu('all', this)">
+            <span class="truncate">All Menu</span>
+            <span class="text-[9.5px] font-mono opacity-80">{{ count($menuItems) }}</span>
           </button>
           @foreach($menuCategories as $cat)
-            <button type="button" class="pos-cat-pill w-full text-left flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200/80 transition-all cursor-pointer" onclick="filterMenu('{{ $cat }}', this)">
+            <button type="button" class="pos-cat-pill w-full text-left flex items-center justify-between gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200/80 transition-all cursor-pointer" onclick="filterMenu('{{ $cat }}', this)" title="{{ $cat }}">
               <span class="truncate">{{ $cat }}</span>
             </button>
           @endforeach
@@ -1959,10 +1959,10 @@
       switchRightView('menu');
     }
     document.querySelectorAll('.pos-cat-pill').forEach(b => {
-      b.className = 'pos-cat-pill w-full text-left flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200/80 transition-all cursor-pointer';
+      b.className = 'pos-cat-pill w-full text-left flex items-center justify-between gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200/80 transition-all cursor-pointer';
     });
     if (btn) {
-      btn.className = 'pos-cat-pill w-full text-left flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer bg-emerald-600 text-white shadow-xs';
+      btn.className = 'pos-cat-pill w-full text-left flex items-center justify-between gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer bg-emerald-600 text-white shadow-xs';
     }
 
     const cards = document.querySelectorAll('.pos-dish-card');

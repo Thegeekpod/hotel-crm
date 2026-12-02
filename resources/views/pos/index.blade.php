@@ -140,13 +140,29 @@
 
 
 
-    <!-- 2-Column POS Body -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-200/80 min-h-[750px]">
+    <!-- 3-Column Responsive POS Body: Left Billing | Middle Table/Food | Right Menu Category -->
+    <style>
+      .pos-3col-body { display: flex; flex-direction: column; min-height: 750px; }
+      .pos-col-billing { width: 100%; border-bottom: 1px solid #e2e8f0; }
+      .pos-col-middle { flex: 1; min-width: 0; border-bottom: 1px solid #e2e8f0; }
+      .pos-col-cats { width: 100%; background: #fff; padding: 12px; }
+      .pos-cats-list { display: flex; flex-direction: row; overflow-x: auto; gap: 6px; padding-bottom: 2px; }
+      .pos-cats-list > button { flex-shrink: 0; }
+      @media (min-width: 1024px) {
+        .pos-3col-body { flex-direction: row; align-items: stretch; }
+        .pos-col-billing { width: 40%; flex: 0 0 40%; min-width: 0; border-bottom: none; border-right: 1px solid #e2e8f0; }
+        .pos-col-middle { width: 40%; flex: 0 0 40%; min-width: 0; border-bottom: none; border-right: 1px solid #e2e8f0; }
+        .pos-col-cats { width: 20%; flex: 0 0 20%; min-width: 0; padding: 14px 12px; }
+        .pos-cats-list { flex-direction: column; overflow-x: visible; gap: 5px; max-height: 690px; overflow-y: auto; }
+      }
+    </style>
+
+    <div class="pos-3col-body">
       
       <!-- ========================================================= -->
-      <!-- LEFT COLUMN: Order Ticket & Billing Console (lg:col-span-5) -->
+      <!-- LEFT COLUMN: Order Ticket & Billing Console               -->
       <!-- ========================================================= -->
-      <div class="lg:col-span-5 xl:col-span-5 p-4 sm:p-5 bg-white flex flex-col justify-between space-y-4">
+      <div class="pos-col-billing p-4 sm:p-5 bg-white flex flex-col justify-between space-y-4">
         <div class="space-y-3.5">
 
           <!-- 1. Ticket Header & Food Search (50% Left / 50% Right) -->
@@ -380,9 +396,9 @@
       </div>
 
       <!-- ========================================================= -->
-      <!-- RIGHT COLUMN: Table Chooser & Food Menu (lg:col-span-7)   -->
+      <!-- MIDDLE COLUMN: Table Chooser & Food Menu                  -->
       <!-- ========================================================= -->
-      <div class="lg:col-span-7 xl:col-span-7 p-4 sm:p-5 bg-slate-50/50 flex flex-col space-y-4">
+      <div class="pos-col-middle p-4 sm:p-5 bg-slate-50/50 flex flex-col space-y-4">
         
         <!-- Right Header Toolbar & View Switcher -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-2.5 rounded-2xl border border-slate-200/80 shadow-2xs">
@@ -552,20 +568,8 @@
             </button>
           </div>
 
-          <!-- Category Filter Pills -->
-          <div class="flex items-center gap-1.5 overflow-x-auto pb-1 max-w-full">
-            <button class="pos-cat-pill inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap bg-emerald-600 text-white shadow-xs" onclick="filterMenu('all', this)">
-              <i class="fa-solid fa-grip text-[10px]"></i> All Menu
-            </button>
-            @foreach($menuCategories as $cat)
-              <button class="pos-cat-pill inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 bg-white hover:bg-slate-100 border border-slate-200 transition-all cursor-pointer whitespace-nowrap" onclick="filterMenu('{{ $cat }}', this)">
-                {{ $cat }}
-              </button>
-            @endforeach
-          </div>
-
-          <!-- Food Grid -->
-          <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3.5 max-h-[620px] overflow-y-auto pr-1" id="pos-menu-grid">
+          <!-- Food Grid (Smart Cards, No Emojis) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 max-h-[640px] overflow-y-auto pr-1" id="pos-menu-grid">
             @forelse($menuItems as $dish)
               @php
                 $plates = $dish->available_plates;
@@ -575,7 +579,7 @@
                 $recipeIngredients = $dish->recipe_ingredients;
                 $ingSearchText = $recipeIngredients->pluck('name')->implode(' ');
               @endphp
-              <div class="pos-dish-card select-none bg-white rounded-xl border border-slate-200 hover:border-emerald-500 hover:shadow-md transition-all p-3 sm:p-3.5 flex flex-col justify-between cursor-pointer group {{ $isSoldOut ? 'opacity-55 border-rose-200 bg-rose-50/20' : '' }}" 
+              <div class="pos-dish-card select-none bg-white rounded-xl border border-slate-200 hover:border-emerald-500 hover:shadow-md transition-all p-3 flex flex-col justify-between cursor-pointer group {{ $isSoldOut ? 'opacity-55 border-rose-200 bg-rose-50/20' : '' }}" 
                    data-cat="{{ $dish->category }}" 
                    data-name="{{ strtolower($dish->name) }}"
                    data-code="{{ strtolower($dish->code ?? '') }}"
@@ -583,58 +587,47 @@
                    data-ingredients="{{ strtolower($ingSearchText) }}"
                    onclick="onDishCardClick({{ $dish->id }}, @js($dish->name), {{ (float) $dish->price }}, {{ (int) $plates }}, {{ $isSoldOut ? 'true' : 'false' }})">
                 <div>
-                  <div class="text-3xl text-center py-1 group-hover:scale-110 transition-transform">{{ $dish->emoji ?: '🍽️' }}</div>
-                  <div class="font-bold text-xs text-slate-800 truncate group-hover:text-emerald-700 transition-colors mt-1" title="{{ $dish->name }}">{{ $dish->name }}</div>
-                  
-                  <div class="flex items-center justify-between gap-1 mt-1">
-                    <div class="text-sm font-black font-mono text-slate-900">₹ {{ number_format($dish->price, 0) }}</div>
+                  <!-- Top Row: Dish Name + Code -->
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="font-extrabold text-xs text-slate-900 group-hover:text-emerald-700 transition-colors leading-snug" title="{{ $dish->name }}">{{ $dish->name }}</div>
                     @if(!empty($dishCode))
-                      <span class="text-[9.5px] font-mono font-bold text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded border border-indigo-100" title="Code: {{ $dishCode }}">
-                        {{ $dishCode }}
-                      </span>
+                      <span class="text-[9.5px] font-mono font-bold text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded border border-indigo-100 shrink-0">{{ $dishCode }}</span>
                     @endif
                   </div>
 
-                  <!-- Ingredients Per Plate Badge / List -->
+                  <!-- Second Row: Price + Plates Status -->
+                  <div class="flex items-center justify-between gap-2 mt-2">
+                    <div class="text-sm font-black font-mono text-slate-900">₹ {{ number_format($dish->price, 0) }}</div>
+                    @if($isSoldOut)
+                      <span class="text-[10px] font-bold font-mono text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200 whitespace-nowrap">Sold Out</span>
+                    @elseif($isLow)
+                      <span class="text-[10px] font-bold font-mono text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200 whitespace-nowrap">Low: {{ $plates }}</span>
+                    @else
+                      <span class="text-[10px] font-bold font-mono text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 whitespace-nowrap">{{ $plates }} Plates</span>
+                    @endif
+                  </div>
+
+                  <!-- Ingredients Per Plate -->
                   @if($recipeIngredients->isNotEmpty())
-                    <div class="mt-2 pt-1.5 border-t border-slate-100 flex flex-col gap-1">
-                      <div class="text-[9.5px] font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-1">
-                        <i class="fa-solid fa-mortar-pestle text-emerald-600 text-[9px]"></i> Ingredients:
-                      </div>
-                      <div class="flex flex-wrap gap-1">
-                        @foreach($recipeIngredients as $ing)
-                          <span class="inline-flex items-center text-[10px] font-medium text-slate-700 bg-emerald-50/80 hover:bg-emerald-100/70 border border-emerald-200/70 px-1.5 py-0.5 rounded leading-tight transition-colors" title="{{ $ing['full_name'] }} ({{ $ing['qty'] }} {{ $ing['unit'] }} / plate) • In Store: {{ $ing['stock'] }} {{ $ing['stock_unit'] }}">
-                            <span class="font-semibold text-slate-800">{{ $ing['name'] }}:</span>&nbsp;<span class="text-emerald-700 font-mono font-bold">{{ $ing['qty'] }} {{ $ing['unit'] }}</span>
-                          </span>
-                        @endforeach
-                      </div>
+                    <div class="mt-2 pt-2 border-t border-slate-100 flex flex-wrap gap-1">
+                      @foreach($recipeIngredients as $ing)
+                        <span class="inline-flex items-center text-[10px] font-medium text-slate-700 bg-slate-50 border border-slate-200/80 px-1.5 py-0.5 rounded leading-tight" title="{{ $ing['full_name'] }} ({{ $ing['qty'] }} {{ $ing['unit'] }} / plate)">
+                          <span class="font-semibold text-slate-800">{{ $ing['name'] }}:</span>&nbsp;<span class="text-emerald-700 font-mono font-bold">{{ $ing['qty'] }}{{ $ing['unit'] }}</span>
+                        </span>
+                      @endforeach
                     </div>
                   @elseif(!empty($dish->ingredient_name))
-                    <div class="mt-2 pt-1.5 border-t border-slate-100 flex flex-col gap-1">
-                      <div class="text-[9.5px] font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-1">
-                        <i class="fa-solid fa-mortar-pestle text-emerald-600 text-[9px]"></i> Ingredients:
-                      </div>
-                      <span class="inline-flex items-center text-[10px] font-medium text-slate-700 bg-emerald-50/80 border border-emerald-200/70 px-1.5 py-0.5 rounded leading-tight" title="{{ $dish->ingredient_display }}">
-                        <span class="font-semibold text-slate-800">{{ $dish->ingredient_name }}:</span>&nbsp;<span class="text-emerald-700 font-mono font-bold">{{ (float)$dish->per_plate_qty }} {{ $dish->per_plate_unit }}</span>
+                    <div class="mt-2 pt-2 border-t border-slate-100 flex flex-wrap gap-1">
+                      <span class="inline-flex items-center text-[10px] font-medium text-slate-700 bg-slate-50 border border-slate-200/80 px-1.5 py-0.5 rounded leading-tight">
+                        <span class="font-semibold text-slate-800">{{ $dish->ingredient_name }}:</span>&nbsp;<span class="text-emerald-700 font-mono font-bold">{{ (float)$dish->per_plate_qty }}{{ $dish->per_plate_unit }}</span>
                       </span>
                     </div>
                   @endif
                 </div>
-                <div class="flex items-center justify-between gap-1.5 mt-2.5 pt-2 border-t border-slate-100">
-                  <span class="text-[10px] font-semibold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">{{ $dish->category }}</span>
-                  @if($isSoldOut)
-                    <span class="text-[10px] font-bold font-mono text-rose-700 bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200 whitespace-nowrap">
-                      <i class="fa-solid fa-circle-xmark"></i> Sold Out
-                    </span>
-                  @elseif($isLow)
-                    <span class="text-[10px] font-bold font-mono text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 whitespace-nowrap">
-                      <i class="fa-solid fa-triangle-exclamation"></i> Low: {{ $plates }}
-                    </span>
-                  @else
-                    <span class="text-[10px] font-bold font-mono text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200 whitespace-nowrap">
-                      <i class="fa-solid fa-circle-check"></i> {{ $plates }} Plates
-                    </span>
-                  @endif
+
+                <div class="mt-2 pt-1.5 border-t border-slate-100 flex items-center justify-between text-[10px]">
+                  <span class="font-semibold text-slate-500 truncate">{{ $dish->category }}</span>
+                  <span class="font-bold text-emerald-600 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">+ Add</span>
                 </div>
               </div>
             @empty
@@ -649,6 +642,24 @@
         </div>
 
       </div>
+
+      <!-- ========================================================= -->
+      <!-- RIGHT COLUMN: Menu Categories Sidebar                     -->
+      <!-- ========================================================= -->
+      <aside class="pos-col-cats">
+        <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 px-1 mb-2">Menu Categories</div>
+        <div class="pos-cats-list">
+          <button type="button" class="pos-cat-pill w-full text-left flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer bg-emerald-600 text-white shadow-xs" onclick="filterMenu('all', this)">
+            <span class="flex items-center gap-1.5 truncate"><i class="fa-solid fa-grip text-[10px]"></i> All Menu</span>
+            <span class="text-[10px] font-mono opacity-80">{{ count($menuItems) }}</span>
+          </button>
+          @foreach($menuCategories as $cat)
+            <button type="button" class="pos-cat-pill w-full text-left flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200/80 transition-all cursor-pointer" onclick="filterMenu('{{ $cat }}', this)">
+              <span class="truncate">{{ $cat }}</span>
+            </button>
+          @endforeach
+        </div>
+      </aside>
 
     </div>
 
@@ -1944,10 +1955,15 @@
 
   // 5. Menu Filters and Search
   function filterMenu(cat, btn) {
+    if (typeof switchRightView === 'function') {
+      switchRightView('menu');
+    }
     document.querySelectorAll('.pos-cat-pill').forEach(b => {
-      b.className = 'pos-cat-pill inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-all cursor-pointer whitespace-nowrap';
+      b.className = 'pos-cat-pill w-full text-left flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200/80 transition-all cursor-pointer';
     });
-    btn.className = 'pos-cat-pill inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap bg-emerald-600 text-white shadow-xs';
+    if (btn) {
+      btn.className = 'pos-cat-pill w-full text-left flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer bg-emerald-600 text-white shadow-xs';
+    }
 
     const cards = document.querySelectorAll('.pos-dish-card');
     cards.forEach(card => {

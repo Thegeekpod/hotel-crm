@@ -136,79 +136,109 @@
     <!-- TAB 1: MENU DISHES & PLATE STOCK (DEFAULT) -->
     <!-- ========================================== -->
     <div id="tab-pane-dishes">
-      
-      <!-- Filter & Search Ribbon -->
-      <div class="p-5 border-b border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <!-- Category Pills -->
-        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 max-w-full">
-          <a href="{{ route('stores.index') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap {{ !request('category') ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600 bg-slate-100 hover:bg-slate-200' }}">
-            <i class="fa-solid fa-border-all text-[10px]"></i> All Menus
-          </a>
-          @foreach($categories as $cat)
-            <a href="{{ route('stores.index', ['category' => $cat->name, 'stock_status' => request('stock_status')]) }}" 
-               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all whitespace-nowrap {{ request('category') == $cat->name ? 'bg-emerald-600 text-white shadow-xs font-bold' : 'text-slate-600 bg-slate-100 hover:bg-slate-200' }}">
-              {{ $cat->name }} ({{ $cat->pos_items_count }})
+      <style>
+        .store-split-wrap { display: flex; flex-direction: column; }
+        .store-cat-sidebar { width: 100%; border-bottom: 1px solid #e2e8f0; background: #f8fafc; padding: 12px; }
+        .store-cat-list { display: flex; flex-direction: row; flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding-bottom: 2px; }
+        .store-cat-list > a { flex-shrink: 0; }
+        .store-menu-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+        .store-grid-table th, .store-grid-table td { border: 1px solid #e2e8f0; }
+        @media (min-width: 1024px) {
+          .store-split-wrap { flex-direction: row; align-items: stretch; }
+          .store-cat-sidebar { width: 250px; flex-shrink: 0; border-bottom: none; border-right: 1px solid #e2e8f0; padding: 14px; }
+          .store-cat-list { flex-direction: column; overflow-x: visible; gap: 4px; }
+        }
+      </style>
+
+      <div class="store-split-wrap">
+        <!-- LEFT SIDEBAR: MENU CATEGORIES -->
+        <aside class="store-cat-sidebar">
+          <div class="flex items-center justify-between mb-2.5 px-1">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Menu Categories</span>
+            <a href="{{ route('stores.categories.create') }}" class="text-[11px] font-bold text-emerald-700 hover:text-emerald-800">+ New</a>
+          </div>
+          <div class="store-cat-list">
+            <a href="{{ route('stores.index', array_filter(['stock_status' => request('stock_status'), 'search' => request('search')])) }}"
+               class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-all {{ !request('category') ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-700 hover:bg-white' }}">
+              <span class="flex items-center gap-2 truncate"><i class="fa-solid fa-border-all text-[11px]"></i> All Menus</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-mono {{ !request('category') ? 'bg-white/20 text-white' : 'bg-slate-200/80 text-slate-600' }}">{{ $totalItemsCount }}</span>
             </a>
-          @endforeach
-        </div>
+            @foreach($categories as $cat)
+              @php $isActiveCat = (request('category') == $cat->name); @endphp
+              <a href="{{ route('stores.index', array_filter(['category' => $cat->name, 'stock_status' => request('stock_status'), 'search' => request('search')])) }}"
+                 class="flex items-center justify-between px-3 py-2 rounded-xl text-xs transition-all {{ $isActiveCat ? 'bg-emerald-600 text-white font-bold shadow-xs' : 'text-slate-700 font-semibold hover:bg-white' }}">
+                <span class="truncate pr-2">{{ $cat->name }}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-mono shrink-0 {{ $isActiveCat ? 'bg-white/20 text-white' : 'bg-slate-200/80 text-slate-600' }}">{{ $cat->pos_items_count }}</span>
+              </a>
+            @endforeach
+          </div>
+        </aside>
 
-        <!-- Search & Status Selectors -->
-        <div class="flex items-center gap-2.5 shrink-0 flex-wrap">
-          <select class="h-9 text-xs font-semibold rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:outline-none focus:border-indigo-500 px-3 cursor-pointer" onchange="filterStockStatus(this.value)">
-            <option value="all" {{ !request('stock_status') || request('stock_status') === 'all' ? 'selected' : '' }}>All Stock Status</option>
-            <option value="optimal" {{ request('stock_status') === 'optimal' ? 'selected' : '' }}>Optimal Stock</option>
-            <option value="low_stock" {{ request('stock_status') === 'low_stock' ? 'selected' : '' }}>Low Stock Alert</option>
-            <option value="out_of_stock" {{ request('stock_status') === 'out_of_stock' ? 'selected' : '' }}>Out of Stock</option>
-          </select>
-
-          <form action="{{ route('stores.index') }}" method="GET" class="flex items-center gap-1.5">
-            @if(request('category'))
-              <input type="hidden" name="category" value="{{ request('category') }}">
-            @endif
-            @if(request('stock_status'))
-              <input type="hidden" name="stock_status" value="{{ request('stock_status') }}">
-            @endif
-            <div class="relative">
-              <input type="text" name="search" placeholder="Search dish, ingredient..." value="{{ request('search') }}" class="h-9 pl-3 pr-8 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:outline-none focus:border-indigo-500 w-48">
-              <button type="submit" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer text-xs"><i class="fa-solid fa-search"></i></button>
+        <!-- RIGHT SIDE: SEARCH/FILTER + DISHES TABLE -->
+        <div class="store-menu-main">
+          <!-- Filter & Search Ribbon -->
+          <div class="px-5 py-3.5 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3 bg-white">
+            <div class="text-xs font-extrabold text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-utensils text-emerald-600"></i>
+              <span>{{ request('category') ? request('category') : 'All Menu Dishes' }}</span>
+              <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-mono">{{ $items->count() }}</span>
             </div>
-          </form>
-        </div>
-      </div>
 
-      <!-- Dishes Table with Ingredients and "Kota Plate Hobe" -->
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-xs">
-          <thead>
-            <tr class="bg-slate-50/80 text-slate-500 uppercase tracking-wider text-[11px] font-bold border-b border-slate-200/80">
-              <th class="px-3.5 py-3 text-center w-12">Icon</th>
-              <th class="px-3.5 py-3">Food Dish / Item</th>
-              <th class="px-3.5 py-3">Menu Category</th>
-              <th class="px-3.5 py-3">Price</th>
-              <th class="px-3.5 py-3">Ingredient &amp; Recipe Yield</th>
-              <th class="px-3.5 py-3">Raw Kitchen Stock</th>
-              <th class="px-3.5 py-3">Available Plates ("Kota Plate Hobe")</th>
-              <th class="px-3.5 py-3 text-center">Status</th>
-              <th class="px-3.5 py-3 text-right w-44">Actions</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-slate-100">
-            @forelse($items as $dish)
-              @php
-                $plates = $dish->available_plates;
-                $isLow = ($plates <= ($dish->min_alert_plates ?: 10) && $plates > 0);
-                $isOut = ($plates <= 0);
-              @endphp
-              <tr class="hover:bg-slate-50/80 transition-colors">
-                <td class="px-3.5 py-3 text-2xl text-center">
-                  {{ $dish->emoji ?: '🍽️' }}
-                </td>
-                <td class="px-3.5 py-3">
-                  <strong class="text-slate-900 text-xs block">{{ $dish->name }}</strong>
-                  @if($dish->code)
-                    <span class="font-mono text-[10px] text-cyan-600 block mt-0.5">{{ $dish->code }}</span>
-                  @endif
-                </td>
+            <!-- Search & Status Selectors -->
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <select class="h-9 text-xs font-semibold rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:outline-none focus:border-indigo-500 px-3 cursor-pointer" onchange="filterStockStatus(this.value)">
+                <option value="all" {{ !request('stock_status') || request('stock_status') === 'all' ? 'selected' : '' }}>All Stock Status</option>
+                <option value="optimal" {{ request('stock_status') === 'optimal' ? 'selected' : '' }}>Optimal Stock</option>
+                <option value="low_stock" {{ request('stock_status') === 'low_stock' ? 'selected' : '' }}>Low Stock Alert</option>
+                <option value="out_of_stock" {{ request('stock_status') === 'out_of_stock' ? 'selected' : '' }}>Out of Stock</option>
+              </select>
+
+              <form action="{{ route('stores.index') }}" method="GET" class="flex items-center gap-1.5">
+                @if(request('category'))
+                  <input type="hidden" name="category" value="{{ request('category') }}">
+                @endif
+                @if(request('stock_status'))
+                  <input type="hidden" name="stock_status" value="{{ request('stock_status') }}">
+                @endif
+                <div class="relative">
+                  <input type="text" name="search" placeholder="Search dish, ingredient..." value="{{ request('search') }}" class="h-9 pl-3 pr-8 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:outline-none focus:border-indigo-500 w-52">
+                  <button type="submit" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer text-xs"><i class="fa-solid fa-search"></i></button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Dishes Table (No Emoji Column, With SL Index & Cell Borders) -->
+          <div class="overflow-x-auto p-3 sm:p-4">
+            <table class="w-full text-left border-collapse text-xs store-grid-table">
+              <thead>
+                <tr class="bg-slate-100/80 text-slate-600 uppercase tracking-wider text-[11px] font-bold">
+                  <th class="px-3 py-2.5 text-center w-12">SL</th>
+                  <th class="px-3.5 py-2.5">Food Dish / Item</th>
+                  <th class="px-3.5 py-2.5">Menu Category</th>
+                  <th class="px-3.5 py-2.5">Price</th>
+                  <th class="px-3.5 py-2.5">Ingredient &amp; Recipe Yield</th>
+                  <th class="px-3.5 py-2.5">Raw Kitchen Stock</th>
+                  <th class="px-3.5 py-2.5">Available Plates ("Kota Plate Hobe")</th>
+                  <th class="px-3.5 py-2.5 text-center">Status</th>
+                  <th class="px-3.5 py-2.5 text-right w-40">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                @forelse($items as $dish)
+                  @php
+                    $plates = $dish->available_plates;
+                    $isLow = ($plates <= ($dish->min_alert_plates ?: 10) && $plates > 0);
+                    $isOut = ($plates <= 0);
+                  @endphp
+                  <tr class="hover:bg-slate-50/90 transition-colors">
+                    <td class="px-3 py-3 text-center font-mono font-bold text-slate-400">{{ $loop->iteration }}</td>
+                    <td class="px-3.5 py-3">
+                      <strong class="text-slate-900 text-xs block">{{ $dish->name }}</strong>
+                      @if($dish->code)
+                        <span class="font-mono text-[10px] text-cyan-600 block mt-0.5">{{ $dish->code }}</span>
+                      @endif
+                    </td>
                 <td class="px-3.5 py-3">
                   <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80">{{ $dish->category }}</span>
                 </td>
@@ -290,12 +320,14 @@
               <tr>
                 <td colspan="9" class="text-center text-slate-400 py-12 text-xs">
                   <i class="fa-solid fa-utensils text-4xl mb-3 text-slate-300 block"></i>
-                  No dishes found in menu catalog. Click <strong>"+ Add Food Item"</strong> to create one.
+                  No dishes found in this menu category. Click <strong>"+ Add Food Item"</strong> to create one.
                 </td>
               </tr>
             @endforelse
           </tbody>
         </table>
+      </div>
+        </div>
       </div>
     </div>
 

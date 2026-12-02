@@ -85,23 +85,26 @@
       </form>
 
       <!-- Table -->
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-xs">
+      <div class="overflow-x-auto p-3 sm:p-4">
+        <style>.raw-grid-table th, .raw-grid-table td { border: 1px solid #e2e8f0; }</style>
+        <table class="w-full text-left border-collapse text-xs raw-grid-table">
           <thead>
-            <tr class="bg-slate-50/80 text-slate-500 uppercase tracking-wider text-[11px] font-bold border-b border-slate-200/80">
-              <th class="px-4 py-3">SKU</th>
-              <th class="px-4 py-3">Raw Material</th>
-              <th class="px-4 py-3">Current Stock</th>
-              <th class="px-4 py-3">Min Threshold</th>
-              <th class="px-4 py-3">Cost / Unit</th>
-              <th class="px-4 py-3">Used In Dishes</th>
-              <th class="px-4 py-3 text-center">Status</th>
-              <th class="px-4 py-3 text-right">Actions</th>
+            <tr class="bg-slate-100/80 text-slate-600 uppercase tracking-wider text-[11px] font-bold">
+              <th class="px-3 py-2.5 text-center w-12">SL</th>
+              <th class="px-4 py-2.5">SKU</th>
+              <th class="px-4 py-2.5">Raw Material</th>
+              <th class="px-4 py-2.5">Current Stock</th>
+              <th class="px-4 py-2.5">Min Threshold</th>
+              <th class="px-4 py-2.5">Cost / Unit</th>
+              <th class="px-4 py-2.5">Used In Dishes</th>
+              <th class="px-4 py-2.5 text-center">Status</th>
+              <th class="px-4 py-2.5 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-100">
+          <tbody>
             @forelse($rawMaterials as $rm)
               <tr class="hover:bg-slate-50/80 transition-colors">
+                <td class="px-3 py-3 text-center font-mono font-bold text-slate-400">{{ $loop->iteration }}</td>
                 <td class="px-4 py-3 font-mono text-[11px] text-slate-500">{{ $rm->sku }}</td>
                 <td class="px-4 py-3">
                   <strong class="text-slate-900 text-xs block">{{ $rm->name }}</strong>
@@ -142,7 +145,7 @@
               </tr>
             @empty
               <tr>
-                <td colspan="8" class="text-center py-12 text-slate-400">
+                <td colspan="9" class="text-center py-12 text-slate-400">
                   <i class="fa-solid fa-cubes text-3xl text-slate-300 mb-2 block"></i>
                   No raw materials found. Click <strong>"+ New Raw Material"</strong> to add one.
                 </td>

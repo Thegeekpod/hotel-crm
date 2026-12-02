@@ -4,7 +4,7 @@
 
 @section('content')
 <main class="flex-1 w-full p-3 sm:p-4 lg:p-5 flex flex-col gap-4 pms-main-viewport">
-  <div class="w-full max-w-2xl mx-auto flex flex-col gap-4 pms-page-container">
+  <div class="w-full flex flex-col gap-4 pms-page-container">
 
     <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs flex items-center justify-between gap-3">
       <div class="flex items-center gap-3">

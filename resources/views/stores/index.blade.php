@@ -99,15 +99,18 @@
         <a href="{{ route('pos.index') }}" class="inline-flex items-center gap-1.5 h-9.5 px-3.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-xs" title="Open POS Terminal">
           <i class="fa-solid fa-desktop text-indigo-600"></i> Open POS Terminal
         </a>
-        <button type="button" class="inline-flex items-center gap-1.5 h-9.5 px-3.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-xs cursor-pointer" onclick="openMenuCategoryModal()">
+        <a href="{{ route('stores.categories.create') }}" class="inline-flex items-center gap-1.5 h-9.5 px-3.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-xs">
           <i class="fa-solid fa-folder-plus text-cyan-600"></i> + New Menu
-        </button>
-        <button type="button" class="inline-flex items-center gap-1.5 h-9.5 px-3.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-xs cursor-pointer" onclick="openInwardModal()">
+        </a>
+        <a href="{{ route('stores.raw.index') }}" class="inline-flex items-center gap-1.5 h-9.5 px-3.5 text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-xl transition-all shadow-xs">
+          <i class="fa-solid fa-cubes"></i> Raw Materials ({{ $totalRawCount }})
+        </a>
+        <a href="{{ route('stores.inward.page') }}" class="inline-flex items-center gap-1.5 h-9.5 px-3.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-xs">
           <i class="fa-solid fa-truck-ramp-box text-amber-600"></i> + Inward Stock
-        </button>
-        <button type="button" class="inline-flex items-center gap-1.5 h-9.5 px-4 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition-all shadow-xs cursor-pointer" onclick="openFoodItemModal()">
+        </a>
+        <a href="{{ route('stores.items.create') }}" class="inline-flex items-center gap-1.5 h-9.5 px-4 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition-all shadow-xs">
           <i class="fa-solid fa-circle-plus"></i> + Add Food Item
-        </button>
+        </a>
       </div>
     </div>
 
@@ -116,6 +119,9 @@
       <div class="flex items-center gap-2 overflow-x-auto pb-3">
         <button type="button" class="stores-tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap bg-emerald-50 text-emerald-700 border border-emerald-200/80" id="tab-btn-dishes" onclick="switchStoresTab('dishes')">
           <i class="fa-solid fa-utensils text-[11px]"></i> Menu Dishes &amp; Plate Stock ({{ $totalItemsCount }})
+        </button>
+        <button type="button" class="stores-tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-white border border-slate-200/80 hover:bg-slate-50 transition-all cursor-pointer whitespace-nowrap" id="tab-btn-raw" onclick="switchStoresTab('raw')">
+          <i class="fa-solid fa-cubes text-[11px]"></i> Raw Materials Stock ({{ $totalRawCount }})
         </button>
         <button type="button" class="stores-tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-white border border-slate-200/80 hover:bg-slate-50 transition-all cursor-pointer whitespace-nowrap" id="tab-btn-categories" onclick="switchStoresTab('categories')">
           <i class="fa-solid fa-layer-group text-[11px]"></i> Menu Categories ({{ $totalMenusCount }})
@@ -213,17 +219,32 @@
                   @endif
                 </td>
                 <td class="px-3.5 py-3">
-                  <div class="bg-slate-50/70 border border-slate-200/80 rounded-lg p-2 max-w-[220px]">
-                    <div class="font-bold text-slate-800 flex items-center gap-1.5 truncate">
-                      <i class="fa-solid fa-mortar-pestle text-emerald-600 text-[10px]"></i> {{ $dish->ingredient_name ?: 'Not configured' }}
-                    </div>
-                    <div class="text-[10px] text-slate-500 mt-0.5">
-                      Per Plate: <strong class="text-slate-800">{{ $dish->per_plate_qty + 0 }} {{ $dish->per_plate_unit }}</strong> / serving
-                    </div>
+                  <div class="bg-slate-50/70 border border-slate-200/80 rounded-lg p-2 max-w-[260px] space-y-1">
+                    @if($dish->ingredients && $dish->ingredients->isNotEmpty())
+                      @foreach($dish->ingredients as $ing)
+                        <div class="text-[11px] text-slate-700 flex items-center justify-between gap-2">
+                          <span class="font-bold text-slate-800 truncate"><i class="fa-solid fa-mortar-pestle text-emerald-600 text-[9px] mr-1"></i>{{ $ing->storeItem?->name ?? 'Raw' }}</span>
+                          <span class="font-mono font-bold text-indigo-700 shrink-0">{{ $ing->quantity_per_plate + 0 }} {{ $ing->unit }}/plate</span>
+                        </div>
+                      @endforeach
+                    @else
+                      <div class="font-bold text-slate-800 flex items-center gap-1.5 truncate">
+                        <i class="fa-solid fa-mortar-pestle text-emerald-600 text-[10px]"></i> {{ $dish->ingredient_name ?: 'Not configured' }}
+                      </div>
+                      <div class="text-[10px] text-slate-500 mt-0.5">
+                        Per Plate: <strong class="text-slate-800">{{ $dish->per_plate_qty + 0 }} {{ $dish->per_plate_unit }}</strong> / serving
+                      </div>
+                    @endif
                   </div>
                 </td>
                 <td class="px-3.5 py-3 font-mono font-bold text-xs text-slate-700">
-                  {{ $dish->raw_stock_qty + 0 }} {{ $dish->raw_stock_unit }}
+                  @if($dish->ingredients && $dish->ingredients->isNotEmpty())
+                    @foreach($dish->ingredients as $ing)
+                      <div class="whitespace-nowrap">{{ ($ing->storeItem?->current_stock ?? 0) + 0 }} {{ $ing->storeItem?->unit }}</div>
+                    @endforeach
+                  @else
+                    {{ $dish->raw_stock_qty + 0 }} {{ $dish->raw_stock_unit }}
+                  @endif
                 </td>
                 <td class="px-3.5 py-3">
                   <div>
@@ -251,13 +272,14 @@
                   @endif
                 </td>
                 <td class="px-3.5 py-3 text-right">
+                  @php $firstRawId = $dish->ingredients->first()?->store_item_id; @endphp
                   <div class="inline-flex items-center gap-1 justify-end">
-                    <button type="button" class="inline-flex items-center gap-1 h-7 px-2 text-[11px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 rounded-lg transition-all cursor-pointer" onclick="quickInwardForItem({{ $dish->id }}, '{{ addslashes($dish->name) }}', '{{ addslashes($dish->ingredient_name) }}', '{{ $dish->raw_stock_unit }}', {{ $dish->per_plate_qty }}, '{{ $dish->per_plate_unit }}')" title="Inward Raw Stock">
+                    <a href="{{ route('stores.inward.page', $firstRawId ? ['raw_id' => $firstRawId] : []) }}" class="inline-flex items-center gap-1 h-7 px-2 text-[11px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 rounded-lg transition-all" title="Inward Raw Stock">
                       <i class="fa-solid fa-plus text-[10px]"></i> Inward
-                    </button>
-                    <button type="button" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-all cursor-pointer" onclick="editFoodItem({{ json_encode($dish) }})" title="Edit Dish & Recipe">
+                    </a>
+                    <a href="{{ route('stores.items.edit', $dish->id) }}" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-all" title="Edit Dish & Recipe">
                       <i class="fa-solid fa-pen text-xs"></i>
-                    </button>
+                    </a>
                     <button type="button" class="w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center transition-all cursor-pointer" onclick="deleteFoodItem({{ $dish->id }}, '{{ addslashes($dish->name) }}')" title="Delete Dish">
                       <i class="fa-solid fa-trash text-xs"></i>
                     </button>
@@ -278,6 +300,65 @@
     </div>
 
     <!-- ========================================== -->
+    <!-- TAB 1B: RAW MATERIALS STOCK                -->
+    <!-- ========================================== -->
+    <div id="tab-pane-raw" class="hidden">
+      <div class="px-6 py-4 bg-slate-50/80 border-b border-slate-200/80 flex items-center justify-between flex-wrap gap-2">
+        <div>
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-900">Raw Kitchen Materials Stock</h4>
+          <p class="text-xs text-slate-500 font-medium mt-0.5">Live raw material balances. Deducted automatically when POS orders are placed/settled.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <a href="{{ route('stores.raw.create') }}" class="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-xl">
+            <i class="fa-solid fa-plus"></i> Add Raw Material
+          </a>
+          <a href="{{ route('stores.inward.page') }}" class="inline-flex items-center gap-1.5 h-8 px-3.5 text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 rounded-xl shadow-xs">
+            <i class="fa-solid fa-truck-ramp-box"></i> + Inward Stock
+          </a>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-slate-50/80 text-slate-500 uppercase tracking-wider text-[11px] font-bold border-b border-slate-200/80">
+              <th class="px-4 py-3">SKU</th>
+              <th class="px-4 py-3">Raw Material</th>
+              <th class="px-4 py-3">Current Stock</th>
+              <th class="px-4 py-3">Min Threshold</th>
+              <th class="px-4 py-3">Used In Dishes</th>
+              <th class="px-4 py-3 text-center">Status</th>
+              <th class="px-4 py-3 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            @forelse($rawMaterials as $rm)
+              <tr class="hover:bg-slate-50/80">
+                <td class="px-4 py-3 font-mono text-[11px] text-slate-500">{{ $rm->sku }}</td>
+                <td class="px-4 py-3 font-bold text-slate-900">{{ $rm->name }}</td>
+                <td class="px-4 py-3 font-mono font-black text-slate-900">{{ ($rm->current_stock + 0) }} {{ $rm->unit }}</td>
+                <td class="px-4 py-3 font-mono text-slate-500">{{ ($rm->min_threshold + 0) }} {{ $rm->unit }}</td>
+                <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[10px] font-bold">{{ $rm->recipes_count }} Dish(es)</span></td>
+                <td class="px-4 py-3 text-center">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ $rm->current_stock <= 0 ? 'bg-rose-50 text-rose-700 border border-rose-200' : ($rm->current_stock <= $rm->min_threshold ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200') }}">
+                    {{ $rm->stock_status }}
+                  </span>
+                </td>
+                <td class="px-4 py-3 text-right">
+                  <a href="{{ route('stores.inward.page', ['raw_id' => $rm->id]) }}" class="inline-flex items-center gap-1 h-7 px-2.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg">
+                    <i class="fa-solid fa-plus text-[10px]"></i> Inward
+                  </a>
+                </td>
+              </tr>
+            @empty
+              <tr><td colspan="7" class="text-center py-10 text-slate-400">No raw materials registered yet.</td></tr>
+            @endforelse
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
     <!-- TAB 2: MENU CATEGORIES                     -->
     <!-- ========================================== -->
     <div id="tab-pane-categories" class="hidden">
@@ -286,9 +367,9 @@
           <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-900">Menu Sections</h4>
           <p class="text-xs text-slate-500 font-medium mt-0.5">Categories appear as tabs in the POS terminal for ordering.</p>
         </div>
-        <button type="button" class="inline-flex items-center gap-1.5 h-8 px-3.5 text-xs font-bold text-white bg-cyan-600 hover:bg-cyan-700 rounded-xl transition-all shadow-xs cursor-pointer" onclick="openMenuCategoryModal()">
+        <a href="{{ route('stores.categories.create') }}" class="inline-flex items-center gap-1.5 h-8 px-3.5 text-xs font-bold text-white bg-cyan-600 hover:bg-cyan-700 rounded-xl transition-all shadow-xs">
           <i class="fa-solid fa-circle-plus"></i> + Create New Menu
-        </button>
+        </a>
       </div>
 
       <div class="overflow-x-auto">
@@ -323,9 +404,9 @@
                 </td>
                 <td class="px-3.5 py-3 text-right">
                   <div class="inline-flex items-center gap-1.5 justify-end">
-                    <button type="button" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-all cursor-pointer" onclick="editMenuCategory({{ json_encode($cat) }})" title="Edit Menu Category">
+                    <a href="{{ route('stores.categories.edit', $cat->id) }}" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-all" title="Edit Menu Category">
                       <i class="fa-solid fa-pen text-xs"></i>
-                    </button>
+                    </a>
                     <button type="button" class="w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center transition-all cursor-pointer" onclick="deleteMenuCategory({{ $cat->id }}, '{{ addslashes($cat->name) }}')" title="Delete Menu Category">
                       <i class="fa-solid fa-trash text-xs"></i>
                     </button>
@@ -380,10 +461,15 @@
                   @endif
                 </td>
                 <td class="px-3.5 py-3">
-                  <strong class="text-slate-800 text-xs">{{ $mov->posItem?->name ?? $mov->item?->name ?? 'Dish' }}</strong>
+                  @if($mov->store_item_id && $mov->storeItem)
+                    <strong class="text-slate-800 text-xs">{{ $mov->storeItem->name }}</strong>
+                    <span class="block text-[10px] text-amber-700 font-semibold">Raw Material</span>
+                  @else
+                    <strong class="text-slate-800 text-xs">{{ $mov->posItem?->name ?? 'Dish' }}</strong>
+                  @endif
                 </td>
                 <td class="px-3.5 py-3 font-mono font-bold text-xs {{ $mov->type === 'IN' ? 'text-emerald-600' : 'text-rose-600' }}">
-                  {{ $mov->type === 'IN' ? '+' : '-' }}{{ $mov->quantity }} Plates
+                  {{ $mov->type === 'IN' ? '+' : '-' }}{{ ($mov->quantity + 0) }} {{ ($mov->store_item_id && $mov->storeItem) ? $mov->storeItem->unit : 'Plates' }}
                   @if($mov->total_cost > 0)
                     <span class="text-[10px] text-cyan-600 block font-bold">Cost: ₹{{ number_format($mov->total_cost, 2) }}</span>
                   @endif
@@ -661,6 +747,7 @@
   function switchStoresTab(tabKey) {
     const tabs = [
       { key: 'dishes', btn: document.getElementById('tab-btn-dishes'), pane: document.getElementById('tab-pane-dishes') },
+      { key: 'raw', btn: document.getElementById('tab-btn-raw'), pane: document.getElementById('tab-pane-raw') },
       { key: 'categories', btn: document.getElementById('tab-btn-categories'), pane: document.getElementById('tab-pane-categories') },
       { key: 'movements', btn: document.getElementById('tab-btn-movements'), pane: document.getElementById('tab-pane-movements') }
     ];

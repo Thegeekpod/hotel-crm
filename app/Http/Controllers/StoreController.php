@@ -3,31 +3,33 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use App\Models\PosItem;
+use App\Models\PosItemIngredient;
 use App\Models\StoreCategory;
+use App\Models\StoreItem;
 use App\Models\StoreMovement;
+use App\Services\KitchenStockService;
+use Illuminate\Support\Facades\DB;
 
 class StoreController extends Controller
 {
     /**
-     * Display Restaurant Store & Menu Management.
-     * Manages Menu Categories, Food Dishes, Ingredients, and Plate Stock for POS.
+     * Display the Restaurant Store, Menu Categories, Raw Materials & Kitchen Stock Manager.
      */
     public function index(Request $request)
     {
-        // 1. Fetch Menu Categories
+        // Auto-sync any legacy PosItems that don't yet have StoreItem / PosItemIngredient links
+        $this->ensureLegacyDishesLinkedToRawMaterials();
+
         $categories = StoreCategory::withCount('posItems')->orderBy('name')->get();
+        $rawMaterials = StoreItem::withCount('recipes')->orderBy('name')->get();
 
-        // 2. Fetch Menu Items (Dishes with ingredients & plate counts)
-        $query = PosItem::query();
+        $query = PosItem::with('ingredients.storeItem');
 
-        // Filter by Menu Category
         if ($request->filled('category') && $request->category !== 'all') {
             $query->where('category', $request->category);
         }
 
-        // Filter by Stock Health
         if ($request->filled('stock_status') && $request->stock_status !== 'all') {
             if ($request->stock_status === 'low_stock') {
                 $query->whereColumn('available_plates', '<=', 'min_alert_plates')
@@ -39,22 +41,24 @@ class StoreController extends Controller
             }
         }
 
-        // Search dish name, code, or ingredient name
         if ($request->filled('search')) {
             $s = trim($request->search);
             $query->where(function ($q) use ($s) {
                 $q->where('name', 'like', "%{$s}%")
                   ->orWhere('code', 'like', "%{$s}%")
                   ->orWhere('ingredient_name', 'like', "%{$s}%")
-                  ->orWhere('description', 'like', "%{$s}%");
+                  ->orWhere('description', 'like', "%{$s}%")
+                  ->orWhereHas('ingredients.storeItem', function ($sq) use ($s) {
+                      $sq->where('name', 'like', "%{$s}%");
+                  });
             });
         }
 
         $items = $query->orderBy('category')->orderBy('name')->get();
 
-        // 3. Key Store Metrics
         $totalMenusCount = $categories->count();
         $totalItemsCount = PosItem::count();
+        $totalRawCount = $rawMaterials->count();
         $totalPlatesAvailable = PosItem::sum('available_plates');
         $lowStockCount = PosItem::whereColumn('available_plates', '<=', 'min_alert_plates')
             ->where('available_plates', '>', 0)
@@ -63,14 +67,15 @@ class StoreController extends Controller
         $totalValuation = PosItem::select(DB::raw('SUM(price * available_plates) as total_val'))->value('total_val') ?? 0;
         $todayInwardCount = StoreMovement::where('type', 'IN')->whereDate('created_at', today())->count();
 
-        // 4. Recent Stock Movements (Inward stock and POS kitchen deductions)
-        $movements = StoreMovement::with('posItem')->latest()->take(25)->get();
+        $movements = StoreMovement::with(['posItem', 'storeItem'])->latest()->take(30)->get();
 
         return view('stores.index', compact(
             'categories',
+            'rawMaterials',
             'items',
             'totalMenusCount',
             'totalItemsCount',
+            'totalRawCount',
             'totalPlatesAvailable',
             'lowStockCount',
             'outOfStockCount',
@@ -81,34 +86,149 @@ class StoreController extends Controller
     }
 
     /**
-     * Create a new Menu Category (e.g. Breakfast, Starters, Main Course).
+     * One-time safe sync for legacy PosItems without PosItemIngredient rows.
      */
+    private function ensureLegacyDishesLinkedToRawMaterials(): void
+    {
+        $unlinked = PosItem::doesntHave('ingredients')
+            ->whereNotNull('ingredient_name')
+            ->where('ingredient_name', '!=', '')
+            ->get();
+
+        foreach ($unlinked as $dish) {
+            $rawName = trim((string) $dish->ingredient_name);
+            $rawUnit = $dish->raw_stock_unit ?: 'Kg';
+            $stItem = StoreItem::whereRaw('LOWER(name) = ?', [strtolower($rawName)])->first();
+
+            if (!$stItem) {
+                $qty = (float) ($dish->raw_stock_qty ?? 0);
+                $stItem = StoreItem::create([
+                    'sku' => 'RAW-' . strtoupper(substr(preg_replace('/[^A-Za-z0-9]/', '', $rawName), 0, 5)) . '-' . $dish->id,
+                    'name' => $rawName,
+                    'unit' => $rawUnit,
+                    'current_stock' => $qty,
+                    'min_threshold' => 2,
+                    'status' => $qty <= 0 ? 'Out of Stock' : ($qty <= 2 ? 'Low Stock Alert' : 'Optimal'),
+                ]);
+            }
+
+            if ((float) $dish->per_plate_qty > 0) {
+                PosItemIngredient::create([
+                    'pos_item_id' => $dish->id,
+                    'store_item_id' => $stItem->id,
+                    'quantity_per_plate' => (float) $dish->per_plate_qty,
+                    'unit' => $dish->per_plate_unit ?: 'gm',
+                ]);
+                KitchenStockService::recalculateDishPlates($dish);
+            }
+        }
+    }
+
+    // =========================================================================
+    // DEDICATED PAGES (No Modals)
+    // =========================================================================
+
+    public function createCategoryPage()
+    {
+        return view('stores.category-form', ['category' => null]);
+    }
+
+    public function editCategoryPage(StoreCategory $category)
+    {
+        return view('stores.category-form', compact('category'));
+    }
+
+    public function createItemPage()
+    {
+        $categories = StoreCategory::orderBy('name')->get();
+        $rawMaterials = StoreItem::orderBy('name')->get();
+        return view('stores.item-form', ['item' => null, 'categories' => $categories, 'rawMaterials' => $rawMaterials]);
+    }
+
+    public function editItemPage(PosItem $item)
+    {
+        $item->load('ingredients.storeItem');
+        $categories = StoreCategory::orderBy('name')->get();
+        $rawMaterials = StoreItem::orderBy('name')->get();
+        return view('stores.item-form', compact('item', 'categories', 'rawMaterials'));
+    }
+
+    public function rawMaterialsIndex(Request $request)
+    {
+        $this->ensureLegacyDishesLinkedToRawMaterials();
+
+        $query = StoreItem::withCount('recipes');
+
+        if ($request->filled('status') && $request->status !== 'all') {
+            if ($request->status === 'low_stock') {
+                $query->whereColumn('current_stock', '<=', 'min_threshold')->where('current_stock', '>', 0);
+            } elseif ($request->status === 'out_of_stock') {
+                $query->where('current_stock', '<=', 0);
+            } elseif ($request->status === 'optimal') {
+                $query->whereColumn('current_stock', '>', 'min_threshold');
+            }
+        }
+
+        if ($request->filled('search')) {
+            $s = trim($request->search);
+            $query->where(function ($q) use ($s) {
+                $q->where('name', 'like', "%{$s}%")
+                  ->orWhere('sku', 'like', "%{$s}%")
+                  ->orWhere('description', 'like', "%{$s}%");
+            });
+        }
+
+        $rawMaterials = $query->orderBy('name')->get();
+        $totalCount = StoreItem::count();
+        $lowCount = StoreItem::whereColumn('current_stock', '<=', 'min_threshold')->where('current_stock', '>', 0)->count();
+        $outCount = StoreItem::where('current_stock', '<=', 0)->count();
+
+        return view('stores.raw-index', compact('rawMaterials', 'totalCount', 'lowCount', 'outCount'));
+    }
+
+    public function createRawMaterialPage()
+    {
+        return view('stores.raw-form', ['rawMaterial' => null]);
+    }
+
+    public function editRawMaterialPage(StoreItem $rawMaterial)
+    {
+        return view('stores.raw-form', compact('rawMaterial'));
+    }
+
+    public function inwardPage(Request $request)
+    {
+        $rawMaterials = StoreItem::orderBy('name')->get();
+        $selectedRawId = $request->query('raw_id');
+        return view('stores.inward', compact('rawMaterials', 'selectedRawId'));
+    }
+
+    // =========================================================================
+    // CATEGORY CRUD
+    // =========================================================================
+
     public function storeCategory(Request $request)
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:100|unique:store_categories,name',
-            'code' => 'nullable|string|max:20',
+            'name' => 'required|string|max:150|unique:store_categories,name',
+            'code' => 'nullable|string|max:30',
             'description' => 'nullable|string|max:500',
         ]);
 
-        $validated['status'] = 'Active';
-        $category = StoreCategory::create($validated);
+        $cat = StoreCategory::create($validated);
 
         return response()->json([
             'success' => true,
-            'message' => "Menu Category '{$category->name}' created successfully!",
-            'category' => $category,
+            'message' => "Menu category '{$cat->name}' created successfully.",
+            'category' => $cat,
         ]);
     }
 
-    /**
-     * Update an existing Menu Category.
-     */
     public function updateCategory(Request $request, StoreCategory $category)
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:100|unique:store_categories,name,' . $category->id,
-            'code' => 'nullable|string|max:20',
+            'name' => 'required|string|max:150|unique:store_categories,name,' . $category->id,
+            'code' => 'nullable|string|max:30',
             'description' => 'nullable|string|max:500',
             'status' => 'required|in:Active,Inactive',
         ]);
@@ -116,27 +236,24 @@ class StoreController extends Controller
         $oldName = $category->name;
         $category->update($validated);
 
-        // If category name changed, update items
-        if ($oldName !== $category->name) {
-            PosItem::where('category', $oldName)->update(['category' => $category->name]);
+        if ($oldName !== $validated['name']) {
+            PosItem::where('category', $oldName)->update(['category' => $validated['name']]);
         }
 
         return response()->json([
             'success' => true,
-            'message' => "Menu Category '{$category->name}' updated successfully!",
+            'message' => "Menu category '{$category->name}' updated.",
             'category' => $category,
         ]);
     }
 
-    /**
-     * Delete a Menu Category.
-     */
     public function deleteCategory(StoreCategory $category)
     {
-        if (PosItem::where('category', $category->name)->exists()) {
+        $count = PosItem::where('category', $category->name)->count();
+        if ($count > 0) {
             return response()->json([
                 'success' => false,
-                'message' => "Cannot delete Menu '{$category->name}' because it contains food items. Move or delete the items first.",
+                'message' => "Cannot delete '{$category->name}' because it still contains {$count} food dishes.",
             ], 422);
         }
 
@@ -145,13 +262,14 @@ class StoreController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => "Menu Category '{$name}' deleted successfully.",
+            'message' => "Menu category '{$name}' deleted.",
         ]);
     }
 
-    /**
-     * Create a new food dish inside a menu with ingredient recipe and plate yield.
-     */
+    // =========================================================================
+    // FOOD ITEM + MULTI-INGREDIENT RECIPE CRUD
+    // =========================================================================
+
     public function storeItem(Request $request)
     {
         $validated = $request->validate([
@@ -161,63 +279,48 @@ class StoreController extends Controller
             'price' => 'required|numeric|min:0',
             'emoji' => 'nullable|string|max:10',
             'description' => 'nullable|string|max:500',
-            'ingredient_name' => 'required|string|max:255',
-            'raw_stock_qty' => 'required|numeric|min:0',
-            'raw_stock_unit' => 'required|string|max:50',
-            'per_plate_qty' => 'required|numeric|min:0.01',
-            'per_plate_unit' => 'required|string|max:50',
-            'available_plates' => 'nullable|integer|min:0',
             'min_alert_plates' => 'required|integer|min:1',
+            'ingredients' => 'required|array|min:1',
+            'ingredients.*.store_item_id' => 'required|exists:store_items,id',
+            'ingredients.*.quantity_per_plate' => 'required|numeric|min:0.001',
+            'ingredients.*.unit' => 'required|string|max:30',
         ]);
 
-        // Auto calculate plates yield if available_plates not provided or zero
-        if (empty($validated['available_plates'])) {
-            $raw = (float) $validated['raw_stock_qty'];
-            $perPlate = (float) $validated['per_plate_qty'];
-            $rawUnit = strtolower($validated['raw_stock_unit']);
-            $plateUnit = strtolower($validated['per_plate_unit']);
-
-            if (in_array($rawUnit, ['kg', 'kgs']) && in_array($plateUnit, ['gm', 'g', 'grams'])) {
-                $validated['available_plates'] = (int) floor(($raw * 1000) / $perPlate);
-            } elseif (in_array($rawUnit, ['liter', 'liters', 'l']) && in_array($plateUnit, ['ml', 'milliliters'])) {
-                $validated['available_plates'] = (int) floor(($raw * 1000) / $perPlate);
-            } else {
-                $validated['available_plates'] = (int) floor($raw / $perPlate);
-            }
-        }
-
-        $validated['emoji'] = $validated['emoji'] ?: '🍽️';
-        $validated['status'] = ($validated['available_plates'] <= 0) ? 'Out of Stock' : 'Active';
-
-        $item = PosItem::create($validated);
-
-        // Record opening stock movement
-        if ($item->available_plates > 0) {
-            StoreMovement::create([
-                'pos_item_id' => $item->id,
-                'type' => 'IN',
-                'quantity' => $item->available_plates,
-                'stock_before' => 0,
-                'stock_after' => $item->available_plates,
-                'reference_no' => 'INIT-' . ($item->code ?: 'ITEM-' . $item->id),
-                'issued_to_department' => 'Restaurant Kitchen Store',
-                'remarks' => "Opening kitchen stock: {$item->raw_stock_qty} {$item->raw_stock_unit} {$item->ingredient_name} ({$item->per_plate_qty} {$item->per_plate_unit}/plate) = {$item->available_plates} Plates ready for POS sales",
-                'performed_by' => 'Chef / F&B Store Keeper',
+        return DB::transaction(function () use ($validated) {
+            $item = PosItem::create([
+                'name' => $validated['name'],
+                'code' => $validated['code'] ?? null,
+                'category' => $validated['category'],
+                'price' => $validated['price'],
+                'emoji' => $validated['emoji'] ?: '🍽️',
+                'description' => $validated['description'] ?? null,
+                'min_alert_plates' => $validated['min_alert_plates'],
+                'available_plates' => 0,
+                'status' => 'Active',
             ]);
-        }
 
-        return response()->json([
-            'success' => true,
-            'message' => "Food dish '{$item->name}' added to Menu '{$item->category}'! Stock: {$item->available_plates} plates ready.",
-            'item' => $item,
-        ]);
+            foreach ($validated['ingredients'] as $ing) {
+                PosItemIngredient::create([
+                    'pos_item_id' => $item->id,
+                    'store_item_id' => $ing['store_item_id'],
+                    'quantity_per_plate' => $ing['quantity_per_plate'],
+                    'unit' => $ing['unit'],
+                ]);
+            }
+
+            KitchenStockService::recalculateDishPlates($item);
+
+            return response()->json([
+                'success' => true,
+                'message' => "Food dish '{$item->name}' added! Ready plates calculated from raw stock: {$item->available_plates} plates.",
+                'item' => $item,
+            ]);
+        });
     }
 
-    /**
-     * Get dish details with ingredient info and stock movements.
-     */
     public function getItemDetails(PosItem $item)
     {
+        $item->load('ingredients.storeItem');
         $movements = StoreMovement::where('pos_item_id', $item->id)->latest()->take(10)->get();
         return response()->json([
             'success' => true,
@@ -226,9 +329,6 @@ class StoreController extends Controller
         ]);
     }
 
-    /**
-     * Update food dish details, ingredients, or plate yields.
-     */
     public function updateItem(Request $request, PosItem $item)
     {
         $validated = $request->validate([
@@ -238,31 +338,50 @@ class StoreController extends Controller
             'price' => 'required|numeric|min:0',
             'emoji' => 'nullable|string|max:10',
             'description' => 'nullable|string|max:500',
-            'ingredient_name' => 'required|string|max:255',
-            'raw_stock_qty' => 'required|numeric|min:0',
-            'raw_stock_unit' => 'required|string|max:50',
-            'per_plate_qty' => 'required|numeric|min:0.01',
-            'per_plate_unit' => 'required|string|max:50',
-            'available_plates' => 'required|integer|min:0',
             'min_alert_plates' => 'required|integer|min:1',
             'status' => 'required|in:Active,Inactive,Out of Stock',
+            'ingredients' => 'required|array|min:1',
+            'ingredients.*.store_item_id' => 'required|exists:store_items,id',
+            'ingredients.*.quantity_per_plate' => 'required|numeric|min:0.001',
+            'ingredients.*.unit' => 'required|string|max:30',
         ]);
 
-        $item->update($validated);
+        return DB::transaction(function () use ($validated, $item) {
+            $item->update([
+                'name' => $validated['name'],
+                'code' => $validated['code'] ?? null,
+                'category' => $validated['category'],
+                'price' => $validated['price'],
+                'emoji' => $validated['emoji'] ?: '🍽️',
+                'description' => $validated['description'] ?? null,
+                'min_alert_plates' => $validated['min_alert_plates'],
+                'status' => $validated['status'],
+            ]);
 
-        return response()->json([
-            'success' => true,
-            'message' => "Food dish '{$item->name}' updated! Available: {$item->available_plates} plates.",
-            'item' => $item,
-        ]);
+            PosItemIngredient::where('pos_item_id', $item->id)->delete();
+            foreach ($validated['ingredients'] as $ing) {
+                PosItemIngredient::create([
+                    'pos_item_id' => $item->id,
+                    'store_item_id' => $ing['store_item_id'],
+                    'quantity_per_plate' => $ing['quantity_per_plate'],
+                    'unit' => $ing['unit'],
+                ]);
+            }
+
+            KitchenStockService::recalculateDishPlates($item);
+
+            return response()->json([
+                'success' => true,
+                'message' => "Food dish '{$item->name}' updated! Available: {$item->available_plates} plates.",
+                'item' => $item,
+            ]);
+        });
     }
 
-    /**
-     * Delete a food dish from menu.
-     */
     public function deleteItem(PosItem $item)
     {
         $name = $item->name;
+        PosItemIngredient::where('pos_item_id', $item->id)->delete();
         $item->delete();
 
         return response()->json([
@@ -271,16 +390,135 @@ class StoreController extends Controller
         ]);
     }
 
-    /**
-     * Inward Stock Receiving ("Koto ki item duklo, kota plate hobe")
-     * Replenishes raw kitchen ingredient and adds plates to available inventory.
-     */
+    // =========================================================================
+    // RAW MATERIALS & INWARD STOCK (Pure Raw Stock — No per-plate calc here)
+    // =========================================================================
+
+    public function storeRawMaterial(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255|unique:store_items,name',
+            'unit' => 'required|string|max:30',
+            'current_stock' => 'required|numeric|min:0',
+            'min_threshold' => 'required|numeric|min:0',
+            'unit_cost' => 'nullable|numeric|min:0',
+            'description' => 'nullable|string|max:500',
+        ]);
+
+        return DB::transaction(function () use ($validated) {
+            $qty = (float) $validated['current_stock'];
+            $min = (float) $validated['min_threshold'];
+
+            $raw = StoreItem::create([
+                'sku' => 'RAW-' . strtoupper(substr(preg_replace('/[^A-Za-z0-9]/', '', $validated['name']), 0, 5)) . '-' . rand(100, 999),
+                'name' => $validated['name'],
+                'unit' => $validated['unit'],
+                'current_stock' => $qty,
+                'min_threshold' => $min,
+                'unit_cost' => $validated['unit_cost'] ?? 0,
+                'description' => $validated['description'] ?? null,
+                'status' => $qty <= 0 ? 'Out of Stock' : ($qty <= $min ? 'Low Stock Alert' : 'Optimal'),
+            ]);
+
+            if ($qty > 0) {
+                StoreMovement::create([
+                    'store_item_id' => $raw->id,
+                    'type' => 'IN',
+                    'quantity' => $qty,
+                    'stock_before' => 0,
+                    'stock_after' => $qty,
+                    'reference_no' => 'INIT-' . $raw->sku,
+                    'issued_to_department' => 'Restaurant Kitchen Store',
+                    'unit_cost' => $validated['unit_cost'] ?? null,
+                    'total_cost' => !empty($validated['unit_cost']) ? round($validated['unit_cost'] * $qty, 2) : null,
+                    'remarks' => "Opening raw material stock: {$qty} {$raw->unit} of {$raw->name}",
+                    'performed_by' => auth()->user()?->name ?: 'Chef / F&B Store Keeper',
+                ]);
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => "Raw material '{$raw->name}' ({$qty} {$raw->unit}) added to Kitchen Store.",
+                'raw_material' => $raw,
+            ]);
+        });
+    }
+
+    public function updateRawMaterial(Request $request, StoreItem $rawMaterial)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255|unique:store_items,name,' . $rawMaterial->id,
+            'unit' => 'required|string|max:30',
+            'current_stock' => 'required|numeric|min:0',
+            'min_threshold' => 'required|numeric|min:0',
+            'unit_cost' => 'nullable|numeric|min:0',
+            'description' => 'nullable|string|max:500',
+        ]);
+
+        return DB::transaction(function () use ($validated, $rawMaterial) {
+            $oldStock = (float) $rawMaterial->current_stock;
+            $newStock = round((float) $validated['current_stock'], 3);
+            $min = (float) $validated['min_threshold'];
+
+            $rawMaterial->update([
+                'name' => $validated['name'],
+                'unit' => $validated['unit'],
+                'current_stock' => $newStock,
+                'min_threshold' => $min,
+                'unit_cost' => $validated['unit_cost'] ?? 0,
+                'description' => $validated['description'] ?? null,
+                'status' => $newStock <= 0 ? 'Out of Stock' : ($newStock <= $min ? 'Low Stock Alert' : 'Optimal'),
+            ]);
+
+            if (abs($newStock - $oldStock) > 0.0001) {
+                $diff = round($newStock - $oldStock, 3);
+                StoreMovement::create([
+                    'store_item_id' => $rawMaterial->id,
+                    'type' => $diff >= 0 ? 'IN' : 'OUT',
+                    'quantity' => abs($diff),
+                    'stock_before' => $oldStock,
+                    'stock_after' => $newStock,
+                    'reference_no' => 'ADJ-' . date('Ymd-His'),
+                    'issued_to_department' => 'Restaurant Kitchen Store',
+                    'remarks' => "Manual stock edit for {$rawMaterial->name}: {$oldStock} -> {$newStock} {$rawMaterial->unit}",
+                    'performed_by' => auth()->user()?->name ?: 'Store Manager',
+                ]);
+            }
+
+            KitchenStockService::recalculateDishesForStoreItem($rawMaterial->id);
+
+            return response()->json([
+                'success' => true,
+                'message' => "Raw material '{$rawMaterial->name}' updated! Current stock: {$newStock} {$rawMaterial->unit}.",
+                'raw_material' => $rawMaterial,
+            ]);
+        });
+    }
+
+    public function deleteRawMaterial(StoreItem $rawMaterial)
+    {
+        $usedCount = PosItemIngredient::where('store_item_id', $rawMaterial->id)->count();
+        if ($usedCount > 0) {
+            return response()->json([
+                'success' => false,
+                'message' => "Cannot delete '{$rawMaterial->name}' because it is used in {$usedCount} menu dish recipe(s).",
+            ], 422);
+        }
+
+        $name = $rawMaterial->name;
+        $rawMaterial->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => "Raw material '{$name}' deleted.",
+        ]);
+    }
+
     public function inwardStock(Request $request)
     {
         $validated = $request->validate([
-            'pos_item_id' => 'required|exists:pos_items,id',
-            'inward_raw_qty' => 'nullable|numeric|min:0',
-            'inward_plates' => 'nullable|integer|min:0',
+            'store_item_id' => 'required|exists:store_items,id',
+            'inward_raw_qty' => 'required|numeric|min:0.001',
             'purchase_price' => 'nullable|numeric|min:0',
             'vendor_name' => 'nullable|string|max:150',
             'invoice_no' => 'nullable|string|max:100',
@@ -288,137 +526,80 @@ class StoreController extends Controller
         ]);
 
         return DB::transaction(function () use ($validated) {
-            $item = PosItem::lockForUpdate()->findOrFail($validated['pos_item_id']);
-
-            $rawQtyIn = (float) ($validated['inward_raw_qty'] ?? 0);
-            $platesIn = (int) ($validated['inward_plates'] ?? 0);
+            $raw = StoreItem::lockForUpdate()->findOrFail($validated['store_item_id']);
+            $qtyIn = round((float) $validated['inward_raw_qty'], 3);
             $purchasePrice = isset($validated['purchase_price']) && is_numeric($validated['purchase_price']) ? (float) $validated['purchase_price'] : null;
 
-            // If plates not provided directly, calculate from raw stock added
-            if ($platesIn <= 0 && $rawQtyIn > 0) {
-                $perPlate = (float) $item->per_plate_qty;
-                $rawUnit = strtolower($item->raw_stock_unit);
-                $plateUnit = strtolower($item->per_plate_unit);
+            $stockBefore = (float) $raw->current_stock;
+            $stockAfter = round($stockBefore + $qtyIn, 3);
 
-                if (in_array($rawUnit, ['kg', 'kgs']) && in_array($plateUnit, ['gm', 'g', 'grams'])) {
-                    $platesIn = (int) floor(($rawQtyIn * 1000) / $perPlate);
-                } elseif (in_array($rawUnit, ['liter', 'liters', 'l']) && in_array($plateUnit, ['ml', 'milliliters'])) {
-                    $platesIn = (int) floor(($rawQtyIn * 1000) / $perPlate);
-                } else {
-                    $platesIn = (int) floor($rawQtyIn / ($perPlate ?: 1));
-                }
+            $raw->current_stock = $stockAfter;
+            if ($stockAfter <= 0) {
+                $raw->status = 'Out of Stock';
+            } elseif ($stockAfter <= (float) $raw->min_threshold) {
+                $raw->status = 'Low Stock Alert';
+            } else {
+                $raw->status = 'Optimal';
             }
-
-            if ($platesIn <= 0 && $rawQtyIn <= 0) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Please enter either Inward Raw Quantity or Inward Plates count to replenish.',
-                ], 422);
-            }
-
-            $platesBefore = $item->available_plates;
-            $platesAfter = $platesBefore + $platesIn;
-
-            $item->raw_stock_qty += $rawQtyIn;
-            $item->available_plates = $platesAfter;
-            if ($item->available_plates > 0 && $item->status === 'Out of Stock') {
-                $item->status = 'Active';
-            }
-            if ($purchasePrice !== null) {
-                $item->last_purchase_price = $purchasePrice;
-            }
-            $item->save();
-
-            $refNo = $validated['invoice_no'] ?: ('INWARD-' . date('Ymd-His'));
 
             $unitCost = null;
-            $costInfo = '';
-            if ($purchasePrice !== null) {
-                if ($rawQtyIn > 0) {
-                    $unitCost = round($purchasePrice / $rawQtyIn, 2);
-                    $costInfo = " [Purchase Price: ₹" . number_format($purchasePrice, 2) . " (₹" . number_format($unitCost, 2) . "/{$item->raw_stock_unit})]";
-                } elseif ($platesIn > 0) {
-                    $unitCost = round($purchasePrice / $platesIn, 2);
-                    $costInfo = " [Purchase Price: ₹" . number_format($purchasePrice, 2) . " (~₹" . number_format($unitCost, 2) . "/plate)]";
-                } else {
-                    $unitCost = $purchasePrice;
-                    $costInfo = " [Purchase Price: ₹" . number_format($purchasePrice, 2) . "]";
-                }
+            if ($purchasePrice !== null && $qtyIn > 0) {
+                $unitCost = round($purchasePrice / $qtyIn, 2);
+                $raw->unit_cost = $unitCost;
             }
+            $raw->save();
 
+            // Recalculate available_plates for all dishes using this raw material
+            KitchenStockService::recalculateDishesForStoreItem($raw->id);
+
+            $refNo = $validated['invoice_no'] ?: ('INWARD-' . date('Ymd-His'));
+            $costInfo = $purchasePrice !== null ? " [Purchase: ₹" . number_format($purchasePrice, 2) . " (₹" . number_format($unitCost ?? 0, 2) . "/{$raw->unit})]" : '';
             $vendorInfo = !empty($validated['vendor_name']) ? " Vendor: {$validated['vendor_name']}." : '';
             $userRemarks = !empty($validated['remarks']) ? " Note: {$validated['remarks']}" : '';
 
             StoreMovement::create([
-                'pos_item_id' => $item->id,
+                'store_item_id' => $raw->id,
                 'type' => 'IN',
-                'quantity' => $platesIn,
-                'stock_before' => $platesBefore,
-                'stock_after' => $platesAfter,
+                'quantity' => $qtyIn,
+                'stock_before' => $stockBefore,
+                'stock_after' => $stockAfter,
                 'reference_no' => $refNo,
                 'issued_to_department' => 'Restaurant Kitchen Store',
                 'unit_cost' => $unitCost,
                 'total_cost' => $purchasePrice,
-                'remarks' => "Inward Received: +{$rawQtyIn} {$item->raw_stock_unit} {$item->ingredient_name} (+{$platesIn} Plates added).{$costInfo}{$vendorInfo}{$userRemarks}",
+                'remarks' => "Inward Raw Stock: +{$qtyIn} {$raw->unit} {$raw->name} (New Stock: {$stockAfter} {$raw->unit}).{$costInfo}{$vendorInfo}{$userRemarks}",
                 'performed_by' => auth()->user()?->name ?: 'Chef / F&B Store Keeper',
             ]);
 
             return response()->json([
                 'success' => true,
-                'message' => "Received inward stock for {$item->name}! Added +{$platesIn} plates." . ($purchasePrice ? " Purchase Cost: ₹" . number_format($purchasePrice, 2) : "") . " Total now available: {$platesAfter} plates.",
-                'item' => $item,
+                'message' => "Added +{$qtyIn} {$raw->unit} of {$raw->name} (Total: {$stockAfter} {$raw->unit}). Linked menu plates updated automatically.",
+                'raw_material' => $raw,
             ]);
         });
     }
 
-    /**
-     * Kitchen Issue / Spoilage Adjustment.
-     */
     public function issueStock(Request $request)
     {
         $validated = $request->validate([
             'pos_item_id' => 'required|exists:pos_items,id',
-            'plates_issued' => 'required|integer|min:1',
-            'reason' => 'required|string|max:255', // Kitchen Tasting, Spoilage, Staff Meal, Banquet Transfer
+            'quantity' => 'required|integer|min:1',
             'remarks' => 'nullable|string|max:500',
         ]);
 
         return DB::transaction(function () use ($validated) {
             $item = PosItem::lockForUpdate()->findOrFail($validated['pos_item_id']);
-
-            $issueQty = (int) $validated['plates_issued'];
-            if ($item->available_plates < $issueQty) {
-                return response()->json([
-                    'success' => false,
-                    'message' => "Cannot issue {$issueQty} plates. Only {$item->available_plates} plates available in kitchen stock.",
-                ], 422);
-            }
-
-            $platesBefore = $item->available_plates;
-            $platesAfter = $platesBefore - $issueQty;
-
-            $item->available_plates = $platesAfter;
-            if ($item->available_plates <= 0) {
-                $item->status = 'Out of Stock';
-            }
-            $item->save();
-
-            StoreMovement::create([
-                'pos_item_id' => $item->id,
-                'type' => 'OUT',
-                'quantity' => $issueQty,
-                'stock_before' => $platesBefore,
-                'stock_after' => $platesAfter,
-                'reference_no' => 'MANUAL-ISSUE-' . date('Ymd-His'),
-                'issued_to_department' => 'Kitchen',
-                'remarks' => "{$validated['reason']} (-{$issueQty} plates). " . (!empty($validated['remarks']) ? $validated['remarks'] : ''),
-                'performed_by' => 'Chef / Kitchen Supervisor',
-            ]);
+            KitchenStockService::deductStockForOrderItem(
+                $item,
+                (int) $validated['quantity'],
+                'MANUAL-' . date('Ymd-His'),
+                auth()->user()?->name ?: 'Store Manager'
+            );
 
             return response()->json([
                 'success' => true,
-                'message' => "Deducted {$issueQty} plates for {$validated['reason']}. Remaining: {$platesAfter} plates.",
-                'item' => $item,
+                'message' => "Deducted {$validated['quantity']} plates of '{$item->name}' from kitchen stock.",
+                'item' => $item->fresh(),
             ]);
         });
     }

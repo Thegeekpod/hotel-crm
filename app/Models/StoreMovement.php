@@ -30,6 +30,11 @@ class StoreMovement extends Model
         return $this->belongsTo(StoreItem::class, 'store_item_id');
     }
 
+    public function storeItem()
+    {
+        return $this->belongsTo(StoreItem::class, 'store_item_id');
+    }
+
     public function posItem()
     {
         return $this->belongsTo(PosItem::class, 'pos_item_id');

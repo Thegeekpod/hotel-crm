@@ -654,8 +654,10 @@
             <span class="text-[9.5px] font-mono opacity-80">{{ count($menuItems) }}</span>
           </button>
           @foreach($menuCategories as $cat)
-            <button type="button" class="pos-cat-pill w-full text-left flex items-center justify-between gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200/80 transition-all cursor-pointer" onclick="filterMenu('{{ $cat }}', this)" title="{{ $cat }}">
+            @php $catCount = $menuItems->where('category', $cat)->count(); @endphp
+            <button type="button" class="pos-cat-pill w-full text-left flex items-center justify-between gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200/80 transition-all cursor-pointer" onclick="filterMenu('{{ $cat }}', this)" title="{{ $cat }} ({{ $catCount }})">
               <span class="truncate">{{ $cat }}</span>
+              <span class="text-[9.5px] font-mono opacity-80 shrink-0">{{ $catCount }}</span>
             </button>
           @endforeach
         </div>

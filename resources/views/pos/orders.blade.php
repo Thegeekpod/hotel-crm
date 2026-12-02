@@ -207,9 +207,7 @@
               <th class="px-4 py-3">Order # &amp; Time</th>
               <th class="px-4 py-3">Destination / Type</th>
               <th class="px-4 py-3">Guest / Customer</th>
-              <th class="px-4 py-3">Items Ordered</th>
               <th class="px-4 py-3 text-right">Total Bill</th>
-              <th class="px-4 py-3">Billing Mode</th>
               <th class="px-4 py-3 text-center">Action</th>
             </tr>
           </thead>
@@ -290,23 +288,6 @@
                   @endif
                 </td>
 
-                <!-- Items -->
-                <td class="px-4 py-3 max-w-xs">
-                  <div class="flex flex-wrap gap-1 max-w-sm">
-                    @foreach($order->items as $it)
-                      <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200/80 text-[11px] font-medium text-slate-700">
-                        <span class="font-bold text-indigo-600 font-mono">{{ $it->quantity }}x</span>
-                        <span class="truncate max-w-[140px]">{{ $it->item_name }}</span>
-                      </span>
-                    @endforeach
-                  </div>
-                  @if($order->special_instructions)
-                    <div class="text-[10px] text-slate-500 italic mt-1 truncate max-w-xs" title="{{ $order->special_instructions }}">
-                      <i class="fa-regular fa-comment-dots text-[9px] mr-0.5"></i> {{ $order->special_instructions }}
-                    </div>
-                  @endif
-                </td>
-
                 <!-- Total Amount -->
                 <td class="px-4 py-3 text-right">
                   @if($order->is_kot)
@@ -318,17 +299,6 @@
                     <div class="font-mono font-black text-slate-900 text-sm">
                       ₹ {{ number_format($order->total_amount, 2) }}
                     </div>
-                    @if($order->tax_amount > 0)
-                      @php
-                        $tRate = (float)($order->tax_percentage ?: 5);
-                        $hRate = $tRate / 2;
-                        $cgstAmt = round($order->tax_amount / 2, 2);
-                        $sgstAmt = round($order->tax_amount - $cgstAmt, 2);
-                      @endphp
-                      <div class="text-[10px] text-slate-500 font-mono mt-0.5">
-                        CGST ({{ rtrim(rtrim(number_format($hRate, 2), '0'), '.') }}%): ₹{{ number_format($cgstAmt, 2) }} | SGST ({{ rtrim(rtrim(number_format($hRate, 2), '0'), '.') }}%): ₹{{ number_format($sgstAmt, 2) }}
-                      </div>
-                    @endif
                     @if(!empty($order->special_instructions) && str_contains($order->special_instructions, 'Food Advance:'))
                       @php
                         preg_match('/\[Food Advance: (₹[0-9,.]+ cut from advance[^\]]*)\]/', $order->special_instructions, $fam);
@@ -343,34 +313,12 @@
                   @endif
                 </td>
 
-                <!-- Billing Mode -->
-                <td class="px-4 py-3">
-                  @if($order->is_kot)
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold {{ $order->payment_status === 'Settled' ? 'bg-slate-100 text-slate-700 border border-slate-200' : 'bg-amber-50 text-amber-800 border border-amber-300' }}">
-                      <span class="w-1.5 h-1.5 rounded-full {{ $order->payment_status === 'Settled' ? 'bg-slate-400' : 'bg-amber-500 animate-pulse' }}"></span>
-                      {{ $order->payment_status === 'Settled' ? 'Settled in Bill' : 'Running KOT' }}
-                    </span>
-                  @else
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold {{ $order->billing_type === 'Charged to Room Folio' ? 'bg-indigo-50 text-indigo-700 border border-indigo-200/80' : 'bg-emerald-50 text-emerald-700 border border-emerald-200/80' }}">
-                      <span class="w-1.5 h-1.5 rounded-full {{ $order->billing_type === 'Charged to Room Folio' ? 'bg-indigo-500' : 'bg-emerald-500' }}"></span>
-                      {{ $order->billing_type }}
-                    </span>
-                  @endif
-                  @if($order->room_number)
-                    <div class="text-[10px] font-bold mt-1 {{ $order->billing_type === 'Charged to Room Folio' ? 'text-indigo-600' : 'text-emerald-700' }}">
-                      Room {{ $order->room_number }} ({{ $order->billing_type === 'Charged to Room Folio' ? 'Folio Due' : 'Paid Direct' }})
-                    </div>
-                  @endif
-                  @if(!empty($order->special_instructions) && str_contains($order->special_instructions, 'Food Advance:'))
-                    <div class="text-[9.5px] font-bold text-emerald-700 mt-1 flex items-center gap-1">
-                      <i class="fa-solid fa-circle-check text-emerald-600 text-[8px]"></i> Paid via Company Food Allowance
-                    </div>
-                  @endif
-                </td>
-
                 <!-- Action Buttons -->
                 <td class="px-4 py-3 text-center">
                   <div class="inline-flex items-center justify-center gap-1.5">
+                    <button type="button" class="inline-flex items-center gap-1 h-8 px-2.5 text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-xl transition-all shadow-2xs cursor-pointer" onclick="openOrderDetailsModal({{ $order->id }})" title="View All Order Details">
+                      <i class="fa-solid fa-eye text-[11px]"></i> View
+                    </button>
                     <button type="button" class="inline-flex items-center gap-1 h-8 px-2.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-2xs hover:border-slate-300 cursor-pointer" onclick="reprintOrderKot({{ $order->id }}, 'guest')" title="Print Guest Bill Copy">
                       <i class="fa-solid fa-file-invoice text-emerald-600"></i> Bill
                     </button>
@@ -382,7 +330,7 @@
               </tr>
             @empty
               <tr>
-                <td colspan="8" class="text-center text-slate-400 py-16 text-xs font-medium">
+                <td colspan="6" class="text-center text-slate-400 py-16 text-xs font-medium">
                   <i class="fa-solid fa-receipt text-3xl mb-2 block text-slate-300"></i>
                   No POS orders or KOT tickets found matching the selected criteria.
                 </td>
@@ -498,6 +446,41 @@
     </div>
   </div>
 </div>
+
+<!-- Order Full Details Modal -->
+<div class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 hidden" id="order-details-modal" onclick="if(event.target===this) closeOrderDetailsModal()">
+  <div class="bg-white rounded-2xl shadow-2xl border border-slate-200/80 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+    <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center text-sm"><i class="fa-solid fa-receipt"></i></span>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h3 class="text-sm font-black m-0 truncate" id="odm-title">Order Details</h3>
+            <span id="odm-badge" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-white/20 text-white">-</span>
+          </div>
+          <p class="text-[11px] text-slate-300 m-0 mt-0.5" id="odm-subtitle">-</p>
+        </div>
+      </div>
+      <button type="button" onclick="closeOrderDetailsModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-lg cursor-pointer">&times;</button>
+    </div>
+
+    <div class="p-4 sm:p-5 overflow-y-auto space-y-4 text-xs bg-slate-50/70" id="odm-body">
+      <div class="text-center py-8 text-slate-400 font-semibold">Loading order details...</div>
+    </div>
+
+    <div class="px-5 py-3 bg-white border-t border-slate-200 flex items-center justify-between flex-wrap gap-2 shrink-0">
+      <button type="button" onclick="closeOrderDetailsModal()" class="h-9 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs cursor-pointer">Close</button>
+      <div class="flex items-center gap-2">
+        <button type="button" id="odm-btn-bill" class="h-9 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-file-invoice"></i> Print Bill
+        </button>
+        <button type="button" id="odm-btn-kot" class="h-9 px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-print"></i> Print KOT
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
 @endsection
 
 @push('scripts')
@@ -557,7 +540,140 @@
     }
   }
 
-  // 2. KOT Ticket Retrieval & Modal
+  // 2. Order Details Modal (View Button)
+  function closeOrderDetailsModal() {
+    document.getElementById('order-details-modal')?.classList.add('hidden');
+  }
+
+  async function openOrderDetailsModal(orderId) {
+    const modal = document.getElementById('order-details-modal');
+    const body = document.getElementById('odm-body');
+    if (!modal || !body) return;
+
+    document.getElementById('odm-title').textContent = 'Loading...';
+    document.getElementById('odm-badge').textContent = '-';
+    document.getElementById('odm-subtitle').textContent = '';
+    body.innerHTML = '<div class="text-center py-8 text-slate-400 font-semibold"><i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Loading order details...</div>';
+    modal.classList.remove('hidden');
+
+    try {
+      const res = await fetch(`{{ url('pos/orders') }}/${orderId}`, { headers: { 'Accept': 'application/json' } });
+      const data = await res.json();
+      if (!data.success || !data.order) {
+        body.innerHTML = '<div class="text-center py-8 text-rose-600 font-bold">Failed to load order details.</div>';
+        return;
+      }
+
+      const o = data.order;
+      const isKot = (o.is_kot === true || o.is_kot === 1);
+      const createdAt = o.created_at ? new Date(o.created_at).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-';
+
+      let dest = o.order_type || '-';
+      if (o.order_type === 'Room Dining') {
+        dest = 'Room ' + (o.room_number || (o.room ? o.room.room_number : '-'));
+      } else if (o.order_type === 'Table Dine-in') {
+        dest = (o.table_number || 'Table') + (o.room_number ? ` (Folio Room ${o.room_number})` : '');
+      } else if (o.order_type === 'Takeaway') {
+        dest = 'Takeaway' + (o.table_number ? ` (${o.table_number})` : '');
+      }
+
+      document.getElementById('odm-title').textContent = o.order_number || ('Order #' + o.id);
+      document.getElementById('odm-badge').textContent = isKot ? `KOT #${o.kot_sequence || 1}` : 'Final Bill';
+      document.getElementById('odm-subtitle').textContent = `${dest} • ${createdAt}`;
+
+      document.getElementById('odm-btn-bill').onclick = () => { closeOrderDetailsModal(); reprintOrderKot(o.id, 'guest'); };
+      document.getElementById('odm-btn-kot').onclick = () => { closeOrderDetailsModal(); reprintOrderKot(o.id, 'kitchen'); };
+
+      const fmt = n => Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const tRate = Number(o.tax_percentage || 5);
+      const hRate = (tRate / 2).toFixed(2).replace(/\.00$/, '');
+      const cgstAmt = Math.round((Number(o.tax_amount || 0) / 2) * 100) / 100;
+      const sgstAmt = Math.round((Number(o.tax_amount || 0) - cgstAmt) * 100) / 100;
+
+      const billingText = isKot
+        ? (o.payment_status === 'Settled' ? 'Settled in Bill' : 'Running KOT')
+        : (o.billing_type || 'Cash Paid');
+
+      let itemsRows = '';
+      (o.items || []).forEach(it => {
+        const q = Number(it.quantity || 1);
+        const rate = Number(it.unit_price || 0);
+        const line = Number(it.line_total || (q * rate));
+        itemsRows += `
+          <tr class="border-b border-slate-100">
+            <td class="py-2 px-3">
+              <div class="font-bold text-slate-800">${escapeHtml(it.item_name)}</div>
+              ${it.instructions ? `<div class="text-[10px] text-slate-500 italic">${escapeHtml(it.instructions)}</div>` : ''}
+            </td>
+            <td class="py-2 px-3 text-center font-mono font-bold text-indigo-700">${q}</td>
+            <td class="py-2 px-3 text-right font-mono text-slate-600">${isKot ? '-' : '₹ ' + fmt(rate)}</td>
+            <td class="py-2 px-3 text-right font-mono font-bold text-slate-900">${isKot ? '-' : '₹ ' + fmt(line)}</td>
+          </tr>`;
+      });
+
+      body.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="bg-white border border-slate-200/80 rounded-xl p-3 space-y-1.5">
+            <div class="text-[10px] font-black uppercase text-slate-400">Guest &amp; Destination</div>
+            <div><span class="text-slate-500">Guest:</span> <strong class="text-slate-900">${escapeHtml(o.customer_name || 'Walk-in Guest')}</strong></div>
+            ${o.customer_phone ? `<div><span class="text-slate-500">Phone:</span> <span class="font-mono font-semibold">${escapeHtml(o.customer_phone)}</span></div>` : ''}
+            ${o.customer_gstin ? `<div><span class="text-slate-500">GSTIN:</span> <span class="font-mono font-bold text-amber-700">${escapeHtml(o.customer_gstin)}</span></div>` : ''}
+            <div><span class="text-slate-500">Destination:</span> <strong class="text-indigo-700">${escapeHtml(dest)}</strong></div>
+          </div>
+
+          <div class="bg-white border border-slate-200/80 rounded-xl p-3 space-y-1.5">
+            <div class="text-[10px] font-black uppercase text-slate-400">Billing &amp; Status</div>
+            <div><span class="text-slate-500">Billing Mode:</span> <strong class="text-slate-900">${escapeHtml(billingText)}</strong></div>
+            <div><span class="text-slate-500">Payment Status:</span> <span class="font-bold text-emerald-700">${escapeHtml(o.payment_status || '-')}</span></div>
+            ${o.room_number ? `<div><span class="text-slate-500">Room Folio:</span> <span class="font-bold text-indigo-700">Room ${escapeHtml(o.room_number)}</span></div>` : ''}
+            ${o.parent_order ? `<div><span class="text-slate-500">Settled In:</span> <span class="font-mono font-bold text-indigo-700">${escapeHtml(o.parent_order.order_number)}</span></div>` : ''}
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200/80 rounded-xl overflow-hidden">
+          <div class="px-3 py-2 bg-slate-50 border-b border-slate-200 text-[10px] font-black uppercase text-slate-500">Items Ordered</div>
+          <table class="w-full border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-200 text-[10px] uppercase text-slate-400">
+                <th class="py-2 px-3 text-left">Item</th>
+                <th class="py-2 px-3 text-center">Qty</th>
+                <th class="py-2 px-3 text-right">Rate</th>
+                <th class="py-2 px-3 text-right">Amount</th>
+              </tr>
+            </thead>
+            <tbody>${itemsRows || '<tr><td colspan="4" class="py-4 text-center text-slate-400">No items</td></tr>'}</tbody>
+          </table>
+        </div>
+
+        ${!isKot ? `
+        <div class="bg-white border border-slate-200/80 rounded-xl p-3 space-y-1">
+          <div class="flex justify-between"><span class="text-slate-500">Subtotal</span><span class="font-mono font-semibold">₹ ${fmt(o.subtotal)}</span></div>
+          ${Number(o.discount_amount || 0) > 0 ? `<div class="flex justify-between text-rose-700 font-bold"><span>Discount</span><span class="font-mono">- ₹ ${fmt(o.discount_amount)}</span></div>` : ''}
+          ${Number(o.tax_amount || 0) > 0 ? `
+            <div class="flex justify-between text-slate-600"><span>CGST (${hRate}%)</span><span class="font-mono">₹ ${fmt(cgstAmt)}</span></div>
+            <div class="flex justify-between text-slate-600"><span>SGST (${hRate}%)</span><span class="font-mono">₹ ${fmt(sgstAmt)}</span></div>
+          ` : ''}
+          <div class="flex justify-between pt-2 mt-1 border-t border-dashed border-slate-200 text-sm font-black text-slate-900">
+            <span>Total Bill</span>
+            <span class="font-mono">₹ ${fmt(o.total_amount)}</span>
+          </div>
+        </div>` : `
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-amber-800 font-bold text-center">
+          Running / Linked KOT &bull; Item rates and GST are calculated on the Final Bill.
+        </div>`}
+
+        ${o.special_instructions ? `
+        <div class="bg-white border border-slate-200/80 rounded-xl p-3">
+          <div class="text-[10px] font-black uppercase text-slate-400 mb-1">Instructions / Remarks</div>
+          <div class="text-slate-700 font-medium">${escapeHtml(o.special_instructions)}</div>
+        </div>` : ''}
+      `;
+    } catch (e) {
+      body.innerHTML = '<div class="text-center py-8 text-rose-600 font-bold">Network error while loading order details.</div>';
+    }
+  }
+
+  // 3. KOT Ticket Retrieval & Modal
   async function reprintOrderKot(orderId, mode = 'both') {
     try {
       const url = "{{ url('pos/orders') }}/" + orderId;

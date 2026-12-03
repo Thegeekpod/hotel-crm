@@ -114,7 +114,7 @@
         <span class="w-5 h-5 rounded-md bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs ico-box"><i class="fa-solid fa-kitchen-set"></i></span>
         <span class="lbl-box">Store &amp; Menus</span>
       </a>
-      <button type="button" class="{{ $btnBase }} {{ $btnDefault }}" onclick="openFoodItemModal()">
+      <button type="button" class="{{ $btnBase }} {{ $btnDefault }}" onclick="openFoodItemModal()" @if(request()->routeIs('stores.index')) style="display: none;" @endif>
         <span class="w-5 h-5 rounded-md bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs ico-box"><i class="fa-solid fa-plus-circle"></i></span>
         <span class="lbl-box">+ Add Food Item</span>
       </button>
@@ -122,7 +122,7 @@
         <span class="w-5 h-5 rounded-md bg-cyan-50 text-cyan-600 flex items-center justify-center text-xs ico-box"><i class="fa-solid fa-folder-plus"></i></span>
         <span class="lbl-box">+ New Menu</span>
       </button>
-      <button type="button" class="{{ $btnBase }} {{ $btnDefault }}" onclick="openInwardModal()">
+      <button type="button" class="{{ $btnBase }} {{ $btnDefault }}" onclick="openInwardModal()" @if(request()->routeIs('stores.index')) style="display: none;" @endif>
         <span class="w-5 h-5 rounded-md bg-amber-50 text-amber-600 flex items-center justify-center text-xs ico-box"><i class="fa-solid fa-truck-ramp-box"></i></span>
         <span class="lbl-box">+ Inward Stock ("Item Duklo")</span>
       </button>

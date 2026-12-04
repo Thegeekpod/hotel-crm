@@ -758,20 +758,43 @@
     `;
 
     let actionHtml = '';
+    const isAttachOn = Boolean(window.attachFoodToRoomTariffFlag);
+    const dcmBillOptionsCard = `
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2 text-left">
+        <button type="button" id="dcm-btn-attach-food" onclick="confirmToggleDcmAttachFood()" class="w-full py-2 px-3 rounded-xl border ${isAttachOn ? 'bg-emerald-600 hover:bg-emerald-700 border-emerald-700 text-white' : 'bg-amber-50 hover:bg-amber-100 border-amber-300 text-amber-950'} text-xs font-extrabold cursor-pointer flex items-center justify-between transition-colors">
+          <span class="flex items-center gap-1.5">
+            <i class="fa-solid ${isAttachOn ? 'fa-check-circle' : 'fa-link'}"></i>
+            <span id="dcm-attach-food-label">${isAttachOn ? 'Food Attached to Room Tariff (Detach)' : 'Food Bill Attach to Room Tariff'}</span>
+          </span>
+          <span class="text-[10px] font-bold opacity-80">${isAttachOn ? 'ON' : 'OFF'}</span>
+        </button>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button type="button" onclick="printDirectCheckoutInvoice('combined')" class="py-1.5 px-2 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-[11px] font-bold cursor-pointer">
+            <i class="fa-solid fa-receipt mr-1"></i>Combined
+          </button>
+          <button type="button" onclick="printDirectCheckoutInvoice('room')" class="py-1.5 px-2 rounded-lg border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-800 text-[11px] font-bold cursor-pointer">
+            <i class="fa-solid fa-bed mr-1"></i>Room Bill
+          </button>
+          <button type="button" onclick="printDirectCheckoutInvoice('food')" class="py-1.5 px-2 rounded-lg border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-800 text-[11px] font-bold cursor-pointer">
+            <i class="fa-solid fa-utensils mr-1"></i>Food Bill
+          </button>
+        </div>
+      </div>
+    `;
     if (isCheckedOut) {
-      actionHtml = `
+      actionHtml = dcmBillOptionsCard + `
         <div class="bg-slate-800 text-white rounded-2xl p-4 shadow-xs text-center space-y-2">
           <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-extrabold">
             <i class="fa-solid fa-circle-check"></i> Guest Already Checked Out
           </div>
           <p class="text-[11px] text-slate-300 m-0">This reservation is completed and locked. You can print the final bill below.</p>
-          <button type="button" onclick="printDirectCheckoutInvoice()" class="w-full py-2.5 rounded-xl bg-white text-slate-900 hover:bg-slate-100 font-extrabold text-xs cursor-pointer transition-colors">
+          <button type="button" onclick="printDirectCheckoutInvoice('combined')" class="w-full py-2.5 rounded-xl bg-white text-slate-900 hover:bg-slate-100 font-extrabold text-xs cursor-pointer transition-colors">
             <i class="fa-solid fa-print mr-1.5"></i> Print Final GST Invoice
           </button>
         </div>
       `;
     } else if (!isSettled) {
-      actionHtml = `
+      actionHtml = dcmBillOptionsCard + `
         <div class="bg-white border-2 border-emerald-200 rounded-2xl p-3.5 sm:p-4 shadow-xs space-y-3">
           <div class="flex items-center justify-between">
             <h5 class="text-xs font-black text-emerald-800 uppercase tracking-wider m-0 flex items-center gap-1.5">
@@ -824,7 +847,7 @@
         </div>
       `;
     } else {
-      actionHtml = `
+      actionHtml = dcmBillOptionsCard + `
         <div class="bg-white border-2 border-rose-200 rounded-2xl p-4 shadow-xs space-y-3">
           <div class="flex items-center gap-2 text-emerald-700 text-xs font-extrabold">
             <i class="fa-solid fa-circle-check text-base"></i>
@@ -962,10 +985,33 @@
     }
   }
 
+  function confirmToggleDcmAttachFood() {
+    const isCurrentlyOn = Boolean(window.attachFoodToRoomTariffFlag);
+    Swal.fire({
+      icon: 'question',
+      title: isCurrentlyOn ? 'Detach Food Bill from Room Tariff?' : 'Attach Food Bill to Room Tariff?',
+      text: isCurrentlyOn
+        ? 'Room Bill and Combined Bill will go back to showing KOTs & Room Tariff separately.'
+        : 'Food Bill will be added to Room Tariff and KOTs/KOT prices will be hidden on Room & Combined Bills. Food Bill will stay separate.',
+      showCancelButton: true,
+      confirmButtonText: isCurrentlyOn ? 'Yes, Detach' : 'Yes, Attach to Room Tariff',
+      confirmButtonColor: isCurrentlyOn ? '#e11d48' : '#d97706',
+      cancelButtonText: 'Cancel',
+    }).then((conf) => {
+      if (conf.isConfirmed) {
+        window.attachFoodToRoomTariffFlag = !isCurrentlyOn;
+        if (dcmActiveFolio && typeof renderDirectCheckoutModalBody === 'function') {
+          renderDirectCheckoutModalBody(dcmActiveFolio);
+        }
+      }
+    });
+  }
+
   function printDirectCheckoutInvoice(mode = 'combined') {
     if (!dcmActiveFolio) return;
+    const attachFlag = Boolean(window.attachFoodToRoomTariffFlag);
     if (typeof window.buildSagarSonnetBillDocument === 'function') {
-      const built = window.buildSagarSonnetBillDocument(dcmActiveFolio, mode);
+      const built = window.buildSagarSonnetBillDocument(dcmActiveFolio, mode, { attachFoodToRoomTariff: attachFlag });
       let iframe = document.getElementById('folio-print-frame');
       if (iframe) iframe.remove();
       iframe = document.createElement('iframe');

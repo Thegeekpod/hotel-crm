@@ -7,7 +7,8 @@
    *  - 'food'     : Food & Restaurant Separate Bill
    *  - 'extra'    : Extra Services Separate Bill
    */
-  window.buildSagarSonnetBillDocument = function (f, mode = 'combined') {
+  window.attachFoodToRoomTariffFlag = window.attachFoodToRoomTariffFlag || false;
+  window.buildSagarSonnetBillDocument = function (f, mode = 'combined', options = {}) {
     const esc = (str) => {
       if (str === null || str === undefined) return '';
       return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m]));
@@ -85,6 +86,11 @@
 
     const foodSum = summarizeOrders(foodOrders);
     const extraSum = summarizeOrders(extraOrders);
+    const attachFoodToRoom = Boolean(
+      options && options.attachFoodToRoomTariff !== undefined
+        ? options.attachFoodToRoomTariff
+        : (f && f._attach_food_to_room_tariff !== undefined ? f._attach_food_to_room_tariff : window.attachFoodToRoomTariffFlag)
+    );
 
     // =========================================================================
     // SEPARATE BILL LAYOUT (Food or Extra Services - matching Image 3)
@@ -298,13 +304,25 @@
     const foodAdvUsed = (f.food_advance && f.food_advance.has_food_advance) ? r2(f.food_advance.used_amount || 0) : 0;
     const foodAdvUnused = (f.food_advance && f.food_advance.has_food_advance) ? r2(f.food_advance.unused_advance || 0) : 0;
 
+    // Frontend-only merged food values when Attach Food Bill to Room Tariff flag = 1
+    const folioFoodOrders = foodOrders.filter(o => !['paid via cash', 'paid via upi/card', 'paid'].includes((o.payment_status || '').toLowerCase()));
+    const mergedFoodSum = summarizeOrders(folioFoodOrders);
+    const mergedFoodPayable = attachFoodToRoom
+      ? r2(f.food_balance !== undefined ? f.food_balance : Math.max(0, mergedFoodSum.total - allFoodDiscount - foodAdvUsed))
+      : 0;
+    const mergedFoodTax = attachFoodToRoom ? Math.min(mergedFoodPayable, mergedFoodSum.tax) : 0;
+    const mergedFoodTaxable = attachFoodToRoom ? Math.max(0, r2(mergedFoodPayable - mergedFoodTax)) : 0;
+
     // Build itemized ledger rows (Date | Description | HSN/SAC | Charge | Credit)
     let ledgerRows = '';
     const checkinDateShort = f.checkin_date_fmt || invDate;
 
-    (f.rooms || []).forEach(r => {
+    (f.rooms || []).forEach((r, idx) => {
       const rate = Number(r.rate || 0);
-      const roomTot = (f.rooms.length === 1 && Number(f.room_total_amount || 0) > 0) ? r2(f.room_total_amount) : r2(rate * nights);
+      let roomTot = (f.rooms.length === 1 && Number(f.room_total_amount || 0) > 0) ? r2(f.room_total_amount) : r2(rate * nights);
+      if (attachFoodToRoom && idx === 0 && mergedFoodPayable > 0) {
+        roomTot = r2(roomTot + mergedFoodPayable);
+      }
       ledgerRows += `
         <tr>
           <td>${esc(checkinDateShort)}</td>
@@ -318,6 +336,8 @@
     if (mode === 'combined') {
       activeOrders.forEach(o => {
         const isEx = isExtraOrder(o);
+        // When Attach Food Bill to Room Tariff flag = 1, hide KOTs & KOT prices completely
+        if (!isEx && attachFoodToRoom) return;
         const hsn = isEx ? '999711' : '996331';
         const dt = o.created_at_fmt || o.date_short || checkinDateShort;
         if (!isEx) {
@@ -369,7 +389,7 @@
           <td class="num">${fmt(discAmt)}</td>
         </tr>`;
     }
-    if (mode === 'combined' && allFoodDiscount > 0) {
+    if (mode === 'combined' && !attachFoodToRoom && allFoodDiscount > 0) {
       ledgerRows += `
         <tr>
           <td>${esc(invDate)}</td>
@@ -379,7 +399,7 @@
           <td class="num">${fmt(allFoodDiscount)}</td>
         </tr>`;
     }
-    if (mode === 'combined' && foodAdvUsed > 0) {
+    if (mode === 'combined' && !attachFoodToRoom && foodAdvUsed > 0) {
       ledgerRows += `
         <tr>
           <td>${esc(invDate)}</td>
@@ -389,7 +409,7 @@
           <td class="num">${fmt(foodAdvUsed)}</td>
         </tr>`;
     }
-    if (mode === 'combined' && foodAdvUnused > 0) {
+    if (mode === 'combined' && !attachFoodToRoom && foodAdvUnused > 0) {
       ledgerRows += `
         <tr>
           <td>${esc(invDate)}</td>
@@ -401,19 +421,27 @@
     }
 
     // Separate Tax Summary rows: Room GST != Food GST != Extra Services GST, each split by /2 into SGST & CGST
+    const effRoomTaxable = attachFoodToRoom ? r2(roomTaxable + mergedFoodTaxable) : roomTaxable;
+    const effRoomGst = attachFoodToRoom ? r2(roomGstAmt + mergedFoodTax) : roomGstAmt;
+    const effRoomSgst = r2(effRoomGst / 2);
+    const effRoomCgst = r2(effRoomGst - effRoomSgst);
+    const effRoomHalfPct = attachFoodToRoom
+      ? (effRoomTaxable > 0 ? ((effRoomGst / effRoomTaxable) * 100 / 2).toFixed(2) : roomHalfPct)
+      : roomHalfPct;
+
     const taxSlabs = [];
-    if (roomTaxable > 0 || roomGstAmt > 0) {
+    if (effRoomTaxable > 0 || effRoomGst > 0) {
       taxSlabs.push({
         label: 'Room',
-        sgstPct: roomHalfPct,
-        cgstPct: roomHalfPct,
-        taxable: roomTaxable,
-        sgst: roomSgst,
-        cgst: roomCgst,
-        tax: roomGstAmt
+        sgstPct: effRoomHalfPct,
+        cgstPct: effRoomHalfPct,
+        taxable: effRoomTaxable,
+        sgst: effRoomSgst,
+        cgst: effRoomCgst,
+        tax: effRoomGst
       });
     }
-    if (mode === 'combined' && (foodSum.taxable > 0 || foodSum.tax > 0)) {
+    if (mode === 'combined' && !attachFoodToRoom && (foodSum.taxable > 0 || foodSum.tax > 0)) {
       taxSlabs.push({
         label: 'Food',
         sgstPct: foodSum.halfPct,
@@ -473,11 +501,13 @@
     }
 
     const invoiceTotal = mode === 'room'
-      ? roomPayable
+      ? (attachFoodToRoom ? r2(roomPayable + mergedFoodPayable) : roomPayable)
       : r2(f.effective_payable !== undefined ? f.effective_payable : (roomPayable + Number(f.total_room_service_charges || 0)));
     const displayPaid = mode === 'room' ? Math.min(totalPaid, invoiceTotal) : totalPaid;
     const displayBalance = mode === 'room'
-      ? r2(f.room_balance !== undefined ? f.room_balance : Math.max(0, invoiceTotal - advancePaid))
+      ? (attachFoodToRoom
+          ? Math.max(0, r2(invoiceTotal - displayPaid))
+          : r2(f.room_balance !== undefined ? f.room_balance : Math.max(0, invoiceTotal - advancePaid)))
       : balance;
 
     let settlementText = 'Direct Payment';
@@ -580,7 +610,7 @@
             <table class="a4-tot-tbl">
               <tr><td>Taxable Amount</td><td class="num">${fmt(totalTaxableSum)}</td></tr>
               ${gstSummaryRowsHtml}
-              ${mode === 'combined' && (allFoodDiscount + foodAdvUsed + foodAdvUnused) > 0 ? `<tr><td>Less Food Credits / Disc.</td><td class="num">- ${fmt(allFoodDiscount + foodAdvUsed + foodAdvUnused)}</td></tr>` : ''}
+              ${mode === 'combined' && !attachFoodToRoom && (allFoodDiscount + foodAdvUsed + foodAdvUnused) > 0 ? `<tr><td>Less Food Credits / Disc.</td><td class="num">- ${fmt(allFoodDiscount + foodAdvUsed + foodAdvUnused)}</td></tr>` : ''}
               <tr class="bold-row"><td>${isPreSettlement ? 'Proforma Total' : 'Invoice Amount'}</td><td class="num">${fmt(invoiceTotal)}</td></tr>
               <tr><td>Less Advance / Paid</td><td class="num">${fmt(displayPaid)}</td></tr>
               <tr class="bold-row"><td>Balance</td><td class="num">${fmt(displayBalance)}</td></tr>

@@ -50,6 +50,10 @@
         </div>
 
         <div class="flex items-center gap-1.5 flex-wrap shrink-0">
+          <button type="button" id="fv-attach-food-btn" onclick="confirmToggleFvAttachFood()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold transition-colors cursor-pointer" title="Merge Food Bill into Room Tariff & hide KOTs on Room/Combined Bill">
+            <i class="fa-solid fa-link text-amber-600"></i>
+            <span id="fv-attach-food-label">Food Bill Attach to Room Tariff</span>
+          </button>
           <button type="button" onclick="printViewPageBill('combined')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold transition-colors cursor-pointer">
             <i class="fa-solid fa-receipt text-slate-400"></i>
             <span>Combined Bill</span>
@@ -472,9 +476,38 @@
     }, 200);
   }
 
+  function confirmToggleFvAttachFood() {
+    const isCurrentlyOn = Boolean(window.attachFoodToRoomTariffFlag);
+    Swal.fire({
+      icon: 'question',
+      title: isCurrentlyOn ? 'Detach Food Bill from Room Tariff?' : 'Attach Food Bill to Room Tariff?',
+      text: isCurrentlyOn
+        ? 'Room Bill and Combined Bill will go back to showing KOTs & Room Tariff separately.'
+        : 'Food Bill will be added to Room Tariff and KOTs/KOT prices will be hidden on Room & Combined Bills. Food Bill will stay separate.',
+      showCancelButton: true,
+      confirmButtonText: isCurrentlyOn ? 'Yes, Detach' : 'Yes, Attach to Room Tariff',
+      confirmButtonColor: isCurrentlyOn ? '#e11d48' : '#d97706',
+      cancelButtonText: 'Cancel',
+    }).then((conf) => {
+      if (conf.isConfirmed) {
+        window.attachFoodToRoomTariffFlag = !isCurrentlyOn;
+        const btn = document.getElementById('fv-attach-food-btn');
+        const lbl = document.getElementById('fv-attach-food-label');
+        const on = Boolean(window.attachFoodToRoomTariffFlag);
+        if (btn) {
+          btn.className = on
+            ? 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 border border-emerald-700 text-white text-xs font-bold transition-colors cursor-pointer'
+            : 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold transition-colors cursor-pointer';
+        }
+        if (lbl) lbl.textContent = on ? 'Food Attached to Room Tariff (Detach)' : 'Food Bill Attach to Room Tariff';
+      }
+    });
+  }
+
   function printViewPageBill(mode = 'combined') {
     if (!viewFolioData || typeof window.buildSagarSonnetBillDocument !== 'function') return;
-    const built = window.buildSagarSonnetBillDocument(viewFolioData, mode);
+    const attachFlag = Boolean(window.attachFoodToRoomTariffFlag);
+    const built = window.buildSagarSonnetBillDocument(viewFolioData, mode, { attachFoodToRoomTariff: attachFlag });
     let iframe = document.getElementById('folio-print-frame');
     if (iframe) iframe.remove();
     iframe = document.createElement('iframe');

@@ -796,7 +796,7 @@
       </div>
     `;
 
-    const html = renderA4Page('ORIGINAL FOR RECIPIENT') + '<div class="page-break"></div>' + renderA4Page('DUPLICATE FOR OFFICE');
+    const html = renderA4Page('ORIGINAL') + '<div class="page-break"></div>' + renderA4Page('DUPLICATE');
     const styles = `
       * { box-sizing: border-box; margin: 0; padding: 0; }
       @page { size: A4 portrait; margin: 10mm 12mm; }

@@ -256,8 +256,8 @@
         </div>
       `;
 
-      const origCopyLabel = isPreSettlement ? 'ORIGINAL (PROFORMA / PI)' : 'ORIGINAL FOR RECIPIENT';
-      const dupCopyLabel = isPreSettlement ? 'DUPLICATE (PROFORMA / PI)' : 'DUPLICATE FOR OFFICE';
+      const origCopyLabel = 'ORIGINAL';
+      const dupCopyLabel = 'DUPLICATE';
       const html = renderSepCopy(origCopyLabel) + '<div class="page-break"></div>' + renderSepCopy(dupCopyLabel);
 
       const styles = `
@@ -524,12 +524,8 @@
     }
 
     const invoiceTitle = isPreSettlement ? 'PROFORMA INVOICE (PI)' : 'TAX INVOICE';
-    const origTag = isPreSettlement
-      ? (mode === 'room' ? 'ORIGINAL (ROOM ESTIMATE / PI)' : 'ORIGINAL (PROFORMA / PI)')
-      : (mode === 'room' ? 'ORIGINAL (ROOM STAY BILL)' : 'ORIGINAL FOR RECIPIENT');
-    const dupTag = isPreSettlement
-      ? (mode === 'room' ? 'DUPLICATE (ROOM ESTIMATE / PI)' : 'DUPLICATE (PROFORMA / PI)')
-      : (mode === 'room' ? 'DUPLICATE (ROOM STAY BILL)' : 'DUPLICATE FOR OFFICE');
+    const origTag = 'ORIGINAL';
+    const dupTag = 'DUPLICATE';
 
     const renderA4Copy = (recipientTag) => `
       <div class="a4-wrap">

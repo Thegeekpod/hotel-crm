@@ -2331,6 +2331,7 @@
       special_instructions: document.getElementById('order-instructions')?.value?.trim() || null,
       has_privilege_card: document.getElementById('pos-has-privilege')?.checked ? 1 : 0,
       privilege_card_no: document.getElementById('pos-priv-no')?.value?.trim() || null,
+      company_id: document.getElementById('pos-company-select')?.value || null,
       food_discount_type: document.getElementById('pos-priv-food-type')?.value || 'percentage',
       food_discount_value: parseFloat(document.getElementById('pos-priv-food-val')?.value || 0),
       items: cart.map(i => ({
@@ -2762,6 +2763,7 @@
           customer_gstin: gstinVal || null,
           has_privilege_card: document.getElementById('pos-has-privilege')?.checked ? 1 : 0,
           privilege_card_no: document.getElementById('pos-priv-no')?.value?.trim() || null,
+          company_id: document.getElementById('pos-company-select')?.value || null,
           food_discount_type: document.getElementById('pos-priv-food-type')?.value || 'percentage',
           food_discount_value: parseFloat(document.getElementById('pos-priv-food-val')?.value || 0)
         })
@@ -3299,8 +3301,7 @@
     (order.items || []).forEach(it => {
       const q = parseInt(it.quantity, 10);
       totQty += q;
-      const lineTotal = Number(it.line_total || (it.unit_price * q)).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      
+
       if (isKot) {
         guestItemsHtml += `
           <tr>
@@ -3309,17 +3310,6 @@
               ${it.instructions ? `<div class="text-[9.5px] italic text-slate-500">${escapeHtml(it.instructions)}</div>` : ''}
             </td>
             <td class="text-center font-bold font-mono py-1">${q}</td>
-          </tr>
-        `;
-      } else {
-        guestItemsHtml += `
-          <tr>
-            <td class="py-1">
-              <div class="font-bold text-slate-900">${escapeHtml(it.item_name)}</div>
-              ${it.instructions ? `<div class="text-[9.5px] italic text-slate-500">${escapeHtml(it.instructions)}</div>` : ''}
-            </td>
-            <td class="text-center font-bold font-mono py-1">${q}</td>
-            <td class="text-right font-mono py-1">₹ ${lineTotal}</td>
           </tr>
         `;
       }
@@ -3354,10 +3344,55 @@
       }
     }
 
+    if (!isKot) {
+      const kotsList = Array.isArray(order.kot_orders) && order.kot_orders.length > 0
+        ? order.kot_orders
+        : [{
+            order_number: order.kot_number || order.order_number,
+            kot_number: order.kot_number || order.order_number,
+            subtotal: order.subtotal || order.total_amount || 0,
+            room_number: order.room_number,
+            table_number: order.table_number,
+          }];
+      guestItemsHtml = kotsList.map(k => {
+        const kNo = k.kot_number || k.order_number || 'KOT';
+        const kAmt = Math.round(Number(k.subtotal || 0)).toLocaleString('en-IN');
+        const kDetail = order.room_number
+          ? `Room ${escapeHtml(order.room_number)}${order.table_number ? ' • ' + escapeHtml(order.table_number) : ''}`
+          : (order.table_number ? escapeHtml(order.table_number) : escapeHtml(order.order_type || 'Food Order'));
+        return `
+          <tr>
+            <td class="py-1 font-bold font-mono text-slate-900">${escapeHtml(kNo)}</td>
+            <td class="py-1 text-center text-[10px] text-slate-600">${kDetail}</td>
+            <td class="py-1 text-right font-mono font-bold">₹ ${kAmt}</td>
+          </tr>
+        `;
+      }).join('');
+      totQty = kotsList.length;
+    }
+
+    const col1 = document.getElementById('kot-guest-col-1');
+    const col2 = document.getElementById('kot-guest-col-2');
+    const totLbl = document.getElementById('kot-guest-total-label');
+    if (col1) col1.textContent = isKot ? 'Item(s)' : 'KOT No.';
+    if (col2) col2.textContent = isKot ? 'Qty' : 'Details';
+    if (totLbl) totLbl.textContent = isKot ? 'Total Qty' : 'Total KOTs';
+
     document.getElementById('kot-guest-items-table').innerHTML = guestItemsHtml;
     document.getElementById('kot-guest-total-qty').textContent = totQty;
-    document.getElementById('kot-guest-grand-total').textContent = grandTotalFmt;
+    document.getElementById('kot-guest-grand-total').textContent = Math.round(Number(order.total_amount || 0)).toLocaleString('en-IN');
     document.getElementById('kot-guest-notes-line').textContent = notesStr;
+
+    const compRow = document.getElementById('row-kot-guest-company');
+    const compSpan = document.getElementById('kot-guest-company');
+    if (compRow && compSpan) {
+      if (!isKot && order.company_name) {
+        compSpan.textContent = order.company_name;
+        compRow.style.display = 'block';
+      } else {
+        compRow.style.display = 'none';
+      }
+    }
 
     // KOT ticket: Hide rates, taxes, grand totals (only quantities shown)
     // Bill invoice: Show rates, taxes, grand totals

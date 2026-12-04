@@ -1138,13 +1138,41 @@ class FolioController extends Controller
             ->orderBy('id', 'asc')
             ->get();
 
-        $serviceOrdersList = $roomServiceOrders->map(function ($ro) {
+        $posOrdersByRsId = \App\Models\PosOrder::whereIn('room_service_order_id', $roomServiceOrders->pluck('id'))
+            ->with('kotOrders')
+            ->get()
+            ->keyBy('room_service_order_id');
+
+        $serviceOrdersList = $roomServiceOrders->map(function ($ro) use ($posOrdersByRsId) {
             $isExtra = $ro->items->contains(fn($it) => !empty($it->hotel_service_id)) 
                 || ($ro->served_by !== 'POS Cashier' && empty($ro->table_number));
             $itemsSummary = $ro->items->map(fn($it) => "{$it->quantity}x {$it->item_name}")->implode(', ');
+            $posOrd = $posOrdersByRsId->get($ro->id);
+            $kotsList = [];
+            if (!$isExtra) {
+                if ($posOrd && $posOrd->kotOrders && $posOrd->kotOrders->isNotEmpty()) {
+                    foreach ($posOrd->kotOrders as $k) {
+                        $kotsList[] = [
+                            'kot_number' => $k->kot_number ?: $k->order_number,
+                            'details' => $k->table_number ?: ($ro->table_number ?: ($ro->room_number ? 'Room ' . $ro->room_number : 'Food KOT')),
+                            'amount' => round((float)$k->subtotal),
+                        ];
+                    }
+                } else {
+                    $kotsList[] = [
+                        'kot_number' => $posOrd?->kot_number ?: ($posOrd?->order_number ?: $ro->order_number),
+                        'details' => $ro->table_number ?: ($ro->room_number ? 'Room ' . $ro->room_number . ' Dining' : 'Food Order'),
+                        'amount' => round((float)$ro->subtotal),
+                    ];
+                }
+            }
             return [
                 'id' => $ro->id,
                 'order_number' => $ro->order_number,
+                'kot_number' => $posOrd?->kot_number,
+                'privilege_card_no' => $ro->privilege_card_no ?? $posOrd?->privilege_card_no,
+                'company_name' => $posOrd?->company_name,
+                'kots' => $kotsList,
                 'room_number' => $ro->room_number,
                 'table_number' => $ro->table_number,
                 'guest_name' => $ro->guest_name,

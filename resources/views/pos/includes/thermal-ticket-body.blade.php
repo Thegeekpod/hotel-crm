@@ -23,6 +23,7 @@
       <div><strong>Table \ Room :</strong> <span id="kot-guest-dest">--</span></div>
       <div><strong>Guest Name :</strong> <span id="kot-guest-name">Guest</span></div>
       <div id="row-kot-guest-privilege" style="display:none;"><strong>Privilege Card :</strong> <span id="kot-guest-privilege" class="font-mono font-bold">--</span></div>
+      <div id="row-kot-guest-company" style="display:none;"><strong>Company :</strong> <span id="kot-guest-company" class="font-bold">--</span></div>
       <div id="row-kot-guest-gstin" style="display:none;"><strong>GSTIN :</strong> <span id="kot-guest-gstin" class="font-mono">--</span></div>
       <div><strong>Pay Mode :</strong> <span id="kot-guest-billing">--</span></div>
       <div><strong>User :</strong> {{ auth()->user()->name ?? 'Cashier' }}</div>
@@ -35,8 +36,8 @@
     <table class="w-full border-collapse text-left text-[11px]">
       <thead>
         <tr class="border-b border-dashed border-black">
-          <th class="py-1 font-bold">Item(s)</th>
-          <th class="text-center w-12 py-1 font-bold">Qty</th>
+          <th class="py-1 font-bold" id="kot-guest-col-1">Item(s)</th>
+          <th class="text-center w-16 py-1 font-bold" id="kot-guest-col-2">Qty</th>
           <th class="text-right w-20 py-1 font-bold" id="kot-guest-amount-header">Amount</th>
         </tr>
       </thead>
@@ -69,8 +70,8 @@
     <div class="divider-line border-b border-dashed border-black my-2" id="divider-kot-guest-total"></div>
 
     <div class="flex justify-between font-bold text-xs" id="row-kot-guest-totals">
-      <span>Total Qty: <span id="kot-guest-total-qty">0</span></span>
-      <span id="wrap-kot-guest-grand-total">Total Amount : ₹ <span id="kot-guest-grand-total">0.00</span></span>
+      <span><span id="kot-guest-total-label">Total Qty</span>: <span id="kot-guest-total-qty">0</span></span>
+      <span id="wrap-kot-guest-grand-total">Total Amount : ₹ <span id="kot-guest-grand-total">0</span></span>
     </div>
 
     <div id="kot-guest-unsettled-note" class="text-center font-bold text-[10px] border border-dashed border-black p-1 mt-2" style="display:none;">

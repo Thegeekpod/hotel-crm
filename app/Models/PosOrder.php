@@ -19,6 +19,8 @@ class PosOrder extends Model
         'table_id',
         'room_id',
         'booking_id',
+        'company_id',
+        'company_name',
         'customer_name',
         'customer_phone',
         'customer_gstin',

@@ -96,8 +96,23 @@
       const billSubTitle = mode === 'food' ? 'FOOD & RESTAURANT BILL' : 'HOTEL EXTRA SERVICES BILL';
 
       let itemRows = '';
+      let foodKotCount = 0;
       targetOrders.forEach(o => {
-        if (o.items && o.items.length > 0) {
+        if (mode === 'food') {
+          const kots = (o.kots && o.kots.length > 0)
+            ? o.kots
+            : [{ kot_number: o.kot_number || o.order_number || 'KOT', details: o.table_number || (o.room_number ? 'Room ' + o.room_number : 'Food Order'), amount: Number(o.subtotal || o.total_amount || 0) }];
+          kots.forEach(k => {
+            foodKotCount++;
+            const kAmt = Number(k.amount || 0);
+            itemRows += `
+              <tr>
+                <td><strong>${esc(k.kot_number || 'KOT')}</strong></td>
+                <td>${esc(k.details || (o.table_number || 'Food Order'))}</td>
+                <td class="num">${fmt(kAmt)}</td>
+              </tr>`;
+          });
+        } else if (o.items && o.items.length > 0) {
           o.items.forEach(it => {
             const qty = Number(it.quantity || 1);
             const rate = Number(it.price || it.unit_price || 0);
@@ -169,12 +184,19 @@
 
           <table class="sep-items">
             <thead>
-              <tr>
-                <th>Item Name</th>
-                <th class="num" style="width:45px;">Qty</th>
-                <th class="num" style="width:75px;">Rate</th>
-                <th class="num" style="width:90px;">Amount</th>
-              </tr>
+              ${mode === 'food'
+                ? `<tr>
+                    <th>KOT No.</th>
+                    <th>Details</th>
+                    <th class="num" style="width:90px;">Amount</th>
+                  </tr>`
+                : `<tr>
+                    <th>Item Name</th>
+                    <th class="num" style="width:45px;">Qty</th>
+                    <th class="num" style="width:75px;">Rate</th>
+                    <th class="num" style="width:90px;">Amount</th>
+                  </tr>`
+              }
             </thead>
             <tbody>${itemRows}</tbody>
           </table>
@@ -182,7 +204,7 @@
           <table class="sep-totals">
             <tr>
               <td>Sub Total (Taxable)</td>
-              <td class="num" style="width:45px;">${targetSum.qty}</td>
+              <td class="num" style="width:65px;">${mode === 'food' ? (foodKotCount + ' KOT(s)') : targetSum.qty}</td>
               <td class="num" style="width:90px;">${fmt(targetSum.taxable)}</td>
             </tr>
             ${targetSum.disc > 0 ? `<tr><td>Order Discount</td><td></td><td class="num">- ${fmt(targetSum.disc)}</td></tr>` : ''}

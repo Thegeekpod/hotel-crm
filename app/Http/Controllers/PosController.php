@@ -716,8 +716,9 @@ class PosController extends Controller
             }
 
             // Reference numbers
+            $kotNumber = $this->generateUniqueKotNumber();
             if ($isKot) {
-                $orderNumber = $this->generateUniqueKotNumber();
+                $orderNumber = $kotNumber;
                 $billingType = 'Pending Settlement';
                 $paymentStatus = 'Pending';
                 $status = 'In Kitchen';
@@ -732,6 +733,11 @@ class PosController extends Controller
                 };
                 $status = 'In Kitchen';
             }
+
+            $reqCompanyId = $request->input('company_id') ? (int)$request->input('company_id') : null;
+            $companyObj = $reqCompanyId ? \App\Models\Company::find($reqCompanyId) : ($booking?->company ?? $booking?->primaryBooking?->company);
+            $companyId = $companyObj?->id ?? $reqCompanyId;
+            $companyName = $companyObj?->name;
 
             // Sync to room_service_orders ONLY for direct Bills (not intermediate KOTs)
             $roomServiceOrderId = null;
@@ -815,12 +821,14 @@ class PosController extends Controller
                 'order_number' => $orderNumber,
                 'order_type' => $validated['order_type'],
                 'is_kot' => $isKot,
-                'kot_number' => $isKot ? $orderNumber : null,
+                'kot_number' => $kotNumber,
                 'kot_sequence' => $kotSequence,
                 'table_number' => $finalTableString,
                 'table_id' => $tableRecord?->id,
                 'room_id' => $room?->id,
                 'booking_id' => $booking?->id,
+                'company_id' => $companyId,
+                'company_name' => $companyName,
                 'customer_name' => $customerName,
                 'customer_phone' => $validated['customer_phone'] ?? null,
                 'customer_gstin' => $validated['customer_gstin'] ?? $request->input('customer_gstin') ?? null,
@@ -1182,6 +1190,11 @@ class PosController extends Controller
                 $roomServiceOrderId = $rsOrder->id;
             }
 
+            $reqCompanyId = $request->input('company_id') ? (int)$request->input('company_id') : ($activeKots->first(fn($k) => !empty($k->company_id))?->company_id);
+            $companyObj = $reqCompanyId ? \App\Models\Company::find($reqCompanyId) : ($booking?->company ?? $booking?->primaryBooking?->company);
+            $companyId = $companyObj?->id ?? $reqCompanyId;
+            $companyName = $companyObj?->name ?? ($activeKots->first(fn($k) => !empty($k->company_name))?->company_name);
+
             // Create Master Final Bill PosOrder
             $masterBill = PosOrder::create([
                 'order_number' => $billNumber,
@@ -1193,6 +1206,8 @@ class PosController extends Controller
                 'table_id' => $table->id,
                 'room_id' => $roomId,
                 'booking_id' => $bookingId,
+                'company_id' => $companyId,
+                'company_name' => $companyName,
                 'customer_name' => $customerName,
                 'customer_phone' => $customerPhone,
                 'customer_gstin' => $customerGstin,
@@ -1238,7 +1253,7 @@ class PosController extends Controller
             // Free table: set status to available
             $table->update(['status' => 'available']);
 
-            $masterBill->load(['items', 'room', 'booking.guest', 'tableManage']);
+            $masterBill->load(['items', 'room', 'booking.guest', 'tableManage', 'kotOrders']);
 
             $successMsg = '';
             if ($validated['billing_type'] === 'Charged to Room Folio') {
@@ -1918,24 +1933,33 @@ class PosController extends Controller
     }
 
     /**
-     * Generate unique KOT order number: KOT-YYYYMMDD-XXXX
+     * Generate sequential KOT number: KOT-01, KOT-02, ...
      */
     private function generateUniqueKotNumber(): string
     {
-        $datePrefix = 'KOT-' . date('Ymd') . '-';
-        $lastOrder = PosOrder::where('order_number', 'like', $datePrefix . '%')
-            ->orderBy('id', 'desc')
-            ->first();
+        $existing = PosOrder::where(function ($q) {
+                $q->where('order_number', 'like', 'KOT-%')
+                  ->orWhere('kot_number', 'like', 'KOT-%');
+            })
+            ->get(['order_number', 'kot_number']);
 
-        $nextSeq = 1;
-        if ($lastOrder && preg_match('/KOT-\d+-(\d+)/', $lastOrder->order_number, $matches)) {
-            $nextSeq = ((int)$matches[1]) + 1;
+        $maxSeq = 0;
+        foreach ($existing as $row) {
+            foreach ([$row->order_number, $row->kot_number] as $val) {
+                if ($val && preg_match('/^KOT-(\d+)$/i', trim($val), $m)) {
+                    $numVal = (int)$m[1];
+                    if ($numVal > $maxSeq) {
+                        $maxSeq = $numVal;
+                    }
+                }
+            }
         }
 
+        $nextSeq = $maxSeq + 1;
         do {
-            $num = $datePrefix . str_pad($nextSeq, 4, '0', STR_PAD_LEFT);
+            $num = 'KOT-' . str_pad($nextSeq, 2, '0', STR_PAD_LEFT);
             $nextSeq++;
-        } while (PosOrder::where('order_number', $num)->exists());
+        } while (PosOrder::where('order_number', $num)->orWhere('kot_number', $num)->exists());
 
         return $num;
     }

@@ -338,7 +338,7 @@ class FolioController extends Controller
 
         $faSummary = FoodAdvanceService::calculateSummary($booking, $allBookingIds, $roomServiceOrders);
         $baseFoodForDiscount = $faSummary['has_food_advance'] ? $faSummary['excess_total'] : $totalFoodChargesOnly;
-        $corpFoodDiscount = FoodAdvanceService::calculateCorporateFoodDiscount($booking, $baseFoodForDiscount);
+        $corpFoodDiscount = FoodAdvanceService::calculateCorporateFoodDiscount($booking, $baseFoodForDiscount, $foodOrders);
         $effectiveFoodCharges = $corpFoodDiscount['net_food_charges'];
         $effectiveExtra = round($totalExtraServicesAmount + $effectiveFoodCharges, 2);
         $unusedAdvanceCredit = $faSummary['has_food_advance'] ? $faSummary['unused_advance'] : 0.00;
@@ -1232,7 +1232,7 @@ class FolioController extends Controller
         // Calculate Corporate Food Discount on the OVERALL food charges of this stay
         // so that solid fixed amounts are deducted only once from the total food bill at settlement.
         $baseFoodForDiscount = $faSummary['has_food_advance'] ? $faSummary['excess_total'] : $totalFoodChargesOnly;
-        $corpFoodDiscount = FoodAdvanceService::calculateCorporateFoodDiscount($booking, $baseFoodForDiscount);
+        $corpFoodDiscount = FoodAdvanceService::calculateCorporateFoodDiscount($booking, $baseFoodForDiscount, $foodOrders);
         $totalFoodDiscount = $corpFoodDiscount['discount_amount'];
         $effectiveFoodCharges = $corpFoodDiscount['net_food_charges'];
         $effectiveExtra = round($totalExtraServicesAmount + $effectiveFoodCharges, 2);

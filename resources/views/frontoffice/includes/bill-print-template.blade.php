@@ -493,9 +493,10 @@
       `;
     } else if (taxSlabs.length > 1) {
       taxSlabs.forEach(t => {
+        const inclTag = t.label === 'Food' ? ' (Incl.)' : '';
         gstSummaryRowsHtml += `
-          <tr><td>${t.label} SGST ${t.sgstPct}%</td><td class="num">${fmt(t.sgst)}</td></tr>
-          <tr><td>${t.label} CGST ${t.cgstPct}%</td><td class="num">${fmt(t.cgst)}</td></tr>
+          <tr><td>${t.label} SGST ${t.sgstPct}%${inclTag}</td><td class="num">${fmt(t.sgst)}</td></tr>
+          <tr><td>${t.label} CGST ${t.cgstPct}%${inclTag}</td><td class="num">${fmt(t.cgst)}</td></tr>
         `;
       });
     } else {

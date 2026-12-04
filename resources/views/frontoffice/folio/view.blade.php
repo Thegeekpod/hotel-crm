@@ -300,58 +300,73 @@
 
           <div class="flex justify-between text-slate-600">
             <span>Gross Room Tariff ({{ $folio['total_nights'] }} Night{{ $folio['total_nights'] > 1 ? 's' : '' }})</span>
-            <span class="font-mono font-bold text-slate-800">₹ {{ number_format($folio['room_total_amount'] ?? 0, 2) }}</span>
+            <span class="font-mono font-bold text-slate-800">₹ {{ number_format(round($folio['room_total_amount'] ?? 0), 0) }}</span>
           </div>
           @if(($folio['plan_price'] ?? 0) > 0)
             <div class="flex justify-between text-slate-600">
               <span>Meal Plan ({{ $folio['plan_name'] }})</span>
-              <span class="font-mono font-bold text-slate-800">₹ {{ number_format($folio['plan_price'], 2) }}</span>
+              <span class="font-mono font-bold text-slate-800">₹ {{ number_format(round($folio['plan_price']), 0) }}</span>
             </div>
           @endif
           @if(($folio['discount_amount'] ?? 0) > 0)
             <div class="flex justify-between text-emerald-700">
-              <span>Room Discount ({{ $folio['discount_percentage'] ?? 0 }}%)</span>
-              <span class="font-mono font-bold">- ₹ {{ number_format($folio['discount_amount'], 2) }}</span>
+              <span>Room Discount ({{ ($folio['discount_percentage'] ?? 0) > 0 ? ($folio['discount_percentage'] . '%') : ('₹' . number_format(round($folio['discount_amount']), 0)) }})</span>
+              <span class="font-mono font-bold">- ₹ {{ number_format(round($folio['discount_amount']), 0) }}</span>
             </div>
           @endif
           <div class="flex justify-between text-slate-600">
             <span>Room GST ({{ $gstPct }}%)</span>
-            <span class="font-mono font-bold text-slate-800">₹ {{ number_format($gstAmt, 2) }}</span>
+            <span class="font-mono font-bold text-slate-800">₹ {{ number_format(round($gstAmt), 0) }}</span>
           </div>
           @if($gstAmt > 0)
             <div class="flex justify-between text-[10px] text-slate-400 pl-3">
               <span>CGST ({{ number_format($gstPct / 2, 2) }}%) + SGST ({{ number_format($gstPct / 2, 2) }}%)</span>
-              <span class="font-mono">₹ {{ number_format($gstAmt / 2, 2) }} + ₹ {{ number_format($gstAmt / 2, 2) }}</span>
+              <span class="font-mono">₹ {{ number_format(round($gstAmt / 2), 0) }} + ₹ {{ number_format(round($gstAmt - round($gstAmt / 2)), 0) }}</span>
             </div>
           @endif
           <div class="flex justify-between pt-1.5 border-t border-dashed border-slate-200 font-bold text-slate-800">
             <span>Net Room Payable</span>
-            <span class="font-mono">₹ {{ number_format($folio['room_payable_amount'] ?? 0, 2) }}</span>
+            <span class="font-mono">₹ {{ number_format(round($folio['room_payable_amount'] ?? 0), 0) }}</span>
           </div>
 
           <div class="flex justify-between text-slate-600 pt-1">
             <span>Room &amp; Extra Services</span>
-            <span class="font-mono font-bold text-slate-800">₹ {{ number_format($folio['total_extra_services_amount'] ?? 0, 2) }}</span>
+            <span class="font-mono font-bold text-slate-800">₹ {{ number_format(round($folio['total_extra_services_amount'] ?? 0), 0) }}</span>
           </div>
+          @php
+            $fvFoodGst = round(collect($folio['room_service_orders'] ?? [])
+              ->where('order_type', 'food')
+              ->where('order_status', '!=', 'Cancelled')
+              ->whereIn('payment_status', ['Charged to Room Folio', 'Settled in Folio'])
+              ->sum('tax_amount'));
+            $fvFoodCgst = round($fvFoodGst / 2);
+            $fvFoodSgst = round($fvFoodGst - $fvFoodCgst);
+          @endphp
           <div class="flex justify-between text-slate-600">
             <span>POS &amp; Dining Food Orders</span>
-            <span class="font-mono font-bold text-slate-800">₹ {{ number_format($folio['total_food_amount'] ?? 0, 2) }}</span>
+            <span class="font-mono font-bold text-slate-800">₹ {{ number_format(round($folio['total_food_amount'] ?? 0), 0) }}</span>
           </div>
+          @if($fvFoodGst > 0)
+            <div class="flex justify-between text-[10px] text-slate-400 pl-3">
+              <span>Incl. Food GST (CGST + SGST)</span>
+              <span class="font-mono">₹ {{ number_format($fvFoodCgst, 0) }} + ₹ {{ number_format($fvFoodSgst, 0) }}</span>
+            </div>
+          @endif
           @if(($folio['total_food_discount'] ?? 0) > 0)
             <div class="flex justify-between text-emerald-700 text-[11px]">
-              <span>Corporate Food Discount</span>
-              <span class="font-mono font-bold">- ₹ {{ number_format($folio['total_food_discount'], 2) }}</span>
+              <span>Overall Food Discount</span>
+              <span class="font-mono font-bold">- ₹ {{ number_format(round($folio['total_food_discount']), 0) }}</span>
             </div>
           @endif
 
           <div class="flex justify-between pt-2 border-t border-slate-200 text-sm font-black text-slate-900">
             <span>Total Folio Payable</span>
-            <span class="font-mono">₹ {{ number_format($folio['effective_payable'] ?? 0, 2) }}</span>
+            <span class="font-mono">₹ {{ number_format(round($folio['effective_payable'] ?? 0), 0) }}</span>
           </div>
           @if(($folio['advance_amount'] ?? 0) > 0)
             <div class="flex justify-between text-emerald-700 font-semibold">
               <span>Less: Advance Deposit</span>
-              <span class="font-mono">- ₹ {{ number_format($folio['advance_amount'], 2) }}</span>
+              <span class="font-mono">- ₹ {{ number_format(round($folio['advance_amount']), 0) }}</span>
             </div>
           @endif
           @if(($folio['settlement_paid'] ?? 0) > 0)

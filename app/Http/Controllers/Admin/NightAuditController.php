@@ -431,7 +431,7 @@ class NightAuditController extends Controller
             }
 
             $baseFoodForDiscount = $faSummary['has_food_advance'] ? $faSummary['excess_total'] : $foodCharges;
-            $corpFoodDiscount = FoodAdvanceService::calculateCorporateFoodDiscount($master, $baseFoodForDiscount);
+            $corpFoodDiscount = FoodAdvanceService::calculateCorporateFoodDiscount($master, $baseFoodForDiscount, $extraOrders);
             $effectiveFoodCharges = $corpFoodDiscount['net_food_charges'];
             $effectiveExtra = round($extraServicesOnlyCharges + $effectiveFoodCharges, 2);
 

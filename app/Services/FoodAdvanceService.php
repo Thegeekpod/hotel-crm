@@ -218,7 +218,7 @@ class FoodAdvanceService
      * Evaluated on the total food bill at settlement rather than per individual POS order,
      * so solid fixed amount discounts are applied only once across the reservation.
      */
-    public static function calculateCorporateFoodDiscount($booking, float $foodCharges): array
+    public static function calculateCorporateFoodDiscount($booking, float $foodCharges, $foodOrders = null): array
     {
         if (!$booking || $foodCharges <= 0) {
             return [
@@ -228,6 +228,33 @@ class FoodAdvanceService
                 'discount_amount' => 0.00,
                 'amount' => 0.00,
                 'net_food_charges' => $foodCharges,
+                'label' => null,
+            ];
+        }
+
+        // If food orders already received a food/privilege discount at POS, do not double-discount them at settlement
+        $discountableCharges = $foodCharges;
+        if ($foodOrders !== null) {
+            $undiscountedSum = (float) collect($foodOrders)
+                ->whereIn('payment_status', ['Charged to Room Folio', 'Settled in Folio'])
+                ->where('order_status', '!=', 'Cancelled')
+                ->reject(function ($ro) {
+                    return ($ro->items && $ro->items->contains(fn($it) => !empty($it->hotel_service_id)))
+                        || ($ro->served_by !== 'POS Cashier' && empty($ro->table_number));
+                })
+                ->filter(fn($ro) => (float)($ro->discount_amount ?? 0) <= 0)
+                ->sum('total_amount');
+            $discountableCharges = min($foodCharges, $undiscountedSum);
+        }
+
+        if ($discountableCharges <= 0) {
+            return [
+                'has_discount' => false,
+                'discount_type' => 'percentage',
+                'discount_value' => 0.00,
+                'discount_amount' => 0.00,
+                'amount' => 0.00,
+                'net_food_charges' => round($foodCharges),
                 'label' => null,
             ];
         }
@@ -264,14 +291,14 @@ class FoodAdvanceService
         }
 
         if ($discountType === 'amount') {
-            $discountAmount = min($foodCharges, round($discountValue, 2));
-            $label = '₹' . number_format($discountValue, 2);
+            $discountAmount = min($discountableCharges, round($discountValue));
+            $label = '₹' . number_format(round($discountValue), 0);
         } else {
-            $discountAmount = round($foodCharges * ($discountValue / 100), 2);
+            $discountAmount = round($discountableCharges * ($discountValue / 100));
             $label = $discountValue . '%';
         }
 
-        $netFoodCharges = max(0, round($foodCharges - $discountAmount, 2));
+        $netFoodCharges = max(0, round($foodCharges - $discountAmount));
 
         return [
             'has_discount' => ($discountAmount > 0),

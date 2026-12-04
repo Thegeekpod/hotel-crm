@@ -35,7 +35,9 @@
 
     const pg = f.primary_guest || {};
     const balance = r2(f.balance || 0);
-    const isPreSettlement = balance > 0.01 && !['settlement done', 'settled', 'checked out'].includes((f.status || '').toLowerCase());
+    const statusLower = (f.status || '').toLowerCase().trim();
+    const isSettledStatus = ['settlement done', 'settled', 'checked out'].includes(statusLower);
+    const isPreSettlement = statusLower ? !isSettledStatus : (balance > 0.01);
 
     const isExtraOrder = o => Boolean(
       o.is_extra_service ||
@@ -150,13 +152,13 @@
             <div>www.hotelsagarsonnet.com</div>
             <div>hotelsagarsonnet777@gmail.com</div>
             <div style="margin-top:6px;">GST # 19AAHCN4907F1ZD</div>
-            <div style="font-weight:700; margin-top:2px;">${isPreSettlement ? 'PROFORMA TAX INVOICE' : 'TAX INVOICE'} (${billSubTitle})</div>
+            <div style="font-weight:700; margin-top:2px;">${isPreSettlement ? 'PROFORMA INVOICE (PI)' : 'TAX INVOICE'} (${billSubTitle})</div>
           </div>
 
           <div class="sep-rule"></div>
 
           <table class="sep-meta">
-            <tr><td class="lbl">Invoice No.</td><td>: ${esc(f.folio_number || 'FOL-' + f.id)}/${mode === 'food' ? 'FB' : 'EB'}</td></tr>
+            ${!isPreSettlement ? `<tr><td class="lbl">Invoice No.</td><td>: ${esc(f.folio_number || 'FOL-' + f.id)}/${mode === 'food' ? 'FB' : 'EB'}</td></tr>` : ''}
             <tr><td class="lbl">Date</td><td>: ${invDateTime}</td></tr>
             <tr><td class="lbl">Guest</td><td>: ${esc(pg.name || 'In-House Guest')}</td></tr>
             <tr><td class="lbl">Room No</td><td>: ${esc(roomNumbers)}</td></tr>
@@ -420,8 +422,10 @@
       settlementText = `Advance Paid ${fmt(advancePaid)}`;
     }
 
-    const invoiceTitle = isPreSettlement ? 'PROFORMA TAX INVOICE' : 'TAX INVOICE';
-    const recipientTag = mode === 'room' ? 'ROOM STAY BILL ONLY' : 'ORIGINAL FOR RECIPIENT';
+    const invoiceTitle = isPreSettlement ? 'PROFORMA INVOICE (PI)' : 'TAX INVOICE';
+    const recipientTag = isPreSettlement
+      ? (mode === 'room' ? 'ROOM ESTIMATE / PI' : 'PROFORMA / FOR GUEST REVIEW')
+      : (mode === 'room' ? 'ROOM STAY BILL ONLY' : 'ORIGINAL FOR RECIPIENT');
 
     const html = `
       <div class="a4-wrap">
@@ -450,7 +454,7 @@
         <div class="a4-meta-box">
           <table class="a4-meta-left">
             <tr><td class="lbl">Room No</td><td>: <strong>${esc(roomNumbers)}</strong></td></tr>
-            <tr><td class="lbl">Invoice No.</td><td>: <strong>${esc(f.folio_number || 'FOL-' + f.id)}</strong></td></tr>
+            ${!isPreSettlement ? `<tr><td class="lbl">Invoice No.</td><td>: <strong>${esc(f.folio_number || 'FOL-' + f.id)}</strong></td></tr>` : ''}
             <tr><td class="lbl">Check-in ID</td><td>: ${esc(f.reserve_id || ('RES-' + f.id))}</td></tr>
             <tr><td class="lbl">Guest Name</td><td>: <strong>${esc(pg.name || 'In-House Guest')}</strong></td></tr>
             <tr><td class="lbl">Company Name</td><td>: <strong>${esc(companyName || '-')}</strong></td></tr>
@@ -509,7 +513,7 @@
               <tr><td>Gross Amount</td><td class="num">${fmt(totalTaxableSum)}</td></tr>
               ${gstSummaryRowsHtml}
               ${mode === 'combined' && (allFoodDiscount + foodAdvUsed + foodAdvUnused) > 0 ? `<tr><td>Less Food Credits / Disc.</td><td class="num">- ${fmt(allFoodDiscount + foodAdvUsed + foodAdvUnused)}</td></tr>` : ''}
-              <tr class="bold-row"><td>Invoice Amount</td><td class="num">${fmt(invoiceTotal)}</td></tr>
+              <tr class="bold-row"><td>${isPreSettlement ? 'Proforma Total' : 'Invoice Amount'}</td><td class="num">${fmt(invoiceTotal)}</td></tr>
               <tr><td>Less Advance / Paid</td><td class="num">${fmt(displayPaid)}</td></tr>
               <tr class="bold-row"><td>Balance</td><td class="num">${fmt(displayBalance)}</td></tr>
             </table>
@@ -523,7 +527,9 @@
         <div class="a4-decl">
           <div>Prepared By: ${esc(preparedBy)}</div>
           <div style="font-size:9px; margin-top:3px; line-height:1.35;">
-            I AGREE THAT I AM RESPONSIBLE FOR THE FULL PAYMENT OF THIS INVOICE, IN THE EVENT IT IS NOT PAID BY THE COMPANY, ORGANISATION OR PERSON INDICATED ABOVE.
+            ${isPreSettlement
+              ? 'PROFORMA INVOICE (PI): This is a pre-settlement estimate statement provided for guest review prior to final settlement. No final tax invoice number is assigned until settlement is completed.'
+              : 'I AGREE THAT I AM RESPONSIBLE FOR THE FULL PAYMENT OF THIS INVOICE, IN THE EVENT IT IS NOT PAID BY THE COMPANY, ORGANISATION OR PERSON INDICATED ABOVE.'}
           </div>
         </div>
 

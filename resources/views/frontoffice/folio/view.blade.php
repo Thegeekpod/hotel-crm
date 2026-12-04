@@ -481,9 +481,11 @@
     iframe.id = 'folio-print-frame';
     iframe.style.cssText = 'position:fixed;top:-9999px;left:-9999px;width:1px;height:1px;border:none;opacity:0;';
     document.body.appendChild(iframe);
+    const isSettledDoc = ['settlement done', 'settled', 'checked out'].includes((viewFolioData.status || '').toLowerCase().trim());
+    const docLabel = isSettledDoc ? 'Tax Invoice - ' + (viewFolioData.folio_number || viewFolioData.id) : 'Proforma Invoice (PI)';
     const doc = iframe.contentWindow.document;
     doc.open();
-    doc.write('<!DOCTYPE html><html><' + 'head><title>Tax Invoice - ' + (viewFolioData.folio_number || viewFolioData.id) + '</title><style>' + built.styles + '</style></' + 'head><' + 'body>' + built.html + '</' + 'body></html>');
+    doc.write('<!DOCTYPE html><html><' + 'head><title>' + docLabel + '</title><style>' + built.styles + '</style></' + 'head><' + 'body>' + built.html + '</' + 'body></html>');
     doc.close();
     setTimeout(() => {
       try { iframe.contentWindow.focus(); iframe.contentWindow.print(); } catch (err) { console.error(err); }

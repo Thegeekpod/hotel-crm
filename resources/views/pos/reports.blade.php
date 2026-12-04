@@ -209,7 +209,7 @@
           </span>
         </div>
         <div class="mt-2">
-          <div class="text-xl font-black font-mono text-emerald-700">₹ {{ number_format($totalRevenue, 2) }}</div>
+          <div class="text-xl font-black font-mono text-emerald-700">₹ {{ number_format(round($totalRevenue), 0) }}</div>
           <div class="text-[10px] font-semibold text-emerald-600/90 mt-0.5">Settled Dining Sales</div>
         </div>
       </div>
@@ -237,7 +237,7 @@
           </span>
         </div>
         <div class="mt-2">
-          <div class="text-xl font-black font-mono text-indigo-700">₹ {{ number_format($roomDiningRevenue, 2) }}</div>
+          <div class="text-xl font-black font-mono text-indigo-700">₹ {{ number_format(round($roomDiningRevenue), 0) }}</div>
           <div class="text-[10px] font-semibold text-indigo-600 mt-0.5">{{ $roomDiningCount }} Room Orders</div>
         </div>
       </div>
@@ -251,7 +251,7 @@
           </span>
         </div>
         <div class="mt-2">
-          <div class="text-xl font-black font-mono text-purple-700">₹ {{ number_format($tableDineInRevenue, 2) }}</div>
+          <div class="text-xl font-black font-mono text-purple-700">₹ {{ number_format(round($tableDineInRevenue), 0) }}</div>
           <div class="text-[10px] font-semibold text-purple-600 mt-0.5">{{ $tableDineInCount }} Table Bills</div>
         </div>
       </div>
@@ -265,7 +265,7 @@
           </span>
         </div>
         <div class="mt-2">
-          <div class="text-xl font-black font-mono text-cyan-700">₹ {{ number_format($takeawayRevenue, 2) }}</div>
+          <div class="text-xl font-black font-mono text-cyan-700">₹ {{ number_format(round($takeawayRevenue), 0) }}</div>
           <div class="text-[10px] font-semibold text-cyan-600 mt-0.5">{{ $takeawayCount }} Parcels</div>
         </div>
       </div>
@@ -279,7 +279,7 @@
           </span>
         </div>
         <div class="mt-2">
-          <div class="text-xl font-black font-mono text-blue-700">₹ {{ number_format($roomFolioRevenue, 2) }}</div>
+          <div class="text-xl font-black font-mono text-blue-700">₹ {{ number_format(round($roomFolioRevenue), 0) }}</div>
           <div class="text-[10px] font-semibold text-blue-600 mt-0.5">Charged to Folio</div>
         </div>
       </div>
@@ -293,8 +293,8 @@
           </span>
         </div>
         <div class="mt-2">
-          <div class="text-base font-black font-mono text-amber-800">₹ {{ number_format($totalTax, 2) }}</div>
-          <div class="text-[10px] font-semibold text-amber-700 mt-0.5">GST | Disc: ₹ {{ number_format($totalDiscounts, 2) }}</div>
+          <div class="text-base font-black font-mono text-amber-800">₹ {{ number_format(round($totalTax), 0) }}</div>
+          <div class="text-[10px] font-semibold text-amber-700 mt-0.5">GST | Disc: ₹ {{ number_format(round($totalDiscounts), 0) }}</div>
         </div>
       </div>
 
@@ -432,6 +432,12 @@
                     @if(!empty($ord->customer_phone))
                       <div class="text-[11px] text-slate-500 font-mono">{{ $ord->customer_phone }}</div>
                     @endif
+                    @if(!empty($ord->privilege_card_no))
+                      <span class="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[9.5px] font-bold font-mono"><i class="fa-solid fa-crown text-amber-500 mr-0.5"></i> {{ $ord->privilege_card_no }}</span>
+                    @endif
+                    @if(!empty($ord->company_name))
+                      <span class="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-800 border border-indigo-200 text-[9.5px] font-bold"><i class="fa-solid fa-building mr-0.5"></i> {{ $ord->company_name }}</span>
+                    @endif
                   </td>
 
                   <!-- Items Summary -->
@@ -451,26 +457,26 @@
 
                   <!-- Subtotal -->
                   <td class="py-3 px-3 text-right font-mono font-bold text-slate-700 whitespace-nowrap">
-                    ₹ {{ number_format($ord->subtotal, 2) }}
+                    ₹ {{ number_format(round($ord->subtotal), 0) }}
                   </td>
 
                   <!-- Discount -->
                   <td class="py-3 px-3 text-right font-mono text-emerald-700 whitespace-nowrap">
                     @if($ord->discount_amount > 0)
-                      - ₹ {{ number_format($ord->discount_amount, 2) }}
+                      - ₹ {{ number_format(round($ord->discount_amount), 0) }}
                     @else
-                      <span class="text-slate-300">₹ 0.00</span>
+                      <span class="text-slate-300">₹ 0</span>
                     @endif
                   </td>
 
                   <!-- Tax (GST) -->
                   <td class="py-3 px-3 text-right font-mono text-slate-600 whitespace-nowrap">
-                    ₹ {{ number_format($ord->tax_amount, 2) }}
+                    ₹ {{ number_format(round($ord->tax_amount), 0) }}
                   </td>
 
                   <!-- Grand Total -->
                   <td class="py-3 px-3 text-right font-mono font-black text-slate-900 whitespace-nowrap text-sm">
-                    ₹ {{ number_format($ord->total_amount, 2) }}
+                    ₹ {{ number_format(round($ord->total_amount), 0) }}
                   </td>
 
                   <!-- Billing Mode -->
@@ -578,10 +584,10 @@
                     {{ number_format($dish->total_qty) }}
                   </td>
                   <td class="py-3 px-3 text-right font-mono font-medium text-slate-600">
-                    ₹ {{ number_format($dish->avg_price, 2) }}
+                    ₹ {{ number_format(round($dish->avg_price), 0) }}
                   </td>
                   <td class="py-3 px-3 text-right font-mono font-black text-emerald-700 text-sm">
-                    ₹ {{ number_format($dish->total_revenue, 2) }}
+                    ₹ {{ number_format(round($dish->total_revenue), 0) }}
                   </td>
                   <td class="py-3 px-3">
                     <div class="flex items-center gap-2">
@@ -642,13 +648,13 @@
                     {{ $tbl->orders_count }}
                   </td>
                   <td class="py-3 px-3 text-right font-mono font-medium text-slate-600">
-                    ₹ {{ number_format($tbl->total_subtotal, 2) }}
+                    ₹ {{ number_format(round($tbl->total_subtotal), 0) }}
                   </td>
                   <td class="py-3 px-3 text-right font-mono font-black text-purple-700 text-sm">
-                    ₹ {{ number_format($tbl->total_revenue, 2) }}
+                    ₹ {{ number_format(round($tbl->total_revenue), 0) }}
                   </td>
                   <td class="py-3 px-3 text-right font-mono font-bold text-slate-800">
-                    ₹ {{ number_format($avgTicket, 2) }}
+                    ₹ {{ number_format(round($avgTicket), 0) }}
                   </td>
                   <td class="py-3 px-3 text-center">
                     <a href="{{ route('pos.reports', array_merge(request()->query(), ['table_id' => $tbl->table_id ?: $tbl->tbl_num])) }}" class="inline-flex items-center gap-1 text-[11px] font-bold text-purple-700 hover:text-purple-900 bg-purple-50 hover:bg-purple-100 px-2.5 py-1 rounded-lg transition-all">
@@ -702,10 +708,10 @@
                     {{ $rm->orders_count }}
                   </td>
                   <td class="py-3 px-3 text-right font-mono font-medium text-emerald-700">
-                    ₹ {{ number_format($rm->total_discount, 2) }}
+                    ₹ {{ number_format(round($rm->total_discount), 0) }}
                   </td>
                   <td class="py-3 px-3 text-right font-mono font-black text-indigo-700 text-sm">
-                    ₹ {{ number_format($rm->total_revenue, 2) }}
+                    ₹ {{ number_format(round($rm->total_revenue), 0) }}
                   </td>
                   <td class="py-3 px-3 text-center">
                     <a href="{{ route('pos.reports', array_merge(request()->query(), ['room_id' => $rm->room_id ?: $rm->rm_num])) }}" class="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-700 hover:text-indigo-900 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1 rounded-lg transition-all">
@@ -761,7 +767,7 @@
                       {{ $pay->count }}
                     </td>
                     <td class="py-3 px-3 text-right font-mono font-black text-slate-900">
-                      ₹ {{ number_format($pay->total_amount, 2) }}
+                      ₹ {{ number_format(round($pay->total_amount), 0) }}
                     </td>
                     <td class="py-3 px-3">
                       <div class="flex items-center gap-1.5">
@@ -788,9 +794,9 @@
             <div>
               <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Folio vs Immediate Cash/UPI Split</span>
               <div class="mt-2 text-xs text-slate-700 font-medium">
-                • <strong>Room Folio:</strong> ₹ {{ number_format($roomFolioRevenue, 2) }} is transferred to front-desk room folios to be settled during guest checkout.<br>
-                • <strong>Direct Cash:</strong> ₹ {{ number_format($cashRevenue, 2) }} collected at the restaurant counter.<br>
-                • <strong>Digital / UPI / Card:</strong> ₹ {{ number_format($upiCardRevenue, 2) }} collected digitally.
+                • <strong>Room Folio:</strong> ₹ {{ number_format(round($roomFolioRevenue), 0) }} is transferred to front-desk room folios to be settled during guest checkout.<br>
+                • <strong>Direct Cash:</strong> ₹ {{ number_format(round($cashRevenue), 0) }} collected at the restaurant counter.<br>
+                • <strong>Digital / UPI / Card:</strong> ₹ {{ number_format(round($upiCardRevenue), 0) }} collected digitally.
               </div>
             </div>
             <div class="p-3 bg-white rounded-lg border border-slate-200 text-xs">
@@ -930,10 +936,22 @@
               <span class="text-slate-500 font-mono ml-1">x${it.quantity}</span>
               ${it.instructions ? `<div class="text-[10px] text-amber-600 italic">${escapeHtml(it.instructions)}</div>` : ''}
             </div>
-            <div class="font-mono font-bold text-slate-800">₹ ${parseFloat(it.line_total || (it.unit_price * it.quantity)).toFixed(2)}</div>
+            <div class="font-mono font-bold text-slate-800">₹ ${Math.round(parseFloat(it.line_total || (it.unit_price * it.quantity))).toLocaleString('en-IN')}</div>
           </div>
         `;
       });
+
+      const isMasterBill = !(ord.is_kot === true || ord.is_kot === 1);
+      const kotsHtml = (isMasterBill && Array.isArray(ord.kot_orders) && ord.kot_orders.length > 0)
+        ? ord.kot_orders.map(k => `
+            <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
+              <span class="font-mono font-bold text-slate-800">${escapeHtml(k.kot_number || k.order_number)}</span>
+              <span class="font-mono font-bold text-slate-800">₹ ${Math.round(parseFloat(k.subtotal || 0)).toLocaleString('en-IN')}</span>
+            </div>
+          `).join('')
+        : (isMasterBill && ord.kot_number
+            ? `<div class="flex items-center justify-between py-1.5 border-b border-slate-100"><span class="font-mono font-bold text-slate-800">${escapeHtml(ord.kot_number)}</span><span class="font-mono font-bold text-slate-800">₹ ${Math.round(parseFloat(ord.subtotal || 0)).toLocaleString('en-IN')}</span></div>`
+            : itemsHtml);
 
       content.innerHTML = `
         <div class="flex flex-col gap-3 font-sans" id="printable-thermal-slip">
@@ -943,34 +961,36 @@
               <div><span class="text-slate-400 font-bold uppercase">Date &amp; Time:</span> <strong class="block text-slate-800">${ord.created_at ? new Date(ord.created_at).toLocaleString() : 'N/A'}</strong></div>
               <div><span class="text-slate-400 font-bold uppercase">Location:</span> <strong class="block text-slate-800">${ord.room_number ? 'Room ' + ord.room_number : (ord.table_number ? 'Table ' + ord.table_number : 'Counter')}</strong></div>
               <div><span class="text-slate-400 font-bold uppercase">Guest / Customer:</span> <strong class="block text-slate-800">${escapeHtml(ord.customer_name || 'Direct')}</strong></div>
+              ${ord.privilege_card_no ? `<div><span class="text-slate-400 font-bold uppercase">Privilege Card:</span> <strong class="block font-mono text-amber-700">${escapeHtml(ord.privilege_card_no)}</strong></div>` : ''}
+              ${ord.company_name ? `<div><span class="text-slate-400 font-bold uppercase">Company:</span> <strong class="block text-indigo-700">${escapeHtml(ord.company_name)}</strong></div>` : ''}
             </div>
           </div>
 
           <div>
-            <div class="text-[11px] font-black uppercase tracking-wider text-slate-400 mb-1">Ordered Dishes &amp; Items</div>
+            <div class="text-[11px] font-black uppercase tracking-wider text-slate-400 mb-1">${isMasterBill && (ord.kot_orders?.length > 0 || ord.kot_number) ? 'KOTs Breakdown' : 'Ordered Dishes &amp; Items'}</div>
             <div class="bg-white border border-slate-200 rounded-xl p-2.5">
-              ${itemsHtml || '<div class="text-slate-400 italic">No items found</div>'}
+              ${kotsHtml || '<div class="text-slate-400 italic">No items found</div>'}
             </div>
           </div>
 
           <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 flex flex-col gap-1 text-xs">
             <div class="flex justify-between text-slate-600">
               <span>Subtotal:</span>
-              <span class="font-mono font-bold">₹ ${parseFloat(ord.subtotal || 0).toFixed(2)}</span>
+              <span class="font-mono font-bold">₹ ${Math.round(parseFloat(ord.subtotal || 0)).toLocaleString('en-IN')}</span>
             </div>
             ${ord.discount_amount > 0 ? `
               <div class="flex justify-between text-emerald-700">
                 <span>Food Discount:</span>
-                <span class="font-mono font-bold">- ₹ ${parseFloat(ord.discount_amount).toFixed(2)}</span>
+                <span class="font-mono font-bold">- ₹ ${Math.round(parseFloat(ord.discount_amount)).toLocaleString('en-IN')}</span>
               </div>
             ` : ''}
             <div class="flex justify-between text-slate-600">
               <span>GST (CGST + SGST):</span>
-              <span class="font-mono font-bold">₹ ${parseFloat(ord.tax_amount || 0).toFixed(2)}</span>
+              <span class="font-mono font-bold">₹ ${Math.round(parseFloat(ord.tax_amount || 0)).toLocaleString('en-IN')}</span>
             </div>
             <div class="flex justify-between text-slate-900 font-black text-sm pt-1.5 border-t border-slate-200 mt-1">
               <span>Grand Total:</span>
-              <span class="font-mono text-emerald-700">₹ ${parseFloat(ord.total_amount || 0).toFixed(2)}</span>
+              <span class="font-mono text-emerald-700">₹ ${Math.round(parseFloat(ord.total_amount || 0)).toLocaleString('en-IN')}</span>
             </div>
           </div>
 

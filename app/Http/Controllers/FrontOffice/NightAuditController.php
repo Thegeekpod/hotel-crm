@@ -110,6 +110,7 @@ class NightAuditController extends Controller
             ->whereDate('created_at', $selectedDate)
             ->where('is_kot', false)
             ->where('status', '!=', 'Cancelled')
+            ->whereNotIn('payment_status', ['Transferred to Room', 'Transferred to RF'])
             ->whereIn('billing_type', ['Cash Paid', 'Digital UPI / Card Paid'])
             ->orderBy('id', 'asc')
             ->get();
@@ -1139,14 +1140,14 @@ class NightAuditController extends Controller
                     'order_number' => $eo->order_number,
                     'is_extra_service' => $isExtra,
                     'order_type' => $isExtra ? 'extra' : 'food',
-                    'subtotal' => (float)$eo->subtotal,
+                    'subtotal' => round((float)$eo->subtotal, 0),
                     'discount_type' => $eo->discount_type ?? null,
                     'discount_percentage' => (float)($eo->discount_percentage ?? 0),
-                    'discount_amount' => (float)($eo->discount_amount ?? 0),
-                    'tax_amount' => (float)$eo->tax_amount,
-                    'cgst_amount' => round((float)$eo->tax_amount / 2, 2),
-                    'sgst_amount' => round((float)$eo->tax_amount - round((float)$eo->tax_amount / 2, 2), 2),
-                    'total_amount' => (float)$eo->total_amount,
+                    'discount_amount' => round((float)($eo->discount_amount ?? 0), 0),
+                    'tax_amount' => round((float)$eo->tax_amount, 0),
+                    'cgst_amount' => round((float)$eo->tax_amount / 2, 0),
+                    'sgst_amount' => round((float)$eo->tax_amount - round((float)$eo->tax_amount / 2, 0), 0),
+                    'total_amount' => round((float)$eo->total_amount, 0),
                     'date_time' => $eo->created_at ? $eo->created_at->format('d M Y, h:i A') : 'N/A',
                     'date_short' => $eo->created_at ? $eo->created_at->format('d M') : 'N/A',
                     'items_summary' => implode(', ', $orderItems),
@@ -1159,9 +1160,9 @@ class NightAuditController extends Controller
             $baseFoodForDiscount = $faSummary['has_food_advance'] ? $faSummary['excess_total'] : $foodCharges;
             $corpFoodDiscount = FoodAdvanceService::calculateCorporateFoodDiscount($master, $baseFoodForDiscount);
             $effectiveFoodCharges = $corpFoodDiscount['net_food_charges'];
-            $effectiveExtra = round($extraServicesOnlyCharges + $effectiveFoodCharges, 2);
+            $effectiveExtra = round($extraServicesOnlyCharges + $effectiveFoodCharges, 0);
 
-            $grandTotal = round($roomCharges + $effectiveExtra - $unusedAdvanceCredit, 2);
+            $grandTotal = round($roomCharges + $effectiveExtra - $unusedAdvanceCredit, 0);
 
             $paymentsSum = (float)\App\Models\Payment::whereIn('booking_id', $allResBookingIds)->sum('amount');
             $advAmount = (float)$master->advance_amount;

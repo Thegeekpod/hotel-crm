@@ -69,7 +69,7 @@
         <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between gap-3 hover:shadow-md transition-all min-w-0">
           <div class="min-w-0">
             <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block truncate">Audited Total Bill</span>
-            <div class="text-xl xl:text-2xl font-black font-mono text-indigo-600 mt-1 truncate">₹ {{ number_format($totalAuditedRevenue, 2) }}</div>
+            <div class="text-xl xl:text-2xl font-black font-mono text-indigo-600 mt-1 truncate">₹ {{ number_format(round($totalAuditedRevenue), 0) }}</div>
             <div class="text-[11px] font-semibold text-slate-500 flex items-center gap-1.5 mt-1 truncate">
               <i class="fa-solid fa-receipt text-indigo-500 text-[10px] shrink-0"></i> <span class="truncate">Total Hotel Billing Recorded</span>
             </div>
@@ -83,7 +83,7 @@
         <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between gap-3 hover:shadow-md transition-all min-w-0">
           <div class="min-w-0">
             <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block truncate">Audited Collections</span>
-            <div class="text-xl xl:text-2xl font-black font-mono text-emerald-600 mt-1 truncate">₹ {{ number_format($totalAuditedPayments, 2) }}</div>
+            <div class="text-xl xl:text-2xl font-black font-mono text-emerald-600 mt-1 truncate">₹ {{ number_format(round($totalAuditedPayments), 0) }}</div>
             <div class="text-[11px] font-semibold text-slate-500 flex items-center gap-1.5 mt-1 truncate">
               <i class="fa-solid fa-cash-register text-emerald-500 text-[10px] shrink-0"></i> <span class="truncate">Total Payments Reconciled</span>
             </div>
@@ -240,17 +240,17 @@
 
                   <!-- Total Bill (₹) -->
                   <td class="px-3.5 py-3 text-right font-bold font-mono text-indigo-700 text-xs">
-                    ₹ {{ number_format($rowBill, 2) }}
+                    ₹ {{ number_format(round($rowBill), 0) }}
                   </td>
 
                   <!-- Collections (₹) -->
-                  <td class="px-3.5 py-3 text-right font-bold font-mono text-emerald-700 text-xs" title="Cash: ₹{{ number_format($a->cash_collection, 2) }} • UPI: ₹{{ number_format($a->upi_collection, 2) }} • Card: ₹{{ number_format($a->card_collection, 2) }} • Bank: ₹{{ number_format($a->bank_collection, 2) }}">
-                    ₹ {{ number_format($rowPaid, 2) }}
+                  <td class="px-3.5 py-3 text-right font-bold font-mono text-emerald-700 text-xs" title="Cash: ₹{{ number_format(round($a->cash_collection), 0) }} • UPI: ₹{{ number_format(round($a->upi_collection), 0) }} • Card: ₹{{ number_format(round($a->card_collection), 0) }} • Bank: ₹{{ number_format(round($a->bank_collection), 0) }}">
+                    ₹ {{ number_format(round($rowPaid), 0) }}
                   </td>
 
                   <!-- Outstanding (₹) -->
                   <td class="px-3.5 py-3 text-right font-bold font-mono text-xs {{ $rowDue > 0 ? 'text-rose-600' : 'text-emerald-600' }}">
-                    ₹ {{ number_format($rowDue, 2) }}
+                    ₹ {{ number_format(round($rowDue), 0) }}
                   </td>
 
                   <!-- Status -->
@@ -774,7 +774,7 @@
                                 </div>
                               ` : ''}
                             ` : `
-                              <span class="text-slate-400 text-xs">₹ 0.00</span>
+                              <span class="text-slate-400 text-xs">₹ 0</span>
                             `}
                           </td>
                           <td class="px-3.5 py-2.5 text-right font-mono font-black text-slate-900 whitespace-nowrap">
@@ -1499,7 +1499,7 @@
                       ${(Number(g.cgst_amount || 0) > 0 || Number(g.sgst_amount || 0) > 0) ? `<div class="text-[6.5px] text-slate-500">GST 5%: ₹${fmt(g.cgst_amount)} + ₹${fmt(g.sgst_amount)}</div>` : ''}
                     </td>
                     <td class="text-right font-mono font-bold ${exCharges > 0 ? 'text-amber-700' : 'text-slate-400'} whitespace-nowrap">
-                      ${exCharges > 0 ? '+₹ ' + fmt(exCharges) : '₹ 0.00'}
+                      ${exCharges > 0 ? '+₹ ' + fmt(exCharges) : '₹ 0'}
                     </td>
                     <td class="text-right font-mono font-extrabold whitespace-nowrap">₹ ${fmt(tb)}</td>
                     <td class="text-right font-mono text-emerald-700 font-bold whitespace-nowrap">₹ ${fmt(pd)}</td>

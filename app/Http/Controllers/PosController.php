@@ -411,10 +411,12 @@ class PosController extends Controller
         $masterBillsCount = (clone $baseQuery)->where('is_kot', false)->count();
         $kotCount = (clone $baseQuery)->where('is_kot', true)->count();
 
-        // Financial totals (for master bills or non-cancelled sales)
+        // Financial totals (for master bills or non-cancelled sales; exclude zeroed transferred bills)
         $salesSourceQuery = ($nature === 'kot') 
             ? (clone $baseQuery)->where('status', '!=', 'Cancelled')
-            : (clone $baseQuery)->where('is_kot', false)->where('status', '!=', 'Cancelled');
+            : (clone $baseQuery)->where('is_kot', false)
+                ->where('status', '!=', 'Cancelled')
+                ->whereNotIn('payment_status', ['Transferred to Room', 'Transferred to RF']);
 
         $totalRevenue = (clone $salesSourceQuery)->sum('total_amount');
         $totalSubtotal = (clone $salesSourceQuery)->sum('subtotal');
@@ -473,10 +475,10 @@ class PosController extends Controller
 
         // 7. Paginated Orders List
         if ($perPage === 'all') {
-            $orders = (clone $baseQuery)->with(['items', 'room', 'booking.guest', 'tableManage', 'parentOrder'])->latest()->paginate(1000)->withQueryString();
+            $orders = (clone $baseQuery)->with(['items', 'room', 'booking.guest', 'booking.company', 'tableManage', 'parentOrder', 'kotOrders'])->latest()->paginate(1000)->withQueryString();
         } else {
             $perPage = (int)$perPage > 0 ? (int)$perPage : 25;
-            $orders = (clone $baseQuery)->with(['items', 'room', 'booking.guest', 'tableManage', 'parentOrder'])->latest()->paginate($perPage)->withQueryString();
+            $orders = (clone $baseQuery)->with(['items', 'room', 'booking.guest', 'booking.company', 'tableManage', 'parentOrder', 'kotOrders'])->latest()->paginate($perPage)->withQueryString();
         }
 
         // Dropdowns data

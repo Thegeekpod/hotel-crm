@@ -135,6 +135,7 @@ class NightAuditController extends Controller
             ->whereDate('created_at', $auditDate)
             ->where('is_kot', false)
             ->where('status', '!=', 'Cancelled')
+            ->whereNotIn('payment_status', ['Transferred to Room', 'Transferred to RF'])
             ->whereIn('billing_type', ['Cash Paid', 'Digital UPI / Card Paid'])
             ->orderBy('id', 'asc')
             ->get();
@@ -415,11 +416,11 @@ class NightAuditController extends Controller
                     'order_number' => $eo->order_number,
                     'is_extra_service' => $isExtra,
                     'order_type' => $isExtra ? 'extra' : 'food',
-                    'subtotal' => (float)$eo->subtotal,
-                    'tax_amount' => (float)$eo->tax_amount,
-                    'cgst_amount' => round((float)$eo->tax_amount / 2, 2),
-                    'sgst_amount' => round((float)$eo->tax_amount - round((float)$eo->tax_amount / 2, 2), 2),
-                    'total_amount' => (float)$eo->total_amount,
+                    'subtotal' => round((float)$eo->subtotal, 0),
+                    'tax_amount' => round((float)$eo->tax_amount, 0),
+                    'cgst_amount' => round((float)$eo->tax_amount / 2, 0),
+                    'sgst_amount' => round((float)$eo->tax_amount - round((float)$eo->tax_amount / 2, 0), 0),
+                    'total_amount' => round((float)$eo->total_amount, 0),
                     'date_time' => $eo->created_at ? $eo->created_at->format('d M Y, h:i A') : 'N/A',
                     'date_short' => $eo->created_at ? $eo->created_at->format('d M') : 'N/A',
                     'items_summary' => implode(', ', $orderItems),

@@ -98,8 +98,8 @@
       </div>
       <div class="min-w-0">
         <h4 class="text-xs font-semibold text-slate-500 uppercase tracking-wider truncate">Total Amount</h4>
-        <div class="text-xl font-bold font-mono text-emerald-600 mt-0.5">₹ {{ number_format($totalBookingsBill, 2) }}</div>
-        <div class="text-[11px] text-slate-500 truncate mt-0.5">Total Collections: ₹ {{ number_format($totalPayments, 2) }}</div>
+        <div class="text-xl font-bold font-mono text-emerald-600 mt-0.5">₹ {{ number_format(round($totalBookingsBill), 0) }}</div>
+        <div class="text-[11px] text-slate-500 truncate mt-0.5">Total Collections: ₹ {{ number_format(round($totalPayments), 0) }}</div>
       </div>
     </div>
 
@@ -122,7 +122,7 @@
       </div>
       <div class="min-w-0">
         <h4 class="text-xs font-semibold text-slate-500 uppercase tracking-wider truncate">Unsettled Balance</h4>
-        <div class="text-xl font-bold font-mono text-rose-600 mt-0.5">₹ {{ number_format($totalUnsettledAmount, 2) }}</div>
+        <div class="text-xl font-bold font-mono text-rose-600 mt-0.5">₹ {{ number_format(round($totalUnsettledAmount), 0) }}</div>
         <div class="text-[11px] text-slate-500 truncate mt-0.5"><strong class="text-rose-600 font-semibold">{{ $unsettledBookingsCount }}</strong> unsettled booking(s)</div>
       </div>
     </div>
@@ -134,7 +134,7 @@
       </div>
       <div class="min-w-0">
         <h4 class="text-xs font-semibold text-slate-500 uppercase tracking-wider truncate">Settled Balance</h4>
-        <div class="text-xl font-bold font-mono text-purple-600 mt-0.5">₹ {{ number_format($totalSettledAmount, 2) }}</div>
+        <div class="text-xl font-bold font-mono text-purple-600 mt-0.5">₹ {{ number_format(round($totalSettledAmount), 0) }}</div>
         <div class="text-[11px] text-slate-500 truncate mt-0.5"><strong class="text-emerald-600 font-semibold">{{ $settledBookingsCount }}</strong> settled booking(s)</div>
       </div>
     </div>
@@ -153,7 +153,7 @@
             <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-200/80 text-amber-900">{{ $activeDiningTablesCount }} Table(s) • {{ $activeDiningKotsCount }} Running KOT(s)</span>
           </div>
           <div class="text-[11px] text-amber-700 mt-0.5">
-            Running unbilled food tokens total: <strong class="font-mono font-bold text-amber-900">₹ {{ number_format($activeDiningTotal, 2) }}</strong>. Settle dining tables in POS before finalizing Night Audit.
+            Running unbilled food tokens total: <strong class="font-mono font-bold text-amber-900">₹ {{ number_format(round($activeDiningTotal), 0) }}</strong>. Settle dining tables in POS before finalizing Night Audit.
           </div>
         </div>
       </div>
@@ -174,7 +174,7 @@
     <button type="button" class="audit-nav-tab inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all bg-white border border-slate-200/80 text-slate-600 hover:text-slate-900 hover:bg-slate-50 cursor-pointer" onclick="switchAuditTab('tab-stores-inward', this)">
       <i class="fa-solid fa-boxes-stacked"></i> Store Inward Stock ({{ count($inwardStockMovements) }})
       @if($totalInwardAmount > 0)
-        <span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">₹{{ number_format($totalInwardAmount, 2) }}</span>
+        <span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">₹{{ number_format(round($totalInwardAmount), 0) }}</span>
       @endif
     </button>
   </div>
@@ -289,7 +289,7 @@
                   <!-- Room Bill (with Category, Per-Night Rate, Meal Plan & CGST 2.5% + SGST 2.5%) -->
                   <td class="py-3 px-3.5 text-right font-mono text-xs whitespace-nowrap">
                     <div class="font-extrabold text-slate-900 text-xs">
-                      ₹ {{ number_format($b['room_charges'], 2) }}
+                      ₹ {{ number_format(round($b['room_charges']), 0) }}
                     </div>
                     @if(!empty($b['category']) && $b['category'] !== 'N/A')
                       <div class="mt-0.5">
@@ -300,20 +300,20 @@
                     @endif
                     @if(!empty($b['room_rate']) && $b['room_rate'] > 0)
                       <div class="text-[9px] text-slate-500 font-medium mt-0.5">
-                        @ ₹{{ number_format($b['room_rate'], 2) }}/N ({{ $b['nights'] ?? 1 }}N)
+                        @ ₹{{ number_format(round($b['room_rate']), 0) }}/N ({{ $b['nights'] ?? 1 }}N)
                       </div>
                     @endif
                     @if(!empty($b['plan_name']) && !in_array(strtolower($b['plan_name']), ['none', 'room only (ep)', 'ep', 'no meal plan']))
                       <div class="text-[9px] text-orange-700 font-bold mt-0.5">
                         <i class="fa-solid fa-utensils text-[8px]"></i> {{ $b['plan_name'] }}
                         @if(!empty($b['plan_price']) && $b['plan_price'] > 0)
-                          (+₹{{ number_format($b['plan_price'], 2) }}/N)
+                          (+₹{{ number_format(round($b['plan_price']), 0) }}/N)
                         @endif
                       </div>
                     @endif
                     @if(!empty($b['cgst_amount']) || !empty($b['sgst_amount']))
                       <div class="text-[8px] text-indigo-900 bg-indigo-50/80 border border-indigo-100 rounded px-1.5 py-0.5 mt-0.5 text-right font-semibold">
-                        CGST 2.5%: ₹{{ number_format($b['cgst_amount'] ?? 0, 2) }} &bull; SGST 2.5%: ₹{{ number_format($b['sgst_amount'] ?? 0, 2) }}
+                        CGST 2.5%: ₹{{ number_format(round($b['cgst_amount'] ?? 0), 0) }} &bull; SGST 2.5%: ₹{{ number_format(round($b['sgst_amount'] ?? 0), 0) }}
                       </div>
                     @endif
                   </td>
@@ -322,12 +322,12 @@
                     @if(($b['extra_orders_count'] ?? 0) > 0)
                       @if($b['extra_service_charges'] > 0)
                         <div class="font-bold text-amber-600">
-                          + ₹ {{ number_format($b['extra_service_charges'], 2) }}
+                          + ₹ {{ number_format(round($b['extra_service_charges']), 0) }}
                         </div>
                       @endif
                       @if(($b['extra_paid_charges'] ?? 0) > 0)
                         <div class="font-bold text-emerald-700 text-[11px]">
-                          <i class="fa-solid fa-circle-check"></i> ₹ {{ number_format($b['extra_paid_charges'], 2) }} <span class="text-[9px] opacity-75">(Paid)</span>
+                          <i class="fa-solid fa-circle-check"></i> ₹ {{ number_format(round($b['extra_paid_charges']), 0) }} <span class="text-[9px] opacity-75">(Paid)</span>
                         </div>
                       @endif
                       <div class="text-[10px] text-amber-700 font-bold mt-0.5" title="{{ implode(', ', $b['extra_items_list'] ?? []) }}">
@@ -349,9 +349,9 @@
                                   {{ $isExtraType ? 'Service' : 'Food' }}
                                 </span>
                                 <span class="opacity-75 text-[8px]"><i class="fa-solid fa-check text-[7.5px]"></i> {{ $eOrd['date_short'] }}:</span>
-                                <span class="font-bold">₹{{ number_format($eOrd['total_amount'], 2) }} (PAID)</span>
+                                <span class="font-bold">₹{{ number_format(round($eOrd['total_amount']), 0) }} (PAID)</span>
                                 @if(!empty($eOrd['discount_amount']) && $eOrd['discount_amount'] > 0)
-                                  <span class="text-[7.5px] bg-emerald-100 text-emerald-800 border border-emerald-300 px-1 rounded font-bold" title="Food Discount: ₹{{ number_format($eOrd['discount_amount'], 2) }}"><i class="fa-solid fa-tag"></i> -₹{{ number_format($eOrd['discount_amount'], 2) }}</span>
+                                  <span class="text-[7.5px] bg-emerald-100 text-emerald-800 border border-emerald-300 px-1 rounded font-bold" title="Food Discount: ₹{{ number_format(round($eOrd['discount_amount']), 0) }}"><i class="fa-solid fa-tag"></i> -₹{{ number_format(round($eOrd['discount_amount']), 0) }}</span>
                                 @endif
                                 @if(!empty($eOrd['table_number']))
                                   <span class="text-[8px] bg-emerald-100 text-emerald-900 px-1 rounded font-bold"><i class="fa-solid fa-chair text-[7px]"></i> {{ $eOrd['table_number'] }}</span>
@@ -363,9 +363,9 @@
                                   {{ $isExtraType ? 'Service' : 'Food' }}
                                 </span>
                                 <span class="opacity-75 text-[8px]"><i class="fa-regular fa-clock text-[7.5px]"></i> {{ $eOrd['date_short'] }}:</span>
-                                <span class="font-bold">+ ₹{{ number_format($eOrd['total_amount'], 2) }}</span>
+                                <span class="font-bold">+ ₹{{ number_format(round($eOrd['total_amount']), 0) }}</span>
                                 @if(!empty($eOrd['discount_amount']) && $eOrd['discount_amount'] > 0)
-                                  <span class="text-[7.5px] bg-amber-200 text-amber-900 border border-amber-300 px-1 rounded font-bold" title="Food Discount: ₹{{ number_format($eOrd['discount_amount'], 2) }}"><i class="fa-solid fa-tag"></i> -₹{{ number_format($eOrd['discount_amount'], 2) }}</span>
+                                  <span class="text-[7.5px] bg-amber-200 text-amber-900 border border-amber-300 px-1 rounded font-bold" title="Food Discount: ₹{{ number_format(round($eOrd['discount_amount']), 0) }}"><i class="fa-solid fa-tag"></i> -₹{{ number_format(round($eOrd['discount_amount']), 0) }}</span>
                                 @endif
                                 @if(!empty($eOrd['table_number']))
                                   <span class="text-[8px] bg-amber-100 text-amber-900 px-1 rounded font-bold"><i class="fa-solid fa-chair text-[7px]"></i> {{ $eOrd['table_number'] }}</span>
@@ -382,7 +382,7 @@
                           $faSgst = $fa['excess_sgst'] ?? round(($fa['excess_gst'] ?? 0) - $faCgst, 2);
                         @endphp
                         <div class="text-[8.5px] text-amber-900 bg-amber-50 border border-amber-200 rounded px-1.5 py-0.5 mt-1 text-right font-medium">
-                          Food Adv Excess: ₹{{ number_format($fa['excess_food'], 2) }} + CGST 2.5% (₹{{ number_format($faCgst, 2) }}) &amp; SGST 2.5% (₹{{ number_format($faSgst, 2) }})
+                          Food Adv Excess: ₹{{ number_format(round($fa['excess_food']), 0) }} + CGST 2.5% (₹{{ number_format(round($faCgst), 0) }}) &amp; SGST 2.5% (₹{{ number_format(round($faSgst), 0) }})
                         </div>
                       @endif
                       @if(!empty($b['corporate_food_discount']['has_discount']))
@@ -390,30 +390,30 @@
                           $cfdAmount = $b['corporate_food_discount']['discount_amount'] ?? $b['corporate_food_discount']['amount'] ?? ($b['total_food_discount'] ?? 0);
                         @endphp
                         <div class="text-[8.5px] text-emerald-800 bg-emerald-50 border border-emerald-200 rounded px-1.5 py-0.5 mt-1 text-right font-bold">
-                          <i class="fa-solid fa-tag"></i> Corporate Food Disc ({{ $b['corporate_food_discount']['label'] ?? '' }}): -₹{{ number_format($cfdAmount, 2) }}
+                          <i class="fa-solid fa-tag"></i> Corporate Food Disc ({{ $b['corporate_food_discount']['label'] ?? '' }}): -₹{{ number_format(round($cfdAmount), 0) }}
                         </div>
                       @endif
                     @else
-                      <span class="text-slate-400 text-xs">₹ 0.00</span>
+                      <span class="text-slate-400 text-xs">₹ 0</span>
                     @endif
                   </td>
                   <!-- Total Bill -->
                   <td class="py-3 px-3.5 text-right font-extrabold font-mono text-xs text-slate-900 whitespace-nowrap">
-                    ₹ {{ number_format($b['grand_total_bill'], 2) }}
+                    ₹ {{ number_format(round($b['grand_total_bill']), 0) }}
                   </td>
                   <!-- Paid -->
                   <td class="py-3 px-3.5 text-right font-bold font-mono text-xs text-emerald-600 whitespace-nowrap">
-                    ₹ {{ number_format($b['total_paid'] ?? $b['paid_amount'] ?? 0, 2) }}
+                    ₹ {{ number_format(round($b['total_paid'] ?? $b['paid_amount'] ?? 0), 0) }}
                   </td>
                   <!-- Remaining -->
                   @php
                     $remBal = $b['remaining_balance'] ?? $b['remaining_amount'] ?? 0;
                   @endphp
                   <td class="py-3 px-3.5 text-right font-bold font-mono text-xs whitespace-nowrap {{ $remBal > 0.01 ? 'text-rose-600' : 'text-slate-500' }}">
-                    <div>₹ {{ number_format($remBal, 2) }}</div>
+                    <div>₹ {{ number_format(round($remBal), 0) }}</div>
                     @if($b['extra_service_charges'] > 0 && $remBal > 0.01)
                       <div class="text-[9px] font-bold text-amber-700 mt-0.5">
-                        (incl. +₹{{ number_format($b['extra_service_charges'], 2) }} serv.)
+                        (incl. +₹{{ number_format(round($b['extra_service_charges']), 0) }} serv.)
                       </div>
                     @endif
                   </td>
@@ -424,7 +424,7 @@
                         <i class="fa-solid fa-circle-check text-[10px]"></i> Settled
                       </span>
                     @else
-                      <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200" title="Remaining balance of ₹ {{ number_format($remBal, 2) }}">
+                      <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200" title="Remaining balance of ₹ {{ number_format(round($remBal), 0) }}">
                         <i class="fa-solid fa-clock text-[10px]"></i> Unsettled
                       </span>
                     @endif
@@ -445,19 +445,19 @@
                     Total ({{ count($bookingLedgers) }} Bookings):
                   </td>
                   <td class="py-3 px-3.5 text-right font-mono text-slate-800 whitespace-nowrap">
-                    ₹ {{ number_format($totalRoomChargesAll, 2) }}
+                    ₹ {{ number_format(round($totalRoomChargesAll), 0) }}
                   </td>
                   <td class="py-3 px-3.5 text-right font-mono text-amber-600 whitespace-nowrap">
-                    + ₹ {{ number_format($totalExtraChargesAll, 2) }}
+                    + ₹ {{ number_format(round($totalExtraChargesAll), 0) }}
                   </td>
                   <td class="py-3 px-3.5 text-right font-mono text-slate-900 font-extrabold whitespace-nowrap">
-                    ₹ {{ number_format($totalGrandBillAll, 2) }}
+                    ₹ {{ number_format(round($totalGrandBillAll), 0) }}
                   </td>
                   <td class="py-3 px-3.5 text-right font-mono text-emerald-600 whitespace-nowrap">
-                    ₹ {{ number_format($totalPaidAll, 2) }}
+                    ₹ {{ number_format(round($totalPaidAll), 0) }}
                   </td>
                   <td class="py-3 px-3.5 text-right font-mono whitespace-nowrap {{ $totalRemainingAll > 0.01 ? 'text-rose-600' : 'text-slate-500' }}">
-                    ₹ {{ number_format($totalRemainingAll, 2) }}
+                    ₹ {{ number_format(round($totalRemainingAll), 0) }}
                   </td>
                   <td class="py-3 px-3.5 text-center text-[11px] font-bold whitespace-nowrap {{ $unsettledBookingsCount > 0 ? 'text-rose-600' : 'text-emerald-700' }}">
                     {{ $unsettledBookingsCount }} Unsettled
@@ -631,7 +631,7 @@
                     <!-- Daily Rate -->
                     <td class="py-3 px-3.5 text-right font-bold font-mono text-slate-800 whitespace-nowrap">
                       @if($dayRate > 0)
-                        ₹ {{ number_format($dayRate, 2) }}
+                        ₹ {{ number_format(round($dayRate), 0) }}
                       @else
                         <span class="text-slate-400 font-normal">-</span>
                       @endif
@@ -856,7 +856,7 @@
           </div>
           <div class="flex items-center gap-3">
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200/80">
-              Total Inward Amount: <strong class="font-mono">₹ {{ number_format($totalInwardAmount, 2) }}</strong>
+              Total Inward Amount: <strong class="font-mono">₹ {{ number_format(round($totalInwardAmount), 0) }}</strong>
             </span>
             <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">
               {{ count($inwardStockMovements) }} Entries
@@ -904,10 +904,10 @@
                     </span>
                   </td>
                   <td class="py-3 px-3.5 text-right font-mono text-slate-600 whitespace-nowrap">
-                    {{ $m->unit_cost ? '₹ ' . number_format($m->unit_cost, 2) : '-' }}
+                    {{ $m->unit_cost ? '₹ ' . number_format(round($m->unit_cost), 0) : '-' }}
                   </td>
                   <td class="py-3 px-3.5 text-right font-mono font-bold text-slate-900 whitespace-nowrap">
-                    ₹ {{ number_format($m->total_cost, 2) }}
+                    ₹ {{ number_format(round($m->total_cost), 0) }}
                   </td>
                   <td class="py-3 px-3.5 text-slate-700 whitespace-nowrap">
                     {{ $m->performed_by ?: '-' }}
@@ -929,7 +929,7 @@
             <tfoot class="bg-slate-50/80 font-bold border-t border-slate-200">
               <tr>
                 <td colspan="6" class="py-3 px-3.5 text-right uppercase tracking-wider text-slate-600">Total Store Inward Purchases:</td>
-                <td class="py-3 px-3.5 text-right font-mono text-amber-900">₹ {{ number_format($totalInwardAmount, 2) }}</td>
+                <td class="py-3 px-3.5 text-right font-mono text-amber-900">₹ {{ number_format(round($totalInwardAmount), 0) }}</td>
                 <td colspan="2"></td>
               </tr>
             </tfoot>
@@ -960,7 +960,7 @@
             </div>
             <div class="flex items-center justify-between">
               <span class="text-slate-500">Total Collections:</span>
-              <strong class="font-mono font-bold text-emerald-600">₹ {{ number_format($totalPayments, 2) }}</strong>
+              <strong class="font-mono font-bold text-emerald-600">₹ {{ number_format(round($totalPayments), 0) }}</strong>
             </div>
             <div class="flex items-center justify-between">
               <span class="text-slate-500">Occupancy:</span>
@@ -968,17 +968,17 @@
             </div>
             <div class="flex items-center justify-between">
               <span class="text-slate-500">Unsettled Balance:</span>
-              <strong class="font-mono font-bold text-rose-600">₹ {{ number_format($totalUnsettledAmount, 2) }}</strong>
+              <strong class="font-mono font-bold text-rose-600">₹ {{ number_format(round($totalUnsettledAmount), 0) }}</strong>
             </div>
             @if($totalInwardAmount > 0)
             <div class="flex items-center justify-between">
               <span class="text-slate-500">Store Inward Purchases:</span>
-              <strong class="font-mono font-bold text-amber-600">₹ {{ number_format($totalInwardAmount, 2) }} ({{ count($inwardStockMovements) }})</strong>
+              <strong class="font-mono font-bold text-amber-600">₹ {{ number_format(round($totalInwardAmount), 0) }} ({{ count($inwardStockMovements) }})</strong>
             </div>
             @endif
             <div class="flex items-center justify-between pt-1 border-t border-slate-200/70">
               <span class="text-slate-500 font-bold">Total Bill Amount:</span>
-              <strong class="font-mono font-bold text-slate-900">₹ {{ number_format($totalBookingsBill, 2) }}</strong>
+              <strong class="font-mono font-bold text-slate-900">₹ {{ number_format(round($totalBookingsBill), 0) }}</strong>
             </div>
           </div>
 
@@ -987,7 +987,7 @@
               <i class="fa-solid fa-triangle-exclamation text-amber-600 text-sm mt-0.5 shrink-0"></i>
               <div>
                 <strong class="font-bold text-amber-900">Active Dining Notice:</strong>
-                <div>{{ $activeDiningTablesCount }} table(s) have {{ $activeDiningKotsCount }} unbilled running KOT(s) (₹ {{ number_format($activeDiningTotal, 2) }}). Unsettled running KOTs will remain pending until billed in POS.</div>
+                <div>{{ $activeDiningTablesCount }} table(s) have {{ $activeDiningKotsCount }} unbilled running KOT(s) (₹ {{ number_format(round($activeDiningTotal), 0) }}). Unsettled running KOTs will remain pending until billed in POS.</div>
               </div>
             </div>
           @endif
@@ -1056,8 +1056,8 @@
     <div class="print-avoid-break grid grid-cols-4 gap-2.5 mb-4">
       <div class="border border-slate-300 border-l-4 border-l-emerald-500 rounded-lg p-2.5 bg-white">
         <div class="text-[9px] font-extrabold text-slate-600 uppercase">TOTAL AMOUNT</div>
-        <div class="text-base font-black text-emerald-600 font-mono mt-0.5">₹ {{ number_format($totalPayments, 2) }}</div>
-        <div class="text-[8.5px] text-slate-500 mt-0.5">Total Collections: ₹ {{ number_format($totalPayments, 2) }}</div>
+        <div class="text-base font-black text-emerald-600 font-mono mt-0.5">₹ {{ number_format(round($totalPayments), 0) }}</div>
+        <div class="text-[8.5px] text-slate-500 mt-0.5">Total Collections: ₹ {{ number_format(round($totalPayments), 0) }}</div>
       </div>
       <div class="border border-slate-300 border-l-4 border-l-indigo-600 rounded-lg p-2.5 bg-white">
         <div class="text-[9px] font-extrabold text-slate-600 uppercase">ROOM OCCUPANCY</div>
@@ -1066,26 +1066,26 @@
       </div>
       <div class="border border-slate-300 border-l-4 border-l-rose-600 rounded-lg p-2.5 bg-white">
         <div class="text-[9px] font-extrabold text-slate-600 uppercase">UNSETTLED BALANCE</div>
-        <div class="text-base font-black {{ $totalUnsettledAmount > 0.01 ? 'text-rose-700' : 'text-emerald-700' }} font-mono mt-0.5">₹ {{ number_format($totalUnsettledAmount, 2) }}</div>
+        <div class="text-base font-black {{ $totalUnsettledAmount > 0.01 ? 'text-rose-700' : 'text-emerald-700' }} font-mono mt-0.5">₹ {{ number_format(round($totalUnsettledAmount), 0) }}</div>
         <div class="text-[8.5px] {{ $totalUnsettledAmount > 0.01 ? 'text-rose-700' : 'text-slate-500' }} mt-0.5">{{ $unsettledBookingsCount }} unsettled booking(s) pending</div>
       </div>
       <div class="border border-slate-300 border-l-4 border-l-purple-600 rounded-lg p-2.5 bg-white">
         <div class="text-[9px] font-extrabold text-slate-600 uppercase">SETTLED BALANCE</div>
-        <div class="text-base font-black text-purple-700 font-mono mt-0.5">₹ {{ number_format(max(0, $totalBookingsBill - $totalUnsettledAmount), 2) }}</div>
+        <div class="text-base font-black text-purple-700 font-mono mt-0.5">₹ {{ number_format(round(max(0, $totalBookingsBill - $totalUnsettledAmount)), 0) }}</div>
         <div class="text-[8.5px] text-slate-500 mt-0.5">{{ $settledBookingsCount }} settled booking(s) cleared</div>
       </div>
     </div>
 
     <!-- Collections by Payment Mode Strip -->
     <div class="print-avoid-break flex items-center justify-between gap-2 p-2.5 bg-slate-50 border border-slate-300 rounded-lg text-[8.5px] mb-4">
-      <div><span class="text-slate-500 font-semibold uppercase text-[7.5px] block">CASH</span> <strong class="font-mono text-slate-900 font-bold">₹ {{ number_format($cashCollection ?? 0, 2) }}</strong></div>
-      <div class="border-l border-slate-300 pl-2.5"><span class="text-slate-500 font-semibold uppercase text-[7.5px] block">UPI / QR</span> <strong class="font-mono text-slate-900 font-bold">₹ {{ number_format($upiCollection ?? 0, 2) }}</strong></div>
-      <div class="border-l border-slate-300 pl-2.5"><span class="text-slate-500 font-semibold uppercase text-[7.5px] block">CARD</span> <strong class="font-mono text-slate-900 font-bold">₹ {{ number_format($cardCollection ?? 0, 2) }}</strong></div>
-      <div class="border-l border-slate-300 pl-2.5"><span class="text-slate-500 font-semibold uppercase text-[7.5px] block">BANK TRANSFER</span> <strong class="font-mono text-slate-900 font-bold">₹ {{ number_format($bankCollection ?? 0, 2) }}</strong></div>
-      <div class="border-l border-slate-300 pl-2.5"><span class="text-slate-500 font-semibold uppercase text-[7.5px] block">ADVANCE</span> <strong class="font-mono text-emerald-700 font-bold">₹ {{ number_format($advancePayments ?? 0, 2) }}</strong></div>
-      <div class="border-l border-slate-300 pl-2.5"><span class="text-slate-500 font-semibold uppercase text-[7.5px] block">SETTLEMENTS</span> <strong class="font-mono text-indigo-700 font-bold">₹ {{ number_format($settlementPayments ?? 0, 2) }}</strong></div>
+      <div><span class="text-slate-500 font-semibold uppercase text-[7.5px] block">CASH</span> <strong class="font-mono text-slate-900 font-bold">₹ {{ number_format(round($cashCollection ?? 0), 0) }}</strong></div>
+      <div class="border-l border-slate-300 pl-2.5"><span class="text-slate-500 font-semibold uppercase text-[7.5px] block">UPI / QR</span> <strong class="font-mono text-slate-900 font-bold">₹ {{ number_format(round($upiCollection ?? 0), 0) }}</strong></div>
+      <div class="border-l border-slate-300 pl-2.5"><span class="text-slate-500 font-semibold uppercase text-[7.5px] block">CARD</span> <strong class="font-mono text-slate-900 font-bold">₹ {{ number_format(round($cardCollection ?? 0), 0) }}</strong></div>
+      <div class="border-l border-slate-300 pl-2.5"><span class="text-slate-500 font-semibold uppercase text-[7.5px] block">BANK TRANSFER</span> <strong class="font-mono text-slate-900 font-bold">₹ {{ number_format(round($bankCollection ?? 0), 0) }}</strong></div>
+      <div class="border-l border-slate-300 pl-2.5"><span class="text-slate-500 font-semibold uppercase text-[7.5px] block">ADVANCE</span> <strong class="font-mono text-emerald-700 font-bold">₹ {{ number_format(round($advancePayments ?? 0), 0) }}</strong></div>
+      <div class="border-l border-slate-300 pl-2.5"><span class="text-slate-500 font-semibold uppercase text-[7.5px] block">SETTLEMENTS</span> <strong class="font-mono text-indigo-700 font-bold">₹ {{ number_format(round($settlementPayments ?? 0), 0) }}</strong></div>
       @if(isset($totalInwardAmount) && $totalInwardAmount > 0)
-      <div class="border-l border-slate-300 pl-2.5"><span class="text-slate-500 font-semibold uppercase text-[7.5px] block">STORE INWARD</span> <strong class="font-mono text-amber-800 font-bold">₹ {{ number_format($totalInwardAmount, 2) }}</strong></div>
+      <div class="border-l border-slate-300 pl-2.5"><span class="text-slate-500 font-semibold uppercase text-[7.5px] block">STORE INWARD</span> <strong class="font-mono text-amber-800 font-bold">₹ {{ number_format(round($totalInwardAmount), 0) }}</strong></div>
       @endif
     </div>
 
@@ -1147,17 +1147,17 @@
               <td class="text-[8px] text-slate-600 whitespace-nowrap">{{ $inDateDisplay }}</td>
               <td class="text-[8px] text-slate-600 whitespace-nowrap">{{ $outDateDisplay }}</td>
               <td class="text-center text-[7.5px] whitespace-nowrap">{{ $b['stay_status'] ?? $b['status'] ?? 'Active' }}</td>
-              <td class="text-right font-mono font-bold whitespace-nowrap">₹ {{ number_format($b['room_charges'] ?? 0, 2) }}</td>
+              <td class="text-right font-mono font-bold whitespace-nowrap">₹ {{ number_format(round($b['room_charges'] ?? 0), 0) }}</td>
               <td class="text-right font-mono font-bold {{ ($b['extra_service_charges'] ?? 0) > 0 ? 'text-amber-700' : 'text-slate-400' }} whitespace-nowrap">
                 @if(($b['extra_service_charges'] ?? 0) > 0)
-                  +₹ {{ number_format($b['extra_service_charges'], 2) }}
+                  +₹ {{ number_format(round($b['extra_service_charges']), 0) }}
                 @else
-                  ₹ 0.00
+                  ₹ 0
                 @endif
               </td>
-              <td class="text-right font-mono font-extrabold whitespace-nowrap">₹ {{ number_format($b['grand_total_bill'] ?? $b['total_bill'] ?? 0, 2) }}</td>
-              <td class="text-right font-mono text-emerald-700 font-bold whitespace-nowrap">₹ {{ number_format($pd, 2) }}</td>
-              <td class="text-right font-mono font-extrabold {{ $rem > 0.01 ? 'text-rose-700' : 'text-emerald-700' }} whitespace-nowrap">₹ {{ number_format($rem, 2) }}</td>
+              <td class="text-right font-mono font-extrabold whitespace-nowrap">₹ {{ number_format(round($b['grand_total_bill'] ?? $b['total_bill'] ?? 0), 0) }}</td>
+              <td class="text-right font-mono text-emerald-700 font-bold whitespace-nowrap">₹ {{ number_format(round($pd), 0) }}</td>
+              <td class="text-right font-mono font-extrabold {{ $rem > 0.01 ? 'text-rose-700' : 'text-emerald-700' }} whitespace-nowrap">₹ {{ number_format(round($rem), 0) }}</td>
               <td class="text-center text-[7.5px] font-extrabold {{ $isSet ? 'text-emerald-700' : 'text-rose-700' }} whitespace-nowrap">
                 {{ $isSet ? 'SETTLED' : 'UNSETTLED' }}
               </td>
@@ -1172,11 +1172,11 @@
           <tfoot>
             <tr class="bg-slate-50 font-extrabold">
               <td colspan="8" class="text-right uppercase text-[8px] text-slate-500">TOTALS (ROOMS / EXTRA SERV / GRAND / PAID / REM):</td>
-              <td class="text-right font-mono text-[8.5px]">₹ {{ number_format($totalRoomChargesAll, 2) }}</td>
-              <td class="text-right font-mono text-[8.5px] text-amber-700">+₹ {{ number_format($totalExtraChargesAll, 2) }}</td>
-              <td class="text-right font-mono text-[9px] font-extrabold">₹ {{ number_format($totalGrandBillAll, 2) }}</td>
-              <td class="text-right font-mono text-[8.5px] text-emerald-700">₹ {{ number_format($totalPaidAll, 2) }}</td>
-              <td class="text-right font-mono text-[8.5px] {{ $totalRemainingAll > 0.01 ? 'text-rose-700' : 'text-emerald-700' }}">₹ {{ number_format($totalRemainingAll, 2) }}</td>
+              <td class="text-right font-mono text-[8.5px]">₹ {{ number_format(round($totalRoomChargesAll), 0) }}</td>
+              <td class="text-right font-mono text-[8.5px] text-amber-700">+₹ {{ number_format(round($totalExtraChargesAll), 0) }}</td>
+              <td class="text-right font-mono text-[9px] font-extrabold">₹ {{ number_format(round($totalGrandBillAll), 0) }}</td>
+              <td class="text-right font-mono text-[8.5px] text-emerald-700">₹ {{ number_format(round($totalPaidAll), 0) }}</td>
+              <td class="text-right font-mono text-[8.5px] {{ $totalRemainingAll > 0.01 ? 'text-rose-700' : 'text-emerald-700' }}">₹ {{ number_format(round($totalRemainingAll), 0) }}</td>
               <td class="text-center text-[8px] {{ $unsettledBookingsCount > 0 ? 'text-rose-700' : 'text-emerald-700' }}">{{ $unsettledBookingsCount }} Due</td>
             </tr>
           </tfoot>
@@ -1236,7 +1236,7 @@
               <td class="text-[8px] text-slate-600 whitespace-nowrap">{{ $activeBooking?->checkout_date ? \Carbon\Carbon::parse($activeBooking->checkout_date)->format('d M Y') : '-' }}</td>
               <td class="text-center text-[8px]">{{ $activeBooking?->status ?? 'Active' }}</td>
               <td class="text-center font-bold text-[8px]">{{ $hkName }}</td>
-              <td class="text-right font-mono font-bold whitespace-nowrap">₹ {{ number_format($dayRate, 2) }}</td>
+              <td class="text-right font-mono font-bold whitespace-nowrap">₹ {{ number_format(round($dayRate), 0) }}</td>
             </tr>
           @empty
             <tr>
@@ -1252,7 +1252,7 @@
     <div class="print-avoid-break mb-4">
       <div class="text-[11px] font-black uppercase text-indigo-950 border-b border-slate-300 pb-1 mb-1.5 flex justify-between items-center">
         <span>Store Inward Stock Purchases ({{ $inwardStockMovements->count() }} Entries)</span>
-        <span class="text-[9.5px] font-bold text-amber-800 normal-case">Total Inward: ₹ {{ number_format($totalInwardAmount, 2) }}</span>
+        <span class="text-[9.5px] font-bold text-amber-800 normal-case">Total Inward: ₹ {{ number_format(round($totalInwardAmount), 0) }}</span>
       </div>
       <table class="print-table text-[8px] w-full border-collapse table-fixed">
         <thead>
@@ -1279,8 +1279,8 @@
               <td class="font-bold text-slate-800">{{ $itemName }}</td>
               <td class="font-mono text-slate-600">{{ $m->reference_no ?: '-' }}</td>
               <td class="text-center font-bold text-emerald-700">+{{ $m->quantity }} Plates</td>
-              <td class="text-right font-mono">{{ $m->unit_cost ? '₹ ' . number_format($m->unit_cost, 2) : '-' }}</td>
-              <td class="text-right font-mono font-bold text-slate-900">₹ {{ number_format($m->total_cost, 2) }}</td>
+              <td class="text-right font-mono">{{ $m->unit_cost ? '₹ ' . number_format(round($m->unit_cost), 0) : '-' }}</td>
+              <td class="text-right font-mono font-bold text-slate-900">₹ {{ number_format(round($m->total_cost), 0) }}</td>
               <td>{{ $m->performed_by ?: '-' }}</td>
               <td class="text-slate-600 truncate">{{ $m->remarks ?: '-' }}</td>
             </tr>
@@ -1289,7 +1289,7 @@
         <tfoot>
           <tr class="font-bold bg-slate-100">
             <td colspan="6" class="text-right uppercase">Total Store Inward Purchases:</td>
-            <td class="text-right font-mono text-amber-900">₹ {{ number_format($totalInwardAmount, 2) }}</td>
+            <td class="text-right font-mono text-amber-900">₹ {{ number_format(round($totalInwardAmount), 0) }}</td>
             <td colspan="2"></td>
           </tr>
         </tfoot>

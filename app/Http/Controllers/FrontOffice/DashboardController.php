@@ -1517,28 +1517,28 @@ class DashboardController extends Controller
                         $discountPercentage = 0.0;
                     }
 
-                    $netAfterDiscount = max(0, $totalAmount - $discountAmount);
+                    $netAfterDiscount = max(0, round($totalAmount - $discountAmount, 0));
                     if ($gstPercentage > 0) {
                         if ($gstType === 'inclusive') {
-                            $gstAmount = round(($netAfterDiscount - ($netAfterDiscount / (1 + ($gstPercentage / 100)))), 2);
-                            $payableAmount = $netAfterDiscount;
+                            $payableAmount = round($netAfterDiscount, 0);
+                            $gstAmount = round(($payableAmount - ($payableAmount / (1 + ($gstPercentage / 100)))), 2);
                         } else {
-                            $gstAmount = round((($netAfterDiscount * $gstPercentage) / 100), 2);
-                            $payableAmount = $netAfterDiscount + $gstAmount;
+                            $gstAmount = round((($netAfterDiscount * $gstPercentage) / 100), 0);
+                            $payableAmount = round($netAfterDiscount + $gstAmount, 0);
                         }
                     } else {
                         $gstAmount = 0.00;
-                        $payableAmount = $netAfterDiscount;
+                        $payableAmount = round($netAfterDiscount, 0);
                     }
 
                     if ($reqPayableAmount !== null) {
-                        $payableAmount = $reqPayableAmount;
+                        $payableAmount = round($reqPayableAmount, 0);
                     }
                     if ($reqGstAmount !== null) {
-                        $gstAmount = $reqGstAmount;
+                        $gstAmount = round($reqGstAmount, 2);
                     }
 
-                    $calculatedBalance = max(0, $payableAmount - $advanceAmount);
+                    $calculatedBalance = max(0, round($payableAmount - round($advanceAmount, 0), 0));
                 } else {
                     // Secondary guests sharing room or grouped in same reservation have 0 billing balance attached
                     $totalAmount = 0.00;
@@ -1695,6 +1695,7 @@ class DashboardController extends Controller
                     'folio_number' => $folioNo,
                     'guest_id' => $guestModel->id,
                     'room_id' => $roomId,
+                    'category_id' => !empty($gData['category_id']) ? $gData['category_id'] : ($request->input('category_id') ?: ($roomObj?->category_id)),
                     'registration_type_id' => $registrationTypeId,
                     'reservation_mode_id' => $reservationModeId,
                     'company_id' => $companyId,

@@ -4376,6 +4376,7 @@
       const status = statusSelect ? statusSelect.value : computedStatus;
       const hasPriv = block.querySelector('.chk-privilege')?.checked || false;
       const privNo = block.querySelector('input[name="privilege_card_no"]')?.value?.trim();
+      const categoryId = block.querySelector('select[name="category_id"]')?.value || null;
       const roomId = block.querySelector('select[name="room_id"]')?.value;
       const idCardTypeId = block.querySelector('select[name="id_card_type_id"]')?.value;
       const idCardNumber = block.querySelector('input[name="id_card_number"]')?.value?.trim();
@@ -4397,6 +4398,7 @@
           status: status,
           has_privilege_card: hasPriv,
           privilege_card_no: privNo,
+          category_id: categoryId,
           room_id: roomId,
           id_card_type_id: idCardTypeId,
           id_card_number: idCardNumber,
@@ -4493,6 +4495,7 @@
       company_address: guests[0]?.company_address || form.querySelector('.guest-company-address')?.value || '',
       company_gst: guests[0]?.company_gst || form.querySelector('.guest-company-gst')?.value || '',
       custom_room_rate: guests[0]?.custom_room_rate || (form.querySelector('.custom-room-rate-input')?.value ? parseFloat(form.querySelector('.custom-room-rate-input').value) : null),
+      category_id: guests[0]?.category_id || form.querySelector('select[name="category_id"]')?.value || null,
       make_privilege: (resTypeSlug !== 'privilege' && hasPrivilegeSelected) ? 1 : 0,
       privilege_card_no: guests[0]?.privilege_card_no || form.querySelector('input[name="privilege_card_no"]')?.value || null,
       privilege_room_discount_type: form.querySelector('select[name="privilege_room_discount_type"]')?.value || 'percentage',

@@ -907,7 +907,50 @@
         </div>
       </div>
 
-      <!-- 3. Live Billing Summary Card with SGST 2.5% + CGST 2.5% -->
+      <!-- 2B. Discount, Inc/Excl GST & Advance Controls (Matches Arrival Form) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 border border-slate-200/80 rounded-xl p-3">
+        <!-- Discount -->
+        <div>
+          <label class="block text-[11px] font-black text-slate-700 uppercase tracking-wider mb-1.5">Discount</label>
+          <div class="flex items-center gap-1.5">
+            <select id="assign-disc-mode" class="h-9 px-2 text-xs font-bold rounded-lg border border-slate-300 bg-white" onchange="calculateAssignBilling()">
+              <option value="pct">%</option>
+              <option value="amt">₹</option>
+            </select>
+            <input type="number" id="assign-discount-input" min="0" step="any" value="0" class="w-full h-9 px-2.5 text-xs font-mono font-bold rounded-lg border border-slate-300 bg-white" oninput="calculateAssignBilling()">
+          </div>
+        </div>
+
+        <!-- GST Type (Inc. GST / Excl. GST) + Rate -->
+        <div>
+          <label class="block text-[11px] font-black text-slate-700 uppercase tracking-wider mb-1.5">GST / Tax</label>
+          <div class="flex items-center gap-1.5 mb-1.5">
+            <label class="flex-1 flex items-center justify-center gap-1 h-8 px-2 rounded-lg border border-slate-300 bg-white text-[11px] font-bold cursor-pointer">
+              <input type="radio" name="assign_gst_type" id="assign-gst-inc" value="inclusive" onchange="calculateAssignBilling()"> Inc. GST
+            </label>
+            <label class="flex-1 flex items-center justify-center gap-1 h-8 px-2 rounded-lg border border-slate-300 bg-white text-[11px] font-bold cursor-pointer">
+              <input type="radio" name="assign_gst_type" id="assign-gst-excl" value="exclusive" checked onchange="calculateAssignBilling()"> Excl. GST
+            </label>
+          </div>
+          <select id="assign-gst-select" class="w-full h-9 px-2.5 text-xs font-bold rounded-lg border border-slate-300 bg-white" onchange="calculateAssignBilling()">
+            <option value="0" data-id="">0% GST (Exempt)</option>
+          </select>
+        </div>
+
+        <!-- Advance Amount -->
+        <div>
+          <label class="block text-[11px] font-black text-slate-700 uppercase tracking-wider mb-1">Advance Amount (₹)</label>
+          <input type="number" id="assign-advance-input" min="0" step="1" value="0" class="w-full h-9 px-2.5 text-xs font-mono font-bold rounded-lg border border-slate-300 bg-white" oninput="calculateAssignBilling()">
+        </div>
+
+        <!-- Remarks -->
+        <div>
+          <label class="block text-[11px] font-black text-slate-700 uppercase tracking-wider mb-1">Remarks</label>
+          <input type="text" id="assign-remarks-input" placeholder="Notes / Txn Ref..." class="w-full h-9 px-2.5 text-xs font-medium rounded-lg border border-slate-300 bg-white">
+        </div>
+      </div>
+
+      <!-- 3. Live Billing Summary Card -->
       <div id="assign-calc-card" class="bg-gradient-to-br from-slate-50 to-indigo-50/40 border border-indigo-100 rounded-xl p-3.5 space-y-2.5">
         <div class="text-[10.5px] font-black text-indigo-900 uppercase tracking-wider border-b border-indigo-100 pb-1.5 flex justify-between items-center">
           <span class="flex items-center gap-1.5"><i class="fa-solid fa-receipt text-indigo-600"></i> Arrival Billing &amp; Tax Breakdown</span>
@@ -932,19 +975,19 @@
             <strong id="assign-calc-discount" class="font-mono">- ₹ 0.00</strong>
           </div>
 
-          <!-- Tax Breakdown: SGST 2.5% + CGST 2.5% -->
+          <!-- Tax Breakdown: Dynamic CGST & SGST -->
           <div class="bg-white/80 border border-indigo-100/80 rounded-lg p-2 space-y-1">
             <div class="flex justify-between items-center text-indigo-950 font-bold text-[11px]">
-              <span><i class="fa-solid fa-percent text-indigo-500 text-[10px] mr-1"></i> CGST (2.5%):</span>
-              <strong id="assign-calc-cgst" class="font-mono text-indigo-800">+ ₹ 0.00</strong>
+              <span><i class="fa-solid fa-percent text-indigo-500 text-[10px] mr-1"></i> CGST (<span id="assign-calc-cgst-pct">0</span>%):</span>
+              <strong id="assign-calc-cgst" class="font-mono text-indigo-800">+ ₹ 0</strong>
             </div>
             <div class="flex justify-between items-center text-indigo-950 font-bold text-[11px]">
-              <span><i class="fa-solid fa-percent text-indigo-500 text-[10px] mr-1"></i> SGST (2.5%):</span>
-              <strong id="assign-calc-sgst" class="font-mono text-indigo-800">+ ₹ 0.00</strong>
+              <span><i class="fa-solid fa-percent text-indigo-500 text-[10px] mr-1"></i> SGST (<span id="assign-calc-sgst-pct">0</span>%):</span>
+              <strong id="assign-calc-sgst" class="font-mono text-indigo-800">+ ₹ 0</strong>
             </div>
             <div class="flex justify-between items-center text-[10px] text-slate-500 pt-0.5 border-t border-slate-100">
-              <span>Total GST Applicable (5%):</span>
-              <strong id="assign-calc-gst" class="font-mono text-indigo-900">+ ₹ 0.00</strong>
+              <span>Total GST (<span id="assign-calc-gst-pct">0</span>% <span id="assign-calc-gst-mode">Excl.</span>):</span>
+              <strong id="assign-calc-gst" class="font-mono text-indigo-900">+ ₹ 0</strong>
             </div>
           </div>
 
@@ -2993,112 +3036,8 @@
   let currentAssignData = null;
 
   function openAssignRoomModal(bookingId, autoCheckIn = false) {
-    const modal = document.getElementById('assign-room-modal');
-    if (!modal) return;
-
-    modal.classList.remove('opacity-0', 'pointer-events-none');
-    modal.classList.add('opacity-100', 'pointer-events-auto', 'open');
-    modal.style.setProperty('display', 'flex', 'important');
-
-    document.getElementById('assign-booking-id').value = bookingId;
-    document.getElementById('assign-auto-checkin').value = autoCheckIn ? 'true' : 'false';
-
-    const roomSelect = document.getElementById('assign-room-select');
-    roomSelect.innerHTML = '<option value="">-- Loading available vacant rooms... --</option>';
-    roomSelect.disabled = true;
-
-    const countBadge = document.getElementById('assign-room-count-badge');
-    if (countBadge) countBadge.textContent = 'Searching rooms...';
-
-    const calcCard = document.getElementById('assign-calc-card');
-    if (calcCard) calcCard.classList.add('hidden');
-
-    fetch(`{{ url('front-office/arrivals') }}/${bookingId}/available-rooms`, {
-      headers: { 'Accept': 'application/json' }
-    })
-    .then(res => res.json())
-    .then(data => {
-      if (!data.success) {
-        if (typeof PmsAlert !== 'undefined') {
-          PmsAlert.toast(data.message || 'Error loading rooms', 'error');
-        } else {
-          alert(data.message || 'Error loading rooms');
-        }
-        closeAssignRoomModal();
-        return;
-      }
-
-      currentAssignData = data;
-
-      document.getElementById('assign-guest-name').textContent = data.guest_name;
-      document.getElementById('assign-reserve-id').textContent = data.reserve_id;
-      document.getElementById('assign-folio-no').textContent = data.folio_number || '-';
-      document.getElementById('assign-stay-dates').textContent = `${data.checkin_date} → ${data.checkout_date}`;
-      document.getElementById('assign-nights-badge').textContent = `${data.nights} ${data.nights === 1 ? 'Night' : 'Nights'}`;
-
-      // 1. Populate Category dropdown
-      const catSelect = document.getElementById('assign-category-select');
-      if (catSelect && data.categories) {
-        catSelect.innerHTML = '<option value="">-- All Categories --</option>';
-        data.categories.forEach(c => {
-          const opt = document.createElement('option');
-          opt.value = c.id;
-          opt.textContent = c.name;
-          catSelect.appendChild(opt);
-        });
-        if (data.current_category_id) {
-          catSelect.value = data.current_category_id;
-        }
-      }
-
-      // 2. Populate Meal Plan dropdown
-      const planSelect = document.getElementById('assign-plan-select');
-      const planRateLabel = document.getElementById('assign-plan-rate-label');
-      if (planSelect && data.plans) {
-        planSelect.innerHTML = '<option value="" data-price="0">None / Room Only (EP) - ₹ 0.00</option>';
-        data.plans.forEach(pl => {
-          const opt = document.createElement('option');
-          opt.value = pl.id;
-          opt.dataset.price = pl.price;
-          opt.textContent = `${pl.plan_name} (₹ ${Number(pl.price).toLocaleString('en-IN', {minimumFractionDigits: 2})}/night)`;
-          planSelect.appendChild(opt);
-        });
-        if (data.plan_id) {
-          planSelect.value = data.plan_id;
-        }
-        if (planRateLabel) {
-          const selOpt = planSelect.options[planSelect.selectedIndex];
-          const pPrice = parseFloat(selOpt?.dataset?.price) || (data.plan_price || 0);
-          planRateLabel.textContent = `+₹ ${pPrice.toLocaleString('en-IN', {minimumFractionDigits: 2})} / night`;
-        }
-      }
-
-      // 3. Set Per-Night Room Rent (Manual editable input)
-      const rateInput = document.getElementById('assign-room-rate-input');
-      if (rateInput) {
-        rateInput.value = data.current_room_rate || (data.available_rooms && data.available_rooms[0] ? data.available_rooms[0].rate : '');
-      }
-
-      // 4. Render available rooms filtered by category
-      renderAssignRoomOptions(catSelect ? catSelect.value : '');
-
-      // 5. Highlight Checkin button if autoCheckIn was requested
-      const checkInBtn = document.getElementById('btn-assign-and-checkin');
-      if (checkInBtn) {
-        if (autoCheckIn) {
-          checkInBtn.classList.add('ring-2', 'ring-indigo-400');
-        } else {
-          checkInBtn.classList.remove('ring-2', 'ring-indigo-400');
-        }
-      }
-
-      // 6. Calculate billing with 2.5% CGST + 2.5% SGST
-      calculateAssignBilling();
-    })
-    .catch(err => {
-      console.error('Error fetching available rooms:', err);
-      closeAssignRoomModal();
-    });
+    if (!bookingId) return;
+    window.location.href = `{{ url('front-office/arrivals') }}/${bookingId}/assign-room${autoCheckIn ? '?checkin=1' : ''}`;
   }
 
   function closeAssignRoomModal() {
@@ -3170,11 +3109,12 @@
     if (roomSelect && roomSelect.value) {
       onAssignRoomSelectChange();
     } else {
-      const firstRoom = (currentAssignData?.available_rooms || []).find(r => !catId || String(r.category_id) === String(catId));
-      if (firstRoom) {
-        const rateInput = document.getElementById('assign-room-rate-input');
-        if (rateInput) {
-          rateInput.value = firstRoom.rate;
+      // Only fill category default rate if Arrival did not already specify a tariff
+      const rateInput = document.getElementById('assign-room-rate-input');
+      if (rateInput && !(currentAssignData && Number(currentAssignData.current_room_rate) > 0)) {
+        const firstRoom = (currentAssignData?.available_rooms || []).find(r => !catId || String(r.category_id) === String(catId));
+        if (firstRoom) {
+          rateInput.value = Math.round(firstRoom.rate);
         }
       }
       calculateAssignBilling();
@@ -3188,8 +3128,9 @@
     const opt = roomSelect.options[roomSelect.selectedIndex];
     if (opt && opt.value) {
       const rateInput = document.getElementById('assign-room-rate-input');
-      if (rateInput && opt.dataset.rate) {
-        rateInput.value = opt.dataset.rate;
+      // Keep Arrival's tariff if set; only use room's default rate if Arrival tariff is 0/empty
+      if (rateInput && opt.dataset.rate && !(Number(currentAssignData.current_room_rate) > 0) && !(Number(rateInput.value) > 0)) {
+        rateInput.value = Math.round(opt.dataset.rate);
       }
       if (opt.dataset.categoryId) {
         const catSelect = document.getElementById('assign-category-select');
@@ -3217,66 +3158,80 @@
     if (!calcCard || !currentAssignData) return;
 
     const rateInput = document.getElementById('assign-room-rate-input');
-    const roomRate = parseFloat(rateInput?.value) || 0;
+    const roomRate = Math.round(parseFloat(rateInput?.value) || 0);
     const nights = currentAssignData.nights || 1;
-    const roomTariff = roundBillingVal(roomRate * nights);
+    const roomTariff = Math.round(roomRate * nights);
 
     const planSelect = document.getElementById('assign-plan-select');
     let planPrice = 0;
     let planName = 'Room Only (EP)';
     if (planSelect && planSelect.selectedIndex >= 0) {
       const opt = planSelect.options[planSelect.selectedIndex];
-      planPrice = parseFloat(opt.dataset.price) || 0;
+      planPrice = Math.round(parseFloat(opt.dataset.price) || 0);
       planName = opt.text.split('(')[0].trim() || 'Room Only (EP)';
     }
-    const mealPlanTotal = roundBillingVal(planPrice * nights);
-    const subtotal = roundBillingVal(roomTariff + mealPlanTotal);
+    const mealPlanTotal = Math.round(planPrice * nights);
+    const subtotal = Math.round(roomTariff + mealPlanTotal);
 
+    const discMode = document.getElementById('assign-disc-mode')?.value || 'pct';
+    const discVal = parseFloat(document.getElementById('assign-discount-input')?.value || 0);
     let discount = 0;
-    if (currentAssignData.discount_percentage > 0) {
-      discount = roundBillingVal((subtotal * currentAssignData.discount_percentage) / 100);
-    } else if (currentAssignData.discount_amount > 0) {
-      discount = Math.min(subtotal, currentAssignData.discount_amount);
+    if (discVal > 0) {
+      discount = discMode === 'pct' ? Math.round((subtotal * discVal) / 100) : Math.min(subtotal, Math.round(discVal));
     }
-    const taxable = Math.max(0, roundBillingVal(subtotal - discount));
+    const taxable = Math.max(0, Math.round(subtotal - discount));
 
-    // SGST 2.5% + CGST 2.5% = Total 5% GST on Room + Meal Plan
-    const cgst = roundBillingVal((taxable * 2.5) / 100);
-    const sgst = roundBillingVal((taxable * 2.5) / 100);
-    const totalGst = roundBillingVal(cgst + sgst);
-    const payable = roundBillingVal(taxable + totalGst);
-    const advance = currentAssignData.advance_amount || 0;
-    const balance = Math.max(0, roundBillingVal(payable - advance));
+    const gstType = document.getElementById('assign-gst-inc')?.checked ? 'inclusive' : 'exclusive';
+    const gstPct = parseFloat(document.getElementById('assign-gst-select')?.value || 0);
+    const halfPct = (gstPct / 2).toFixed(2).replace(/\.00$/, '');
 
-    document.getElementById('assign-calc-rate-label').textContent = `₹ ${roomRate.toLocaleString('en-IN', {minimumFractionDigits: 2})} / night`;
+    let totalGst = 0, payable = taxable;
+    if (gstType === 'inclusive') {
+      payable = Math.round(taxable);
+      totalGst = gstPct > 0 ? Math.round(payable - (payable / (1 + (gstPct / 100)))) : 0;
+    } else {
+      totalGst = gstPct > 0 ? Math.round((taxable * gstPct) / 100) : 0;
+      payable = Math.round(taxable + totalGst);
+    }
+    const cgst = Math.round(totalGst / 2);
+    const sgst = Math.round(totalGst - cgst);
+
+    const advance = Math.round(parseFloat(document.getElementById('assign-advance-input')?.value || 0));
+    const balance = Math.max(0, Math.round(payable - advance));
+
+    document.getElementById('assign-calc-rate-label').textContent = `₹ ${roomRate.toLocaleString('en-IN')} / night`;
     document.getElementById('assign-calc-nights').textContent = nights;
-    document.getElementById('assign-calc-tariff').textContent = `₹ ${roomTariff.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+    document.getElementById('assign-calc-tariff').textContent = `₹ ${roomTariff.toLocaleString('en-IN')}`;
     document.getElementById('assign-calc-plan-name').textContent = planName;
-    document.getElementById('assign-calc-meal').textContent = `+ ₹ ${mealPlanTotal.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
-    document.getElementById('assign-calc-subtotal').textContent = `₹ ${subtotal.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+    document.getElementById('assign-calc-meal').textContent = `+ ₹ ${mealPlanTotal.toLocaleString('en-IN')}`;
+    document.getElementById('assign-calc-subtotal').textContent = `₹ ${subtotal.toLocaleString('en-IN')}`;
 
     const discRow = document.getElementById('assign-calc-disc-row');
     if (discRow) {
       if (discount > 0) {
         discRow.classList.remove('hidden');
-        document.getElementById('assign-calc-discount').textContent = `- ₹ ${discount.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+        document.getElementById('assign-calc-discount').textContent = `- ₹ ${discount.toLocaleString('en-IN')}`;
       } else {
         discRow.classList.add('hidden');
       }
     }
 
-    document.getElementById('assign-calc-cgst').textContent = `+ ₹ ${cgst.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
-    document.getElementById('assign-calc-sgst').textContent = `+ ₹ ${sgst.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
-    document.getElementById('assign-calc-gst').textContent = `+ ₹ ${totalGst.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
-    document.getElementById('assign-calc-payable').textContent = `₹ ${payable.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
-    document.getElementById('assign-calc-advance').textContent = `- ₹ ${advance.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
-    document.getElementById('assign-calc-balance').textContent = `₹ ${balance.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+    document.getElementById('assign-calc-cgst-pct').textContent = halfPct;
+    document.getElementById('assign-calc-sgst-pct').textContent = halfPct;
+    document.getElementById('assign-calc-gst-pct').textContent = gstPct;
+    document.getElementById('assign-calc-gst-mode').textContent = gstType === 'inclusive' ? 'Inc.' : 'Excl.';
+    document.getElementById('assign-calc-cgst').textContent = `+ ₹ ${cgst.toLocaleString('en-IN')}`;
+    document.getElementById('assign-calc-sgst').textContent = `+ ₹ ${sgst.toLocaleString('en-IN')}`;
+    document.getElementById('assign-calc-gst').textContent = `+ ₹ ${totalGst.toLocaleString('en-IN')}`;
+    document.getElementById('assign-calc-payable').textContent = `₹ ${payable.toLocaleString('en-IN')}`;
+    document.getElementById('assign-calc-advance').textContent = `- ₹ ${advance.toLocaleString('en-IN')}`;
+    document.getElementById('assign-calc-balance').textContent = `₹ ${balance.toLocaleString('en-IN')}`;
 
     calcCard.classList.remove('hidden');
   }
 
   function roundBillingVal(val) {
-    return Math.round((Number(val) + Number.EPSILON) * 100) / 100;
+    return Math.round(Number(val) + Number.EPSILON);
   }
 
   function submitRoomAssignment(status = 'Confirmed') {
@@ -3285,8 +3240,17 @@
     const catSelect = document.getElementById('assign-category-select');
     const roomId = roomSelect?.value || null;
     const categoryId = catSelect?.value || null;
-    const roomRate = parseFloat(document.getElementById('assign-room-rate-input')?.value) || 0;
+    const roomRate = Math.round(parseFloat(document.getElementById('assign-room-rate-input')?.value) || 0);
     const planId = document.getElementById('assign-plan-select')?.value || null;
+
+    const discMode = document.getElementById('assign-disc-mode')?.value || 'pct';
+    const discVal = parseFloat(document.getElementById('assign-discount-input')?.value || 0);
+    const gstType = document.getElementById('assign-gst-inc')?.checked ? 'inclusive' : 'exclusive';
+    const gstSel = document.getElementById('assign-gst-select');
+    const gstPct = parseFloat(gstSel?.value || 0);
+    const gstPctId = gstSel?.options[gstSel.selectedIndex]?.dataset?.id || null;
+    const advanceAmt = Math.round(parseFloat(document.getElementById('assign-advance-input')?.value || 0));
+    const remarks = document.getElementById('assign-remarks-input')?.value?.trim() || '';
 
     if (status === 'Checked In' && !roomId) {
       if (typeof PmsAlert !== 'undefined') {
@@ -3325,6 +3289,13 @@
         category_id: categoryId,
         room_rate: roomRate,
         plan_id: planId,
+        gst_type: gstType,
+        gst_percentage: gstPct,
+        gst_percentage_id: gstPctId,
+        discount_percentage: discMode === 'pct' ? discVal : 0,
+        discount_amount: discMode === 'amt' ? discVal : 0,
+        advance_amount: advanceAmt,
+        remarks: remarks,
         status: status
       })
     })

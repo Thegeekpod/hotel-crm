@@ -12,10 +12,10 @@
   $settlements = $folio['settlements_history'] ?? [];
   $transfers = $folio['room_transfers'] ?? [];
 
-  $netBalance = (float)($folio['balance'] ?? 0);
-  $roomDue = (float)($folio['room_balance'] ?? 0);
-  $foodDue = (float)($folio['food_balance'] ?? 0);
-  $extraDue = (float)($folio['extra_services_balance'] ?? 0);
+  $netBalance = round((float)($folio['balance'] ?? 0), 0);
+  $roomDue = round((float)($folio['room_balance'] ?? 0), 0);
+  $foodDue = round((float)($folio['food_balance'] ?? 0), 0);
+  $extraDue = round((float)($folio['extra_services_balance'] ?? 0), 0);
   $isCheckedOut = ($folio['status'] ?? '') === 'Checked Out';
   $isSettled = $netBalance <= 0.01 || ($folio['status'] ?? '') === 'Settlement Done';
   $gstPct = (float)($folio['gst_percentage'] ?? 0);
@@ -232,18 +232,43 @@
         </div>
 
         <!-- Settlements & Room Transfer History -->
-        @if(count($settlements) > 0 || count($transfers) > 0)
+        @if(count($settlements) > 0 || ($folio['advance_amount'] ?? 0) > 0 || count($transfers) > 0)
           <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs space-y-3">
             <h2 class="text-xs font-black text-slate-700 uppercase tracking-wider m-0 pb-2 border-b border-slate-100 flex items-center gap-2">
-              <i class="fa-solid fa-clock-rotate-left text-slate-500"></i> Settlements &amp; Room Transfer History
+              <i class="fa-solid fa-clock-rotate-left text-slate-500"></i> Settlements &amp; Payment Receipts
             </h2>
+            @if(($folio['advance_amount'] ?? 0) > 0)
+              <div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-100 gap-2">
+                <div>
+                  <span class="font-mono font-bold text-indigo-800">ADVANCE</span>
+                  <span class="text-slate-400 ml-1.5">(Check-In Advance &bull; {{ $folio['checkin_date_fmt'] ?? '' }})</span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="font-mono font-bold text-emerald-700">₹ {{ number_format(round($folio['advance_amount'] ?? 0), 0) }}</span>
+                  <button type="button"
+                          onclick="printPartialPaymentReceipt({ settlement_number: 'ADV-{{ $folio['reserve_id'] }}', payment_mode: 'Advance Deposit', date: '{{ $folio['checkin_date_fmt'] ?? '' }}', paid_amount: {{ round($folio['advance_amount'] ?? 0) }}, remarks: 'Check-In Advance Deposit' })"
+                          class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-indigo-600 text-slate-600 hover:text-white inline-flex items-center justify-center transition-colors cursor-pointer"
+                          title="Print Receipt for this Payment">
+                    <i class="fa-solid fa-print text-[11px]"></i>
+                  </button>
+                </div>
+              </div>
+            @endif
             @foreach($settlements as $s)
-              <div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-100 last:border-0">
+              <div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-100 last:border-0 gap-2">
                 <div>
                   <span class="font-mono font-bold text-slate-800">{{ $s['settlement_number'] }}</span>
                   <span class="text-slate-400 ml-1.5">({{ $s['payment_mode'] }} &bull; {{ $s['date'] }})</span>
                 </div>
-                <span class="font-mono font-bold text-emerald-700">₹ {{ number_format($s['paid_amount'] ?? 0, 2) }}</span>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="font-mono font-bold text-emerald-700">₹ {{ number_format(round($s['paid_amount'] ?? 0), 0) }}</span>
+                  <button type="button"
+                          onclick="printPartialPaymentReceipt(@js($s))"
+                          class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-indigo-600 text-slate-600 hover:text-white inline-flex items-center justify-center transition-colors cursor-pointer"
+                          title="Print Receipt for this Payment">
+                    <i class="fa-solid fa-print text-[11px]"></i>
+                  </button>
+                </div>
               </div>
             @endforeach
             @foreach($transfers as $t)
@@ -371,7 +396,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
                 <label class="block text-[10px] font-extrabold text-slate-500 uppercase mb-1">Amount (₹)</label>
-                <input type="number" step="0.01" min="0.01" id="fv-settle-amount" value="{{ number_format($netBalance, 2, '.', '') }}" class="w-full px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50/40 font-mono font-black text-sm text-slate-900 focus:outline-none focus:border-emerald-600">
+                <input type="number" step="1" min="1" id="fv-settle-amount" value="{{ round($netBalance, 0) }}" class="w-full px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50/40 font-mono font-black text-sm text-slate-900 focus:outline-none focus:border-emerald-600">
               </div>
               <div>
                 <label class="block text-[10px] font-extrabold text-slate-500 uppercase mb-1">Payment Mode</label>
@@ -427,6 +452,25 @@
 @push('scripts')
 <script>
   const viewFolioData = @json($folio);
+
+  function printPartialPaymentReceipt(paymentObj) {
+    if (!viewFolioData || typeof window.buildPartialPaymentReceiptDocument !== 'function') return;
+    const built = window.buildPartialPaymentReceiptDocument(viewFolioData, paymentObj);
+    let iframe = document.getElementById('folio-print-frame');
+    if (iframe) iframe.remove();
+    iframe = document.createElement('iframe');
+    iframe.id = 'folio-print-frame';
+    iframe.style.cssText = 'position:fixed;top:-9999px;left:-9999px;width:1px;height:1px;border:none;opacity:0;';
+    document.body.appendChild(iframe);
+    const doc = iframe.contentWindow.document;
+    doc.open();
+    doc.write('<!DOCTYPE html><html><' + 'head><title>Payment Receipt</title><style>' + built.styles + '</style></' + 'head><' + 'body>' + built.html + '</' + 'body></html>');
+    doc.close();
+    setTimeout(() => {
+      try { iframe.contentWindow.focus(); iframe.contentWindow.print(); } catch (err) { console.error(err); }
+      setTimeout(() => { if (iframe && iframe.parentNode) iframe.parentNode.removeChild(iframe); }, 2500);
+    }, 200);
+  }
 
   function printViewPageBill(mode = 'combined') {
     if (!viewFolioData || typeof window.buildSagarSonnetBillDocument !== 'function') return;

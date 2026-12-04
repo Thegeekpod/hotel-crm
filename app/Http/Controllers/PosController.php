@@ -666,7 +666,7 @@ class PosController extends Controller
             $taxableSubtotal = max(0, $subtotal - $discountAmount);
             $taxRate = (float) AppSetting::get('default_gst_pos', 5.00);
             $taxAmount = round($taxableSubtotal * ($taxRate / 100), 2);
-            $totalAmount = round($taxableSubtotal + $taxAmount, 2);
+            $totalAmount = round($taxableSubtotal + $taxAmount, 0);
 
             // Determine KOT sequence for this table
             $kotSequence = 1;
@@ -1020,7 +1020,7 @@ class PosController extends Controller
             $taxableSubtotal = max(0, $subtotal - $discountAmount);
             $taxRate = (float) AppSetting::get('default_gst_pos', 5.00);
             $taxAmount = round($taxableSubtotal * ($taxRate / 100), 2);
-            $totalAmount = round($taxableSubtotal + $taxAmount, 2);
+            $totalAmount = round($taxableSubtotal + $taxAmount, 0);
 
             $foodAdvImpact = null;
             $advanceCoveredAmount = 0.00;
@@ -1031,9 +1031,9 @@ class PosController extends Controller
                 if ($foodAdvImpact && $foodAdvImpact['has_food_advance']) {
                     $taxRate = $foodAdvImpact['gst_rate'];
                     $taxAmount = $foodAdvImpact['gst_amount'];
-                    $totalAmount = round($taxableSubtotal + $taxAmount, 2);
-                    $advanceCoveredAmount = $foodAdvImpact['covered_amount'];
-                    $folioChargedAmount = $foodAdvImpact['charged_total'];
+                    $totalAmount = round($taxableSubtotal + $taxAmount, 0);
+                    $advanceCoveredAmount = round($foodAdvImpact['covered_amount'], 0);
+                    $folioChargedAmount = round($foodAdvImpact['charged_total'], 0);
                 }
             }
 

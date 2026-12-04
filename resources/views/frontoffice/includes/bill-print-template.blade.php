@@ -12,8 +12,8 @@
       if (str === null || str === undefined) return '';
       return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m]));
     };
-    const r2 = (n) => Math.round((Number(n || 0) + Number.EPSILON) * 100) / 100;
-    const fmt = (num) => r2(num).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const r2 = (n) => Math.round(Number(n || 0));
+    const fmt = (num) => r2(num).toLocaleString('en-IN');
 
     const numberToWordsINR = (num) => {
       const n = Math.round(Number(num || 0));
@@ -577,6 +577,128 @@
       @media print { body { padding: 0; } }
     `;
 
+    return { html, styles };
+  };
+
+  /**
+   * Partial / Advance Payment Receipt Builder (Normal Black & White + Logo)
+   */
+  window.buildPartialPaymentReceiptDocument = function (f, payment) {
+    const esc = (str) => {
+      if (str === null || str === undefined) return '';
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m]));
+    };
+    const r0 = (n) => Math.round(Number(n || 0));
+    const fmt = (num) => r0(num).toLocaleString('en-IN');
+    const numberToWordsINR = (num) => {
+      const n = r0(num);
+      if (n <= 0) return 'Rupees Zero Only';
+      const a = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+      const b = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+      const two = (v) => v < 20 ? a[v] : b[Math.floor(v / 10)] + (v % 10 ? ' ' + a[v % 10] : '');
+      const three = (v) => (Math.floor(v / 100) ? a[Math.floor(v / 100)] + ' Hundred' + (v % 100 ? ' ' : '') : '') + (v % 100 ? two(v % 100) : '');
+      let rem = n, parts = [];
+      const crore = Math.floor(rem / 10000000); rem %= 10000000;
+      const lakh = Math.floor(rem / 100000); rem %= 100000;
+      const thou = Math.floor(rem / 1000); rem %= 1000;
+      if (crore) parts.push(three(crore) + ' Crore');
+      if (lakh) parts.push(two(lakh) + ' Lakh');
+      if (thou) parts.push(two(thou) + ' Thousand');
+      if (rem) parts.push(three(rem));
+      return 'Rupees ' + parts.join(' ').trim() + ' Only';
+    };
+
+    const pg = f.primary_guest || {};
+    const roomNumbers = (f.rooms || []).map(r => r.room_number).filter(Boolean).join(', ') || '-';
+    const logoUrl = @json(asset('bill-logo.png'));
+    const preparedBy = @json(auth()->user()->name ?? 'Front Desk');
+    const paidAmt = r0(payment.paid_amount ?? payment.amount ?? 0);
+    const totalBill = r0(f.effective_payable !== undefined ? f.effective_payable : (f.payable_amount || 0));
+    const remBal = r0(f.balance || 0);
+
+    const html = `
+      <div class="rcp-wrap">
+        <div class="rcp-head">
+          <img src="${logoUrl}" alt="Logo" class="rcp-logo">
+          <div class="rcp-title-blk">
+            <div class="h-name">HOTEL SAGAR SONNET</div>
+            <div style="font-weight:700;">A unit of Narshima Infrastructure Inn Pvt.Ltd</div>
+            <div>H.P.L.Link Road, Manjushree, Basudevpur, Haldia, Purba Medinipur - 721602</div>
+            <div>Phone : 9564900677 / 377 / 277 &bull; GST # 19AAHCN4907F1ZD</div>
+          </div>
+          <div style="width:64px;"></div>
+        </div>
+
+        <div class="rcp-bar">
+          <span>PAYMENT RECEIPT</span>
+          <span>${esc(payment.settlement_number || 'RECEIPT')}</span>
+        </div>
+
+        <table class="rcp-meta">
+          <tr>
+            <td class="lbl">Guest Name</td><td>: <strong>${esc(pg.name || 'Guest')}</strong></td>
+            <td class="lbl">Receipt Date</td><td>: ${esc(payment.date || '')} ${esc(payment.time || '')}</td>
+          </tr>
+          <tr>
+            <td class="lbl">Room No</td><td>: <strong>${esc(roomNumbers)}</strong></td>
+            <td class="lbl">Folio / Ref #</td><td>: ${esc(f.folio_number || f.reserve_id || '')}</td>
+          </tr>
+          <tr>
+            <td class="lbl">Payment Mode</td><td>: <strong>${esc(payment.payment_mode || 'Cash')}</strong></td>
+            <td class="lbl">Txn / Ref</td><td>: ${esc(payment.txn_id || '-')}</td>
+          </tr>
+        </table>
+
+        <table class="rcp-tbl">
+          <thead>
+            <tr>
+              <th>Description</th>
+              <th class="num" style="width:140px;">Amount (₹)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Part / Settlement Payment Received (${esc(payment.payment_mode || 'Cash')})${payment.remarks ? ' - ' + esc(payment.remarks) : ''}</td>
+              <td class="num"><strong>₹ ${fmt(paidAmt)}</strong></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="rcp-sum">
+          <div><strong>Amount in Words:</strong> ${numberToWordsINR(paidAmt)}</div>
+          <div style="text-align:right;">
+            <div>Total Folio Bill: <strong>₹ ${fmt(totalBill)}</strong></div>
+            <div>Current Balance Due: <strong>₹ ${fmt(remBal)}</strong></div>
+          </div>
+        </div>
+
+        <div class="rcp-sign">
+          <div>Prepared By: ${esc(preparedBy)}</div>
+          <div>GUEST SIGNATURE</div>
+          <div>CASHIER / FO SIGNATURE</div>
+        </div>
+      </div>
+    `;
+
+    const styles = `
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      @page { size: A4 portrait; margin: 12mm 14mm; }
+      body { font-family: Arial, Helvetica, sans-serif; color: #000; background: #fff; font-size: 11px; line-height: 1.45; }
+      .rcp-wrap { width: 100%; max-width: 740px; margin: 0 auto; border: 1px solid #000; padding: 14px; }
+      .rcp-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+      .rcp-logo { width: 64px; height: 64px; object-fit: contain; }
+      .rcp-title-blk { flex: 1; text-align: center; font-size: 10px; }
+      .rcp-title-blk .h-name { font-size: 15px; font-weight: 700; }
+      .rcp-bar { display: flex; justify-content: space-between; border-top: 1px solid #000; border-bottom: 1px solid #000; padding: 4px 6px; font-weight: 700; font-size: 11.5px; margin-bottom: 10px; }
+      .rcp-meta { width: 100%; border-collapse: collapse; font-size: 10.5px; margin-bottom: 12px; }
+      .rcp-meta td { padding: 2px 4px; }
+      .rcp-meta td.lbl { width: 95px; font-weight: 700; }
+      .rcp-tbl { width: 100%; border-collapse: collapse; font-size: 11px; margin-bottom: 10px; }
+      .rcp-tbl th, .rcp-tbl td { border: 1px solid #000; padding: 6px 8px; text-align: left; }
+      .rcp-tbl th.num, .rcp-tbl td.num { text-align: right; font-variant-numeric: tabular-nums; }
+      .rcp-sum { display: flex; justify-content: space-between; gap: 12px; font-size: 10.5px; padding: 6px 0; border-bottom: 1px dashed #000; margin-bottom: 24px; }
+      .rcp-sign { display: flex; justify-content: space-between; font-size: 10px; font-weight: 700; padding-top: 12px; }
+    `;
     return { html, styles };
   };
 </script>

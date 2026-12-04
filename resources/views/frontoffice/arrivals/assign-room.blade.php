@@ -1,0 +1,581 @@
+@extends('frontoffice.layouts.app')
+
+@section('title', 'Assign Room to Guest - ' . ($assignData['guest_name'] ?? 'Arrival'))
+
+@section('content')
+@php
+  $d = $assignData;
+  $hasPriv = !empty($d['has_privilege_card']) || !empty($d['privilege_card_no']);
+@endphp
+<main class="flex-1 w-full p-3 sm:p-4 lg:p-5 flex flex-col gap-4 pms-main-viewport">
+  <div class="w-full flex flex-col gap-4 pms-page-container">
+
+    <!-- Top Header Banner -->
+    <div class="bg-gradient-to-r from-indigo-700 via-indigo-800 to-indigo-900 text-white rounded-2xl p-4 sm:p-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="{{ route('frontoffice.arrivals') }}" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-all shrink-0" title="Back to Arrivals">
+          <i class="fa-solid fa-arrow-left"></i>
+        </a>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-black text-white m-0 truncate">Assign Room to Guest: {{ $d['guest_name'] ?? 'Guest' }}</h1>
+            <span class="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-900 text-[10px] font-black uppercase">Arrival</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-white/20 text-white text-[11px] font-mono font-bold">{{ $d['reserve_id'] ?? '-' }}</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-white/20 text-white text-[11px] font-mono">{{ $d['folio_number'] ?: '-' }}</span>
+          </div>
+          <p class="text-xs text-indigo-100 font-medium mt-0.5 m-0">
+            Stay: {{ $d['checkin_date'] ?? '' }} &rarr; {{ $d['checkout_date'] ?? '' }} ({{ $d['nights'] ?? 1 }} {{ ($d['nights'] ?? 1) == 1 ? 'Night' : 'Nights' }})
+          </p>
+        </div>
+      </div>
+
+      <a href="{{ route('frontoffice.arrivals') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-bold transition-all">
+        <i class="fa-solid fa-arrow-left"></i> Back to Arrivals
+      </a>
+    </div>
+
+    <!-- 2-Column Responsive Layout -->
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(360px, 1fr)); gap:16px; align-items:start;">
+
+      <!-- LEFT COLUMN: Room, Tariff, Meal Plan, Privilege Card, Discount, GST, Advance -->
+      <div class="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-xs space-y-4">
+        <div class="pb-3 border-b border-slate-100 flex items-center justify-between">
+          <h2 class="text-xs font-black text-slate-800 uppercase tracking-wider m-0 flex items-center gap-2">
+            <i class="fa-solid fa-hotel text-indigo-600"></i> Room Allocation &amp; Arrival Details
+          </h2>
+          <span id="assign-room-count-badge" class="text-[10px] text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full font-bold">Loading...</span>
+        </div>
+
+        <input type="hidden" id="assign-booking-id" value="{{ $d['booking_id'] }}">
+
+        <!-- Row 1: Room Category & Vacant Room -->
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px;">
+          <div>
+            <label for="assign-category-select" class="block text-[11px] font-black text-slate-600 uppercase tracking-wider mb-1.5">
+              Room Category
+            </label>
+            <select id="assign-category-select" class="w-full h-10 px-3 text-xs font-bold rounded-xl border border-slate-300 bg-white text-slate-900 focus:border-indigo-500 outline-none cursor-pointer" onchange="onAssignCategorySelectChange()">
+              <option value="">-- All Categories --</option>
+              @foreach($d['categories'] ?? [] as $cat)
+                <option value="{{ $cat['id'] }}" {{ (string)($d['current_category_id'] ?? '') === (string)$cat['id'] ? 'selected' : '' }}>{{ $cat['name'] }}</option>
+              @endforeach
+            </select>
+          </div>
+
+          <div>
+            <label for="assign-room-select" class="block text-[11px] font-black text-slate-600 uppercase tracking-wider mb-1.5">
+              Choose Vacant Room
+            </label>
+            <select id="assign-room-select" class="w-full h-10 px-3 text-xs font-bold rounded-xl border border-slate-300 bg-white text-slate-900 focus:border-indigo-500 outline-none cursor-pointer" onchange="onAssignRoomSelectChange()">
+              <option value="">-- Choose Vacant Room --</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Row 2: Per-Night Room Rent & Meal Plan -->
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px;">
+          <div>
+            <label for="assign-room-rate-input" class="block text-[11px] font-black text-slate-600 uppercase tracking-wider mb-1.5 flex items-center justify-between">
+              <span>Per-Night Room Rent (₹)</span>
+              <span class="text-[9.5px] text-emerald-700 font-bold bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">Editable</span>
+            </label>
+            <div style="position:relative;">
+              <span style="position:absolute; left:12px; top:50%; transform:translateY(-50%); font-size:12px; font-weight:700; color:#64748b; pointer-events:none;">₹</span>
+              <input type="number" id="assign-room-rate-input" step="1" min="0" value="{{ round((float)($d['current_room_rate'] ?? 0)) }}" style="padding-left:28px;" class="w-full h-10 pr-3 text-xs font-mono font-black rounded-xl border border-slate-300 bg-white text-slate-900 focus:border-emerald-500 outline-none" oninput="onAssignRateOrPlanChange()">
+            </div>
+          </div>
+
+          <div>
+            <label for="assign-plan-select" class="block text-[11px] font-black text-slate-600 uppercase tracking-wider mb-1.5 flex items-center justify-between">
+              <span>Meal Plan</span>
+              <span id="assign-plan-rate-label" class="text-[10px] font-bold font-mono text-orange-700">+₹ 0 / night</span>
+            </label>
+            <select id="assign-plan-select" class="w-full h-10 px-3 text-xs font-bold rounded-xl border border-slate-300 bg-white text-slate-900 focus:border-orange-500 outline-none cursor-pointer" onchange="onAssignRateOrPlanChange()">
+              <option value="" data-price="0">None / Room Only (EP) - ₹ 0</option>
+              @foreach($d['plans'] ?? [] as $pl)
+                <option value="{{ $pl['id'] }}" data-price="{{ (float)$pl['price'] }}" {{ (string)($d['plan_id'] ?? '') === (string)$pl['id'] ? 'selected' : '' }}>
+                  {{ $pl['plan_name'] }} (₹ {{ number_format(round((float)$pl['price'])) }}/night)
+                </option>
+              @endforeach
+            </select>
+          </div>
+        </div>
+
+        <!-- Privilege Card Section -->
+        <div class="bg-emerald-50/60 border border-emerald-200 rounded-xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <label class="inline-flex items-center gap-2 text-xs font-extrabold text-emerald-900 cursor-pointer">
+              <input type="checkbox" id="assign-has-privilege" class="w-4 h-4 accent-emerald-600 cursor-pointer" {{ $hasPriv ? 'checked' : '' }} onchange="toggleAssignPrivilegeBox()">
+              <span><i class="fa-solid fa-crown text-amber-500 mr-1"></i> Has Privilege Card (Room &amp; Food Discount)</span>
+            </label>
+            <span class="text-[10px] font-bold text-emerald-700 uppercase">Membership</span>
+          </div>
+
+          <div id="assign-privilege-box" class="{{ $hasPriv ? '' : 'hidden' }} space-y-2.5 pt-2 border-t border-emerald-200/70">
+            <div class="flex items-center gap-2">
+              <input type="text" id="assign-priv-no" value="{{ $d['privilege_card_no'] ?? '' }}" placeholder="Enter Privilege Card # or Phone..." class="flex-1 h-9 px-3 text-xs font-mono font-bold rounded-lg border border-emerald-300 bg-white focus:outline-none focus:border-emerald-600">
+              <button type="button" onclick="lookupAssignPrivilege()" class="h-9 px-3.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer shrink-0">
+                <i class="fa-solid fa-magnifying-glass mr-1"></i> Lookup
+              </button>
+            </div>
+
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px;">
+              <div>
+                <label class="block text-[10px] font-bold text-emerald-800 uppercase mb-1">Room Discount</label>
+                <div class="flex items-center gap-1.5">
+                  <select id="assign-priv-room-type" class="h-9 px-2 text-xs font-bold rounded-lg border border-emerald-300 bg-white" onchange="syncPrivilegeRoomDiscount()">
+                    <option value="percentage" {{ ($d['privilege_room_discount_type'] ?? 'percentage') === 'percentage' ? 'selected' : '' }}>%</option>
+                    <option value="amount" {{ ($d['privilege_room_discount_type'] ?? '') === 'amount' ? 'selected' : '' }}>₹</option>
+                  </select>
+                  <input type="number" id="assign-priv-room-val" min="0" step="any" value="{{ $d['privilege_room_discount_value'] ?? 0 }}" class="w-full h-9 px-2.5 text-xs font-mono font-bold rounded-lg border border-emerald-300 bg-white" oninput="syncPrivilegeRoomDiscount()">
+                </div>
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-emerald-800 uppercase mb-1">Food Discount</label>
+                <div class="flex items-center gap-1.5">
+                  <select id="assign-priv-food-type" class="h-9 px-2 text-xs font-bold rounded-lg border border-emerald-300 bg-white" onchange="calculateAssignBilling()">
+                    <option value="percentage" {{ ($d['privilege_food_discount_type'] ?? 'percentage') === 'percentage' ? 'selected' : '' }}>%</option>
+                    <option value="amount" {{ ($d['privilege_food_discount_type'] ?? '') === 'amount' ? 'selected' : '' }}>₹</option>
+                  </select>
+                  <input type="number" id="assign-priv-food-val" min="0" step="any" value="{{ $d['privilege_food_discount_value'] ?? 0 }}" class="w-full h-9 px-2.5 text-xs font-mono font-bold rounded-lg border border-emerald-300 bg-white" oninput="calculateAssignBilling()">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Discount, Inc/Excl GST, Advance & Remarks -->
+        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-4 space-y-3">
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px;">
+            <div>
+              <label class="block text-[11px] font-black text-slate-600 uppercase tracking-wider mb-1.5">Room Discount</label>
+              <div class="flex items-center gap-1.5">
+                <select id="assign-disc-mode" class="h-9.5 px-2.5 text-xs font-bold rounded-lg border border-slate-300 bg-white" onchange="calculateAssignBilling()">
+                  <option value="pct" {{ ($d['discount_percentage'] ?? 0) > 0 ? 'selected' : '' }}>%</option>
+                  <option value="amt" {{ ($d['discount_percentage'] ?? 0) <= 0 && ($d['discount_amount'] ?? 0) > 0 ? 'selected' : '' }}>₹</option>
+                </select>
+                <input type="number" id="assign-discount-input" min="0" step="any" value="{{ ($d['discount_percentage'] ?? 0) > 0 ? $d['discount_percentage'] : round((float)($d['discount_amount'] ?? 0)) }}" class="w-full h-9.5 px-3 text-xs font-mono font-bold rounded-lg border border-slate-300 bg-white" oninput="calculateAssignBilling()">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-black text-slate-600 uppercase tracking-wider mb-1.5">GST Mode</label>
+              <div class="flex items-center gap-1.5">
+                <label class="flex-1 flex items-center justify-center gap-1.5 h-9.5 px-2 rounded-lg border border-slate-300 bg-white text-xs font-bold cursor-pointer">
+                  <input type="radio" name="assign_gst_type" id="assign-gst-inc" value="inclusive" {{ ($d['gst_type'] ?? 'exclusive') === 'inclusive' ? 'checked' : '' }} onchange="calculateAssignBilling()"> Inc. GST
+                </label>
+                <label class="flex-1 flex items-center justify-center gap-1.5 h-9.5 px-2 rounded-lg border border-slate-300 bg-white text-xs font-bold cursor-pointer">
+                  <input type="radio" name="assign_gst_type" id="assign-gst-excl" value="exclusive" {{ ($d['gst_type'] ?? 'exclusive') !== 'inclusive' ? 'checked' : '' }} onchange="calculateAssignBilling()"> Excl. GST
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:12px;">
+            <div>
+              <label class="block text-[11px] font-black text-slate-600 uppercase tracking-wider mb-1">GST Percentage</label>
+              <select id="assign-gst-select" class="w-full h-9.5 px-3 text-xs font-bold rounded-lg border border-slate-300 bg-white" onchange="calculateAssignBilling()">
+                <option value="0" data-id="">0% GST (Exempt)</option>
+                @foreach($d['gst_percentages'] ?? [] as $g)
+                  <option value="{{ (float)$g['gst_percentage'] }}" data-id="{{ $g['id'] }}" {{ (float)($d['gst_percentage'] ?? 0) == (float)$g['gst_percentage'] ? 'selected' : '' }}>
+                    {{ (float)$g['gst_percentage'] }}% GST
+                  </option>
+                @endforeach
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-black text-slate-600 uppercase tracking-wider mb-1">Advance Amount (₹)</label>
+              <input type="number" id="assign-advance-input" min="0" step="1" value="{{ round((float)($d['advance_amount'] ?? 0)) }}" class="w-full h-9.5 px-3 text-xs font-mono font-bold rounded-lg border border-slate-300 bg-white" oninput="calculateAssignBilling()">
+            </div>
+            <div>
+              <label class="block text-[11px] font-black text-slate-600 uppercase tracking-wider mb-1">Remarks</label>
+              <input type="text" id="assign-remarks-input" value="{{ $d['remarks'] ?? '' }}" placeholder="Notes / Txn Ref..." class="w-full h-9.5 px-3 text-xs font-medium rounded-lg border border-slate-300 bg-white">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: Billing Breakdown & Actions -->
+      <div class="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-xs space-y-4">
+        <div class="pb-3 border-b border-slate-100 flex items-center justify-between">
+          <h2 class="text-xs font-black text-indigo-900 uppercase tracking-wider m-0 flex items-center gap-2">
+            <i class="fa-solid fa-receipt text-indigo-600"></i> Arrival Billing &amp; Tax Breakdown
+          </h2>
+          <span id="assign-calc-rate-label" class="text-indigo-700 font-mono font-extrabold text-xs">₹ 0 / night</span>
+        </div>
+
+        <div class="space-y-2 text-xs">
+          <div class="flex justify-between items-center">
+            <span class="text-slate-600">Room Rent Tariff (<span id="assign-calc-nights">{{ $d['nights'] ?? 1 }}</span>N):</span>
+            <strong id="assign-calc-tariff" class="font-mono text-slate-900">₹ 0</strong>
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="text-slate-600">Meal Plan (<span id="assign-calc-plan-name">None</span>):</span>
+            <strong id="assign-calc-meal" class="font-mono text-orange-700">+ ₹ 0</strong>
+          </div>
+          <div class="flex justify-between items-center pt-1.5 border-t border-slate-200/60 font-semibold text-slate-700">
+            <span>Subtotal (Room + Meal):</span>
+            <strong id="assign-calc-subtotal" class="font-mono">₹ 0</strong>
+          </div>
+          <div id="assign-calc-disc-row" class="flex justify-between items-center text-emerald-700 hidden">
+            <span>Less Room Discount:</span>
+            <strong id="assign-calc-discount" class="font-mono">- ₹ 0</strong>
+          </div>
+
+          <div id="assign-calc-food-priv-row" class="flex justify-between items-center text-amber-700 font-bold hidden">
+            <span><i class="fa-solid fa-crown text-amber-500 mr-1"></i> Privilege Food Discount:</span>
+            <strong id="assign-calc-food-priv" class="font-mono">-</strong>
+          </div>
+
+          <div class="bg-indigo-50/50 border border-indigo-100 rounded-xl p-3 space-y-1.5">
+            <div class="flex justify-between items-center text-indigo-950 font-bold text-xs">
+              <span>CGST (<span id="assign-calc-cgst-pct">0</span>%):</span>
+              <strong id="assign-calc-cgst" class="font-mono text-indigo-800">+ ₹ 0</strong>
+            </div>
+            <div class="flex justify-between items-center text-indigo-950 font-bold text-xs">
+              <span>SGST (<span id="assign-calc-sgst-pct">0</span>%):</span>
+              <strong id="assign-calc-sgst" class="font-mono text-indigo-800">+ ₹ 0</strong>
+            </div>
+            <div class="flex justify-between items-center text-[11px] text-slate-500 pt-1 border-t border-indigo-100">
+              <span>Total GST (<span id="assign-calc-gst-pct">0</span>% <span id="assign-calc-gst-mode">Excl.</span>):</span>
+              <strong id="assign-calc-gst" class="font-mono text-indigo-900">+ ₹ 0</strong>
+            </div>
+          </div>
+
+          <div class="flex justify-between items-center pt-2 border-t border-indigo-200 text-sm font-black text-indigo-950">
+            <span>Grand Total Net Payable:</span>
+            <strong id="assign-calc-payable" class="font-mono text-indigo-700 text-base">₹ 0</strong>
+          </div>
+          <div class="flex justify-between items-center text-xs font-bold text-emerald-700">
+            <span>Less Advance Paid:</span>
+            <strong id="assign-calc-advance" class="font-mono">- ₹ 0</strong>
+          </div>
+          <div class="flex justify-between items-center pt-2 border-t border-slate-200 text-sm font-black text-rose-700">
+            <span>Net Balance Due:</span>
+            <strong id="assign-calc-balance" class="font-mono text-base">₹ 0</strong>
+          </div>
+        </div>
+
+        <div class="bg-indigo-50/70 border border-indigo-200/80 rounded-xl p-3 text-[11px] text-indigo-950 flex items-start gap-2">
+          <i class="fa-solid fa-circle-info text-indigo-600 mt-0.5 shrink-0"></i>
+          <div>You can select only a <strong>Room Category</strong> and save pricing without choosing a room number, or allocate a vacant room and Check In immediately.</div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-slate-100">
+          <a href="{{ route('frontoffice.arrivals') }}" class="h-10 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold inline-flex items-center">Cancel</a>
+          <button type="button" id="btn-assign-room-only" onclick="submitRoomAssignmentPage('Confirmed')" class="h-10 px-4 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-save"></i> Save Category / Room Only
+          </button>
+          <button type="button" id="btn-assign-and-checkin" onclick="submitRoomAssignmentPage('Checked In')" class="h-10 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold inline-flex items-center gap-1.5 shadow-sm cursor-pointer {{ $autoCheckIn ? 'ring-2 ring-amber-400' : '' }}">
+            <i class="fa-solid fa-door-open"></i> Assign Room &amp; Check In
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</main>
+@endsection
+
+@push('scripts')
+<script>
+  const currentAssignData = @json($assignData);
+
+  function toggleAssignPrivilegeBox() {
+    const chk = document.getElementById('assign-has-privilege');
+    const box = document.getElementById('assign-privilege-box');
+    if (chk && box) {
+      box.classList.toggle('hidden', !chk.checked);
+    }
+    calculateAssignBilling();
+  }
+
+  async function lookupAssignPrivilege() {
+    const code = document.getElementById('assign-priv-no')?.value?.trim();
+    if (!code) {
+      Swal.fire({ icon: 'warning', title: 'Card # Required', text: 'Please enter Privilege Card number or mobile.' });
+      return;
+    }
+    try {
+      const res = await fetch(`{{ route('frontoffice.reserve.lookup-privilege') }}?privilege_number=${encodeURIComponent(code)}`, {
+        headers: { 'Accept': 'application/json' }
+      });
+      const data = await res.json();
+      if (data.success && data.member) {
+        const m = data.member;
+        document.getElementById('assign-priv-no').value = m.privilege_number || code;
+        document.getElementById('assign-priv-room-type').value = m.room_discount_type || 'percentage';
+        document.getElementById('assign-priv-room-val').value = m.room_discount_value || 0;
+        document.getElementById('assign-priv-food-type').value = m.food_discount_type || 'percentage';
+        document.getElementById('assign-priv-food-val').value = m.food_discount_value || 0;
+        syncPrivilegeRoomDiscount();
+        Swal.fire({ icon: 'success', title: 'Privilege Applied!', text: `Card ${m.privilege_number} loaded.`, timer: 1400, showConfirmButton: false });
+      } else {
+        Swal.fire({ icon: 'info', title: 'Not Found', text: data.message || 'Privilege card not found. You can still enter discounts manually.' });
+      }
+    } catch (e) {
+      Swal.fire({ icon: 'error', title: 'Error', text: 'Failed to lookup privilege card.' });
+    }
+  }
+
+  function syncPrivilegeRoomDiscount() {
+    const chk = document.getElementById('assign-has-privilege');
+    if (chk && chk.checked) {
+      const rType = document.getElementById('assign-priv-room-type')?.value || 'percentage';
+      const rVal = parseFloat(document.getElementById('assign-priv-room-val')?.value || 0);
+      if (rVal > 0) {
+        document.getElementById('assign-disc-mode').value = rType === 'amount' ? 'amt' : 'pct';
+        document.getElementById('assign-discount-input').value = rVal;
+      }
+    }
+    calculateAssignBilling();
+  }
+
+  function renderAssignRoomOptions(categoryId = '') {
+    const roomSelect = document.getElementById('assign-room-select');
+    const countBadge = document.getElementById('assign-room-count-badge');
+    if (!roomSelect || !currentAssignData) return;
+
+    roomSelect.innerHTML = '<option value="">-- Choose Vacant Room --</option>';
+    let rooms = currentAssignData.available_rooms || [];
+    if (categoryId) {
+      rooms = rooms.filter(r => String(r.category_id) === String(categoryId));
+    }
+
+    if (currentAssignData.current_room_id && (!categoryId || String(currentAssignData.current_category_id) === String(categoryId))) {
+      const exists = rooms.some(r => String(r.id) === String(currentAssignData.current_room_id));
+      if (!exists && currentAssignData.current_room_number) {
+        const curOpt = document.createElement('option');
+        curOpt.value = currentAssignData.current_room_id;
+        curOpt.dataset.rate = currentAssignData.current_room_rate;
+        curOpt.dataset.categoryId = currentAssignData.current_category_id;
+        curOpt.textContent = `Room #${currentAssignData.current_room_number} (Assigned) • ₹ ${Math.round(Number(currentAssignData.current_room_rate || 0)).toLocaleString('en-IN')}/night`;
+        roomSelect.appendChild(curOpt);
+      }
+    }
+
+    if (rooms.length > 0) {
+      rooms.forEach(r => {
+        const opt = document.createElement('option');
+        opt.value = r.id;
+        opt.dataset.rate = r.rate;
+        opt.dataset.categoryId = r.category_id;
+        opt.textContent = `Room #${r.room_number} • Floor ${r.floor} • ${r.category} (₹ ${Math.round(Number(r.rate)).toLocaleString('en-IN')}/night)`;
+        roomSelect.appendChild(opt);
+      });
+      if (countBadge) countBadge.textContent = `${rooms.length} Rooms Available`;
+    } else {
+      roomSelect.innerHTML = '<option value="">No vacant rooms available</option>';
+      if (countBadge) countBadge.textContent = '0 Available';
+    }
+
+    if (currentAssignData.current_room_id) {
+      roomSelect.value = currentAssignData.current_room_id;
+    }
+  }
+
+  function onAssignCategorySelectChange() {
+    const catId = document.getElementById('assign-category-select')?.value || '';
+    renderAssignRoomOptions(catId);
+    const roomSelect = document.getElementById('assign-room-select');
+    if (roomSelect && roomSelect.value) {
+      onAssignRoomSelectChange();
+    } else {
+      const rateInput = document.getElementById('assign-room-rate-input');
+      if (rateInput && !(Number(currentAssignData.current_room_rate) > 0)) {
+        const firstRoom = (currentAssignData.available_rooms || []).find(r => !catId || String(r.category_id) === String(catId));
+        if (firstRoom) rateInput.value = Math.round(firstRoom.rate);
+      }
+      calculateAssignBilling();
+    }
+  }
+
+  function onAssignRoomSelectChange() {
+    const roomSelect = document.getElementById('assign-room-select');
+    const opt = roomSelect?.options[roomSelect.selectedIndex];
+    if (opt && opt.value) {
+      const rateInput = document.getElementById('assign-room-rate-input');
+      if (rateInput && opt.dataset.rate && !(Number(currentAssignData.current_room_rate) > 0) && !(Number(rateInput.value) > 0)) {
+        rateInput.value = Math.round(opt.dataset.rate);
+      }
+      if (opt.dataset.categoryId) {
+        const catSelect = document.getElementById('assign-category-select');
+        if (catSelect && !catSelect.value) catSelect.value = opt.dataset.categoryId;
+      }
+    }
+    calculateAssignBilling();
+  }
+
+  function onAssignRateOrPlanChange() {
+    const planSelect = document.getElementById('assign-plan-select');
+    const planRateLabel = document.getElementById('assign-plan-rate-label');
+    if (planSelect && planRateLabel) {
+      const opt = planSelect.options[planSelect.selectedIndex];
+      const p = Math.round(parseFloat(opt?.dataset?.price) || 0);
+      planRateLabel.textContent = `+₹ ${p.toLocaleString('en-IN')} / night`;
+    }
+    calculateAssignBilling();
+  }
+
+  function calculateAssignBilling() {
+    const roomRate = Math.round(parseFloat(document.getElementById('assign-room-rate-input')?.value) || 0);
+    const nights = currentAssignData.nights || 1;
+    const roomTariff = Math.round(roomRate * nights);
+
+    const planSelect = document.getElementById('assign-plan-select');
+    let planPrice = 0, planName = 'Room Only (EP)';
+    if (planSelect && planSelect.selectedIndex >= 0) {
+      const opt = planSelect.options[planSelect.selectedIndex];
+      planPrice = Math.round(parseFloat(opt.dataset.price) || 0);
+      planName = opt.text.split('(')[0].trim() || 'Room Only (EP)';
+    }
+    const mealPlanTotal = Math.round(planPrice * nights);
+    const subtotal = Math.round(roomTariff + mealPlanTotal);
+
+    const discMode = document.getElementById('assign-disc-mode')?.value || 'pct';
+    const discVal = parseFloat(document.getElementById('assign-discount-input')?.value || 0);
+    let discount = 0;
+    if (discVal > 0) {
+      discount = discMode === 'pct' ? Math.round((subtotal * discVal) / 100) : Math.min(subtotal, Math.round(discVal));
+    }
+    const taxable = Math.max(0, Math.round(subtotal - discount));
+
+    const gstType = document.getElementById('assign-gst-inc')?.checked ? 'inclusive' : 'exclusive';
+    const gstPct = parseFloat(document.getElementById('assign-gst-select')?.value || 0);
+    const halfPct = (gstPct / 2).toFixed(2).replace(/\.00$/, '');
+
+    let totalGst = 0, payable = taxable;
+    if (gstType === 'inclusive') {
+      payable = Math.round(taxable);
+      totalGst = gstPct > 0 ? Math.round(payable - (payable / (1 + (gstPct / 100)))) : 0;
+    } else {
+      totalGst = gstPct > 0 ? Math.round((taxable * gstPct) / 100) : 0;
+      payable = Math.round(taxable + totalGst);
+    }
+    const cgst = Math.round(totalGst / 2);
+    const sgst = Math.round(totalGst - cgst);
+
+    const advance = Math.round(parseFloat(document.getElementById('assign-advance-input')?.value || 0));
+    const balance = Math.max(0, Math.round(payable - advance));
+
+    document.getElementById('assign-calc-rate-label').textContent = `₹ ${roomRate.toLocaleString('en-IN')} / night`;
+    document.getElementById('assign-calc-nights').textContent = nights;
+    document.getElementById('assign-calc-tariff').textContent = `₹ ${roomTariff.toLocaleString('en-IN')}`;
+    document.getElementById('assign-calc-plan-name').textContent = planName;
+    document.getElementById('assign-calc-meal').textContent = `+ ₹ ${mealPlanTotal.toLocaleString('en-IN')}`;
+    document.getElementById('assign-calc-subtotal').textContent = `₹ ${subtotal.toLocaleString('en-IN')}`;
+
+    const discRow = document.getElementById('assign-calc-disc-row');
+    if (discRow) {
+      if (discount > 0) {
+        discRow.classList.remove('hidden');
+        document.getElementById('assign-calc-discount').textContent = `- ₹ ${discount.toLocaleString('en-IN')}`;
+      } else {
+        discRow.classList.add('hidden');
+      }
+    }
+
+    const foodPrivRow = document.getElementById('assign-calc-food-priv-row');
+    const hasPriv = document.getElementById('assign-has-privilege')?.checked;
+    const fVal = parseFloat(document.getElementById('assign-priv-food-val')?.value || 0);
+    const fType = document.getElementById('assign-priv-food-type')?.value || 'percentage';
+    if (foodPrivRow) {
+      if (hasPriv && fVal > 0) {
+        foodPrivRow.classList.remove('hidden');
+        document.getElementById('assign-calc-food-priv').textContent = fType === 'percentage' ? `${fVal}% Off on Food` : `₹ ${Math.round(fVal)} Off on Food`;
+      } else {
+        foodPrivRow.classList.add('hidden');
+      }
+    }
+
+    document.getElementById('assign-calc-cgst-pct').textContent = halfPct;
+    document.getElementById('assign-calc-sgst-pct').textContent = halfPct;
+    document.getElementById('assign-calc-gst-pct').textContent = gstPct;
+    document.getElementById('assign-calc-gst-mode').textContent = gstType === 'inclusive' ? 'Inc.' : 'Excl.';
+    document.getElementById('assign-calc-cgst').textContent = `+ ₹ ${cgst.toLocaleString('en-IN')}`;
+    document.getElementById('assign-calc-sgst').textContent = `+ ₹ ${sgst.toLocaleString('en-IN')}`;
+    document.getElementById('assign-calc-gst').textContent = `+ ₹ ${totalGst.toLocaleString('en-IN')}`;
+    document.getElementById('assign-calc-payable').textContent = `₹ ${payable.toLocaleString('en-IN')}`;
+    document.getElementById('assign-calc-advance').textContent = `- ₹ ${advance.toLocaleString('en-IN')}`;
+    document.getElementById('assign-calc-balance').textContent = `₹ ${balance.toLocaleString('en-IN')}`;
+  }
+
+  async function submitRoomAssignmentPage(status = 'Confirmed') {
+    const bookingId = document.getElementById('assign-booking-id').value;
+    const roomId = document.getElementById('assign-room-select')?.value || null;
+    const categoryId = document.getElementById('assign-category-select')?.value || null;
+    const roomRate = Math.round(parseFloat(document.getElementById('assign-room-rate-input')?.value) || 0);
+    const planId = document.getElementById('assign-plan-select')?.value || null;
+    const discMode = document.getElementById('assign-disc-mode')?.value || 'pct';
+    const discVal = parseFloat(document.getElementById('assign-discount-input')?.value || 0);
+    const gstType = document.getElementById('assign-gst-inc')?.checked ? 'inclusive' : 'exclusive';
+    const gstSel = document.getElementById('assign-gst-select');
+    const gstPct = parseFloat(gstSel?.value || 0);
+    const gstPctId = gstSel?.options[gstSel.selectedIndex]?.dataset?.id || null;
+    const advanceAmt = Math.round(parseFloat(document.getElementById('assign-advance-input')?.value || 0));
+    const remarks = document.getElementById('assign-remarks-input')?.value?.trim() || '';
+
+    const hasPriv = document.getElementById('assign-has-privilege')?.checked ? 1 : 0;
+    const privNo = document.getElementById('assign-priv-no')?.value?.trim() || '';
+    const privRoomType = document.getElementById('assign-priv-room-type')?.value || 'percentage';
+    const privRoomVal = parseFloat(document.getElementById('assign-priv-room-val')?.value || 0);
+    const privFoodType = document.getElementById('assign-priv-food-type')?.value || 'percentage';
+    const privFoodVal = parseFloat(document.getElementById('assign-priv-food-val')?.value || 0);
+
+    if (status === 'Checked In' && !roomId) {
+      Swal.fire({ icon: 'warning', title: 'Room Required', text: 'Please choose a vacant room to check in the guest!' });
+      return;
+    }
+
+    const btnOnly = document.getElementById('btn-assign-room-only');
+    const btnCheckin = document.getElementById('btn-assign-and-checkin');
+    if (btnOnly) btnOnly.disabled = true;
+    if (btnCheckin) btnCheckin.disabled = true;
+
+    try {
+      const res = await fetch(`{{ url('front-office/arrivals') }}/${bookingId}/assign-room`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          room_id: roomId,
+          category_id: categoryId,
+          room_rate: roomRate,
+          plan_id: planId,
+          gst_type: gstType,
+          gst_percentage: gstPct,
+          gst_percentage_id: gstPctId,
+          discount_percentage: discMode === 'pct' ? discVal : 0,
+          discount_amount: discMode === 'amt' ? discVal : 0,
+          advance_amount: advanceAmt,
+          remarks: remarks,
+          has_privilege_card: hasPriv,
+          privilege_card_no: privNo,
+          privilege_room_discount_type: privRoomType,
+          privilege_room_discount_value: privRoomVal,
+          privilege_food_discount_type: privFoodType,
+          privilege_food_discount_value: privFoodVal,
+          status: status
+        })
+      });
+      const data = await res.json();
+      if (data.success) {
+        Swal.fire({ icon: 'success', title: 'Success!', text: data.message }).then(() => {
+          window.location.href = '{{ route('frontoffice.arrivals') }}';
+        });
+      } else {
+        Swal.fire({ icon: 'error', title: 'Failed', text: data.message || data.error || 'Failed to assign room.' });
+      }
+    } catch (err) {
+      Swal.fire({ icon: 'error', title: 'Error', text: 'Network error during room assignment.' });
+    } finally {
+      if (btnOnly) btnOnly.disabled = false;
+      if (btnCheckin) btnCheckin.disabled = false;
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    renderAssignRoomOptions(document.getElementById('assign-category-select')?.value || '');
+    onAssignRateOrPlanChange();
+  });
+</script>
+@endpush

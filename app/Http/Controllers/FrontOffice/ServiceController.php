@@ -122,8 +122,8 @@ class ServiceController extends Controller
             }
 
             $taxRate = (float) AppSetting::get('default_gst_extra_services', 5.00);
-            $taxAmount = round($subtotal * ($taxRate / 100), 2);
-            $totalAmount = $subtotal + $taxAmount;
+            $taxAmount = round($subtotal * ($taxRate / 100), 0);
+            $totalAmount = round($subtotal + $taxAmount, 0);
 
             $order = RoomServiceOrder::create([
                 'order_number' => $orderNumber,

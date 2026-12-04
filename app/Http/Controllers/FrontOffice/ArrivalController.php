@@ -9,9 +9,11 @@ use App\Models\Company;
 use App\Models\IdCardType;
 use App\Models\ReservationMode;
 use App\Models\PaymentMode;
+use App\Models\GstPercentage;
 use App\Models\Plan;
 use App\Models\Guest;
 use App\Models\Booking;
+use App\Models\PrivilegeMember;
 use App\Models\Payment;
 use App\Models\Settlement;
 use App\Models\Checkout;
@@ -456,6 +458,11 @@ class ArrivalController extends Controller
         $dCheckout = Carbon::parse($checkoutDate)->startOfDay();
         $nights = max(1, (int)$dCheckin->diffInDays($dCheckout, false));
 
+        $privMember = null;
+        if ($booking->guest?->privilege_card_no) {
+            $privMember = PrivilegeMember::where('privilege_number', $booking->guest->privilege_card_no)->first();
+        }
+
         return response()->json([
             'success' => true,
             'booking_id' => $booking->id,
@@ -463,6 +470,12 @@ class ArrivalController extends Controller
             'folio_number' => $masterBooking->settle_number ?: $masterBooking->folio_number,
             'guest_name' => $booking->guest?->guest_name ?? 'Guest',
             'mobile' => $booking->guest?->mobile ?? '',
+            'has_privilege_card' => (bool)($booking->guest?->has_privilege_card ?? false),
+            'privilege_card_no' => $booking->guest?->privilege_card_no ?? '',
+            'privilege_room_discount_type' => $privMember?->room_discount_type ?? 'percentage',
+            'privilege_room_discount_value' => (float)($privMember?->room_discount_value ?? 0),
+            'privilege_food_discount_type' => $masterBooking->food_discount ?: ($privMember?->food_discount_type ?? 'percentage'),
+            'privilege_food_discount_value' => (float)($masterBooking->food_value ?: ($privMember?->food_discount_value ?? 0)),
             'checkin_date' => Carbon::parse($checkinDate)->format('d M Y'),
             'checkout_date' => Carbon::parse($checkoutDate)->format('d M Y'),
             'nights' => $nights,
@@ -472,15 +485,30 @@ class ArrivalController extends Controller
             'advance_amount' => (float)($masterBooking->advance_amount ?? 0),
             'discount_percentage' => (float)($masterBooking->discount_percentage ?? 0),
             'discount_amount' => (float)($masterBooking->discount_amount ?? 0),
-            'gst_percentage' => 5.0,
+            'gst_type' => $masterBooking->gst_type ?: 'exclusive',
+            'gst_percentage' => (float)($masterBooking->gst_percentage ?? 0),
+            'gst_percentage_id' => $masterBooking->gst_percentage_id,
+            'remarks' => $masterBooking->remarks ?: '',
             'current_room_id' => $booking->room_id,
             'current_room_number' => $booking->room?->room_number,
             'current_category_id' => $booking->category_id ?: $booking->room?->category_id,
             'current_room_rate' => (float)($booking->room_rate ?: ($booking->room?->rate ?: 0)),
             'categories' => RoomCategory::where('status', 'Active')->get(['id', 'name']),
             'plans' => Plan::where('status', 'Active')->get(['id', 'plan_name', 'price']),
+            'gst_percentages' => GstPercentage::where('status', 'Active')->orderBy('gst_percentage')->get(['id', 'gst_percentage']),
+            'payment_modes' => PaymentMode::where('status', 'Active')->get(['id', 'name']),
             'available_rooms' => $rooms,
         ]);
+    }
+
+    /**
+     * Dedicated Assign Room & Check-In Page
+     */
+    public function assignRoomPage(Request $request, $id)
+    {
+        $assignData = $this->getAvailableRooms($request, $id)->getData(true);
+        $autoCheckIn = $request->boolean('checkin');
+        return view('frontoffice.arrivals.assign-room', compact('assignData', 'autoCheckIn'));
     }
 
     /**
@@ -494,6 +522,20 @@ class ArrivalController extends Controller
             'status' => 'nullable|string|in:Confirmed,Checked In',
             'room_rate' => 'nullable|numeric|min:0',
             'plan_id' => 'nullable|exists:plans,id',
+            'gst_type' => 'nullable|string|in:inclusive,exclusive',
+            'gst_percentage' => 'nullable|numeric|min:0|max:100',
+            'gst_percentage_id' => 'nullable|exists:gst_percentages,id',
+            'discount_percentage' => 'nullable|numeric|min:0|max:100',
+            'discount_amount' => 'nullable|numeric|min:0',
+            'advance_amount' => 'nullable|numeric|min:0',
+            'payment_mode_id' => 'nullable|exists:payment_modes,id',
+            'remarks' => 'nullable|string|max:500',
+            'has_privilege_card' => 'nullable|boolean',
+            'privilege_card_no' => 'nullable|string|max:100',
+            'privilege_room_discount_type' => 'nullable|string|in:percentage,amount',
+            'privilege_room_discount_value' => 'nullable|numeric|min:0',
+            'privilege_food_discount_type' => 'nullable|string|in:percentage,amount',
+            'privilege_food_discount_value' => 'nullable|numeric|min:0',
         ]);
 
         $booking = Booking::with(['room', 'guest', 'plan', 'primaryBooking', 'additionalBookings', 'categoryRelation'])->findOrFail($id);
@@ -543,7 +585,14 @@ class ArrivalController extends Controller
             if ($room) {
                 $booking->room_id = $room->id;
                 $booking->category_id = $room->category_id;
-                $roomRate = $request->filled('room_rate') ? (float)$request->input('room_rate') : (float)$room->rate;
+                // Keep Arrival's tariff if provided or already set on booking; only fallback to room default if 0
+                if ($request->filled('room_rate')) {
+                    $roomRate = (float)$request->input('room_rate');
+                } elseif ((float)$booking->room_rate > 0) {
+                    $roomRate = (float)$booking->room_rate;
+                } else {
+                    $roomRate = (float)$room->rate;
+                }
             } else {
                 // Room number is unassigned: save category and manual room rent
                 $booking->room_id = null;
@@ -557,7 +606,7 @@ class ArrivalController extends Controller
                     $roomRate = (float)($booking->room_rate ?: ($categoryRooms?->rate ?: 0));
                 }
             }
-            $booking->room_rate = $roomRate;
+            $booking->room_rate = round($roomRate, 0);
 
             // Meal Plan selection
             if ($request->filled('plan_id')) {
@@ -575,42 +624,97 @@ class ArrivalController extends Controller
                 $planPrice = (float)($booking->plan?->price ?? 0);
             }
 
-            // Recalculate billing
+            // Recalculate billing (Round Figure)
             $dCheckin = Carbon::parse($checkinDate)->startOfDay();
             $dCheckout = Carbon::parse($checkoutDate)->startOfDay();
             $nights = max(1, (int)$dCheckin->diffInDays($dCheckout, false));
 
-            $roomTariff = round($roomRate * $nights, 2);
-            $mealPlanTotal = round($planPrice * $nights, 2);
-            $grossTotal = round($roomTariff + $mealPlanTotal, 2);
+            $roomTariff = round($booking->room_rate * $nights, 0);
+            $mealPlanTotal = round($planPrice * $nights, 0);
+            $grossTotal = round($roomTariff + $mealPlanTotal, 0);
 
             // Discount
+            $discPct = $request->has('discount_percentage') ? (float)$request->input('discount_percentage', 0) : (float)$booking->discount_percentage;
+            $discFixed = $request->has('discount_amount') ? (float)$request->input('discount_amount', 0) : (float)$booking->discount_amount;
             $discountAmt = 0.0;
-            if ((float)$booking->discount_percentage > 0) {
-                $discountAmt = round(($grossTotal * (float)$booking->discount_percentage) / 100, 2);
-            } elseif ((float)$booking->discount_amount > 0) {
-                $discountAmt = min($grossTotal, (float)$booking->discount_amount);
+            if ($discPct > 0) {
+                $discountAmt = round(($grossTotal * $discPct) / 100, 0);
+            } elseif ($discFixed > 0) {
+                $discountAmt = min($grossTotal, round($discFixed, 0));
             }
-            $taxableValue = max(0, round($grossTotal - $discountAmt, 2));
+            $taxableValue = max(0, round($grossTotal - $discountAmt, 0));
 
-            // GST: SGST 2.5% + CGST 2.5% (Total 5% GST on room rent & meal plan)
-            $cgstRate = 2.5;
-            $sgstRate = 2.5;
-            $cgstAmount = round(($taxableValue * $cgstRate) / 100, 2);
-            $sgstAmount = round(($taxableValue * $sgstRate) / 100, 2);
-            $gstAmount = round($cgstAmount + $sgstAmount, 2);
-            $payableAmount = round($taxableValue + $gstAmount, 2);
+            // Dynamic GST (Inclusive vs Exclusive, split / 2 into CGST & SGST)
+            $gstType = $request->input('gst_type', $booking->gst_type ?: 'exclusive');
+            $gstPctId = $request->input('gst_percentage_id', $booking->gst_percentage_id);
+            $gstPctModel = $gstPctId ? GstPercentage::find($gstPctId) : null;
+            $gstPct = $request->has('gst_percentage')
+                ? (float)$request->input('gst_percentage')
+                : ($gstPctModel ? (float)$gstPctModel->gst_percentage : (float)($booking->gst_percentage ?? 0));
+
+            if ($gstType === 'inclusive') {
+                $payableAmount = round($taxableValue, 0);
+                $gstAmount = $gstPct > 0 ? round($payableAmount - ($payableAmount / (1 + ($gstPct / 100))), 2) : 0.0;
+            } else {
+                $gstAmount = $gstPct > 0 ? round(($taxableValue * $gstPct) / 100, 0) : 0.0;
+                $payableAmount = round($taxableValue + $gstAmount, 0);
+            }
 
             // Update master billing values if this is the primary booking
             if ($booking->primary_booking_id === null) {
                 $booking->total_amount = $grossTotal;
+                $booking->discount_percentage = $discPct;
                 $booking->discount_amount = $discountAmt;
-                $booking->gst_type = 'exclusive';
-                $booking->gst_percentage = 5.0;
+                $booking->gst_type = $gstType;
+                $booking->gst_percentage_id = $gstPctId;
+                $booking->gst_percentage = $gstPct;
                 $booking->gst_amount = $gstAmount;
                 $booking->payable_amount = $payableAmount;
-                $advance = (float)($booking->advance_amount ?? 0);
-                $booking->balance = max(0, round($payableAmount - $advance, 2));
+                if ($request->has('advance_amount')) {
+                    $booking->advance_amount = round((float)$request->input('advance_amount', 0), 0);
+                }
+                if ($request->filled('remarks')) {
+                    $booking->remarks = $request->input('remarks');
+                }
+                $advance = round((float)($booking->advance_amount ?? 0), 0);
+                $booking->balance = max(0, round($payableAmount - $advance, 0));
+
+                // Privilege Card & Food/Room Discount Sync
+                $hasPriv = $request->boolean('has_privilege_card') || $request->filled('privilege_card_no');
+                if ($hasPriv) {
+                    $privCardNo = strtoupper(trim((string)$request->input('privilege_card_no')));
+                    if (empty($privCardNo) && $booking->guest) {
+                        $privCardNo = 'PRV-' . str_pad((string)$booking->guest->id, 4, '0', STR_PAD_LEFT);
+                    }
+                    $fDiscType = $request->input('privilege_food_discount_type', 'percentage');
+                    $fDiscVal = (float)$request->input('privilege_food_discount_value', 0);
+                    $rDiscType = $request->input('privilege_room_discount_type', 'percentage');
+                    $rDiscVal = (float)$request->input('privilege_room_discount_value', 0);
+
+                    if ($fDiscVal > 0) {
+                        $booking->food_discount = $fDiscType;
+                        $booking->food_value = $fDiscVal;
+                    }
+                    if ($booking->guest) {
+                        $booking->guest->has_privilege_card = true;
+                        $booking->guest->privilege_card_no = $privCardNo;
+                        $booking->guest->save();
+
+                        PrivilegeMember::updateOrCreate(
+                            ['privilege_number' => $privCardNo],
+                            [
+                                'guest_name' => $booking->guest->guest_name ?: 'Guest',
+                                'mobile' => $booking->guest->mobile,
+                                'email' => $booking->guest->email,
+                                'room_discount_type' => $rDiscType,
+                                'room_discount_value' => $rDiscVal,
+                                'food_discount_type' => $fDiscType,
+                                'food_discount_value' => $fDiscVal,
+                                'status' => 'Active',
+                            ]
+                        );
+                    }
+                }
             }
 
             // Status transition (e.g. 'Checked In' or keep 'Confirmed')

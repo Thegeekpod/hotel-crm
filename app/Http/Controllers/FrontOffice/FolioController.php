@@ -343,19 +343,19 @@ class FolioController extends Controller
         $effectiveExtra = round($totalExtraServicesAmount + $effectiveFoodCharges, 2);
         $unusedAdvanceCredit = $faSummary['has_food_advance'] ? $faSummary['unused_advance'] : 0.00;
 
-        $currentBalance = max(0, round((float)$booking->balance + $effectiveExtra - $unusedAdvanceCredit, 2));
+        $currentBalance = max(0, round((float)$booking->balance + $effectiveExtra - $unusedAdvanceCredit, 0));
 
         if ($currentBalance <= 0) {
             return response()->json(['success' => false, 'error' => 'This booking balance has already been fully settled.'], 400);
         }
 
         if ($settleAmount > ($currentBalance + 0.01)) {
-            return response()->json(['success' => false, 'error' => 'Settlement amount cannot exceed outstanding balance of ₹ ' . number_format($currentBalance, 2)], 422);
+            return response()->json(['success' => false, 'error' => 'Settlement amount cannot exceed outstanding balance of ₹ ' . number_format($currentBalance, 0)], 422);
         }
 
         DB::beginTransaction();
         try {
-            $newBalance = max(0, round($currentBalance - $settleAmount, 2));
+            $newBalance = max(0, round($currentBalance - $settleAmount, 0));
 
             // 1. Update primary booking balance & status
             if ($newBalance <= 0) {
@@ -1237,7 +1237,7 @@ class FolioController extends Controller
                     'floor' => $r?->floorRelation?->floor ?? ($r?->floor ?? '1'),
                     'category' => $r?->categoryRelation?->name ?? ($r?->category ?? 'Standard'),
                     'bedding' => $r?->beddingConfigRelation?->name ?? 'Standard',
-                    'rate' => (float)($r?->rate ?? $b->room_rate),
+                    'rate' => (float)($b->room_rate > 0 ? $b->room_rate : ($r?->rate ?? 0)),
                     'occupants' => [],
                 ];
             }
@@ -1281,10 +1281,12 @@ class FolioController extends Controller
                 'settlement_number' => $s->settlement_number ?: ('SET-' . $s->id),
                 'date' => $s->settlement_date ? Carbon::parse($s->settlement_date)->format('d M Y') : 'N/A',
                 'time' => $s->settlement_time ? date('h:i A', strtotime($s->settlement_time)) : 'N/A',
-                'amount' => (float)$s->paid_amount,
+                'amount' => round((float)$s->paid_amount, 0),
+                'paid_amount' => round((float)$s->paid_amount, 0),
+                'txn_id' => $s->transaction_reference ?: '-',
                 'payment_mode' => $s->paymentMode?->name ?? 'Cash',
                 'remarks' => $s->remarks ?: 'Settlement payment',
-                'balance_after' => (float)$s->balance_amount,
+                'balance_after' => round((float)$s->balance_amount, 0),
             ];
         })->values()->all();
 
@@ -1395,16 +1397,16 @@ class FolioController extends Controller
             'gst_amount' => (float)$booking->gst_amount,
             'payable_amount' => (float)$booking->payable_amount,
             'room_payable_amount' => (float)$booking->payable_amount,
-            'effective_payable' => $effectivePayable,
-            'advance_amount' => $advAmount,
-            'settlement_paid' => $settleAmount,
-            'total_paid' => $totalPaid,
-            'balance' => $effectiveBalance,
-            'room_balance' => max(0, round((float)$booking->balance, 2)),
-            'food_balance' => (float)$effectiveFoodCharges,
-            'raw_food_balance' => (float)$totalFoodChargesOnly,
+            'effective_payable' => round($effectivePayable, 0),
+            'advance_amount' => round($advAmount, 0),
+            'settlement_paid' => round($settleAmount, 0),
+            'total_paid' => round($totalPaid, 0),
+            'balance' => round($effectiveBalance, 0),
+            'room_balance' => max(0, round((float)$booking->balance, 0)),
+            'food_balance' => round((float)$effectiveFoodCharges, 0),
+            'raw_food_balance' => round((float)$totalFoodChargesOnly, 0),
             'corporate_food_discount' => $corpFoodDiscount,
-            'extra_services_balance' => (float)$totalExtraServicesAmount,
+            'extra_services_balance' => round((float)$totalExtraServicesAmount, 0),
             'total_extra_services_amount' => (float)$extraServiceOrders->where('order_status', '!=', 'Cancelled')->sum('total_amount'),
             'total_food_amount' => (float)$foodOrders->where('order_status', '!=', 'Cancelled')->sum('total_amount'),
             'food_paid_direct' => (float)$foodOrders->whereNotIn('payment_status', ['Charged to Room Folio', 'Settled in Folio'])->where('order_status', '!=', 'Cancelled')->sum('total_amount'),

@@ -334,7 +334,7 @@
               <select class="w-full h-9 text-xs font-medium rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-indigo-500" id="cart-room-folio-select" onchange="onCartRoomChange(this.value)">
                 <option value="">-- Choose Room / Deselect --</option>
                 @forelse($selectableRooms as $rm)
-                  <option value="{{ $rm->id }}" data-room="{{ $rm->room_number }}" data-guest="{{ $rm->guest_name }}" data-has-food-adv="{{ $rm->has_food_advance ? 1 : 0 }}" data-food-adv="{{ $rm->food_advance_amount ?? 0 }}" data-rem-adv="{{ $rm->remaining_advance ?? 0 }}" data-used-adv="{{ $rm->used_food_advance ?? 0 }}" data-has-food-discount="{{ $rm->has_food_discount ? 1 : 0 }}" data-food-discount="{{ $rm->food_discount }}" data-food-value="{{ $rm->food_value }}">
+                  <option value="{{ $rm->id }}" data-room="{{ $rm->room_number }}" data-guest="{{ $rm->guest_name }}" data-has-food-adv="{{ $rm->has_food_advance ? 1 : 0 }}" data-food-adv="{{ $rm->food_advance_amount ?? 0 }}" data-rem-adv="{{ $rm->remaining_advance ?? 0 }}" data-used-adv="{{ $rm->used_food_advance ?? 0 }}" data-has-food-discount="{{ $rm->has_food_discount ? 1 : 0 }}" data-food-discount="{{ $rm->food_discount }}" data-food-value="{{ $rm->food_value }}" data-has-privilege="{{ $rm->has_privilege_card ? 1 : 0 }}" data-priv-no="{{ $rm->privilege_card_no ?? '' }}" data-priv-food-type="{{ $rm->privilege_food_discount_type ?? 'percentage' }}" data-priv-food-val="{{ $rm->privilege_food_discount_value ?? 0 }}">
                     Room {{ $rm->room_number }} - {{ $rm->guest_name }}{{ $rm->has_food_discount ? ' [Disc: ' . $rm->formatted_food_discount . ']' : '' }}{{ $rm->has_food_advance ? ' [Food Allowance: ₹' . number_format($rm->food_advance_amount, 0) . ']' : '' }}
                   </option>
                 @empty
@@ -342,6 +342,56 @@
                 @endforelse
               </select>
               <div id="room-picker-info-note" class="text-[11px] text-slate-500 mt-1"></div>
+            </div>
+
+            <!-- Optional Company & Privilege Card / Food Discount Box -->
+            <div id="pos-privilege-wrapper" class="bg-amber-50/60 border border-amber-200 rounded-xl p-2.5 space-y-2">
+              <div>
+                <label class="text-[11px] font-bold text-slate-700 flex items-center justify-between mb-1">
+                  <span><i class="fa-solid fa-building text-indigo-600 mr-1"></i> Company <span class="text-[10px] font-semibold text-slate-500">(Optional)</span></span>
+                </label>
+                <select id="pos-company-select" class="w-full h-8 px-2.5 text-xs font-medium rounded-lg border border-slate-200 bg-white focus:outline-none focus:border-indigo-500" onchange="onPosCompanyChange()">
+                  <option value="">-- Select Company (Optional) --</option>
+                  @foreach($companies ?? [] as $comp)
+                    @php
+                      $cFoodType = $comp->food_discount ?? 'percentage';
+                      $cFoodVal = (float)($comp->food_value ?? 0);
+                      $cFoodLabel = $cFoodVal > 0 ? ($cFoodType === 'amount' ? '₹' . round($cFoodVal) : $cFoodVal . '%') : 'No Food Disc';
+                    @endphp
+                    <option value="{{ $comp->id }}" data-food-discount="{{ $cFoodType }}" data-food-value="{{ $cFoodVal }}">
+                      {{ $comp->name }} ({{ $cFoodLabel }})
+                    </option>
+                  @endforeach
+                </select>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-amber-200/70">
+                <label class="inline-flex items-center gap-2 text-xs font-extrabold text-amber-900 cursor-pointer">
+                  <input type="checkbox" id="pos-has-privilege" class="w-4 h-4 accent-amber-600 cursor-pointer" onchange="togglePosPrivilegeBox()">
+                  <span><i class="fa-solid fa-crown text-amber-500 mr-1"></i> Has Privilege Card <span class="text-[10px] font-semibold text-amber-700">(Optional)</span></span>
+                </label>
+                <span class="text-[10px] font-bold text-amber-700 uppercase">Food Discount</span>
+              </div>
+
+              <div id="pos-privilege-box" style="display:none;" class="space-y-2 pt-1.5 border-t border-amber-200/70">
+                <div class="flex items-center gap-1.5">
+                  <input type="text" id="pos-priv-no" placeholder="Privilege Card # or Phone..." class="flex-1 h-8 px-2.5 text-xs font-mono font-bold rounded-lg border border-amber-300 bg-white focus:outline-none focus:border-amber-600">
+                  <button type="button" onclick="lookupPosPrivilege()" class="h-8 px-2.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold cursor-pointer shrink-0">
+                    <i class="fa-solid fa-magnifying-glass mr-1"></i> Apply
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[10px] font-bold text-amber-800 uppercase mb-1">Food Discount (Optional)</label>
+                <div class="flex items-center gap-1.5">
+                  <select id="pos-priv-food-type" class="h-8 px-2 text-xs font-bold rounded-lg border border-amber-300 bg-white" onchange="onPosPrivilegeDiscountChange()">
+                    <option value="percentage">%</option>
+                    <option value="amount">₹</option>
+                  </select>
+                  <input type="number" id="pos-priv-food-val" min="0" step="any" value="0" class="w-full h-8 px-2.5 text-xs font-mono font-bold rounded-lg border border-amber-300 bg-white" oninput="onPosPrivilegeDiscountChange()">
+                </div>
+              </div>
             </div>
 
             {{-- Takeaway customer name/phone box removed: indirect takeaway requires no guest name/phone --}}
@@ -355,11 +405,11 @@
           <div class="bg-slate-50/80 rounded-2xl border border-slate-200/80 p-3.5 space-y-2 text-xs">
             <div class="flex items-center justify-between text-slate-600 font-medium">
               <span>Subtotal:</span>
-              <span id="sub-val" class="font-mono font-bold text-slate-800">₹ 0.00</span>
+              <span id="sub-val" class="font-mono font-bold text-slate-800">₹ 0</span>
             </div>
             <div id="row-food-discount" class="flex items-center justify-between text-rose-700 font-bold hidden">
               <span><i class="fa-solid fa-utensils text-rose-600 mr-1"></i> Food Discount (<span id="food-disc-rate-label">0%</span>):</span>
-              <span id="food-disc-val" class="font-mono">- ₹ 0.00</span>
+              <span id="food-disc-val" class="font-mono">- ₹ 0</span>
             </div>
             <div id="row-food-adv-cut" class="flex items-center justify-between text-emerald-700 font-bold hidden">
               <span><i class="fa-solid fa-utensils text-emerald-600 mr-1"></i> Cut from Food Advance:</span>
@@ -367,11 +417,11 @@
             </div>
             <div class="flex items-center justify-between text-slate-500 font-medium" id="row-pos-cgst">
               <span>CGST (<span id="pos-cgst-label-rate">{{ rtrim(rtrim(number_format(($defaultGstPos ?? 5) / 2, 2), '0'), '.') }}</span>%):</span>
-              <span id="cgst-val" class="font-mono text-slate-600">₹ 0.00</span>
+              <span id="cgst-val" class="font-mono text-slate-600">₹ 0</span>
             </div>
             <div class="flex items-center justify-between text-slate-500 font-medium" id="row-pos-sgst">
               <span>SGST (<span id="pos-sgst-label-rate">{{ rtrim(rtrim(number_format(($defaultGstPos ?? 5) / 2, 2), '0'), '.') }}</span>%):</span>
-              <span id="sgst-val" class="font-mono text-slate-600">₹ 0.00</span>
+              <span id="sgst-val" class="font-mono text-slate-600">₹ 0</span>
             </div>
             <div class="hidden" id="row-pos-gst">
               <span id="pos-gst-label-rate">{{ rtrim(rtrim(number_format($defaultGstPos ?? 5, 2), '0'), '.') }}</span>
@@ -379,7 +429,7 @@
             </div>
             <div class="flex items-center justify-between pt-2 border-t border-slate-200 text-sm font-black text-slate-900">
               <span id="tot-label">Net Total:</span>
-              <span id="tot-val" class="font-mono text-base font-black text-emerald-600">₹ 0.00</span>
+              <span id="tot-val" class="font-mono text-base font-black text-emerald-600">₹ 0</span>
             </div>
             <div id="row-folio-charge-due" class="flex items-center justify-between text-xs font-black text-indigo-700 bg-indigo-50/70 p-2 rounded-xl border border-indigo-200 hidden">
               <span>Net Charge to Room Folio:</span>
@@ -1173,7 +1223,21 @@
   }
 
   function onCartRoomChange(val) {
+    const privChk = document.getElementById('pos-has-privilege');
+    if (privChk) {
+      delete privChk.dataset.manualOverride;
+      if (!val) {
+        privChk.checked = false;
+        const pBox = document.getElementById('pos-privilege-box');
+        if (pBox) pBox.style.display = 'none';
+        const pNo = document.getElementById('pos-priv-no');
+        const pVal = document.getElementById('pos-priv-food-val');
+        if (pNo) pNo.value = '';
+        if (pVal) pVal.value = '0';
+      }
+    }
     syncRoomSelectors(val);
+    renderCart();
   }
 
   function getSelectedRoomId() {
@@ -1225,6 +1289,90 @@
     updateActiveTableIndicator();
   }
 
+  function togglePosPrivilegeBox() {
+    const chk = document.getElementById('pos-has-privilege');
+    const box = document.getElementById('pos-privilege-box');
+    if (chk) {
+      chk.dataset.manualOverride = '1';
+      if (box) {
+        box.classList.remove('hidden');
+        box.style.display = chk.checked ? 'block' : 'none';
+      }
+    }
+    renderCart();
+  }
+
+  function onPosCompanyChange() {
+    const sel = document.getElementById('pos-company-select');
+    const opt = (sel && sel.selectedIndex >= 0) ? sel.options[sel.selectedIndex] : null;
+    const typeSel = document.getElementById('pos-priv-food-type');
+    const valInp = document.getElementById('pos-priv-food-val');
+    if (opt && opt.value) {
+      const fType = opt.getAttribute('data-food-discount') || 'percentage';
+      const fVal = parseFloat(opt.getAttribute('data-food-value') || 0);
+      if (typeSel) typeSel.value = fType;
+      if (valInp) valInp.value = fVal > 0 ? fVal : 0;
+    } else if (valInp) {
+      valInp.value = 0;
+    }
+    renderCart();
+  }
+
+  async function lookupPosPrivilege() {
+    const code = document.getElementById('pos-priv-no')?.value?.trim();
+    if (!code) {
+      if (typeof Swal !== 'undefined') Swal.fire({ icon: 'warning', title: 'Card # Required', text: 'Please enter Privilege Card number or mobile.' });
+      return;
+    }
+    try {
+      const res = await fetch(`{{ route('frontoffice.reserve.lookup-privilege') }}?privilege_number=${encodeURIComponent(code)}`, {
+        headers: { 'Accept': 'application/json' }
+      });
+      const data = await res.json();
+      const m = data.member || data.data;
+      if (data.success && m) {
+        document.getElementById('pos-priv-no').value = m.privilege_number || code;
+        document.getElementById('pos-priv-food-type').value = m.food_discount_type || 'percentage';
+        document.getElementById('pos-priv-food-val').value = m.food_discount_value || 0;
+        const chk = document.getElementById('pos-has-privilege');
+        if (chk) {
+          chk.checked = true;
+          chk.dataset.manualOverride = '1';
+        }
+        document.getElementById('pos-privilege-box')?.classList.remove('hidden');
+        const pBox = document.getElementById('pos-privilege-box');
+        if (pBox) pBox.style.display = 'block';
+        renderCart();
+        if (typeof Swal !== 'undefined') {
+          Swal.fire({ icon: 'success', title: 'Privilege Applied!', text: `Card ${m.privilege_number} food discount applied.`, timer: 1400, showConfirmButton: false });
+        }
+      } else {
+        if (typeof Swal !== 'undefined') {
+          Swal.fire({ icon: 'info', title: 'Not Found', text: data.message || 'Privilege card not found. You can enter Food Discount manually.' });
+        }
+      }
+    } catch (e) {
+      if (typeof Swal !== 'undefined') Swal.fire({ icon: 'error', title: 'Error', text: 'Failed to lookup privilege card.' });
+    }
+  }
+
+  function onPosPrivilegeDiscountChange() {
+    renderCart();
+  }
+
+  function getPosFoodDiscount(subtotal) {
+    const type = document.getElementById('pos-priv-food-type')?.value || 'percentage';
+    const val = parseFloat(document.getElementById('pos-priv-food-val')?.value || 0);
+    if (!(val > 0)) {
+      return { amount: 0, type, value: 0, label: '0%' };
+    }
+    const amount = type === 'amount'
+      ? Math.min(subtotal, Math.round(val))
+      : Math.round((subtotal * val) / 100);
+    const label = type === 'amount' ? `₹${Math.round(val).toLocaleString('en-IN')}` : `${val}%`;
+    return { amount, type, value: val, label };
+  }
+
   // Live note updating for Room Folio vs Cash/UPI Direct
   function updateRoomPickerNote() {
     const box = document.getElementById('room-folio-picker-box');
@@ -1244,13 +1392,35 @@
     const foodDiscType = hasFoodDisc ? (selectedOpt.getAttribute('data-food-discount') || 'percentage') : null;
     const foodDiscVal = hasFoodDisc ? (parseFloat(selectedOpt.getAttribute('data-food-value')) || 0) : 0;
 
-    let subtotal = cart.reduce((acc, i) => acc + (i.price * i.qty), 0);
-    // For Room Folio, the corporate food discount is calculated on overall food charges at Room Settlement
-    let discountAmount = 0;
-    const taxableSubtotal = subtotal;
-    let tax = Math.round(((taxableSubtotal * posGstRate) / 100) * 100) / 100;
-    let actualTotal = Math.round((taxableSubtotal + tax) * 100) / 100;
-    const grandFmt = '₹ ' + actualTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    let subtotal = Math.round(cart.reduce((acc, i) => acc + (i.price * i.qty), 0));
+
+    // Auto-populate Privilege / Food Discount if room is selected
+    const privChk = document.getElementById('pos-has-privilege');
+    const privBox = document.getElementById('pos-privilege-box');
+    const privNoInp = document.getElementById('pos-priv-no');
+    const privTypeSel = document.getElementById('pos-priv-food-type');
+    const privValInp = document.getElementById('pos-priv-food-val');
+    if (selectedOpt && selectedOpt.value && (selectedOpt.getAttribute('data-has-privilege') === '1' || hasFoodDisc)) {
+      const pNo = selectedOpt.getAttribute('data-priv-no') || '';
+      const pType = selectedOpt.getAttribute('data-priv-food-type') || foodDiscType || 'percentage';
+      const pVal = parseFloat(selectedOpt.getAttribute('data-priv-food-val')) || foodDiscVal || 0;
+      if (privChk && !privChk.dataset.manualOverride) {
+        privChk.checked = true;
+        if (privBox) {
+          privBox.classList.remove('hidden');
+          privBox.style.display = 'block';
+        }
+        if (privNoInp && pNo) privNoInp.value = pNo;
+        if (privTypeSel) privTypeSel.value = pType;
+        if (privValInp && pVal > 0) privValInp.value = pVal;
+      }
+    }
+
+    const discInfo = getPosFoodDiscount(subtotal);
+    const taxableSubtotal = Math.max(0, Math.round(subtotal - discInfo.amount));
+    const tax = Math.round((taxableSubtotal * posGstRate) / 100);
+    const actualTotal = Math.round(taxableSubtotal + tax);
+    const grandFmt = '₹ ' + actualTotal.toLocaleString('en-IN');
     const btnLabel = document.getElementById('btn-order-label');
     const btnIcon = document.getElementById('btn-order-icon');
 
@@ -1911,46 +2081,42 @@
 
     container.innerHTML = html;
 
-    // Check Room Food Discount
-    const cartRm = document.getElementById('cart-room-folio-select');
-    const selectedOpt = (cartRm && cartRm.selectedIndex >= 0) ? cartRm.options[cartRm.selectedIndex] : null;
-    const hasFoodDisc = selectedOpt && selectedOpt.getAttribute('data-has-food-discount') === '1';
-    const foodDiscType = hasFoodDisc ? (selectedOpt.getAttribute('data-food-discount') || 'percentage') : null;
-    const foodDiscVal = hasFoodDisc ? (parseFloat(selectedOpt.getAttribute('data-food-value')) || 0) : 0;
-
-    let discountAmount = 0;
+    // Privilege & Food Discount calculation (Round Figure)
+    const subtotalRounded = Math.round(subtotal);
+    const discInfo = getPosFoodDiscount(subtotalRounded);
+    const discountAmount = discInfo.amount;
     const rowFoodDisc = document.getElementById('row-food-discount');
     const foodDiscRateLabel = document.getElementById('food-disc-rate-label');
     const foodDiscValEl = document.getElementById('food-disc-val');
     if (rowFoodDisc) {
-      if (hasFoodDisc && foodDiscVal > 0) {
+      if (discountAmount > 0) {
         rowFoodDisc.classList.remove('hidden');
-        if (foodDiscRateLabel) foodDiscRateLabel.textContent = foodDiscType === 'amount' ? `₹ ${foodDiscVal.toFixed(2)}` : `${foodDiscVal}%`;
-        if (foodDiscValEl) foodDiscValEl.innerHTML = `<span class="text-[10px] text-emerald-700 font-bold bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">Applied at Room Settlement</span>`;
+        if (foodDiscRateLabel) foodDiscRateLabel.textContent = discInfo.label;
+        if (foodDiscValEl) foodDiscValEl.textContent = '- ₹ ' + discountAmount.toLocaleString('en-IN');
       } else {
         rowFoodDisc.classList.add('hidden');
       }
     }
 
-    const taxableSubtotal = subtotal;
-    const tax = Math.round(((taxableSubtotal * posGstRate) / 100) * 100) / 100;
-    const cgst = Math.round((tax / 2) * 100) / 100;
-    const sgst = Math.round((tax - cgst) * 100) / 100;
+    const taxableSubtotal = Math.max(0, Math.round(subtotalRounded - discountAmount));
+    const tax = Math.round((taxableSubtotal * posGstRate) / 100);
+    const cgst = Math.round(tax / 2);
+    const sgst = Math.round(tax - cgst);
     const halfRate = posGstRate / 2;
-    const grandTotal = Math.round((taxableSubtotal + tax) * 100) / 100;
+    const grandTotal = Math.round(taxableSubtotal + tax);
 
     const cgstVal = document.getElementById('cgst-val');
     const sgstVal = document.getElementById('sgst-val');
     const posCgstLabelRate = document.getElementById('pos-cgst-label-rate');
     const posSgstLabelRate = document.getElementById('pos-sgst-label-rate');
 
-    if (subVal) subVal.textContent = '₹ ' + subtotal.toLocaleString('en-IN', { minimumFractionDigits: 2 });
-    if (cgstVal) cgstVal.textContent = '₹ ' + cgst.toLocaleString('en-IN', { minimumFractionDigits: 2 });
-    if (sgstVal) sgstVal.textContent = '₹ ' + sgst.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+    if (subVal) subVal.textContent = '₹ ' + subtotalRounded.toLocaleString('en-IN');
+    if (cgstVal) cgstVal.textContent = '₹ ' + cgst.toLocaleString('en-IN');
+    if (sgstVal) sgstVal.textContent = '₹ ' + sgst.toLocaleString('en-IN');
     if (posCgstLabelRate) posCgstLabelRate.textContent = (halfRate % 1 === 0 ? halfRate.toString() : halfRate.toFixed(1));
     if (posSgstLabelRate) posSgstLabelRate.textContent = (halfRate % 1 === 0 ? halfRate.toString() : halfRate.toFixed(1));
-    if (taxVal) taxVal.textContent = '₹ ' + tax.toLocaleString('en-IN', { minimumFractionDigits: 2 });
-    if (totVal) totVal.textContent = '₹ ' + grandTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+    if (taxVal) taxVal.textContent = '₹ ' + tax.toLocaleString('en-IN');
+    if (totVal) totVal.textContent = '₹ ' + grandTotal.toLocaleString('en-IN');
 
     updateRoomPickerNote();
   }
@@ -2128,6 +2294,10 @@
     const payload = {
       order_type: currentOrderType,
       special_instructions: document.getElementById('order-instructions')?.value?.trim() || null,
+      has_privilege_card: document.getElementById('pos-has-privilege')?.checked ? 1 : 0,
+      privilege_card_no: document.getElementById('pos-priv-no')?.value?.trim() || null,
+      food_discount_type: document.getElementById('pos-priv-food-type')?.value || 'percentage',
+      food_discount_value: parseFloat(document.getElementById('pos-priv-food-val')?.value || 0),
       items: cart.map(i => ({
         pos_item_id: i.id,
         name: i.name,
@@ -2492,34 +2662,34 @@
     tbody.innerHTML = itemsHtml;
     document.getElementById('settle-items-total-qty').textContent = `${totalQty} items total`;
 
-    // Totals
+    // Totals (Round Figure)
     const gstRate = parseFloat(sess.gst_rate || 5);
     const halfRate = gstRate / 2;
-    const taxAmt = Number(sess.tax_amount || 0);
-    const cgstAmt = Math.round((taxAmt / 2) * 100) / 100;
-    const sgstAmt = Math.round((taxAmt - cgstAmt) * 100) / 100;
+    const taxAmt = Math.round(Number(sess.tax_amount || 0));
+    const cgstAmt = Math.round(taxAmt / 2);
+    const sgstAmt = Math.round(taxAmt - cgstAmt);
 
-    document.getElementById('settle-subtotal-val').textContent = '₹ ' + Number(sess.subtotal).toLocaleString('en-IN', { minimumFractionDigits: 2 });
+    document.getElementById('settle-subtotal-val').textContent = '₹ ' + Math.round(Number(sess.subtotal || 0)).toLocaleString('en-IN');
     
-    const discAmt = Number(sess.discount_amount || 0);
+    const discAmt = Math.round(Number(sess.discount_amount || 0));
     const rowSettleDisc = document.getElementById('row-settle-discount');
     if (rowSettleDisc) {
       if (discAmt > 0) {
         rowSettleDisc.classList.remove('hidden');
-        const discRate = sess.discount_type === 'amount' ? `₹ ${Number(sess.discount_percentage || 0).toFixed(2)}` : `${Number(sess.discount_percentage || 0)}%`;
+        const discRate = sess.discount_type === 'amount' ? `₹${discAmt.toLocaleString('en-IN')}` : `${Number(sess.discount_percentage || 0)}%`;
         if (document.getElementById('settle-disc-rate-val')) document.getElementById('settle-disc-rate-val').textContent = discRate;
-        if (document.getElementById('settle-disc-val')) document.getElementById('settle-disc-val').textContent = '- ₹ ' + discAmt.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        if (document.getElementById('settle-disc-val')) document.getElementById('settle-disc-val').textContent = '- ₹ ' + discAmt.toLocaleString('en-IN');
       } else {
         rowSettleDisc.classList.add('hidden');
       }
     }
     if (document.getElementById('settle-cgst-rate-val')) document.getElementById('settle-cgst-rate-val').textContent = (halfRate % 1 === 0 ? halfRate.toString() : halfRate.toFixed(1));
     if (document.getElementById('settle-sgst-rate-val')) document.getElementById('settle-sgst-rate-val').textContent = (halfRate % 1 === 0 ? halfRate.toString() : halfRate.toFixed(1));
-    if (document.getElementById('settle-cgst-val')) document.getElementById('settle-cgst-val').textContent = '₹ ' + cgstAmt.toLocaleString('en-IN', { minimumFractionDigits: 2 });
-    if (document.getElementById('settle-sgst-val')) document.getElementById('settle-sgst-val').textContent = '₹ ' + sgstAmt.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+    if (document.getElementById('settle-cgst-val')) document.getElementById('settle-cgst-val').textContent = '₹ ' + cgstAmt.toLocaleString('en-IN');
+    if (document.getElementById('settle-sgst-val')) document.getElementById('settle-sgst-val').textContent = '₹ ' + sgstAmt.toLocaleString('en-IN');
     if (document.getElementById('settle-gst-rate-val')) document.getElementById('settle-gst-rate-val').textContent = sess.gst_rate;
-    if (document.getElementById('settle-tax-val')) document.getElementById('settle-tax-val').textContent = '₹ ' + taxAmt.toLocaleString('en-IN', { minimumFractionDigits: 2 });
-    document.getElementById('settle-grand-total-val').textContent = '₹ ' + Number(sess.total_amount).toLocaleString('en-IN', { minimumFractionDigits: 2 });
+    if (document.getElementById('settle-tax-val')) document.getElementById('settle-tax-val').textContent = '₹ ' + taxAmt.toLocaleString('en-IN');
+    document.getElementById('settle-grand-total-val').textContent = '₹ ' + Math.round(Number(sess.total_amount || 0)).toLocaleString('en-IN');
 
     document.getElementById('table-settle-modal').style.display = 'flex';
   }
@@ -2554,7 +2724,11 @@
         },
         body: JSON.stringify({
           billing_type: selectedMode,
-          customer_gstin: gstinVal || null
+          customer_gstin: gstinVal || null,
+          has_privilege_card: document.getElementById('pos-has-privilege')?.checked ? 1 : 0,
+          privilege_card_no: document.getElementById('pos-priv-no')?.value?.trim() || null,
+          food_discount_type: document.getElementById('pos-priv-food-type')?.value || 'percentage',
+          food_discount_value: parseFloat(document.getElementById('pos-priv-food-val')?.value || 0)
         })
       });
 
@@ -3144,25 +3318,39 @@
       if (kotUnsettledNote) kotUnsettledNote.style.display = 'none';
 
       // Tax breakdown for food bill (CGST 2.5% + SGST 2.5%)
-      const taxAmt = Number(order.tax_amount || 0);
+      const taxAmt = Math.round(Number(order.tax_amount || 0));
       const taxRate = parseFloat(order.tax_percentage || 5);
       const halfRate = taxRate / 2;
-      const cgstAmt = Math.round((taxAmt / 2) * 100) / 100;
-      const sgstAmt = Math.round((taxAmt - cgstAmt) * 100) / 100;
-      const subtotalFmt = Number(order.subtotal || (Number(order.total_amount) - taxAmt)).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      const cgstFmt = cgstAmt.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      const sgstFmt = sgstAmt.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const cgstAmt = Math.round(taxAmt / 2);
+      const sgstAmt = Math.round(taxAmt - cgstAmt);
+      const subtotalRounded = Math.round(Number(order.subtotal || (Number(order.total_amount) - taxAmt)));
+      const subtotalFmt = subtotalRounded.toLocaleString('en-IN');
+      const cgstFmt = cgstAmt.toLocaleString('en-IN');
+      const sgstFmt = sgstAmt.toLocaleString('en-IN');
+
+      const privRow = document.getElementById('row-kot-guest-privilege');
+      const privSpan = document.getElementById('kot-guest-privilege');
+      if (privRow && privSpan) {
+        if (order.privilege_card_no) {
+          privSpan.textContent = order.privilege_card_no;
+          privRow.style.display = 'block';
+        } else {
+          privRow.style.display = 'none';
+        }
+      }
 
       if (document.getElementById('kot-guest-subtotal')) document.getElementById('kot-guest-subtotal').textContent = subtotalFmt;
 
-      const discAmt = Number(order.discount_amount || 0);
+      const discAmt = Math.round(Number(order.discount_amount || 0));
       const rowKotDisc = document.getElementById('row-kot-guest-discount');
       if (rowKotDisc) {
         if (discAmt > 0) {
           rowKotDisc.classList.remove('hidden');
-          const dLabel = order.discount_type === 'amount' ? `₹ ${Number(order.discount_percentage || 0).toFixed(2)}` : `${Number(order.discount_percentage || 0)}%`;
+          const dLabel = order.discount_type === 'amount'
+            ? `₹${discAmt.toLocaleString('en-IN')}`
+            : `${Number(order.discount_percentage || 0)}%`;
           if (document.getElementById('kot-guest-discount-rate')) document.getElementById('kot-guest-discount-rate').textContent = dLabel;
-          if (document.getElementById('kot-guest-discount-amount')) document.getElementById('kot-guest-discount-amount').textContent = discAmt.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+          if (document.getElementById('kot-guest-discount-amount')) document.getElementById('kot-guest-discount-amount').textContent = discAmt.toLocaleString('en-IN');
         } else {
           rowKotDisc.classList.add('hidden');
         }
@@ -3171,6 +3359,7 @@
       if (document.getElementById('kot-guest-sgst-rate')) document.getElementById('kot-guest-sgst-rate').textContent = (halfRate % 1 === 0 ? halfRate.toString() : halfRate.toFixed(1));
       if (document.getElementById('kot-guest-cgst-amount')) document.getElementById('kot-guest-cgst-amount').textContent = cgstFmt;
       if (document.getElementById('kot-guest-sgst-amount')) document.getElementById('kot-guest-sgst-amount').textContent = sgstFmt;
+      if (document.getElementById('kot-guest-grand-total')) document.getElementById('kot-guest-grand-total').textContent = Math.round(Number(order.total_amount || 0)).toLocaleString('en-IN');
     }
 
     // Populate Kitchen Ticket (Only quantities, no amount)
@@ -3356,5 +3545,18 @@
       alert('Unable to retrieve KOT.');
     }
   }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    const chk = document.getElementById('pos-has-privilege');
+    const box = document.getElementById('pos-privilege-box');
+    if (chk && box) {
+      box.style.display = chk.checked ? 'block' : 'none';
+    }
+    const roomSel = document.getElementById('cart-room-folio-select');
+    if (roomSel && roomSel.value) {
+      updateRoomPickerNote();
+    }
+    renderCart();
+  });
 </script>
 @endpush

@@ -807,25 +807,37 @@
       if (kotUnsettledNote) kotUnsettledNote.style.display = 'none';
 
       // Tax breakdown for food bill (CGST 2.5% + SGST 2.5%)
-      const taxAmt = Number(order.tax_amount || 0);
+      const taxAmt = Math.round(Number(order.tax_amount || 0));
       const taxRate = parseFloat(order.tax_percentage || 5);
       const halfRate = taxRate / 2;
-      const cgstAmt = Math.round((taxAmt / 2) * 100) / 100;
-      const sgstAmt = Math.round((taxAmt - cgstAmt) * 100) / 100;
-      const subtotalFmt = Number(order.subtotal || (Number(order.total_amount) - taxAmt)).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      const cgstFmt = cgstAmt.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      const sgstFmt = sgstAmt.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const cgstAmt = Math.round(taxAmt / 2);
+      const sgstAmt = Math.round(taxAmt - cgstAmt);
+      const subtotalRounded = Math.round(Number(order.subtotal || (Number(order.total_amount) - taxAmt)));
+      const subtotalFmt = subtotalRounded.toLocaleString('en-IN');
+      const cgstFmt = cgstAmt.toLocaleString('en-IN');
+      const sgstFmt = sgstAmt.toLocaleString('en-IN');
+
+      const privRow = document.getElementById('row-kot-guest-privilege');
+      const privSpan = document.getElementById('kot-guest-privilege');
+      if (privRow && privSpan) {
+        if (order.privilege_card_no) {
+          privSpan.textContent = order.privilege_card_no;
+          privRow.style.display = 'block';
+        } else {
+          privRow.style.display = 'none';
+        }
+      }
 
       if (document.getElementById('kot-guest-subtotal')) document.getElementById('kot-guest-subtotal').textContent = subtotalFmt;
 
-      const discAmt = Number(order.discount_amount || 0);
+      const discAmt = Math.round(Number(order.discount_amount || 0));
       const rowKotDisc = document.getElementById('row-kot-guest-discount');
       if (rowKotDisc) {
         if (discAmt > 0) {
           rowKotDisc.classList.remove('hidden');
-          const dLabel = order.discount_type === 'amount' ? `₹ ${Number(order.discount_percentage || 0).toFixed(2)}` : `${Number(order.discount_percentage || 0)}%`;
+          const dLabel = order.discount_type === 'amount' ? `₹${discAmt.toLocaleString('en-IN')}` : `${Number(order.discount_percentage || 0)}%`;
           if (document.getElementById('kot-guest-discount-rate')) document.getElementById('kot-guest-discount-rate').textContent = dLabel;
-          if (document.getElementById('kot-guest-discount-amount')) document.getElementById('kot-guest-discount-amount').textContent = discAmt.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+          if (document.getElementById('kot-guest-discount-amount')) document.getElementById('kot-guest-discount-amount').textContent = discAmt.toLocaleString('en-IN');
         } else {
           rowKotDisc.classList.add('hidden');
         }
@@ -834,6 +846,7 @@
       if (document.getElementById('kot-guest-sgst-rate')) document.getElementById('kot-guest-sgst-rate').textContent = (halfRate % 1 === 0 ? halfRate.toString() : halfRate.toFixed(1));
       if (document.getElementById('kot-guest-cgst-amount')) document.getElementById('kot-guest-cgst-amount').textContent = cgstFmt;
       if (document.getElementById('kot-guest-sgst-amount')) document.getElementById('kot-guest-sgst-amount').textContent = sgstFmt;
+      if (document.getElementById('kot-guest-grand-total')) document.getElementById('kot-guest-grand-total').textContent = Math.round(Number(order.total_amount || 0)).toLocaleString('en-IN');
     }
 
     // Populate Kitchen Ticket (Only quantities, no amount)

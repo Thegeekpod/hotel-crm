@@ -22,6 +22,7 @@
       </div>
       <div><strong>Table \ Room :</strong> <span id="kot-guest-dest">--</span></div>
       <div><strong>Guest Name :</strong> <span id="kot-guest-name">Guest</span></div>
+      <div id="row-kot-guest-privilege" style="display:none;"><strong>Privilege Card :</strong> <span id="kot-guest-privilege" class="font-mono font-bold">--</span></div>
       <div id="row-kot-guest-gstin" style="display:none;"><strong>GSTIN :</strong> <span id="kot-guest-gstin" class="font-mono">--</span></div>
       <div><strong>Pay Mode :</strong> <span id="kot-guest-billing">--</span></div>
       <div><strong>User :</strong> {{ auth()->user()->name ?? 'Cashier' }}</div>

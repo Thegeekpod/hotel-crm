@@ -301,8 +301,8 @@
         headers: { 'Accept': 'application/json' }
       });
       const data = await res.json();
-      if (data.success && data.member) {
-        const m = data.member;
+      const m = data.member || data.data;
+      if (data.success && m) {
         document.getElementById('assign-priv-no').value = m.privilege_number || code;
         document.getElementById('assign-priv-room-type').value = m.room_discount_type || 'percentage';
         document.getElementById('assign-priv-room-val').value = m.room_discount_value || 0;

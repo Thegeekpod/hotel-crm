@@ -22,6 +22,7 @@ class PosOrder extends Model
         'customer_name',
         'customer_phone',
         'customer_gstin',
+        'privilege_card_no',
         'room_number',
         'subtotal',
         'discount_type',

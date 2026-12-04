@@ -82,6 +82,18 @@ class PosController extends Controller
                 $foodDiscVal = (float)($companyObj->food_value ?? 0);
             }
 
+            $privCardNo = $primaryGuest->privilege_card_no ?? null;
+            $hasPrivCard = (bool)($primaryGuest->has_privilege_card ?? false) || !empty($privCardNo);
+            $privFoodType = $primaryBooking->privilege_food_discount_type ?? ($effectiveBooking->privilege_food_discount_type ?? ($foodDiscType ?: 'percentage'));
+            $privFoodVal = (float)($primaryBooking->privilege_food_discount_value ?? ($effectiveBooking->privilege_food_discount_value ?? $foodDiscVal));
+            if ($privCardNo && $privFoodVal <= 0) {
+                $pm = \App\Models\PrivilegeMember::where('privilege_number', $privCardNo)->where('status', 'Active')->first();
+                if ($pm) {
+                    $privFoodType = $pm->food_discount_type ?: 'percentage';
+                    $privFoodVal = (float)$pm->food_discount_value;
+                }
+            }
+
             $selectableRooms->push((object)[
                 'id' => $room->id,
                 'room_number' => $room->room_number,
@@ -89,14 +101,18 @@ class PosController extends Controller
                 'booking_id' => $primaryBooking->id,
                 'status' => $primaryBooking->status,
                 'has_food_advance' => $faSummary['has_food_advance'],
-                'food_advance_amount' => $faSummary['advance_amount'],
-                'remaining_advance' => $faSummary['remaining_advance'],
-                'used_food_advance' => $faSummary['used_amount'],
+                'food_advance_amount' => round($faSummary['advance_amount']),
+                'remaining_advance' => round($faSummary['remaining_advance']),
+                'used_food_advance' => round($faSummary['used_amount']),
                 'fa_summary' => $faSummary,
                 'has_food_discount' => $foodDiscVal > 0,
                 'food_discount' => $foodDiscType ?: 'percentage',
                 'food_value' => $foodDiscVal,
-                'formatted_food_discount' => $foodDiscVal > 0 ? ($foodDiscType === 'amount' ? '₹' . number_format($foodDiscVal, 2) : $foodDiscVal . '%') : '0%',
+                'formatted_food_discount' => $foodDiscVal > 0 ? ($foodDiscType === 'amount' ? '₹' . number_format(round($foodDiscVal), 0) : $foodDiscVal . '%') : '0%',
+                'has_privilege_card' => $hasPrivCard,
+                'privilege_card_no' => $privCardNo,
+                'privilege_food_discount_type' => $privFoodType ?: 'percentage',
+                'privilege_food_discount_value' => $privFoodVal,
             ]);
         }
 
@@ -127,6 +143,7 @@ class PosController extends Controller
         if (empty($menuCategories)) {
             $menuCategories = ['Breakfast', 'Starters', 'Main Course', 'Beverages', 'Desserts'];
         }
+        $companies = \App\Models\Company::where('status', 'Active')->orderBy('name')->get();
 
         // 5. Tables: With their active running KOTs
         $defaultGstPos = (float) AppSetting::get('default_gst_pos', 5.00);
@@ -143,6 +160,7 @@ class PosController extends Controller
         return view('pos.index', compact(
             'menuItems',
             'selectableRooms',
+            'companies',
             'recentOrders',
             'todayOrdersCount',
             'todaySalesTotal',
@@ -524,6 +542,10 @@ class PosController extends Controller
             'customer_gstin' => 'nullable|string|max:30',
             'billing_type' => 'nullable|in:Charged to Room Folio,Cash Paid,Digital UPI / Card Paid,Pending Settlement',
             'special_instructions' => 'nullable|string|max:500',
+            'has_privilege_card' => 'nullable',
+            'privilege_card_no' => 'nullable|string|max:100',
+            'food_discount_type' => 'nullable|in:percentage,amount',
+            'food_discount_value' => 'nullable|numeric|min:0',
             'items' => 'required|array|min:1',
             'items.*.pos_item_id' => 'nullable|exists:pos_items,id',
             'items.*.name' => 'required|string|max:255',
@@ -628,17 +650,30 @@ class PosController extends Controller
                 $customerName = $finalTableString . ' Guest';
             }
 
-            // Subtotal calculation
+            // Subtotal calculation (Round Figure)
             $subtotal = 0;
             foreach ($validated['items'] as $item) {
                 $subtotal += ($item['price'] * $item['quantity']);
             }
+            $subtotal = round($subtotal);
 
-            // Company Restaurant Food Discount calculation
+            // Privilege / Food Discount calculation
             $foodDiscType = null;
             $foodDiscVal = 0.0;
             $discountAmount = 0.0;
-            if ($booking) {
+            $hasPosPrivilege = filter_var($request->input('has_privilege_card'), FILTER_VALIDATE_BOOLEAN);
+            $privCardNo = $hasPosPrivilege ? (trim((string)$request->input('privilege_card_no', '')) ?: null) : null;
+            $posFoodDiscVal = (float)$request->input('food_discount_value', 0);
+
+            if ($posFoodDiscVal > 0) {
+                $foodDiscType = $request->input('food_discount_type', 'percentage') === 'amount' ? 'amount' : 'percentage';
+                $foodDiscVal = $posFoodDiscVal;
+                if ($foodDiscType === 'amount') {
+                    $discountAmount = min($subtotal, round($foodDiscVal));
+                } else {
+                    $discountAmount = round($subtotal * ($foodDiscVal / 100));
+                }
+            } elseif ($booking) {
                 $primaryB = $booking->primaryBooking ?? $booking;
                 $foodDiscType = $booking->food_discount ?? $primaryB->food_discount;
                 $foodDiscVal = (float)($booking->food_value ?? ($primaryB->food_value ?? 0));
@@ -655,18 +690,19 @@ class PosController extends Controller
                         $discountAmount = 0.0;
                     } else {
                         if ($foodDiscType === 'amount') {
-                            $discountAmount = min($subtotal, $foodDiscVal);
+                            $discountAmount = min($subtotal, round($foodDiscVal));
                         } else {
-                            $discountAmount = round($subtotal * ($foodDiscVal / 100), 2);
+                            $discountAmount = round($subtotal * ($foodDiscVal / 100));
                         }
                     }
                 }
             }
 
-            $taxableSubtotal = max(0, $subtotal - $discountAmount);
+            $discountAmount = round($discountAmount);
+            $taxableSubtotal = max(0, round($subtotal - $discountAmount));
             $taxRate = (float) AppSetting::get('default_gst_pos', 5.00);
-            $taxAmount = round($taxableSubtotal * ($taxRate / 100), 2);
-            $totalAmount = round($taxableSubtotal + $taxAmount, 0);
+            $taxAmount = round($taxableSubtotal * ($taxRate / 100));
+            $totalAmount = round($taxableSubtotal + $taxAmount);
 
             // Determine KOT sequence for this table
             $kotSequence = 1;
@@ -746,6 +782,7 @@ class PosController extends Controller
                     'room_number' => $roomNumber,
                     'table_number' => $finalTableString,
                     'customer_gstin' => $validated['customer_gstin'] ?? $request->input('customer_gstin') ?? null,
+                    'privilege_card_no' => $privCardNo,
                     'subtotal' => $subtotal,
                     'discount_type' => $discountAmount > 0 ? $foodDiscType : null,
                     'discount_percentage' => ($foodDiscType === 'percentage' && $discountAmount > 0) ? $foodDiscVal : 0.00,
@@ -787,6 +824,7 @@ class PosController extends Controller
                 'customer_name' => $customerName,
                 'customer_phone' => $validated['customer_phone'] ?? null,
                 'customer_gstin' => $validated['customer_gstin'] ?? $request->input('customer_gstin') ?? null,
+                'privilege_card_no' => $privCardNo,
                 'room_number' => $roomNumber,
                 'subtotal' => $subtotal,
                 'discount_type' => $discountAmount > 0 ? $foodDiscType : null,
@@ -988,11 +1026,38 @@ class PosController extends Controller
             $booking = $bookingId ? Booking::find($bookingId) : null;
             $billingType = $validated['billing_type'];
 
-            // Company Restaurant Food Discount calculation
+            // Privilege / Food Discount calculation
+            $subtotal = round($subtotal);
             $foodDiscType = null;
             $foodDiscVal = 0.0;
             $discountAmount = 0.0;
-            if ($booking) {
+            $hasPosPrivilege = filter_var($request->input('has_privilege_card'), FILTER_VALIDATE_BOOLEAN);
+            $privCardNo = $hasPosPrivilege ? (trim((string)$request->input('privilege_card_no', '')) ?: null) : null;
+            $posFoodDiscVal = (float)$request->input('food_discount_value', 0);
+
+            $kotWithPriv = $activeKots->first(fn($k) => !empty($k->privilege_card_no) || (float)$k->discount_amount > 0);
+            if (!$privCardNo && $kotWithPriv?->privilege_card_no) {
+                $privCardNo = $kotWithPriv->privilege_card_no;
+            }
+
+            if ($posFoodDiscVal > 0) {
+                $foodDiscType = $request->input('food_discount_type', 'percentage') === 'amount' ? 'amount' : 'percentage';
+                $foodDiscVal = $posFoodDiscVal;
+                if ($foodDiscType === 'amount') {
+                    $discountAmount = min($subtotal, round($foodDiscVal));
+                } else {
+                    $discountAmount = round($subtotal * ($foodDiscVal / 100));
+                }
+            } elseif ($kotWithPriv && (float)$kotWithPriv->discount_amount > 0) {
+                $foodDiscType = $kotWithPriv->discount_type ?: 'percentage';
+                if ($foodDiscType === 'amount') {
+                    $foodDiscVal = (float)$kotWithPriv->discount_amount;
+                    $discountAmount = min($subtotal, round($foodDiscVal));
+                } else {
+                    $foodDiscVal = (float)$kotWithPriv->discount_percentage;
+                    $discountAmount = round($subtotal * ($foodDiscVal / 100));
+                }
+            } elseif ($booking) {
                 $primaryB = $booking->primaryBooking ?? $booking;
                 $foodDiscType = $booking->food_discount ?? $primaryB->food_discount;
                 $foodDiscVal = (float)($booking->food_value ?? ($primaryB->food_value ?? 0));
@@ -1009,18 +1074,19 @@ class PosController extends Controller
                         $discountAmount = 0.0;
                     } else {
                         if ($foodDiscType === 'amount') {
-                            $discountAmount = min($subtotal, $foodDiscVal);
+                            $discountAmount = min($subtotal, round($foodDiscVal));
                         } else {
-                            $discountAmount = round($subtotal * ($foodDiscVal / 100), 2);
+                            $discountAmount = round($subtotal * ($foodDiscVal / 100));
                         }
                     }
                 }
             }
 
-            $taxableSubtotal = max(0, $subtotal - $discountAmount);
+            $discountAmount = round($discountAmount);
+            $taxableSubtotal = max(0, round($subtotal - $discountAmount));
             $taxRate = (float) AppSetting::get('default_gst_pos', 5.00);
-            $taxAmount = round($taxableSubtotal * ($taxRate / 100), 2);
-            $totalAmount = round($taxableSubtotal + $taxAmount, 0);
+            $taxAmount = round($taxableSubtotal * ($taxRate / 100));
+            $totalAmount = round($taxableSubtotal + $taxAmount);
 
             $foodAdvImpact = null;
             $advanceCoveredAmount = 0.00;
@@ -1088,6 +1154,7 @@ class PosController extends Controller
                     'room_number' => $roomNumber,
                     'table_number' => $finalTableString,
                     'customer_gstin' => $validated['customer_gstin'] ?? $request->input('customer_gstin') ?? null,
+                    'privilege_card_no' => $privCardNo,
                     'subtotal' => $subtotal,
                     'discount_type' => $discountAmount > 0 ? $foodDiscType : null,
                     'discount_percentage' => ($foodDiscType === 'percentage' && $discountAmount > 0) ? $foodDiscVal : 0.00,
@@ -1129,6 +1196,7 @@ class PosController extends Controller
                 'customer_name' => $customerName,
                 'customer_phone' => $customerPhone,
                 'customer_gstin' => $customerGstin,
+                'privilege_card_no' => $privCardNo,
                 'room_number' => $roomNumber,
                 'subtotal' => $subtotal,
                 'discount_type' => $discountAmount > 0 ? $foodDiscType : null,
@@ -1434,9 +1502,20 @@ class PosController extends Controller
                     }
                 }
 
-                $taxableSubtotal = max(0, $subtotal - $discountAmount);
-                $taxAmount = round($taxableSubtotal * ($defaultGstPos / 100), 2);
-                $totalAmount = round($taxableSubtotal + $taxAmount, 2);
+                $subtotal = round($subtotal);
+                $taxableSubtotal = max(0, round($subtotal - $discountAmount));
+                $taxAmount = round($taxableSubtotal * ($defaultGstPos / 100));
+                $totalAmount = round($taxableSubtotal + $taxAmount);
+
+                $kotPriv = $kots->first(fn($k) => !empty($k->privilege_card_no) || (float)$k->discount_amount > 0);
+                if ($kotPriv && (float)$kotPriv->discount_amount > 0) {
+                    $foodDiscType = $kotPriv->discount_type ?: 'percentage';
+                    $foodDiscVal = $foodDiscType === 'amount' ? (float)$kotPriv->discount_amount : (float)$kotPriv->discount_percentage;
+                    $discountAmount = $foodDiscType === 'amount' ? min($subtotal, round($foodDiscVal)) : round($subtotal * ($foodDiscVal / 100));
+                    $taxableSubtotal = max(0, round($subtotal - $discountAmount));
+                    $taxAmount = round($taxableSubtotal * ($defaultGstPos / 100));
+                    $totalAmount = round($taxableSubtotal + $taxAmount);
+                }
 
                 $tableSessions[$tbl->id] = [
                     'table_id' => $tbl->id,
@@ -1449,6 +1528,7 @@ class PosController extends Controller
                     'customer_name' => $firstKot->customer_name,
                     'customer_phone' => $firstKot->customer_phone,
                     'customer_gstin' => $firstKot->customer_gstin,
+                    'privilege_card_no' => $kotPriv?->privilege_card_no,
                     'kots_count' => $kots->count(),
                     'kots' => $kots->map(function ($k) {
                         return [
@@ -1971,8 +2051,8 @@ class PosController extends Controller
                 continue;
             }
 
-            $netAmount = max(0, round((float)$o->subtotal - (float)$o->discount_amount, 2));
-            $billAmount = round((float)$o->total_amount, 2);
+            $netAmount = max(0, round((float)$o->subtotal - (float)$o->discount_amount));
+            $billAmount = round((float)$o->total_amount);
             $isTransferred = ($o->payment_status === 'Transferred to Room');
             $hasRoomGuest = !empty($o->room_id) || !empty($o->booking_id) || !empty($o->room_number);
             $canTransferToRoom = !$isRoomService

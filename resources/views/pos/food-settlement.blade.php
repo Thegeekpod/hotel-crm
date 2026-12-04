@@ -99,8 +99,8 @@
       <div class="bg-white border border-indigo-100 rounded-2xl p-4 shadow-xs flex items-center justify-between">
         <div>
           <div class="text-[11px] font-bold uppercase text-indigo-500">Restaurant (/RF)</div>
-          <div class="text-lg font-black font-mono text-indigo-700 mt-0.5">₹ {{ number_format($restaurantBillTotal, 2) }}</div>
-          <div class="text-[11px] text-slate-500">{{ $restaurantBills->count() }} Bill(s) &bull; Net: ₹{{ number_format($restaurantNetTotal, 2) }}</div>
+          <div class="text-lg font-black font-mono text-indigo-700 mt-0.5">₹ {{ number_format(round($restaurantBillTotal), 0) }}</div>
+          <div class="text-[11px] text-slate-500">{{ $restaurantBills->count() }} Bill(s) &bull; Net: ₹{{ number_format(round($restaurantNetTotal), 0) }}</div>
         </div>
         <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center"><i class="fa-solid fa-chair"></i></div>
       </div>
@@ -108,8 +108,8 @@
       <div class="bg-white border border-emerald-100 rounded-2xl p-4 shadow-xs flex items-center justify-between">
         <div>
           <div class="text-[11px] font-bold uppercase text-emerald-600">Room Service (/RMF)</div>
-          <div class="text-lg font-black font-mono text-emerald-700 mt-0.5">₹ {{ number_format($roomBillTotal, 2) }}</div>
-          <div class="text-[11px] text-slate-500">{{ $roomServiceBills->count() }} Bill(s) &bull; Net: ₹{{ number_format($roomNetTotal, 2) }}</div>
+          <div class="text-lg font-black font-mono text-emerald-700 mt-0.5">₹ {{ number_format(round($roomBillTotal), 0) }}</div>
+          <div class="text-[11px] text-slate-500">{{ $roomServiceBills->count() }} Bill(s) &bull; Net: ₹{{ number_format(round($roomNetTotal), 0) }}</div>
         </div>
         <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-bell-concierge"></i></div>
       </div>
@@ -117,7 +117,7 @@
       <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs flex items-center justify-between">
         <div>
           <div class="text-[11px] font-bold uppercase text-slate-400">Total Net Amount</div>
-          <div class="text-lg font-black font-mono text-slate-900 mt-0.5">₹ {{ number_format($grandNetTotal, 2) }}</div>
+          <div class="text-lg font-black font-mono text-slate-900 mt-0.5">₹ {{ number_format(round($grandNetTotal), 0) }}</div>
           <div class="text-[11px] text-slate-500">Before GST / Taxes</div>
         </div>
         <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center"><i class="fa-solid fa-calculator"></i></div>
@@ -126,7 +126,7 @@
       <div class="bg-white border border-amber-200 rounded-2xl p-4 shadow-xs flex items-center justify-between">
         <div>
           <div class="text-[11px] font-bold uppercase text-amber-600">Grand Bill Amount</div>
-          <div class="text-lg font-black font-mono text-amber-700 mt-0.5">₹ {{ number_format($grandBillTotal, 2) }}</div>
+          <div class="text-lg font-black font-mono text-amber-700 mt-0.5">₹ {{ number_format(round($grandBillTotal), 0) }}</div>
           <div class="text-[11px] text-slate-500">Combined RF + RMF Total</div>
         </div>
         <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-indian-rupee-sign"></i></div>
@@ -145,7 +145,7 @@
             </div>
           </div>
           <div class="text-xs font-mono font-black text-indigo-800 bg-white px-3 py-1 rounded-xl border border-indigo-200">
-            Subtotal: ₹ {{ number_format($restaurantBillTotal, 2) }} ({{ $restaurantBills->count() }} Bills)
+            Subtotal: ₹ {{ number_format(round($restaurantBillTotal), 0) }} ({{ $restaurantBills->count() }} Bills)
           </div>
         </div>
 
@@ -186,8 +186,8 @@
                   <td class="py-3 px-4 text-[11px] font-medium {{ $row->is_zero ? 'text-rose-600 font-bold' : 'text-slate-500' }}">
                     {{ $row->remarks ?: '-' }}
                   </td>
-                  <td class="py-3 px-4 text-right font-mono font-bold whitespace-nowrap">₹ {{ number_format($row->net_amount, 2) }}</td>
-                  <td class="py-3 px-4 text-right font-mono font-black whitespace-nowrap">₹ {{ number_format($row->bill_amount, 2) }}</td>
+                  <td class="py-3 px-4 text-right font-mono font-bold whitespace-nowrap">₹ {{ number_format(round($row->net_amount), 0) }}</td>
+                  <td class="py-3 px-4 text-right font-mono font-black whitespace-nowrap">₹ {{ number_format(round($row->bill_amount), 0) }}</td>
                   <td class="py-3 px-4 text-center whitespace-nowrap print:hidden">
                     @if($row->is_zero)
                       <span class="text-[10px] font-bold text-rose-500 uppercase">Transferred</span>
@@ -229,7 +229,7 @@
             </div>
           </div>
           <div class="text-xs font-mono font-black text-emerald-800 bg-white px-3 py-1 rounded-xl border border-emerald-200">
-            Subtotal: ₹ {{ number_format($roomBillTotal, 2) }} ({{ $roomServiceBills->count() }} Bills)
+            Subtotal: ₹ {{ number_format(round($roomBillTotal), 0) }} ({{ $roomServiceBills->count() }} Bills)
           </div>
         </div>
 
@@ -264,8 +264,8 @@
                   <td class="py-3 px-4 text-[11px] font-medium text-slate-600">
                     {{ $row->remarks ?: '-' }}
                   </td>
-                  <td class="py-3 px-4 text-right font-mono font-bold whitespace-nowrap">₹ {{ number_format($row->net_amount, 2) }}</td>
-                  <td class="py-3 px-4 text-right font-mono font-black whitespace-nowrap">₹ {{ number_format($row->bill_amount, 2) }}</td>
+                  <td class="py-3 px-4 text-right font-mono font-bold whitespace-nowrap">₹ {{ number_format(round($row->net_amount), 0) }}</td>
+                  <td class="py-3 px-4 text-right font-mono font-black whitespace-nowrap">₹ {{ number_format(round($row->bill_amount), 0) }}</td>
                 </tr>
               @empty
                 <tr>
@@ -352,7 +352,7 @@
   function openTransferToRoomModal(orderId, billNo, amount, tableName, defaultRoomId = null) {
     trmOrderId = orderId;
     trmBillNo = billNo;
-    document.getElementById('trm-bill-subtitle').textContent = `${billNo} • ${tableName} • ₹ ${Number(amount || 0).toFixed(2)}`;
+    document.getElementById('trm-bill-subtitle').textContent = `${billNo} • ${tableName} • ₹ ${Math.round(Number(amount || 0)).toLocaleString('en-IN')}`;
     const sel = document.getElementById('trm-room-select');
     sel.value = defaultRoomId ? String(defaultRoomId) : '';
     document.getElementById('trm-remarks').value = '';

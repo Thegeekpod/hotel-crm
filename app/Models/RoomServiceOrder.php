@@ -17,6 +17,7 @@ class RoomServiceOrder extends Model
         'room_number',
         'table_number',
         'customer_gstin',
+        'privilege_card_no',
         'subtotal',
         'discount_type',
         'discount_percentage',

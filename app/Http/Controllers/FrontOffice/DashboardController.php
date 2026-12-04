@@ -1014,7 +1014,14 @@ class DashboardController extends Controller
         $query = \App\Models\PrivilegeMember::where('status', 'Active');
 
         if ($code) {
-            $query->where('privilege_number', $code);
+            $cleanCodePhone = preg_replace('/[^0-9]/', '', $code);
+            $query->where(function ($q) use ($code, $cleanCodePhone) {
+                $q->where('privilege_number', $code)
+                  ->orWhere('guest_phone', $code);
+                if (strlen($cleanCodePhone) >= 7) {
+                    $q->orWhere('guest_phone', 'like', "%{$cleanCodePhone}%");
+                }
+            });
         } elseif ($phone) {
             $cleanPhone = preg_replace('/[^0-9]/', '', $phone);
             $query->where(function ($q) use ($phone, $cleanPhone) {
@@ -1030,19 +1037,21 @@ class DashboardController extends Controller
         $member = $query->with('guest')->latest('id')->first();
 
         if ($member) {
+            $memberData = [
+                'id' => $member->id,
+                'privilege_number' => $member->privilege_number,
+                'guest_name' => $member->guest_name,
+                'guest_phone' => $member->guest_phone,
+                'room_discount_type' => $member->room_discount_type,
+                'room_discount_value' => (float)$member->room_discount_value,
+                'food_discount_type' => $member->food_discount_type,
+                'food_discount_value' => (float)$member->food_discount_value,
+                'status' => $member->status,
+            ];
             return response()->json([
                 'success' => true,
-                'data' => [
-                    'id' => $member->id,
-                    'privilege_number' => $member->privilege_number,
-                    'guest_name' => $member->guest_name,
-                    'guest_phone' => $member->guest_phone,
-                    'room_discount_type' => $member->room_discount_type,
-                    'room_discount_value' => (float)$member->room_discount_value,
-                    'food_discount_type' => $member->food_discount_type,
-                    'food_discount_value' => (float)$member->food_discount_value,
-                    'status' => $member->status,
-                ]
+                'data' => $memberData,
+                'member' => $memberData,
             ]);
         }
 

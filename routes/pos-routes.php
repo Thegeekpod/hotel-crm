@@ -10,6 +10,7 @@ Route::prefix('pos')->name('pos.')->middleware('section:pos')->group(function ()
     Route::get('/orders/history', [PosController::class, 'ordersIndex'])->name('orders.history');
     Route::get('/food-settlement', [PosController::class, 'foodSettlementIndex'])->name('food-settlement');
     Route::post('/food-settlement/{order}/transfer-to-room', [PosController::class, 'transferFoodBillToRoom'])->name('food-settlement.transfer-to-room');
+    Route::post('/food-settlement/{order}/transfer-to-rf', [PosController::class, 'transferFoodBillToRf'])->name('food-settlement.transfer-to-rf');
     Route::post('/orders', [PosController::class, 'storeOrder'])->name('orders.store');
     Route::get('/orders/{order}', [PosController::class, 'getOrderDetails'])->name('orders.show');
     Route::post('/orders/{order}/status', [PosController::class, 'updateOrderStatus'])->name('orders.status');

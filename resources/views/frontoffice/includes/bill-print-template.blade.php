@@ -155,9 +155,10 @@
         ? r2(f.food_balance !== undefined ? f.food_balance : Math.max(0, totalBeforeAdjust - corpFoodDisc - foodAdvUsed))
         : r2(f.extra_services_balance !== undefined ? f.extra_services_balance : totalBeforeAdjust);
 
-      const html = `
+      const renderSepCopy = (copyLabel) => `
         <div class="sep-wrap">
           <div class="sep-header">
+            <div style="text-align:right; font-size:10px; font-weight:700; letter-spacing:0.5px; text-transform:uppercase;">${copyLabel}</div>
             <img src="${logoUrl}" alt="Hotel Logo" class="sep-logo">
             <div class="h-name">HOTEL SAGAR SONNET</div>
             <div>A unit of Narshima Infrastructure Inn Pvt.Ltd</div>
@@ -245,10 +246,15 @@
         </div>
       `;
 
+      const origCopyLabel = isPreSettlement ? 'ORIGINAL (PROFORMA / PI)' : 'ORIGINAL FOR RECIPIENT';
+      const dupCopyLabel = isPreSettlement ? 'DUPLICATE (PROFORMA / PI)' : 'DUPLICATE FOR OFFICE';
+      const html = renderSepCopy(origCopyLabel) + '<div class="page-break"></div>' + renderSepCopy(dupCopyLabel);
+
       const styles = `
         * { box-sizing: border-box; margin: 0; padding: 0; }
         @page { size: A4 portrait; margin: 12mm 14mm; }
         body { font-family: Arial, Helvetica, sans-serif; color: #000; background: #fff; font-size: 11.5px; line-height: 1.45; }
+        .page-break { page-break-before: always; break-before: page; height: 0; }
         .sep-wrap { width: 100%; max-width: 720px; margin: 0 auto; color: #000; }
         .sep-header { text-align: center; font-size: 11px; line-height: 1.4; margin-bottom: 8px; }
         .sep-logo { width: 54px; height: 54px; object-fit: contain; display: block; margin: 0 auto 4px; }
@@ -298,7 +304,7 @@
 
     (f.rooms || []).forEach(r => {
       const rate = Number(r.rate || 0);
-      const roomTot = r2(rate * nights);
+      const roomTot = (f.rooms.length === 1 && Number(f.room_total_amount || 0) > 0) ? r2(f.room_total_amount) : r2(rate * nights);
       ledgerRows += `
         <tr>
           <td>${esc(checkinDateShort)}</td>
@@ -482,11 +488,14 @@
     }
 
     const invoiceTitle = isPreSettlement ? 'PROFORMA INVOICE (PI)' : 'TAX INVOICE';
-    const recipientTag = isPreSettlement
-      ? (mode === 'room' ? 'ROOM ESTIMATE / PI' : 'PROFORMA / FOR GUEST REVIEW')
-      : (mode === 'room' ? 'ROOM STAY BILL ONLY' : 'ORIGINAL FOR RECIPIENT');
+    const origTag = isPreSettlement
+      ? (mode === 'room' ? 'ORIGINAL (ROOM ESTIMATE / PI)' : 'ORIGINAL (PROFORMA / PI)')
+      : (mode === 'room' ? 'ORIGINAL (ROOM STAY BILL)' : 'ORIGINAL FOR RECIPIENT');
+    const dupTag = isPreSettlement
+      ? (mode === 'room' ? 'DUPLICATE (ROOM ESTIMATE / PI)' : 'DUPLICATE (PROFORMA / PI)')
+      : (mode === 'room' ? 'DUPLICATE (ROOM STAY BILL)' : 'DUPLICATE FOR OFFICE');
 
-    const html = `
+    const renderA4Copy = (recipientTag) => `
       <div class="a4-wrap">
         <div class="a4-header">
           <div class="a4-logo-box">
@@ -600,10 +609,13 @@
       </div>
     `;
 
+    const html = renderA4Copy(origTag) + '<div class="page-break"></div>' + renderA4Copy(dupTag);
+
     const styles = `
       * { box-sizing: border-box; margin: 0; padding: 0; }
       @page { size: A4 portrait; margin: 10mm 12mm; }
       body { font-family: Arial, Helvetica, sans-serif; color: #000; background: #fff; font-size: 11px; line-height: 1.4; }
+      .page-break { page-break-before: always; break-before: page; height: 0; }
       .a4-wrap { width: 100%; max-width: 780px; margin: 0 auto; color: #000; }
       .a4-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 6px; }
       .a4-logo-box { width: 85px; flex-shrink: 0; }

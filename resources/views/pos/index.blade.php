@@ -267,6 +267,20 @@
                 <i class="fa-solid fa-receipt"></i> Settle
               </button>
             </div>
+
+            <!-- Inline Expandable KOTs Section (toggled by KOTs button) -->
+            <div id="inline-running-kots-section" style="display:none;" class="mt-2 pt-2.5 border-t border-amber-200/80 space-y-2">
+              <div class="flex items-center justify-between">
+                <div class="text-[11px] font-extrabold text-amber-900 flex items-center gap-1.5">
+                  <i class="fa-solid fa-list-check text-amber-600"></i>
+                  <span id="inline-kots-subtitle">Active KOTs</span>
+                </div>
+                <button type="button" onclick="toggleInlineKotsSection(false)" class="w-6 h-6 rounded-lg bg-white hover:bg-amber-100 text-amber-800 border border-amber-200 flex items-center justify-center text-xs cursor-pointer" title="Collapse KOTs">
+                  <i class="fa-solid fa-chevron-up text-[10px]"></i>
+                </button>
+              </div>
+              <div id="inline-running-kots-content" class="space-y-2 max-h-[260px] overflow-y-auto pr-0.5"></div>
+            </div>
           </div>
 
           <!-- 3. Cart / Ticket Items Table -->
@@ -1904,7 +1918,12 @@
     box.style.display = 'block';
     document.getElementById('sess-table-title').textContent = `${sess.table_number} (${sess.table_name})`;
     document.getElementById('sess-kot-count-badge').textContent = `${sess.kots_count} KOT${sess.kots_count > 1 ? 's' : ''} Active`;
-    document.getElementById('sess-running-subtotal').textContent = '₹ ' + Number(sess.total_amount).toLocaleString('en-IN', { minimumFractionDigits: 2 });
+    document.getElementById('sess-running-subtotal').textContent = '₹ ' + Math.round(Number(sess.total_amount || 0)).toLocaleString('en-IN');
+
+    const inlineKotsSec = document.getElementById('inline-running-kots-section');
+    if (inlineKotsSec && inlineKotsSec.style.display === 'block') {
+      renderInlineRunningKots();
+    }
     
     if (sess.room_number) {
       document.getElementById('sess-guest-line').innerHTML = `<i class="fa-solid fa-user text-amber-600 mr-1"></i> Guest: <strong>${escapeHtml(sess.customer_name || 'Guest')}</strong>`;
@@ -1981,6 +2000,22 @@
         cart.splice(idx, 1);
       }
     }
+    renderCart();
+  }
+
+  function setCartQty(idx, rawVal) {
+    if (!cart[idx]) return;
+    let q = parseInt(rawVal, 10);
+    if (isNaN(q) || q < 1) q = 1;
+    if (cart[idx].maxPlates !== undefined && q > cart[idx].maxPlates) {
+      q = cart[idx].maxPlates;
+      if (typeof PmsAlert !== 'undefined') {
+        PmsAlert.toast(`Only ${cart[idx].maxPlates} plates available in kitchen stock!`, 'warning');
+      } else {
+        alert(`Only ${cart[idx].maxPlates} plates available in kitchen stock!`);
+      }
+    }
+    cart[idx].qty = q;
     renderCart();
   }
 
@@ -2068,7 +2103,7 @@
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <button type="button" class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-bold transition-colors cursor-pointer" onclick="changeCartQty(${idx}, -1)">-</button>
-            <span class="w-6 text-center text-xs font-bold font-mono text-slate-900">${item.qty}</span>
+            <input type="number" min="1" max="${item.maxPlates || 999}" value="${item.qty}" onchange="setCartQty(${idx}, this.value)" class="w-11 h-6 text-center text-xs font-bold font-mono text-slate-900 border border-slate-200 rounded-md bg-white focus:outline-none focus:border-indigo-500">
             <button type="button" class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-bold transition-colors cursor-pointer" onclick="changeCartQty(${idx}, 1)">+</button>
             <span class="w-16 text-right font-bold font-mono text-xs text-slate-900 ml-1">₹ ${lineTotal.toLocaleString()}</span>
             <button type="button" class="w-6 h-6 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center text-xs transition-colors cursor-pointer ml-1" onclick="removeFromCart(${idx})" title="Remove">
@@ -2777,56 +2812,65 @@
     }
   }
 
-  // 8. View Running KOTs Viewer Modal (Only quantity, no rate shown; item cancel & KOT edit supported)
-  function openRunningKotsModal() {
+  // 8. Inline Running KOTs Viewer Section (below KOTs button)
+  function toggleInlineKotsSection(forceShow = null) {
+    const sec = document.getElementById('inline-running-kots-section');
+    if (!sec) return;
+    const shouldShow = forceShow !== null ? forceShow : (sec.style.display === 'none' || sec.style.display === '');
+    if (shouldShow) {
+      renderInlineRunningKots();
+      sec.style.display = 'block';
+    } else {
+      sec.style.display = 'none';
+    }
+  }
+
+  function renderInlineRunningKots() {
     if (!selectedTableId || !tableSessions[selectedTableId]) return;
     const sess = tableSessions[selectedTableId];
-
     const totalQty = (sess.raw_items || []).reduce((acc, ri) => acc + (parseInt(ri.quantity) || 1), 0);
 
-    document.getElementById('running-kots-modal-subtitle').textContent = 
-      `Running KOT items on ${sess.table_number} (${sess.table_name}) • Total Items: ${totalQty}`;
+    const sub = document.getElementById('inline-kots-subtitle');
+    if (sub) sub.textContent = `Running KOTs (${sess.kots_count}) • Total Items: ${totalQty}`;
 
-    const container = document.getElementById('running-kots-modal-content');
+    const container = document.getElementById('inline-running-kots-content');
+    if (!container) return;
     let html = '';
 
     (sess.kots || []).forEach((k, idx) => {
-      // Find raw items for this KOT
       const kotItems = (k.items && k.items.length > 0)
         ? k.items
         : (sess.raw_items || []).filter(ri => ri.kot_id === k.id);
 
       html += `
-        <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-2xs space-y-2.5">
-          <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-            <div class="flex items-center gap-2">
-              <span class="w-6 h-6 rounded-lg bg-amber-100 text-amber-800 text-xs font-black flex items-center justify-center">#${idx + 1}</span>
-              <span class="font-mono font-bold text-xs text-slate-900">${escapeHtml(k.order_number)}</span>
+        <div class="bg-white border border-amber-200/80 rounded-xl p-2.5 shadow-2xs space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-1.5 border-b border-slate-100 pb-1.5">
+            <div class="flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-black flex items-center justify-center">#${idx + 1}</span>
+              <span class="font-mono font-bold text-[11px] text-slate-900">${escapeHtml(k.order_number)}</span>
+              <span class="text-[10px] text-slate-400 font-medium"><i class="fa-regular fa-clock text-[9px]"></i> ${k.time}</span>
             </div>
-            <div class="flex items-center gap-2">
-              <button type="button" onclick="openEditKotModal(${k.id})" class="px-2 py-0.5 text-[11px] font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-md transition-colors cursor-pointer flex items-center gap-1" title="Edit items in this KOT">
-                <i class="fa-solid fa-pen-to-square text-[10px]"></i> Edit KOT
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="openEditKotModal(${k.id})" class="px-2 py-0.5 text-[10.5px] font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-md transition-colors cursor-pointer flex items-center gap-1" title="Edit items in this KOT">
+                <i class="fa-solid fa-pen-to-square text-[9px]"></i> Edit KOT
               </button>
-              <button type="button" onclick="reprintOrderKot(${k.id})" class="px-2 py-0.5 text-[11px] font-bold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md transition-colors cursor-pointer flex items-center gap-1" title="Print KOT Slip">
-                <i class="fa-solid fa-print text-[10px] text-indigo-600"></i> Print KOT
+              <button type="button" onclick="reprintOrderKot(${k.id})" class="px-2 py-0.5 text-[10.5px] font-bold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md transition-colors cursor-pointer flex items-center gap-1" title="Print KOT Slip">
+                <i class="fa-solid fa-print text-[9px] text-indigo-600"></i> Print
               </button>
-              <div class="text-[11px] text-slate-500 font-medium">
-                <i class="fa-regular fa-clock text-[10px]"></i> ${k.time}
-              </div>
             </div>
           </div>
-          <div class="divide-y divide-slate-100 text-xs">
+          <div class="divide-y divide-slate-100 text-[11px]">
             ${kotItems.map(it => {
               const resolvedId = it.id || (sess.raw_items || []).find(r => r.kot_id == k.id && r.item_name == it.item_name && r.id)?.id || 0;
               return `
-                <div class="py-2 flex justify-between items-center gap-2">
-                  <div>
-                    <span class="font-bold text-slate-900 text-xs">${escapeHtml(it.item_name)}</span>
-                    ${it.instructions ? `<div class="text-[10px] text-amber-700 italic">Note: ${escapeHtml(it.instructions)}</div>` : ''}
+                <div class="py-1.5 flex justify-between items-center gap-2">
+                  <div class="min-w-0">
+                    <span class="font-bold text-slate-900 truncate block">${escapeHtml(it.item_name)}</span>
+                    ${it.instructions ? `<div class="text-[9.5px] text-amber-700 italic">Note: ${escapeHtml(it.instructions)}</div>` : ''}
                   </div>
-                  <div class="flex items-center gap-2.5">
-                    <span class="px-2.5 py-0.5 bg-amber-100 text-amber-900 font-mono font-black text-xs rounded-md">Qty: ${it.quantity}</span>
-                    <button type="button" onclick="cancelKotItem(${k.id}, ${resolvedId}, '${escapeHtml(it.item_name)}')" class="px-2 py-0.5 text-[10.5px] font-bold text-rose-600 hover:text-rose-800 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-md transition-colors cursor-pointer flex items-center gap-1" title="Cancel this item from KOT">
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <span class="px-2 py-0.5 bg-amber-100 text-amber-900 font-mono font-black text-[10.5px] rounded">Qty: ${it.quantity}</span>
+                    <button type="button" onclick="cancelKotItem(${k.id}, ${resolvedId}, '${escapeHtml(it.item_name)}')" class="px-1.5 py-0.5 text-[10px] font-bold text-rose-600 hover:text-rose-800 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded transition-colors cursor-pointer flex items-center gap-1" title="Cancel this item from KOT">
                       <i class="fa-solid fa-trash-can text-[9px]"></i> Cancel
                     </button>
                   </div>
@@ -2838,12 +2882,16 @@
       `;
     });
 
-    container.innerHTML = html || '<div class="text-center text-slate-400 py-6 text-xs">No active KOT items found.</div>';
-    document.getElementById('running-kots-modal').style.display = 'flex';
+    container.innerHTML = html || '<div class="text-center text-slate-400 py-3 text-xs">No active KOT items found.</div>';
+  }
+
+  function openRunningKotsModal() {
+    toggleInlineKotsSection();
   }
 
   function closeRunningKotsModal() {
-    document.getElementById('running-kots-modal').style.display = 'none';
+    const modal = document.getElementById('running-kots-modal');
+    if (modal) modal.style.display = 'none';
   }
 
   // Cancel an individual food item inside a KOT
@@ -2880,40 +2928,51 @@
           item_name: itemName
         })
       });
+      if (!resp.ok) {
+        const errText = await resp.text();
+        let errMsg = 'Failed to cancel item.';
+        try { errMsg = JSON.parse(errText).message || errMsg; } catch (_) {}
+        alert(errMsg);
+        return;
+      }
+
       const data = await resp.json();
 
       if (data.success) {
+        tableSessions = data.tableSessions || {};
+        if (Array.isArray(data.allTables)) {
+          allTablesData = data.allTables;
+        }
+
+        if (data.table_released || !tableSessions[selectedTableId]) {
+          closeRunningKotsModal();
+          toggleInlineKotsSection(false);
+          selectedTableId = null;
+        }
+
+        try { updateTablePillsDom(); } catch (err) { console.error('updateTablePillsDom:', err); }
+        try { renderActiveTableSessionBox(); } catch (err) { console.error('renderActiveTableSessionBox:', err); }
+        try { renderCart(); } catch (err) { console.error('renderCart:', err); }
+
+        if (selectedTableId && tableSessions[selectedTableId]) {
+          toggleInlineKotsSection(true);
+        }
+
         if (typeof Swal !== 'undefined') {
           Swal.fire({
             icon: 'success',
             title: 'Item Cancelled',
             text: data.message,
-            timer: 2000,
+            timer: 1800,
             showConfirmButton: false
           });
-        }
-
-        tableSessions = data.tableSessions;
-        if (data.allTables) allTablesData = data.allTables;
-
-        if (data.table_released || !tableSessions[selectedTableId]) {
-          closeRunningKotsModal();
-          selectedTableId = null;
-        }
-
-        updateTablePillsDom();
-        renderActiveTableSessionBox();
-        renderCart();
-
-        if (selectedTableId && tableSessions[selectedTableId]) {
-          openRunningKotsModal();
         }
       } else {
         alert(data.message || 'Failed to cancel item.');
       }
     } catch (e) {
-      console.error(e);
-      alert('Error cancelling item.');
+      console.error('cancelKotItem error:', e);
+      alert('Error cancelling item: ' + (e?.message || 'Network error'));
     }
   }
 
@@ -2974,7 +3033,7 @@
         <div class="flex items-center gap-2">
           <div class="flex items-center border border-slate-200 rounded-lg overflow-hidden bg-slate-50">
             <button type="button" onclick="changeEditKotQty(${idx}, -1)" class="w-6 h-6 flex items-center justify-center font-bold text-slate-600 hover:bg-slate-200 cursor-pointer">-</button>
-            <span class="w-8 text-center font-mono font-bold text-xs">${it.quantity}</span>
+            <input type="number" min="1" value="${it.quantity}" onchange="setEditKotQty(${idx}, this.value)" class="w-11 h-6 text-center font-mono font-bold text-xs text-slate-900 bg-white border-x border-slate-200 focus:outline-none">
             <button type="button" onclick="changeEditKotQty(${idx}, 1)" class="w-6 h-6 flex items-center justify-center font-bold text-slate-600 hover:bg-slate-200 cursor-pointer">+</button>
           </div>
           <button type="button" onclick="removeEditKotItem(${idx})" class="w-6 h-6 rounded-lg text-rose-500 hover:bg-rose-50 flex items-center justify-center cursor-pointer" title="Remove item">
@@ -2988,6 +3047,13 @@
   function changeEditKotQty(idx, delta) {
     if (!activeEditingKotItems[idx]) return;
     activeEditingKotItems[idx].quantity = Math.max(1, activeEditingKotItems[idx].quantity + delta);
+    renderEditKotItemsList();
+  }
+
+  function setEditKotQty(idx, rawVal) {
+    if (!activeEditingKotItems[idx]) return;
+    const q = parseInt(rawVal, 10);
+    activeEditingKotItems[idx].quantity = (!isNaN(q) && q >= 1) ? q : 1;
     renderEditKotItemsList();
   }
 

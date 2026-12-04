@@ -1756,11 +1756,11 @@ class PosController extends Controller
                     }
                 }
             } else {
-                // Recalculate totals
-                $newSubtotal = (float) $remainingItems->sum('line_total');
+                // Recalculate totals (Round Figure)
+                $newSubtotal = round((float) $remainingItems->sum('line_total'));
                 $taxRate = (float) ($order->tax_percentage ?: AppSetting::get('default_gst_pos', 5.00));
-                $newTax = round($newSubtotal * ($taxRate / 100), 2);
-                $newTotal = round($newSubtotal + $newTax, 2);
+                $newTax = round($newSubtotal * ($taxRate / 100));
+                $newTotal = round($newSubtotal + $newTax);
 
                 $order->update([
                     'subtotal' => $newSubtotal,

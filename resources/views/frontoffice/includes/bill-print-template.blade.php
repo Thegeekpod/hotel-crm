@@ -203,11 +203,16 @@
 
           <table class="sep-totals">
             <tr>
-              <td>Sub Total (Taxable)</td>
+              <td>Food Subtotal (KOTs)</td>
               <td class="num" style="width:65px;">${mode === 'food' ? (foodKotCount + ' KOT(s)') : targetSum.qty}</td>
-              <td class="num" style="width:90px;">${fmt(targetSum.taxable)}</td>
+              <td class="num" style="width:90px;">${fmt(targetSum.rawSub)}</td>
             </tr>
-            ${targetSum.disc > 0 ? `<tr><td>Order Discount</td><td></td><td class="num">- ${fmt(targetSum.disc)}</td></tr>` : ''}
+            ${targetSum.disc > 0 ? `<tr><td>Less: Order / Privilege Discount</td><td></td><td class="num">- ${fmt(targetSum.disc)}</td></tr>` : ''}
+            <tr>
+              <td>Taxable Amount</td>
+              <td></td>
+              <td class="num">${fmt(targetSum.taxable)}</td>
+            </tr>
             <tr>
               <td>State GST (SGST) &nbsp;&nbsp; ${sepHalfPct}%</td>
               <td></td>
@@ -217,6 +222,11 @@
               <td>Central GST (CGST) &nbsp; ${sepHalfPct}%</td>
               <td></td>
               <td class="num">${fmt(sepCgst)}</td>
+            </tr>
+            <tr>
+              <td><strong>Bill Total (Incl. GST)</strong></td>
+              <td></td>
+              <td class="num"><strong>${fmt(totalBeforeAdjust)}</strong></td>
             </tr>
             ${corpFoodDisc > 0 ? `<tr><td>Less: Corporate Food Discount</td><td></td><td class="num">- ${fmt(corpFoodDisc)}</td></tr>` : ''}
             ${foodAdvUsed > 0 ? `<tr><td>Less: Company Food Advance</td><td></td><td class="num">- ${fmt(foodAdvUsed)}</td></tr>` : ''}
@@ -292,10 +302,10 @@
       ledgerRows += `
         <tr>
           <td>${esc(checkinDateShort)}</td>
-          <td>Room Tariff - ${esc(r.room_number)} (${esc(r.category || '')}${nights > 1 ? ` &times; ${nights} Nights` : ''})</td>
+          <td>Room Tariff${nights > 1 ? ` (${nights} Nights)` : ''}</td>
           <td class="num">996311</td>
           <td class="num">${fmt(roomTot)}</td>
-          <td class="num">0.00</td>
+          <td class="num">0</td>
         </tr>`;
     });
 
@@ -303,16 +313,43 @@
       activeOrders.forEach(o => {
         const isEx = isExtraOrder(o);
         const hsn = isEx ? '999711' : '996331';
-        const dt = o.created_at_fmt || checkinDateShort;
-        const subExclTax = Math.max(0, r2(Number(o.total_amount || 0) - Number(o.tax_amount || 0)));
-        ledgerRows += `
-          <tr>
-            <td>${esc(dt)}</td>
-            <td>${isEx ? 'Extra Service' : 'Restaurant / Food'} (${esc(o.order_number || '')})</td>
-            <td class="num">${hsn}</td>
-            <td class="num">${fmt(subExclTax)}</td>
-            <td class="num">0.00</td>
-          </tr>`;
+        const dt = o.created_at_fmt || o.date_short || checkinDateShort;
+        if (!isEx) {
+          const kots = (o.kots && o.kots.length > 0)
+            ? o.kots
+            : [{ kot_number: o.kot_number || o.order_number || 'KOT', amount: Math.max(0, r2(Number(o.subtotal || (Number(o.total_amount || 0) - Number(o.tax_amount || 0))))) }];
+          kots.forEach(k => {
+            const kAmt = r2(k.amount || 0);
+            ledgerRows += `
+              <tr>
+                <td>${esc(dt)}</td>
+                <td>Food KOT (${esc(k.kot_number || o.order_number || 'KOT')})</td>
+                <td class="num">${hsn}</td>
+                <td class="num">${fmt(kAmt)}</td>
+                <td class="num">0</td>
+              </tr>`;
+          });
+          if (Number(o.discount_amount || 0) > 0) {
+            ledgerRows += `
+              <tr>
+                <td>${esc(dt)}</td>
+                <td>Food / Privilege Discount (${esc(o.order_number || '')})</td>
+                <td class="num">-</td>
+                <td class="num">0</td>
+                <td class="num">${fmt(o.discount_amount)}</td>
+              </tr>`;
+          }
+        } else {
+          const subExclTax = Math.max(0, r2(Number(o.total_amount || 0) - Number(o.tax_amount || 0)));
+          ledgerRows += `
+            <tr>
+              <td>${esc(dt)}</td>
+              <td>Extra Service (${esc(o.order_number || '')})</td>
+              <td class="num">${hsn}</td>
+              <td class="num">${fmt(subExclTax)}</td>
+              <td class="num">0</td>
+            </tr>`;
+        }
       });
     }
 
@@ -412,20 +449,20 @@
     let gstSummaryRowsHtml = '';
     if (taxSlabs.length === 1) {
       gstSummaryRowsHtml = `
-        <tr><td>Add SGST ${taxSlabs[0].sgstPct}%</td><td class="num">${fmt(totalSgstSum)}</td></tr>
-        <tr><td>Add CGST ${taxSlabs[0].cgstPct}%</td><td class="num">${fmt(totalCgstSum)}</td></tr>
+        <tr><td>SGST ${taxSlabs[0].sgstPct}%</td><td class="num">${fmt(totalSgstSum)}</td></tr>
+        <tr><td>CGST ${taxSlabs[0].cgstPct}%</td><td class="num">${fmt(totalCgstSum)}</td></tr>
       `;
     } else if (taxSlabs.length > 1) {
       taxSlabs.forEach(t => {
         gstSummaryRowsHtml += `
-          <tr><td>Add ${t.label} SGST ${t.sgstPct}%</td><td class="num">${fmt(t.sgst)}</td></tr>
-          <tr><td>Add ${t.label} CGST ${t.cgstPct}%</td><td class="num">${fmt(t.cgst)}</td></tr>
+          <tr><td>${t.label} SGST ${t.sgstPct}%</td><td class="num">${fmt(t.sgst)}</td></tr>
+          <tr><td>${t.label} CGST ${t.cgstPct}%</td><td class="num">${fmt(t.cgst)}</td></tr>
         `;
       });
     } else {
       gstSummaryRowsHtml = `
-        <tr><td>Add SGST 0.00%</td><td class="num">0.00</td></tr>
-        <tr><td>Add CGST 0.00%</td><td class="num">0.00</td></tr>
+        <tr><td>SGST 0%</td><td class="num">0</td></tr>
+        <tr><td>CGST 0%</td><td class="num">0</td></tr>
       `;
     }
 
@@ -532,7 +569,7 @@
           </div>
           <div class="a4-sum-right">
             <table class="a4-tot-tbl">
-              <tr><td>Gross Amount</td><td class="num">${fmt(totalTaxableSum)}</td></tr>
+              <tr><td>Taxable Amount</td><td class="num">${fmt(totalTaxableSum)}</td></tr>
               ${gstSummaryRowsHtml}
               ${mode === 'combined' && (allFoodDiscount + foodAdvUsed + foodAdvUnused) > 0 ? `<tr><td>Less Food Credits / Disc.</td><td class="num">- ${fmt(allFoodDiscount + foodAdvUsed + foodAdvUnused)}</td></tr>` : ''}
               <tr class="bold-row"><td>${isPreSettlement ? 'Proforma Total' : 'Invoice Amount'}</td><td class="num">${fmt(invoiceTotal)}</td></tr>

@@ -1032,6 +1032,68 @@
   </div>
 </div>
 
+<!-- Advance Payment Modal -->
+<div class="modal-backdrop" id="arrival-advance-modal" style="display: none; position: fixed; inset: 0; width: 100vw; height: 100vh; background-color: rgba(15, 23, 42, 0.72); align-items: center; justify-content: center; padding: 16px; z-index: 100150;">
+  <div class="room-swipe-card" style="background: #ffffff; width: 100%; max-width: 440px; border-radius: 16px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.35); border: 1px solid #e2e8f0; overflow: hidden; display: flex; flex-direction: column; position: relative; z-index: 100160;">
+    <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between">
+      <div>
+        <h3 class="text-sm font-extrabold text-white m-0 flex items-center gap-2">
+          <i class="fa-solid fa-indian-rupee-sign text-emerald-400"></i> Record Advance Deposit
+        </h3>
+        <p class="text-[11px] text-slate-300 mt-0.5 m-0" id="adv-modal-guest-subtitle">Guest Reservation</p>
+      </div>
+      <button type="button" onclick="closeArrivalAdvanceModal()" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-base cursor-pointer border-none">&times;</button>
+    </div>
+
+    <div class="p-5 space-y-4 text-xs">
+      <input type="hidden" id="adv-modal-booking-id" value="">
+
+      <div class="grid grid-cols-3 gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200">
+        <div>
+          <div class="text-[10px] font-bold text-slate-400 uppercase">Payable</div>
+          <div class="font-mono font-bold text-slate-800 mt-0.5" id="adv-modal-payable">₹ 0.00</div>
+        </div>
+        <div>
+          <div class="text-[10px] font-bold text-slate-400 uppercase">Current Adv</div>
+          <div class="font-mono font-bold text-emerald-700 mt-0.5" id="adv-modal-current">₹ 0.00</div>
+        </div>
+        <div>
+          <div class="text-[10px] font-bold text-slate-400 uppercase">Balance</div>
+          <div class="font-mono font-bold text-rose-700 mt-0.5" id="adv-modal-balance">₹ 0.00</div>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Advance Amount (₹) <span class="text-rose-500">*</span></label>
+        <input type="number" step="0.01" min="1" id="adv-modal-amount" placeholder="Enter amount..." class="w-full h-10 px-3 rounded-xl border border-slate-300 font-mono font-bold text-sm text-slate-900 focus:outline-none focus:border-indigo-500">
+      </div>
+
+      <div>
+        <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Payment Mode</label>
+        <select id="adv-modal-mode" class="w-full h-9.5 px-3 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:border-indigo-500">
+          @foreach($paymentModes as $pm)
+            <option value="{{ $pm->id }}">{{ $pm->name }}</option>
+          @endforeach
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Remarks (Optional)</label>
+        <input type="text" id="adv-modal-remarks" placeholder="e.g. Room advance deposit" class="w-full h-9.5 px-3 rounded-xl border border-slate-300 text-xs text-slate-800 focus:outline-none focus:border-indigo-500">
+      </div>
+    </div>
+
+    <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2">
+      <button type="button" onclick="closeArrivalAdvanceModal()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold cursor-pointer">
+        Cancel
+      </button>
+      <button type="button" id="btn-submit-arrival-advance" onclick="submitArrivalAdvance()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer shadow-xs">
+        <i class="fa-solid fa-check mr-1"></i> Save Advance
+      </button>
+    </div>
+  </div>
+</div>
+
 <!-- Floating Room Status Dropdown Menu Portal (Click room to change status) -->
 <div id="floating-room-status-dropdown" class="room-status-dropdown-portal hidden" style="display: none;">
   <div class="room-status-item confirmed" data-status="Confirmed" onclick="selectRoomStatus('Confirmed')">
@@ -1369,7 +1431,7 @@
             </span>
           </td>
 
-          <!-- Actions: Eye View Page & Extend Stay Page -->
+          <!-- Actions: Eye View Page, Extend Stay, Advance, Bill -->
           <td class="text-center whitespace-nowrap">
             <div class="inline-flex items-center gap-1.5">
               <a href="{{ url('front-office/arrivals') }}/${item.id}/view"
@@ -1383,6 +1445,22 @@
                    title="Extend Stay Duration Page">
                   <i class="fa-solid fa-calendar-plus"></i>
                 </a>
+                <button type="button"
+                        onclick="openArrivalAdvanceModal(${item.id})"
+                        class="btn-action-view inline-flex items-center justify-center cursor-pointer"
+                        style="background:#ecfdf5;color:#059669;border-color:#a7f3d0;"
+                        title="Record Advance Deposit">
+                  <i class="fa-solid fa-indian-rupee-sign"></i>
+                </button>
+              ` : ''}
+              ${Number(item.advance_amount || 0) > 0 ? `
+                <button type="button"
+                        onclick="printArrivalAdvanceBill(${item.id})"
+                        class="btn-action-view inline-flex items-center justify-center cursor-pointer"
+                        style="background:#eef2ff;color:#4f46e5;border-color:#c7d2fe;"
+                        title="Print Advance Bill Receipt">
+                  <i class="fa-solid fa-print"></i>
+                </button>
               ` : ''}
             </div>
           </td>
@@ -3334,7 +3412,235 @@
     });
   }
 
+  /* ===================================================================== */
+  /* ADVANCE PAYMENT MODAL & ADVANCE BILL PRINT                            */
+  /* ===================================================================== */
+  function openArrivalAdvanceModal(bookingId) {
+    const item = (window.allArrivalGuests || []).find(g => String(g.id) === String(bookingId));
+    if (!item) {
+      alert('Unable to load reservation details for advance payment.');
+      return;
+    }
+
+    const mdl = document.getElementById('arrival-advance-modal');
+    if (!mdl) {
+      alert('Advance modal element not found.');
+      return;
+    }
+    if (mdl.parentElement !== document.body) {
+      document.body.appendChild(mdl);
+    }
+
+    const fmtInr = (v) => '₹ ' + Number(v || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    document.getElementById('adv-modal-booking-id').value = item.id;
+    document.getElementById('adv-modal-guest-subtitle').textContent = `${item.guest_name} (${item.reserve_id})`;
+    document.getElementById('adv-modal-payable').textContent = fmtInr(item.payable_amount || item.total_amount || 0);
+    document.getElementById('adv-modal-current').textContent = fmtInr(item.advance_amount || 0);
+    document.getElementById('adv-modal-balance').textContent = fmtInr(item.balance || 0);
+    document.getElementById('adv-modal-amount').value = '';
+    document.getElementById('adv-modal-remarks').value = '';
+
+    mdl.classList.remove('hidden');
+    mdl.classList.add('open');
+    mdl.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;background-color:rgba(15,23,42,0.72);display:flex;align-items:center;justify-content:center;padding:16px;z-index:100150;visibility:visible;opacity:1;';
+  }
+
+  function closeArrivalAdvanceModal() {
+    const mdl = document.getElementById('arrival-advance-modal');
+    if (mdl) {
+      mdl.classList.remove('open');
+      mdl.style.setProperty('display', 'none', 'important');
+    }
+  }
+
+  async function submitArrivalAdvance() {
+    const bookingId = document.getElementById('adv-modal-booking-id').value;
+    const amount = parseFloat(document.getElementById('adv-modal-amount').value || 0);
+    const modeId = document.getElementById('adv-modal-mode').value || null;
+    const remarks = document.getElementById('adv-modal-remarks').value.trim();
+
+    if (!bookingId || isNaN(amount) || amount <= 0) {
+      alert('Please enter a valid advance amount.');
+      return;
+    }
+
+    const btn = document.getElementById('btn-submit-arrival-advance');
+    if (btn) btn.disabled = true;
+
+    try {
+      const res = await fetch(`{{ url('front-office/arrivals') }}/${bookingId}/advance`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-TOKEN': '{{ csrf_token() }}',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          amount: amount,
+          payment_mode_id: modeId,
+          remarks: remarks || 'Advance deposit from Arrivals'
+        })
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        const list = window.allArrivalGuests || [];
+        const idx = list.findIndex(g => String(g.id) === String(bookingId));
+        if (idx !== -1) {
+          list[idx].advance_amount = Number(data.advance_amount);
+          list[idx].balance = Number(data.balance);
+        }
+        closeArrivalAdvanceModal();
+        renderTable();
+
+        if (typeof PmsAlert !== 'undefined') {
+          PmsAlert.toast(data.message || 'Advance recorded!', 'success');
+        } else {
+          alert(data.message || 'Advance recorded!');
+        }
+      } else {
+        alert(data.message || 'Failed to record advance.');
+      }
+    } catch (e) {
+      console.error(e);
+      alert('Network error while saving advance.');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  async function printArrivalAdvanceBill(bookingId) {
+    try {
+      const res = await fetch(`{{ url('front-office/arrivals') }}/${bookingId}/details`, {
+        headers: { 'Accept': 'application/json' }
+      });
+      const data = await res.json();
+      if (!data.success || !data.guest) {
+        alert('Unable to load reservation details for bill print.');
+        return;
+      }
+
+      const g = data.guest;
+      const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;' }[m]));
+      const fmt = (n) => Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      const advPaid = Number(g.advance_amount || 0);
+      const payable = Number(g.payable_amount || g.total_amount || 0);
+      const balance = Number(g.balance !== undefined ? g.balance : Math.max(0, payable - advPaid));
+
+      let iframe = document.getElementById('arrival-advance-print-frame');
+      if (!iframe) {
+        iframe = document.createElement('iframe');
+        iframe.id = 'arrival-advance-print-frame';
+        iframe.style.position = 'fixed';
+        iframe.style.right = '0';
+        iframe.style.bottom = '0';
+        iframe.style.width = '0';
+        iframe.style.height = '0';
+        iframe.style.border = '0';
+        document.body.appendChild(iframe);
+      }
+
+      const doc = iframe.contentWindow.document;
+      doc.open();
+      doc.write('<!DOCTYPE html><html><' + 'head><title>Advance Receipt - ' + esc(g.reserve_id) + '</title><' + 'style>');
+      doc.write(`
+        @page { size: A4 portrait; margin: 14mm; }
+        * { box-sizing: border-box; color: #000 !important; background: #fff !important; }
+        body { font-family: Arial, Helvetica, sans-serif; font-size: 12px; margin: 0; padding: 0; color: #000; }
+        .hdr { border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: flex-end; }
+        .hdr h1 { margin: 0; font-size: 18px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .hdr p { margin: 2px 0 0; font-size: 11px; }
+        .box { border: 1px solid #000; padding: 10px 12px; margin-bottom: 14px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; font-size: 11.5px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+        th, td { border: 1px solid #000; padding: 7px 9px; text-align: left; font-size: 11.5px; }
+        th { font-weight: 700; text-transform: uppercase; font-size: 10.5px; }
+        .tr { text-align: right; font-family: 'Courier New', monospace; }
+        .bold { font-weight: 700; }
+        .ftr { margin-top: 28px; display: flex; justify-content: space-between; font-size: 11px; border-top: 1px solid #000; padding-top: 10px; }
+      `);
+      doc.write('</' + 'style></' + 'head><' + 'body>');
+      doc.write(`
+        <div class="hdr">
+          <div>
+            <h1>Hotel Sagar Sonnet</h1>
+            <p>Advance Deposit Receipt &amp; Reservation Summary</p>
+          </div>
+          <div style="text-align:right;font-size:11px;">
+            <div><strong>Booking #:</strong> ${esc(g.reserve_id)}</div>
+            <div><strong>Printed:</strong> ${new Date().toLocaleString('en-IN')}</div>
+          </div>
+        </div>
+        <div class="box">
+          <div class="grid">
+            <div><strong>Guest Name:</strong> ${esc(g.guest_name)}</div>
+            <div><strong>Mobile:</strong> ${esc(g.mobile || 'N/A')}</div>
+            <div><strong>Room / Category:</strong> ${esc(g.room_number || 'Unassigned')} (${esc(g.room_category || 'Standard')})</div>
+            <div><strong>Status:</strong> ${esc(g.status)}</div>
+            <div><strong>Check-In:</strong> ${esc(g.reserve_date)} ${esc(g.reserve_time || '')}</div>
+            <div><strong>Check-Out:</strong> ${esc(g.checkout_date)} ${esc(g.checkout_time || '')} (${g.total_nights || 1} Night(s))</div>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Description</th>
+              <th class="tr" style="width:150px;">Amount (INR)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Room Tariff (${g.total_nights || 1} Night(s) &times; INR ${fmt(g.room_rate)})</td>
+              <td class="tr">${fmt(g.total_amount)}</td>
+            </tr>
+            ${Number(g.discount_amount || 0) > 0 ? `
+              <tr>
+                <td>Discount (${g.discount_percentage || 0}%)</td>
+                <td class="tr">- ${fmt(g.discount_amount)}</td>
+              </tr>
+            ` : ''}
+            <tr>
+              <td>GST (${g.gst_percentage || 0}% ${esc(g.gst_type || 'exclusive')})</td>
+              <td class="tr">${fmt(g.gst_amount)}</td>
+            </tr>
+            <tr class="bold">
+              <td>Net Payable Amount</td>
+              <td class="tr">${fmt(payable)}</td>
+            </tr>
+            <tr class="bold">
+              <td>Total Advance Deposit Paid</td>
+              <td class="tr">INR ${fmt(advPaid)}</td>
+            </tr>
+            <tr class="bold">
+              <td>Remaining Balance Due</td>
+              <td class="tr">INR ${fmt(balance)}</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="ftr">
+          <span>Payment Mode: ${esc(g.payment_mode || 'Cash / Direct')}</span>
+          <span>Cashier / Front Desk Signature: _______________________</span>
+        </div>
+      `);
+      doc.write('</' + 'body></' + 'html>');
+      doc.close();
+
+      setTimeout(() => {
+        iframe.contentWindow.focus();
+        iframe.contentWindow.print();
+      }, 250);
+    } catch (e) {
+      console.error(e);
+      alert('Failed to print advance bill.');
+    }
+  }
+
   // Explicit window bindings
+  window.openArrivalAdvanceModal = openArrivalAdvanceModal;
+  window.closeArrivalAdvanceModal = closeArrivalAdvanceModal;
+  window.submitArrivalAdvance = submitArrivalAdvance;
+  window.printArrivalAdvanceBill = printArrivalAdvanceBill;
   window.openRoomSwipeModal = openRoomSwipeModal;
   window.closeRoomSwipeModal = closeRoomSwipeModal;
   window.toggleAllSwipeOccupants = toggleAllSwipeOccupants;

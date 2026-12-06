@@ -765,6 +765,74 @@ class ArrivalController extends Controller
     }
 
     /**
+     * Record an Advance Deposit for a reservation & sync across Booking, Guest, Payment, and Settlement
+     */
+    public function recordAdvance(Request $request, $id)
+    {
+        $validated = $request->validate([
+            'amount' => 'required|numeric|min:0.01',
+            'payment_mode_id' => 'nullable|exists:payment_modes,id',
+            'remarks' => 'nullable|string|max:255',
+        ]);
+
+        return DB::transaction(function () use ($validated, $id) {
+            $booking = Booking::with(['guest', 'payments'])->lockForUpdate()->findOrFail($id);
+
+            if (in_array($booking->status, ['Cancelled', 'Checked Out'])) {
+                return response()->json([
+                    'success' => false,
+                    'message' => "Cannot record advance for a {$booking->status} reservation.",
+                ], 422);
+            }
+
+            $addAdvance = round((float) $validated['amount'], 2);
+            $newAdvance = round((float) $booking->advance_amount + $addAdvance, 2);
+            $payable = (float) $booking->payable_amount;
+            $settlePaid = (float) $booking->payments()->where('payment_type', 'Settlement')->sum('amount');
+            $newBalance = max(0, round($payable - $newAdvance - $settlePaid, 2));
+
+            $booking->advance_amount = $newAdvance;
+            $booking->balance = $newBalance;
+            $booking->save();
+
+            $folioNo = $booking->folio_number ?: ($booking->guest?->folio_number ?: ('SET-' . $booking->id));
+            $payment = Payment::create([
+                'guest_id' => $booking->guest_id,
+                'booking_id' => $booking->id,
+                'payment_mode_id' => $validated['payment_mode_id'] ?? null,
+                'amount' => $addAdvance,
+                'advance_amount' => $addAdvance,
+                'balance' => $newBalance,
+                'settle_number' => $folioNo,
+                'folio_number' => $folioNo,
+                'payment_remarks' => $validated['remarks'] ?? 'Advance deposit from Arrivals',
+                'payment_date' => now()->toDateString(),
+                'payment_time' => now()->format('H:i:s'),
+                'payment_type' => 'Advance',
+                'status' => 'Success',
+            ]);
+
+            $settlement = Settlement::where('booking_id', $booking->id)->first();
+            if ($settlement) {
+                $settlement->advance_amount = $newAdvance;
+                $settlement->paid_amount = round($newAdvance + $settlePaid, 2);
+                $settlement->balance_amount = $newBalance;
+                $settlement->save();
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Advance of ₹' . number_format($addAdvance, 2) . ' recorded successfully!',
+                'booking_id' => $booking->id,
+                'advance_amount' => $newAdvance,
+                'balance' => $newBalance,
+                'added_amount' => $addAdvance,
+                'payment_id' => $payment->id,
+            ]);
+        });
+    }
+
+    /**
      * Dedicated Arrival / Reservation Details Page
      */
     public function viewPage($id)

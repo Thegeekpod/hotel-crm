@@ -694,13 +694,60 @@
                       </h4>
                     </div>
 
-                    <!-- Regular Search Section -->
+                    <!-- Regular Guest Searchable Dropdown -->
+                    @php
+                      $regularDropdownGuests = \App\Models\Guest::with('title')
+                        ->orderByDesc('id')
+                        ->get()
+                        ->unique(function ($g) {
+                          $mob = trim((string)($g->mobile ?? ''));
+                          return $mob !== '' ? ('mob:' . $mob) : ('id:' . $g->id);
+                        });
+                    @endphp
+                    <style>
+                      .select2-results__option .reg-opt-mob { color: #0f172a; }
+                      .select2-results__option .reg-opt-mob.reg-opt-muted { color: #64748b; }
+                      .select2-results__option .reg-opt-name { color: #475569; }
+                      .select2-results__option--highlighted .reg-opt-mob,
+                      .select2-results__option--highlighted .reg-opt-mob.reg-opt-muted,
+                      .select2-results__option--highlighted .reg-opt-name {
+                        color: #ffffff !important;
+                      }
+                      .select2-results__option--selected .reg-opt-mob,
+                      .select2-results__option--selected .reg-opt-name {
+                        color: #1e293b;
+                      }
+                    </style>
                     <div class="section-regular-search hidden mb-3 p-3 bg-indigo-50/50 border border-dashed border-indigo-300 rounded-lg">
-                      <label class="block text-[10px] font-black mb-1.5 text-slate-500 uppercase tracking-wider">Search Regular Guest</label>
-                      <div class="flex gap-2">
-                        <input type="text" class="regular-search-input pms-input-field flex-1" placeholder="Enter Mobile Number">
-                        <button type="button" class="btn-ui-primary" onclick="searchRegularGuest(this)"><i class="fa-solid fa-magnifying-glass"></i> Search</button>
-                      </div>
+                      <label class="block text-[10px] font-black mb-1.5 text-slate-500 uppercase tracking-wider">Select Regular Guest (Search by Mobile or Name)</label>
+                      <select class="regular-guest-select pms-input-field w-full">
+                        <option value="">-- Search Mobile Number or Guest Name --</option>
+                        @foreach($regularDropdownGuests as $rg)
+                          @php
+                            $rgFullName = trim(($rg->title?->name ? $rg->title->name . ' ' : '') . ($rg->guest_name ?? ''));
+                            $rgMob = trim((string)($rg->mobile ?? ''));
+                          @endphp
+                          <option value="{{ $rg->id }}"
+                                  data-mobile="{{ $rgMob }}"
+                                  data-name="{{ $rg->guest_name ?? '' }}"
+                                  data-fullname="{{ $rgFullName }}"
+                                  data-title-id="{{ $rg->title_id ?? '' }}"
+                                  data-address="{{ $rg->guest_address ?? '' }}"
+                                  data-city="{{ $rg->city ?? '' }}"
+                                  data-email="{{ $rg->email ?? '' }}"
+                                  data-nationality-id="{{ $rg->nationality_id ?? '' }}"
+                                  data-id-card-type-id="{{ $rg->id_card_type_id ?? '' }}"
+                                  data-id-card-number="{{ $rg->id_card_number ?? '' }}"
+                                  data-has-privilege="{{ $rg->has_privilege_card ? '1' : '0' }}"
+                                  data-privilege-no="{{ $rg->privilege_card_no ?? '' }}"
+                                  data-has-gst="{{ $rg->has_gst ? '1' : '0' }}"
+                                  data-company-name="{{ $rg->company_name ?? '' }}"
+                                  data-company-address="{{ $rg->company_address ?? '' }}"
+                                  data-company-gst="{{ $rg->company_gst ?? '' }}">
+                            {{ $rgMob !== '' ? $rgMob : 'No Mobile' }}{{ $rgFullName !== '' ? ' - ' . $rgFullName : '' }}
+                          </option>
+                        @endforeach
+                      </select>
                     </div>
 
                     <!-- Row 1: Title + Guest Name -->

@@ -2986,6 +2986,130 @@
     }
   }
 
+  function clearGuestBlockFields(block) {
+    if (!block) return;
+    const setVal = (sel, val = '') => {
+      const el = block.querySelector(sel);
+      if (el) el.value = val;
+    };
+    const titleSel = block.querySelector('.pms-select-title');
+    if (titleSel && titleSel.options.length > 0) titleSel.selectedIndex = 0;
+
+    setVal('.guest-name-input', '');
+    setVal('.guest-address-input', '');
+    setVal('.guest-city-input', '');
+    setVal('.guest-mobile-input', '');
+    setVal('.guest-email-input', '');
+    setVal('.guest-id-number', '');
+
+    const idTypeSel = block.querySelector('.pms-select-id-type');
+    if (idTypeSel) idTypeSel.value = '';
+
+    const chkGst = block.querySelector('.chk-has-gst');
+    const gstFields = block.querySelector('.gst-fields-container');
+    if (chkGst) chkGst.checked = false;
+    if (gstFields) gstFields.style.display = 'none';
+    setVal('.guest-company-name', '');
+    setVal('.guest-company-address', '');
+    setVal('.guest-company-gst', '');
+  }
+
+  function fillGuestBlockFromOption(block, opt) {
+    if (!block) return;
+    if (!opt || !opt.value) {
+      clearGuestBlockFields(block);
+      return;
+    }
+
+    const d = opt.dataset;
+    const setExact = (sel, val) => {
+      const el = block.querySelector(sel);
+      if (el) el.value = (val !== undefined && val !== null) ? val : '';
+    };
+
+    const titleSel = block.querySelector('.pms-select-title');
+    if (titleSel) {
+      if (d.titleId) titleSel.value = d.titleId;
+      else if (titleSel.options.length > 0) titleSel.selectedIndex = 0;
+    }
+
+    setExact('.guest-name-input', d.name);
+    setExact('.guest-address-input', d.address);
+    setExact('.guest-city-input', d.city);
+    setExact('.guest-mobile-input', d.mobile);
+    setExact('.guest-email-input', d.email);
+
+    const natSel = block.querySelector('.pms-select-nationality');
+    if (natSel && d.nationalityId) {
+      natSel.value = d.nationalityId;
+    }
+
+    setExact('.pms-select-id-type', d.idCardTypeId);
+    setExact('.guest-id-number', d.idCardNumber);
+
+    const chkGst = block.querySelector('.chk-has-gst');
+    const gstFields = block.querySelector('.gst-fields-container');
+    const hasGst = d.hasGst === '1';
+    if (chkGst) chkGst.checked = hasGst;
+    if (gstFields) gstFields.style.display = hasGst ? 'block' : 'none';
+    setExact('.guest-company-name', d.companyName);
+    setExact('.guest-company-address', d.companyAddress);
+    setExact('.guest-company-gst', d.companyGst);
+
+    const displayName = d.fullname || d.name || d.mobile || 'Guest';
+    if (typeof PmsAlert !== 'undefined') {
+      PmsAlert.toast('Regular guest profile loaded for ' + displayName, 'success');
+    }
+  }
+
+  function initRegularGuestSelect2(scopeEl = document) {
+    if (typeof $ === 'undefined' || !$.fn || !$.fn.select2) return;
+    const modalParent = $('#reservation-modal').length ? $('#reservation-modal') : undefined;
+
+    $(scopeEl).find('.regular-guest-select').each(function() {
+      const $sel = $(this);
+      if ($sel.hasClass('select2-hidden-accessible')) return;
+
+      $sel.select2({
+        width: '100%',
+        placeholder: '-- Search Mobile Number or Guest Name --',
+        allowClear: true,
+        dropdownParent: modalParent,
+        templateResult: function(item) {
+          if (!item.id) return item.text;
+          const el = item.element;
+          const mob = (el && el.getAttribute('data-mobile')) || '';
+          const fullName = (el && el.getAttribute('data-fullname')) || '';
+          const mobHtml = mob
+            ? `<div class="reg-opt-mob" style="font-family:monospace;font-weight:700;font-size:12px;">${mob}</div>`
+            : `<div class="reg-opt-mob reg-opt-muted" style="font-size:12px;font-weight:700;">No Mobile</div>`;
+          const nameHtml = fullName
+            ? `<div class="reg-opt-name" style="font-size:11px;margin-top:1px;">${fullName}</div>`
+            : '';
+          return $(`<div class="reg-opt-wrap" style="line-height:1.25;padding:2px 0;">${mobHtml}${nameHtml}</div>`);
+        },
+        templateSelection: function(item) {
+          if (!item.id) return item.text;
+          const el = item.element;
+          const mob = (el && el.getAttribute('data-mobile')) || '';
+          const fullName = (el && el.getAttribute('data-fullname')) || '';
+          if (mob && fullName) return mob + ' — ' + fullName;
+          return mob || fullName || item.text;
+        }
+      }).on('change', function() {
+        const block = this.closest('.guest-block') || this.closest('.section-guest-details');
+        const opt = this.options[this.selectedIndex];
+        if (block) {
+          fillGuestBlockFromOption(block, opt);
+        }
+      });
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    initRegularGuestSelect2(document);
+  });
+
   function searchRegularGuest(btnElem) {
     const block = btnElem.closest('.guest-block') || btnElem.closest('.section-guest-details');
     if (!block) return;
@@ -3092,7 +3216,12 @@
       const chkPriv = block.querySelector('.chk-privilege');
       const gstContainer = block.querySelector('.guest-gst-container');
       
-      if (regSearch) regSearch.style.display = (type === 'regular') ? 'block' : 'none';
+      if (regSearch) {
+        regSearch.style.display = (type === 'regular') ? 'block' : 'none';
+        if (type === 'regular') {
+          initRegularGuestSelect2(block);
+        }
+      }
       
       // Has GST: Show for ALL guest types EXCEPT Company
       if (gstContainer) {
@@ -3364,8 +3493,22 @@
     if (chkGst) chkGst.checked = false;
     if (gstFields) gstFields.style.display = 'none';
     
+    // Clean up any cloned Select2 DOM artifacts on regular-guest-select
+    const regSec = newBlock.querySelector('.section-regular-search');
+    if (regSec) {
+      regSec.querySelectorAll('.select2-container').forEach(c => c.remove());
+      const regSel = regSec.querySelector('.regular-guest-select');
+      if (regSel) {
+        regSel.classList.remove('select2-hidden-accessible');
+        regSel.removeAttribute('data-select2-id');
+        regSel.querySelectorAll('option').forEach(o => o.removeAttribute('data-select2-id'));
+        regSel.value = '';
+      }
+    }
+
     container.appendChild(newBlock);
     toggleResType();
+    initRegularGuestSelect2(newBlock);
   }
 
   function updateGuestHeadings() {

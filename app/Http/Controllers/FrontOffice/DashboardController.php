@@ -1578,7 +1578,8 @@ class DashboardController extends Controller
                     'guest_address' => $gData['guest_address'] ?? null,
                     'nationality_id' => $nationalityId,
                     'city' => $gData['city'] ?? null,
-                    'email' => $gData['email'] ?? null,
+                    'mobile' => !empty($gData['mobile']) ? trim((string)$gData['mobile']) : null,
+                    'email' => !empty($gData['email']) ? trim((string)$gData['email']) : null,
                     'has_privilege_card' => $hasPrivilege,
                     'privilege_card_no' => $privilegeCardNo,
                     'has_gst' => $hasGst,
@@ -1594,13 +1595,19 @@ class DashboardController extends Controller
                     'new_company_phone' => $request->input('new_company_phone'),
                 ];
 
-                if (!empty($gData['mobile'])) {
-                    $guestModel = Guest::where('mobile', $gData['mobile'])
+                if (!empty($guestFields['mobile'])) {
+                    $guestModel = Guest::where('mobile', $guestFields['mobile'])
                         ->where('guest_name', $guestFields['guest_name'])
                         ->first();
                     if (!$guestModel) {
                         $guestModel = Guest::create($guestFields);
                     } else {
+                        if (!empty($guestFields['email'])) $guestModel->email = $guestFields['email'];
+                        if (!empty($guestFields['guest_address'])) $guestModel->guest_address = $guestFields['guest_address'];
+                        if (!empty($guestFields['city'])) $guestModel->city = $guestFields['city'];
+                        if (!empty($guestFields['nationality_id'])) $guestModel->nationality_id = $guestFields['nationality_id'];
+                        if (!empty($guestFields['id_card_type_id'])) $guestModel->id_card_type_id = $guestFields['id_card_type_id'];
+                        if (!empty($guestFields['id_card_number'])) $guestModel->id_card_number = $guestFields['id_card_number'];
                         if ($hasGst) {
                             $guestModel->has_gst = true;
                             if ($companyName) $guestModel->company_name = $companyName;

@@ -535,21 +535,6 @@ class GuestController extends Controller
             'settlements',
         ])->findOrFail($id);
 
-        $booking = $guest->latestBooking;
-        $balVal = (float)($guest->balance ?? 0);
-        $advanceAmount = (float)$guest->advance_amount;
-        $hasSettled = ($guest->settlements && $guest->settlements->where('status', 'Settled')->isNotEmpty())
-            || ($booking?->settlements && $booking->settlements->where('status', 'Settled')->isNotEmpty())
-            || ($booking?->payments && $booking->payments->where('payment_type', 'Settlement')->isNotEmpty())
-            || strtolower($guest->status ?? '') === 'settlement done'
-            || ((float)$balVal <= 0.01 && (float)$guest->payable_amount > 0 && ($advanceAmount > 0 || ($booking?->payments && $booking->payments->isNotEmpty())));
-
-        $isLocked = $hasSettled || in_array($guest->status, ['Settlement Done', 'Checked Out']);
-        if ($isLocked) {
-            return redirect()->route('frontoffice.guest.view', $guest->id)
-                ->with('error', 'This guest record is settled / locked and cannot be edited.');
-        }
-
         $titles = Title::where('status', 'Active')->get();
         $nationalities = Nationality::where('status', 'Active')->get();
         $idCardTypes = IdCardType::where('status', 'Active')->get();
@@ -573,25 +558,6 @@ class GuestController extends Controller
                 'message' => 'Guest record not found.',
                 'error' => 'Guest record not found.'
             ], 404);
-        }
-
-        $booking = $guest->latestBooking;
-        $balVal = (float)($guest->balance ?? 0);
-        $advanceAmount = (float)$guest->advance_amount;
-        $hasSettled = ($guest->settlements && $guest->settlements->where('status', 'Settled')->isNotEmpty())
-            || ($booking?->settlements && $booking->settlements->where('status', 'Settled')->isNotEmpty())
-            || ($booking?->payments && $booking->payments->where('payment_type', 'Settlement')->isNotEmpty())
-            || strtolower($guest->status ?? '') === 'settlement done'
-            || ((float)$balVal <= 0.01 && (float)$guest->payable_amount > 0 && ($advanceAmount > 0 || ($booking?->payments && $booking->payments->isNotEmpty())));
-
-        $isLocked = $hasSettled || in_array($guest->status, ['Settlement Done', 'Checked Out']);
-
-        if ($isLocked) {
-            return response()->json([
-                'success' => false,
-                'message' => 'This guest record is settled / locked and cannot be edited.',
-                'error' => 'This guest record is settled / locked and cannot be edited.'
-            ], 403);
         }
 
         $validated = $request->validate([
@@ -637,6 +603,7 @@ class GuestController extends Controller
         $guest->update($validated);
 
         // Optionally sync company fields on the latest booking
+        $booking = $guest->latestBooking;
         if ($booking) {
             $booking->update([
                 'company_id' => $validated['company_id'] ?? null,

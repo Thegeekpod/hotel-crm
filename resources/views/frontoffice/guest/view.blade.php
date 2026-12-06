@@ -55,12 +55,10 @@
       </div>
 
       <div class="no-print flex items-center gap-1.5 flex-wrap shrink-0">
-        @if(!$isLocked)
-          <a href="{{ route('frontoffice.guest.edit', $guest['id']) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition-colors">
-            <i class="fa-solid fa-pen-to-square"></i>
-            <span>Edit Guest</span>
-          </a>
-        @endif
+        <a href="{{ route('frontoffice.guest.edit', $guest['id']) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition-colors">
+          <i class="fa-solid fa-pen-to-square"></i>
+          <span>Edit Guest</span>
+        </a>
         <button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold transition-colors cursor-pointer">
           <i class="fa-solid fa-print text-slate-400"></i>
           <span>Print</span>

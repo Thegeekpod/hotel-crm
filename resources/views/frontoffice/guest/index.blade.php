@@ -433,29 +433,15 @@
                   </span>
                 </td>
 
-                <!-- Action: Edit Button (unlocked guests) + Eye View Button -->
+                <!-- Action: Edit Button (always available) + Eye View Button -->
                 <td class="text-center whitespace-nowrap">
                   <div class="action-flex-wrap">
-                    @php
-                      $isItemLocked = in_array($item->status, ['Settlement Done', 'Checked Out'])
-                        || ($item->settlements && $item->settlements->where('status', 'Settled')->isNotEmpty())
-                        || ($item->latestBooking?->settlements && $item->latestBooking->settlements->where('status', 'Settled')->isNotEmpty())
-                        || ($item->latestBooking?->payments && $item->latestBooking->payments->where('payment_type', 'Settlement')->isNotEmpty())
-                        || ((float)$balanceVal <= 0.01 && (float)$item->payable_amount > 0 && ($paidVal > 0));
-                    @endphp
-
-                    @if(!$isItemLocked)
-                      <a href="{{ route('frontoffice.guest.edit', $item->id) }}"
-                         class="btn-action-edit inline-flex items-center justify-center no-underline"
-                         id="btn-edit-guest-{{ $item->id }}"
-                         title="Edit Guest Details">
-                        <i class="fa-solid fa-pen-to-square"></i>
-                      </a>
-                    @else
-                      <span class="badge-locked settled py-1 px-2 text-[10px]" title="Guest reservation is settled and locked. Edit is disabled.">
-                        <i class="fa-solid fa-lock text-[9px]"></i> Settled
-                      </span>
-                    @endif
+                    <a href="{{ route('frontoffice.guest.edit', $item->id) }}"
+                       class="btn-action-edit inline-flex items-center justify-center no-underline"
+                       id="btn-edit-guest-{{ $item->id }}"
+                       title="Edit Guest Details">
+                      <i class="fa-solid fa-pen-to-square"></i>
+                    </a>
 
                     <a href="{{ route('frontoffice.guest.view', $item->id) }}"
                        class="btn-action-view inline-flex items-center justify-center no-underline"
@@ -1691,16 +1677,6 @@
   }
 
   function fillAndShowEditModal(guest) {
-    const isLocked = guest.is_locked || ['settlement done', 'checked out', 'settled'].includes((guest.status || '').toLowerCase());
-    if (isLocked) {
-      if (typeof PmsAlert !== 'undefined') {
-        PmsAlert.toast('This guest reservation is settled and locked. Profile details cannot be modified.', 'warning');
-      } else {
-        alert('This guest reservation is settled and locked. Profile details cannot be modified.');
-      }
-      return;
-    }
-
     document.getElementById('edit-guest-id').value = guest.id;
     document.getElementById('edit-mdl-guest-title-name').textContent = guest.guest_name || guest.raw_name || 'Guest';
     document.getElementById('edit-mdl-reserve-ref').textContent = guest.reserve_id || ('RES-' + guest.id);

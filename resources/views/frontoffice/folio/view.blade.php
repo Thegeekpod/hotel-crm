@@ -375,6 +375,11 @@
               <span class="font-mono">- ₹ {{ number_format($folio['settlement_paid'], 2) }}</span>
             </div>
           @endif
+          @php $existingFolioUniDisc = (float)($folio['universal_discount_amount'] ?? 0); @endphp
+          <div id="fv-row-universal-discount" class="flex justify-between text-amber-800 font-bold {{ $existingFolioUniDisc > 0 ? '' : 'hidden' }}">
+            <span><i class="fa-solid fa-tags text-amber-600 mr-1"></i> Universal Discount (<span id="fv-univ-disc-rate-label">{{ ($folio['universal_discount_type'] ?? '') === 'amount' ? '₹' . number_format($existingFolioUniDisc, 0) : ((float)($folio['universal_discount_value'] ?? 0) . '%') }}</span>)</span>
+            <span id="fv-univ-disc-val-display" class="font-mono">- ₹ {{ number_format($existingFolioUniDisc, 2) }}</span>
+          </div>
 
           <div class="mt-2 p-3 rounded-xl border {{ $netBalance > 0.01 ? 'bg-rose-50 border-rose-200 text-rose-800' : 'bg-emerald-50 border-emerald-200 text-emerald-800' }} flex items-center justify-between">
             <div>
@@ -385,7 +390,7 @@
                 </div>
               @endif
             </div>
-            <div class="font-mono text-base font-black">₹ {{ number_format($netBalance, 2) }}</div>
+            <div id="fv-net-balance-due" class="font-mono text-base font-black">₹ {{ number_format($netBalance, 2) }}</div>
           </div>
         </div>
 
@@ -415,16 +420,29 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
                 <label class="block text-[10px] font-extrabold text-slate-500 uppercase mb-1">Amount (₹)</label>
-                <input type="number" step="1" min="1" id="fv-settle-amount" value="{{ round($netBalance, 0) }}" class="w-full px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50/40 font-mono font-black text-sm text-slate-900 focus:outline-none focus:border-emerald-600">
+                <input type="number" step="1" min="0" id="fv-settle-amount" value="{{ round($netBalance, 0) }}" class="w-full h-9 px-3 rounded-xl border border-emerald-300 bg-emerald-50/40 font-mono font-black text-sm text-slate-900 focus:outline-none focus:border-emerald-600">
               </div>
               <div>
-                <label class="block text-[10px] font-extrabold text-slate-500 uppercase mb-1">Payment Mode</label>
-                <select id="fv-settle-mode" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:border-emerald-600">
-                  @foreach($paymentModes as $pm)
-                    <option value="{{ $pm->id }}">{{ $pm->name }}</option>
-                  @endforeach
-                </select>
+                <label class="block text-[10px] font-extrabold text-amber-800 uppercase mb-1 flex items-center gap-1">
+                  <i class="fa-solid fa-tags text-amber-600"></i> Universal Discount
+                </label>
+                <div class="flex items-center gap-1.5">
+                  <select id="fv-univ-disc-type" onchange="onFvUniversalDiscountChange()" class="h-9 px-2 rounded-xl border border-amber-300 bg-amber-50/70 text-xs font-bold text-amber-900 focus:outline-none focus:border-amber-500">
+                    <option value="percentage">% Off</option>
+                    <option value="amount">₹ Off</option>
+                  </select>
+                  <input type="number" id="fv-univ-disc-val" value="0" min="0" step="any" oninput="onFvUniversalDiscountChange()" placeholder="0" class="h-9 flex-1 min-w-0 px-2.5 rounded-xl border border-amber-300 bg-amber-50/40 text-xs font-bold text-slate-900 focus:outline-none focus:border-amber-500">
+                </div>
               </div>
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-extrabold text-slate-500 uppercase mb-1">Payment Mode</label>
+              <select id="fv-settle-mode" class="w-full h-9 px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:border-emerald-600">
+                @foreach($paymentModes as $pm)
+                  <option value="{{ $pm->id }}">{{ $pm->name }}</option>
+                @endforeach
+              </select>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -552,9 +570,50 @@
     @endif
   });
 
+  const fvBaseBalance = {{ round((float)$netBalance, 2) }};
+
+  function getFvUniversalDiscount() {
+    const type = document.getElementById('fv-univ-disc-type')?.value || 'percentage';
+    const val = parseFloat(document.getElementById('fv-univ-disc-val')?.value || 0);
+    if (!(val > 0) || fvBaseBalance <= 0) {
+      return { amount: 0, type, value: 0, label: '0%' };
+    }
+    const amount = type === 'amount'
+      ? Math.min(fvBaseBalance, Math.round(val))
+      : Math.min(fvBaseBalance, Math.round((fvBaseBalance * val) / 100));
+    const label = type === 'amount' ? `₹${Math.round(val).toLocaleString('en-IN')}` : `${val}%`;
+    return { amount, type, value: val, label };
+  }
+
+  function onFvUniversalDiscountChange() {
+    const u = getFvUniversalDiscount();
+    const effectiveDue = Math.max(0, Math.round(fvBaseBalance - u.amount));
+
+    const row = document.getElementById('fv-row-universal-discount');
+    const lbl = document.getElementById('fv-univ-disc-rate-label');
+    const disp = document.getElementById('fv-univ-disc-val-display');
+    if (row) {
+      if (u.amount > 0) {
+        row.classList.remove('hidden');
+        if (lbl) lbl.textContent = u.label;
+        if (disp) disp.textContent = '- ₹ ' + u.amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      } else {
+        row.classList.add('hidden');
+      }
+    }
+
+    const dueEl = document.getElementById('fv-net-balance-due');
+    if (dueEl) dueEl.textContent = '₹ ' + effectiveDue.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    const amtInp = document.getElementById('fv-settle-amount');
+    if (amtInp) amtInp.value = effectiveDue;
+  }
+
   function fillSettleAmt(val) {
+    const u = getFvUniversalDiscount();
+    const targetVal = Math.max(0, Math.round(Number(val || 0) - (Number(val || 0) >= fvBaseBalance ? u.amount : 0)));
     const inp = document.getElementById('fv-settle-amount');
-    if (inp) inp.value = Number(val || 0).toFixed(2);
+    if (inp) inp.value = targetVal;
   }
 
   async function submitPageSettlement(bookingId, maxBal) {
@@ -563,13 +622,15 @@
     const txn = document.getElementById('fv-settle-txn')?.value || '';
     const remarks = document.getElementById('fv-settle-remarks')?.value || '';
     const autoCheckout = document.getElementById('fv-auto-checkout')?.checked ? 1 : 0;
+    const u = getFvUniversalDiscount();
+    const effectiveMaxBal = Math.max(0, Math.round(maxBal - u.amount));
     const btn = document.getElementById('fv-btn-settle');
 
-    if (isNaN(amount) || amount <= 0) {
+    if (isNaN(amount) || (amount <= 0 && effectiveMaxBal > 0)) {
       Swal.fire({ icon: 'warning', title: 'Invalid Amount', text: 'Please enter a valid amount greater than 0.' });
       return;
     }
-    if (amount > maxBal + 0.01) {
+    if (amount > effectiveMaxBal + 0.01) {
       Swal.fire({ icon: 'warning', title: 'Amount Exceeded', text: 'Settlement amount cannot exceed due balance.' });
       return;
     }
@@ -592,7 +653,9 @@
           payment_mode_id: modeId,
           transaction_reference: txn,
           remarks: remarks,
-          auto_checkout: autoCheckout
+          auto_checkout: autoCheckout,
+          universal_discount_type: u.type,
+          universal_discount_value: u.value
         })
       });
       const data = await res.json();

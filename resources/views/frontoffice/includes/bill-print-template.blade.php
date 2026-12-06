@@ -113,10 +113,7 @@
             : [{ kot_number: o.kot_number || o.order_number || 'KOT' }];
           const kotCsv = kots.map(k => k.kot_number || k.order_number).filter(Boolean).join(', ');
           const billNo = o.order_number || 'Food Bill';
-          const destText = o.table_number
-            ? o.table_number
-            : (o.room_number ? ('Room ' + o.room_number) : 'Food Order');
-          const detailsText = kotCsv ? `${destText} (KOTs: ${kotCsv})` : destText;
+          const detailsText = kotCsv || (o.table_number ? o.table_number : 'Food Order');
           const oNetTaxable = Math.max(0, r2(Number(o.subtotal || 0) - Number(o.discount_amount || 0)))
             || Math.max(0, r2(Number(o.total_amount || 0) + Number(o.universal_discount_amount || 0) - Number(o.tax_amount || 0)));
           itemRows += `
@@ -202,7 +199,7 @@
               ${mode === 'food'
                 ? `<tr>
                     <th>Bill No. (RF / RMF)</th>
-                    <th>Details &amp; KOTs</th>
+                    <th>KOTs</th>
                     <th class="num" style="width:90px;">Amount</th>
                   </tr>`
                 : `<tr>
@@ -607,6 +604,7 @@
               ${gstSummaryRowsHtml}
               ${mode === 'combined' && !attachFoodToRoom && foodSum.uniDisc > 0 ? `<tr><td>Less: Food Universal Disc.</td><td class="num">- ${fmt(foodSum.uniDisc)}</td></tr>` : ''}
               ${mode === 'combined' && !attachFoodToRoom && (allFoodDiscount + foodAdvUsed + foodAdvUnused) > 0 ? `<tr><td>Less Overall Food Disc.${allFoodDiscount > 0 ? ' (' + esc(overallFoodDiscLbl) + ')' : ''}</td><td class="num">- ${fmt(allFoodDiscount + foodAdvUsed + foodAdvUnused)}</td></tr>` : ''}
+              ${Number(f.universal_discount_amount || 0) > 0 ? `<tr><td>Less: Universal Discount${f.universal_discount_type === 'amount' ? '' : (Number(f.universal_discount_value || 0) > 0 ? ' (' + Number(f.universal_discount_value) + '%)' : '')}</td><td class="num">- ${fmt(f.universal_discount_amount)}</td></tr>` : ''}
               <tr class="bold-row"><td>${isPreSettlement ? 'Proforma Total' : 'Invoice Amount'}</td><td class="num">${fmt(invoiceTotal)}</td></tr>
               <tr><td>Less Advance / Paid</td><td class="num">${fmt(displayPaid)}</td></tr>
               <tr class="bold-row"><td>Balance</td><td class="num">${fmt(displayBalance)}</td></tr>

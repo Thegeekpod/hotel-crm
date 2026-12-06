@@ -307,10 +307,12 @@ class FolioController extends Controller
         }
 
         $request->validate([
-            'amount' => 'required|numeric|min:0.01',
+            'amount' => 'required|numeric|min:0',
             'payment_mode_id' => 'nullable|exists:payment_modes,id',
             'remarks' => 'nullable|string|max:500',
             'transaction_id' => 'nullable|string|max:100',
+            'universal_discount_type' => 'nullable|in:percentage,amount',
+            'universal_discount_value' => 'nullable|numeric|min:0',
         ]);
 
         $settleAmount = (float)$request->input('amount');
@@ -349,13 +351,34 @@ class FolioController extends Controller
             return response()->json(['success' => false, 'error' => 'This booking balance has already been fully settled.'], 400);
         }
 
-        if ($settleAmount > ($currentBalance + 0.01)) {
-            return response()->json(['success' => false, 'error' => 'Settlement amount cannot exceed outstanding balance of ₹ ' . number_format($currentBalance, 0)], 422);
+        $uniDiscVal = (float)$request->input('universal_discount_value', 0);
+        $uniDiscType = $request->input('universal_discount_type', 'percentage') === 'amount' ? 'amount' : 'percentage';
+        $uniDiscAmount = 0.0;
+        if ($uniDiscVal > 0 && $currentBalance > 0) {
+            $uniDiscAmount = ($uniDiscType === 'amount')
+                ? min($currentBalance, round($uniDiscVal, 0))
+                : min($currentBalance, round($currentBalance * ($uniDiscVal / 100), 0));
+        }
+
+        $effectiveCurrentBalance = max(0, round($currentBalance - $uniDiscAmount, 0));
+
+        if ($settleAmount <= 0 && $effectiveCurrentBalance > 0) {
+            return response()->json(['success' => false, 'error' => 'Please enter a valid settlement amount greater than 0.'], 422);
+        }
+
+        if ($settleAmount > ($effectiveCurrentBalance + 0.01)) {
+            return response()->json(['success' => false, 'error' => 'Settlement amount cannot exceed outstanding balance of ₹ ' . number_format($effectiveCurrentBalance, 0)], 422);
         }
 
         DB::beginTransaction();
         try {
-            $newBalance = max(0, round($currentBalance - $settleAmount, 0));
+            $newBalance = max(0, round($effectiveCurrentBalance - $settleAmount, 0));
+
+            if ($uniDiscAmount > 0) {
+                $booking->universal_discount_type = $uniDiscType;
+                $booking->universal_discount_value = $uniDiscVal;
+                $booking->universal_discount_amount = round((float)($booking->universal_discount_amount ?? 0) + $uniDiscAmount, 2);
+            }
 
             // 1. Update primary booking balance & status
             if ($newBalance <= 0) {
@@ -377,9 +400,9 @@ class FolioController extends Controller
                     ->where('payment_status', 'Charged to Room Folio')
                     ->update(['payment_status' => 'Settled in Folio']);
             } else {
-                // Partial settlement: reduce room balance first, then extra services
+                // Partial settlement: reduce room balance first (including universal discount), then extra services
                 $roomBalance = (float)$booking->balance;
-                $remainingPayment = $settleAmount;
+                $remainingPayment = $settleAmount + $uniDiscAmount;
 
                 if ($roomBalance > 0) {
                     $deductRoom = min($roomBalance, $remainingPayment);
@@ -432,6 +455,10 @@ class FolioController extends Controller
             // 4. Create Settlement Record
             $settlementNumber = 'SET-' . date('Ymd') . '-' . sprintf('%04d', $booking->id) . '-' . rand(10, 99);
             $settleRemarks = $request->input('remarks', 'Settlement received');
+            if ($uniDiscAmount > 0) {
+                $uLbl = $uniDiscType === 'amount' ? '₹' . number_format($uniDiscVal, 2) : $uniDiscVal . '%';
+                $settleRemarks .= " [Universal Discount: {$uLbl} (-₹" . number_format($uniDiscAmount, 2) . ")]";
+            }
             if ($unusedAdvanceCredit > 0) {
                 $settleRemarks .= " [Includes -₹" . number_format($unusedAdvanceCredit, 2) . " credit for unspent Company Food Advance]";
             }
@@ -446,7 +473,7 @@ class FolioController extends Controller
                 'total_extra_charges' => $effectiveExtra,
                 'discount_amount' => $booking->discount_amount,
                 'tax_amount' => $booking->gst_amount,
-                'payable_amount' => round((float)$booking->payable_amount + $effectiveExtra - $unusedAdvanceCredit, 2),
+                'payable_amount' => max(0, round((float)$booking->payable_amount + $effectiveExtra - $unusedAdvanceCredit - $uniDiscAmount, 2)),
                 'advance_adjusted' => (float)$booking->advance_amount,
                 'paid_amount' => $settleAmount,
                 'balance_amount' => $newBalance,
@@ -1240,15 +1267,16 @@ class FolioController extends Controller
         $effectiveFoodCharges = $corpFoodDiscount['net_food_charges'];
         $effectiveExtra = round($totalExtraServicesAmount + $effectiveFoodCharges, 2);
 
+        $folioUniDisc = (float)($booking->universal_discount_amount ?? 0);
         if ($faSummary['has_food_advance']) {
             $unusedAdvanceCredit = $faSummary['unused_advance'];
             $effectiveBalance = max(0, round($balance + $effectiveExtra - $unusedAdvanceCredit, 2));
-            $effectivePayable = max(0, round((float)$booking->payable_amount + $effectiveExtra - $unusedAdvanceCredit, 2));
+            $effectivePayable = max(0, round((float)$booking->payable_amount + $effectiveExtra - $unusedAdvanceCredit - $folioUniDisc, 2));
             $effectiveGross = max(0, round((float)$booking->total_amount + $effectiveExtra - $unusedAdvanceCredit, 2));
         } else {
             $unusedAdvanceCredit = 0.00;
             $effectiveBalance = max(0, round($balance + $effectiveExtra, 2));
-            $effectivePayable = max(0, round((float)$booking->payable_amount + $effectiveExtra, 2));
+            $effectivePayable = max(0, round((float)$booking->payable_amount + $effectiveExtra - $folioUniDisc, 2));
             $effectiveGross = max(0, round((float)$booking->total_amount + $effectiveExtra, 2));
         }
 
@@ -1423,6 +1451,9 @@ class FolioController extends Controller
             'effective_gross' => $effectiveGross,
             'discount_percentage' => (float)$booking->discount_percentage,
             'discount_amount' => (float)$booking->discount_amount,
+            'universal_discount_type' => $booking->universal_discount_type,
+            'universal_discount_value' => (float)($booking->universal_discount_value ?? 0),
+            'universal_discount_amount' => (float)($booking->universal_discount_amount ?? 0),
             'gst_type' => $booking->gst_type ?: 'exclusive',
             'gst_percentage' => (float)$booking->gst_percentage,
             'gst_amount' => (float)$booking->gst_amount,

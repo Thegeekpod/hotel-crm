@@ -739,6 +739,11 @@
             <span class="font-mono">- ${dcmFormatINR(settlePaid)}</span>
           </div>` : ''}
 
+          <div id="dcm-row-universal-discount" class="flex justify-between text-amber-800 font-bold ${Number(f.universal_discount_amount || 0) > 0 ? '' : 'hidden'}">
+            <span><i class="fa-solid fa-tags text-amber-600 mr-1"></i> Universal Discount (<span id="dcm-univ-disc-rate-label">${f.universal_discount_type === 'amount' ? ('₹' + Math.round(Number(f.universal_discount_amount || 0))) : (Number(f.universal_discount_value || 0) + '%')}</span>)</span>
+            <span id="dcm-univ-disc-val-display" class="font-mono">- ${dcmFormatINR(Number(f.universal_discount_amount || 0))}</span>
+          </div>
+
           <div class="mt-2 p-3 rounded-xl border ${netBalance > 0.01 ? 'bg-rose-50 border-rose-200' : 'bg-emerald-50 border-emerald-200'} flex items-center justify-between">
             <div>
               <div class="text-[10px] font-black uppercase tracking-wider ${netBalance > 0.01 ? 'text-rose-700' : 'text-emerald-700'}">
@@ -749,7 +754,7 @@
                 Room: ${dcmFormatINR(roomDue)} &bull; Food: ${dcmFormatINR(foodDue)} &bull; Svc: ${dcmFormatINR(extraDue)}
               </div>` : ''}
             </div>
-            <div class="font-mono text-base sm:text-lg font-black ${netBalance > 0.01 ? 'text-rose-700' : 'text-emerald-700'}">
+            <div id="dcm-net-balance-due" class="font-mono text-base sm:text-lg font-black ${netBalance > 0.01 ? 'text-rose-700' : 'text-emerald-700'}">
               ${dcmFormatINR(netBalance)}
             </div>
           </div>
@@ -812,16 +817,29 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
               <label class="block text-[10px] font-extrabold text-slate-500 uppercase mb-1">Settlement Amount (₹)</label>
-              <input type="number" step="0.01" min="0.01" id="dcm-settle-amount" value="${netBalance.toFixed(2)}" class="w-full px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50/40 font-mono font-black text-sm text-slate-900 focus:outline-none focus:border-emerald-600">
+              <input type="number" step="0.01" min="0" id="dcm-settle-amount" value="${netBalance.toFixed(2)}" class="w-full h-9 px-3 rounded-xl border border-emerald-300 bg-emerald-50/40 font-mono font-black text-sm text-slate-900 focus:outline-none focus:border-emerald-600">
             </div>
             <div>
-              <label class="block text-[10px] font-extrabold text-slate-500 uppercase mb-1">Payment Mode</label>
-              <select id="dcm-settle-mode" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:border-emerald-600">
-                @foreach($paymentModes ?? [] as $pm)
-                  <option value="{{ $pm->id }}">{{ $pm->name }}</option>
-                @endforeach
-              </select>
+              <label class="block text-[10px] font-extrabold text-amber-800 uppercase mb-1 flex items-center gap-1">
+                <i class="fa-solid fa-tags text-amber-600"></i> Universal Discount
+              </label>
+              <div class="flex items-center gap-1.5">
+                <select id="dcm-univ-disc-type" onchange="onDcmUniversalDiscountChange()" class="h-9 px-2 rounded-xl border border-amber-300 bg-amber-50/70 text-xs font-bold text-amber-900 focus:outline-none focus:border-amber-500">
+                  <option value="percentage">% Off</option>
+                  <option value="amount">₹ Off</option>
+                </select>
+                <input type="number" id="dcm-univ-disc-val" value="0" min="0" step="any" oninput="onDcmUniversalDiscountChange()" placeholder="0" class="h-9 flex-1 min-w-0 px-2.5 rounded-xl border border-amber-300 bg-amber-50/40 text-xs font-bold text-slate-900 focus:outline-none focus:border-amber-500">
+              </div>
             </div>
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-extrabold text-slate-500 uppercase mb-1">Payment Mode</label>
+            <select id="dcm-settle-mode" class="w-full h-9 px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:border-emerald-600">
+              @foreach($paymentModes ?? [] as $pm)
+                <option value="{{ $pm->id }}">{{ $pm->name }}</option>
+              @endforeach
+            </select>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -864,9 +882,52 @@
     container.innerHTML = breakdownHtml + actionHtml;
   }
 
+  function getDcmUniversalDiscount() {
+    const baseBal = Number(dcmActiveFolio?.balance || 0);
+    const type = document.getElementById('dcm-univ-disc-type')?.value || 'percentage';
+    const val = parseFloat(document.getElementById('dcm-univ-disc-val')?.value || 0);
+    if (!(val > 0) || baseBal <= 0) {
+      return { amount: 0, type, value: 0, label: '0%' };
+    }
+    const amount = type === 'amount'
+      ? Math.min(baseBal, Math.round(val))
+      : Math.min(baseBal, Math.round((baseBal * val) / 100));
+    const label = type === 'amount' ? `₹${Math.round(val).toLocaleString('en-IN')}` : `${val}%`;
+    return { amount, type, value: val, label };
+  }
+
+  function onDcmUniversalDiscountChange() {
+    if (!dcmActiveFolio) return;
+    const baseBal = Number(dcmActiveFolio.balance || 0);
+    const u = getDcmUniversalDiscount();
+    const effectiveDue = Math.max(0, Math.round(baseBal - u.amount));
+
+    const row = document.getElementById('dcm-row-universal-discount');
+    const lbl = document.getElementById('dcm-univ-disc-rate-label');
+    const disp = document.getElementById('dcm-univ-disc-val-display');
+    if (row) {
+      if (u.amount > 0) {
+        row.classList.remove('hidden');
+        if (lbl) lbl.textContent = u.label;
+        if (disp) disp.textContent = '- ' + dcmFormatINR(u.amount);
+      } else {
+        row.classList.add('hidden');
+      }
+    }
+
+    const dueEl = document.getElementById('dcm-net-balance-due');
+    if (dueEl) dueEl.textContent = dcmFormatINR(effectiveDue);
+
+    const amtInp = document.getElementById('dcm-settle-amount');
+    if (amtInp) amtInp.value = effectiveDue.toFixed(2);
+  }
+
   function dcmFillAmount(amt) {
+    const baseBal = Number(dcmActiveFolio?.balance || 0);
+    const u = getDcmUniversalDiscount();
+    const targetVal = Math.max(0, Number(amt || 0) - (Number(amt || 0) >= baseBal ? u.amount : 0));
     const inp = document.getElementById('dcm-settle-amount');
-    if (inp) inp.value = Number(amt || 0).toFixed(2);
+    if (inp) inp.value = targetVal.toFixed(2);
   }
 
   async function executeDirectCheckoutSettlement() {
@@ -877,15 +938,17 @@
     const txn = document.getElementById('dcm-settle-txn')?.value || '';
     const remarks = document.getElementById('dcm-settle-remarks')?.value || '';
     const autoCheckout = document.getElementById('dcm-auto-checkout')?.checked ? 1 : 0;
+    const u = getDcmUniversalDiscount();
+    const effectiveMaxBal = Math.max(0, Math.round(Number(dcmActiveFolio.balance || 0) - u.amount));
     const btn = document.getElementById('dcm-btn-settle-submit');
 
-    if (isNaN(amount) || amount <= 0) {
+    if (isNaN(amount) || (amount <= 0 && effectiveMaxBal > 0)) {
       Swal.fire({ icon: 'warning', title: 'Invalid Amount', text: 'Please enter a settlement amount greater than 0.' });
       return;
     }
 
-    if (amount > (Number(dcmActiveFolio.balance) + 0.01)) {
-      Swal.fire({ icon: 'warning', title: 'Amount Exceeded', text: `Cannot exceed due balance of ${dcmFormatINR(dcmActiveFolio.balance)}.` });
+    if (amount > (effectiveMaxBal + 0.01)) {
+      Swal.fire({ icon: 'warning', title: 'Amount Exceeded', text: `Cannot exceed due balance of ${dcmFormatINR(effectiveMaxBal)}.` });
       return;
     }
 
@@ -907,7 +970,9 @@
           payment_mode_id: modeId,
           transaction_reference: txn,
           remarks: remarks,
-          auto_checkout: autoCheckout
+          auto_checkout: autoCheckout,
+          universal_discount_type: u.type,
+          universal_discount_value: u.value
         })
       });
 

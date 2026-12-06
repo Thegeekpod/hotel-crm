@@ -1168,7 +1168,7 @@ class FolioController extends Controller
             }
             return [
                 'id' => $ro->id,
-                'order_number' => $ro->order_number,
+                'order_number' => $posOrd?->order_number ?: $ro->order_number,
                 'kot_number' => $posOrd?->kot_number,
                 'privilege_card_no' => $ro->privilege_card_no ?? $posOrd?->privilege_card_no,
                 'company_name' => $posOrd?->company_name,
@@ -1182,6 +1182,9 @@ class FolioController extends Controller
                 'discount_type' => $ro->discount_type ?? null,
                 'discount_percentage' => (float)($ro->discount_percentage ?? 0),
                 'discount_amount' => (float)($ro->discount_amount ?? 0),
+                'universal_discount_type' => $ro->universal_discount_type ?? $posOrd?->universal_discount_type,
+                'universal_discount_value' => (float)($ro->universal_discount_value ?? $posOrd?->universal_discount_value ?? 0),
+                'universal_discount_amount' => (float)($ro->universal_discount_amount ?? $posOrd?->universal_discount_amount ?? 0),
                 'tax_amount' => (float)$ro->tax_amount,
                 'total_amount' => (float)$ro->total_amount,
                 'payment_status' => $ro->payment_status,

@@ -60,14 +60,16 @@
 
     // Helper: compute dynamic taxable, tax, CGST (tax/2), SGST (tax/2) for a list of service/food orders
     const summarizeOrders = (ordersList) => {
-      let rawSub = 0, disc = 0, tax = 0, total = 0, qty = 0;
+      let rawSub = 0, disc = 0, uniDisc = 0, tax = 0, total = 0, qty = 0;
       ordersList.forEach(o => {
         const oSub = Number(o.subtotal || 0);
         const oDisc = Number(o.discount_amount || 0);
+        const oUniDisc = Number(o.universal_discount_amount || 0);
         const oTax = Number(o.tax_amount || 0);
         const oTot = Number(o.total_amount || 0);
-        rawSub += oSub > 0 ? oSub : Math.max(0, oTot - oTax + oDisc);
+        rawSub += oSub > 0 ? oSub : Math.max(0, oTot + oUniDisc - oTax + oDisc);
         disc += oDisc;
+        uniDisc += oUniDisc;
         tax += oTax;
         total += oTot;
         if (o.items && o.items.length > 0) {
@@ -78,10 +80,10 @@
       });
       const sgst = r2(tax / 2);
       const cgst = r2(tax - sgst);
-      const taxable = Math.max(0, r2(total - tax));
+      const taxable = Math.max(0, r2(total + uniDisc - tax));
       const fullPct = taxable > 0 ? r2((tax / taxable) * 100) : 0;
       const halfPct = r2(fullPct / 2).toFixed(2);
-      return { rawSub: r2(rawSub), disc: r2(disc), tax: r2(tax), sgst, cgst, taxable, total: r2(total), qty, halfPct };
+      return { rawSub: r2(rawSub), disc: r2(disc), uniDisc: r2(uniDisc), tax: r2(tax), sgst, cgst, taxable, total: r2(total), qty, halfPct };
     };
 
     const foodSum = summarizeOrders(foodOrders);
@@ -102,31 +104,27 @@
       const billSubTitle = mode === 'food' ? 'FOOD & RESTAURANT BILL' : 'HOTEL EXTRA SERVICES BILL';
 
       let itemRows = '';
-      let foodKotCount = 0;
+      let foodBillCount = 0;
       targetOrders.forEach(o => {
         if (mode === 'food') {
+          foodBillCount++;
           const kots = (o.kots && o.kots.length > 0)
             ? o.kots
-            : [{ kot_number: o.kot_number || o.order_number || 'KOT', details: o.table_number || (o.room_number ? 'Room ' + o.room_number : 'Food Order'), amount: Number(o.subtotal || o.total_amount || 0) }];
-          const oSubSum = kots.reduce((s, k) => s + Number(k.amount || 0), 0);
-          const oDisc = Number(o.discount_amount || 0);
-          let remDisc = oDisc;
-          kots.forEach((k, kIdx) => {
-            foodKotCount++;
-            const rawKAmt = Number(k.amount || 0);
-            let kDisc = 0;
-            if (oDisc > 0 && oSubSum > 0) {
-              kDisc = (kIdx === kots.length - 1) ? remDisc : r2((rawKAmt / oSubSum) * oDisc);
-              remDisc = Math.max(0, remDisc - kDisc);
-            }
-            const kNetAmt = Math.max(0, r2(rawKAmt - kDisc));
-            itemRows += `
-              <tr>
-                <td><strong>${esc(k.kot_number || 'KOT')}</strong></td>
-                <td>${esc(k.details || (o.table_number || 'Food Order'))}</td>
-                <td class="num">${fmt(kNetAmt)}</td>
-              </tr>`;
-          });
+            : [{ kot_number: o.kot_number || o.order_number || 'KOT' }];
+          const kotCsv = kots.map(k => k.kot_number || k.order_number).filter(Boolean).join(', ');
+          const billNo = o.order_number || 'Food Bill';
+          const destText = o.table_number
+            ? o.table_number
+            : (o.room_number ? ('Room ' + o.room_number) : 'Food Order');
+          const detailsText = kotCsv ? `${destText} (KOTs: ${kotCsv})` : destText;
+          const oNetTaxable = Math.max(0, r2(Number(o.subtotal || 0) - Number(o.discount_amount || 0)))
+            || Math.max(0, r2(Number(o.total_amount || 0) + Number(o.universal_discount_amount || 0) - Number(o.tax_amount || 0)));
+          itemRows += `
+            <tr>
+              <td><strong>${esc(billNo)}</strong></td>
+              <td>${esc(detailsText)}</td>
+              <td class="num">${fmt(oNetTaxable)}</td>
+            </tr>`;
         } else if (o.items && o.items.length > 0) {
           o.items.forEach(it => {
             const qty = Number(it.quantity || 1);
@@ -165,9 +163,10 @@
       const sepSgst = targetSum.sgst;
       const sepCgst = targetSum.cgst;
       const sepHalfPct = targetSum.halfPct;
-      const totalBeforeAdjust = targetSum.total;
+      const sepUniDisc = mode === 'food' ? r2(targetSum.uniDisc || 0) : 0;
+      const totalBeforeAdjust = r2(targetSum.taxable + targetSum.tax);
       const finalPayable = mode === 'food'
-        ? r2(f.food_balance !== undefined ? f.food_balance : Math.max(0, totalBeforeAdjust - corpFoodDisc - foodAdvUsed))
+        ? r2(f.food_balance !== undefined ? f.food_balance : Math.max(0, targetSum.total - corpFoodDisc - foodAdvUsed))
         : r2(f.extra_services_balance !== undefined ? f.extra_services_balance : totalBeforeAdjust);
 
       const renderSepCopy = (copyLabel) => `
@@ -202,8 +201,8 @@
             <thead>
               ${mode === 'food'
                 ? `<tr>
-                    <th>KOT No.</th>
-                    <th>Details</th>
+                    <th>Bill No. (RF / RMF)</th>
+                    <th>Details &amp; KOTs</th>
                     <th class="num" style="width:90px;">Amount</th>
                   </tr>`
                 : `<tr>
@@ -220,7 +219,7 @@
           <table class="sep-totals">
             <tr>
               <td>${mode === 'food' ? 'Sub Total (Taxable)' : 'Sub Total (Taxable)'}</td>
-              <td class="num" style="width:65px;">${mode === 'food' ? (foodKotCount + ' KOT(s)') : targetSum.qty}</td>
+              <td class="num" style="width:65px;">${mode === 'food' ? (foodBillCount + ' Bill(s)') : targetSum.qty}</td>
               <td class="num" style="width:90px;">${fmt(targetSum.taxable)}</td>
             </tr>
             ${mode !== 'food' && targetSum.disc > 0 ? `<tr><td>Less: Discount</td><td></td><td class="num">- ${fmt(targetSum.disc)}</td></tr>` : ''}
@@ -239,6 +238,7 @@
               <td></td>
               <td class="num"><strong>${fmt(totalBeforeAdjust)}</strong></td>
             </tr>
+            ${sepUniDisc > 0 ? `<tr><td>Less: Universal Discount</td><td></td><td class="num">- ${fmt(sepUniDisc)}</td></tr>` : ''}
             ${corpFoodDisc > 0 ? `<tr><td>Less: Overall Food Discount (${esc(cfd.label || (f.food_discount === 'amount' ? '₹' + fmt(corpFoodDisc) : (f.food_value ? f.food_value + '%' : '₹' + fmt(corpFoodDisc))))})</td><td></td><td class="num">- ${fmt(corpFoodDisc)}</td></tr>` : ''}
             ${foodAdvUsed > 0 ? `<tr><td>Less: Company Food Advance</td><td></td><td class="num">- ${fmt(foodAdvUsed)}</td></tr>` : ''}
             ${paidDirect > 0 ? `<tr><td>Less: Already Paid Direct</td><td></td><td class="num">- ${fmt(paidDirect)}</td></tr>` : ''}
@@ -347,27 +347,20 @@
         if (!isEx) {
           const kots = (o.kots && o.kots.length > 0)
             ? o.kots
-            : [{ kot_number: o.kot_number || o.order_number || 'KOT', amount: Math.max(0, r2(Number(o.subtotal || (Number(o.total_amount || 0) - Number(o.tax_amount || 0))))) }];
-          const oSubSum = kots.reduce((s, k) => s + Number(k.amount || 0), 0);
-          const oDisc = Number(o.discount_amount || 0);
-          let remDisc = oDisc;
-          kots.forEach((k, kIdx) => {
-            const rawKAmt = Number(k.amount || 0);
-            let kDisc = 0;
-            if (oDisc > 0 && oSubSum > 0) {
-              kDisc = (kIdx === kots.length - 1) ? remDisc : r2((rawKAmt / oSubSum) * oDisc);
-              remDisc = Math.max(0, remDisc - kDisc);
-            }
-            const kNetAmt = Math.max(0, r2(rawKAmt - kDisc));
-            ledgerRows += `
-              <tr>
-                <td>${esc(dt)}</td>
-                <td>${esc(k.kot_number || o.order_number || 'KOT')}</td>
-                <td class="num">${hsn}</td>
-                <td class="num">${fmt(kNetAmt)}</td>
-                <td class="num">0</td>
-              </tr>`;
-          });
+            : [{ kot_number: o.kot_number || o.order_number || 'KOT' }];
+          const kotCsv = kots.map(k => k.kot_number || k.order_number).filter(Boolean).join(', ');
+          const billLabel = o.order_number || 'Food Bill';
+          const descText = kotCsv && kotCsv !== billLabel ? `${billLabel} (KOTs: ${kotCsv})` : billLabel;
+          const oNetTaxable = Math.max(0, r2(Number(o.subtotal || 0) - Number(o.discount_amount || 0)))
+            || Math.max(0, r2(Number(o.total_amount || 0) + Number(o.universal_discount_amount || 0) - Number(o.tax_amount || 0)));
+          ledgerRows += `
+            <tr>
+              <td>${esc(dt)}</td>
+              <td>${esc(descText)}</td>
+              <td class="num">${hsn}</td>
+              <td class="num">${fmt(oNetTaxable)}</td>
+              <td class="num">0</td>
+            </tr>`;
         } else {
           const subExclTax = Math.max(0, r2(Number(o.total_amount || 0) - Number(o.tax_amount || 0)));
           ledgerRows += `
@@ -612,6 +605,7 @@
             <table class="a4-tot-tbl">
               <tr><td>Taxable Amount</td><td class="num">${fmt(totalTaxableSum)}</td></tr>
               ${gstSummaryRowsHtml}
+              ${mode === 'combined' && !attachFoodToRoom && foodSum.uniDisc > 0 ? `<tr><td>Less: Food Universal Disc.</td><td class="num">- ${fmt(foodSum.uniDisc)}</td></tr>` : ''}
               ${mode === 'combined' && !attachFoodToRoom && (allFoodDiscount + foodAdvUsed + foodAdvUnused) > 0 ? `<tr><td>Less Overall Food Disc.${allFoodDiscount > 0 ? ' (' + esc(overallFoodDiscLbl) + ')' : ''}</td><td class="num">- ${fmt(allFoodDiscount + foodAdvUsed + foodAdvUnused)}</td></tr>` : ''}
               <tr class="bold-row"><td>${isPreSettlement ? 'Proforma Total' : 'Invoice Amount'}</td><td class="num">${fmt(invoiceTotal)}</td></tr>
               <tr><td>Less Advance / Paid</td><td class="num">${fmt(displayPaid)}</td></tr>

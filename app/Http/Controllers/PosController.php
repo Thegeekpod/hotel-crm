@@ -771,8 +771,7 @@ class PosController extends Controller
             // Sync to room_service_orders ONLY for direct Bills (not intermediate KOTs)
             $roomServiceOrderId = null;
             if (!$isKot && $room && $booking) {
-                $rsOrderSequence = RoomServiceOrder::count() + 1;
-                $rsOrderNumber = 'ORD-' . date('Y') . '-' . str_pad($rsOrderSequence, 4, '0', STR_PAD_LEFT);
+                $rsOrderNumber = $orderNumber;
 
                 $rsPaymentStatus = match ($billingType) {
                     'Charged to Room Folio' => 'Charged to Room Folio',
@@ -1181,8 +1180,7 @@ class PosController extends Controller
             // Synchronize with room_service_orders if room & booking exist
             $roomServiceOrderId = null;
             if ($room && $booking) {
-                $rsOrderSequence = RoomServiceOrder::count() + 1;
-                $rsOrderNumber = 'ORD-' . date('Y') . '-' . str_pad($rsOrderSequence, 4, '0', STR_PAD_LEFT);
+                $rsOrderNumber = $billNumber;
 
                 $rsPaymentStatus = match ($validated['billing_type']) {
                     'Charged to Room Folio' => 'Charged to Room Folio',
@@ -1924,8 +1922,7 @@ class PosController extends Controller
 
             $roomServiceOrderId = null;
             if ($booking) {
-                $rsOrderSequence = RoomServiceOrder::count() + 1;
-                $rsOrderNumber = 'ORD-' . date('Y') . '-' . str_pad($rsOrderSequence, 4, '0', STR_PAD_LEFT);
+                $rsOrderNumber = $billNumber;
                 $rsPaymentStatus = match ($billingType) {
                     'Charged to Room Folio' => 'Charged to Room Folio',
                     'Cash Paid' => 'Paid via Cash',
@@ -2711,8 +2708,7 @@ class PosController extends Controller
             $rfRemark = "Transferred to Room #{$room->room_number} bill ({$rmfNumber}).";
 
             // 1. Create RoomServiceOrder so it reflects in Guest Folio / Settlement / Checkout
-            $rsOrderSeq = RoomServiceOrder::count() + 1;
-            $rsOrderNo = 'ORD-' . date('Y') . '-' . str_pad($rsOrderSeq, 4, '0', STR_PAD_LEFT);
+            $rsOrderNo = $rmfNumber;
 
             $rsOrder = RoomServiceOrder::create([
                 'order_number' => $rsOrderNo,

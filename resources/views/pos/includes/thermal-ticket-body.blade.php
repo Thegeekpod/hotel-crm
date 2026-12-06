@@ -21,6 +21,7 @@
         <span id="kot-guest-time">Date: --</span>
       </div>
       <div><strong>Table \ Room :</strong> <span id="kot-guest-dest">--</span></div>
+      <div id="row-kot-guest-kots" style="display:none;"><strong>KOTs :</strong> <span id="kot-guest-kots-list" class="font-mono font-bold">--</span></div>
       <div><strong>Guest Name :</strong> <span id="kot-guest-name">Guest</span></div>
       <div id="row-kot-guest-privilege" style="display:none;"><strong>Privilege Card :</strong> <span id="kot-guest-privilege" class="font-mono font-bold">--</span></div>
       <div id="row-kot-guest-company" style="display:none;"><strong>Company :</strong> <span id="kot-guest-company" class="font-bold">--</span></div>
@@ -33,18 +34,36 @@
 
     <div class="divider-line border-b border-dashed border-black my-1"></div>
 
-    <table class="w-full border-collapse text-left text-[11px]">
-      <thead>
-        <tr class="border-b border-dashed border-black">
-          <th class="py-1 font-bold" id="kot-guest-col-1">Item(s)</th>
-          <th class="text-center w-16 py-1 font-bold" id="kot-guest-col-2">Qty</th>
-          <th class="text-right w-20 py-1 font-bold" id="kot-guest-amount-header">Amount</th>
-        </tr>
-      </thead>
-      <tbody id="kot-guest-items-table">
-        <!-- Dynamic Guest Items -->
-      </tbody>
-    </table>
+    <div id="kot-guest-primary-table-wrap">
+      <table class="w-full border-collapse text-left text-[11px]">
+        <thead>
+          <tr class="border-b border-dashed border-black">
+            <th class="py-1 font-bold" id="kot-guest-col-1">Item(s)</th>
+            <th class="text-center w-16 py-1 font-bold" id="kot-guest-col-2">Qty</th>
+            <th class="text-right w-20 py-1 font-bold" id="kot-guest-amount-header">Amount</th>
+          </tr>
+        </thead>
+        <tbody id="kot-guest-items-table">
+          <!-- Dynamic Guest Items -->
+        </tbody>
+      </table>
+    </div>
+
+    <div id="kot-guest-food-items-section" class="hidden">
+      <table class="w-full border-collapse text-left text-[10.5px]">
+        <thead>
+          <tr class="border-b border-dashed border-black">
+            <th class="py-1 font-bold">Item</th>
+            <th class="text-center w-10 py-1 font-bold">Qty</th>
+            <th class="text-right w-14 py-1 font-bold">Rate</th>
+            <th class="text-right w-16 py-1 font-bold">Amt</th>
+          </tr>
+        </thead>
+        <tbody id="kot-guest-food-items-tbody">
+          <!-- Consolidated Food Items -->
+        </tbody>
+      </table>
+    </div>
 
     <div class="divider-line border-b border-dashed border-black my-2" id="divider-kot-guest-tax"></div>
 
@@ -64,6 +83,10 @@
       <div class="flex justify-between" id="row-kot-guest-sgst">
         <span>State GST (<span id="kot-guest-sgst-rate">2.50</span>%)</span>
         <span class="font-mono">₹ <span id="kot-guest-sgst-amount">0.00</span></span>
+      </div>
+      <div class="flex justify-between hidden" id="row-kot-guest-universal-discount">
+        <span>Universal Discount (<span id="kot-guest-universal-discount-rate">0%</span>)</span>
+        <span class="font-mono">- ₹ <span id="kot-guest-universal-discount-amount">0.00</span></span>
       </div>
     </div>
 

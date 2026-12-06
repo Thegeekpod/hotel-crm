@@ -260,11 +260,17 @@
               <button type="button" onclick="openRunningKotsModal()" class="h-8.5 text-[11px] font-bold text-amber-900 bg-white hover:bg-amber-100 border border-amber-300 rounded-xl transition-colors flex items-center justify-center gap-1 cursor-pointer" title="View Active KOTs">
                 <i class="fa-solid fa-list-check text-amber-600"></i> KOTs
               </button>
-              <button type="button" onclick="openShiftTableModal()" class="h-8.5 text-[11px] font-bold text-blue-900 bg-blue-50 hover:bg-blue-100 border border-blue-300 rounded-xl transition-colors flex items-center justify-center gap-1 cursor-pointer" title="Shift Table">
+              <button type="button" id="btn-sess-shift" onclick="openShiftTableModal()" class="h-8.5 text-[11px] font-bold text-blue-900 bg-blue-50 hover:bg-blue-100 border border-blue-300 rounded-xl transition-colors flex items-center justify-center gap-1 cursor-pointer" title="Shift Table">
                 <i class="fa-solid fa-arrows-split-up-and-left text-blue-600"></i> Shift
               </button>
-              <button type="button" onclick="openTableSettleModal()" class="h-8.5 text-[11px] font-black text-white bg-linear-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 rounded-xl shadow-xs transition-all flex items-center justify-center gap-1 cursor-pointer" title="Settle Bill">
+              <button type="button" id="btn-sess-settle" onclick="openTableSettleModal()" class="h-8.5 text-[11px] font-black text-white bg-linear-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 rounded-xl shadow-xs transition-all flex items-center justify-center gap-1 cursor-pointer" title="Settle Bill">
                 <i class="fa-solid fa-receipt"></i> Settle
+              </button>
+              <button type="button" id="btn-sess-bill-print" onclick="printRunningRoomBill()" class="hidden h-8.5 text-[11px] font-bold text-blue-900 bg-blue-50 hover:bg-blue-100 border border-blue-300 rounded-xl transition-colors items-center justify-center gap-1 cursor-pointer" title="Print Running Room Bill">
+                <i class="fa-solid fa-print text-blue-600"></i> Bill Print
+              </button>
+              <button type="button" id="btn-sess-generate-bill" onclick="openRoomSettleModal()" class="hidden h-8.5 text-[11px] font-black text-white bg-linear-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 rounded-xl shadow-xs transition-all items-center justify-center gap-1 cursor-pointer" title="Generate Single RMF Bill">
+                <i class="fa-solid fa-file-invoice-dollar"></i> Generate Bill
               </button>
             </div>
 
@@ -415,6 +421,23 @@
 
         <!-- Bottom: Financial Totals & Action Button -->
         <div class="pt-3 border-t border-slate-200/80 space-y-3">
+          <!-- Universal Food Discount (Applies to ALL guests: Company, Privilege, or Walk-in) -->
+          <div id="pos-universal-discount-box" class="bg-amber-50/70 border border-amber-200 rounded-xl p-2.5 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label class="text-[10.5px] font-extrabold text-amber-900 uppercase tracking-wider flex items-center gap-1.5">
+                <i class="fa-solid fa-tags text-amber-600"></i> Universal Food Discount
+              </label>
+              <span class="text-[10px] font-semibold text-amber-700">All Guests</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <select id="pos-univ-disc-type" onchange="onUniversalDiscountChange()" class="h-8 px-2 text-xs font-bold rounded-lg border border-amber-300 bg-white text-slate-800 focus:outline-none focus:border-amber-500 cursor-pointer">
+                <option value="percentage">% Off</option>
+                <option value="amount">₹ Off</option>
+              </select>
+              <input type="number" id="pos-univ-disc-val" min="0" step="any" value="0" oninput="onUniversalDiscountChange()" placeholder="Discount value" class="w-full h-8 px-2.5 text-xs font-mono font-bold rounded-lg border border-amber-300 bg-white text-slate-900 focus:outline-none focus:border-amber-500">
+            </div>
+          </div>
+
           <!-- Cart Calculation Breakdown -->
           <div class="bg-slate-50/80 rounded-2xl border border-slate-200/80 p-3.5 space-y-2 text-xs">
             <div class="flex items-center justify-between text-slate-600 font-medium">
@@ -436,6 +459,10 @@
             <div class="flex items-center justify-between text-slate-500 font-medium" id="row-pos-sgst">
               <span>SGST (<span id="pos-sgst-label-rate">{{ rtrim(rtrim(number_format(($defaultGstPos ?? 5) / 2, 2), '0'), '.') }}</span>%):</span>
               <span id="sgst-val" class="font-mono text-slate-600">₹ 0</span>
+            </div>
+            <div id="row-universal-discount" class="flex items-center justify-between text-amber-800 font-bold hidden">
+              <span><i class="fa-solid fa-tags text-amber-600 mr-1"></i> Universal Discount (<span id="univ-disc-rate-label">0%</span>):</span>
+              <span id="univ-disc-val" class="font-mono">- ₹ 0</span>
             </div>
             <div class="hidden" id="row-pos-gst">
               <span id="pos-gst-label-rate">{{ rtrim(rtrim(number_format($defaultGstPos ?? 5, 2), '0'), '.') }}</span>
@@ -473,6 +500,11 @@
               <span>Floor / Tables</span>
               <span class="bg-emerald-100 text-emerald-800 text-[10px] font-black px-1.5 py-0.2 rounded-md" id="right-tab-tables-count">{{ count($allTables) }}</span>
             </button>
+            <button type="button" id="pos-tab-rooms" onclick="switchRightView('rooms')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all cursor-pointer flex items-center gap-1.5">
+              <i class="fa-solid fa-bed text-indigo-600"></i>
+              <span>Rooms</span>
+              <span class="bg-slate-200 text-slate-700 text-[10px] font-black px-1.5 py-0.2 rounded-md" id="right-tab-rooms-count">{{ count($selectableRooms) }}</span>
+            </button>
             <button type="button" id="pos-tab-menu" onclick="switchRightView('menu')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all cursor-pointer flex items-center gap-1.5">
               <i class="fa-solid fa-utensils text-emerald-600"></i>
               <span>Food Menu</span>
@@ -499,6 +531,72 @@
             <div id="menu-search-wrapper" class="relative w-full sm:w-60 hidden">
               <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
               <input type="text" id="menu-search-input" placeholder="Search dish, code, SKU..." onkeyup="searchMenu(this.value)" class="h-8.5 pl-8 pr-3 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:outline-none transition-all w-full">
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- VIEW R: ROOM CHOOSER GRID (#pos-right-rooms-view)         -->
+        <!-- ========================================================= -->
+        <div id="pos-right-rooms-view" class="space-y-4 hidden">
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs p-4 sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
+              <div class="flex items-center gap-2">
+                <h2 class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Checked-In Rooms</h2>
+                <span class="text-[11px] font-semibold text-slate-400">• Tap a room to select guest &amp; add KOTs</span>
+              </div>
+              <div class="flex items-center gap-3 text-[11px] font-bold">
+                <span class="flex items-center gap-1.5 text-indigo-700">
+                  <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span> Checked-In
+                </span>
+                <span class="flex items-center gap-1.5 text-amber-700">
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> KOT Active
+                </span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3" id="rooms-chooser-grid">
+              @forelse($selectableRooms as $rm)
+                @php
+                  $rmSession = $roomSessions[$rm->id] ?? null;
+                  $hasActiveKots = !empty($rmSession);
+                @endphp
+                <button type="button"
+                        id="room-card-{{ $rm->id }}"
+                        data-room-id="{{ $rm->id }}"
+                        data-room-number="{{ $rm->room_number }}"
+                        data-has-kots="{{ $hasActiveKots ? '1' : '0' }}"
+                        onclick="onRoomCardClick({{ $rm->id }})"
+                        class="room-grid-card group relative flex flex-col justify-between p-3.5 rounded-2xl border-2 text-left transition-all cursor-pointer shadow-2xs hover:shadow-md {{ $hasActiveKots ? 'bg-amber-50/80 border-amber-300 hover:border-amber-500' : 'bg-indigo-50/40 border-indigo-200 hover:border-indigo-400' }}">
+                  <div class="flex items-center justify-between gap-2 w-full">
+                    <span class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 text-sm {{ $hasActiveKots ? 'bg-amber-500 text-white' : 'bg-indigo-600 text-white' }}">
+                      <i class="fa-solid fa-bed"></i>
+                    </span>
+                    <span class="room-status-pill shrink-0 px-2 py-0.5 rounded-full text-[9.5px] font-extrabold {{ $hasActiveKots ? 'bg-amber-200 text-amber-900' : 'bg-indigo-100 text-indigo-800' }}">
+                      {{ $hasActiveKots ? '● KOT (' . $rmSession['kots_count'] . ')' : '● Active' }}
+                    </span>
+                  </div>
+
+                  <div class="mt-2.5">
+                    <div class="text-sm sm:text-[15px] font-black text-slate-900 leading-snug break-words">Room {{ $rm->room_number }}</div>
+                  </div>
+
+                  <div class="mt-3 pt-2 border-t {{ $hasActiveKots ? 'border-amber-200/80' : 'border-indigo-100' }} flex items-center justify-between text-[11px]">
+                    @if($hasActiveKots)
+                      <span class="font-extrabold text-amber-900">₹{{ number_format($rmSession['total_amount'] ?? 0, 0) }}</span>
+                      <span class="text-[10px] font-bold text-amber-700 group-hover:translate-x-0.5 transition-transform">Add KOT / Bill &rarr;</span>
+                    @else
+                      <span class="font-bold text-indigo-700">Ready</span>
+                      <span class="text-[10px] font-bold text-indigo-600 group-hover:translate-x-0.5 transition-transform">Select &rarr;</span>
+                    @endif
+                  </div>
+                </button>
+              @empty
+                <div class="col-span-full py-12 text-center text-slate-400">
+                  <i class="fa-solid fa-bed text-3xl mb-2 block opacity-40"></i>
+                  <p class="text-xs font-bold">No checked-in rooms right now.</p>
+                </div>
+              @endforelse
             </div>
           </div>
         </div>
@@ -848,6 +946,23 @@
         </div>
       </div>
 
+      <!-- Universal Food Discount inside Settlement Modal -->
+      <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3 space-y-1.5">
+        <div class="flex items-center justify-between">
+          <label class="text-[11px] font-extrabold text-amber-900 uppercase tracking-wider flex items-center gap-1.5">
+            <i class="fa-solid fa-tags text-amber-600"></i> Universal Food Discount (Optional)
+          </label>
+          <span class="text-[10px] font-semibold text-amber-700">Applies on top of current bill</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <select id="settle-univ-disc-type" onchange="onSettleUniversalDiscountChange()" class="h-8.5 px-2.5 text-xs font-bold rounded-lg border border-amber-300 bg-white text-slate-800 focus:outline-none">
+            <option value="percentage">% Off</option>
+            <option value="amount">₹ Off</option>
+          </select>
+          <input type="number" id="settle-univ-disc-val" min="0" step="any" value="0" oninput="onSettleUniversalDiscountChange()" placeholder="0" class="w-full h-8.5 px-3 text-xs font-mono font-bold rounded-lg border border-amber-300 bg-white text-slate-900 focus:outline-none">
+        </div>
+      </div>
+
       <!-- Bill Breakdown Card -->
       <div class="bg-slate-50/80 border border-slate-200 rounded-xl p-3.5 space-y-1.5 text-xs">
         <div class="flex justify-between text-slate-500 font-medium">
@@ -865,6 +980,10 @@
         <div class="flex justify-between text-slate-500 font-medium" id="row-settle-sgst">
           <span>SGST (<span id="settle-sgst-rate-val">2.5</span>%):</span>
           <span id="settle-sgst-val" class="font-mono">₹ 0.00</span>
+        </div>
+        <div id="row-settle-universal-discount" class="flex justify-between text-amber-800 font-bold hidden">
+          <span><i class="fa-solid fa-tags text-amber-600 mr-1"></i> Universal Discount (<span id="settle-univ-disc-rate-val">0%</span>):</span>
+          <span id="settle-univ-disc-val-display" class="font-mono">- ₹ 0.00</span>
         </div>
         <div class="hidden">
           <span id="settle-gst-rate-val">5</span>
@@ -1204,9 +1323,12 @@
   let currentOrderType = 'Room Dining';
   let currentBillingType = 'Charged to Room Folio';
   let selectedTableId = null;
+  let selectedRoomId = null;
+  let activeSessionMode = 'table';
 
-  // Active table sessions data provided from backend
+  // Active table & room sessions data provided from backend
   let tableSessions = @json($tableSessions ?? []);
+  let roomSessions = @json($roomSessions ?? []);
   let allTablesData = @json($allTables ?? []);
   let isSyncingRooms = false;
 
@@ -1216,6 +1338,7 @@
     isSyncingRooms = true;
     try {
       const strVal = (val !== null && val !== undefined) ? String(val) : '';
+      selectedRoomId = strVal || null;
       if (typeof $ !== 'undefined') {
         if ($('#pos-room-select').length && $('#pos-room-select').val() !== strVal) {
           $('#pos-room-select').val(strVal).trigger('change');
@@ -1232,6 +1355,8 @@
     } finally {
       isSyncingRooms = false;
     }
+    if (typeof updateRoomCardsDom === 'function') updateRoomCardsDom();
+    if (typeof renderActiveTableSessionBox === 'function') renderActiveTableSessionBox();
     renderCart();
     syncIndirectOrderMode();
   }
@@ -1387,6 +1512,23 @@
     return { amount, type, value: val, label };
   }
 
+  function getUniversalDiscount(grossTotal) {
+    const type = document.getElementById('pos-univ-disc-type')?.value || 'percentage';
+    const val = parseFloat(document.getElementById('pos-univ-disc-val')?.value || 0);
+    if (!(val > 0) || grossTotal <= 0) {
+      return { amount: 0, type, value: 0, label: '0%' };
+    }
+    const amount = type === 'amount'
+      ? Math.min(grossTotal, Math.round(val))
+      : Math.min(grossTotal, Math.round((grossTotal * val) / 100));
+    const label = type === 'amount' ? `₹${Math.round(val).toLocaleString('en-IN')}` : `${val}%`;
+    return { amount, type, value: val, label };
+  }
+
+  function onUniversalDiscountChange() {
+    renderCart();
+  }
+
   // Live note updating for Room Folio vs Cash/UPI Direct
   function updateRoomPickerNote() {
     const box = document.getElementById('room-folio-picker-box');
@@ -1433,7 +1575,9 @@
     const discInfo = getPosFoodDiscount(subtotal);
     const taxableSubtotal = Math.max(0, Math.round(subtotal - discInfo.amount));
     const tax = Math.round((taxableSubtotal * posGstRate) / 100);
-    const actualTotal = Math.round(taxableSubtotal + tax);
+    const grossTotal = Math.round(taxableSubtotal + tax);
+    const univDiscInfo = getUniversalDiscount(grossTotal);
+    const actualTotal = Math.max(0, Math.round(grossTotal - univDiscInfo.amount));
     const grandFmt = '₹ ' + actualTotal.toLocaleString('en-IN');
     const btnLabel = document.getElementById('btn-order-label');
     const btnIcon = document.getElementById('btn-order-icon');
@@ -1484,8 +1628,20 @@
       return;
     }
 
-    // 2. Scenario: Room Dining (Immediate direct billing)
-    if (btnIcon) btnIcon.className = 'fa-solid fa-check';
+    // 2. Scenario: Room Dining (Multiple KOTs per Room -> Single RMF Bill)
+    const rmSess = roomId ? roomSessions[roomId] : null;
+    const rmKotSeq = rmSess ? (rmSess.kots_count + 1) : 1;
+
+    if (cart.length > 0) {
+      if (btnIcon) btnIcon.className = 'fa-solid fa-kitchen-set';
+      if (btnLabel) btnLabel.textContent = `Send KOT #${rmKotSeq} to Room (${cart.length} item${cart.length > 1 ? 's' : ''})`;
+    } else if (rmSess) {
+      if (btnIcon) btnIcon.className = 'fa-solid fa-file-invoice-dollar';
+      if (btnLabel) btnLabel.textContent = `Generate RMF Bill (${rmSess.kots_count} KOTs • ₹${Math.round(Number(rmSess.net_total || rmSess.total_amount || 0)).toLocaleString('en-IN')})`;
+    } else {
+      if (btnIcon) btnIcon.className = 'fa-solid fa-kitchen-set';
+      if (btnLabel) btnLabel.textContent = `Send KOT #1 to Kitchen`;
+    }
 
     if (currentBillingType === 'Charged to Room Folio') {
       if (box) box.style.display = 'block';
@@ -1495,29 +1651,27 @@
           badge.textContent = `Food Advance (₹${foodAdvTotal.toLocaleString()})`;
           badge.className = 'text-[10px] bg-emerald-200 text-emerald-900 px-2 py-0.5 rounded-full font-bold border border-emerald-300';
         } else {
-          badge.textContent = 'Room Folio Ledger';
+          badge.textContent = rmSess ? `${rmSess.kots_count} KOTs Active` : 'Room Folio Ledger';
           badge.className = 'text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold';
         }
       }
-      if (btnLabel) btnLabel.textContent = `Post Bill to Room Folio (${grandFmt})`;
 
       if (note) {
         if (roomId && roomNo) {
-          note.innerHTML = `<span class="text-emerald-800 font-semibold text-xs flex items-center gap-1.5"><i class="fa-solid fa-file-invoice-dollar text-emerald-600"></i> Total ${grandFmt} will be added to <strong>Room ${roomNo} (${guestName})</strong> Folio remaining balance and settled at checkout.</span>`;
+          note.innerHTML = `<span class="text-emerald-800 font-semibold text-xs flex items-center gap-1.5"><i class="fa-solid fa-file-invoice-dollar text-emerald-600"></i> Multiple KOTs for <strong>Room ${roomNo} (${guestName})</strong> will combine into a single <strong>RMF</strong> bill on Generate Bill.</span>`;
         } else {
-          note.innerHTML = `<span class="text-rose-600 font-semibold text-xs flex items-center gap-1.5"><i class="fa-solid fa-circle-exclamation"></i> Please select a Room to link this bill.</span>`;
+          note.innerHTML = `<span class="text-rose-600 font-semibold text-xs flex items-center gap-1.5"><i class="fa-solid fa-circle-exclamation"></i> Please select a Room (from Rooms tab or dropdown) to punch KOTs.</span>`;
         }
       }
     } else {
       // Cash or UPI
       const isCash = (currentBillingType === 'Cash Paid');
       const modeName = isCash ? 'Cash' : 'UPI / Card';
-      if (btnLabel) btnLabel.textContent = `Settle ${modeName} (${grandFmt}) & Print Bill`;
       if (note) {
         if (roomId && roomNo) {
-          note.innerHTML = `<span class="text-emerald-800 font-semibold text-xs flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-emerald-600"></i> Linked to <strong>Room ${roomNo} (${guestName})</strong> as PAID on spot.</span>`;
+          note.innerHTML = `<span class="text-emerald-800 font-semibold text-xs flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-emerald-600"></i> Room ${roomNo} (${guestName}) • Settlement via ${modeName} when generating bill.</span>`;
         } else {
-          note.innerHTML = `<span class="text-slate-500 text-[11px]"><i class="fa-solid fa-circle-info"></i> Direct settlement via ${modeName}.</span>`;
+          note.innerHTML = `<span class="text-slate-500 text-[11px]"><i class="fa-solid fa-circle-info"></i> Select a Room to punch KOTs and settle via ${modeName}.</span>`;
         }
       }
     }
@@ -1588,7 +1742,7 @@
     const tableKotNote = document.getElementById('table-kot-mode-note');
 
     if (type === 'Room Dining') {
-      // Scenario 1: Immediate direct bill, no multiple KOTs
+      // Room Dining: Multiple KOTs per room -> Single RMF Bill
       const btn = document.getElementById('type-room');
       if (btn) btn.className = 'pos-order-type-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-emerald-700 shadow-xs cursor-pointer';
       
@@ -1600,9 +1754,15 @@
       if (tableKotNote) tableKotNote.style.display = 'none';
       
       selectedTableId = null;
+      const cartRm = document.getElementById('cart-room-folio-select');
+      selectedRoomId = (cartRm && cartRm.value) ? cartRm.value : selectedRoomId;
       renderActiveTableSessionBox();
       setBillingType('Charged to Room Folio');
-      switchRightView('menu');
+      if (!selectedRoomId) {
+        switchRightView('rooms');
+      } else {
+        switchRightView('menu');
+      }
       updateActiveTableIndicator();
 
     } else if (type === 'Table Dine-in') {
@@ -1710,36 +1870,80 @@
 
   function switchRightView(view) {
     const tablesView = document.getElementById('pos-right-tables-view');
+    const roomsView = document.getElementById('pos-right-rooms-view');
     const menuView = document.getElementById('pos-right-menu-view');
     const tabTables = document.getElementById('pos-tab-tables');
+    const tabRooms = document.getElementById('pos-tab-rooms');
     const tabMenu = document.getElementById('pos-tab-menu');
     const searchWrapper = document.getElementById('menu-search-wrapper');
     const tableFilterPills = document.getElementById('table-filter-pills');
 
-    if (view === 'tables') {
-      if (tablesView) tablesView.style.display = 'block';
-      if (menuView) menuView.style.display = 'none';
-      if (tabTables) {
-        tabTables.className = 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer flex items-center gap-1.5 bg-white text-emerald-700 shadow-xs';
-      }
-      if (tabMenu) {
-        tabMenu.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all cursor-pointer flex items-center gap-1.5';
-      }
-      if (searchWrapper) searchWrapper.style.display = 'none';
-      if (tableFilterPills) tableFilterPills.style.display = 'flex';
-    } else {
-      if (tablesView) tablesView.style.display = 'none';
-      if (menuView) menuView.style.display = 'block';
-      if (tabTables) {
-        tabTables.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all cursor-pointer flex items-center gap-1.5';
-      }
-      if (tabMenu) {
-        tabMenu.className = 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer flex items-center gap-1.5 bg-white text-emerald-700 shadow-xs';
-      }
-      if (searchWrapper) searchWrapper.style.display = 'block';
-      if (tableFilterPills) tableFilterPills.style.display = 'none';
-    }
+    const inactiveTabClass = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all cursor-pointer flex items-center gap-1.5';
+    const activeTabClass = 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer flex items-center gap-1.5 bg-white text-emerald-700 shadow-xs';
+
+    if (tablesView) tablesView.style.display = (view === 'tables') ? 'block' : 'none';
+    if (roomsView) roomsView.style.display = (view === 'rooms') ? 'block' : 'none';
+    if (menuView) menuView.style.display = (view === 'menu') ? 'block' : 'none';
+
+    if (tabTables) tabTables.className = (view === 'tables') ? activeTabClass : inactiveTabClass;
+    if (tabRooms) tabRooms.className = (view === 'rooms') ? activeTabClass : inactiveTabClass;
+    if (tabMenu) tabMenu.className = (view === 'menu') ? activeTabClass : inactiveTabClass;
+
+    if (searchWrapper) searchWrapper.style.display = (view === 'menu') ? 'block' : 'none';
+    if (tableFilterPills) tableFilterPills.style.display = (view === 'tables') ? 'flex' : 'none';
     updateActiveTableIndicator();
+  }
+
+  function onRoomCardClick(roomId) {
+    const rid = String(roomId);
+    selectedRoomId = rid;
+    selectedTableId = null;
+
+    if (currentOrderType !== 'Room Dining') {
+      currentOrderType = 'Room Dining';
+      document.querySelectorAll('.pos-order-type-btn').forEach(b => {
+        b.className = 'pos-order-type-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all cursor-pointer';
+      });
+      const btn = document.getElementById('type-room');
+      if (btn) btn.className = 'pos-order-type-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-emerald-700 shadow-xs cursor-pointer';
+      const tableGrp = document.getElementById('table-select-group');
+      const takeawayGrp = document.getElementById('takeaway-name-group');
+      const takeawayCustBox = document.getElementById('takeaway-customer-box');
+      const folioBox = document.getElementById('room-folio-picker-box');
+      const roomDiningBillingOpts = document.getElementById('room-dining-billing-options');
+      const tableKotNote = document.getElementById('table-kot-mode-note');
+      if (tableGrp) tableGrp.style.display = 'none';
+      if (takeawayGrp) takeawayGrp.style.display = 'none';
+      if (takeawayCustBox) takeawayCustBox.style.display = 'none';
+      if (folioBox) folioBox.style.display = 'block';
+      if (roomDiningBillingOpts) roomDiningBillingOpts.style.display = 'block';
+      if (tableKotNote) tableKotNote.style.display = 'none';
+      setBillingType('Charged to Room Folio');
+    }
+
+    syncRoomSelectors(rid);
+    renderActiveTableSessionBox();
+    updateRoomCardsDom();
+    switchRightView('menu');
+  }
+
+  function updateRoomCardsDom() {
+    document.querySelectorAll('.room-grid-card').forEach(card => {
+      const rid = card.getAttribute('data-room-id');
+      const sess = roomSessions[rid];
+      const hasKots = !!(sess && sess.kots_count > 0);
+      const isSelected = (selectedRoomId && String(selectedRoomId) === String(rid));
+      card.setAttribute('data-has-kots', hasKots ? '1' : '0');
+
+      const pill = card.querySelector('.room-status-pill');
+      if (pill) {
+        pill.textContent = hasKots ? `● KOT (${sess.kots_count})` : '● Active';
+        pill.className = `room-status-pill shrink-0 px-1.5 py-0.5 rounded-full text-[9px] font-extrabold ${hasKots ? 'bg-amber-200 text-amber-900' : 'bg-indigo-100 text-indigo-800'}`;
+      }
+
+      const ringClass = isSelected ? ' ring-2 ring-indigo-500 ring-offset-1' : '';
+      card.className = `room-grid-card group relative flex flex-col justify-between p-3.5 rounded-2xl border-2 text-left transition-all cursor-pointer shadow-2xs hover:shadow-md ${hasKots ? 'bg-amber-50/80 border-amber-300 hover:border-amber-500' : 'bg-indigo-50/40 border-indigo-200 hover:border-indigo-400'}${ringClass}`;
+    });
   }
 
   function filterTableGrid(filter, btn) {
@@ -1904,6 +2108,35 @@
     const box = document.getElementById('active-table-session-box');
     if (!box) return;
 
+    const btnShift = document.getElementById('btn-sess-shift');
+    const btnSettle = document.getElementById('btn-sess-settle');
+    const btnBillPrint = document.getElementById('btn-sess-bill-print');
+    const btnGenBill = document.getElementById('btn-sess-generate-bill');
+
+    if (currentOrderType === 'Room Dining' && selectedRoomId && roomSessions[selectedRoomId] && roomSessions[selectedRoomId].kots_count > 0) {
+      activeSessionMode = 'room';
+      const sess = roomSessions[selectedRoomId];
+      box.style.display = 'block';
+      document.getElementById('sess-table-title').textContent = `Room ${sess.room_number}`;
+      document.getElementById('sess-kot-count-badge').textContent = `${sess.kots_count} KOT${sess.kots_count > 1 ? 's' : ''} Active`;
+      document.getElementById('sess-running-subtotal').textContent = '₹ ' + Math.round(Number(sess.net_total || sess.total_amount || 0)).toLocaleString('en-IN');
+
+      if (btnShift) btnShift.classList.add('hidden');
+      if (btnSettle) btnSettle.classList.add('hidden');
+      if (btnBillPrint) { btnBillPrint.classList.remove('hidden'); btnBillPrint.classList.add('flex'); }
+      if (btnGenBill) { btnGenBill.classList.remove('hidden'); btnGenBill.classList.add('flex'); }
+
+      const inlineKotsSec = document.getElementById('inline-running-kots-section');
+      if (inlineKotsSec && inlineKotsSec.style.display === 'block') {
+        renderInlineRunningKots();
+      }
+
+      document.getElementById('sess-guest-line').innerHTML = `<i class="fa-solid fa-user text-amber-600 mr-1"></i> Guest: <strong>${escapeHtml(sess.customer_name || 'Guest')}</strong>`;
+      document.getElementById('sess-room-line').textContent = `Room ${sess.room_number}`;
+      document.getElementById('sess-room-line').style.display = 'inline-block';
+      return;
+    }
+
     if (!selectedTableId || (currentOrderType !== 'Table Dine-in' && currentOrderType !== 'Takeaway')) {
       box.style.display = 'none';
       return;
@@ -1914,6 +2147,12 @@
       box.style.display = 'none';
       return;
     }
+
+    activeSessionMode = 'table';
+    if (btnShift) btnShift.classList.remove('hidden');
+    if (btnSettle) btnSettle.classList.remove('hidden');
+    if (btnBillPrint) { btnBillPrint.classList.add('hidden'); btnBillPrint.classList.remove('flex'); }
+    if (btnGenBill) { btnGenBill.classList.add('hidden'); btnGenBill.classList.remove('flex'); }
 
     box.style.display = 'block';
     document.getElementById('sess-table-title').textContent = `${sess.table_number} (${sess.table_name})`;
@@ -2138,7 +2377,23 @@
     const cgst = Math.round(tax / 2);
     const sgst = Math.round(tax - cgst);
     const halfRate = posGstRate / 2;
-    const grandTotal = Math.round(taxableSubtotal + tax);
+    const grossTotal = Math.round(taxableSubtotal + tax);
+
+    const univDiscInfo = getUniversalDiscount(grossTotal);
+    const rowUnivDisc = document.getElementById('row-universal-discount');
+    const univDiscRateLabel = document.getElementById('univ-disc-rate-label');
+    const univDiscValEl = document.getElementById('univ-disc-val');
+    if (rowUnivDisc) {
+      if (univDiscInfo.amount > 0) {
+        rowUnivDisc.classList.remove('hidden');
+        if (univDiscRateLabel) univDiscRateLabel.textContent = univDiscInfo.label;
+        if (univDiscValEl) univDiscValEl.textContent = '- ₹ ' + univDiscInfo.amount.toLocaleString('en-IN');
+      } else {
+        rowUnivDisc.classList.add('hidden');
+      }
+    }
+
+    const grandTotal = Math.max(0, Math.round(grossTotal - univDiscInfo.amount));
 
     const cgstVal = document.getElementById('cgst-val');
     const sgstVal = document.getElementById('sgst-val');
@@ -2312,8 +2567,12 @@
 
   // 6. Post Order or KOT Ticket
   async function postOrder() {
-    // If cart is empty and table has active session in Dine-In/Takeaway, clicking button settles table
+    // If cart is empty and table/room has active session, clicking button settles it
     if (cart.length === 0) {
+      if (currentOrderType === 'Room Dining' && selectedRoomId && roomSessions[selectedRoomId]) {
+        openRoomSettleModal();
+        return;
+      }
       if ((currentOrderType === 'Table Dine-in' || currentOrderType === 'Takeaway') && selectedTableId && tableSessions[selectedTableId]) {
         openTableSettleModal();
         return;
@@ -2334,6 +2593,8 @@
       company_id: document.getElementById('pos-company-select')?.value || null,
       food_discount_type: document.getElementById('pos-priv-food-type')?.value || 'percentage',
       food_discount_value: parseFloat(document.getElementById('pos-priv-food-val')?.value || 0),
+      universal_discount_type: document.getElementById('pos-univ-disc-type')?.value || 'percentage',
+      universal_discount_value: parseFloat(document.getElementById('pos-univ-disc-val')?.value || 0),
       items: cart.map(i => ({
         pos_item_id: i.id,
         name: i.name,
@@ -2343,27 +2604,25 @@
     };
 
     if (currentOrderType === 'Room Dining') {
-      // Scenario 1: Immediate direct bill to room folio or cash/upi
-      payload.action = 'bill';
+      // Room Dining: Multiple KOTs per Room -> Single RMF Bill
+      payload.action = 'kot';
+      payload.is_kot = true;
       payload.billing_type = currentBillingType;
-      
+
       const cartRm = document.getElementById('cart-room-folio-select');
       const headRm = document.getElementById('pos-room-select');
-      const chosenRoomId = (cartRm && cartRm.value) ? cartRm.value : (headRm ? headRm.value : null);
+      const chosenRoomId = (cartRm && cartRm.value) ? cartRm.value : (headRm && headRm.value ? headRm.value : selectedRoomId);
 
-      if (currentBillingType === 'Charged to Room Folio') {
-        if (!chosenRoomId) {
-          if (typeof Swal !== 'undefined') {
-            Swal.fire({ icon: 'warning', title: 'Room Required', text: 'Please select an active Checked-In Room to charge this bill to Room Folio!' });
-          } else {
-            alert('Please select an active Checked-In Room to charge this bill to Room Folio!');
-          }
-          return;
+      if (!chosenRoomId) {
+        if (typeof Swal !== 'undefined') {
+          Swal.fire({ icon: 'warning', title: 'Room Required', text: 'Please select a Room (from Rooms tab or dropdown) before sending KOT!' });
+        } else {
+          alert('Please select a Room before sending KOT!');
         }
-        payload.room_id = chosenRoomId;
-      } else {
-        if (chosenRoomId) payload.room_id = chosenRoomId;
+        return;
       }
+      payload.room_id = chosenRoomId;
+      selectedRoomId = String(chosenRoomId);
 
     } else if (currentOrderType === 'Table Dine-in') {
       // Scenario 2: Room-wise or Walk-in guest with table -> Send KOT
@@ -2430,6 +2689,9 @@
         if (data.tableSessions) {
           tableSessions = data.tableSessions;
         }
+        if (data.roomSessions) {
+          roomSessions = data.roomSessions;
+        }
 
         // Show KOT thermal slip modal
         showKotModal(data.order);
@@ -2439,10 +2701,13 @@
         renderCart();
         document.getElementById('order-instructions').value = '';
 
-        // If table was used, refresh local session
+        // Refresh local session views
         if (data.table_id) {
           await refreshTableSessionFromServer(data.table_id);
         }
+        updateRoomCardsDom();
+        renderActiveTableSessionBox();
+        updateRoomPickerNote();
       } else {
         alert(data.message || 'Error posting order.');
       }
@@ -2630,7 +2895,10 @@
     updateActiveTableIndicator();
   }
 
-  // 7. Settlement Modal Logic (Single Bill from Multiple KOTs)
+  // 7. Settlement Modal Logic (Single Bill from Multiple KOTs - Table or Room)
+  let activeSettleMode = 'table';
+  let activeSettleSession = null;
+
   function openTableSettleModal() {
     if (!selectedTableId) {
       alert('Please select a table to settle.');
@@ -2641,8 +2909,28 @@
       alert('No active running KOTs found on this table.');
       return;
     }
+    activeSettleMode = 'table';
+    activeSettleSession = sess;
+    populateSettleModal(sess, `${sess.table_number} (${sess.table_name})`, !!sess.room_number);
+  }
 
-    document.getElementById('settle-dest-label').textContent = `${sess.table_number} (${sess.table_name})`;
+  function openRoomSettleModal() {
+    if (!selectedRoomId) {
+      alert('Please select a room to generate RMF bill.');
+      return;
+    }
+    const sess = roomSessions[selectedRoomId];
+    if (!sess || sess.kots_count === 0) {
+      alert('No active running KOTs found for this room.');
+      return;
+    }
+    activeSettleMode = 'room';
+    activeSettleSession = sess;
+    populateSettleModal(sess, `Room ${sess.room_number} (RMF)`, true);
+  }
+
+  function populateSettleModal(sess, destLabel, hasRoom) {
+    document.getElementById('settle-dest-label').textContent = destLabel;
     document.getElementById('settle-kots-badge').textContent = `${sess.kots_count} KOT Ticket${sess.kots_count > 1 ? 's' : ''}`;
 
     const roomBlock = document.getElementById('settle-room-block');
@@ -2650,33 +2938,41 @@
     const cashNote = document.getElementById('settle-cash-note');
     const upiNote = document.getElementById('settle-upi-note');
 
-    if (sess.room_number) {
-      // Table Dine-In: Room attached
+    if (hasRoom && sess.room_number) {
       if (roomBlock) roomBlock.style.display = 'block';
       document.getElementById('settle-guest-label').textContent = `Room ${sess.room_number} - ${sess.customer_name || 'Guest'}`;
       if (optFolio) optFolio.style.display = 'flex';
       if (cashNote) cashNote.textContent = `Paid in Cash now. Attached to Room ${sess.room_number} as Paid.`;
       if (upiNote) upiNote.textContent = `Paid via UPI now. Attached to Room ${sess.room_number} as Paid.`;
-      
-      // Default to Room Attach for room guests
+
       const folioRadio = document.querySelector('input[name="settle_billing_type"][value="Charged to Room Folio"]');
       if (folioRadio) folioRadio.checked = true;
     } else {
-      // Takeaway: Outside guest without room
       if (roomBlock) roomBlock.style.display = 'none';
       if (optFolio) optFolio.style.display = 'none';
       if (cashNote) cashNote.textContent = `Paid in Cash at restaurant counter.`;
       if (upiNote) upiNote.textContent = `Paid via UPI / Card at counter.`;
-      
-      // Default to Cash for takeaway
+
       const cashRadio = document.querySelector('input[name="settle_billing_type"][value="Cash Paid"]');
       if (cashRadio) cashRadio.checked = true;
     }
 
-    // Pre-fill GSTIN if previously entered
     const gstinInput = document.getElementById('settle-customer-gstin');
     if (gstinInput) {
       gstinInput.value = sess.customer_gstin || '';
+    }
+
+    // Seed Universal Discount inputs in modal from session or cart input
+    const sUnivType = document.getElementById('settle-univ-disc-type');
+    const sUnivVal = document.getElementById('settle-univ-disc-val');
+    const cUnivType = document.getElementById('pos-univ-disc-type');
+    const cUnivVal = document.getElementById('pos-univ-disc-val');
+    if (sUnivType) {
+      sUnivType.value = sess.universal_discount_type || (cUnivType ? cUnivType.value : 'percentage');
+    }
+    if (sUnivVal) {
+      const initVal = Number(sess.universal_discount_value || (cUnivVal ? cUnivVal.value : 0) || 0);
+      sUnivVal.value = initVal;
     }
 
     // Populate Consolidated Items
@@ -2698,16 +2994,38 @@
     tbody.innerHTML = itemsHtml;
     document.getElementById('settle-items-total-qty').textContent = `${totalQty} items total`;
 
-    // Totals (Round Figure)
+    onSettleUniversalDiscountChange();
+    document.getElementById('table-settle-modal').style.display = 'flex';
+  }
+
+  function onSettleUniversalDiscountChange() {
+    const sess = activeSettleSession;
+    if (!sess) return;
+
+    const subtotalRounded = Math.round(Number(sess.subtotal || 0));
+    const discAmt = Math.round(Number(sess.discount_amount || 0));
+    const taxableSubtotal = Math.max(0, Math.round(subtotalRounded - discAmt));
     const gstRate = parseFloat(sess.gst_rate || 5);
     const halfRate = gstRate / 2;
-    const taxAmt = Math.round(Number(sess.tax_amount || 0));
+    const taxAmt = Math.round((taxableSubtotal * gstRate) / 100);
     const cgstAmt = Math.round(taxAmt / 2);
     const sgstAmt = Math.round(taxAmt - cgstAmt);
+    const grossTotal = Math.round(taxableSubtotal + taxAmt);
 
-    document.getElementById('settle-subtotal-val').textContent = '₹ ' + Math.round(Number(sess.subtotal || 0)).toLocaleString('en-IN');
-    
-    const discAmt = Math.round(Number(sess.discount_amount || 0));
+    const uType = document.getElementById('settle-univ-disc-type')?.value || 'percentage';
+    const uVal = parseFloat(document.getElementById('settle-univ-disc-val')?.value || 0);
+    let uAmt = 0;
+    if (uVal > 0 && grossTotal > 0) {
+      uAmt = uType === 'amount'
+        ? Math.min(grossTotal, Math.round(uVal))
+        : Math.min(grossTotal, Math.round((grossTotal * uVal) / 100));
+    }
+    const uLabel = uType === 'amount' ? `₹${Math.round(uVal || 0).toLocaleString('en-IN')}` : `${uVal || 0}%`;
+
+    const grandTotal = Math.max(0, Math.round(grossTotal - uAmt));
+
+    document.getElementById('settle-subtotal-val').textContent = '₹ ' + subtotalRounded.toLocaleString('en-IN');
+
     const rowSettleDisc = document.getElementById('row-settle-discount');
     if (rowSettleDisc) {
       if (discAmt > 0) {
@@ -2719,15 +3037,68 @@
         rowSettleDisc.classList.add('hidden');
       }
     }
+
+    const rowSettleUniv = document.getElementById('row-settle-universal-discount');
+    if (rowSettleUniv) {
+      if (uAmt > 0) {
+        rowSettleUniv.classList.remove('hidden');
+        if (document.getElementById('settle-univ-disc-rate-val')) document.getElementById('settle-univ-disc-rate-val').textContent = uLabel;
+        if (document.getElementById('settle-univ-disc-val-display')) document.getElementById('settle-univ-disc-val-display').textContent = '- ₹ ' + uAmt.toLocaleString('en-IN');
+      } else {
+        rowSettleUniv.classList.add('hidden');
+      }
+    }
+
     if (document.getElementById('settle-cgst-rate-val')) document.getElementById('settle-cgst-rate-val').textContent = (halfRate % 1 === 0 ? halfRate.toString() : halfRate.toFixed(1));
     if (document.getElementById('settle-sgst-rate-val')) document.getElementById('settle-sgst-rate-val').textContent = (halfRate % 1 === 0 ? halfRate.toString() : halfRate.toFixed(1));
     if (document.getElementById('settle-cgst-val')) document.getElementById('settle-cgst-val').textContent = '₹ ' + cgstAmt.toLocaleString('en-IN');
     if (document.getElementById('settle-sgst-val')) document.getElementById('settle-sgst-val').textContent = '₹ ' + sgstAmt.toLocaleString('en-IN');
-    if (document.getElementById('settle-gst-rate-val')) document.getElementById('settle-gst-rate-val').textContent = sess.gst_rate;
+    if (document.getElementById('settle-gst-rate-val')) document.getElementById('settle-gst-rate-val').textContent = gstRate;
     if (document.getElementById('settle-tax-val')) document.getElementById('settle-tax-val').textContent = '₹ ' + taxAmt.toLocaleString('en-IN');
-    document.getElementById('settle-grand-total-val').textContent = '₹ ' + Math.round(Number(sess.total_amount || 0)).toLocaleString('en-IN');
+    document.getElementById('settle-grand-total-val').textContent = '₹ ' + grandTotal.toLocaleString('en-IN');
+  }
 
-    document.getElementById('table-settle-modal').style.display = 'flex';
+  function printRunningRoomBill() {
+    if (!selectedRoomId || !roomSessions[selectedRoomId]) {
+      alert('No active KOTs found for this room.');
+      return;
+    }
+    const sess = roomSessions[selectedRoomId];
+    const subtotalRounded = Math.round(Number(sess.subtotal || 0));
+    const discAmt = Math.round(Number(sess.discount_amount || 0));
+    const taxableSubtotal = Math.max(0, Math.round(subtotalRounded - discAmt));
+    const gstRate = parseFloat(sess.gst_rate || 5);
+    const taxAmt = Math.round((taxableSubtotal * gstRate) / 100);
+    const grossTotal = Math.round(taxableSubtotal + taxAmt);
+    const univ = getUniversalDiscount(grossTotal);
+    const uAmt = univ.amount > 0 ? univ.amount : Math.round(Number(sess.universal_discount_amount || 0));
+    const grandTotal = Math.max(0, Math.round(grossTotal - uAmt));
+
+    showKotModal({
+      order_number: `PREVIEW-RM-${sess.room_number}`,
+      order_type: 'Room Dining',
+      room_number: sess.room_number,
+      customer_name: sess.customer_name || 'Guest',
+      billing_type: 'Running Room Bill (Preview)',
+      is_kot: false,
+      kot_orders: (sess.kots || []).map(k => ({
+        order_number: k.order_number,
+        kot_number: k.order_number,
+        subtotal: k.subtotal || 0,
+        room_number: sess.room_number,
+      })),
+      items: sess.consolidated_items || [],
+      subtotal: subtotalRounded,
+      discount_type: sess.discount_type || 'percentage',
+      discount_percentage: sess.discount_percentage || 0,
+      discount_amount: discAmt,
+      universal_discount_type: univ.amount > 0 ? univ.type : (sess.universal_discount_type || 'percentage'),
+      universal_discount_value: univ.amount > 0 ? univ.value : (sess.universal_discount_value || 0),
+      universal_discount_amount: uAmt,
+      tax_percentage: gstRate,
+      tax_amount: taxAmt,
+      total_amount: grandTotal,
+    });
   }
 
   function closeTableSettleModal() {
@@ -2735,7 +3106,8 @@
   }
 
   async function confirmTableSettlement() {
-    if (!selectedTableId) return;
+    if (activeSettleMode === 'room' && !selectedRoomId) return;
+    if (activeSettleMode === 'table' && !selectedTableId) return;
     const selectedMode = document.querySelector('input[name="settle_billing_type"]:checked')?.value;
     if (!selectedMode) {
       alert('Please choose a settlement mode.');
@@ -2750,8 +3122,11 @@
       }
 
       const gstinVal = document.getElementById('settle-customer-gstin')?.value?.trim();
+      const targetEndpoint = (activeSettleMode === 'room')
+        ? `{{ url('pos/rooms') }}/${selectedRoomId}/settle`
+        : `{{ url('pos/tables') }}/${selectedTableId}/settle`;
 
-      const res = await fetch(`{{ url('pos/tables') }}/${selectedTableId}/settle`, {
+      const res = await fetch(targetEndpoint, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -2765,7 +3140,9 @@
           privilege_card_no: document.getElementById('pos-priv-no')?.value?.trim() || null,
           company_id: document.getElementById('pos-company-select')?.value || null,
           food_discount_type: document.getElementById('pos-priv-food-type')?.value || 'percentage',
-          food_discount_value: parseFloat(document.getElementById('pos-priv-food-val')?.value || 0)
+          food_discount_value: parseFloat(document.getElementById('pos-priv-food-val')?.value || 0),
+          universal_discount_type: document.getElementById('settle-univ-disc-type')?.value || 'percentage',
+          universal_discount_value: parseFloat(document.getElementById('settle-univ-disc-val')?.value || 0)
         })
       });
 
@@ -2781,7 +3158,7 @@
         if (typeof Swal !== 'undefined') {
           Swal.fire({
             icon: 'success',
-            title: 'Table Settled & Bill Generated!',
+            title: activeSettleMode === 'room' ? 'RMF Bill Generated!' : 'Table Settled & Bill Generated!',
             text: data.message,
             timer: 2500,
             showConfirmButton: false
@@ -2791,14 +3168,22 @@
         // Show Single Consolidated Final Bill
         showKotModal(data.bill);
 
-        // Update table sessions
-        if (data.tableSessions) {
-          tableSessions = data.tableSessions;
+        if (activeSettleMode === 'room') {
+          if (data.roomSessions) {
+            roomSessions = data.roomSessions;
+          } else {
+            delete roomSessions[selectedRoomId];
+          }
+          updateRoomCardsDom();
         } else {
-          delete tableSessions[selectedTableId];
+          if (data.tableSessions) {
+            tableSessions = data.tableSessions;
+          } else {
+            delete tableSessions[selectedTableId];
+          }
+          selectedTableId = null;
+          updateTablePillsDom();
         }
-        selectedTableId = null;
-        updateTablePillsDom();
         renderActiveTableSessionBox();
         renderCart();
         updateRoomPickerNote();
@@ -2808,7 +3193,7 @@
       }
     } catch(e) {
       console.error(e);
-      alert('Network or server error during table settlement.');
+      alert('Network or server error during settlement.');
       const btn = document.getElementById('btn-confirm-settlement');
       if (btn) btn.disabled = false;
     }
@@ -2828,8 +3213,10 @@
   }
 
   function renderInlineRunningKots() {
-    if (!selectedTableId || !tableSessions[selectedTableId]) return;
-    const sess = tableSessions[selectedTableId];
+    const sess = (activeSessionMode === 'room' && selectedRoomId)
+      ? roomSessions[selectedRoomId]
+      : (selectedTableId ? tableSessions[selectedTableId] : null);
+    if (!sess) return;
     const totalQty = (sess.raw_items || []).reduce((acc, ri) => acc + (parseInt(ri.quantity) || 1), 0);
 
     const sub = document.getElementById('inline-kots-subtitle');
@@ -2942,21 +3329,28 @@
 
       if (data.success) {
         tableSessions = data.tableSessions || {};
+        if (data.roomSessions) roomSessions = data.roomSessions;
         if (Array.isArray(data.allTables)) {
           allTablesData = data.allTables;
         }
 
-        if (data.table_released || !tableSessions[selectedTableId]) {
+        if (activeSessionMode === 'room') {
+          if (!roomSessions[selectedRoomId]) {
+            closeRunningKotsModal();
+            toggleInlineKotsSection(false);
+          }
+        } else if (data.table_released || !tableSessions[selectedTableId]) {
           closeRunningKotsModal();
           toggleInlineKotsSection(false);
           selectedTableId = null;
         }
 
         try { updateTablePillsDom(); } catch (err) { console.error('updateTablePillsDom:', err); }
+        try { updateRoomCardsDom(); } catch (err) { console.error('updateRoomCardsDom:', err); }
         try { renderActiveTableSessionBox(); } catch (err) { console.error('renderActiveTableSessionBox:', err); }
         try { renderCart(); } catch (err) { console.error('renderCart:', err); }
 
-        if (selectedTableId && tableSessions[selectedTableId]) {
+        if ((activeSessionMode === 'room' && selectedRoomId && roomSessions[selectedRoomId]) || (selectedTableId && tableSessions[selectedTableId])) {
           toggleInlineKotsSection(true);
         }
 
@@ -2983,8 +3377,11 @@
   let activeEditingKotItems = [];
 
   function openEditKotModal(orderId) {
-    if (!selectedTableId || !tableSessions[selectedTableId]) return;
-    const sess = tableSessions[selectedTableId];
+    const isRoomMode = (activeSessionMode === 'room' && selectedRoomId && roomSessions[selectedRoomId]);
+    const sess = isRoomMode
+      ? roomSessions[selectedRoomId]
+      : (selectedTableId ? tableSessions[selectedTableId] : null);
+    if (!sess) return;
     const kot = (sess.kots || []).find(k => k.id == orderId);
     if (!kot) return;
 
@@ -3004,8 +3401,9 @@
       instructions: it.instructions || '',
     }));
 
+    const destLabel = isRoomMode ? `Room ${sess.room_number}` : `Table ${sess.table_number}`;
     document.getElementById('edit-kot-modal-subtitle').textContent = 
-      `KOT #${kot.order_number} (${kot.time}) on Table ${sess.table_number}`;
+      `KOT #${kot.order_number} (${kot.time}) on ${destLabel}`;
 
     renderEditKotItemsList();
     document.getElementById('edit-kot-modal').style.display = 'flex';
@@ -3119,11 +3517,13 @@
       const data = await resp.json();
       if (data.success) {
         tableSessions = data.tableSessions;
+        if (data.roomSessions) roomSessions = data.roomSessions;
         if (data.allTables) allTablesData = data.allTables;
 
         closeEditKotModal();
         closeRunningKotsModal();
         updateTablePillsDom();
+        updateRoomCardsDom();
         renderActiveTableSessionBox();
         renderCart();
 
@@ -3344,41 +3744,64 @@
       }
     }
 
+    const kotsRow = document.getElementById('row-kot-guest-kots');
+    const kotsListSpan = document.getElementById('kot-guest-kots-list');
+    const primaryTableWrap = document.getElementById('kot-guest-primary-table-wrap');
+    const foodItemsSec = document.getElementById('kot-guest-food-items-section');
+    const foodItemsTbody = document.getElementById('kot-guest-food-items-tbody');
+
     if (!isKot) {
       const kotsList = Array.isArray(order.kot_orders) && order.kot_orders.length > 0
         ? order.kot_orders
-        : [{
-            order_number: order.kot_number || order.order_number,
-            kot_number: order.kot_number || order.order_number,
-            subtotal: order.subtotal || order.total_amount || 0,
-            room_number: order.room_number,
-            table_number: order.table_number,
-          }];
-      guestItemsHtml = kotsList.map(k => {
-        const kNo = k.kot_number || k.order_number || 'KOT';
-        const kAmt = Math.round(Number(k.subtotal || 0)).toLocaleString('en-IN');
-        const kDetail = order.room_number
-          ? `Room ${escapeHtml(order.room_number)}${order.table_number ? ' • ' + escapeHtml(order.table_number) : ''}`
-          : (order.table_number ? escapeHtml(order.table_number) : escapeHtml(order.order_type || 'Food Order'));
-        return `
-          <tr>
-            <td class="py-1 font-bold font-mono text-slate-900">${escapeHtml(kNo)}</td>
-            <td class="py-1 text-center text-[10px] text-slate-600">${kDetail}</td>
-            <td class="py-1 text-right font-mono font-bold">₹ ${kAmt}</td>
-          </tr>
-        `;
-      }).join('');
-      totQty = kotsList.length;
+        : (order.kot_number ? [{ order_number: order.kot_number, kot_number: order.kot_number }] : []);
+      const kotNumbersCsv = kotsList
+        .map(k => k.kot_number || k.order_number)
+        .filter(Boolean)
+        .join(', ');
+
+      if (kotsRow && kotsListSpan) {
+        if (kotNumbersCsv) {
+          kotsListSpan.textContent = kotNumbersCsv;
+          kotsRow.style.display = 'block';
+        } else {
+          kotsRow.style.display = 'none';
+        }
+      }
+    } else if (kotsRow) {
+      kotsRow.style.display = 'none';
     }
 
     const col1 = document.getElementById('kot-guest-col-1');
     const col2 = document.getElementById('kot-guest-col-2');
     const totLbl = document.getElementById('kot-guest-total-label');
-    if (col1) col1.textContent = isKot ? 'Item(s)' : 'KOT No.';
-    if (col2) col2.textContent = isKot ? 'Qty' : 'Details';
-    if (totLbl) totLbl.textContent = isKot ? 'Total Qty' : 'Total KOTs';
+    if (col1) col1.textContent = 'Item(s)';
+    if (col2) col2.textContent = 'Qty';
+    if (totLbl) totLbl.textContent = 'Total Qty';
 
     document.getElementById('kot-guest-items-table').innerHTML = guestItemsHtml;
+
+    if (!isKot && Array.isArray(order.items) && order.items.length > 0 && foodItemsSec && foodItemsTbody) {
+      if (primaryTableWrap) primaryTableWrap.style.display = 'none';
+      foodItemsTbody.innerHTML = order.items.map(it => {
+        const q = parseInt(it.quantity || 1, 10);
+        const rate = Number(it.unit_price ?? it.price ?? 0);
+        const lineAmt = Number(it.line_total ?? (rate * q));
+        return `
+          <tr>
+            <td class="py-0.5 font-semibold text-slate-900">${escapeHtml(it.item_name)}</td>
+            <td class="py-0.5 text-center font-mono">${q}</td>
+            <td class="py-0.5 text-right font-mono">${rate.toFixed(0)}</td>
+            <td class="py-0.5 text-right font-mono font-bold">${lineAmt.toFixed(0)}</td>
+          </tr>
+        `;
+      }).join('');
+      foodItemsSec.classList.remove('hidden');
+    } else {
+      if (primaryTableWrap) primaryTableWrap.style.display = 'block';
+      if (foodItemsTbody) foodItemsTbody.innerHTML = '';
+      if (foodItemsSec) foodItemsSec.classList.add('hidden');
+    }
+
     document.getElementById('kot-guest-total-qty').textContent = totQty;
     document.getElementById('kot-guest-grand-total').textContent = Math.round(Number(order.total_amount || 0)).toLocaleString('en-IN');
     document.getElementById('kot-guest-notes-line').textContent = notesStr;
@@ -3454,6 +3877,21 @@
           if (document.getElementById('kot-guest-discount-amount')) document.getElementById('kot-guest-discount-amount').textContent = discAmt.toLocaleString('en-IN');
         } else {
           rowKotDisc.classList.add('hidden');
+        }
+      }
+
+      const univDiscAmt = Math.round(Number(order.universal_discount_amount || 0));
+      const rowKotUnivDisc = document.getElementById('row-kot-guest-universal-discount');
+      if (rowKotUnivDisc) {
+        if (univDiscAmt > 0) {
+          rowKotUnivDisc.classList.remove('hidden');
+          const uLabel = order.universal_discount_type === 'amount'
+            ? `₹${univDiscAmt.toLocaleString('en-IN')}`
+            : `${Number(order.universal_discount_value || 0)}%`;
+          if (document.getElementById('kot-guest-universal-discount-rate')) document.getElementById('kot-guest-universal-discount-rate').textContent = uLabel;
+          if (document.getElementById('kot-guest-universal-discount-amount')) document.getElementById('kot-guest-universal-discount-amount').textContent = univDiscAmt.toLocaleString('en-IN');
+        } else {
+          rowKotUnivDisc.classList.add('hidden');
         }
       }
       if (document.getElementById('kot-guest-cgst-rate')) document.getElementById('kot-guest-cgst-rate').textContent = (halfRate % 1 === 0 ? halfRate.toString() : halfRate.toFixed(1));

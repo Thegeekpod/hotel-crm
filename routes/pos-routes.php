@@ -25,6 +25,10 @@ Route::prefix('pos')->name('pos.')->middleware('section:pos')->group(function ()
     Route::post('/tables/{table}/status', [PosController::class, 'updateTableStatus'])->name('tables.status');
     Route::post('/tables/{table}/shift', [PosController::class, 'shiftTable'])->name('tables.shift');
 
+    // Room KOT sessions & RMF Bill generation
+    Route::get('/rooms/{room}/session', [PosController::class, 'getRoomSession'])->name('rooms.session');
+    Route::post('/rooms/{room}/settle', [PosController::class, 'settleRoomBill'])->name('rooms.settle');
+
     // Menu catalog management
     Route::post('/items', [PosController::class, 'storeItem'])->name('items.store');
     Route::put('/items/{item}', [PosController::class, 'updateItem'])->name('items.update');

@@ -646,29 +646,65 @@
 
     const kotsList = (Array.isArray(o.kot_orders) && o.kot_orders.length > 0)
       ? o.kot_orders
-      : [{
-          order_number: o.kot_number || billNo,
-          kot_number: o.kot_number || billNo,
-          subtotal: o.subtotal || o.total_amount || 0,
-          created_at: o.created_at,
-        }];
+      : (o.kot_number ? [{ order_number: o.kot_number, kot_number: o.kot_number }] : []);
+    const kotNumbersCsv = kotsList
+      .map(k => k.kot_number || k.order_number)
+      .filter(Boolean)
+      .join(', ');
 
-    let kotRows = '';
-    kotsList.forEach((k, idx) => {
-      const kNo = k.kot_number || k.order_number || 'KOT';
-      const kAmt = r0(k.subtotal || 0);
-      const kDetail = o.room_number
-        ? `Room ${esc(o.room_number)}${o.table_number ? ' • ' + esc(o.table_number) : ''}`
-        : (o.table_number ? esc(o.table_number) : esc(o.order_type || 'Food Order'));
-      kotRows += `
+    // Build consolidated food items list (from o.items or fallback to kot_orders[].items)
+    let rawFoodItems = Array.isArray(o.items) && o.items.length > 0 ? o.items : [];
+    if (rawFoodItems.length === 0 && Array.isArray(o.kot_orders)) {
+      const merged = {};
+      o.kot_orders.forEach(k => {
+        (k.items || []).forEach(it => {
+          const key = (it.pos_item_id ? 'id_' + it.pos_item_id : 'name_' + (it.item_name || '')) + '_' + Number(it.unit_price || 0);
+          if (!merged[key]) {
+            merged[key] = {
+              item_name: it.item_name || 'Item',
+              quantity: 0,
+              unit_price: Number(it.unit_price || 0),
+              line_total: 0,
+            };
+          }
+          const q = parseInt(it.quantity || 1, 10);
+          merged[key].quantity += q;
+          merged[key].line_total += Number(it.line_total ?? (Number(it.unit_price || 0) * q));
+        });
+      });
+      rawFoodItems = Object.values(merged);
+    }
+
+    let itemRows = '';
+    let totalItemQty = 0;
+    if (rawFoodItems.length > 0) {
+      rawFoodItems.forEach((it, idx) => {
+        const q = parseInt(it.quantity || 1, 10);
+        const rate = Number(it.unit_price ?? it.price ?? 0);
+        const lineAmt = r0(it.line_total ?? (rate * q));
+        totalItemQty += q;
+        itemRows += `
+          <tr>
+            <td>${idx + 1}</td>
+            <td><strong>${esc(it.item_name || 'Food Item')}</strong></td>
+            <td class="num">${q}</td>
+            <td class="num">${fmt(rate)}</td>
+            <td class="num">996331</td>
+            <td class="num"><strong>${fmt(lineAmt)}</strong></td>
+          </tr>`;
+      });
+    } else {
+      itemRows = `
         <tr>
-          <td>${idx + 1}</td>
-          <td><strong>${esc(kNo)}</strong></td>
-          <td>${kDetail}</td>
+          <td>1</td>
+          <td><strong>${esc(o.order_type || 'Food Bill')}</strong></td>
+          <td class="num">1</td>
+          <td class="num">${fmt(o.subtotal || o.total_amount || 0)}</td>
           <td class="num">996331</td>
-          <td class="num">${fmt(kAmt)}</td>
+          <td class="num"><strong>${fmt(o.subtotal || o.total_amount || 0)}</strong></td>
         </tr>`;
-    });
+      totalItemQty = 1;
+    }
 
     const subtotal = r0(o.subtotal || 0);
     const discAmt = r0(o.discount_amount || 0);
@@ -681,7 +717,11 @@
     const halfPct = (taxPct / 2).toFixed(2);
     const sgst = r0(taxAmt / 2);
     const cgst = r0(taxAmt - sgst);
-    const grandTotal = r0(o.total_amount || (taxable + taxAmt));
+    const uniDiscAmt = r0(o.universal_discount_amount || 0);
+    const uniDiscRateLabel = o.universal_discount_type === 'amount'
+      ? `₹${fmt(uniDiscAmt)}`
+      : (Number(o.universal_discount_value || 0) > 0 ? `${Number(o.universal_discount_value)}%` : '');
+    const grandTotal = r0(o.total_amount ?? Math.max(0, taxable + taxAmt - uniDiscAmt));
 
     const renderA4Page = (copyTag) => `
       <div class="a4-wrap">
@@ -717,7 +757,7 @@
           <table class="a4-meta-right">
             <tr><td class="lbl">Date</td><td>: ${invDate}</td></tr>
             <tr><td class="lbl">Time</td><td>: ${invTime}</td></tr>
-            <tr><td class="lbl">Total KOTs</td><td>: ${kotsList.length}</td></tr>
+            <tr><td class="lbl">KOT Numbers</td><td>: <strong>${esc(kotNumbersCsv || '-')}</strong></td></tr>
             <tr><td class="lbl">Pay Mode</td><td>: ${esc(o.billing_type || 'Paid')}</td></tr>
             <tr><td class="lbl">Status</td><td>: ${esc(o.payment_status || 'Paid')}</td></tr>
             <tr><td class="lbl">HSN/SAC</td><td>: 996331</td></tr>
@@ -729,15 +769,16 @@
           <table class="a4-ledger">
             <thead>
               <tr>
-                <th style="width:45px;">Sl.</th>
-                <th style="width:140px;">KOT Number</th>
-                <th>Table / Room Details</th>
-                <th class="num" style="width:85px;">HSN/SAC</th>
-                <th class="num" style="width:110px;">Amount (₹)</th>
+                <th style="width:40px;">Sl.</th>
+                <th>Food Item Description</th>
+                <th class="num" style="width:55px;">Qty</th>
+                <th class="num" style="width:85px;">Rate (₹)</th>
+                <th class="num" style="width:75px;">HSN/SAC</th>
+                <th class="num" style="width:100px;">Amount (₹)</th>
               </tr>
             </thead>
             <tbody>
-              ${kotRows}
+              ${itemRows}
             </tbody>
           </table>
         </div>
@@ -762,18 +803,21 @@
             </table>
             <div class="a4-settle">
               <strong>Billing &amp; Discount Info:</strong><br>
+              ${kotNumbersCsv ? `KOTs Included: <strong>${esc(kotNumbersCsv)}</strong><br>` : ''}
               ${privCardNo ? `Privilege Card Applied: <strong>${esc(privCardNo)}</strong><br>` : ''}
               ${companyName ? `Company Applied: <strong>${esc(companyName)}</strong><br>` : ''}
+              ${uniDiscAmt > 0 ? `Universal Discount: <strong>- ₹${fmt(uniDiscAmt)} ${uniDiscRateLabel ? '(' + esc(uniDiscRateLabel) + ')' : ''}</strong><br>` : ''}
               Payment Mode: ${esc(o.billing_type || 'Paid')}
             </div>
           </div>
           <div class="a4-sum-right">
             <table class="a4-tot-tbl">
-              <tr><td>Food Subtotal (${kotsList.length} KOTs)</td><td class="num">${fmt(subtotal)}</td></tr>
+              <tr><td>Food Subtotal (${totalItemQty} Items)</td><td class="num">${fmt(subtotal)}</td></tr>
               ${discAmt > 0 ? `<tr><td>Less: Food Discount ${discRateLabel ? '(' + esc(discRateLabel) + ')' : ''}</td><td class="num">- ${fmt(discAmt)}</td></tr>` : ''}
               <tr><td>Taxable Amount</td><td class="num">${fmt(taxable)}</td></tr>
               <tr><td>SGST (${halfPct}%)</td><td class="num">${fmt(sgst)}</td></tr>
               <tr><td>CGST (${halfPct}%)</td><td class="num">${fmt(cgst)}</td></tr>
+              ${uniDiscAmt > 0 ? `<tr><td>Less: Universal Discount ${uniDiscRateLabel ? '(' + esc(uniDiscRateLabel) + ')' : ''}</td><td class="num">- ${fmt(uniDiscAmt)}</td></tr>` : ''}
               <tr class="bold-row" style="border-top:1px solid #000;"><td>Total Bill Payable</td><td class="num">₹ ${fmt(grandTotal)}</td></tr>
             </table>
           </div>
@@ -785,7 +829,7 @@
 
         <div class="a4-decl">
           <div>Prepared By: ${esc(preparedBy)}</div>
-          <div style="font-size:9px; margin-top:3px;">This is a computer-generated food tax invoice showing KOT-wise charges and GST breakdown.</div>
+          <div style="font-size:9px; margin-top:3px;">This is a computer-generated food tax invoice showing item-wise charges, discounts, and GST breakdown.</div>
         </div>
 
         <div class="a4-sign-row">

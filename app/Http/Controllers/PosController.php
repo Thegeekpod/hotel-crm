@@ -154,8 +154,9 @@ class PosController extends Controller
 
         $availableTables = $allTables->where('status', 'available')->values();
 
-        // 6. Build structured table active sessions map for the frontend
+        // 6. Build structured table & room active sessions maps for the frontend
         $tableSessions = $this->buildTableSessionsMap($allTables, $defaultGstPos);
+        $roomSessions = $this->buildRoomSessionsMap($defaultGstPos);
 
         return view('pos.index', compact(
             'menuItems',
@@ -170,7 +171,8 @@ class PosController extends Controller
             'availableTables',
             'allTables',
             'defaultGstPos',
-            'tableSessions'
+            'tableSessions',
+            'roomSessions'
         ));
     }
 
@@ -548,6 +550,8 @@ class PosController extends Controller
             'privilege_card_no' => 'nullable|string|max:100',
             'food_discount_type' => 'nullable|in:percentage,amount',
             'food_discount_value' => 'nullable|numeric|min:0',
+            'universal_discount_type' => 'nullable|in:percentage,amount',
+            'universal_discount_value' => 'nullable|numeric|min:0',
             'items' => 'required|array|min:1',
             'items.*.pos_item_id' => 'nullable|exists:pos_items,id',
             'items.*.name' => 'required|string|max:255',
@@ -559,20 +563,19 @@ class PosController extends Controller
         return DB::transaction(function () use ($validated, $request) {
             $isRoomDining = ($validated['order_type'] === 'Room Dining');
             
-            // For Room Dining: Always a direct Bill (Scenario 1)
-            // For Table Dine-in & Takeaway: Default to KOT if action is 'kot' or is_kot flag set, or if not specified
+            // Default to KOT for Room Dining (when room KOT workflow is used), Table Dine-in, & Takeaway
+            // unless action === 'bill' or is_kot === false is explicitly passed
             $isKot = false;
-            if ($isRoomDining) {
+            if ($request->has('is_kot')) {
+                $isKot = filter_var($request->input('is_kot'), FILTER_VALIDATE_BOOLEAN);
+            } elseif ($request->input('action') === 'bill') {
                 $isKot = false;
+            } elseif ($request->input('action') === 'kot') {
+                $isKot = true;
             } else {
-                if ($request->has('is_kot')) {
-                    $isKot = filter_var($request->input('is_kot'), FILTER_VALIDATE_BOOLEAN);
-                } elseif ($request->input('action') === 'kot') {
-                    $isKot = true;
-                } else {
-                    // If no explicit billing type provided or billing type is Pending Settlement, it's a KOT
-                    $isKot = empty($validated['billing_type']) || $validated['billing_type'] === 'Pending Settlement';
-                }
+                $isKot = $isRoomDining
+                    ? !empty($validated['room_id'])
+                    : (empty($validated['billing_type']) || $validated['billing_type'] === 'Pending Settlement');
             }
 
             $billingType = $isKot ? 'Pending Settlement' : ($validated['billing_type'] ?? ($isRoomDining ? 'Charged to Room Folio' : 'Cash Paid'));
@@ -704,9 +707,24 @@ class PosController extends Controller
             $taxableSubtotal = max(0, round($subtotal - $discountAmount));
             $taxRate = (float) AppSetting::get('default_gst_pos', 5.00);
             $taxAmount = round($taxableSubtotal * ($taxRate / 100));
-            $totalAmount = round($taxableSubtotal + $taxAmount);
+            $grossTotal = round($taxableSubtotal + $taxAmount);
 
-            // Determine KOT sequence for this table
+            // Universal Food Discount (applied on overall bill after GST for ANY guest)
+            $uniDiscType = null;
+            $uniDiscVal = (float) $request->input('universal_discount_value', 0);
+            $uniDiscAmount = 0.0;
+            if ($uniDiscVal > 0 && $grossTotal > 0) {
+                $uniDiscType = $request->input('universal_discount_type', 'percentage') === 'amount' ? 'amount' : 'percentage';
+                if ($uniDiscType === 'amount') {
+                    $uniDiscAmount = min($grossTotal, round($uniDiscVal));
+                } else {
+                    $uniDiscAmount = min($grossTotal, round($grossTotal * ($uniDiscVal / 100)));
+                }
+            }
+
+            $totalAmount = max(0, round($grossTotal - $uniDiscAmount));
+
+            // Determine KOT sequence for this table or room
             $kotSequence = 1;
             if ($tableRecord) {
                 $prevKotsCount = PosOrder::where('table_id', $tableRecord->id)
@@ -715,6 +733,15 @@ class PosController extends Controller
                     ->where('status', '!=', 'Cancelled')
                     ->count();
                 $kotSequence = $prevKotsCount + 1;
+            } elseif ($isRoomDining && $room) {
+                $prevRoomKotsCount = PosOrder::where('room_id', $room->id)
+                    ->where('order_type', 'Room Dining')
+                    ->where('is_kot', true)
+                    ->whereNull('parent_order_id')
+                    ->where('status', '!=', 'Cancelled')
+                    ->where('payment_status', 'Pending')
+                    ->count();
+                $kotSequence = $prevRoomKotsCount + 1;
             }
 
             // Reference numbers
@@ -765,6 +792,10 @@ class PosController extends Controller
                     $discLabel = ($foodDiscType === 'amount') ? '₹' . number_format($foodDiscVal, 2) : $foodDiscVal . '%';
                     $instructionsNote .= " [Food Discount: {$discLabel} (-₹" . number_format($discountAmount, 2) . ")]";
                 }
+                if ($uniDiscAmount > 0) {
+                    $uLabel = ($uniDiscType === 'amount') ? '₹' . number_format($uniDiscVal, 2) : $uniDiscVal . '%';
+                    $instructionsNote .= " [Universal Discount: {$uLabel} (-₹" . number_format($uniDiscAmount, 2) . ")]";
+                }
 
                 // Check Company Food Advance for folio charges
                 $foodAdvImpact = null;
@@ -795,6 +826,9 @@ class PosController extends Controller
                     'discount_type' => $discountAmount > 0 ? $foodDiscType : null,
                     'discount_percentage' => ($foodDiscType === 'percentage' && $discountAmount > 0) ? $foodDiscVal : 0.00,
                     'discount_amount' => $discountAmount,
+                    'universal_discount_type' => $uniDiscAmount > 0 ? $uniDiscType : null,
+                    'universal_discount_value' => $uniDiscAmount > 0 ? $uniDiscVal : 0.00,
+                    'universal_discount_amount' => $uniDiscAmount,
                     'tax_amount' => $taxAmount,
                     'total_amount' => $totalAmount,
                     'payment_status' => $rsPaymentStatus,
@@ -840,6 +874,9 @@ class PosController extends Controller
                 'discount_type' => $discountAmount > 0 ? $foodDiscType : null,
                 'discount_percentage' => ($foodDiscType === 'percentage' && $discountAmount > 0) ? $foodDiscVal : 0.00,
                 'discount_amount' => $discountAmount,
+                'universal_discount_type' => $uniDiscAmount > 0 ? $uniDiscType : null,
+                'universal_discount_value' => $uniDiscAmount > 0 ? $uniDiscVal : 0.00,
+                'universal_discount_amount' => $uniDiscAmount,
                 'tax_percentage' => $taxRate,
                 'tax_amount' => $taxAmount,
                 'total_amount' => $totalAmount,
@@ -900,7 +937,9 @@ class PosController extends Controller
                 'is_kot' => $isKot,
                 'kot_sequence' => $kotSequence,
                 'table_id' => $tableRecord?->id,
+                'room_id' => $room?->id,
                 'tableSessions' => $this->buildTableSessionsMap(),
+                'roomSessions' => $this->buildRoomSessionsMap(),
             ]);
         });
     }
@@ -1096,22 +1135,38 @@ class PosController extends Controller
             $taxableSubtotal = max(0, round($subtotal - $discountAmount));
             $taxRate = (float) AppSetting::get('default_gst_pos', 5.00);
             $taxAmount = round($taxableSubtotal * ($taxRate / 100));
-            $totalAmount = round($taxableSubtotal + $taxAmount);
+            $grossTotal = round($taxableSubtotal + $taxAmount);
 
             $foodAdvImpact = null;
             $advanceCoveredAmount = 0.00;
-            $folioChargedAmount = $totalAmount;
+            $folioChargedAmount = $grossTotal;
 
             if ($validated['billing_type'] === 'Charged to Room Folio' && $booking) {
                 $foodAdvImpact = FoodAdvanceService::calculateOrderImpact($booking, $taxableSubtotal);
                 if ($foodAdvImpact && $foodAdvImpact['has_food_advance']) {
                     $taxRate = $foodAdvImpact['gst_rate'];
                     $taxAmount = $foodAdvImpact['gst_amount'];
-                    $totalAmount = round($taxableSubtotal + $taxAmount, 0);
+                    $grossTotal = round($taxableSubtotal + $taxAmount, 0);
                     $advanceCoveredAmount = round($foodAdvImpact['covered_amount'], 0);
                     $folioChargedAmount = round($foodAdvImpact['charged_total'], 0);
                 }
             }
+
+            // Universal Food Discount (applied on overall bill after GST)
+            $uniDiscType = null;
+            $uniDiscVal = (float) $request->input('universal_discount_value', 0);
+            $uniDiscAmount = 0.0;
+            if ($uniDiscVal > 0 && $grossTotal > 0) {
+                $uniDiscType = $request->input('universal_discount_type', 'percentage') === 'amount' ? 'amount' : 'percentage';
+                if ($uniDiscType === 'amount') {
+                    $uniDiscAmount = min($grossTotal, round($uniDiscVal));
+                } else {
+                    $uniDiscAmount = min($grossTotal, round($grossTotal * ($uniDiscVal / 100)));
+                }
+            }
+
+            $totalAmount = max(0, round($grossTotal - $uniDiscAmount));
+            $folioChargedAmount = max(0, round($folioChargedAmount - $uniDiscAmount));
 
             // Master Bill Number: POS-YYYYMMDD-XXXX
             $billSuffix = ($orderType === 'Room Dining') ? 'RMF' : 'RF';
@@ -1147,6 +1202,10 @@ class PosController extends Controller
                     $discLabel = ($foodDiscType === 'amount') ? '₹' . number_format($foodDiscVal, 2) : $foodDiscVal . '%';
                     $instructionsNote .= " [Food Discount: {$discLabel} (-₹" . number_format($discountAmount, 2) . ")]";
                 }
+                if ($uniDiscAmount > 0) {
+                    $uLabel = ($uniDiscType === 'amount') ? '₹' . number_format($uniDiscVal, 2) : $uniDiscVal . '%';
+                    $instructionsNote .= " [Universal Discount: {$uLabel} (-₹" . number_format($uniDiscAmount, 2) . ")]";
+                }
 
                 if ($foodAdvImpact && $foodAdvImpact['has_food_advance']) {
                     if ($foodAdvImpact['excess_amount'] > 0) {
@@ -1169,6 +1228,9 @@ class PosController extends Controller
                     'discount_type' => $discountAmount > 0 ? $foodDiscType : null,
                     'discount_percentage' => ($foodDiscType === 'percentage' && $discountAmount > 0) ? $foodDiscVal : 0.00,
                     'discount_amount' => $discountAmount,
+                    'universal_discount_type' => $uniDiscAmount > 0 ? $uniDiscType : null,
+                    'universal_discount_value' => $uniDiscAmount > 0 ? $uniDiscVal : 0.00,
+                    'universal_discount_amount' => $uniDiscAmount,
                     'tax_amount' => $taxAmount,
                     'total_amount' => $totalAmount,
                     'payment_status' => $rsPaymentStatus,
@@ -1219,6 +1281,9 @@ class PosController extends Controller
                 'discount_type' => $discountAmount > 0 ? $foodDiscType : null,
                 'discount_percentage' => ($foodDiscType === 'percentage' && $discountAmount > 0) ? $foodDiscVal : 0.00,
                 'discount_amount' => $discountAmount,
+                'universal_discount_type' => $uniDiscAmount > 0 ? $uniDiscType : null,
+                'universal_discount_value' => $uniDiscAmount > 0 ? $uniDiscVal : 0.00,
+                'universal_discount_amount' => $uniDiscAmount,
                 'tax_percentage' => $taxRate,
                 'tax_amount' => $taxAmount,
                 'total_amount' => $totalAmount,
@@ -1585,6 +1650,427 @@ class PosController extends Controller
     }
 
     /**
+     * Build active running Room Dining KOT sessions map keyed by room_id
+     */
+    public function buildRoomSessionsMap($defaultGstPos = null): array
+    {
+        if ($defaultGstPos === null) {
+            $defaultGstPos = (float) AppSetting::get('default_gst_pos', 5.00);
+        }
+
+        $activeRoomKots = PosOrder::where('order_type', 'Room Dining')
+            ->where('is_kot', true)
+            ->whereNull('parent_order_id')
+            ->where('status', '!=', 'Cancelled')
+            ->where('payment_status', 'Pending')
+            ->whereNotNull('room_id')
+            ->with(['items', 'room', 'booking.guest', 'booking.company', 'booking.primaryBooking.company'])
+            ->orderBy('id', 'asc')
+            ->get()
+            ->groupBy('room_id');
+
+        $roomSessions = [];
+        foreach ($activeRoomKots as $roomId => $kots) {
+            if ($kots->isEmpty()) continue;
+            $firstKot = $kots->first();
+            $allItems = collect();
+            $consolidatedMap = [];
+            $subtotal = 0;
+
+            foreach ($kots as $k) {
+                foreach ($k->items as $it) {
+                    $lineTotal = (float) $it->line_total;
+                    $subtotal += $lineTotal;
+
+                    $allItems->push([
+                        'id' => $it->id,
+                        'pos_item_id' => $it->pos_item_id,
+                        'kot_id' => $k->id,
+                        'kot_number' => $k->order_number,
+                        'item_name' => $it->item_name,
+                        'unit_price' => (float) $it->unit_price,
+                        'quantity' => (int) $it->quantity,
+                        'line_total' => $lineTotal,
+                        'instructions' => $it->instructions,
+                    ]);
+
+                    $key = $it->item_name . '_' . (float) $it->unit_price;
+                    if (!isset($consolidatedMap[$key])) {
+                        $consolidatedMap[$key] = [
+                            'pos_item_id' => $it->pos_item_id,
+                            'item_name' => $it->item_name,
+                            'unit_price' => (float) $it->unit_price,
+                            'quantity' => 0,
+                            'line_total' => 0.0,
+                            'instructions' => $it->instructions,
+                        ];
+                    }
+                    $consolidatedMap[$key]['quantity'] += (int) $it->quantity;
+                    $consolidatedMap[$key]['line_total'] += $lineTotal;
+                }
+            }
+
+            $subtotal = round($subtotal);
+            $kotPriv = $kots->first(fn($k) => !empty($k->privilege_card_no) || (float) $k->discount_amount > 0);
+            $foodDiscType = null;
+            $foodDiscVal = 0.0;
+            $discountAmount = 0.0;
+            if ($kotPriv && (float) $kotPriv->discount_amount > 0) {
+                $foodDiscType = $kotPriv->discount_type ?: 'percentage';
+                $foodDiscVal = $foodDiscType === 'amount' ? (float) $kotPriv->discount_amount : (float) $kotPriv->discount_percentage;
+                $discountAmount = $foodDiscType === 'amount' ? min($subtotal, round($foodDiscVal)) : round($subtotal * ($foodDiscVal / 100));
+            }
+
+            $taxable = max(0, round($subtotal - $discountAmount));
+            $taxAmount = round($taxable * ($defaultGstPos / 100));
+            $totalAmount = round($taxable + $taxAmount);
+
+            $roomSessions[$roomId] = [
+                'room_id' => (int) $roomId,
+                'room_number' => $firstKot->room_number ?: ($firstKot->room?->room_number ?? ''),
+                'booking_id' => $firstKot->booking_id,
+                'customer_name' => $firstKot->customer_name,
+                'customer_phone' => $firstKot->customer_phone,
+                'customer_gstin' => $firstKot->customer_gstin,
+                'privilege_card_no' => $kotPriv?->privilege_card_no,
+                'kots_count' => $kots->count(),
+                'kots' => $kots->map(function ($k) {
+                    return [
+                        'id' => $k->id,
+                        'order_number' => $k->order_number,
+                        'time' => $k->created_at->format('h:i A'),
+                        'items_count' => $k->items->sum('quantity'),
+                        'subtotal' => (float) $k->subtotal,
+                        'special_instructions' => $k->special_instructions,
+                        'items' => $k->items->map(function ($it) {
+                            return [
+                                'id' => $it->id,
+                                'pos_item_id' => $it->pos_item_id,
+                                'item_name' => $it->item_name,
+                                'unit_price' => (float) $it->unit_price,
+                                'quantity' => (int) $it->quantity,
+                                'line_total' => (float) $it->line_total,
+                                'instructions' => $it->instructions,
+                            ];
+                        })->values(),
+                    ];
+                })->values(),
+                'raw_items' => $allItems,
+                'consolidated_items' => array_values($consolidatedMap),
+                'subtotal' => $subtotal,
+                'discount_amount' => $discountAmount,
+                'discount_type' => $foodDiscType,
+                'discount_percentage' => $foodDiscVal,
+                'gst_rate' => $defaultGstPos,
+                'tax_amount' => $taxAmount,
+                'total_amount' => $totalAmount,
+            ];
+        }
+
+        return $roomSessions;
+    }
+
+    /**
+     * Get active Room Dining KOT session details
+     */
+    public function getRoomSession(Room $room)
+    {
+        $sessions = $this->buildRoomSessionsMap();
+        return response()->json([
+            'success' => true,
+            'room' => $room,
+            'session' => $sessions[$room->id] ?? null,
+        ]);
+    }
+
+    /**
+     * Generate a single consolidated RMF Bill for all running KOTs in a Room
+     */
+    public function settleRoomBill(Request $request, Room $room)
+    {
+        $validated = $request->validate([
+            'billing_type' => 'nullable|in:Charged to Room Folio,Cash Paid,Digital UPI / Card Paid',
+            'customer_gstin' => 'nullable|string|max:30',
+            'special_instructions' => 'nullable|string|max:500',
+        ]);
+
+        $billingType = $validated['billing_type'] ?? 'Charged to Room Folio';
+
+        return DB::transaction(function () use ($validated, $billingType, $room, $request) {
+            $activeKots = PosOrder::where('room_id', $room->id)
+                ->where('order_type', 'Room Dining')
+                ->where('is_kot', true)
+                ->whereNull('parent_order_id')
+                ->where('status', '!=', 'Cancelled')
+                ->where('payment_status', 'Pending')
+                ->with(['items', 'room', 'booking.guest', 'booking.company', 'booking.primaryBooking.company'])
+                ->orderBy('id', 'asc')
+                ->get();
+
+            if ($activeKots->isEmpty()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => "No active running KOTs found for Room {$room->room_number}.",
+                ], 422);
+            }
+
+            $firstKot = $activeKots->first();
+            $bookingId = $firstKot->booking_id;
+            $booking = $bookingId ? Booking::with(['guest', 'company', 'primaryBooking.company'])->find($bookingId) : null;
+            $customerName = $firstKot->customer_name ?: ($booking?->primaryBooking?->guest?->guest_name ?? $booking?->guest?->guest_name ?? 'Room Guest');
+            $customerPhone = $firstKot->customer_phone ?: ($booking?->guest?->mobile ?? null);
+            $customerGstin = $validated['customer_gstin'] ?? $request->input('customer_gstin') ?? $firstKot->customer_gstin ?? null;
+            $roomNumber = $room->room_number;
+
+            $consolidatedMap = [];
+            $subtotal = 0;
+            foreach ($activeKots as $k) {
+                foreach ($k->items as $it) {
+                    $lineTotal = (float) $it->line_total;
+                    $subtotal += $lineTotal;
+                    $key = $it->item_name . '_' . (float) $it->unit_price;
+                    if (!isset($consolidatedMap[$key])) {
+                        $consolidatedMap[$key] = [
+                            'pos_item_id' => $it->pos_item_id,
+                            'name' => $it->item_name,
+                            'price' => (float) $it->unit_price,
+                            'quantity' => 0,
+                            'line_total' => 0.0,
+                            'instructions' => $it->instructions,
+                        ];
+                    }
+                    $consolidatedMap[$key]['quantity'] += (int) $it->quantity;
+                    $consolidatedMap[$key]['line_total'] += $lineTotal;
+                }
+            }
+
+            $consolidatedItems = array_values($consolidatedMap);
+            $subtotal = round($subtotal);
+
+            // Privilege / Food Discount
+            $foodDiscType = null;
+            $foodDiscVal = 0.0;
+            $discountAmount = 0.0;
+            $hasPosPrivilege = filter_var($request->input('has_privilege_card'), FILTER_VALIDATE_BOOLEAN);
+            $privCardNo = $hasPosPrivilege ? (trim((string) $request->input('privilege_card_no', '')) ?: null) : null;
+            $posFoodDiscVal = (float) $request->input('food_discount_value', 0);
+
+            $kotWithPriv = $activeKots->first(fn($k) => !empty($k->privilege_card_no) || (float) $k->discount_amount > 0);
+            if (!$privCardNo && $kotWithPriv?->privilege_card_no) {
+                $privCardNo = $kotWithPriv->privilege_card_no;
+            }
+
+            if ($posFoodDiscVal > 0) {
+                $foodDiscType = $request->input('food_discount_type', 'percentage') === 'amount' ? 'amount' : 'percentage';
+                $foodDiscVal = $posFoodDiscVal;
+                $discountAmount = ($foodDiscType === 'amount') ? min($subtotal, round($foodDiscVal)) : round($subtotal * ($foodDiscVal / 100));
+            } elseif ($kotWithPriv && (float) $kotWithPriv->discount_amount > 0) {
+                $foodDiscType = $kotWithPriv->discount_type ?: 'percentage';
+                $foodDiscVal = ($foodDiscType === 'amount') ? (float) $kotWithPriv->discount_amount : (float) $kotWithPriv->discount_percentage;
+                $discountAmount = ($foodDiscType === 'amount') ? min($subtotal, round($foodDiscVal)) : round($subtotal * ($foodDiscVal / 100));
+            } elseif ($booking && $billingType !== 'Charged to Room Folio') {
+                $primaryB = $booking->primaryBooking ?? $booking;
+                $foodDiscType = $booking->food_discount ?? $primaryB->food_discount;
+                $foodDiscVal = (float) ($booking->food_value ?? ($primaryB->food_value ?? 0));
+                $comp = $booking->company ?? $primaryB->company;
+                if ($foodDiscVal <= 0 && $comp) {
+                    $foodDiscType = $comp->food_discount ?? 'percentage';
+                    $foodDiscVal = (float) ($comp->food_value ?? 0);
+                }
+                if ($foodDiscVal > 0) {
+                    $discountAmount = ($foodDiscType === 'amount') ? min($subtotal, round($foodDiscVal)) : round($subtotal * ($foodDiscVal / 100));
+                }
+            }
+
+            $discountAmount = round($discountAmount);
+            $taxableSubtotal = max(0, round($subtotal - $discountAmount));
+            $taxRate = (float) AppSetting::get('default_gst_pos', 5.00);
+            $taxAmount = round($taxableSubtotal * ($taxRate / 100));
+            $grossTotal = round($taxableSubtotal + $taxAmount);
+
+            $foodAdvImpact = null;
+            $advanceCoveredAmount = 0.00;
+            $folioChargedAmount = $grossTotal;
+
+            if ($billingType === 'Charged to Room Folio' && $booking) {
+                $foodAdvImpact = FoodAdvanceService::calculateOrderImpact($booking, $taxableSubtotal);
+                if ($foodAdvImpact && $foodAdvImpact['has_food_advance']) {
+                    $taxRate = $foodAdvImpact['gst_rate'];
+                    $taxAmount = $foodAdvImpact['gst_amount'];
+                    $grossTotal = round($taxableSubtotal + $taxAmount, 0);
+                    $advanceCoveredAmount = round($foodAdvImpact['covered_amount'], 0);
+                    $folioChargedAmount = round($foodAdvImpact['charged_total'], 0);
+                }
+            }
+
+            // Universal Food Discount (applied on overall bill after GST)
+            $uniDiscType = null;
+            $uniDiscVal = (float) $request->input('universal_discount_value', 0);
+            $uniDiscAmount = 0.0;
+            if ($uniDiscVal > 0 && $grossTotal > 0) {
+                $uniDiscType = $request->input('universal_discount_type', 'percentage') === 'amount' ? 'amount' : 'percentage';
+                $uniDiscAmount = ($uniDiscType === 'amount') ? min($grossTotal, round($uniDiscVal)) : min($grossTotal, round($grossTotal * ($uniDiscVal / 100)));
+            }
+
+            $totalAmount = max(0, round($grossTotal - $uniDiscAmount));
+            $folioChargedAmount = max(0, round($folioChargedAmount - $uniDiscAmount));
+
+            $billNumber = $this->generateUniqueBillNumber('RMF');
+            $paymentStatus = match ($billingType) {
+                'Charged to Room Folio' => 'Charged to Room Folio',
+                'Cash Paid', 'Digital UPI / Card Paid' => 'Paid',
+                default => 'Pending',
+            };
+
+            $roomServiceOrderId = null;
+            if ($booking) {
+                $rsOrderSequence = RoomServiceOrder::count() + 1;
+                $rsOrderNumber = 'ORD-' . date('Y') . '-' . str_pad($rsOrderSequence, 4, '0', STR_PAD_LEFT);
+                $rsPaymentStatus = match ($billingType) {
+                    'Charged to Room Folio' => 'Charged to Room Folio',
+                    'Cash Paid' => 'Paid via Cash',
+                    'Digital UPI / Card Paid' => 'Paid via UPI/Card',
+                    default => 'Paid',
+                };
+                $rsOrderStatus = ($billingType === 'Charged to Room Folio') ? 'Delivered' : 'Completed';
+                $instructionsNote = ($billingType === 'Charged to Room Folio')
+                    ? "POS Room Dining Final RMF Bill (Folio - {$activeKots->count()} KOTs Combined): "
+                    : "POS Room Dining Final RMF Bill ({$billingType} - Settled on Spot): ";
+                $instructionsNote .= "[Room {$roomNumber}] " . ($validated['special_instructions'] ?? 'None');
+
+                if ($discountAmount > 0) {
+                    $discLabel = ($foodDiscType === 'amount') ? '₹' . number_format($foodDiscVal, 2) : $foodDiscVal . '%';
+                    $instructionsNote .= " [Food Discount: {$discLabel} (-₹" . number_format($discountAmount, 2) . ")]";
+                }
+                if ($uniDiscAmount > 0) {
+                    $uLabel = ($uniDiscType === 'amount') ? '₹' . number_format($uniDiscVal, 2) : $uniDiscVal . '%';
+                    $instructionsNote .= " [Universal Discount: {$uLabel} (-₹" . number_format($uniDiscAmount, 2) . ")]";
+                }
+                if ($foodAdvImpact && $foodAdvImpact['has_food_advance']) {
+                    if ($foodAdvImpact['excess_amount'] > 0) {
+                        $instructionsNote .= " [Food Advance: ₹" . number_format($advanceCoveredAmount, 2) . " cut | Excess: ₹" . number_format($foodAdvImpact['excess_amount'], 2) . " + GST = ₹" . number_format($folioChargedAmount, 2) . " Folio Due]";
+                    } else {
+                        $instructionsNote .= " [Food Advance: ₹" . number_format($advanceCoveredAmount, 2) . " cut | 100% Covered]";
+                    }
+                }
+
+                $rsOrder = RoomServiceOrder::create([
+                    'order_number' => $rsOrderNumber,
+                    'room_id' => $room->id,
+                    'booking_id' => $booking->id,
+                    'guest_name' => $customerName,
+                    'room_number' => $roomNumber,
+                    'table_number' => null,
+                    'customer_gstin' => $customerGstin,
+                    'privilege_card_no' => $privCardNo,
+                    'subtotal' => $subtotal,
+                    'discount_type' => $discountAmount > 0 ? $foodDiscType : null,
+                    'discount_percentage' => ($foodDiscType === 'percentage' && $discountAmount > 0) ? $foodDiscVal : 0.00,
+                    'discount_amount' => $discountAmount,
+                    'universal_discount_type' => $uniDiscAmount > 0 ? $uniDiscType : null,
+                    'universal_discount_value' => $uniDiscAmount > 0 ? $uniDiscVal : 0.00,
+                    'universal_discount_amount' => $uniDiscAmount,
+                    'tax_amount' => $taxAmount,
+                    'total_amount' => $totalAmount,
+                    'payment_status' => $rsPaymentStatus,
+                    'order_status' => $rsOrderStatus,
+                    'special_instructions' => $instructionsNote,
+                    'served_by' => 'POS Cashier',
+                ]);
+
+                foreach ($consolidatedItems as $ci) {
+                    RoomServiceOrderItem::create([
+                        'room_service_order_id' => $rsOrder->id,
+                        'hotel_service_id' => null,
+                        'item_name' => $ci['name'],
+                        'unit_price' => $ci['price'],
+                        'quantity' => $ci['quantity'],
+                        'line_total' => $ci['line_total'],
+                        'instructions' => $ci['instructions'] ?? null,
+                    ]);
+                }
+
+                $roomServiceOrderId = $rsOrder->id;
+            }
+
+            $reqCompanyId = $request->input('company_id') ? (int) $request->input('company_id') : ($activeKots->first(fn($k) => !empty($k->company_id))?->company_id);
+            $companyObj = $reqCompanyId ? \App\Models\Company::find($reqCompanyId) : ($booking?->company ?? $booking?->primaryBooking?->company);
+            $companyId = $companyObj?->id ?? $reqCompanyId;
+            $companyName = $companyObj?->name ?? ($activeKots->first(fn($k) => !empty($k->company_name))?->company_name);
+
+            $masterBill = PosOrder::create([
+                'order_number' => $billNumber,
+                'order_type' => 'Room Dining',
+                'is_kot' => false,
+                'kot_number' => null,
+                'kot_sequence' => 1,
+                'table_number' => null,
+                'table_id' => null,
+                'room_id' => $room->id,
+                'booking_id' => $bookingId,
+                'company_id' => $companyId,
+                'company_name' => $companyName,
+                'customer_name' => $customerName,
+                'customer_phone' => $customerPhone,
+                'customer_gstin' => $customerGstin,
+                'privilege_card_no' => $privCardNo,
+                'room_number' => $roomNumber,
+                'subtotal' => $subtotal,
+                'discount_type' => $discountAmount > 0 ? $foodDiscType : null,
+                'discount_percentage' => ($foodDiscType === 'percentage' && $discountAmount > 0) ? $foodDiscVal : 0.00,
+                'discount_amount' => $discountAmount,
+                'universal_discount_type' => $uniDiscAmount > 0 ? $uniDiscType : null,
+                'universal_discount_value' => $uniDiscAmount > 0 ? $uniDiscVal : 0.00,
+                'universal_discount_amount' => $uniDiscAmount,
+                'tax_percentage' => $taxRate,
+                'tax_amount' => $taxAmount,
+                'total_amount' => $totalAmount,
+                'billing_type' => $billingType,
+                'payment_status' => $paymentStatus,
+                'status' => 'Completed',
+                'server_name' => 'Debashis Roy (Cashier)',
+                'special_instructions' => $validated['special_instructions'] ?? ("Consolidated RMF bill for {$activeKots->count()} KOTs"),
+                'room_service_order_id' => $roomServiceOrderId,
+            ]);
+
+            foreach ($consolidatedItems as $ci) {
+                PosOrderItem::create([
+                    'pos_order_id' => $masterBill->id,
+                    'pos_item_id' => $ci['pos_item_id'] ?? null,
+                    'item_name' => $ci['name'],
+                    'unit_price' => $ci['price'],
+                    'quantity' => $ci['quantity'],
+                    'line_total' => $ci['line_total'],
+                    'instructions' => $ci['instructions'] ?? null,
+                ]);
+            }
+
+            foreach ($activeKots as $kot) {
+                $kot->update([
+                    'parent_order_id' => $masterBill->id,
+                    'payment_status' => 'Settled',
+                    'status' => 'Completed',
+                ]);
+            }
+
+            $masterBill->load(['items', 'room', 'booking.guest', 'kotOrders']);
+
+            $successMsg = ($billingType === 'Charged to Room Folio')
+                ? "Room {$roomNumber} RMF Bill ({$billNumber}) of ₹" . number_format($totalAmount, 2) . " generated and posted to Room Folio!"
+                : "Room {$roomNumber} RMF Bill ({$billNumber}) of ₹" . number_format($totalAmount, 2) . " generated and settled via {$billingType}!";
+
+            return response()->json([
+                'success' => true,
+                'message' => $successMsg,
+                'bill' => $masterBill,
+                'room' => $room,
+                'kots_count' => $activeKots->count(),
+                'roomSessions' => $this->buildRoomSessionsMap(),
+            ]);
+        });
+    }
+
+    /**
      * Shift active KOTs from one table to another table.
      */
     public function shiftTable(Request $request, TableManage $table)
@@ -1805,6 +2291,7 @@ class PosController extends Controller
                 'success' => true,
                 'message' => "Item '{$itemName}' cancelled from KOT #{$order->order_number}." . ($remainingItems->isEmpty() ? ' (KOT cancelled as no items remain)' : ''),
                 'tableSessions' => $tableSessions,
+                'roomSessions' => $this->buildRoomSessionsMap(),
                 'allTables' => $allTables,
                 'availableTables' => $availableTables,
                 'order_cancelled' => $remainingItems->isEmpty(),
@@ -1928,6 +2415,7 @@ class PosController extends Controller
                 'message' => "KOT #{$order->order_number} items successfully updated!",
                 'order' => $order,
                 'tableSessions' => $tableSessions,
+                'roomSessions' => $this->buildRoomSessionsMap(),
                 'allTables' => $allTables,
                 'availableTables' => $availableTables,
             ]);

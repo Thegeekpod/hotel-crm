@@ -74,10 +74,6 @@
            title="Export current view to Excel">
           <i class="fa-solid fa-file-excel text-emerald-600"></i> Export Excel
         </a>
-        <button type="button" onclick="window.print()"
-                class="inline-flex items-center gap-1.5 h-9.5 px-4 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-xs cursor-pointer">
-          <i class="fa-solid fa-print"></i> Print Ledger
-        </button>
       </div>
     </form>
   </div>

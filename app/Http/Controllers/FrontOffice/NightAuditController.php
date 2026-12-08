@@ -28,6 +28,9 @@ class NightAuditController extends Controller
     public function index(Request $request)
     {
         $today = now()->toDateString();
+        $filterParam = $request->query('filter');
+        $fromParam = $request->query('from_date');
+        $toParam = $request->query('to_date');
         $selectedDate = $request->query('date', $today);
 
         try {
@@ -38,21 +41,57 @@ class NightAuditController extends Controller
             $selectedCarbon = Carbon::parse($selectedDate);
         }
 
-        $isToday = ($selectedDate === $today);
+        if ($filterParam === 'all') {
+            $filterMode = 'all';
+            $fromDate = '2020-01-01';
+            $toDate = $today;
+            $filterLabel = 'All Time';
+        } elseif (!empty($fromParam) || !empty($toParam)) {
+            $filterMode = 'range';
+            try {
+                $fromDate = $fromParam ? Carbon::parse($fromParam)->toDateString() : $selectedDate;
+            } catch (\Exception $e) {
+                $fromDate = $selectedDate;
+            }
+            try {
+                $toDate = $toParam ? Carbon::parse($toParam)->toDateString() : $fromDate;
+            } catch (\Exception $e) {
+                $toDate = $fromDate;
+            }
+            if ($fromDate > $toDate) {
+                [$fromDate, $toDate] = [$toDate, $fromDate];
+            }
+            $selectedDate = $toDate;
+            $selectedCarbon = Carbon::parse($selectedDate);
+            $filterLabel = Carbon::parse($fromDate)->format('d M Y') . ' – ' . Carbon::parse($toDate)->format('d M Y');
+        } else {
+            $filterMode = 'single';
+            $fromDate = $selectedDate;
+            $toDate = $selectedDate;
+            $filterLabel = Carbon::parse($selectedDate)->format('l, d F Y');
+        }
+
+        $isAllFilter = ($filterMode === 'all');
+        $isToday = ($filterMode === 'single' && $selectedDate === $today);
         $prevDate = $selectedCarbon->copy()->subDay()->toDateString();
         $nextDate = $selectedCarbon->copy()->addDay()->toDateString();
 
         // 1. Existing Audit for this date if already run
         $existingAudit = NightAudit::whereDate('audit_date', $selectedDate)->first();
 
-        // 2. PAYMENTS & COLLECTIONS (Ajker Dine Koto Ki Payments Elo)
+        // 2. PAYMENTS & COLLECTIONS
         $paymentsQuery = Payment::with(['guest.title', 'booking.room', 'booking.payments', 'booking.settlements', 'paymentMode'])
-            ->where(function($q) use ($selectedDate) {
-                $q->whereDate('payment_date', $selectedDate)
-                  ->orWhere(function($sub) use ($selectedDate) {
-                      $sub->whereNull('payment_date')
-                          ->whereDate('created_at', $selectedDate);
-                  });
+            ->when(!$isAllFilter, function ($q) use ($fromDate, $toDate) {
+                $q->where(function ($sub) use ($fromDate, $toDate) {
+                    $sub->where(function ($d) use ($fromDate, $toDate) {
+                        $d->whereDate('payment_date', '>=', $fromDate)
+                          ->whereDate('payment_date', '<=', $toDate);
+                    })->orWhere(function ($d2) use ($fromDate, $toDate) {
+                        $d2->whereNull('payment_date')
+                           ->whereDate('created_at', '>=', $fromDate)
+                           ->whereDate('created_at', '<=', $toDate);
+                    });
+                });
             })
             ->orderBy('id', 'desc');
 
@@ -107,7 +146,10 @@ class NightAuditController extends Controller
 
         // 2b. Direct Settled POS Payments (Bills only - exclude running KOTs)
         $posTakeaways = \App\Models\PosOrder::with(['items', 'tableManage', 'booking.guest', 'room'])
-            ->whereDate('created_at', $selectedDate)
+            ->when(!$isAllFilter, function ($q) use ($fromDate, $toDate) {
+                $q->whereDate('created_at', '>=', $fromDate)
+                  ->whereDate('created_at', '<=', $toDate);
+            })
             ->where('is_kot', false)
             ->where('status', '!=', 'Cancelled')
             ->whereNotIn('payment_status', ['Transferred to Room', 'Transferred to RF'])
@@ -140,17 +182,17 @@ class NightAuditController extends Controller
         $allRooms = Room::with(['categoryRelation', 'floorRelation', 'beddingConfigRelation', 'operationalHistories.operationalStatus', 'housekeepingHistories.housekeepingStatus'])->get();
         $totalRoomsCount = $allRooms->count();
 
-        // Active bookings occupying rooms on selected date
+        // Active bookings occupying rooms on selected date / range
         $activeBookingsOnDate = Booking::with(['guest.title', 'room.categoryRelation', 'plan', 'payments'])
-            ->where(function($q) use ($selectedDate) {
-                $q->where(function($sub) use ($selectedDate) {
-                    $sub->whereDate('checkin_date', '<=', $selectedDate)
-                        ->orWhere(function($sub2) use ($selectedDate) {
-                            $sub2->whereNull('checkin_date')->whereDate('reserve_date', '<=', $selectedDate);
+            ->when(!$isAllFilter, function ($q) use ($fromDate, $toDate) {
+                $q->where(function ($sub) use ($toDate) {
+                    $sub->whereDate('checkin_date', '<=', $toDate)
+                        ->orWhere(function ($sub2) use ($toDate) {
+                            $sub2->whereNull('checkin_date')->whereDate('reserve_date', '<=', $toDate);
                         });
                 })
-                ->where(function($co) use ($selectedDate) {
-                    $co->whereDate('checkout_date', '>=', $selectedDate)
+                ->where(function ($co) use ($fromDate) {
+                    $co->whereDate('checkout_date', '>=', $fromDate)
                        ->orWhereNull('checkout_date');
                 });
             })
@@ -181,19 +223,24 @@ class NightAuditController extends Controller
             }
         }
 
-        // Today's Housekeeping History Logs for selected audit date
+        // Housekeeping History Logs for selected audit date / range
         $todayHousekeepingHistories = RoomHousekeepingHistory::with(['room.categoryRelation', 'room.floorRelation', 'housekeepingStatus'])
-            ->where(function($q) use ($selectedDate) {
-                $q->whereDate('created_at', $selectedDate)
-                  ->orWhereDate('start_time', $selectedDate)
-                  ->orWhereDate('completion_time', $selectedDate);
+            ->when(!$isAllFilter, function ($q) use ($fromDate, $toDate) {
+                $q->where(function ($sub) use ($fromDate, $toDate) {
+                    $sub->whereBetween(DB::raw('DATE(created_at)'), [$fromDate, $toDate])
+                        ->orWhereBetween(DB::raw('DATE(start_time)'), [$fromDate, $toDate])
+                        ->orWhereBetween(DB::raw('DATE(completion_time)'), [$fromDate, $toDate]);
+                });
             })
             ->orderBy('id', 'desc')
             ->get();
 
-        // Today's Operational History Logs for selected audit date
+        // Operational History Logs for selected audit date / range
         $todayOperationalHistories = RoomOperationalHistory::with(['room.categoryRelation', 'room.floorRelation', 'operationalStatus'])
-            ->whereDate('created_at', $selectedDate)
+            ->when(!$isAllFilter, function ($q) use ($fromDate, $toDate) {
+                $q->whereDate('created_at', '>=', $fromDate)
+                  ->whereDate('created_at', '<=', $toDate);
+            })
             ->orderBy('id', 'desc')
             ->get();
 
@@ -279,14 +326,20 @@ class NightAuditController extends Controller
             ];
         }
 
-        // 5. GUEST MOVEMENT & ACTIVITY (Guests Sob Kichu)
-        // Today's arrivals (scheduled check-in on this date)
+        // 5. GUEST MOVEMENT & ACTIVITY
+        // Arrivals (scheduled check-in on this date / range)
         $arrivalsQuery = Booking::with(['guest.title', 'room.categoryRelation', 'registrationType'])
-            ->where(function($q) use ($selectedDate) {
-                $q->whereDate('checkin_date', $selectedDate)
-                  ->orWhere(function($sub) use ($selectedDate) {
-                      $sub->whereNull('checkin_date')->whereDate('reserve_date', $selectedDate);
-                  });
+            ->when(!$isAllFilter, function ($q) use ($fromDate, $toDate) {
+                $q->where(function ($sub) use ($fromDate, $toDate) {
+                    $sub->where(function ($d) use ($fromDate, $toDate) {
+                        $d->whereDate('checkin_date', '>=', $fromDate)
+                          ->whereDate('checkin_date', '<=', $toDate);
+                    })->orWhere(function ($d2) use ($fromDate, $toDate) {
+                        $d2->whereNull('checkin_date')
+                           ->whereDate('reserve_date', '>=', $fromDate)
+                           ->whereDate('reserve_date', '<=', $toDate);
+                    });
+                });
             })
             ->where('status', '!=', 'Cancelled')
             ->get();
@@ -294,21 +347,27 @@ class NightAuditController extends Controller
         $checkedInArrivalsCount = $arrivalsQuery->whereIn('status', ['Checked In', 'Stay Over', 'Settlement Done'])->count();
         $pendingArrivalsCount = $arrivalsQuery->whereIn('status', ['Confirmed', 'Arrived', 'Tentative'])->count();
 
-        // Today's departures (scheduled or actual checkouts on this date)
+        // Departures (scheduled or actual checkouts on this date / range)
         $departuresQuery = Booking::with(['guest.title', 'room.categoryRelation'])
-            ->whereDate('checkout_date', $selectedDate)
+            ->when(!$isAllFilter, function ($q) use ($fromDate, $toDate) {
+                $q->whereDate('checkout_date', '>=', $fromDate)
+                  ->whereDate('checkout_date', '<=', $toDate);
+            })
             ->get();
         $departuresCount = $departuresQuery->count();
 
-        // Actual checkouts completed today from checkouts table (with staff who checked out)
+        // Actual checkouts completed from checkouts table
         $checkoutsCompletedToday = Checkout::with(['guest.title', 'room', 'booking', 'checkedOutBy'])
-            ->whereDate('checkout_date', $selectedDate)
+            ->when(!$isAllFilter, function ($q) use ($fromDate, $toDate) {
+                $q->whereDate('checkout_date', '>=', $fromDate)
+                  ->whereDate('checkout_date', '<=', $toDate);
+            })
             ->get();
         $completedCheckoutsCount = $checkoutsCompletedToday->count();
 
-        // Pending checkouts (scheduled for today or earlier, but still not marked 'Checked Out')
+        // Pending checkouts
         $pendingCheckouts = Booking::with(['guest.title', 'room'])
-            ->whereDate('checkout_date', '<=', $selectedDate)
+            ->when(!$isAllFilter, fn ($q) => $q->whereDate('checkout_date', '<=', $toDate))
             ->whereNotIn('status', ['Checked Out', 'Cancelled', 'Settlement Done'])
             ->get();
         $pendingDeparturesCount = $pendingCheckouts->count();
@@ -323,8 +382,8 @@ class NightAuditController extends Controller
         $activeBookingsByRoom = $activeBookingsOnDate->keyBy('room_id');
         $activeBookingsGroupedByRoom = $activeBookingsOnDate->groupBy('room_id');
 
-        // 5.1. TODAY BOOKING LEDGERS (Grouped by Booking Number with Rooms & Extra Services)
-        $ledgerData = $this->getBookingLedgers($selectedDate);
+        // 5.1. BOOKING LEDGERS (Grouped by Booking Number with Rooms & Extra Services)
+        $ledgerData = $this->getBookingLedgers($fromDate, $toDate, $isAllFilter);
         $bookingLedgers = $ledgerData['bookingLedgers'];
         $todayAllBookings = $bookingLedgers; // Backward compatibility alias
         $totalRoomChargesAll = $ledgerData['totalRoomCharges'];
@@ -424,10 +483,12 @@ class NightAuditController extends Controller
         }
 
         // 5. Store Incoming Stock (Inward Purchases)
-        // Include inward stock details and amount only when an amount is entered (total_cost > 0)
         $inwardStockQuery = \App\Models\StoreMovement::with(['posItem', 'item'])
             ->where('type', 'IN')
-            ->whereDate('created_at', $selectedDate)
+            ->when(!$isAllFilter, function ($q) use ($fromDate, $toDate) {
+                $q->whereDate('created_at', '>=', $fromDate)
+                  ->whereDate('created_at', '<=', $toDate);
+            })
             ->whereNotNull('total_cost')
             ->where('total_cost', '>', 0)
             ->orderBy('id', 'desc');
@@ -436,7 +497,7 @@ class NightAuditController extends Controller
         $totalInwardAmount = (float)$inwardStockMovements->sum('total_cost');
 
         if ($request->query('export') === 'excel') {
-            $isAll = $request->query('scope') === 'all';
+            $isAll = $isAllFilter || $request->query('scope') === 'all';
 
             if ($isAll) {
                 $allAudits = NightAudit::orderBy('audit_date', 'desc')->get();
@@ -469,10 +530,26 @@ class NightAuditController extends Controller
                     $p->payment_remarks ?: '-',
                 ])->all();
 
+                $ledgerRows = array_map(fn ($bl) => [
+                    $bl['booking_number'] ?? '-',
+                    $bl['folio_number'] ?? '-',
+                    $bl['guest_name'] ?? 'Guest',
+                    $bl['room_number'] ?? '-',
+                    $bl['checkin_date'] ?? '-',
+                    $bl['checkout_date'] ?? '-',
+                    $bl['status'] ?? '-',
+                    (float) ($bl['room_charges'] ?? 0),
+                    (float) ($bl['food_charges'] ?? 0),
+                    (float) ($bl['extra_services_only_charges'] ?? 0),
+                    (float) ($bl['grand_total_bill'] ?? 0),
+                    (float) ($bl['paid_amount'] ?? 0),
+                    (float) ($bl['remaining_amount'] ?? 0),
+                ], $bookingLedgers);
+
                 return \App\Support\ExcelExportHelper::downloadXls(
-                    'night_audit_all_' . date('Ymd_His') . '.xls',
-                    'HOTEL SAGAR SONNET - NIGHT AUDIT HISTORY (ALL)',
-                    'Scope: All Completed Night Audits & Payment History',
+                    'night_audit_all_' . date('Ymd_His') . '.xlsx',
+                    'HOTEL SAGAR SONNET - NIGHT AUDIT (ALL TIME)',
+                    'Scope: All Time History',
                     [
                         [
                             'heading' => '1. Completed Night Audits History',
@@ -480,7 +557,12 @@ class NightAuditController extends Controller
                             'rows' => $auditRows,
                         ],
                         [
-                            'heading' => '2. All Front Office Payments',
+                            'heading' => '2. All Guest & Room Ledgers',
+                            'headers' => ['Booking #', 'Folio #', 'Guest', 'Room', 'Check-In', 'Check-Out', 'Status', 'Room Charges', 'Food Charges', 'Extra Services', 'Grand Bill', 'Paid', 'Due'],
+                            'rows' => $ledgerRows,
+                        ],
+                        [
+                            'heading' => '3. All Front Office Payments',
                             'headers' => ['Date', 'Booking #', 'Guest', 'Room', 'Type', 'Mode', 'Amount (INR)', 'Remarks'],
                             'rows' => $payRows,
                         ],
@@ -489,7 +571,7 @@ class NightAuditController extends Controller
             }
 
             $summaryRows = [
-                ['Audit Date', Carbon::parse($selectedDate)->format('d M Y')],
+                ['Period', $filterLabel],
                 ['Audit Status', $existingAudit ? 'Completed' : 'Pending'],
                 ['Total Rooms', (int) $totalRoomsCount],
                 ['Occupied Rooms', (int) $occupiedRoomsCount],
@@ -497,11 +579,11 @@ class NightAuditController extends Controller
                 ['Occupancy Rate (%)', (float) $occupancyRate],
                 ['ADR (Average Daily Rate)', (float) $adr],
                 ['RevPAR', (float) $revpar],
-                ['Daily Room Revenue (INR)', (float) $dailyRoomRevenue],
-                ['Daily Food Revenue (INR)', (float) $dailyFoodRevenue],
-                ['Daily Tax Amount (INR)', (float) $dailyTaxAmount],
-                ['Daily Discount Amount (INR)', (float) $dailyDiscountAmount],
-                ['Total Daily Revenue (INR)', (float) $totalDailyRevenue],
+                ['Room Revenue (INR)', (float) $dailyRoomRevenue],
+                ['Food Revenue (INR)', (float) $dailyFoodRevenue],
+                ['Tax Amount (INR)', (float) $dailyTaxAmount],
+                ['Discount Amount (INR)', (float) $dailyDiscountAmount],
+                ['Total Revenue (INR)', (float) $totalDailyRevenue],
                 ['Total Payments Collected (INR)', (float) $totalPayments],
                 ['Cash Collection (INR)', (float) $cashCollection],
                 ['UPI Collection (INR)', (float) $upiCollection],
@@ -548,10 +630,12 @@ class NightAuditController extends Controller
                 $sm->remarks ?: '-',
             ])->all();
 
+            $fileSlug = $filterMode === 'range' ? "{$fromDate}_to_{$toDate}" : $selectedDate;
+
             return \App\Support\ExcelExportHelper::downloadXls(
-                "night_audit_{$selectedDate}.xls",
+                "night_audit_{$fileSlug}.xlsx",
                 'HOTEL SAGAR SONNET - NIGHT AUDIT REPORT',
-                'Audit Date: ' . Carbon::parse($selectedDate)->format('d M Y'),
+                'Period: ' . $filterLabel,
                 [
                     [
                         'heading' => '1. Night Audit Summary & Revenue',
@@ -564,7 +648,7 @@ class NightAuditController extends Controller
                         'rows' => $ledgerRows,
                     ],
                     [
-                        'heading' => '3. Payments Collected on ' . Carbon::parse($selectedDate)->format('d M Y'),
+                        'heading' => '3. Payments Collected',
                         'headers' => ['Time', 'Booking #', 'Guest', 'Room', 'Type', 'Mode', 'Amount (INR)', 'Remarks'],
                         'rows' => $payRows,
                     ],
@@ -579,6 +663,10 @@ class NightAuditController extends Controller
 
         return view('frontoffice.nightaudit.index', compact(
             'selectedDate',
+            'filterMode',
+            'fromDate',
+            'toDate',
+            'filterLabel',
             'today',
             'isToday',
             'prevDate',
@@ -1119,8 +1207,9 @@ class NightAuditController extends Controller
     /**
      * Build comprehensive Booking-wise Ledgers grouped by Reservation / Booking Number with Room Services
      */
-    public function getBookingLedgers($date): array
+    public function getBookingLedgers($fromDate, $toDate = null, bool $isAll = false): array
     {
+        $toDate = $toDate ?: $fromDate;
         $todayActiveBookings = Booking::with([
             'guest.title',
             'room.categoryRelation',
@@ -1142,14 +1231,22 @@ class NightAuditController extends Controller
             'primaryBooking.additionalBookings.room.categoryRelation',
             'primaryBooking.additionalBookings.room.floorRelation',
         ])
-        ->where(function($q) use ($date) {
-            $q->where(function($sub) use ($date) {
-                $sub->whereDate('reserve_date', '<=', $date)
-                    ->whereDate('checkout_date', '>=', $date);
-            })
-            ->orWhereDate('reserve_date', $date)
-            ->orWhereDate('checkin_date', $date)
-            ->orWhereDate('checkout_date', $date);
+        ->when(!$isAll, function ($q) use ($fromDate, $toDate) {
+            $q->where(function ($sub) use ($fromDate, $toDate) {
+                $sub->where(function ($stay) use ($fromDate, $toDate) {
+                    $stay->whereDate('reserve_date', '<=', $toDate)
+                         ->whereDate('checkout_date', '>=', $fromDate);
+                })
+                ->orWhere(function ($r) use ($fromDate, $toDate) {
+                    $r->whereDate('reserve_date', '>=', $fromDate)->whereDate('reserve_date', '<=', $toDate);
+                })
+                ->orWhere(function ($c) use ($fromDate, $toDate) {
+                    $c->whereDate('checkin_date', '>=', $fromDate)->whereDate('checkin_date', '<=', $toDate);
+                })
+                ->orWhere(function ($co) use ($fromDate, $toDate) {
+                    $co->whereDate('checkout_date', '>=', $fromDate)->whereDate('checkout_date', '<=', $toDate);
+                });
+            });
         })
         ->whereNotIn('status', ['Cancelled'])
         ->orderBy('id', 'desc')
@@ -1429,7 +1526,10 @@ class NightAuditController extends Controller
 
         // Append POS Walk-in / Takeaway orders with '-' for hotel room/folio fields
         $posTakeaways = \App\Models\PosOrder::with(['items', 'tableManage'])
-            ->whereDate('created_at', $date)
+            ->when(!$isAll, function ($q) use ($fromDate, $toDate) {
+                $q->whereDate('created_at', '>=', $fromDate)
+                  ->whereDate('created_at', '<=', $toDate);
+            })
             ->where('is_kot', false)
             ->where(function($q) {
                 $q->where('order_type', 'Takeaway')

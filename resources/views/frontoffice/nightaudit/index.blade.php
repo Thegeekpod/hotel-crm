@@ -41,34 +41,27 @@
 
     <!-- Action Controls -->
     <div class="flex items-center gap-2.5 flex-wrap">
-      <div class="inline-flex items-center bg-slate-50 border border-slate-300 rounded-xl p-0.5 shadow-2xs">
-        <a href="{{ route('frontoffice.nightaudit', ['date' => $prevDate]) }}" class="px-2.5 py-1.5 text-slate-600 hover:text-slate-900 transition-colors" title="Previous Day">
-          <i class="fa-solid fa-chevron-left text-xs"></i>
-        </a>
-        <input type="date" 
-               class="border-none bg-transparent text-xs font-mono font-bold text-slate-800 focus:outline-none px-2 py-1" 
-               value="{{ $selectedDate }}" 
-               max="{{ $today }}"
-               onchange="window.location.href='{{ route('frontoffice.nightaudit') }}?date=' + this.value"
-               title="Select Audit Date">
-        <a href="{{ route('frontoffice.nightaudit', ['date' => $nextDate]) }}" 
-           class="px-2.5 py-1.5 text-slate-600 hover:text-slate-900 transition-colors {{ $selectedDate >= $today ? 'opacity-40 pointer-events-none' : '' }}" 
-           title="Next Day">
-          <i class="fa-solid fa-chevron-right text-xs"></i>
-        </a>
-      </div>
-
-      @if($selectedDate !== $today)
+      @if($selectedDate !== $today || ($filterMode ?? 'single') !== 'single')
         <a href="{{ route('frontoffice.nightaudit') }}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-2xs transition-all">
           <i class="fa-solid fa-rotate-left text-[11px]"></i> Today
         </a>
       @endif
 
-      <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold shadow-xs transition-all cursor-pointer" onclick="openPrintReportModal()" title="Print or Save Night Audit as PDF">
-        <i class="fa-solid fa-file-pdf text-rose-600"></i> Print / PDF Report
-      </button>
+      <form method="GET" action="{{ route('frontoffice.nightaudit') }}" class="inline-flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2 py-1 flex-wrap">
+        <span class="text-[11px] font-bold text-slate-500">From:</span>
+        <input type="date" name="from_date" value="{{ $fromDate ?? $selectedDate }}" class="h-7 px-2 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-800 focus:outline-none focus:border-indigo-500">
+        <span class="text-[11px] font-bold text-slate-500">To:</span>
+        <input type="date" name="to_date" value="{{ $toDate ?? $selectedDate }}" class="h-7 px-2 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-800 focus:outline-none focus:border-indigo-500">
+        <button type="submit" class="h-7 px-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold cursor-pointer transition-colors">
+          Apply
+        </button>
+      </form>
 
-      <a href="{{ route('frontoffice.nightaudit', ['date' => $selectedDate, 'export' => 'excel']) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold shadow-xs transition-all" title="Export Night Audit to Excel">
+      <a href="{{ route('frontoffice.nightaudit', ['filter' => 'all']) }}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border {{ ($filterMode ?? 'single') === 'all' ? 'border-indigo-500 bg-indigo-50 text-indigo-700 font-extrabold' : 'border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold' }} text-xs shadow-2xs transition-all">
+        All
+      </a>
+
+      <a href="{{ request()->fullUrlWithQuery(['export' => 'excel']) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold shadow-xs transition-all" title="Export Night Audit to Excel">
         <i class="fa-solid fa-file-excel text-emerald-600"></i> Export Excel
       </a>
 

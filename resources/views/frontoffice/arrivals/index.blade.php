@@ -3526,129 +3526,40 @@
   }
 
   async function printArrivalAdvanceBill(bookingId) {
+    if (typeof window.printFolioInvoiceForBooking === 'function') {
+      return await window.printFolioInvoiceForBooking(bookingId);
+    }
     try {
-      const res = await fetch(`{{ url('front-office/arrivals') }}/${bookingId}/details`, {
+      const res = await fetch(`{{ url('front-office/folio') }}/${bookingId}/details`, {
         headers: { 'Accept': 'application/json' }
       });
       const data = await res.json();
-      if (!data.success || !data.guest) {
-        alert('Unable to load reservation details for bill print.');
+      if (!data.success || !data.folio || typeof window.buildSagarSonnetBillDocument !== 'function') {
+        alert('Unable to load reservation bill details for print.');
         return;
       }
 
-      const g = data.guest;
-      const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;' }[m]));
-      const fmt = (n) => Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-      const advPaid = Number(g.advance_amount || 0);
-      const payable = Number(g.payable_amount || g.total_amount || 0);
-      const balance = Number(g.balance !== undefined ? g.balance : Math.max(0, payable - advPaid));
-
-      let iframe = document.getElementById('arrival-advance-print-frame');
-      if (!iframe) {
-        iframe = document.createElement('iframe');
-        iframe.id = 'arrival-advance-print-frame';
-        iframe.style.position = 'fixed';
-        iframe.style.right = '0';
-        iframe.style.bottom = '0';
-        iframe.style.width = '0';
-        iframe.style.height = '0';
-        iframe.style.border = '0';
-        document.body.appendChild(iframe);
-      }
+      const { html, styles } = window.buildSagarSonnetBillDocument(data.folio, 'combined');
+      let iframe = document.getElementById('folio-print-frame');
+      if (iframe) iframe.remove();
+      iframe = document.createElement('iframe');
+      iframe.id = 'folio-print-frame';
+      iframe.style.cssText = 'position:fixed;top:-9999px;left:-9999px;width:1px;height:1px;border:none;opacity:0;';
+      document.body.appendChild(iframe);
 
       const doc = iframe.contentWindow.document;
       doc.open();
-      doc.write('<!DOCTYPE html><html><' + 'head><title>Advance Receipt - ' + esc(g.reserve_id) + '</title><' + 'style>');
-      doc.write(`
-        @page { size: A4 portrait; margin: 14mm; }
-        * { box-sizing: border-box; color: #000 !important; background: #fff !important; }
-        body { font-family: Arial, Helvetica, sans-serif; font-size: 12px; margin: 0; padding: 0; color: #000; }
-        .hdr { border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: flex-end; }
-        .hdr h1 { margin: 0; font-size: 18px; text-transform: uppercase; letter-spacing: 0.5px; }
-        .hdr p { margin: 2px 0 0; font-size: 11px; }
-        .box { border: 1px solid #000; padding: 10px 12px; margin-bottom: 14px; }
-        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; font-size: 11.5px; }
-        table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-        th, td { border: 1px solid #000; padding: 7px 9px; text-align: left; font-size: 11.5px; }
-        th { font-weight: 700; text-transform: uppercase; font-size: 10.5px; }
-        .tr { text-align: right; font-family: 'Courier New', monospace; }
-        .bold { font-weight: 700; }
-        .ftr { margin-top: 28px; display: flex; justify-content: space-between; font-size: 11px; border-top: 1px solid #000; padding-top: 10px; }
-      `);
-      doc.write('</' + 'style></' + 'head><' + 'body>');
-      doc.write(`
-        <div class="hdr">
-          <div>
-            <h1>Hotel Sagar Sonnet</h1>
-            <p>Advance Deposit Receipt &amp; Reservation Summary</p>
-          </div>
-          <div style="text-align:right;font-size:11px;">
-            <div><strong>Booking #:</strong> ${esc(g.reserve_id)}</div>
-            <div><strong>Printed:</strong> ${new Date().toLocaleString('en-IN')}</div>
-          </div>
-        </div>
-        <div class="box">
-          <div class="grid">
-            <div><strong>Guest Name:</strong> ${esc(g.guest_name)}</div>
-            <div><strong>Mobile:</strong> ${esc(g.mobile || 'N/A')}</div>
-            <div><strong>Room / Category:</strong> ${esc(g.room_number || 'Unassigned')} (${esc(g.room_category || 'Standard')})</div>
-            <div><strong>Status:</strong> ${esc(g.status)}</div>
-            <div><strong>Check-In:</strong> ${esc(g.reserve_date)} ${esc(g.reserve_time || '')}</div>
-            <div><strong>Check-Out:</strong> ${esc(g.checkout_date)} ${esc(g.checkout_time || '')} (${g.total_nights || 1} Night(s))</div>
-          </div>
-        </div>
-        <table>
-          <thead>
-            <tr>
-              <th>Description</th>
-              <th class="tr" style="width:150px;">Amount (INR)</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Room Tariff (${g.total_nights || 1} Night(s) &times; INR ${fmt(g.room_rate)})</td>
-              <td class="tr">${fmt(g.total_amount)}</td>
-            </tr>
-            ${Number(g.discount_amount || 0) > 0 ? `
-              <tr>
-                <td>Discount (${g.discount_percentage || 0}%)</td>
-                <td class="tr">- ${fmt(g.discount_amount)}</td>
-              </tr>
-            ` : ''}
-            <tr>
-              <td>GST (${g.gst_percentage || 0}% ${esc(g.gst_type || 'exclusive')})</td>
-              <td class="tr">${fmt(g.gst_amount)}</td>
-            </tr>
-            <tr class="bold">
-              <td>Net Payable Amount</td>
-              <td class="tr">${fmt(payable)}</td>
-            </tr>
-            <tr class="bold">
-              <td>Total Advance Deposit Paid</td>
-              <td class="tr">INR ${fmt(advPaid)}</td>
-            </tr>
-            <tr class="bold">
-              <td>Remaining Balance Due</td>
-              <td class="tr">INR ${fmt(balance)}</td>
-            </tr>
-          </tbody>
-        </table>
-        <div class="ftr">
-          <span>Payment Mode: ${esc(g.payment_mode || 'Cash / Direct')}</span>
-          <span>Cashier / Front Desk Signature: _______________________</span>
-        </div>
-      `);
-      doc.write('</' + 'body></' + 'html>');
+      doc.write('<!DOCTYPE html><html><' + 'head><title>A4 Bill</title><' + 'style>' + styles + '</' + 'style></' + 'head><' + 'body>' + html + '</' + 'body></' + 'html>');
       doc.close();
 
       setTimeout(() => {
         iframe.contentWindow.focus();
         iframe.contentWindow.print();
+        setTimeout(() => iframe.remove(), 1000);
       }, 250);
     } catch (e) {
       console.error(e);
-      alert('Failed to print advance bill.');
+      alert('Failed to print reservation bill.');
     }
   }
 

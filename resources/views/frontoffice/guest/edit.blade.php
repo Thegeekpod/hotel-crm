@@ -5,6 +5,14 @@
 @section('content')
 @php
   $isNewCompany = empty($guest->company_id) && !empty($guest->new_company_name);
+  $rawBack = request('back');
+  $backUrl = route('frontoffice.guest');
+  if ($rawBack === 'arrivals') {
+    $backUrl = route('frontoffice.arrivals');
+  } elseif ($rawBack && (str_starts_with($rawBack, '/') || str_starts_with($rawBack, url('/')))) {
+    $backUrl = $rawBack;
+  }
+  $redirectAfterSaveUrl = $rawBack ? $backUrl : route('frontoffice.guest.view', $guest->id);
 @endphp
 
 <main class="flex-1 w-full p-3 sm:p-5 lg:p-6 pms-main-viewport">
@@ -13,7 +21,7 @@
     <!-- Header -->
     <div class="bg-white border border-slate-200/90 rounded-2xl p-4 sm:px-5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div class="flex items-center gap-3.5 min-w-0">
-        <a href="{{ route('frontoffice.guest') }}" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition-colors shrink-0" title="Back to Guest CRM">
+        <a href="{{ $backUrl }}" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition-colors shrink-0" title="Back">
           <i class="fa-solid fa-arrow-left text-xs"></i>
         </a>
         <div class="min-w-0 flex-1">
@@ -29,7 +37,7 @@
         <a href="{{ route('frontoffice.guest.view', $guest->id) }}" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold transition-colors flex items-center gap-1.5">
           <i class="fa-solid fa-eye text-slate-400"></i> View Dossier
         </a>
-        <a href="{{ route('frontoffice.guest') }}" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors">
+        <a href="{{ $backUrl }}" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors">
           Back
         </a>
       </div>
@@ -257,7 +265,7 @@
             showConfirmButton: false
           });
         }
-        window.location.href = `{{ route('frontoffice.guest.view', $guest->id) }}`;
+        window.location.href = @json($redirectAfterSaveUrl);
       } else {
         alert(data.message || 'Failed to update guest details.');
       }

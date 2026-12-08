@@ -1423,15 +1423,25 @@
           </td>
           --}}
 
-          <!-- Status Badge -->
+          <!-- Status Dropdown / Badge -->
           <td class="text-center">
-            <span id="badge-status-${item.id}" class="status-badge ${badgeColor}">
-              ${(item.is_locked || ['settlement done', 'checked out'].includes((item.status || '').toLowerCase())) ? '<i class="fa-solid fa-lock text-[8px]"></i>' : '<i class="fa-solid fa-circle text-[6px]"></i>'}
-              <span class="status-text">${escapeHtml(item.status)}</span>
-            </span>
+            ${(item.is_locked || ['settlement done', 'checked out', 'checked in'].includes((item.status || '').toLowerCase())) ? `
+              <span id="badge-status-${item.id}" class="status-badge ${badgeColor}">
+                ${(item.is_locked || ['settlement done', 'checked out'].includes((item.status || '').toLowerCase())) ? '<i class="fa-solid fa-lock text-[8px]"></i>' : '<i class="fa-solid fa-circle text-[6px]"></i>'}
+                <span class="status-text">${escapeHtml(item.status)}</span>
+              </span>
+            ` : `
+              <select id="select-status-${item.id}"
+                      onchange="updateGuestStatus(${item.id}, this.value, this)"
+                      class="px-2.5 py-1 rounded-full text-[11px] font-extrabold border cursor-pointer outline-none transition ${((item.status || '').toLowerCase() === 'cancelled') ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-indigo-50 text-indigo-700 border-indigo-200'}"
+                      title="Change Confirmation Status">
+                <option value="Confirmed" ${((item.status || '').toLowerCase() === 'confirmed') ? 'selected' : ''}>Confirm</option>
+                <option value="Cancelled" ${((item.status || '').toLowerCase() === 'cancelled') ? 'selected' : ''}>Cancel</option>
+              </select>
+            `}
           </td>
 
-          <!-- Actions: Eye View Page, Extend Stay, Advance, Bill -->
+          <!-- Actions: Eye View Page, Guest Edit, Extend Stay, Advance, Bill -->
           <td class="text-center whitespace-nowrap">
             <div class="inline-flex items-center gap-1.5">
               <a href="{{ url('front-office/arrivals') }}/${item.id}/view"
@@ -1439,6 +1449,14 @@
                  title="View Complete Arrival Dossier Page">
                 <i class="fa-solid fa-eye"></i>
               </a>
+              ${item.guest_id ? `
+                <a href="{{ url('front-office/guest') }}/${item.guest_id}/edit?back=${encodeURIComponent(window.location.href)}"
+                   class="btn-action-view inline-flex items-center justify-center no-underline"
+                   style="background:#eff6ff;color:#2563eb;border-color:#bfdbfe;"
+                   title="Edit Guest Profile">
+                  <i class="fa-solid fa-user-pen"></i>
+                </a>
+              ` : ''}
               ${!['checked out', 'cancelled', 'settlement done'].includes((item.status || '').toLowerCase()) ? `
                 <a href="{{ url('front-office/folio') }}/${item.id}/extend-stay?back=arrivals"
                    class="btn-action-extend inline-flex items-center justify-center no-underline"
@@ -1453,15 +1471,13 @@
                   <i class="fa-solid fa-indian-rupee-sign"></i>
                 </button>
               ` : ''}
-              ${Number(item.advance_amount || 0) > 0 ? `
-                <button type="button"
-                        onclick="printArrivalAdvanceBill(${item.id})"
-                        class="btn-action-view inline-flex items-center justify-center cursor-pointer"
-                        style="background:#eef2ff;color:#4f46e5;border-color:#c7d2fe;"
-                        title="Print Advance Bill Receipt">
-                  <i class="fa-solid fa-print"></i>
-                </button>
-              ` : ''}
+              <button type="button"
+                      onclick="printArrivalAdvanceBill(${item.id})"
+                      class="btn-action-view inline-flex items-center justify-center cursor-pointer"
+                      style="background:#eef2ff;color:#4f46e5;border-color:#c7d2fe;"
+                      title="Print Reservation / Advance Bill">
+                <i class="fa-solid fa-print"></i>
+              </button>
             </div>
           </td>
         </tr>

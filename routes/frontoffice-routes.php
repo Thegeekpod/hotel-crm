@@ -69,7 +69,9 @@ Route::prefix('front-office')->name('frontoffice.')->middleware('section:frontof
     // Night Audit Management
     Route::get('/nightaudit', [NightAuditController::class, 'index'])->name('nightaudit');
     Route::get('/night-audit', [NightAuditController::class, 'index'])->name('night-audit');
+    Route::get('/night-audit/complete', function() { return redirect()->route('frontoffice.nightaudit'); });
     Route::post('/night-audit/complete', [NightAuditController::class, 'complete'])->name('night-audit.complete');
+    Route::get('/night-audit/booking/{id}', [NightAuditController::class, 'bookingView'])->name('nightaudit.booking-view');
     Route::get('/night-audit/{id}/report', [NightAuditController::class, 'getReport'])->name('night-audit.report');
 
     // Housekeeping Management

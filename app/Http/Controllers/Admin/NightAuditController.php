@@ -77,9 +77,20 @@ class NightAuditController extends Controller
         // If snapshot is missing granular lists, reconstruct them dynamically so modal displays 100% of the data
         if (empty($snapshot['payments_list']) || empty($snapshot['occupied_rooms']) || !isset($snapshot['inward_stock'])) {
             $built = $this->buildFullAuditSnapshot($auditDate, $audit);
-            $audit->audit_snapshot = array_merge($snapshot, $built);
+            $snapshot = array_merge($snapshot, $built);
+            $audit->audit_snapshot = $snapshot;
             $audit->saveQuietly();
         }
+
+        // Sync latest booking ledgers (including food attach flag, extra services & settlement status)
+        $ledgerData = app(\App\Http\Controllers\FrontOffice\NightAuditController::class)->getBookingLedgers($auditDate);
+        $snapshot['booking_ledgers'] = $ledgerData['bookingLedgers'];
+        $snapshot['total_grand_bill'] = $ledgerData['totalGrandBill'];
+        $snapshot['total_unsettled_amount'] = $ledgerData['totalRemaining'];
+        $snapshot['total_settled_amount'] = $ledgerData['totalPaid'];
+        $snapshot['unsettled_count'] = $ledgerData['unsettledCount'];
+        $snapshot['settled_count'] = $ledgerData['settledCount'];
+        $audit->audit_snapshot = $snapshot;
 
         return response()->json([
             'success' => true,

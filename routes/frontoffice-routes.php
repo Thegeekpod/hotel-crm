@@ -46,6 +46,7 @@ Route::prefix('front-office')->name('frontoffice.')->middleware('section:frontof
     Route::get('/folio/{id}/extend-stay', [FolioController::class, 'extendStayPage'])->name('folio.extend-stay');
     Route::get('/folio/{id}/details', [FolioController::class, 'getDetails'])->name('folio.details');
     Route::post('/folio/{id}/settle', [FolioController::class, 'settle'])->name('folio.settle');
+    Route::post('/folio/{id}/attach-food-bill', [FolioController::class, 'attachFoodBill'])->name('folio.attach-food-bill');
     Route::post('/folio/{id}/checkout', [FolioController::class, 'checkout'])->name('folio.checkout');
     Route::post('/folio/early-checkout-guest/{bookingId}', [FolioController::class, 'earlyCheckoutGuest'])->name('folio.early-checkout-guest');
     Route::get('/room-swipe/available-rooms', [FolioController::class, 'getSwipeInfo'])->name('room-swipe.available');

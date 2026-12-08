@@ -763,7 +763,7 @@
     `;
 
     let actionHtml = '';
-    const isAttachOn = Boolean(window.attachFoodToRoomTariffFlag);
+    const isAttachOn = Boolean(f.food_bill_attach_flag || window.attachFoodToRoomTariffFlag);
     const dcmBillOptionsCard = `
       <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2 text-left">
         <button type="button" id="dcm-btn-attach-food" onclick="confirmToggleDcmAttachFood()" class="w-full py-2 px-3 rounded-xl border ${isAttachOn ? 'bg-emerald-600 hover:bg-emerald-700 border-emerald-700 text-white' : 'bg-amber-50 hover:bg-amber-100 border-amber-300 text-amber-950'} text-xs font-extrabold cursor-pointer flex items-center justify-between transition-colors">
@@ -1051,32 +1051,22 @@
   }
 
   function confirmToggleDcmAttachFood() {
-    const isCurrentlyOn = Boolean(window.attachFoodToRoomTariffFlag);
-    Swal.fire({
-      icon: 'question',
-      title: isCurrentlyOn ? 'Detach Food Bill from Room Tariff?' : 'Attach Food Bill to Room Tariff?',
-      text: isCurrentlyOn
-        ? 'Room Bill and Combined Bill will go back to showing KOTs & Room Tariff separately.'
-        : 'Food Bill will be added to Room Tariff and KOTs/KOT prices will be hidden on Room & Combined Bills. Food Bill will stay separate.',
-      showCancelButton: true,
-      confirmButtonText: isCurrentlyOn ? 'Yes, Detach' : 'Yes, Attach to Room Tariff',
-      confirmButtonColor: isCurrentlyOn ? '#e11d48' : '#d97706',
-      cancelButtonText: 'Cancel',
-    }).then((conf) => {
-      if (conf.isConfirmed) {
-        window.attachFoodToRoomTariffFlag = !isCurrentlyOn;
-        if (dcmActiveFolio && typeof renderDirectCheckoutModalBody === 'function') {
-          renderDirectCheckoutModalBody(dcmActiveFolio);
-        }
+    if (!dcmActiveFolio || typeof window.openAttachFoodBillModal !== 'function') return;
+    window.openAttachFoodBillModal(dcmActiveFolio, () => {
+      if (typeof renderDirectCheckoutModalBody === 'function') {
+        renderDirectCheckoutModalBody(dcmActiveFolio);
       }
     });
   }
 
   function printDirectCheckoutInvoice(mode = 'combined') {
     if (!dcmActiveFolio) return;
-    const attachFlag = Boolean(window.attachFoodToRoomTariffFlag);
+    const attachFlag = Boolean(dcmActiveFolio.food_bill_attach_flag || window.attachFoodToRoomTariffFlag);
     if (typeof window.buildSagarSonnetBillDocument === 'function') {
-      const built = window.buildSagarSonnetBillDocument(dcmActiveFolio, mode, { attachFoodToRoomTariff: attachFlag });
+      const built = window.buildSagarSonnetBillDocument(dcmActiveFolio, mode, {
+        attachFoodToRoomTariff: attachFlag,
+        food_bill_atatch_service_charge: dcmActiveFolio.food_bill_atatch_service_charge || 0,
+      });
       let iframe = document.getElementById('folio-print-frame');
       if (iframe) iframe.remove();
       iframe = document.createElement('iframe');

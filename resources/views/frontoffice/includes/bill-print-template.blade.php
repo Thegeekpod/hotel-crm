@@ -91,8 +91,11 @@
     const attachFoodToRoom = Boolean(
       options && options.attachFoodToRoomTariff !== undefined
         ? options.attachFoodToRoomTariff
-        : (f && f._attach_food_to_room_tariff !== undefined ? f._attach_food_to_room_tariff : window.attachFoodToRoomTariffFlag)
+        : (f && f.food_bill_attach_flag ? true : (f && f._attach_food_to_room_tariff !== undefined ? f._attach_food_to_room_tariff : window.attachFoodToRoomTariffFlag))
     );
+    const attachServiceCharge = attachFoodToRoom
+      ? r2(Number(options && options.food_bill_atatch_service_charge !== undefined ? options.food_bill_atatch_service_charge : (f.food_bill_atatch_service_charge || 0)))
+      : 0;
 
     // =========================================================================
     // SEPARATE BILL LAYOUT (Food or Extra Services - matching Image 3)
@@ -314,8 +317,12 @@
     (f.rooms || []).forEach((r, idx) => {
       const rate = Number(r.rate || 0);
       let roomTot = (f.rooms.length === 1 && Number(f.room_total_amount || 0) > 0) ? r2(f.room_total_amount) : r2(rate * nights);
-      if (attachFoodToRoom && idx === 0 && mergedFoodPayable > 0) {
-        roomTot = r2(roomTot + mergedFoodPayable);
+      if (attachFoodToRoom && idx === 0) {
+        if (Number(f.after_attach_amount || 0) > 0 && f.rooms.length === 1) {
+          roomTot = r2(Number(f.after_attach_amount) + attachServiceCharge);
+        } else {
+          roomTot = r2(roomTot + mergedFoodPayable + attachServiceCharge);
+        }
       }
       ledgerRows += `
         <tr>
@@ -407,7 +414,7 @@
     }
 
     // Separate Tax Summary rows: Room GST != Food GST != Extra Services GST, each split by /2 into SGST & CGST
-    const effRoomTaxable = attachFoodToRoom ? r2(roomTaxable + mergedFoodTaxable) : roomTaxable;
+    const effRoomTaxable = attachFoodToRoom ? r2(roomTaxable + mergedFoodTaxable + attachServiceCharge) : roomTaxable;
     const effRoomGst = attachFoodToRoom ? r2(roomGstAmt + mergedFoodTax) : roomGstAmt;
     const effRoomSgst = r2(effRoomGst / 2);
     const effRoomCgst = r2(effRoomGst - effRoomSgst);
@@ -488,14 +495,14 @@
     }
 
     const invoiceTotal = mode === 'room'
-      ? (attachFoodToRoom ? r2(roomPayable + mergedFoodPayable) : roomPayable)
-      : r2(f.effective_payable !== undefined ? f.effective_payable : (roomPayable + Number(f.total_room_service_charges || 0)));
+      ? (attachFoodToRoom ? r2(roomPayable + mergedFoodPayable + attachServiceCharge) : roomPayable)
+      : r2((f.effective_payable !== undefined ? f.effective_payable : (roomPayable + Number(f.total_room_service_charges || 0))) + attachServiceCharge);
     const displayPaid = mode === 'room' ? Math.min(totalPaid, invoiceTotal) : totalPaid;
     const displayBalance = mode === 'room'
       ? (attachFoodToRoom
           ? Math.max(0, r2(invoiceTotal - displayPaid))
           : r2(f.room_balance !== undefined ? f.room_balance : Math.max(0, invoiceTotal - advancePaid)))
-      : balance;
+      : r2(balance + attachServiceCharge);
 
     let settlementText = 'Direct Payment';
     if (f.settlements_history && f.settlements_history.length > 0) {
@@ -792,5 +799,96 @@
       .rcp-sign { display: flex; justify-content: space-between; font-size: 10px; font-weight: 700; padding-top: 12px; }
     `;
     return { html, styles };
+  };
+
+  /**
+   * Shared modal to attach/detach Food Bill into Room Tariff with optional service charge (persisted to DB)
+   */
+  window.openAttachFoodBillModal = async function (f, onSaved) {
+    if (!f || !f.id) return;
+    const isCurrentlyOn = Boolean(f.food_bill_attach_flag);
+    const roomTariff = Math.round(Number(f.room_total_amount || f.total_amount || 0));
+    const corpDisc = Number((f.corporate_food_discount && f.corporate_food_discount.amount !== undefined) ? f.corporate_food_discount.amount : (f.total_food_discount || 0));
+    const rawFood = Number(f.raw_food_balance || 0) > 0 ? Number(f.raw_food_balance) : Number(f.total_food_amount || 0);
+    const netFood = Math.max(0, Math.round(rawFood - corpDisc));
+    const afterAttachPreview = Number(f.after_attach_amount || 0) > 0 ? Math.round(Number(f.after_attach_amount)) : Math.round(roomTariff + netFood);
+    const currentCharge = Number(f.food_bill_atatch_service_charge || 0);
+
+    const fmtRs = (v) => '₹ ' + Math.round(Number(v || 0)).toLocaleString('en-IN');
+
+    const res = await Swal.fire({
+      title: isCurrentlyOn ? 'Food Bill Attached to Room Tariff' : 'Attach Food Bill to Room Tariff?',
+      html: `
+        <div style="text-align:left; font-size:12.5px; color:#334155;">
+          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px; margin-bottom:12px;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+              <span>Room Tariff:</span><strong>${fmtRs(roomTariff)}</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+              <span>Food Bill:</span><strong>${fmtRs(netFood)}</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding-top:6px; border-top:1px dashed #cbd5e1; color:#0f172a;">
+              <span style="font-weight:700;">After Attach Amount:</span><strong>${fmtRs(afterAttachPreview)}</strong>
+            </div>
+          </div>
+          <label for="swal-food-attach-service-charge" style="display:block; font-size:11px; font-weight:700; text-transform:uppercase; color:#475569; margin-bottom:5px;">
+            Service Charge for Attach Operation (Optional ₹)
+          </label>
+          <input id="swal-food-attach-service-charge" type="number" min="0" step="1" value="${currentCharge > 0 ? currentCharge : ''}" placeholder="0 (Optional)"
+                 style="width:100%; height:38px; padding:0 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; font-weight:700;">
+          <p style="font-size:11px; color:#64748b; margin-top:6px;">
+            Flag = 1 hole Combined/Room Bill-e Food Bill alada dekhabena; Room Tariff-e (After Attach Amount + Service Charge) dekhabe.
+          </p>
+        </div>
+      `,
+      icon: 'question',
+      showCancelButton: true,
+      showDenyButton: isCurrentlyOn,
+      confirmButtonText: isCurrentlyOn ? 'Save / Keep Attached' : 'Yes, Attach Food Bill',
+      denyButtonText: 'Detach Food Bill',
+      cancelButtonText: 'Cancel',
+      confirmButtonColor: '#d97706',
+      denyButtonColor: '#dc2626',
+      heightAuto: false,
+      preConfirm: () => {
+        const val = parseFloat(document.getElementById('swal-food-attach-service-charge')?.value || '0');
+        return isNaN(val) || val < 0 ? 0 : val;
+      }
+    });
+
+    if (res.isDismissed) return;
+
+    const attachFlag = res.isDenied ? 0 : 1;
+    const svcCharge = res.isDenied ? 0 : (res.value || 0);
+    const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '{{ csrf_token() }}';
+
+    try {
+      const apiRes = await fetch(`{{ url('front-office/folio') }}/${f.id}/attach-food-bill`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-TOKEN': token,
+          'Accept': 'application/json',
+        },
+        body: JSON.stringify({
+          attach: attachFlag,
+          food_bill_atatch_service_charge: svcCharge,
+        }),
+      });
+      const data = await apiRes.json();
+      if (!apiRes.ok || !data.success) {
+        throw new Error(data.message || 'Failed to update attach status.');
+      }
+      f.food_bill_attach_flag = Boolean(data.food_bill_attach_flag);
+      f.food_bill_atatch_service_charge = Number(data.food_bill_atatch_service_charge || 0);
+      f.after_attach_amount = Number(data.after_attach_amount || 0);
+      window.attachFoodToRoomTariffFlag = f.food_bill_attach_flag;
+
+      if (typeof onSaved === 'function') {
+        onSaved(data);
+      }
+    } catch (err) {
+      Swal.fire({ icon: 'error', title: 'Error', text: err.message || 'Network error', heightAuto: false });
+    }
   };
 </script>

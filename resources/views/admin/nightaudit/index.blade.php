@@ -610,7 +610,15 @@
             </div>
 
             <!-- TAB 2: TODAY PAYMENTS (Clean Minimalistic Bordered Ledger) -->
-            <div id="md-tab-payments" class="dossier-tab-pane hidden">
+            <div id="md-tab-payments" class="dossier-tab-pane hidden space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <button type="button" onclick="filterAdminAuditLedgers('all', this)" class="admin-audit-flt-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-900 text-white cursor-pointer">All (${guestsList.length})</button>
+                  <button type="button" onclick="filterAdminAuditLedgers('settled', this)" class="admin-audit-flt-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-pointer">Settled (${settledCount})</button>
+                  <button type="button" onclick="filterAdminAuditLedgers('unsettled', this)" class="admin-audit-flt-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200 cursor-pointer">Unsettled (${unsettledCount})</button>
+                  <button type="button" onclick="filterAdminAuditLedgers('company', this)" class="admin-audit-flt-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200 cursor-pointer">Company (${guestsList.filter(x => x.is_company).length})</button>
+                </div>
+              </div>
               <div class="bg-white border border-slate-200 rounded-xl overflow-x-auto">
                 <table class="w-full text-left border-collapse text-xs" style="border-collapse:collapse;">
                   <thead>
@@ -641,7 +649,7 @@
                       const auditDateParam = a.audit_date ? String(a.audit_date).slice(0, 10) : '';
 
                       return `
-                        <tr class="hover:bg-slate-50/80 transition-colors">
+                        <tr class="admin-ledger-row hover:bg-slate-50/80 transition-colors" data-settled="${g.is_settled ? '1' : '0'}" data-company="${g.is_company ? '1' : '0'}">
                           <td class="px-3 py-2.5 text-center font-mono font-bold text-slate-500 text-xs border border-slate-200">${idx + 1}</td>
                           <td class="px-3 py-2.5 font-bold text-indigo-700 font-mono text-xs whitespace-nowrap border border-slate-200">
                             ${bkNo !== 'N/A' ? escapeHtml(bkNo) : '<span class="text-slate-400">N/A</span>'}
@@ -651,6 +659,7 @@
                           </td>
                           <td class="px-3 py-2.5 font-semibold text-slate-900 border border-slate-200">
                             ${escapeHtml(pName)}
+                            ${g.is_company && g.company_name && g.company_name !== '-' ? `<div class="text-[10px] font-bold text-amber-700 mt-0.5"><i class="fa-solid fa-building text-[9px] mr-0.5"></i> ${escapeHtml(g.company_name)}</div>` : ''}
                           </td>
                           <td class="px-3 py-2.5 text-[11px] text-slate-600 whitespace-nowrap border border-slate-200">
                             ${inDate !== 'N/A' ? `${escapeHtml(inDate)} &rarr; ${escapeHtml(outDate)}` : 'N/A'}
@@ -976,6 +985,21 @@
   function fmt(val) {
     const n = parseFloat(val);
     return isNaN(n) ? '0.00' : n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function filterAdminAuditLedgers(mode, btn) {
+    document.querySelectorAll('.admin-audit-flt-btn').forEach(b => {
+      b.className = 'admin-audit-flt-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-slate-600 border border-slate-200 cursor-pointer';
+    });
+    if (btn) {
+      btn.className = 'admin-audit-flt-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-900 text-white cursor-pointer';
+    }
+    document.querySelectorAll('#md-tab-payments tr.admin-ledger-row').forEach(tr => {
+      const isSet = tr.dataset.settled === '1';
+      const isComp = tr.dataset.company === '1';
+      const show = (mode === 'all') || (mode === 'settled' && isSet) || (mode === 'unsettled' && !isSet) || (mode === 'company' && isComp);
+      tr.style.display = show ? '' : 'none';
+    });
   }
 
   function closeAuditModal() {

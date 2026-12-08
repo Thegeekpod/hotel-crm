@@ -168,6 +168,9 @@
   @endif
 
   <!-- 3. Navigation Tabs -->
+  @php
+    $companyLedgersCount = collect($bookingLedgers)->where('is_company', true)->count();
+  @endphp
   <div class="flex items-center gap-2 border-b border-slate-200 pb-3 overflow-x-auto scrollbar-none">
     <button type="button" id="nav-tab-payments" class="audit-nav-tab active inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all bg-slate-900 text-white cursor-pointer" onclick="switchAuditTab('tab-payments', this); filterLedgers('all', false);">
       <i class="fa-solid fa-receipt"></i> Today Payments ({{ count($todayAllBookings) }})
@@ -177,6 +180,9 @@
     </button>
     <button type="button" id="nav-tab-unsettled" class="audit-nav-tab inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all bg-white border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50 cursor-pointer" onclick="switchAuditTab('tab-payments', this); filterLedgers('unsettled', false);">
       <i class="fa-solid fa-clock text-rose-600"></i> Unsettled ({{ $unsettledBookingsCount }})
+    </button>
+    <button type="button" id="nav-tab-company" class="audit-nav-tab inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all bg-white border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50 cursor-pointer" onclick="switchAuditTab('tab-payments', this); filterLedgers('company', true);">
+      <i class="fa-solid fa-building text-amber-600"></i> Company ({{ $companyLedgersCount }})
     </button>
     <button type="button" id="nav-tab-rooms" class="audit-nav-tab inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all bg-white border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50 cursor-pointer" onclick="switchAuditTab('tab-rooms', this)">
       <i class="fa-solid fa-bed"></i> Occupied Rooms ({{ $occupiedRoomsCount }})
@@ -197,7 +203,7 @@
           <i class="fa-solid fa-filter text-slate-400"></i>
           <span>Filter Settlement Status:</span>
         </div>
-        <div class="inline-flex items-center gap-1.5">
+        <div class="inline-flex items-center gap-1.5 flex-wrap">
           <button type="button" id="flt-pill-all" onclick="filterLedgers('all', true)" class="px-3 py-1 rounded-lg text-xs font-bold border border-slate-200 bg-white text-slate-700 cursor-pointer">
             All ({{ count($bookingLedgers) }})
           </button>
@@ -207,6 +213,12 @@
           <button type="button" id="flt-pill-unsettled" onclick="filterLedgers('unsettled', true)" class="px-3 py-1 rounded-lg text-xs font-bold border border-rose-200 bg-rose-50 text-rose-700 cursor-pointer">
             Unsettled ({{ $unsettledBookingsCount }})
           </button>
+          <button type="button" id="flt-pill-company" onclick="filterLedgers('company', true)" class="px-3 py-1 rounded-lg text-xs font-bold border border-amber-200 bg-amber-50 text-amber-800 cursor-pointer">
+            Company ({{ $companyLedgersCount }})
+          </button>
+          <a href="{{ request()->fullUrlWithQuery(['export' => 'excel', 'scope' => 'company']) }}" class="px-3 py-1 rounded-lg text-xs font-bold border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 inline-flex items-center gap-1 no-underline">
+            <i class="fa-solid fa-file-excel text-emerald-600"></i> Export Company Excel
+          </a>
         </div>
       </div>
 
@@ -237,6 +249,7 @@
                 @endphp
                 <tr class="guest-row hover:bg-slate-50/80 transition-colors"
                     data-settled="{{ $isRowSettled ? '1' : '0' }}"
+                    data-company="{{ !empty($b['is_company']) ? '1' : '0' }}"
                     data-bill="{{ round($b['grand_total_bill'] ?? 0) }}"
                     data-paid="{{ round($b['paid_amount'] ?? 0) }}"
                     data-rem="{{ round($remBal) }}">
@@ -251,6 +264,9 @@
                   </td>
                   <td class="py-2.5 px-3 font-semibold text-slate-900">
                     {{ $b['primary_guest_name'] }}
+                    @if(!empty($b['is_company']) && !empty($b['company_name']) && $b['company_name'] !== '-')
+                      <div class="text-[10px] font-bold text-amber-700 mt-0.5"><i class="fa-solid fa-building text-[9px] mr-0.5"></i> {{ $b['company_name'] }}</div>
+                    @endif
                   </td>
                   <td class="py-2.5 px-3 text-[11px] text-slate-600 whitespace-nowrap">
                     @if(!empty($b['checkin_date']) && $b['checkin_date'] !== '-' && $b['checkin_date'] !== 'N/A')
@@ -1221,7 +1237,7 @@
       bar.classList.toggle('hidden', !showFilterBar);
     }
 
-    ['all', 'settled', 'unsettled'].forEach(k => {
+    ['all', 'settled', 'unsettled', 'company'].forEach(k => {
       const p = document.getElementById('flt-pill-' + k);
       if (!p) return;
       if (k === mode) {
@@ -1240,7 +1256,8 @@
 
     rows.forEach(tr => {
       const isSettled = tr.getAttribute('data-settled') === '1';
-      const show = (mode === 'all') || (mode === 'settled' && isSettled) || (mode === 'unsettled' && !isSettled);
+      const isCompany = tr.getAttribute('data-company') === '1';
+      const show = (mode === 'all') || (mode === 'settled' && isSettled) || (mode === 'unsettled' && !isSettled) || (mode === 'company' && isCompany);
       tr.style.display = show ? '' : 'none';
       if (show) {
         sl++;

@@ -630,7 +630,43 @@ class NightAuditController extends Controller
                 $sm->remarks ?: '-',
             ])->all();
 
-            $fileSlug = $filterMode === 'range' ? "{$fromDate}_to_{$toDate}" : $selectedDate;
+            $companyRows = [];
+            foreach ($bookingLedgers as $bl) {
+                if (empty($bl['is_company'])) {
+                    continue;
+                }
+                $remVal = (float) ($bl['remaining_amount'] ?? 0);
+                $isSet = !empty($bl['is_settled']) || $remVal <= 0.01;
+                $companyRows[] = [
+                    $bl['company_name'] ?? '-',
+                    $bl['booking_number'] ?? '-',
+                    $bl['folio_number'] ?? '-',
+                    $bl['guest_name'] ?? 'Guest',
+                    $bl['room_number'] ?? '-',
+                    $bl['checkin_date'] ?? '-',
+                    $bl['checkout_date'] ?? '-',
+                    $bl['status'] ?? '-',
+                    (float) ($bl['grand_total_bill'] ?? 0),
+                    (float) ($bl['paid_amount'] ?? 0),
+                    $remVal,
+                    $isSet ? 'Settled' : 'Unsettled',
+                ];
+            }
+
+            $fileSlug = $filterMode === 'range' ? "{$fromDate}_to_{$toDate}" : ($filterMode === 'all' ? 'all' : $selectedDate);
+
+            if ($request->query('scope') === 'company') {
+                return \App\Support\ExcelExportHelper::downloadXls(
+                    "night_audit_company_{$fileSlug}.xlsx",
+                    'HOTEL SAGAR SONNET — COMPANY SETTLED & UNSETTLED',
+                    'Period: ' . $filterLabel,
+                    [[
+                        'heading' => 'Company Settled & Unsettled (' . count($companyRows) . ' records)',
+                        'headers' => ['Company Name', 'Booking #', 'Folio #', 'Guest', 'Room', 'Check-In', 'Check-Out', 'Stay Status', 'Grand Bill', 'Paid', 'Due', 'Settlement'],
+                        'rows' => $companyRows,
+                    ]]
+                );
+            }
 
             return \App\Support\ExcelExportHelper::downloadXls(
                 "night_audit_{$fileSlug}.xlsx",
@@ -656,6 +692,11 @@ class NightAuditController extends Controller
                         'heading' => '4. Kitchen Stock Inward Purchases',
                         'headers' => ['Time', 'Item', 'Qty', 'Unit Cost', 'Total Cost', 'Ref #', 'Remarks'],
                         'rows' => $inwardRows,
+                    ],
+                    [
+                        'heading' => '5. Company Settled & Unsettled (' . count($companyRows) . ' records)',
+                        'headers' => ['Company Name', 'Booking #', 'Folio #', 'Guest', 'Room', 'Check-In', 'Check-Out', 'Stay Status', 'Grand Bill', 'Paid', 'Due', 'Settlement'],
+                        'rows' => $companyRows,
                     ],
                 ]
             );
@@ -1212,6 +1253,8 @@ class NightAuditController extends Controller
         $toDate = $toDate ?: $fromDate;
         $todayActiveBookings = Booking::with([
             'guest.title',
+            'company',
+            'registrationType',
             'room.categoryRelation',
             'room.floorRelation',
             'plan',
@@ -1223,6 +1266,8 @@ class NightAuditController extends Controller
             'additionalBookings.payments.paymentMode',
             'additionalBookings.settlements.paymentMode',
             'primaryBooking.guest.title',
+            'primaryBooking.company',
+            'primaryBooking.registrationType',
             'primaryBooking.room.categoryRelation',
             'primaryBooking.room.floorRelation',
             'primaryBooking.payments.paymentMode',
@@ -1460,6 +1505,9 @@ class NightAuditController extends Controller
             $sgstAmount = round($gstAmount - $cgstAmount, 2);
 
             $custGstin = $master->company_gst ?: ($master->company?->gstin ?: ($master->guest?->company_gst ?: ($master->guest?->company?->gstin ?: null)));
+            $compName = $master->company?->name ?? ($master->new_company_name ?? ($master->company_name ?? null));
+            $regTypeName = strtolower((string)($master->registrationType?->name ?? ''));
+            $isCompanyBooking = !empty($master->company_id) || !empty($master->new_company_name) || str_contains($regTypeName, 'company') || str_contains($regTypeName, 'corporate');
 
             $bookingLedgers[] = [
                 'id' => $master->id,
@@ -1469,6 +1517,8 @@ class NightAuditController extends Controller
                 'folio_number' => $settleNo,
                 'primary_guest_name' => $pName,
                 'guest_name' => $pName,
+                'company_name' => $compName ?: '-',
+                'is_company' => $isCompanyBooking,
                 'customer_gstin' => $custGstin,
                 'primary_mobile' => $pPhone,
                 'mobile_no' => $pPhone,

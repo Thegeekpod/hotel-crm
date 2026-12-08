@@ -306,15 +306,18 @@ class FolioController extends Controller
             return response()->json(['success' => false, 'error' => 'Booking record not found'], 404);
         }
 
-        if (in_array($booking->status, ['Settlement Done', 'Checked Out'])) {
+        $wasCheckedOut = ($booking->status === 'Checked Out');
+        if ($booking->status === 'Settlement Done') {
             return response()->json(['success' => false, 'error' => 'This reservation has already completed settlement and is locked.'], 400);
         }
 
         $request->validate([
             'amount' => 'required|numeric|min:0',
             'payment_mode_id' => 'nullable|exists:payment_modes,id',
+            'settlement_date' => 'nullable|date',
             'remarks' => 'nullable|string|max:500',
             'transaction_id' => 'nullable|string|max:100',
+            'transaction_reference' => 'nullable|string|max:100',
             'universal_discount_type' => 'nullable|in:percentage,amount',
             'universal_discount_value' => 'nullable|numeric|min:0',
         ]);
@@ -387,7 +390,7 @@ class FolioController extends Controller
             // 1. Update primary booking balance & status
             if ($newBalance <= 0) {
                 $booking->balance = 0.00;
-                $booking->status = 'Settlement Done';
+                $booking->status = $wasCheckedOut ? 'Checked Out' : 'Settlement Done';
 
                 // 2. Also update secondary bookings under the same reservation
                 if ($booking->reserve_id) {
@@ -395,7 +398,7 @@ class FolioController extends Controller
                         ->where('id', '!=', $booking->id)
                         ->update([
                             'balance' => 0.00,
-                            'status' => 'Settlement Done',
+                            'status' => $wasCheckedOut ? 'Checked Out' : 'Settlement Done',
                         ]);
                 }
 
@@ -438,7 +441,8 @@ class FolioController extends Controller
 
             // 3. Create Payment Record (payment_type = 'Settlement')
             $paymentModeId = $request->input('payment_mode_id') ?: PaymentMode::where('name', 'Cash')->value('id');
-            $txnId = $request->input('transaction_id') ?: ('TXN-' . strtoupper(uniqid()));
+            $txnId = $request->input('transaction_id') ?: ($request->input('transaction_reference') ?: ('TXN-' . strtoupper(uniqid())));
+            $settleDate = $request->input('settlement_date') ?: now()->toDateString();
 
             Payment::create([
                 'guest_id' => $booking->guest_id,
@@ -449,7 +453,7 @@ class FolioController extends Controller
                 'balance' => $newBalance,
                 'settle_number' => $booking->settle_number ?: $booking->folio_number,
                 'payment_remarks' => $request->input('remarks', 'Settlement payment'),
-                'payment_date' => now()->toDateString(),
+                'payment_date' => $settleDate,
                 'payment_time' => now()->format('H:i:s'),
                 'payment_type' => 'Settlement',
                 'transaction_id' => $txnId,
@@ -481,11 +485,19 @@ class FolioController extends Controller
                 'advance_adjusted' => (float)$booking->advance_amount,
                 'paid_amount' => $settleAmount,
                 'balance_amount' => $newBalance,
-                'settlement_date' => now()->toDateString(),
+                'settlement_date' => $settleDate,
                 'settlement_time' => now()->format('H:i:s'),
                 'status' => $newBalance <= 0 ? 'Settled' : 'Partial',
                 'remarks' => $settleRemarks,
             ]);
+
+            if ($wasCheckedOut) {
+                $totalPaidNow = (float)Payment::whereIn('booking_id', $allBookingIds)->sum('amount');
+                Checkout::whereIn('booking_id', $allBookingIds)->update([
+                    'paid_amount' => $totalPaidNow,
+                    'balance_amount' => $newBalance,
+                ]);
+            }
 
             // 5. Automatic Check-Out if requested and balance is fully cleared
             $isCheckedOut = false;

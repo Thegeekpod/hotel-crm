@@ -91,35 +91,82 @@
     </div>
   </div>
 
-  <!-- 2. Top 5 Key Performance Stat Cards -->
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
-    
-    <!-- 1. Cash & Payments Received -->
-    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs p-4 flex flex-col justify-between">
-      <div class="flex items-start justify-between gap-2">
-        <div>
-          <span class="text-xs font-bold text-slate-700 block">Money Collected</span>
-          <span class="text-[10.5px] text-slate-400 font-medium">Actual cash, UPI &amp; card received</span>
-        </div>
-        <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs shrink-0">
-          <i class="fa-solid fa-cash-register"></i>
-        </span>
-      </div>
-      <div class="text-xl font-black font-mono text-slate-900 mt-2.5">
-        ₹ {{ number_format($totalRealizedCollections, 2) }}
-      </div>
-      <div class="text-[11px] text-slate-500 font-medium flex items-center gap-1.5 mt-2 pt-2 border-t border-slate-100">
-        <i class="fa-solid fa-circle-check text-emerald-500"></i>
-        <span class="truncate">Rooms ₹{{ number_format($foTotalPayments, 0) }} + POS ₹{{ number_format($posDirectSales, 0) }}</span>
-      </div>
-    </div>
+  @php
+    $settledItems = [];
+    $settledTotalAmt = 0;
+    $unsettledTotalAmt = 0;
+    foreach ($foBookingsLedger as $r) {
+        $isSet = !empty($r['is_settled']) || (float)($r['remaining_amount'] ?? 0) <= 0.01;
+        $settledTotalAmt += (float)($r['paid_amount'] ?? 0);
+        $unsettledTotalAmt += (float)($r['remaining_amount'] ?? 0);
+        $settledItems[] = [
+            'source' => 'Front Office',
+            'ref' => $r['booking_number'] . ' / ' . $r['folio_number'],
+            'party' => $r['guest_name'] . ' (Room ' . $r['room_number'] . ')',
+            'date' => $r['checkin_date'] . ' - ' . $r['checkout_date'],
+            'total' => (float)($r['total_bill'] ?? 0),
+            'paid' => (float)($r['paid_amount'] ?? 0),
+            'due' => (float)($r['remaining_amount'] ?? 0),
+            'is_settled' => $isSet,
+        ];
+    }
+    foreach ($posOrdersList as $o) {
+        $ps = strtolower((string)($o['payment_status'] ?? ''));
+        $isPosSet = in_array($ps, ['paid', 'settled', 'transferred to room', 'transferred to rf', 'paid direct']);
+        $amt = (float)($o['total_amount'] ?? 0);
+        if ($isPosSet) {
+            $settledTotalAmt += $amt;
+        } else {
+            $unsettledTotalAmt += $amt;
+        }
+        $settledItems[] = [
+            'source' => 'POS (' . ($o['order_type'] ?? 'Food') . ')',
+            'ref' => $o['order_number'] ?? '-',
+            'party' => ($o['customer_name'] ?? 'Guest') . ($o['table_number'] ? ' (' . $o['table_number'] . ')' : ($o['room_number'] ? ' (Room ' . $o['room_number'] . ')' : '')),
+            'date' => $o['created_at'] ?? '-',
+            'total' => $amt,
+            'paid' => $isPosSet ? $amt : 0,
+            'due' => $isPosSet ? 0 : $amt,
+            'is_settled' => $isPosSet,
+        ];
+    }
+    $settledCount = collect($settledItems)->where('is_settled', true)->count();
+    $unsettledCount = collect($settledItems)->where('is_settled', false)->count();
 
-    <!-- 2. Total Room Bills -->
-    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs p-4 flex flex-col justify-between">
+    $companyItems = [];
+    foreach ($foBookingsLedger as $r) {
+        if (empty($r['is_company'])) {
+            continue;
+        }
+        $isSet = !empty($r['is_settled']) || (float)($r['remaining_amount'] ?? 0) <= 0.01;
+        $companyItems[] = [
+            'company_name' => $r['company_name'] ?? '-',
+            'booking_number' => $r['booking_number'],
+            'folio_number' => $r['folio_number'],
+            'guest_name' => $r['guest_name'],
+            'room_number' => $r['room_number'],
+            'checkin_date' => $r['checkin_date'],
+            'checkout_date' => $r['checkout_date'],
+            'status' => $r['status'],
+            'total_bill' => (float)($r['total_bill'] ?? 0),
+            'paid_amount' => (float)($r['paid_amount'] ?? 0),
+            'remaining_amount' => (float)($r['remaining_amount'] ?? 0),
+            'is_settled' => $isSet,
+        ];
+    }
+    $companySettledCount = collect($companyItems)->where('is_settled', true)->count();
+    $companyUnsettledCount = collect($companyItems)->where('is_settled', false)->count();
+  @endphp
+
+  <!-- 2. Top 4 Minimalistic Accounting Cards (Clickable to open tab) -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+
+    <!-- 1. Front Office -->
+    <div onclick="switchAccTab('tab-frontoffice', document.getElementById('acc-btn-frontoffice'))" class="bg-white rounded-2xl border border-slate-200/80 hover:border-indigo-300 shadow-2xs p-4 flex flex-col justify-between cursor-pointer transition-all">
       <div class="flex items-start justify-between gap-2">
         <div>
-          <span class="text-xs font-bold text-slate-700 block">Room &amp; Stay Bills</span>
-          <span class="text-[10.5px] text-slate-400 font-medium">Total billed across bookings</span>
+          <span class="text-xs font-bold text-slate-700 block">Front Office</span>
+          <span class="text-[10.5px] text-slate-400 font-medium">Room &amp; Stay Bills</span>
         </div>
         <span class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xs shrink-0">
           <i class="fa-solid fa-hotel"></i>
@@ -129,16 +176,16 @@
         ₹ {{ number_format($foTotalGrossBill, 2) }}
       </div>
       <div class="text-[11px] text-slate-500 font-medium mt-2 pt-2 border-t border-slate-100 truncate">
-        {{ count($foBookingsLedger) }} Booking(s) &bull; Pending: ₹{{ number_format($foTotalReceivables, 0) }}
+        {{ count($foBookingsLedger) }} Booking(s) &bull; Paid: ₹{{ number_format($foTotalPaidOverall, 0) }}
       </div>
     </div>
 
-    <!-- 3. Restaurant & Food Sales -->
-    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs p-4 flex flex-col justify-between">
+    <!-- 2. POS -->
+    <div onclick="switchAccTab('tab-pos', document.getElementById('acc-btn-pos'))" class="bg-white rounded-2xl border border-slate-200/80 hover:border-cyan-300 shadow-2xs p-4 flex flex-col justify-between cursor-pointer transition-all">
       <div class="flex items-start justify-between gap-2">
         <div>
-          <span class="text-xs font-bold text-slate-700 block">Food &amp; POS Sales</span>
-          <span class="text-[10.5px] text-slate-400 font-medium">Room dining, tables &amp; takeaway</span>
+          <span class="text-xs font-bold text-slate-700 block">POS Sales</span>
+          <span class="text-[10.5px] text-slate-400 font-medium">Restaurant, Room Food &amp; Takeaway</span>
         </div>
         <span class="w-8 h-8 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center text-xs shrink-0">
           <i class="fa-solid fa-utensils"></i>
@@ -148,18 +195,18 @@
         ₹ {{ number_format($posGrossSales, 2) }}
       </div>
       <div class="text-[11px] text-slate-500 font-medium mt-2 pt-2 border-t border-slate-100 truncate">
-        {{ count($posOrdersList) }} Order(s) &bull; Paid Direct: ₹{{ number_format($posDirectSales, 0) }}
+        {{ count($posOrdersList) }} Order(s) &bull; Direct Paid: ₹{{ number_format($posDirectSales, 0) }}
       </div>
     </div>
 
-    <!-- 4. Kitchen Purchase Cost -->
-    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs p-4 flex flex-col justify-between">
+    <!-- 3. Stock Entry (Store) -->
+    <div onclick="switchAccTab('tab-stores', document.getElementById('acc-btn-stores'))" class="bg-white rounded-2xl border border-slate-200/80 hover:border-amber-300 shadow-2xs p-4 flex flex-col justify-between cursor-pointer transition-all">
       <div class="flex items-start justify-between gap-2">
         <div>
-          <span class="text-xs font-bold text-slate-700 block">Kitchen Purchases</span>
-          <span class="text-[10.5px] text-slate-400 font-medium">Raw material &amp; store spend</span>
+          <span class="text-xs font-bold text-slate-700 block">Stock Entry (Store)</span>
+          <span class="text-[10.5px] text-slate-400 font-medium">Raw Material &amp; Inward Purchases</span>
         </div>
-        <span class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-xs shrink-0">
+        <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xs shrink-0">
           <i class="fa-solid fa-boxes-stacked"></i>
         </span>
       </div>
@@ -171,231 +218,66 @@
       </div>
     </div>
 
-    <!-- 5. Net Cash Balance -->
-    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs p-4 flex flex-col justify-between">
+    <!-- 4. Settled & Unsettled -->
+    <div onclick="switchAccTab('tab-settled', document.getElementById('acc-btn-settled'))" class="bg-white rounded-2xl border border-slate-200/80 hover:border-rose-300 shadow-2xs p-4 flex flex-col justify-between cursor-pointer transition-all">
       <div class="flex items-start justify-between gap-2">
         <div>
-          <span class="text-xs font-bold text-slate-700 block">Net Cash Balance</span>
-          <span class="text-[10.5px] text-slate-400 font-medium">Money collected minus purchases</span>
+          <span class="text-xs font-bold text-slate-700 block">Settled &amp; Unsettled</span>
+          <span class="text-[10.5px] text-slate-400 font-medium">Cleared vs Pending Due</span>
         </div>
-        <span class="w-8 h-8 rounded-xl {{ $netOperatingPosition >= 0 ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600' }} flex items-center justify-center text-xs shrink-0">
-          <i class="fa-solid fa-chart-line"></i>
+        <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs shrink-0">
+          <i class="fa-solid fa-scale-balanced"></i>
         </span>
       </div>
-      <div class="text-xl font-black font-mono mt-2.5 {{ $netOperatingPosition >= 0 ? 'text-emerald-700' : 'text-rose-700' }}">
-        ₹ {{ number_format($netOperatingPosition, 2) }}
+      <div class="text-xl font-black font-mono text-emerald-700 mt-2.5">
+        ₹ {{ number_format($settledTotalAmt, 2) }}
       </div>
-      <div class="text-[11px] text-slate-500 font-medium mt-2 pt-2 border-t border-slate-100 truncate">
-        Collected &minus; Kitchen Purchases
+      <div class="text-[11px] text-rose-600 font-bold mt-2 pt-2 border-t border-slate-100 truncate">
+        Unsettled Due: ₹{{ number_format($unsettledTotalAmt, 0) }} ({{ $unsettledCount }})
       </div>
     </div>
 
   </div>
 
-  <!-- 3. Main Workspace Tabbed Container -->
+  <!-- 3. Main Workspace Tabbed Container (Only 4 Minimalistic Tabs) -->
   <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
     
     <!-- Tab Navigation Ribbon -->
     <div class="p-3 bg-slate-50/80 border-b border-slate-200/80 flex items-center gap-2 overflow-x-auto">
-      <button type="button" 
+      <button type="button" id="acc-btn-frontoffice"
               class="acc-tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap bg-indigo-50 text-indigo-700 border border-indigo-200/80 shadow-xs" 
-              onclick="switchAccTab('tab-overview', this)">
-        <i class="fa-solid fa-chart-pie"></i> Overview
-      </button>
-      <button type="button" 
-              class="acc-tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-white border border-slate-200/80 hover:bg-slate-50 transition-all cursor-pointer whitespace-nowrap shadow-xs" 
               onclick="switchAccTab('tab-frontoffice', this)">
-        <i class="fa-solid fa-hotel"></i> Room Bookings 
-        <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">{{ count($foBookingsLedger) }}</span>
+        <i class="fa-solid fa-hotel"></i> Front Office
+        <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800">{{ count($foBookingsLedger) }}</span>
       </button>
-      <button type="button" 
+      <button type="button" id="acc-btn-pos"
               class="acc-tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-white border border-slate-200/80 hover:bg-slate-50 transition-all cursor-pointer whitespace-nowrap shadow-xs" 
               onclick="switchAccTab('tab-pos', this)">
-        <i class="fa-solid fa-utensils"></i> Restaurant Sales 
+        <i class="fa-solid fa-utensils"></i> POS
         <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">{{ count($posOrdersList) }}</span>
       </button>
-      <button type="button" 
+      <button type="button" id="acc-btn-stores"
               class="acc-tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-white border border-slate-200/80 hover:bg-slate-50 transition-all cursor-pointer whitespace-nowrap shadow-xs" 
               onclick="switchAccTab('tab-stores', this)">
-        <i class="fa-solid fa-boxes-stacked"></i> Kitchen Purchases 
+        <i class="fa-solid fa-boxes-stacked"></i> Stock Entry (Store)
         <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">{{ count($storeMovementsList) }}</span>
       </button>
-      <button type="button" 
+      <button type="button" id="acc-btn-settled"
               class="acc-tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-white border border-slate-200/80 hover:bg-slate-50 transition-all cursor-pointer whitespace-nowrap shadow-xs" 
-              onclick="switchAccTab('tab-receipts', this)">
-        <i class="fa-solid fa-receipt"></i> All Payments 
-        <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">{{ count($unifiedReceipts) }}</span>
+              onclick="switchAccTab('tab-settled', this)">
+        <i class="fa-solid fa-scale-balanced"></i> Settled &amp; Unsettled
+        <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">{{ count($settledItems) }}</span>
       </button>
-    </div>
-
-    <!-- TAB 1: OVERVIEW -->
-    <div id="tab-overview" class="acc-tab-pane">
-      
-      <!-- 2 Columns: Billing Summary & Payment Methods -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 p-5">
-        
-        <!-- Section 1: Where Revenue Came From -->
-        <div class="bg-slate-50/60 border border-slate-200/80 rounded-2xl p-5 space-y-3">
-          <div class="flex items-center justify-between pb-3 border-b border-slate-200/80">
-            <div>
-              <span class="text-xs font-extrabold text-slate-900 flex items-center gap-2">
-                <i class="fa-solid fa-building-columns text-indigo-600"></i> Where Billing Came From
-              </span>
-              <span class="text-[11px] text-slate-400 font-medium block mt-0.5">Total charges created across rooms, services &amp; food</span>
-            </div>
-            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/60">Bills</span>
-          </div>
-
-          <div class="flex items-center justify-between text-xs py-1">
-            <span class="font-medium text-slate-600 flex items-center gap-2">
-              <i class="fa-solid fa-door-open text-indigo-500 w-4"></i> Room Stay Charges
-            </span>
-            <span class="font-mono font-bold text-indigo-700">₹ {{ number_format($foTotalRoomTariffs, 2) }}</span>
-          </div>
-
-          <div class="flex items-center justify-between text-xs py-1">
-            <span class="font-medium text-slate-600 flex items-center gap-2">
-              <i class="fa-solid fa-bell-concierge text-amber-500 w-4"></i> Extra Services (Room Folio)
-            </span>
-            <span class="font-mono font-bold text-amber-600">+ ₹ {{ number_format($foTotalExtraCharged, 2) }}</span>
-          </div>
-
-          <div class="flex items-center justify-between text-xs py-1">
-            <span class="font-medium text-slate-600 flex items-center gap-2">
-              <i class="fa-solid fa-utensils text-cyan-500 w-4"></i> Restaurant &amp; Room Food
-            </span>
-            <span class="font-mono font-bold text-cyan-700">₹ {{ number_format($posGrossSales, 2) }}</span>
-          </div>
-
-          <div class="flex items-center justify-between text-xs py-1">
-            <span class="font-medium text-slate-600 flex items-center gap-2">
-              <i class="fa-solid fa-percent text-slate-400 w-4"></i> Food GST Included (CGST + SGST)
-            </span>
-            <span class="font-mono font-bold text-slate-600">₹ {{ number_format($posTaxCollected, 2) }}</span>
-          </div>
-
-          <div class="flex items-center justify-between text-xs pt-3 border-t border-slate-200 font-extrabold text-slate-900">
-            <span>Total Billed Amount</span>
-            <span class="font-mono text-sm text-indigo-700">₹ {{ number_format($totalGrossRevenue, 2) }}</span>
-          </div>
-
-          <div class="flex items-center justify-between text-xs py-1">
-            <span class="font-medium text-slate-600 flex items-center gap-2">
-              <i class="fa-solid fa-boxes-stacked text-rose-500 w-4"></i> Less: Kitchen Stock Purchases
-            </span>
-            <span class="font-mono font-bold text-rose-600">- ₹ {{ number_format($storeTotalPurchases, 2) }}</span>
-          </div>
-
-          <div class="bg-indigo-50/70 border border-indigo-200/80 rounded-xl p-3.5 flex items-center justify-between mt-2">
-            <div>
-              <span class="text-xs font-black text-slate-900 block">Net Cash Balance</span>
-              <span class="text-[10.5px] text-slate-500 font-medium">Money collected minus kitchen purchases</span>
-            </div>
-            <span class="text-base font-black font-mono {{ $netOperatingPosition >= 0 ? 'text-emerald-700' : 'text-rose-700' }}">
-              ₹ {{ number_format($netOperatingPosition, 2) }}
-            </span>
-          </div>
-        </div>
-
-        <!-- Section 2: How Payments Were Received -->
-        <div class="bg-slate-50/60 border border-slate-200/80 rounded-2xl p-5 space-y-3">
-          <div class="flex items-center justify-between pb-3 border-b border-slate-200/80">
-            <div>
-              <span class="text-xs font-extrabold text-slate-900 flex items-center gap-2">
-                <i class="fa-solid fa-wallet text-emerald-600"></i> How Money Was Received
-              </span>
-              <span class="text-[11px] text-slate-400 font-medium block mt-0.5">Breakdown of cash, UPI, card &amp; bank payments</span>
-            </div>
-            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/60">Collected</span>
-          </div>
-
-          <div class="flex items-center justify-between text-xs py-1">
-            <span class="font-medium text-slate-600 flex items-center gap-2">
-              <i class="fa-solid fa-money-bill-wave text-emerald-500 w-4"></i> Cash (Front Desk + POS)
-            </span>
-            <span class="font-mono font-bold text-emerald-700">₹ {{ number_format($consolidatedCash, 2) }}</span>
-          </div>
-
-          <div class="flex items-center justify-between text-xs py-1">
-            <span class="font-medium text-slate-600 flex items-center gap-2">
-              <i class="fa-solid fa-qrcode text-indigo-500 w-4"></i> UPI / QR (GPay, PhonePe, Paytm)
-            </span>
-            <span class="font-mono font-bold text-indigo-700">₹ {{ number_format($consolidatedUpi, 2) }}</span>
-          </div>
-
-          <div class="flex items-center justify-between text-xs py-1">
-            <span class="font-medium text-slate-600 flex items-center gap-2">
-              <i class="fa-solid fa-credit-card text-amber-500 w-4"></i> Card Swipe (Debit / Credit)
-            </span>
-            <span class="font-mono font-bold text-amber-700">₹ {{ number_format($consolidatedCard, 2) }}</span>
-          </div>
-
-          <div class="flex items-center justify-between text-xs py-1">
-            <span class="font-medium text-slate-600 flex items-center gap-2">
-              <i class="fa-solid fa-landmark text-cyan-500 w-4"></i> Bank Transfer (NEFT / RTGS / IMPS)
-            </span>
-            <span class="font-mono font-bold text-cyan-700">₹ {{ number_format($consolidatedBank, 2) }}</span>
-          </div>
-
-          @if($consolidatedOther > 0)
-            <div class="flex items-center justify-between text-xs py-1">
-              <span class="font-medium text-slate-600 flex items-center gap-2">
-                <i class="fa-solid fa-receipt text-slate-400 w-4"></i> Other Payment Modes
-              </span>
-              <span class="font-mono font-bold text-slate-700">₹ {{ number_format($consolidatedOther, 2) }}</span>
-            </div>
-          @endif
-
-          <div class="flex items-center justify-between text-xs pt-3 border-t border-slate-200 font-extrabold text-slate-900">
-            <span>Total Money Collected</span>
-            <span class="font-mono text-sm text-emerald-700">₹ {{ number_format($totalRealizedCollections, 2) }}</span>
-          </div>
-
-          <!-- Pending Dues -->
-          <div class="bg-amber-50 border border-amber-200/80 rounded-xl p-3.5 flex items-center justify-between mt-2">
-            <div>
-              <div class="text-xs text-amber-900 font-bold flex items-center gap-1.5">
-                <i class="fa-solid fa-clock-rotate-left text-amber-600"></i> Pending Guest Dues
-              </div>
-              <span class="text-[10.5px] text-amber-700 font-medium">Unpaid room &amp; folio balance still to collect</span>
-            </div>
-            <div class="text-sm font-black font-mono text-amber-700">
-              ₹ {{ number_format($foTotalReceivables, 2) }}
-            </div>
-          </div>
-        </div>
-
-      </div>
-
-      <!-- POS Order Type Breakdown Mini Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 px-5 pb-5">
-        <div class="bg-slate-50/70 border border-slate-200/80 rounded-2xl p-4">
-          <div class="text-xs font-bold text-slate-700">Room Dining</div>
-          <div class="text-lg font-black font-mono text-slate-900 mt-1">
-            ₹ {{ number_format($posRoomDiningSales, 2) }}
-          </div>
-          <div class="text-[11px] text-slate-500 font-medium mt-0.5">Food served to guest rooms</div>
-        </div>
-        <div class="bg-slate-50/70 border border-slate-200/80 rounded-2xl p-4">
-          <div class="text-xs font-bold text-slate-700">Table Dining</div>
-          <div class="text-lg font-black font-mono text-slate-900 mt-1">
-            ₹ {{ number_format($posTableDineInSales, 2) }}
-          </div>
-          <div class="text-[11px] text-slate-500 font-medium mt-0.5">Restaurant dine-in table orders</div>
-        </div>
-        <div class="bg-slate-50/70 border border-slate-200/80 rounded-2xl p-4">
-          <div class="text-xs font-bold text-slate-700">Takeaway</div>
-          <div class="text-lg font-black font-mono text-slate-900 mt-1">
-            ₹ {{ number_format($posTakeawaySales, 2) }}
-          </div>
-          <div class="text-[11px] text-slate-500 font-medium mt-0.5">Counter pickup / outside guests</div>
-        </div>
-      </div>
-
+      <button type="button" id="acc-btn-company"
+              class="acc-tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-white border border-slate-200/80 hover:bg-slate-50 transition-all cursor-pointer whitespace-nowrap shadow-xs" 
+              onclick="switchAccTab('tab-company-settled', this)">
+        <i class="fa-solid fa-building"></i> Company Settled &amp; Unsettled
+        <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">{{ count($companyItems) }}</span>
+      </button>
     </div>
 
     <!-- TAB 2: FRONT OFFICE FINANCIAL LEDGER -->
-    <div id="tab-frontoffice" class="acc-tab-pane hidden">
+    <div id="tab-frontoffice" class="acc-tab-pane">
       <div class="px-6 py-4 bg-slate-50/80 border-b border-slate-200/80 flex items-center justify-between">
         <div>
           <h3 class="text-xs font-extrabold text-slate-900">Room Bookings &amp; Guest Bills</h3>
@@ -787,120 +669,134 @@
       </div>
     </div>
 
-    <!-- TAB 5: UNIFIED PAYMENT RECEIPTS AUDIT TRAIL -->
-    <div id="tab-receipts" class="acc-tab-pane hidden">
-      <div class="px-6 py-4 bg-slate-50/80 border-b border-slate-200/80 flex items-center justify-between">
+    <!-- TAB 4: SETTLED & UNSETTLED LEDGER -->
+    <div id="tab-settled" class="acc-tab-pane hidden">
+      <div class="px-6 py-4 bg-slate-50/80 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 class="text-xs font-extrabold text-slate-900">All Payment Receipts</h3>
-          <p class="text-[11px] text-slate-500 font-medium mt-0.5">Every payment received and purchase expense in time order</p>
+          <h3 class="text-xs font-extrabold text-slate-900">Settled &amp; Unsettled Ledger</h3>
+          <p class="text-[11px] text-slate-500 font-medium mt-0.5">Clear view of settled bills vs pending / unsettled dues across Front Office &amp; POS</p>
         </div>
-        <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80">{{ count($unifiedReceipts) }} Transactions</span>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="filterSettledLedger('all', this)" class="settled-filter-btn px-3 py-1 rounded-lg text-[11px] font-bold bg-slate-900 text-white cursor-pointer">
+            All ({{ count($settledItems) }})
+          </button>
+          <button type="button" onclick="filterSettledLedger('settled', this)" class="settled-filter-btn px-3 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-pointer">
+            Settled ({{ $settledCount }})
+          </button>
+          <button type="button" onclick="filterSettledLedger('unsettled', this)" class="settled-filter-btn px-3 py-1 rounded-lg text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200 cursor-pointer">
+            Unsettled ({{ $unsettledCount }})
+          </button>
+        </div>
       </div>
 
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-xs">
+      <div class="overflow-x-auto p-3 sm:p-4">
+        <table class="w-full text-left border-collapse text-xs border border-slate-200">
           <thead>
-            <tr class="bg-slate-50/80 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-              <th class="py-3 px-3 text-center w-10">SL</th>
-              <th class="py-3 px-3">Date &amp; Time</th>
-              <th class="py-3 px-3">Department / Domain</th>
-              <th class="py-3 px-3">Reference #</th>
-              <th class="py-3 px-3">Party / Guest / Vendor</th>
-              <th class="py-3 px-3">Category / Details</th>
-              <th class="py-3 px-3 text-center">Payment Mode</th>
-              <th class="py-3 px-3 text-right">Inflow (+)</th>
-              <th class="py-3 px-3 text-right">Outflow (&minus;)</th>
+            <tr class="bg-slate-100/80 text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+              <th class="py-2.5 px-3 border border-slate-200 text-center w-10">SL</th>
+              <th class="py-2.5 px-3 border border-slate-200">Source</th>
+              <th class="py-2.5 px-3 border border-slate-200">Ref / Folio #</th>
+              <th class="py-2.5 px-3 border border-slate-200">Guest / Party</th>
+              <th class="py-2.5 px-3 border border-slate-200">Date / Period</th>
+              <th class="py-2.5 px-3 border border-slate-200 text-right">Total Bill</th>
+              <th class="py-2.5 px-3 border border-slate-200 text-right">Paid / Settled</th>
+              <th class="py-2.5 px-3 border border-slate-200 text-right">Balance Due</th>
+              <th class="py-2.5 px-3 border border-slate-200 text-center">Status</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-100">
-            @php
-              $totInflow = 0;
-              $totOutflow = 0;
-            @endphp
-            @forelse($unifiedReceipts as $idx => $r)
-              @php
-                if ($r['is_inflow']) $totInflow += $r['amount'];
-                else $totOutflow += $r['amount'];
-              @endphp
-              <tr class="hover:bg-slate-50/60 transition-colors">
-                <td class="py-3 px-3 text-center font-bold text-slate-400 font-mono">{{ $idx + 1 }}</td>
-                <td class="py-3 px-3 text-slate-500 whitespace-nowrap">{{ $r['date_time'] }}</td>
-                <td class="py-3 px-3">
-                  @if($r['type'] === 'Front Office')
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80">
-                      <i class="fa-solid fa-hotel"></i> Front Office
-                    </span>
-                  @elseif($r['type'] === 'POS Sales')
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-cyan-50 text-cyan-700 border border-cyan-200/80">
-                      <i class="fa-solid fa-utensils"></i> Restaurant POS
-                    </span>
+          <tbody>
+            @forelse($settledItems as $idx => $si)
+              <tr class="settled-row hover:bg-slate-50/70" data-state="{{ $si['is_settled'] ? 'settled' : 'unsettled' }}">
+                <td class="py-2.5 px-3 border border-slate-200 text-center font-mono text-slate-500">{{ $idx + 1 }}</td>
+                <td class="py-2.5 px-3 border border-slate-200 font-bold text-slate-800 whitespace-nowrap">{{ $si['source'] }}</td>
+                <td class="py-2.5 px-3 border border-slate-200 font-mono font-bold text-indigo-700 whitespace-nowrap">{{ $si['ref'] }}</td>
+                <td class="py-2.5 px-3 border border-slate-200 font-semibold text-slate-800">{{ $si['party'] }}</td>
+                <td class="py-2.5 px-3 border border-slate-200 text-slate-500 whitespace-nowrap">{{ $si['date'] }}</td>
+                <td class="py-2.5 px-3 border border-slate-200 text-right font-mono font-bold text-slate-900 whitespace-nowrap">₹ {{ number_format($si['total'], 2) }}</td>
+                <td class="py-2.5 px-3 border border-slate-200 text-right font-mono font-bold text-emerald-700 whitespace-nowrap">₹ {{ number_format($si['paid'], 2) }}</td>
+                <td class="py-2.5 px-3 border border-slate-200 text-right font-mono font-black whitespace-nowrap {{ $si['due'] > 0 ? 'text-rose-600' : 'text-slate-400' }}">₹ {{ number_format($si['due'], 2) }}</td>
+                <td class="py-2.5 px-3 border border-slate-200 text-center whitespace-nowrap">
+                  @if($si['is_settled'])
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Settled</span>
                   @else
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200/80">
-                      <i class="fa-solid fa-boxes-stacked"></i> Store Purchase
-                    </span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">Unsettled</span>
                   @endif
-                </td>
-                <td class="py-3 px-3 font-mono font-bold text-indigo-700 text-xs">{{ $r['ref_no'] }}</td>
-                <td class="py-3 px-3 font-bold text-slate-900">{{ $r['party'] }}</td>
-                <td class="py-3 px-3 text-slate-600">{{ $r['category'] }}</td>
-                <td class="py-3 px-3 text-center whitespace-nowrap">
-                  @php
-                    $mUpper = strtoupper($r['mode']);
-                  @endphp
-                  @if(str_contains($mUpper, 'CASH'))
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
-                      <i class="fa-solid fa-money-bill-wave"></i> Cash
-                    </span>
-                  @elseif(str_contains($mUpper, 'UPI') || str_contains($mUpper, 'GPAY'))
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80">
-                      <i class="fa-solid fa-qrcode"></i> UPI
-                    </span>
-                  @elseif(str_contains($mUpper, 'CARD'))
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200/80">
-                      <i class="fa-solid fa-credit-card"></i> Card
-                    </span>
-                  @elseif(str_contains($mUpper, 'BANK') || str_contains($mUpper, 'NEFT'))
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-cyan-50 text-cyan-700 border border-cyan-200/80">
-                      <i class="fa-solid fa-landmark"></i> Bank
-                    </span>
-                  @else
-                    <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-700">{{ $r['mode'] }}</span>
-                  @endif
-                </td>
-                <td class="py-3 px-3 text-right font-mono font-bold text-emerald-700">
-                  {{ $r['is_inflow'] ? '₹ ' . number_format($r['amount'], 2) : '-' }}
-                </td>
-                <td class="py-3 px-3 text-right font-mono font-bold text-rose-600">
-                  {{ !$r['is_inflow'] ? '₹ ' . number_format($r['amount'], 2) : '-' }}
                 </td>
               </tr>
             @empty
-              <tr>
-                <td colspan="9" class="py-8 text-center text-slate-400 font-medium">
-                  No financial transactions recorded for this period.
-                </td>
-              </tr>
+              <tr><td colspan="9" class="py-10 text-center text-slate-400">No settled or unsettled records found for this period.</td></tr>
             @endforelse
           </tbody>
-          @if(count($unifiedReceipts) > 0)
-            <tfoot>
-              <tr class="bg-slate-50 font-bold border-t-2 border-slate-200 text-xs text-slate-700">
-                <td colspan="7" class="py-3 px-3 text-right uppercase tracking-wider text-[11px] text-slate-500">Total Reconciled Cash Flow:</td>
-                <td class="py-3 px-3 text-right font-mono font-black text-emerald-700 text-sm">
-                  ₹ {{ number_format($totInflow, 2) }}
-                </td>
-                <td class="py-3 px-3 text-right font-mono font-black text-rose-600 text-sm">
-                  &minus; ₹ {{ number_format($totOutflow, 2) }}
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 5: COMPANY SETTLED & UNSETTLED LEDGER -->
+    <div id="tab-company-settled" class="acc-tab-pane hidden">
+      <div class="px-6 py-4 bg-slate-50/80 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="text-xs font-extrabold text-slate-900">Company Settled &amp; Unsettled Details</h3>
+          <p class="text-[11px] text-slate-500 font-medium mt-0.5">Corporate / Company guest folios with settled vs pending balances</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="filterCompanySettledLedger('all', this)" class="company-settled-filter-btn px-3 py-1 rounded-lg text-[11px] font-bold bg-slate-900 text-white cursor-pointer">
+              All ({{ count($companyItems) }})
+            </button>
+            <button type="button" onclick="filterCompanySettledLedger('settled', this)" class="company-settled-filter-btn px-3 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-pointer">
+              Settled ({{ $companySettledCount }})
+            </button>
+            <button type="button" onclick="filterCompanySettledLedger('unsettled', this)" class="company-settled-filter-btn px-3 py-1 rounded-lg text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200 cursor-pointer">
+              Unsettled ({{ $companyUnsettledCount }})
+            </button>
+          </div>
+          <a href="{{ route('accounts.export', array_merge(request()->query(), ['scope' => 'company'])) }}"
+             class="inline-flex items-center gap-1.5 h-8 px-3 text-[11px] font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition-all shadow-2xs">
+            <i class="fa-solid fa-file-excel text-emerald-600"></i> Export Company Excel
+          </a>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto p-3 sm:p-4">
+        <table class="w-full text-left border-collapse text-xs border border-slate-200">
+          <thead>
+            <tr class="bg-slate-100/80 text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+              <th class="py-2.5 px-3 border border-slate-200 text-center w-10">SL</th>
+              <th class="py-2.5 px-3 border border-slate-200">Company Name</th>
+              <th class="py-2.5 px-3 border border-slate-200">Booking / Folio #</th>
+              <th class="py-2.5 px-3 border border-slate-200">Guest</th>
+              <th class="py-2.5 px-3 border border-slate-200">Room</th>
+              <th class="py-2.5 px-3 border border-slate-200">Stay Dates</th>
+              <th class="py-2.5 px-3 border border-slate-200 text-right">Grand Bill</th>
+              <th class="py-2.5 px-3 border border-slate-200 text-right">Paid</th>
+              <th class="py-2.5 px-3 border border-slate-200 text-right">Balance Due</th>
+              <th class="py-2.5 px-3 border border-slate-200 text-center">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @forelse($companyItems as $idx => $ci)
+              <tr class="company-settled-row hover:bg-slate-50/70" data-state="{{ $ci['is_settled'] ? 'settled' : 'unsettled' }}">
+                <td class="py-2.5 px-3 border border-slate-200 text-center font-mono text-slate-500">{{ $idx + 1 }}</td>
+                <td class="py-2.5 px-3 border border-slate-200 font-extrabold text-amber-800 whitespace-nowrap">{{ $ci['company_name'] }}</td>
+                <td class="py-2.5 px-3 border border-slate-200 font-mono font-bold text-indigo-700 whitespace-nowrap">{{ $ci['booking_number'] }} / {{ $ci['folio_number'] }}</td>
+                <td class="py-2.5 px-3 border border-slate-200 font-semibold text-slate-800">{{ $ci['guest_name'] }}</td>
+                <td class="py-2.5 px-3 border border-slate-200 font-mono text-slate-600 whitespace-nowrap">{{ $ci['room_number'] }}</td>
+                <td class="py-2.5 px-3 border border-slate-200 text-slate-500 whitespace-nowrap">{{ $ci['checkin_date'] }} - {{ $ci['checkout_date'] }}</td>
+                <td class="py-2.5 px-3 border border-slate-200 text-right font-mono font-bold text-slate-900 whitespace-nowrap">₹ {{ number_format($ci['total_bill'], 2) }}</td>
+                <td class="py-2.5 px-3 border border-slate-200 text-right font-mono font-bold text-emerald-700 whitespace-nowrap">₹ {{ number_format($ci['paid_amount'], 2) }}</td>
+                <td class="py-2.5 px-3 border border-slate-200 text-right font-mono font-black whitespace-nowrap {{ $ci['remaining_amount'] > 0 ? 'text-rose-600' : 'text-slate-400' }}">₹ {{ number_format($ci['remaining_amount'], 2) }}</td>
+                <td class="py-2.5 px-3 border border-slate-200 text-center whitespace-nowrap">
+                  @if($ci['is_settled'])
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Settled</span>
+                  @else
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">Unsettled</span>
+                  @endif
                 </td>
               </tr>
-              <tr class="bg-slate-100/70 border-t border-slate-200 font-black text-xs text-slate-900">
-                <td colspan="7" class="py-3 px-3 text-right uppercase tracking-wider text-[11px]">NET SURPLUS / CASH POSITION:</td>
-                <td colspan="2" class="py-3 px-3 text-right font-mono text-base font-black {{ ($totInflow - $totOutflow) >= 0 ? 'text-emerald-700' : 'text-rose-700' }}">
-                  ₹ {{ number_format($totInflow - $totOutflow, 2) }}
-                </td>
-              </tr>
-            </tfoot>
-          @endif
+            @empty
+              <tr><td colspan="10" class="py-10 text-center text-slate-400">No company settled or unsettled records found for this period.</td></tr>
+            @endforelse
+          </tbody>
         </table>
       </div>
     </div>
@@ -909,7 +805,6 @@
 
   </div>
 </main>
-
 <!-- PRINTABLE CONTAINER (Only visible during print) -->
 <div id="printable-accounts-area" class="hidden print:block">
   <div class="p-6 text-black font-sans">
@@ -1003,6 +898,38 @@
     }
     const pane = document.getElementById(tabId);
     if (pane) pane.classList.remove('hidden');
+  }
+
+  function filterSettledLedger(state, btn) {
+    document.querySelectorAll('.settled-filter-btn').forEach(b => {
+      b.className = 'settled-filter-btn px-3 py-1 rounded-lg text-[11px] font-bold bg-white text-slate-600 border border-slate-200 cursor-pointer';
+    });
+    if (btn) {
+      btn.className = 'settled-filter-btn px-3 py-1 rounded-lg text-[11px] font-bold bg-slate-900 text-white cursor-pointer';
+    }
+    document.querySelectorAll('.settled-row').forEach(row => {
+      if (state === 'all' || row.dataset.state === state) {
+        row.style.display = '';
+      } else {
+        row.style.display = 'none';
+      }
+    });
+  }
+
+  function filterCompanySettledLedger(state, btn) {
+    document.querySelectorAll('.company-settled-filter-btn').forEach(b => {
+      b.className = 'company-settled-filter-btn px-3 py-1 rounded-lg text-[11px] font-bold bg-white text-slate-600 border border-slate-200 cursor-pointer';
+    });
+    if (btn) {
+      btn.className = 'company-settled-filter-btn px-3 py-1 rounded-lg text-[11px] font-bold bg-slate-900 text-white cursor-pointer';
+    }
+    document.querySelectorAll('.company-settled-row').forEach(row => {
+      if (state === 'all' || row.dataset.state === state) {
+        row.style.display = '';
+      } else {
+        row.style.display = 'none';
+      }
+    });
   }
 </script>
 @endpush

@@ -402,7 +402,7 @@
         </div>
 
         <!-- Settlement & Checkout Action Card -->
-        @if($isCheckedOut)
+        @if($isCheckedOut && $isSettled)
           <div class="bg-slate-800 text-white rounded-2xl p-4 shadow-xs text-center space-y-2">
             <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-extrabold">
               <i class="fa-solid fa-circle-check"></i> Guest Checked Out
@@ -443,13 +443,19 @@
               </div>
             </div>
 
-            <div>
-              <label class="block text-[10px] font-extrabold text-slate-500 uppercase mb-1">Payment Mode</label>
-              <select id="fv-settle-mode" class="w-full h-9 px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:border-emerald-600">
-                @foreach($paymentModes as $pm)
-                  <option value="{{ $pm->id }}">{{ $pm->name }}</option>
-                @endforeach
-              </select>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[10px] font-extrabold text-slate-500 uppercase mb-1">Payment Mode</label>
+                <select id="fv-settle-mode" class="w-full h-9 px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:border-emerald-600">
+                  @foreach($paymentModes as $pm)
+                    <option value="{{ $pm->id }}">{{ $pm->name }}</option>
+                  @endforeach
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-extrabold text-slate-500 uppercase mb-1">Settlement Date</label>
+                <input type="date" id="fv-settle-date" value="{{ date('Y-m-d') }}" class="w-full h-9 px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:border-emerald-600">
+              </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -463,10 +469,12 @@
               </div>
             </div>
 
-            <label class="flex items-center gap-2 p-2.5 rounded-xl bg-rose-50/80 border border-rose-200 cursor-pointer text-xs font-bold text-rose-800">
-              <input type="checkbox" id="fv-auto-checkout" class="accent-rose-600 w-4 h-4 cursor-pointer">
-              <span>Check-out guest immediately after settlement</span>
-            </label>
+            @if(!$isCheckedOut)
+              <label class="flex items-center gap-2 p-2.5 rounded-xl bg-rose-50/80 border border-rose-200 cursor-pointer text-xs font-bold text-rose-800">
+                <input type="checkbox" id="fv-auto-checkout" class="accent-rose-600 w-4 h-4 cursor-pointer">
+                <span>Check-out guest immediately after settlement</span>
+              </label>
+            @endif
 
             <button type="button" id="fv-btn-settle" onclick="submitPageSettlement({{ $folio['id'] }}, {{ $netBalance }})" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-extrabold text-xs sm:text-sm shadow-sm transition-all cursor-pointer flex items-center justify-center gap-2">
               <i class="fa-solid fa-check-double"></i>
@@ -648,6 +656,7 @@
         body: JSON.stringify({
           amount: amount,
           payment_mode_id: modeId,
+          settlement_date: document.getElementById('fv-settle-date')?.value || '',
           transaction_reference: txn,
           remarks: remarks,
           auto_checkout: autoCheckout,

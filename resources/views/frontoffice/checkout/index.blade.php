@@ -41,7 +41,14 @@
             @endif
           </div>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
+        <div class="flex items-center gap-2 shrink-0 flex-wrap">
+          <button type="button"
+                  onclick="exportCheckoutExcel()"
+                  class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-xs font-extrabold shadow-2xs transition-all cursor-pointer active:scale-[0.98]"
+                  title="Export filtered checkout list to Excel">
+            <i class="fa-solid fa-file-excel text-emerald-600"></i>
+            <span>Export Excel</span>
+          </button>
           <button type="button"
                   id="btn-print-all-checkouts"
                   onclick="printAllCheckoutsReport()"
@@ -3483,6 +3490,12 @@
   }
 
   // Direct Black & White Document Print for All Checkouts & Staff
+  function exportCheckoutExcel() {
+    const url = new URL(window.location.href);
+    url.searchParams.set('export', 'excel');
+    window.location.href = url.toString();
+  }
+
   async function printAllCheckoutsReport() {
     const btn = document.getElementById('btn-print-all-checkouts');
     if (btn) btn.disabled = true;

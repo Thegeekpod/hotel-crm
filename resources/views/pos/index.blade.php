@@ -256,18 +256,18 @@
               <span id="sess-room-line" class="font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200">Room --</span>
             </div>
 
-            <div class="grid grid-cols-3 gap-2 pt-1">
+            <div id="sess-actions-grid" class="grid grid-cols-4 gap-2 pt-1">
               <button type="button" onclick="openRunningKotsModal()" class="h-8.5 text-[11px] font-bold text-amber-900 bg-white hover:bg-amber-100 border border-amber-300 rounded-xl transition-colors flex items-center justify-center gap-1 cursor-pointer" title="View Active KOTs">
                 <i class="fa-solid fa-list-check text-amber-600"></i> KOTs
               </button>
               <button type="button" id="btn-sess-shift" onclick="openShiftTableModal()" class="h-8.5 text-[11px] font-bold text-blue-900 bg-blue-50 hover:bg-blue-100 border border-blue-300 rounded-xl transition-colors flex items-center justify-center gap-1 cursor-pointer" title="Shift Table">
                 <i class="fa-solid fa-arrows-split-up-and-left text-blue-600"></i> Shift
               </button>
+              <button type="button" id="btn-sess-bill-print" onclick="printRunningSessionBill()" class="hidden h-8.5 text-[11px] font-bold text-indigo-900 bg-indigo-50 hover:bg-indigo-100 border border-indigo-300 rounded-xl transition-colors items-center justify-center gap-1 cursor-pointer" title="Print Running Bill">
+                <i class="fa-solid fa-print text-indigo-600"></i> Bill Print
+              </button>
               <button type="button" id="btn-sess-settle" onclick="openTableSettleModal()" class="h-8.5 text-[11px] font-black text-white bg-linear-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 rounded-xl shadow-xs transition-all flex items-center justify-center gap-1 cursor-pointer" title="Settle Bill">
                 <i class="fa-solid fa-receipt"></i> Settle
-              </button>
-              <button type="button" id="btn-sess-bill-print" onclick="printRunningRoomBill()" class="hidden h-8.5 text-[11px] font-bold text-blue-900 bg-blue-50 hover:bg-blue-100 border border-blue-300 rounded-xl transition-colors items-center justify-center gap-1 cursor-pointer" title="Print Running Room Bill">
-                <i class="fa-solid fa-print text-blue-600"></i> Bill Print
               </button>
               <button type="button" id="btn-sess-generate-bill" onclick="openRoomSettleModal()" class="hidden h-8.5 text-[11px] font-black text-white bg-linear-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 rounded-xl shadow-xs transition-all items-center justify-center gap-1 cursor-pointer" title="Generate Single RMF Bill">
                 <i class="fa-solid fa-file-invoice-dollar"></i> Generate Bill
@@ -2108,6 +2108,7 @@
     const box = document.getElementById('active-table-session-box');
     if (!box) return;
 
+    const actionsGrid = document.getElementById('sess-actions-grid');
     const btnShift = document.getElementById('btn-sess-shift');
     const btnSettle = document.getElementById('btn-sess-settle');
     const btnBillPrint = document.getElementById('btn-sess-bill-print');
@@ -2121,6 +2122,7 @@
       document.getElementById('sess-kot-count-badge').textContent = `${sess.kots_count} KOT${sess.kots_count > 1 ? 's' : ''} Active`;
       document.getElementById('sess-running-subtotal').textContent = '₹ ' + Math.round(Number(sess.net_total || sess.total_amount || 0)).toLocaleString('en-IN');
 
+      if (actionsGrid) actionsGrid.className = 'grid grid-cols-3 gap-2 pt-1';
       if (btnShift) btnShift.classList.add('hidden');
       if (btnSettle) btnSettle.classList.add('hidden');
       if (btnBillPrint) { btnBillPrint.classList.remove('hidden'); btnBillPrint.classList.add('flex'); }
@@ -2149,9 +2151,10 @@
     }
 
     activeSessionMode = 'table';
+    if (actionsGrid) actionsGrid.className = 'grid grid-cols-4 gap-2 pt-1';
     if (btnShift) btnShift.classList.remove('hidden');
     if (btnSettle) btnSettle.classList.remove('hidden');
-    if (btnBillPrint) { btnBillPrint.classList.add('hidden'); btnBillPrint.classList.remove('flex'); }
+    if (btnBillPrint) { btnBillPrint.classList.remove('hidden'); btnBillPrint.classList.add('flex'); }
     if (btnGenBill) { btnGenBill.classList.add('hidden'); btnGenBill.classList.remove('flex'); }
 
     box.style.display = 'block';
@@ -3056,6 +3059,58 @@
     if (document.getElementById('settle-gst-rate-val')) document.getElementById('settle-gst-rate-val').textContent = gstRate;
     if (document.getElementById('settle-tax-val')) document.getElementById('settle-tax-val').textContent = '₹ ' + taxAmt.toLocaleString('en-IN');
     document.getElementById('settle-grand-total-val').textContent = '₹ ' + grandTotal.toLocaleString('en-IN');
+  }
+
+  function printRunningSessionBill() {
+    if (activeSessionMode === 'room') {
+      return printRunningRoomBill();
+    }
+    return printRunningTableBill();
+  }
+
+  function printRunningTableBill() {
+    if (!selectedTableId || !tableSessions[selectedTableId]) {
+      alert('No active KOTs found for this table.');
+      return;
+    }
+    const sess = tableSessions[selectedTableId];
+    const subtotalRounded = Math.round(Number(sess.subtotal || 0));
+    const discAmt = Math.round(Number(sess.discount_amount || 0));
+    const taxableSubtotal = Math.max(0, Math.round(subtotalRounded - discAmt));
+    const gstRate = parseFloat(sess.gst_rate || 5);
+    const taxAmt = Math.round((taxableSubtotal * gstRate) / 100);
+    const grossTotal = Math.round(taxableSubtotal + taxAmt);
+    const univ = getUniversalDiscount(grossTotal);
+    const uAmt = univ.amount > 0 ? univ.amount : Math.round(Number(sess.universal_discount_amount || 0));
+    const grandTotal = Math.max(0, Math.round(grossTotal - uAmt));
+
+    showKotModal({
+      order_number: `PREVIEW-RF-${sess.table_number || selectedTableId}`,
+      order_type: sess.order_type || currentOrderType || 'Table Dine-in',
+      table_number: sess.table_number || null,
+      room_number: sess.room_number || null,
+      customer_name: sess.customer_name || 'Guest',
+      billing_type: 'Running Table Bill (Preview)',
+      is_kot: false,
+      kot_orders: (sess.kots || []).map(k => ({
+        order_number: k.order_number,
+        kot_number: k.order_number,
+        subtotal: k.subtotal || 0,
+        table_number: sess.table_number || null,
+        room_number: sess.room_number || null,
+      })),
+      items: sess.consolidated_items || [],
+      subtotal: subtotalRounded,
+      discount_type: sess.discount_type || 'percentage',
+      discount_percentage: sess.discount_percentage || 0,
+      discount_amount: discAmt,
+      universal_discount_type: univ.amount > 0 ? univ.type : (sess.universal_discount_type || 'percentage'),
+      universal_discount_value: univ.amount > 0 ? univ.value : (sess.universal_discount_value || 0),
+      universal_discount_amount: uAmt,
+      tax_percentage: gstRate,
+      tax_amount: taxAmt,
+      total_amount: grandTotal,
+    });
   }
 
   function printRunningRoomBill() {

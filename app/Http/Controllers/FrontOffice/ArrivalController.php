@@ -110,7 +110,7 @@ class ArrivalController extends Controller
         // Order chronologically by arrival date, then by ID
         $query->orderBy('reserve_date', 'asc')->orderBy('id', 'asc');
 
-        if ($request->filled('status') && $request->status !== 'All') {
+        if ($request->filled('status') && strtolower((string)$request->status) !== 'all') {
             $query->where('status', $request->status);
         }
 
@@ -158,6 +158,76 @@ class ArrivalController extends Controller
                 $g->status = 'Settlement Done';
                 $g->save();
             }
+        }
+
+        // Filter-wise Excel Export (.xlsx)
+        if ($request->query('export') === 'excel') {
+            $rows = [];
+            foreach ($guests as $idx => $g) {
+                $guestModel = $g->guest;
+                $titleName = $guestModel?->title?->name ? $guestModel->title->name . ' ' : '';
+                $guestName = trim($titleName . ($guestModel?->guest_name ?? 'Guest'));
+
+                $roomsList = [];
+                if ($g->room) {
+                    $roomsList[] = 'Room ' . $g->room->room_number . ' (' . ($g->room->categoryRelation?->name ?? 'Standard') . ')';
+                } elseif ($g->categoryRelation) {
+                    $roomsList[] = $g->categoryRelation->name . ' (Unassigned)';
+                }
+                foreach ($g->additionalBookings ?? [] as $ab) {
+                    if ($ab->room) {
+                        $roomsList[] = 'Room ' . $ab->room->room_number . ' (' . ($ab->room->categoryRelation?->name ?? 'Standard') . ')';
+                    } elseif ($ab->categoryRelation) {
+                        $roomsList[] = $ab->categoryRelation->name . ' (Unassigned)';
+                    }
+                }
+                $roomsStr = !empty($roomsList) ? implode(', ', $roomsList) : 'Unassigned';
+
+                $nights = 1;
+                if ($g->reserve_date && $g->checkout_date) {
+                    $nights = max(1, (int)\Carbon\Carbon::parse($g->reserve_date)->startOfDay()->diffInDays(\Carbon\Carbon::parse($g->checkout_date)->startOfDay(), false));
+                }
+
+                $compName = $g->company?->name ?? $g->new_company_name ?? ($g->company_name ?? '-');
+                $rows[] = [
+                    $idx + 1,
+                    $g->reserve_id ?? '-',
+                    $g->settle_number ?: ($g->folio_number ?? '-'),
+                    $guestName,
+                    $guestModel?->mobile ?? '-',
+                    $guestModel?->email ?? '-',
+                    $guestModel?->city ?? '-',
+                    $g->registrationType?->name ?? 'Walk-in',
+                    $compName ?: '-',
+                    $roomsStr,
+                    $g->plan_name ?: ($g->plan?->plan_name ?? 'EP'),
+                    $g->reserve_date ? \Carbon\Carbon::parse($g->reserve_date)->format('d M Y') : '-',
+                    $g->checkout_date ? \Carbon\Carbon::parse($g->checkout_date)->format('d M Y') : '-',
+                    $nights,
+                    round((float)($g->payable_amount ?? 0), 2),
+                    round((float)($g->advance_amount ?? 0), 2),
+                    round((float)($g->balance ?? 0), 2),
+                    $g->status ?? 'Confirmed',
+                    $g->remarks ?? '',
+                ];
+            }
+
+            $dateLabel = $selectedDate === 'all' ? 'All Upcoming Arrivals' : ('Arrival Date: ' . \Carbon\Carbon::parse($selectedDate)->format('d M Y'));
+            $statusLabel = ($request->filled('status') && strtolower((string)$request->status) !== 'all') ? ('Status: ' . $request->status) : 'Status: All';
+            $searchLabel = $request->filled('search') ? ('Search: ' . trim((string)$request->search)) : '';
+            $subtitle = implode(' | ', array_filter([$dateLabel, $statusLabel, $searchLabel]));
+            $fileSlug = $selectedDate === 'all' ? 'all' : $selectedDate;
+
+            return \App\Support\ExcelExportHelper::downloadXls(
+                "arrivals_list_{$fileSlug}_" . date('Ymd_His') . '.xlsx',
+                'HOTEL SAGAR SONNET — ARRIVALS LIST',
+                $subtitle,
+                [[
+                    'heading' => 'Filtered Arrivals (' . count($rows) . ' records)',
+                    'headers' => ['#', 'Reserve ID', 'Folio No', 'Guest Name', 'Mobile', 'Email', 'City', 'Guest Type', 'Company', 'Room / Category', 'Meal Plan', 'Arrival Date', 'Checkout Date', 'Nights', 'Payable (₹)', 'Advance (₹)', 'Balance (₹)', 'Status', 'Remarks'],
+                    'rows' => $rows,
+                ]]
+            );
         }
 
         // Calculate statistics
@@ -468,8 +538,33 @@ class ArrivalController extends Controller
             'booking_id' => $booking->id,
             'reserve_id' => $masterBooking->reserve_id,
             'folio_number' => $masterBooking->settle_number ?: $masterBooking->folio_number,
+            'guest_id' => $booking->guest_id,
             'guest_name' => $booking->guest?->guest_name ?? 'Guest',
             'mobile' => $booking->guest?->mobile ?? '',
+            'registration_type_id' => $booking->registration_type_id,
+            'registration_type_name' => $booking->registrationType?->name ?? '',
+            'registration_types' => \App\Models\RegistrationType::where('status', 'Active')->get(['id', 'name']),
+            'company_id' => $masterBooking->company_id,
+            'companies' => \App\Models\Company::where('status', 'Active')->get(['id', 'name', 'gstin', 'discount_type', 'discount_value', 'food_discount', 'food_value']),
+            'new_company_name' => $masterBooking->new_company_name ?? '',
+            'new_company_address' => $masterBooking->new_company_address ?? '',
+            'new_company_gstin' => $masterBooking->new_company_gstin ?? '',
+            'new_company_phone' => $masterBooking->new_company_phone ?? '',
+            'food_discount' => $masterBooking->food_discount ?? 'percentage',
+            'food_value' => (float)($masterBooking->food_value ?? 0),
+            'food_advance' => (float)($masterBooking->food_advance ?? 0),
+            'has_gst' => (bool)$masterBooking->has_gst,
+            'company_name' => $masterBooking->company_name ?? '',
+            'company_gst' => $masterBooking->company_gst ?? '',
+            'company_address' => $masterBooking->company_address ?? '',
+            'regular_guests' => \App\Models\Guest::with(['title', 'idCardType'])
+                ->where(function ($q) use ($booking) {
+                    $q->whereHas('bookings.registrationType', fn($rq) => $rq->where('name', 'like', '%Regular%'))
+                      ->orWhere('id', $booking->guest_id);
+                })
+                ->latest('id')
+                ->limit(100)
+                ->get(['id', 'title_id', 'guest_name', 'mobile', 'email', 'id_card_type_id', 'id_card_number', 'has_privilege_card', 'privilege_card_no']),
             'id_card_type_id' => $booking->guest?->id_card_type_id,
             'id_card_type_name' => $booking->guest?->idCardType?->name ?? '',
             'id_card_number' => $booking->guest?->id_card_number ?? '',
@@ -542,6 +637,24 @@ class ArrivalController extends Controller
             'privilege_food_discount_value' => 'nullable|numeric|min:0',
             'id_card_type_id' => 'nullable|exists:id_card_types,id',
             'id_card_number' => 'nullable|string|max:100',
+            'guest_id' => 'nullable|exists:guests,id',
+            'registration_type_id' => 'nullable|exists:registration_types,id',
+            'company_id' => 'nullable|string|max:50',
+            'new_company_name' => 'nullable|string|max:191',
+            'new_company_address' => 'nullable|string|max:500',
+            'new_company_gstin' => 'nullable|string|max:50',
+            'new_company_phone' => 'nullable|string|max:50',
+            'new_company_discount_type' => 'nullable|string|in:percentage,amount',
+            'new_company_discount_value' => 'nullable|numeric|min:0',
+            'new_company_food_discount' => 'nullable|string|in:percentage,amount',
+            'new_company_food_value' => 'nullable|numeric|min:0',
+            'food_discount' => 'nullable|string|in:percentage,amount',
+            'food_value' => 'nullable|numeric|min:0',
+            'food_advance' => 'nullable|numeric|min:0',
+            'has_gst' => 'nullable|boolean',
+            'company_name' => 'nullable|string|max:191',
+            'company_gst' => 'nullable|string|max:50',
+            'company_address' => 'nullable|string|max:500',
         ]);
 
         $booking = Booking::with(['room', 'guest', 'plan', 'primaryBooking', 'additionalBookings', 'categoryRelation'])->findOrFail($id);
@@ -668,6 +781,66 @@ class ArrivalController extends Controller
 
             // Update master billing values if this is the primary booking
             if ($booking->primary_booking_id === null) {
+                if (!empty($validated['guest_id']) && (int)$validated['guest_id'] !== (int)$booking->guest_id) {
+                    $booking->guest_id = (int)$validated['guest_id'];
+                    $booking->load('guest');
+                }
+                if ($request->filled('registration_type_id')) {
+                    $booking->registration_type_id = $validated['registration_type_id'];
+                }
+                if ($request->has('company_id') || $request->filled('new_company_name')) {
+                    $rawCompanyId = $request->input('company_id');
+                    if ($rawCompanyId === 'new' || ($request->filled('new_company_name') && !$rawCompanyId)) {
+                        $newCompId = null;
+                        if ($request->filled('new_company_name')) {
+                            $newComp = \App\Models\Company::create([
+                                'name' => $validated['new_company_name'],
+                                'address' => $validated['new_company_address'] ?? null,
+                                'gstin' => $validated['new_company_gstin'] ?? null,
+                                'phone' => $validated['new_company_phone'] ?? null,
+                                'discount_type' => $validated['new_company_discount_type'] ?? 'percentage',
+                                'discount_value' => (float)($validated['new_company_discount_value'] ?? 0),
+                                'food_discount' => $validated['new_company_food_discount'] ?? ($validated['food_discount'] ?? 'percentage'),
+                                'food_value' => (float)($validated['new_company_food_value'] ?? ($validated['food_value'] ?? 0)),
+                                'status' => 'Active',
+                            ]);
+                            $newCompId = $newComp->id;
+                        }
+                        $booking->company_id = $newCompId;
+                        $booking->new_company_name = $validated['new_company_name'] ?? null;
+                        $booking->new_company_address = $validated['new_company_address'] ?? null;
+                        $booking->new_company_gstin = $validated['new_company_gstin'] ?? null;
+                        $booking->new_company_phone = $validated['new_company_phone'] ?? null;
+                    } elseif (is_numeric($rawCompanyId) && \App\Models\Company::where('id', $rawCompanyId)->exists()) {
+                        $booking->company_id = (int)$rawCompanyId;
+                        $booking->new_company_name = null;
+                        $booking->new_company_address = null;
+                        $booking->new_company_gstin = null;
+                        $booking->new_company_phone = null;
+                    } else {
+                        $booking->company_id = null;
+                        $booking->new_company_name = null;
+                        $booking->new_company_address = null;
+                        $booking->new_company_gstin = null;
+                        $booking->new_company_phone = null;
+                    }
+                }
+                if ($request->has('food_discount')) {
+                    $booking->food_discount = $validated['food_discount'] ?? 'percentage';
+                }
+                if ($request->has('food_value')) {
+                    $booking->food_value = (float)($validated['food_value'] ?? 0);
+                }
+                if ($request->has('food_advance')) {
+                    $booking->food_advance = (float)($validated['food_advance'] ?? 0);
+                }
+                if ($request->has('has_gst')) {
+                    $hasGst = $request->boolean('has_gst');
+                    $booking->has_gst = $hasGst;
+                    $booking->company_name = $hasGst ? ($validated['company_name'] ?? null) : null;
+                    $booking->company_gst = $hasGst ? ($validated['company_gst'] ?? null) : null;
+                    $booking->company_address = $hasGst ? ($validated['company_address'] ?? null) : null;
+                }
                 $booking->total_amount = $grossTotal;
                 $booking->discount_percentage = $discPct;
                 $booking->discount_amount = $discountAmt;
@@ -791,7 +964,7 @@ class ArrivalController extends Controller
             'remarks' => 'nullable|string|max:255',
         ]);
 
-        return DB::transaction(function () use ($validated, $id) {
+        return DB::transaction(function () use ($request, $validated, $id) {
             $booking = Booking::with(['guest', 'payments'])->lockForUpdate()->findOrFail($id);
 
             if (in_array($booking->status, ['Cancelled', 'Checked Out'])) {

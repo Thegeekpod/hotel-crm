@@ -1638,6 +1638,31 @@ class FolioController extends Controller
             return !in_array($b->status, ['Checked Out', 'Cancelled']) && !empty($b->room_id);
         })->pluck('room_id')->unique()->all();
 
+        // If no room is assigned yet, allow extending dates directly without room conflict check
+        if (empty($activeRoomIds)) {
+            $advance = (float)$masterBooking->advance_amount;
+            $settled = (float)Settlement::where('booking_id', $masterBooking->id)->sum('paid_amount');
+            $curPayable = (float)$masterBooking->payable_amount;
+            $curBalance = max(0, round($curPayable - ($advance + $settled), 2));
+
+            return response()->json([
+                'success' => true,
+                'has_rooms' => false,
+                'available' => true,
+                'additional_nights' => $additionalNights,
+                'daily_tariff' => 0,
+                'additional_tariff' => 0,
+                'new_checkout_date' => $newCheckout->toDateString(),
+                'new_checkout_date_fmt' => $newCheckout->format('d M Y'),
+                'estimated_gross' => (float)$masterBooking->total_amount,
+                'estimated_discount' => (float)$masterBooking->discount_amount,
+                'estimated_gst' => (float)$masterBooking->gst_amount,
+                'estimated_payable' => round($curPayable, 2),
+                'estimated_balance' => $curBalance,
+                'message' => "No room assigned yet. Stay dates can be extended directly until {$newCheckout->format('d M Y')}.",
+            ]);
+        }
+
         // Check conflicts for existing rooms in reservation
         $conflicts = Booking::whereIn('room_id', $activeRoomIds)
             ->where('reserve_id', '!=', $masterBooking->reserve_id)
@@ -1695,6 +1720,7 @@ class FolioController extends Controller
 
             return response()->json([
                 'success' => true,
+                'has_rooms' => true,
                 'available' => false,
                 'additional_nights' => $additionalNights,
                 'new_checkout_date' => $newCheckout->toDateString(),
@@ -1750,6 +1776,7 @@ class FolioController extends Controller
 
         return response()->json([
             'success' => true,
+            'has_rooms' => true,
             'available' => true,
             'additional_nights' => $additionalNights,
             'daily_tariff' => $dailyTariff,

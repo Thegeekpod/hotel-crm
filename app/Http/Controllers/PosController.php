@@ -181,7 +181,9 @@ class PosController extends Controller
      */
     public function ordersIndex(Request $request)
     {
-        $query = PosOrder::with(['items', 'room', 'booking.guest', 'parentOrder'])->latest();
+        $query = PosOrder::with(['items', 'room', 'booking.guest', 'parentOrder'])
+            ->where('is_kot', true)
+            ->latest();
 
         // Search
         if ($request->filled('search')) {
@@ -204,15 +206,6 @@ class PosController extends Controller
             $query->where('order_type', $request->type);
         }
 
-        // Document Nature filter (KOT vs Final Bill)
-        if ($request->filled('nature') && $request->nature !== 'all') {
-            if ($request->nature === 'kot') {
-                $query->where('is_kot', true);
-            } elseif ($request->nature === 'bill') {
-                $query->where('is_kot', false);
-            }
-        }
-
         // Status filter
         if ($request->filled('status') && $request->status !== 'all') {
             $query->where('status', $request->status);
@@ -228,13 +221,52 @@ class PosController extends Controller
             $query->whereDate('created_at', $request->date);
         }
 
-        // Calculate summary metrics
-        $totalOrdersCount = PosOrder::count();
-        $totalSales = PosOrder::where('is_kot', false)->where('status', '!=', 'Cancelled')->sum('total_amount');
-        $kitchenActiveCount = PosOrder::whereIn('status', ['Received', 'In Kitchen'])->count();
-        $completedCount = PosOrder::where('status', 'Completed')->count();
-        $cancelledCount = PosOrder::where('status', 'Cancelled')->count();
-        $roomFolioCount = PosOrder::where('billing_type', 'Charged to Room Folio')->where('is_kot', false)->count();
+        // Single Excel Export (Normal all-KOTs or Filter-wise)
+        if ($request->query('export') === 'excel') {
+            $exportOrders = (clone $query)->get();
+            $rows = [];
+            foreach ($exportOrders as $idx => $order) {
+                $dest = $order->order_type === 'Room Dining'
+                    ? ('Room ' . ($order->room_number ?: '-'))
+                    : ($order->order_type === 'Table Dine-in'
+                        ? (($order->table_number ?: 'Table') . ($order->room_number ? ' (Room ' . $order->room_number . ')' : ''))
+                        : ('Takeaway' . ($order->table_number ? ' (' . $order->table_number . ')' : '')));
+                $itemsText = $order->items->map(fn($it) => $it->item_name . ' x' . $it->quantity)->implode(', ');
+                $rows[] = [
+                    $idx + 1,
+                    $order->order_number,
+                    'KOT #' . ($order->kot_sequence ?: 1),
+                    $order->created_at ? $order->created_at->format('d M Y, h:i A') : '-',
+                    $order->order_type ?? '-',
+                    $dest,
+                    $order->customer_name ?: 'Walk-in Guest',
+                    $order->customer_phone ?: '-',
+                    $itemsText ?: '-',
+                    (int)$order->items->sum('quantity'),
+                    $order->status ?? '-',
+                    $order->parentOrder?->order_number ?? '-',
+                ];
+            }
+
+            $filterParts = [];
+            if ($request->filled('date')) $filterParts[] = 'Date: ' . $request->date;
+            if ($request->filled('type') && $request->type !== 'all') $filterParts[] = 'Type: ' . $request->type;
+            if ($request->filled('status') && $request->status !== 'all') $filterParts[] = 'Status: ' . $request->status;
+            if ($request->filled('billing_type') && $request->billing_type !== 'all') $filterParts[] = 'Billing: ' . $request->billing_type;
+            if ($request->filled('search')) $filterParts[] = 'Search: ' . trim($request->search);
+            $subtitle = !empty($filterParts) ? implode(' | ', $filterParts) : 'All KOT Tickets';
+
+            return \App\Support\ExcelExportHelper::downloadXls(
+                'kot_history_' . (!empty($filterParts) ? 'filtered_' : 'all_') . date('Ymd_His') . '.xlsx',
+                'HOTEL SAGAR SONNET — KOT HISTORY',
+                $subtitle,
+                [[
+                    'heading' => 'KOT Tickets (' . count($rows) . ' records)',
+                    'headers' => ['SL', 'KOT #', 'Sequence', 'Date & Time', 'Order Type', 'Destination', 'Guest / Customer', 'Phone', 'Items', 'Total Qty', 'Status', 'Settled Bill #'],
+                    'rows' => $rows,
+                ]]
+            );
+        }
 
         // Backend Pagination
         $perPage = $request->query('per_page', 10);
@@ -245,15 +277,7 @@ class PosController extends Controller
             $orders = $query->paginate($perPage)->withQueryString();
         }
 
-        return view('pos.orders', compact(
-            'orders',
-            'totalOrdersCount',
-            'totalSales',
-            'kitchenActiveCount',
-            'completedCount',
-            'cancelledCount',
-            'roomFolioCount'
-        ));
+        return view('pos.orders', compact('orders'));
     }
 
     /**

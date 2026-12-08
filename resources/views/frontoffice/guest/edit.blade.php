@@ -15,8 +15,8 @@
   $redirectAfterSaveUrl = $rawBack ? $backUrl : route('frontoffice.guest.view', $guest->id);
 @endphp
 
-<main class="flex-1 w-full p-3 sm:p-5 lg:p-6 pms-main-viewport">
-  <div class="max-w-5xl mx-auto flex flex-col gap-5 pms-page-container">
+<main class="flex-1 w-full p-3 sm:p-4 lg:p-5 pb-10 pms-main-viewport">
+  <div class="w-full max-w-7xl mx-auto flex flex-col gap-4 sm:gap-5 pms-page-container">
 
     <!-- Header -->
     <div class="bg-white border border-slate-200/90 rounded-2xl p-4 sm:px-5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -46,155 +46,81 @@
     <!-- Edit Form -->
     <form id="guest-edit-page-form" onsubmit="submitGuestEditPage(event)" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
-      <!-- Left Column: Personal & Contact Details -->
-      <div class="lg:col-span-7 bg-white border border-slate-200/90 rounded-2xl p-5 shadow-2xs space-y-4">
-        <div class="flex items-center gap-2 pb-3 border-b border-slate-100">
-          <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center text-xs">
-            <i class="fa-solid fa-user-pen"></i>
-          </span>
-          <h2 class="text-xs font-black text-slate-800 uppercase tracking-wider m-0">
-            Personal &amp; Contact Information
-          </h2>
-        </div>
-
-        <div class="space-y-3.5 text-xs">
-          <!-- Title + Full Name -->
-          <div class="flex flex-col sm:flex-row gap-3">
-            <div class="sm:w-32 shrink-0">
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Title</label>
-              <select id="ge-title-id" class="w-full h-9.5 px-3 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-indigo-500 focus:outline-none text-xs font-semibold text-slate-800 transition-colors">
-                <option value="">-- Title --</option>
-                @foreach($titles as $t)
-                  <option value="{{ $t->id }}" {{ (string)$guest->title_id === (string)$t->id ? 'selected' : '' }}>{{ $t->name }}</option>
-                @endforeach
-              </select>
-            </div>
-            <div class="flex-1 min-w-0">
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Full Name <span class="text-rose-500">*</span></label>
-              <input type="text" id="ge-guest-name" value="{{ $guest->guest_name }}" required class="w-full h-9.5 px-3 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-indigo-500 focus:outline-none text-xs font-bold text-slate-900 transition-colors">
-            </div>
-          </div>
-
-          <!-- Mobile + Email -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Mobile Number</label>
-              <input type="text" id="ge-mobile" value="{{ $guest->mobile }}" class="w-full h-9.5 px-3 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-indigo-500 focus:outline-none text-xs font-mono font-semibold text-slate-800 transition-colors">
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Email Address</label>
-              <input type="email" id="ge-email" value="{{ $guest->email }}" class="w-full h-9.5 px-3 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-indigo-500 focus:outline-none text-xs text-slate-800 transition-colors">
-            </div>
-          </div>
-
-          <!-- City + Nationality -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">City</label>
-              <input type="text" id="ge-city" value="{{ $guest->city }}" class="w-full h-9.5 px-3 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-indigo-500 focus:outline-none text-xs text-slate-800 transition-colors">
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Nationality</label>
-              <select id="ge-nationality-id" class="w-full h-9.5 px-3 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-indigo-500 focus:outline-none text-xs font-semibold text-slate-800 transition-colors">
-                <option value="">-- Select Nationality --</option>
-                @foreach($nationalities as $nat)
-                  <option value="{{ $nat->id }}" {{ (string)$guest->nationality_id === (string)$nat->id ? 'selected' : '' }}>{{ $nat->name }}</option>
-                @endforeach
-              </select>
-            </div>
-          </div>
-
-          <!-- Full Address -->
-          <div>
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">Full Address</label>
-            <textarea id="ge-address" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-indigo-500 focus:outline-none text-xs text-slate-800 transition-colors resize-none">{{ $guest->guest_address }}</textarea>
-          </div>
-        </div>
-      </div>
-
-      <!-- Right Column: Identity, Privilege, Company & Actions -->
-      <div class="lg:col-span-5 space-y-5">
-
-        <!-- Identity & Privilege Card -->
-        <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-2xs space-y-4">
+      <!-- Left Column: Personal & Contact + Corporate/GST -->
+      <div class="lg:col-span-7 space-y-5 min-w-0">
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-4">
           <div class="flex items-center gap-2 pb-3 border-b border-slate-100">
-            <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs">
-              <i class="fa-solid fa-id-card"></i>
+            <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center text-xs shrink-0">
+              <i class="fa-solid fa-user-pen"></i>
             </span>
             <h2 class="text-xs font-black text-slate-800 uppercase tracking-wider m-0">
-              Identity &amp; Privilege Card
+              Personal &amp; Contact Information
             </h2>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">ID Card Type</label>
-              <select id="ge-id-card-type-id" class="w-full h-9.5 px-3 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-indigo-500 focus:outline-none text-xs font-semibold text-slate-800 transition-colors">
-                <option value="">-- Select ID Type --</option>
-                @foreach($idCardTypes as $idt)
-                  <option value="{{ $idt->id }}" {{ (string)$guest->id_card_type_id === (string)$idt->id ? 'selected' : '' }}>{{ $idt->name }}</option>
-                @endforeach
-              </select>
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">ID Card Number</label>
-              <input type="text" id="ge-id-card-number" value="{{ $guest->id_card_number }}" class="w-full h-9.5 px-3 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-indigo-500 focus:outline-none text-xs font-mono font-semibold text-slate-800 transition-colors">
-            </div>
-          </div>
-
-          @php
-            $existingDocs = is_array($guest->documents) ? $guest->documents : (is_string($guest->documents) ? json_decode($guest->documents, true) : []);
-            if (!is_array($existingDocs)) $existingDocs = [];
-          @endphp
-          <div class="p-3 rounded-xl bg-slate-50/80 border border-slate-200/80 space-y-2.5 text-xs">
-            <label for="ge-id-proof-files" class="block text-[11px] font-bold text-slate-700">
-              <i class="fa-solid fa-cloud-arrow-up text-indigo-500 mr-1"></i> Upload ID Proof (Image / PDF)
-            </label>
-            <input type="file" id="ge-id-proof-files" multiple accept="image/*,.pdf" onchange="previewEditGuestIdProof(this)"
-                   class="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer">
-            <div id="ge-id-proof-preview" class="hidden grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1"></div>
-            @if(count($existingDocs) > 0)
-              <div class="pt-2 border-t border-slate-200/70 space-y-1.5">
-                <div class="text-[10px] font-bold uppercase text-slate-500">Uploaded ID Proof(s):</div>
-                <div class="flex flex-wrap gap-2">
-                  @foreach($existingDocs as $dIdx => $doc)
-                    @php
-                      $dPath = is_array($doc) ? ($doc['path'] ?? ($doc['url'] ?? '')) : $doc;
-                      $dLabel = is_array($doc) ? ($doc['label'] ?? ('Document #' . ($dIdx + 1))) : ('Document #' . ($dIdx + 1));
-                      $dUrl = str_starts_with($dPath, 'http') ? $dPath : asset('storage/' . ltrim($dPath, '/'));
-                    @endphp
-                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px]">
-                      <a href="{{ $dUrl }}" target="_blank" class="font-semibold text-indigo-700 hover:underline truncate max-w-[140px]">{{ $dLabel }}</a>
-                      <label class="inline-flex items-center gap-1 text-rose-600 cursor-pointer text-[10px] font-bold ml-1" title="Check to remove on save">
-                        <input type="checkbox" class="ge-remove-doc-cb accent-rose-600" value="{{ $dPath }}"> Remove
-                      </label>
-                    </div>
+          <div class="space-y-3.5 text-xs">
+            <!-- Title + Full Name -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+              <div class="sm:col-span-4 md:col-span-3">
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Title</label>
+                <select id="ge-title-id" class="w-full h-9.5 px-3 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-indigo-500 focus:outline-none text-xs font-semibold text-slate-800 transition-colors">
+                  <option value="">-- Title --</option>
+                  @foreach($titles as $t)
+                    <option value="{{ $t->id }}" {{ (string)$guest->title_id === (string)$t->id ? 'selected' : '' }}>{{ $t->name }}</option>
                   @endforeach
-                </div>
+                </select>
               </div>
-            @endif
-          </div>
+              <div class="sm:col-span-8 md:col-span-9 min-w-0">
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Full Name <span class="text-rose-500">*</span></label>
+                <input type="text" id="ge-guest-name" value="{{ $guest->guest_name }}" required class="w-full h-9.5 px-3 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-indigo-500 focus:outline-none text-xs font-bold text-slate-900 transition-colors">
+              </div>
+            </div>
 
-          <div class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200/80 space-y-2.5 text-xs">
-            <label class="inline-flex items-center gap-2 cursor-pointer font-bold text-emerald-900">
-              <input type="checkbox" id="ge-has-privilege" {{ $guest->has_privilege_card ? 'checked' : '' }} onchange="document.getElementById('ge-privilege-wrap').classList.toggle('hidden', !this.checked)" class="w-4 h-4 accent-emerald-600 rounded border-emerald-300 cursor-pointer">
-              <span>Has Privilege Card</span>
-            </label>
-            <div id="ge-privilege-wrap" class="{{ $guest->has_privilege_card ? '' : 'hidden' }}">
-              <label class="block text-[11px] font-bold text-emerald-800 mb-1">Privilege Card Number</label>
-              <input type="text" id="ge-privilege-no" value="{{ $guest->privilege_card_no }}" placeholder="Enter privilege card #" class="w-full h-9 px-3 rounded-xl border border-emerald-300 bg-white focus:border-emerald-500 focus:outline-none text-xs font-mono font-bold text-slate-900">
+            <!-- Mobile + Email -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="min-w-0">
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Mobile Number</label>
+                <input type="text" id="ge-mobile" value="{{ $guest->mobile }}" class="w-full h-9.5 px-3 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-indigo-500 focus:outline-none text-xs font-mono font-semibold text-slate-800 transition-colors">
+              </div>
+              <div class="min-w-0">
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Email Address</label>
+                <input type="email" id="ge-email" value="{{ $guest->email }}" class="w-full h-9.5 px-3 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-indigo-500 focus:outline-none text-xs text-slate-800 transition-colors">
+              </div>
+            </div>
+
+            <!-- City + Nationality -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="min-w-0">
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">City</label>
+                <input type="text" id="ge-city" value="{{ $guest->city }}" class="w-full h-9.5 px-3 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-indigo-500 focus:outline-none text-xs text-slate-800 transition-colors">
+              </div>
+              <div class="min-w-0">
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Nationality</label>
+                <select id="ge-nationality-id" class="w-full h-9.5 px-3 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-indigo-500 focus:outline-none text-xs font-semibold text-slate-800 transition-colors">
+                  <option value="">-- Select Nationality --</option>
+                  @foreach($nationalities as $nat)
+                    <option value="{{ $nat->id }}" {{ (string)$guest->nationality_id === (string)$nat->id ? 'selected' : '' }}>{{ $nat->name }}</option>
+                  @endforeach
+                </select>
+              </div>
+            </div>
+
+            <!-- Full Address -->
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Full Address</label>
+              <textarea id="ge-address" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-indigo-500 focus:outline-none text-xs text-slate-800 transition-colors resize-none">{{ $guest->guest_address }}</textarea>
             </div>
           </div>
         </div>
 
-        <!-- Corporate / Company Details -->
-        <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-2xs space-y-3.5 text-xs">
+        <!-- Corporate / Company & GST Details -->
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3.5 text-xs">
           <div class="flex items-center gap-2 pb-3 border-b border-slate-100">
-            <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-xs">
+            <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-xs shrink-0">
               <i class="fa-solid fa-building"></i>
             </span>
             <h2 class="text-xs font-black text-slate-800 uppercase tracking-wider m-0">
-              Corporate / Company Details
+              Corporate / Company &amp; GST Details
             </h2>
           </div>
 
@@ -227,10 +153,197 @@
               <input type="text" id="ge-new-comp-address" value="{{ $guest->new_company_address }}" class="w-full h-9 px-3 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white text-xs">
             </div>
           </div>
+
+          @php
+            $hasGstChecked = (bool)($guest->has_gst || !empty($guest->company_name) || !empty($guest->company_gst));
+          @endphp
+          <div class="p-3 rounded-xl bg-slate-50/80 border border-slate-200/80 space-y-2.5">
+            <label class="inline-flex items-center gap-2 cursor-pointer font-bold text-slate-800">
+              <input type="checkbox" id="ge-has-gst" {{ $hasGstChecked ? 'checked' : '' }} onchange="document.getElementById('ge-gst-fields').classList.toggle('hidden', !this.checked)" class="w-4 h-4 accent-indigo-600 rounded border-slate-300 cursor-pointer">
+              <span>Has GST / Business Details</span>
+            </label>
+            <div id="ge-gst-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 {{ $hasGstChecked ? '' : 'hidden' }}">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Business / Company Name</label>
+                <input type="text" id="ge-gst-company-name" value="{{ $guest->company_name }}" class="w-full h-9 px-3 rounded-xl border border-slate-200 bg-white text-xs">
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">GST Number (GSTIN)</label>
+                <input type="text" id="ge-gst-number" value="{{ $guest->company_gst }}" class="w-full h-9 px-3 rounded-xl border border-slate-200 bg-white text-xs font-mono">
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Business Address</label>
+                <input type="text" id="ge-gst-address" value="{{ $guest->company_address }}" class="w-full h-9 px-3 rounded-xl border border-slate-200 bg-white text-xs">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Identity, ID Proofs, Privilege & Actions -->
+      <div class="lg:col-span-5 space-y-5 min-w-0">
+
+        <!-- Identity & Privilege Card -->
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-2xs space-y-4">
+          <div class="flex items-center gap-2 pb-3 border-b border-slate-100">
+            <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs">
+              <i class="fa-solid fa-id-card"></i>
+            </span>
+            <h2 class="text-xs font-black text-slate-800 uppercase tracking-wider m-0">
+              Identity &amp; Privilege Card
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">ID Card Type</label>
+              <select id="ge-id-card-type-id" class="w-full h-9.5 px-3 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-indigo-500 focus:outline-none text-xs font-semibold text-slate-800 transition-colors">
+                <option value="">-- Select ID Type --</option>
+                @foreach($idCardTypes as $idt)
+                  <option value="{{ $idt->id }}" {{ (string)$guest->id_card_type_id === (string)$idt->id ? 'selected' : '' }}>{{ $idt->name }}</option>
+                @endforeach
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">ID Card Number</label>
+              <input type="text" id="ge-id-card-number" value="{{ $guest->id_card_number }}" class="w-full h-9.5 px-3 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-indigo-500 focus:outline-none text-xs font-mono font-semibold text-slate-800 transition-colors">
+            </div>
+          </div>
+
+          @php
+            $existingDocs = is_array($guest->documents) ? $guest->documents : (is_string($guest->documents) ? json_decode($guest->documents, true) : []);
+            if (!is_array($existingDocs)) $existingDocs = [];
+          @endphp
+          <div class="space-y-3 text-xs">
+            <label for="ge-id-proof-files" class="block border-2 border-dashed border-indigo-200 hover:border-indigo-400 bg-indigo-50/30 hover:bg-indigo-50/60 rounded-xl p-4 text-center cursor-pointer transition-all">
+              <div class="w-9 h-9 mx-auto mb-1.5 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-sm">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+              </div>
+              <div class="text-xs font-extrabold text-indigo-900">Click to Upload ID Proof(s)</div>
+              <div class="text-[10.5px] text-slate-500 font-medium mt-0.5">Supports Images (JPG, PNG, WEBP) &amp; PDF</div>
+              <input type="file" id="ge-id-proof-files" multiple accept="image/*,.pdf" onchange="previewEditGuestIdProof(this)" class="hidden">
+            </label>
+
+            <div id="ge-id-proof-preview" class="hidden grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+
+            @if(count($existingDocs) > 0)
+              <div class="pt-2 border-t border-slate-100 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500">
+                    Uploaded Proofs ({{ count($existingDocs) }})
+                  </span>
+                  <span class="text-[10px] text-slate-400">Click preview to open</span>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                  @foreach($existingDocs as $dIdx => $doc)
+                    @php
+                      $dPath = is_array($doc) ? ($doc['path'] ?? ($doc['url'] ?? '')) : $doc;
+                      $dClean = ltrim((string)$dPath, '/');
+                      $dLabel = is_array($doc) ? ($doc['label'] ?? ('Document #' . ($dIdx + 1))) : ('Document #' . ($dIdx + 1));
+                      $dUrl = str_starts_with($dPath, 'http')
+                        ? $dPath
+                        : ((str_starts_with($dClean, 'uploads/') || file_exists(public_path($dClean)))
+                            ? asset($dClean)
+                            : asset('storage/' . $dClean));
+                      $dExt = strtolower(pathinfo(parse_url($dPath, PHP_URL_PATH) ?: $dPath, PATHINFO_EXTENSION));
+                      $isPdf = ($dExt === 'pdf');
+                    @endphp
+                    <div class="group rounded-xl border border-slate-200 bg-white overflow-hidden shadow-2xs flex flex-col transition-all has-[:checked]:border-rose-400 has-[:checked]:bg-rose-50/40">
+                      <a href="{{ $dUrl }}" target="_blank" class="relative block h-24 bg-slate-50 border-b border-slate-100 overflow-hidden" title="Open {{ $dLabel }}">
+                        @if($isPdf)
+                          <div class="w-full h-full flex flex-col items-center justify-center text-rose-500 gap-1">
+                            <i class="fa-solid fa-file-pdf text-2xl"></i>
+                            <span class="text-[9.5px] font-bold uppercase text-slate-500">PDF Document</span>
+                          </div>
+                        @else
+                          <img src="{{ $dUrl }}" alt="{{ $dLabel }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200">
+                        @endif
+                        <span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-md bg-slate-900/70 text-white text-[9px] font-bold opacity-0 group-hover:opacity-100 transition-opacity">
+                          <i class="fa-solid fa-up-right-from-square"></i> View
+                        </span>
+                      </a>
+                      <div class="p-2 flex items-center justify-between gap-1.5 bg-white">
+                        <a href="{{ $dUrl }}" target="_blank" class="text-[10.5px] font-bold text-slate-700 hover:text-indigo-700 truncate flex-1" title="{{ $dLabel }}">{{ $dLabel }}</a>
+                        <label class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/80 cursor-pointer text-[9.5px] font-extrabold shrink-0" title="Mark to remove on save">
+                          <input type="checkbox" class="ge-remove-doc-cb accent-rose-600 w-3 h-3 cursor-pointer" value="{{ $dPath }}">
+                          <span>Remove</span>
+                        </label>
+                      </div>
+                    </div>
+                  @endforeach
+                </div>
+              </div>
+            @endif
+          </div>
+
+          @php
+            $pm = $guest->privilegeMember;
+            $hasPriv = (bool)($guest->has_privilege_card || !empty($guest->privilege_card_no) || ($pm && $pm->status === 'Active') || $guest->latestBooking?->has_privilege_card || !empty($guest->latestBooking?->privilege_card_no));
+            $privNo = $guest->privilege_card_no ?: ($pm?->privilege_number ?: ($guest->latestBooking?->privilege_card_no ?? ''));
+            $privRoomType = $pm?->room_discount_type ?? 'percentage';
+            $privRoomVal = (float)($pm?->room_discount_value ?? 0);
+            $privFoodType = $pm?->food_discount_type ?: ($guest->food_discount ?: ($guest->latestBooking?->food_discount ?? 'percentage'));
+            $privFoodVal = (float)(($pm?->food_discount_value > 0) ? $pm->food_discount_value : (($guest->food_value > 0) ? $guest->food_value : ($guest->latestBooking?->food_value ?? 0)));
+          @endphp
+          <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-3 text-xs">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-emerald-200/70">
+              <label class="inline-flex items-center gap-2 cursor-pointer font-bold text-emerald-950">
+                <input type="checkbox" id="ge-has-privilege" {{ $hasPriv ? 'checked' : '' }} onchange="onEditPrivilegeToggle(this.checked)" class="w-4 h-4 accent-emerald-600 rounded border-emerald-300 cursor-pointer">
+                <span>{{ $hasPriv ? 'Privilege Member' : 'Make Privilege' }}</span>
+              </label>
+              <span class="px-2.5 py-0.5 rounded-full text-[9.5px] font-extrabold uppercase tracking-wider {{ $hasPriv ? 'bg-emerald-200 text-emerald-900' : 'bg-emerald-100 text-emerald-800' }}">
+                {{ $hasPriv ? 'ACTIVE MEMBER' : 'NEW MEMBERSHIP' }}
+              </span>
+            </div>
+
+            <div id="ge-privilege-wrap" class="space-y-3 {{ $hasPriv ? '' : 'hidden' }}">
+              <div>
+                <label class="block text-[10px] font-extrabold uppercase tracking-wider text-emerald-900 mb-1">
+                  PRIVILEGE CARD NUMBER <span class="text-slate-400 font-semibold">(AUTO IF BLANK)</span>
+                </label>
+                <div class="flex items-center gap-2">
+                  <input type="text" id="ge-privilege-no" value="{{ $privNo }}" placeholder="AUTO-GENERATED (E.G. PRV-1001) OR ENTER CUSTOM" class="h-9.5 flex-1 min-w-0 px-3 rounded-xl border border-slate-300 bg-white focus:border-emerald-500 focus:outline-none text-[11px] font-mono font-bold uppercase text-slate-800">
+                  <button type="button" onclick="lookupEditGuestPrivilege()" id="ge-btn-apply-priv" class="h-9.5 px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold cursor-pointer transition-colors shrink-0 inline-flex items-center gap-1.5 shadow-2xs">
+                    <i class="fa-solid fa-magnifying-glass text-[11px]"></i> Apply
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div class="p-2.5 rounded-xl bg-white border border-indigo-200/80 space-y-1.5">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[10px] font-extrabold uppercase text-indigo-700">Room Discount</span>
+                    <span class="text-[9.5px] font-semibold text-indigo-500">(editable)</span>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <select id="ge-priv-room-type" class="h-8.5 flex-1 min-w-0 px-2 rounded-lg border border-slate-200 bg-white text-[11px] font-semibold text-slate-800 focus:outline-none focus:border-indigo-500">
+                      <option value="percentage" {{ $privRoomType === 'percentage' ? 'selected' : '' }}>Percentage (%)</option>
+                      <option value="amount" {{ $privRoomType === 'amount' ? 'selected' : '' }}>Fixed (₹)</option>
+                    </select>
+                    <input type="number" step="any" min="0" id="ge-priv-room-val" value="{{ $privRoomVal }}" class="h-8.5 w-16 px-2 rounded-lg border border-slate-200 bg-white text-xs font-mono font-bold text-slate-900 focus:outline-none focus:border-indigo-500">
+                  </div>
+                </div>
+
+                <div class="p-2.5 rounded-xl bg-white border border-rose-200/80 space-y-1.5">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[10px] font-extrabold uppercase text-rose-700">Food Discount (POS)</span>
+                    <span class="text-[9.5px] font-semibold text-rose-500">(editable)</span>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <select id="ge-food-discount" class="h-8.5 flex-1 min-w-0 px-2 rounded-lg border border-slate-200 bg-white text-[11px] font-semibold text-slate-800 focus:outline-none focus:border-rose-500">
+                      <option value="percentage" {{ $privFoodType === 'percentage' ? 'selected' : '' }}>Percentage (%)</option>
+                      <option value="amount" {{ $privFoodType === 'amount' ? 'selected' : '' }}>Fixed (₹)</option>
+                    </select>
+                    <input type="number" step="any" min="0" id="ge-food-value" value="{{ $privFoodVal }}" class="h-8.5 w-16 px-2 rounded-lg border border-slate-200 bg-white text-xs font-mono font-bold text-slate-900 focus:outline-none focus:border-rose-500">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- Actions -->
-        <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-2xs flex items-center justify-end gap-2.5">
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-2xs flex flex-wrap items-center justify-end gap-2.5">
           <a href="{{ route('frontoffice.guest.view', $guest->id) }}" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors">
             Cancel
           </a>
@@ -281,6 +394,52 @@
     });
   }
 
+  function onEditPrivilegeToggle(checked) {
+    const wrap = document.getElementById('ge-privilege-wrap');
+    if (wrap) wrap.classList.toggle('hidden', !checked);
+  }
+
+  async function lookupEditGuestPrivilege() {
+    const code = document.getElementById('ge-privilege-no')?.value?.trim() || '';
+    const phone = document.getElementById('ge-mobile')?.value?.trim() || '';
+    if (!code && !phone) {
+      if (typeof Swal !== 'undefined') {
+        Swal.fire({ icon: 'info', title: 'Enter Code or Mobile', text: 'Enter a privilege card number or mobile number to lookup.' });
+      }
+      return;
+    }
+    const btn = document.getElementById('ge-btn-apply-priv');
+    if (btn) btn.disabled = true;
+    try {
+      const qs = new URLSearchParams();
+      if (code) qs.set('privilege_number', code);
+      if (phone) qs.set('mobile', phone);
+      const res = await fetch(`{{ route('frontoffice.reserve.lookup-privilege') }}?${qs.toString()}`, {
+        headers: { 'Accept': 'application/json' }
+      });
+      const data = await res.json();
+      if (res.ok && data.success && data.member) {
+        const m = data.member;
+        document.getElementById('ge-privilege-no').value = m.privilege_number || code;
+        document.getElementById('ge-priv-room-type').value = m.room_discount_type || 'percentage';
+        document.getElementById('ge-priv-room-val').value = m.room_discount_value ?? 0;
+        document.getElementById('ge-food-discount').value = m.food_discount_type || 'percentage';
+        document.getElementById('ge-food-value').value = m.food_discount_value ?? 0;
+        if (typeof PmsAlert !== 'undefined') {
+          PmsAlert.toast(`Applied privilege ${m.privilege_number}`, 'success');
+        }
+      } else {
+        if (typeof PmsAlert !== 'undefined') {
+          PmsAlert.toast(data.message || 'No existing privilege found; new card will be created on save.', 'info');
+        }
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
   function onEditCompanyPageChange(val) {
     const wrap = document.getElementById('ge-new-company-fields');
     if (wrap) wrap.classList.toggle('hidden', val !== 'new');
@@ -304,6 +463,16 @@
     appendIfSet('id_card_number', document.getElementById('ge-id-card-number').value.trim());
     appendIfSet('has_privilege_card', document.getElementById('ge-has-privilege').checked ? '1' : '0');
     appendIfSet('privilege_card_no', document.getElementById('ge-privilege-no').value.trim());
+    appendIfSet('privilege_room_discount_type', document.getElementById('ge-priv-room-type')?.value || 'percentage');
+    appendIfSet('privilege_room_discount_value', document.getElementById('ge-priv-room-val')?.value || '0');
+    appendIfSet('privilege_food_discount_type', document.getElementById('ge-food-discount')?.value || 'percentage');
+    appendIfSet('privilege_food_discount_value', document.getElementById('ge-food-value')?.value || '0');
+    appendIfSet('food_discount', document.getElementById('ge-food-discount')?.value || 'percentage');
+    appendIfSet('food_value', document.getElementById('ge-food-value')?.value || '0');
+    appendIfSet('has_gst', document.getElementById('ge-has-gst')?.checked ? '1' : '0');
+    appendIfSet('company_name', document.getElementById('ge-gst-company-name')?.value?.trim() || '');
+    appendIfSet('company_gst', document.getElementById('ge-gst-number')?.value?.trim() || '');
+    appendIfSet('company_address', document.getElementById('ge-gst-address')?.value?.trim() || '');
     appendIfSet('company_id', document.getElementById('ge-company-id').value || '');
     appendIfSet('new_company_name', document.getElementById('ge-new-comp-name').value.trim());
     appendIfSet('new_company_gstin', document.getElementById('ge-new-comp-gstin').value.trim());

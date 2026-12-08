@@ -102,7 +102,7 @@
 
           @if($companyName || $companyGst)
             <div class="mt-3 p-2.5 rounded-xl bg-indigo-50 border border-indigo-200 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span class="font-bold text-indigo-800"><i class="fa-solid fa-building mr-1.5"></i>{{ $companyName ?: 'Company / GST' }}</span>
+              <span class="font-bold text-indigo-800"><i class="fa-solid fa-building mr-1.5"></i>Company Name: {{ $companyName ?: 'Company / GST' }}</span>
               <span class="font-mono font-bold text-indigo-900">GSTIN: {{ $companyGst ?: 'N/A' }}</span>
             </div>
           @endif
@@ -235,9 +235,54 @@
             <span class="font-mono text-base">₹ {{ number_format((float)$booking->balance, 2) }}</span>
           </div>
 
-          @if($booking->remarks)
-            <div class="mt-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600">
-              <b>Remarks:</b> {{ $booking->remarks }}
+          @php
+            $allRemarks = [];
+            $isMeaningful = fn ($val) => !empty($val) && !in_array(strtolower(trim((string)$val)), ['none', '-', 'n/a', 'null']);
+
+            if ($isMeaningful($booking->remarks)) {
+                $allRemarks[] = ['source' => 'Booking', 'text' => trim((string)$booking->remarks), 'meta' => null];
+            }
+            foreach ($booking->payments ?? [] as $pay) {
+                if ($isMeaningful($pay->payment_remarks)) {
+                    $pAmt = (float)($pay->amount ?? 0);
+                    $pDate = $pay->payment_date ? \Carbon\Carbon::parse($pay->payment_date)->format('d M') : ($pay->created_at ? $pay->created_at->format('d M') : '');
+                    $meta = ($pAmt > 0 ? '₹' . number_format($pAmt, 0) : '') . ($pDate ? ($pAmt > 0 ? ' • ' : '') . $pDate : '');
+                    $allRemarks[] = [
+                        'source' => $pay->payment_type ?: 'Payment',
+                        'text' => trim((string)$pay->payment_remarks),
+                        'meta' => $meta ?: null,
+                    ];
+                }
+            }
+            foreach ($booking->settlements ?? [] as $stl) {
+                if ($isMeaningful($stl->remarks)) {
+                    $allRemarks[] = ['source' => 'Settlement', 'text' => trim((string)$stl->remarks), 'meta' => null];
+                }
+            }
+            foreach ($booking->additionalBookings ?? [] as $ab) {
+                if ($isMeaningful($ab->remarks)) {
+                    $allRemarks[] = ['source' => 'Additional Room', 'text' => trim((string)$ab->remarks), 'meta' => null];
+                }
+            }
+          @endphp
+          @if(count($allRemarks) > 0)
+            <div class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                <i class="fa-regular fa-note-sticky text-indigo-500"></i> Remarks ({{ count($allRemarks) }})
+              </div>
+              <div class="space-y-1.5">
+                @foreach($allRemarks as $rmk)
+                  <div class="flex items-start gap-2 text-[11px] bg-white border border-slate-200/80 rounded-lg px-2.5 py-1.5">
+                    <span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200/70 text-[9.5px] font-extrabold uppercase shrink-0">{{ $rmk['source'] }}</span>
+                    <div class="text-slate-700 flex-1 min-w-0 break-words">
+                      <span>{{ $rmk['text'] }}</span>
+                      @if(!empty($rmk['meta']))
+                        <span class="text-[10px] text-slate-400 font-mono ml-1">({{ $rmk['meta'] }})</span>
+                      @endif
+                    </div>
+                  </div>
+                @endforeach
+              </div>
             </div>
           @endif
         </div>

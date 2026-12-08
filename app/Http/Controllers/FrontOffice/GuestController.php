@@ -55,6 +55,9 @@ class GuestController extends Controller
             'payments.paymentMode',
             'settlements',
         ])
+        ->whereHas('bookings', function ($bq) {
+            $bq->whereIn('status', ['Checked In', 'Stay Over', 'Checked Out', 'Settlement Done']);
+        })
         ->orderBy('id', 'desc');
 
         $today = now()->toDateString();
@@ -460,6 +463,16 @@ class GuestController extends Controller
             'id_card_number' => $guest->id_card_number ?: 'N/A',
             'has_privilege_card' => (bool)$guest->has_privilege_card,
             'privilege_card_no' => $guest->privilege_card_no ?: '',
+            'food_discount' => $lb?->food_discount ?: ($guest->food_discount ?: 'percentage'),
+            'food_value' => (float)($lb?->food_value ?: ($guest->food_value ?? 0)),
+            'has_gst' => (bool)($lb?->has_gst ?: $guest->has_gst),
+            'company_name' => $lb?->company_name ?: ($guest->company_name ?: ''),
+            'company_gst' => $lb?->company_gst ?: ($guest->company_gst ?: ''),
+            'company_address' => $lb?->company_address ?: ($guest->company_address ?: ''),
+            'new_company_name' => $lb?->new_company_name ?: ($guest->new_company_name ?: ''),
+            'new_company_gstin' => $lb?->new_company_gstin ?: ($guest->new_company_gstin ?: ''),
+            'new_company_phone' => $lb?->new_company_phone ?: ($guest->new_company_phone ?: ''),
+            'new_company_address' => $lb?->new_company_address ?: ($guest->new_company_address ?: ''),
             'reserve_date' => $guest->reserve_date ? \Carbon\Carbon::parse($guest->reserve_date)->format('d M Y') : 'N/A',
             'reserve_time' => $guest->reserve_time ? date('h:i A', strtotime($guest->reserve_time)) : '12:00 PM',
             'checkout_date' => $guest->checkout_date ? \Carbon\Carbon::parse($guest->checkout_date)->format('d M Y') : 'N/A',
@@ -530,6 +543,7 @@ class GuestController extends Controller
             'nationality',
             'idCardType',
             'company',
+            'privilegeMember',
             'latestBooking.settlements',
             'latestBooking.payments',
             'settlements',
@@ -572,6 +586,16 @@ class GuestController extends Controller
             'id_card_number' => 'nullable|string|max:100',
             'has_privilege_card' => 'nullable',
             'privilege_card_no' => 'nullable|string|max:100',
+            'privilege_room_discount_type' => 'nullable|in:percentage,amount',
+            'privilege_room_discount_value' => 'nullable|numeric|min:0',
+            'privilege_food_discount_type' => 'nullable|in:percentage,amount',
+            'privilege_food_discount_value' => 'nullable|numeric|min:0',
+            'food_discount' => 'nullable|in:percentage,amount',
+            'food_value' => 'nullable|numeric|min:0',
+            'has_gst' => 'nullable',
+            'company_name' => 'nullable|string|max:191',
+            'company_gst' => 'nullable|string|max:50',
+            'company_address' => 'nullable|string|max:500',
             'company_id' => 'nullable',
             'new_company_name' => 'nullable|string|max:191',
             'new_company_address' => 'nullable|string|max:500',
@@ -583,8 +607,33 @@ class GuestController extends Controller
 
         $hasPrivilege = $request->boolean('has_privilege_card') || $request->input('has_privilege_card') === '1' || $request->input('has_privilege_card') === 1;
         $validated['has_privilege_card'] = $hasPrivilege;
+        $privRoomType = $request->input('privilege_room_discount_type', 'percentage');
+        $privRoomVal = (float)$request->input('privilege_room_discount_value', 0);
+        $privFoodType = $request->input('privilege_food_discount_type', $request->input('food_discount', 'percentage'));
+        $privFoodVal = (float)$request->input('privilege_food_discount_value', $request->input('food_value', 0));
         if (!$hasPrivilege) {
             $validated['privilege_card_no'] = null;
+            $validated['food_discount'] = null;
+            $validated['food_value'] = 0;
+        } else {
+            $rawCardNo = trim((string)($validated['privilege_card_no'] ?? ''));
+            if ($rawCardNo === '') {
+                $rawCardNo = 'PRV-' . str_pad((string)$guest->id, 4, '0', STR_PAD_LEFT);
+                if (\App\Models\PrivilegeMember::where('privilege_number', $rawCardNo)->where('guest_id', '!=', $guest->id)->exists()) {
+                    $rawCardNo = 'PRV-' . rand(1000, 9999) . '-' . $guest->id;
+                }
+            }
+            $validated['privilege_card_no'] = strtoupper($rawCardNo);
+            $validated['food_discount'] = $privFoodType;
+            $validated['food_value'] = $privFoodVal;
+        }
+
+        $hasGst = $request->boolean('has_gst') || $request->input('has_gst') === '1' || $request->input('has_gst') === 1;
+        $validated['has_gst'] = $hasGst;
+        if (!$hasGst) {
+            $validated['company_name'] = null;
+            $validated['company_gst'] = null;
+            $validated['company_address'] = null;
         }
 
         // Handle company selection: 'new' or numeric id or empty
@@ -627,10 +676,37 @@ class GuestController extends Controller
         // Update ONLY this particular guest details
         $guest->update($validated);
 
-        // Optionally sync company fields on the latest booking
+        // Sync PrivilegeMember record
+        if ($hasPrivilege && !empty($validated['privilege_card_no'])) {
+            \App\Models\PrivilegeMember::updateOrCreate(
+                ['privilege_number' => $validated['privilege_card_no']],
+                [
+                    'guest_id' => $guest->id,
+                    'guest_name' => $guest->guest_name,
+                    'guest_phone' => $guest->mobile,
+                    'room_discount_type' => $privRoomType,
+                    'room_discount_value' => $privRoomVal,
+                    'food_discount_type' => $privFoodType,
+                    'food_discount_value' => $privFoodVal,
+                    'status' => 'Active',
+                ]
+            );
+        } elseif (!$hasPrivilege) {
+            \App\Models\PrivilegeMember::where('guest_id', $guest->id)->update(['status' => 'Inactive']);
+        }
+
+        // Optionally sync company & privilege fields on the latest booking
         $booking = $guest->latestBooking;
         if ($booking) {
             $booking->update([
+                'has_privilege_card' => $validated['has_privilege_card'],
+                'privilege_card_no' => $validated['privilege_card_no'] ?? null,
+                'food_discount' => $validated['food_discount'] ?? null,
+                'food_value' => $validated['food_value'] ?? 0,
+                'has_gst' => $validated['has_gst'],
+                'company_name' => $validated['company_name'] ?? null,
+                'company_gst' => $validated['company_gst'] ?? null,
+                'company_address' => $validated['company_address'] ?? null,
                 'company_id' => $validated['company_id'] ?? null,
                 'new_company_name' => $validated['new_company_name'] ?? null,
                 'new_company_address' => $validated['new_company_address'] ?? null,

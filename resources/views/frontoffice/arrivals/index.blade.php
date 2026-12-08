@@ -240,11 +240,12 @@
           <i class="fa-solid fa-rotate-left"></i> Reset
         </button>
 
-        <!-- Add Arrival Button in Toolbar -->
-        <button type="button" 
-                class="btn-ui-primary px-3.5 py-2 rounded-lg text-[11px] font-black inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs cursor-pointer active:scale-98 transition-all" 
-                onclick="openAddArrivalModal()">
-          <i class="fa-solid fa-plus text-amber-300"></i> Add Arrival
+        <!-- Export Excel Button (Filter-wise) -->
+        <button type="button"
+                class="btn-ui-secondary px-3.5 py-2 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-[11px] font-bold text-emerald-700 inline-flex items-center gap-1.5 cursor-pointer transition-all"
+                onclick="exportArrivalsExcel()"
+                title="Export filtered arrivals list to Excel">
+          <i class="fa-solid fa-file-excel text-emerald-600"></i> Export Excel
         </button>
       </div>
 
@@ -1538,6 +1539,31 @@
     renderTable();
   }
 
+  // Export filtered arrivals list to Excel
+  function exportArrivalsExcel() {
+    const url = new URL(window.location.href);
+    const searchVal = document.getElementById('guest-search-input')?.value?.trim() || '';
+    const statusVal = document.getElementById('status-filter-select')?.value || 'all';
+    const dateInputVal = document.getElementById('arrival-date-filter')?.value || '';
+
+    url.searchParams.set('export', 'excel');
+    if (url.searchParams.get('date') !== 'all' && dateInputVal) {
+      url.searchParams.set('date', dateInputVal);
+    }
+    if (statusVal && statusVal !== 'all') {
+      url.searchParams.set('status', statusVal);
+    } else {
+      url.searchParams.delete('status');
+    }
+    if (searchVal) {
+      url.searchParams.set('search', searchVal);
+    } else {
+      url.searchParams.delete('search');
+    }
+
+    window.location.href = url.toString();
+  }
+
   // Handle page jump
   function goToPage(p) {
     currentPage = p;
@@ -1548,6 +1574,31 @@
   function onSearchOrFilterChange() {
     currentPage = 1;
     renderTable();
+  }
+
+  // Export filtered arrivals list to Excel
+  function exportArrivalsExcel() {
+    const url = new URL(window.location.href);
+    const searchVal = document.getElementById('guest-search-input')?.value?.trim() || '';
+    const statusVal = document.getElementById('status-filter-select')?.value || 'all';
+    const dateInputVal = document.getElementById('arrival-date-filter')?.value || '';
+
+    url.searchParams.set('export', 'excel');
+    if (url.searchParams.get('date') !== 'all' && dateInputVal) {
+      url.searchParams.set('date', dateInputVal);
+    }
+    if (statusVal && statusVal !== 'all') {
+      url.searchParams.set('status', statusVal);
+    } else {
+      url.searchParams.delete('status');
+    }
+    if (searchVal) {
+      url.searchParams.set('search', searchVal);
+    } else {
+      url.searchParams.delete('search');
+    }
+
+    window.location.href = url.toString();
   }
 
   // Date Filter Change Handler
@@ -1604,6 +1655,31 @@
 
     currentPage = 1;
     renderTable();
+  }
+
+  // Export filtered arrivals list to Excel
+  function exportArrivalsExcel() {
+    const url = new URL(window.location.href);
+    const searchVal = document.getElementById('guest-search-input')?.value?.trim() || '';
+    const statusVal = document.getElementById('status-filter-select')?.value || 'all';
+    const dateInputVal = document.getElementById('arrival-date-filter')?.value || '';
+
+    url.searchParams.set('export', 'excel');
+    if (url.searchParams.get('date') !== 'all' && dateInputVal) {
+      url.searchParams.set('date', dateInputVal);
+    }
+    if (statusVal && statusVal !== 'all') {
+      url.searchParams.set('status', statusVal);
+    } else {
+      url.searchParams.delete('status');
+    }
+    if (searchVal) {
+      url.searchParams.set('search', searchVal);
+    } else {
+      url.searchParams.delete('search');
+    }
+
+    window.location.href = url.toString();
   }
 
   // Update guest status via AJAX

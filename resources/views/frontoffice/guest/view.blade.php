@@ -117,7 +117,12 @@
               <div class="text-[11px] text-slate-400">Privilege Card</div>
               <div class="font-mono font-semibold text-slate-800 mt-0.5">
                 @if(!empty($guest['has_privilege_card']))
-                  Yes ({{ $guest['privilege_card_no'] ?: 'Active' }})
+                  <span class="text-emerald-700 font-bold">Yes ({{ $guest['privilege_card_no'] ?: 'Active' }})</span>
+                  @if(($guest['food_value'] ?? 0) > 0)
+                    <div class="text-[10.5px] text-emerald-600 font-sans mt-0.5">
+                      Food Discount: {{ ($guest['food_discount'] ?? 'percentage') === 'amount' ? '₹ ' . number_format($guest['food_value'], 0) : $guest['food_value'] . '%' }}
+                    </div>
+                  @endif
                 @else
                   No
                 @endif
@@ -194,27 +199,47 @@
           @endif
         </div>
 
-        <!-- 3. Company Details (if any) -->
-        @if($company)
+        <!-- 3. Corporate / Company & GST Details (if any) -->
+        @php
+          $hasGstOrComp = $company || !empty($guest['has_gst']) || !empty($guest['company_name']) || !empty($guest['company_gst']) || !empty($guest['new_company_name']);
+          $dispCompName = $company['name'] ?? ($guest['new_company_name'] ?: ($guest['company_name'] ?? '-'));
+          $dispCompGstin = $company['gstin'] ?? ($guest['new_company_gstin'] ?: ($guest['company_gst'] ?? 'N/A'));
+          $dispCompAddr = $guest['new_company_address'] ?: ($guest['company_address'] ?? '');
+          $dispCompPhone = $guest['new_company_phone'] ?? '';
+        @endphp
+        @if($hasGstOrComp)
           <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5">
             <h2 class="text-xs font-bold text-slate-700 uppercase tracking-wider m-0 pb-2.5 mb-3 border-b border-slate-100">
-              Corporate / Company Details
+              Corporate / Company &amp; GST Details
             </h2>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <div>
-                <div class="text-[11px] text-slate-400">Company Name</div>
-                <div class="font-semibold text-slate-800 mt-0.5">{{ $company['name'] ?? '-' }}</div>
+                <div class="text-[11px] text-slate-400">Company / Business Name</div>
+                <div class="font-semibold text-slate-800 mt-0.5">{{ $dispCompName ?: '-' }}</div>
               </div>
               <div>
                 <div class="text-[11px] text-slate-400">GSTIN</div>
-                <div class="font-mono font-semibold text-slate-800 mt-0.5">{{ $company['gstin'] ?? 'N/A' }}</div>
+                <div class="font-mono font-semibold text-slate-800 mt-0.5">{{ $dispCompGstin ?: 'N/A' }}</div>
               </div>
-              <div>
-                <div class="text-[11px] text-slate-400">Corporate Discount</div>
-                <div class="font-mono font-semibold text-slate-800 mt-0.5">
-                  {{ !empty($company['discount_value']) ? ($company['discount_value'] . ($company['discount_type'] === 'percentage' ? '%' : ' ₹')) : 'None' }}
+              @if($company)
+                <div>
+                  <div class="text-[11px] text-slate-400">Corporate Discount</div>
+                  <div class="font-mono font-semibold text-slate-800 mt-0.5">
+                    {{ !empty($company['discount_value']) ? ($company['discount_value'] . ($company['discount_type'] === 'percentage' ? '%' : ' ₹')) : 'None' }}
+                  </div>
                 </div>
-              </div>
+              @elseif(!empty($dispCompPhone))
+                <div>
+                  <div class="text-[11px] text-slate-400">Company Phone</div>
+                  <div class="font-mono font-semibold text-slate-800 mt-0.5">{{ $dispCompPhone }}</div>
+                </div>
+              @endif
+              @if(!empty($dispCompAddr))
+                <div class="sm:col-span-3">
+                  <div class="text-[11px] text-slate-400">Business / Company Address</div>
+                  <div class="font-medium text-slate-700 mt-0.5">{{ $dispCompAddr }}</div>
+                </div>
+              @endif
             </div>
           </div>
         @endif
@@ -234,8 +259,13 @@
               @foreach($docs as $idx => $doc)
                 @php
                   $docPath = is_array($doc) ? ($doc['path'] ?? ($doc['url'] ?? '')) : $doc;
+                  $docClean = ltrim((string)$docPath, '/');
                   $docLabel = is_array($doc) ? ($doc['label'] ?? ('Document #' . ($idx + 1))) : ('Document #' . ($idx + 1));
-                  $docUrl = str_starts_with($docPath, 'http') ? $docPath : asset('storage/' . ltrim($docPath, '/'));
+                  $docUrl = str_starts_with($docPath, 'http')
+                    ? $docPath
+                    : ((str_starts_with($docClean, 'uploads/') || file_exists(public_path($docClean)))
+                        ? asset($docClean)
+                        : asset('storage/' . $docClean));
                   $isImage = preg_match('/\.(jpg|jpeg|png|webp|gif)$/i', $docPath);
                 @endphp
                 <a href="{{ $docUrl }}" target="_blank" class="block rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 overflow-hidden transition-colors no-underline">

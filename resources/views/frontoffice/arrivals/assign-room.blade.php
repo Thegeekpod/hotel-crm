@@ -48,6 +48,143 @@
 
         <input type="hidden" id="assign-booking-id" value="{{ $d['booking_id'] }}">
 
+        <!-- Guest Type / Registration Type Selector (matching Check-In form) -->
+        @php
+          $curRegTypeId = (string)($d['registration_type_id'] ?? '');
+          $curRegTypeName = strtolower((string)($d['registration_type_name'] ?? ''));
+          $isCorporateInit = str_contains($curRegTypeName, 'corporate') || str_contains($curRegTypeName, 'company') || !empty($d['company_id']) || !empty($d['new_company_name']);
+          $isRegularInit = str_contains($curRegTypeName, 'regular');
+          $isPrivilegeInit = str_contains($curRegTypeName, 'privilege');
+          $isNewCompInit = !empty($d['new_company_name']) && empty($d['company_id']);
+          $hasGstInit = !empty($d['has_gst']) || !empty($d['company_name']) || !empty($d['company_gst']);
+        @endphp
+        <div class="bg-slate-50/90 border border-slate-200/90 rounded-xl p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="assign-reg-type-select" class="text-[11px] font-black text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+              <i class="fa-solid fa-user-tag text-indigo-600"></i> Guest Type / Registration Type
+            </label>
+            <select id="assign-reg-type-select" onchange="onAssignGuestTypeChange()" class="h-9 px-3 text-xs font-bold rounded-xl border border-indigo-300 bg-white text-slate-900 focus:border-indigo-500 outline-none cursor-pointer min-w-[180px]">
+              @foreach($d['registration_types'] ?? [] as $rt)
+                <option value="{{ $rt['id'] }}" data-name="{{ strtolower($rt['name']) }}" {{ $curRegTypeId === (string)$rt['id'] ? 'selected' : '' }}>
+                  {{ $rt['name'] }}
+                </option>
+              @endforeach
+            </select>
+          </div>
+
+          <!-- Regular Guest Picker (when Guest Type = Regular) -->
+          <div id="assign-regular-box" class="{{ $isRegularInit ? '' : 'hidden' }} pt-2 border-t border-slate-200/80 space-y-1.5">
+            <label class="block text-[10.5px] font-bold text-indigo-900 uppercase">Select Regular Guest</label>
+            <select id="assign-regular-guest-select" onchange="onAssignRegularGuestChange(this)" class="w-full h-9 px-3 text-xs font-semibold rounded-xl border border-indigo-200 bg-white text-slate-900 focus:border-indigo-500 outline-none">
+              <option value="">-- Current Guest ({{ $d['guest_name'] ?? 'Guest' }}) --</option>
+              @foreach($d['regular_guests'] ?? [] as $rg)
+                <option value="{{ $rg['id'] }}"
+                        data-id-type="{{ $rg['id_card_type_id'] ?? '' }}"
+                        data-id-num="{{ $rg['id_card_number'] ?? '' }}"
+                        data-has-priv="{{ !empty($rg['has_privilege_card']) ? '1' : '0' }}"
+                        data-priv-no="{{ $rg['privilege_card_no'] ?? '' }}"
+                        {{ (string)($d['guest_id'] ?? '') === (string)$rg['id'] ? 'selected' : '' }}>
+                  {{ $rg['mobile'] ?: 'No Mobile' }} — {{ ($rg['title']['name'] ?? '') ? $rg['title']['name'] . ' ' : '' }}{{ $rg['guest_name'] }}
+                </option>
+              @endforeach
+            </select>
+          </div>
+
+          <!-- Corporate Company Picker (when Guest Type = Corporate / Company) -->
+          <div id="assign-corporate-box" class="{{ $isCorporateInit ? '' : 'hidden' }} p-3.5 bg-emerald-50/50 border border-dashed border-emerald-400 rounded-xl space-y-3">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <label class="block text-[10.5px] font-black text-emerald-800 uppercase tracking-wider">
+                  <i class="fa-solid fa-building mr-1"></i> Company Name
+                </label>
+                <span id="assign-company-discount-notice" class="hidden text-[10px] font-extrabold text-emerald-700 bg-emerald-100 border border-emerald-300 px-2 py-0.5 rounded-full"></span>
+              </div>
+              <select id="assign-company-select" onchange="onAssignCompanyChange(this)" class="w-full h-9 px-3 text-xs font-semibold rounded-xl border border-emerald-400 bg-white text-slate-900 focus:border-emerald-500 outline-none">
+                <option value="">-- Select Corporate Account --</option>
+                @foreach($d['companies'] ?? [] as $comp)
+                  <option value="{{ $comp['id'] }}"
+                          data-name="{{ $comp['name'] }}"
+                          data-gstin="{{ $comp['gstin'] ?? '' }}"
+                          data-disc-type="{{ $comp['discount_type'] ?? 'percentage' }}"
+                          data-disc-val="{{ (float)($comp['discount_value'] ?? 0) }}"
+                          data-food-type="{{ $comp['food_discount'] ?? 'percentage' }}"
+                          data-food-val="{{ (float)($comp['food_value'] ?? 0) }}"
+                          {{ (string)($d['company_id'] ?? '') === (string)$comp['id'] ? 'selected' : '' }}>
+                    {{ $comp['name'] }}{{ !empty($comp['gstin']) ? ' (' . $comp['gstin'] . ')' : '' }}
+                  </option>
+                @endforeach
+                <option value="new" {{ $isNewCompInit ? 'selected' : '' }}>+ Register New Company</option>
+              </select>
+            </div>
+
+            <!-- New Company Registration Fields -->
+            <div id="assign-new-company-fields" class="{{ $isNewCompInit ? '' : 'hidden' }} border-t border-emerald-200 pt-3 space-y-2.5">
+              <div>
+                <label class="block text-[10px] font-black mb-1 text-slate-600 uppercase tracking-wider">New Company Name</label>
+                <input type="text" id="assign-new-comp-name" value="{{ $d['new_company_name'] ?? '' }}" class="w-full h-9 px-3 text-xs rounded-lg border border-slate-300 bg-white" placeholder="Full Corporate Entity Name">
+              </div>
+              <div>
+                <label class="block text-[10px] font-black mb-1 text-slate-600 uppercase tracking-wider">Company Address</label>
+                <input type="text" id="assign-new-comp-address" value="{{ $d['new_company_address'] ?? '' }}" class="w-full h-9 px-3 text-xs rounded-lg border border-slate-300 bg-white" placeholder="Billing Address">
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[10px] font-black mb-1 text-slate-600 uppercase tracking-wider">GSTIN</label>
+                  <input type="text" id="assign-new-comp-gstin" value="{{ $d['new_company_gstin'] ?? '' }}" class="w-full h-9 px-3 text-xs font-mono rounded-lg border border-slate-300 bg-white" placeholder="29ABCDE1234F1Z5">
+                </div>
+                <div>
+                  <label class="block text-[10px] font-black mb-1 text-slate-600 uppercase tracking-wider">Corporate Phone</label>
+                  <input type="text" id="assign-new-comp-phone" value="{{ $d['new_company_phone'] ?? '' }}" class="w-full h-9 px-3 text-xs rounded-lg border border-slate-300 bg-white" placeholder="Office / Mobile">
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div class="p-2.5 bg-white border border-emerald-300 rounded-lg">
+                  <label class="block text-[10px] font-black mb-1 text-emerald-700 uppercase tracking-wider">Corporate Room Discount</label>
+                  <div class="flex items-center gap-1.5">
+                    <select id="assign-new-comp-disc-type" onchange="syncNewCompanyAssignDiscount()" class="h-8 px-2 text-xs font-bold rounded-lg border border-slate-300 bg-white">
+                      <option value="percentage">%</option>
+                      <option value="amount">₹</option>
+                    </select>
+                    <input type="number" id="assign-new-comp-disc-val" min="0" step="any" oninput="syncNewCompanyAssignDiscount()" class="w-full h-8 px-2.5 text-xs font-mono font-bold rounded-lg border border-slate-300 bg-white" placeholder="e.g. 10">
+                  </div>
+                </div>
+                <div class="p-2.5 bg-white border border-emerald-300 rounded-lg">
+                  <label class="block text-[10px] font-black mb-1 text-emerald-700 uppercase tracking-wider">Restaurant Food Discount</label>
+                  <div class="flex items-center gap-1.5">
+                    <select id="assign-new-comp-food-type" onchange="syncNewCompanyAssignFoodDiscount()" class="h-8 px-2 text-xs font-bold rounded-lg border border-slate-300 bg-white">
+                      <option value="percentage">%</option>
+                      <option value="amount">₹</option>
+                    </select>
+                    <input type="number" id="assign-new-comp-food-val" min="0" step="any" oninput="syncNewCompanyAssignFoodDiscount()" class="w-full h-8 px-2.5 text-xs font-mono font-bold rounded-lg border border-slate-300 bg-white" placeholder="e.g. 10">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Corporate Food Advance & Food Discount -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+              <div class="p-2.5 bg-white border border-emerald-300 rounded-lg">
+                <label class="block text-[10px] font-black text-emerald-800 uppercase tracking-wider mb-1">
+                  <i class="fa-solid fa-utensils text-emerald-600 mr-1"></i> Company Food Advance (₹)
+                </label>
+                <input type="number" id="assign-company-food-advance" min="0" step="any" value="{{ (float)($d['food_advance'] ?? 0) }}" class="w-full h-8 px-2.5 text-xs font-mono font-bold rounded-lg border border-slate-300 bg-white" placeholder="0">
+              </div>
+              <div class="p-2.5 bg-white border border-emerald-300 rounded-lg">
+                <label class="block text-[10px] font-black text-emerald-800 uppercase tracking-wider mb-1">
+                  <i class="fa-solid fa-percent text-emerald-600 mr-1"></i> Company Food Discount
+                </label>
+                <div class="flex items-center gap-1.5">
+                  <select id="assign-company-food-discount-type" class="h-8 px-2 text-xs font-bold rounded-lg border border-slate-300 bg-white">
+                    <option value="percentage" {{ ($d['food_discount'] ?? 'percentage') === 'percentage' ? 'selected' : '' }}>%</option>
+                    <option value="amount" {{ ($d['food_discount'] ?? '') === 'amount' ? 'selected' : '' }}>₹</option>
+                  </select>
+                  <input type="number" id="assign-company-food-discount-val" min="0" step="any" value="{{ (float)($d['food_value'] ?? 0) }}" class="w-full h-8 px-2.5 text-xs font-mono font-bold rounded-lg border border-slate-300 bg-white" placeholder="0">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- Row 1: Room Category & Vacant Room -->
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px;">
           <div>
@@ -101,22 +238,27 @@
           </div>
         </div>
 
-        <!-- Privilege Card Section -->
+        <!-- Privilege Card Section (matches Check-In form: Make Privilege vs Has Privilege Card) -->
         <div class="bg-emerald-50/60 border border-emerald-200 rounded-xl p-3.5 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <label class="inline-flex items-center gap-2 text-xs font-extrabold text-emerald-900 cursor-pointer">
-              <input type="checkbox" id="assign-has-privilege" class="w-4 h-4 accent-emerald-600 cursor-pointer" {{ $hasPriv ? 'checked' : '' }} onchange="toggleAssignPrivilegeBox()">
-              <span><i class="fa-solid fa-crown text-amber-500 mr-1"></i> Has Privilege Card (Room &amp; Food Discount)</span>
+              <input type="checkbox" id="assign-has-privilege" class="w-4 h-4 accent-emerald-600 cursor-pointer" {{ ($hasPriv || $isPrivilegeInit) ? 'checked' : '' }} onchange="toggleAssignPrivilegeBox()">
+              <span id="assign-priv-title"><i class="fa-solid fa-crown text-amber-500 mr-1"></i> {{ $isPrivilegeInit ? 'Has Privilege Card (Room & Food Discount)' : 'Make Privilege' }}</span>
             </label>
-            <span class="text-[10px] font-bold text-emerald-700 uppercase">Membership</span>
+            <span id="assign-priv-badge" class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded uppercase">{{ $isPrivilegeInit ? 'Privilege Member' : 'New Membership' }}</span>
           </div>
 
-          <div id="assign-privilege-box" class="{{ $hasPriv ? '' : 'hidden' }} space-y-2.5 pt-2 border-t border-emerald-200/70">
-            <div class="flex items-center gap-2">
-              <input type="text" id="assign-priv-no" value="{{ $d['privilege_card_no'] ?? '' }}" placeholder="Enter Privilege Card # or Phone..." class="flex-1 h-9 px-3 text-xs font-mono font-bold rounded-lg border border-emerald-300 bg-white focus:outline-none focus:border-emerald-600">
-              <button type="button" onclick="lookupAssignPrivilege()" class="h-9 px-3.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer shrink-0">
-                <i class="fa-solid fa-magnifying-glass mr-1"></i> Lookup
-              </button>
+          <div id="assign-privilege-box" class="{{ ($hasPriv || $isPrivilegeInit) ? '' : 'hidden' }} space-y-2.5 pt-2 border-t border-emerald-200/70">
+            <div>
+              <label id="assign-priv-card-label" class="block text-[10px] font-bold text-emerald-800 uppercase mb-1">
+                {!! $isPrivilegeInit ? 'Privilege Card Number <span class="text-rose-500">*</span>' : 'Privilege Card Number <span class="text-slate-400 font-normal">(Auto if blank)</span>' !!}
+              </label>
+              <div class="flex items-center gap-2">
+                <input type="text" id="assign-priv-no" value="{{ $d['privilege_card_no'] ?? '' }}" placeholder="{{ $isPrivilegeInit ? 'e.g. PRV-1001' : 'AUTO-GENERATED (E.G. PRV-1001) OR ENTER CUSTOM' }}" class="flex-1 h-9 px-3 text-xs font-mono font-bold rounded-lg border border-emerald-300 bg-white focus:outline-none focus:border-emerald-600">
+                <button type="button" id="assign-priv-lookup-btn" onclick="lookupAssignPrivilege()" class="{{ $isPrivilegeInit ? 'inline-flex' : 'hidden' }} items-center h-9 px-3.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer shrink-0">
+                  <i class="fa-solid fa-magnifying-glass mr-1"></i> Lookup
+                </button>
+              </div>
             </div>
 
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px;">
@@ -177,6 +319,31 @@
             <div>
               <label for="assign-id-card-number" class="block text-[10px] font-bold text-indigo-900 uppercase mb-1">ID Card Number</label>
               <input type="text" id="assign-id-card-number" value="{{ $d['id_card_number'] ?? '' }}" placeholder="Enter ID Number (e.g. Aadhaar / Passport)..." class="w-full h-9 px-3 text-xs font-mono font-bold rounded-lg border border-indigo-200 bg-white text-slate-900 focus:border-indigo-500 outline-none">
+            </div>
+          </div>
+        </div>
+
+        <!-- GST / Business Details (matching Check-In form: shown for all types EXCEPT Corporate/Company) -->
+        <div id="assign-gst-section" class="{{ $isCorporateInit ? 'hidden' : '' }} bg-white border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <label class="inline-flex items-center gap-2 text-xs font-extrabold text-slate-800 cursor-pointer">
+              <input type="checkbox" id="assign-has-gst" class="w-4 h-4 accent-indigo-600 cursor-pointer" {{ $hasGstInit ? 'checked' : '' }} onchange="document.getElementById('assign-gst-fields').classList.toggle('hidden', !this.checked)">
+              <span>Has GST / Business Details</span>
+            </label>
+            <span class="px-2 py-0.5 rounded bg-indigo-50 border border-indigo-200 text-indigo-700 text-[9.5px] font-extrabold uppercase">GST Invoice</span>
+          </div>
+          <div id="assign-gst-fields" class="{{ $hasGstInit ? '' : 'hidden' }} grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-slate-100">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Company / Business Name</label>
+              <input type="text" id="assign-gst-company-name" value="{{ $d['company_name'] ?? '' }}" class="w-full h-9 px-3 text-xs rounded-lg border border-slate-300 bg-white">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">GSTIN</label>
+              <input type="text" id="assign-gst-number" value="{{ $d['company_gst'] ?? '' }}" class="w-full h-9 px-3 text-xs font-mono rounded-lg border border-slate-300 bg-white">
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Business Address</label>
+              <input type="text" id="assign-gst-address" value="{{ $d['company_address'] ?? '' }}" class="w-full h-9 px-3 text-xs rounded-lg border border-slate-300 bg-white">
             </div>
           </div>
         </div>
@@ -537,6 +704,149 @@
     document.getElementById('assign-calc-balance').textContent = `₹ ${balance.toLocaleString('en-IN')}`;
   }
 
+  function onAssignGuestTypeChange() {
+    const sel = document.getElementById('assign-reg-type-select');
+    const opt = sel && sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex] : null;
+    const typeName = (opt?.dataset?.name || opt?.textContent || '').toLowerCase();
+
+    const isRegular = typeName.includes('regular');
+    const isCorporate = typeName.includes('corporate') || typeName.includes('company');
+    const isPrivilege = typeName.includes('privilege');
+
+    const regBox = document.getElementById('assign-regular-box');
+    const corpBox = document.getElementById('assign-corporate-box');
+    const gstSec = document.getElementById('assign-gst-section');
+    const privChk = document.getElementById('assign-has-privilege');
+    const privTitle = document.getElementById('assign-priv-title');
+    const privBadge = document.getElementById('assign-priv-badge');
+    const privCardLabel = document.getElementById('assign-priv-card-label');
+    const privNoInp = document.getElementById('assign-priv-no');
+    const privLookupBtn = document.getElementById('assign-priv-lookup-btn');
+
+    if (regBox) regBox.classList.toggle('hidden', !isRegular);
+    if (corpBox) corpBox.classList.toggle('hidden', !isCorporate);
+    if (gstSec) gstSec.classList.toggle('hidden', isCorporate);
+
+    initAssignSearchableSelects();
+
+    if (isCorporate) {
+      onAssignCompanyChange(document.getElementById('assign-company-select'));
+    } else {
+      const notice = document.getElementById('assign-company-discount-notice');
+      if (notice) notice.classList.add('hidden');
+    }
+
+    if (isPrivilege) {
+      if (privTitle) privTitle.innerHTML = '<i class="fa-solid fa-crown text-amber-500 mr-1"></i> Has Privilege Card (Room &amp; Food Discount)';
+      if (privBadge) privBadge.textContent = 'Privilege Member';
+      if (privCardLabel) privCardLabel.innerHTML = 'Privilege Card Number <span class="text-rose-500">*</span>';
+      if (privNoInp) privNoInp.placeholder = 'e.g. PRV-1001';
+      if (privLookupBtn) {
+        privLookupBtn.classList.remove('hidden');
+        privLookupBtn.classList.add('inline-flex');
+      }
+      if (privChk) {
+        privChk.checked = true;
+        toggleAssignPrivilegeBox();
+      }
+    } else {
+      if (privTitle) privTitle.innerHTML = '<i class="fa-solid fa-crown text-amber-500 mr-1"></i> Make Privilege';
+      if (privBadge) privBadge.textContent = 'New Membership';
+      if (privCardLabel) privCardLabel.innerHTML = 'Privilege Card Number <span class="text-slate-400 font-normal">(Auto if blank)</span>';
+      if (privNoInp) privNoInp.placeholder = 'AUTO-GENERATED (E.G. PRV-1001) OR ENTER CUSTOM';
+      if (privLookupBtn) {
+        privLookupBtn.classList.add('hidden');
+        privLookupBtn.classList.remove('inline-flex');
+      }
+    }
+  }
+
+  function onAssignRegularGuestChange(sel) {
+    const opt = sel && sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex] : null;
+    if (!opt || !opt.value) return;
+    if (opt.dataset.idType) document.getElementById('assign-id-card-type').value = opt.dataset.idType;
+    if (opt.dataset.idNum) document.getElementById('assign-id-card-number').value = opt.dataset.idNum;
+    if (opt.dataset.hasPriv === '1') {
+      const privChk = document.getElementById('assign-has-privilege');
+      if (privChk) {
+        privChk.checked = true;
+        toggleAssignPrivilegeBox();
+      }
+      if (opt.dataset.privNo) {
+        document.getElementById('assign-priv-no').value = opt.dataset.privNo;
+        lookupAssignPrivilege();
+      }
+    }
+  }
+
+  function syncNewCompanyAssignDiscount() {
+    const compSel = document.getElementById('assign-company-select');
+    if (!compSel || compSel.value !== 'new') return;
+    const dType = document.getElementById('assign-new-comp-disc-type')?.value || 'percentage';
+    const dVal = parseFloat(document.getElementById('assign-new-comp-disc-val')?.value || 0);
+    const modeSel = document.getElementById('assign-disc-mode');
+    const discInp = document.getElementById('assign-discount-input');
+    if (modeSel) modeSel.value = (dType === 'amount') ? 'amt' : 'pct';
+    if (discInp) discInp.value = dVal;
+    const notice = document.getElementById('assign-company-discount-notice');
+    if (notice) {
+      notice.classList.remove('hidden');
+      notice.textContent = `New Corporate Rate: ${dType === 'amount' ? '₹ ' + dVal : dVal + '%'}`;
+    }
+    calculateAssignBilling();
+  }
+
+  function syncNewCompanyAssignFoodDiscount() {
+    const compSel = document.getElementById('assign-company-select');
+    if (!compSel || compSel.value !== 'new') return;
+    const fType = document.getElementById('assign-new-comp-food-type')?.value || 'percentage';
+    const fVal = parseFloat(document.getElementById('assign-new-comp-food-val')?.value || 0);
+    const fTypeSel = document.getElementById('assign-company-food-discount-type');
+    const fValInp = document.getElementById('assign-company-food-discount-val');
+    if (fTypeSel) fTypeSel.value = fType;
+    if (fValInp) fValInp.value = fVal;
+  }
+
+  function onAssignCompanyChange(sel) {
+    const newWrap = document.getElementById('assign-new-company-fields');
+    const notice = document.getElementById('assign-company-discount-notice');
+    const val = sel ? sel.value : '';
+
+    if (val === 'new') {
+      if (newWrap) newWrap.classList.remove('hidden');
+      syncNewCompanyAssignDiscount();
+      syncNewCompanyAssignFoodDiscount();
+      return;
+    }
+
+    if (newWrap) newWrap.classList.add('hidden');
+    const opt = sel && sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex] : null;
+    if (!opt || !opt.value) {
+      if (notice) notice.classList.add('hidden');
+      return;
+    }
+
+    const dType = opt.dataset.discType || 'percentage';
+    const dVal = parseFloat(opt.dataset.discVal || 0);
+    const modeSel = document.getElementById('assign-disc-mode');
+    const discInp = document.getElementById('assign-discount-input');
+    if (modeSel) modeSel.value = (dType === 'amount') ? 'amt' : 'pct';
+    if (discInp) discInp.value = dVal;
+    calculateAssignBilling();
+
+    if (notice) {
+      notice.classList.remove('hidden');
+      notice.textContent = `Corporate discount: ${opt.dataset.name || ''} (${dType === 'amount' ? '₹ ' + dVal : dVal + '%'})`;
+    }
+
+    const fType = opt.dataset.foodType || 'percentage';
+    const fVal = parseFloat(opt.dataset.foodVal || 0);
+    const fTypeSel = document.getElementById('assign-company-food-discount-type');
+    const fValInp = document.getElementById('assign-company-food-discount-val');
+    if (fTypeSel) fTypeSel.value = fType;
+    if (fValInp) fValInp.value = fVal;
+  }
+
   async function submitRoomAssignmentPage(status = 'Confirmed') {
     const bookingId = document.getElementById('assign-booking-id').value;
     const roomId = document.getElementById('assign-room-select')?.value || null;
@@ -560,6 +870,14 @@
     const privFoodVal = parseFloat(document.getElementById('assign-priv-food-val')?.value || 0);
     const idCardTypeId = document.getElementById('assign-id-card-type')?.value || null;
     const idCardNumber = document.getElementById('assign-id-card-number')?.value?.trim() || '';
+
+    const regSel = document.getElementById('assign-reg-type-select');
+    const regOpt = regSel && regSel.selectedIndex >= 0 ? regSel.options[regSel.selectedIndex] : null;
+    const regTypeName = (regOpt?.dataset?.name || regOpt?.textContent || '').toLowerCase();
+    const isRegularType = regTypeName.includes('regular');
+    const isCorporateType = regTypeName.includes('corporate') || regTypeName.includes('company');
+    const selectedGuestId = isRegularType ? (document.getElementById('assign-regular-guest-select')?.value || null) : null;
+    const companyId = isCorporateType ? (document.getElementById('assign-company-select')?.value || null) : null;
 
     if (status === 'Checked In' && !roomId) {
       Swal.fire({ icon: 'warning', title: 'Room Required', text: 'Please choose a vacant room to check in the guest!' });
@@ -595,6 +913,24 @@
           privilege_food_discount_value: privFoodVal,
           id_card_type_id: idCardTypeId,
           id_card_number: idCardNumber,
+          guest_id: selectedGuestId,
+          registration_type_id: regSel?.value || null,
+          company_id: companyId,
+          new_company_name: companyId === 'new' ? (document.getElementById('assign-new-comp-name')?.value?.trim() || null) : null,
+          new_company_address: companyId === 'new' ? (document.getElementById('assign-new-comp-address')?.value?.trim() || null) : null,
+          new_company_gstin: companyId === 'new' ? (document.getElementById('assign-new-comp-gstin')?.value?.trim() || null) : null,
+          new_company_phone: companyId === 'new' ? (document.getElementById('assign-new-comp-phone')?.value?.trim() || null) : null,
+          new_company_discount_type: companyId === 'new' ? (document.getElementById('assign-new-comp-disc-type')?.value || 'percentage') : null,
+          new_company_discount_value: companyId === 'new' ? (parseFloat(document.getElementById('assign-new-comp-disc-val')?.value || 0)) : 0,
+          new_company_food_discount: companyId === 'new' ? (document.getElementById('assign-new-comp-food-type')?.value || 'percentage') : null,
+          new_company_food_value: companyId === 'new' ? (parseFloat(document.getElementById('assign-new-comp-food-val')?.value || 0)) : 0,
+          food_discount: isCorporateType ? (document.getElementById('assign-company-food-discount-type')?.value || 'percentage') : privFoodType,
+          food_value: isCorporateType ? (parseFloat(document.getElementById('assign-company-food-discount-val')?.value || 0)) : privFoodVal,
+          food_advance: isCorporateType ? (parseFloat(document.getElementById('assign-company-food-advance')?.value || 0)) : 0,
+          has_gst: (!isCorporateType && document.getElementById('assign-has-gst')?.checked) ? 1 : 0,
+          company_name: !isCorporateType ? (document.getElementById('assign-gst-company-name')?.value?.trim() || null) : null,
+          company_gst: !isCorporateType ? (document.getElementById('assign-gst-number')?.value?.trim() || null) : null,
+          company_address: !isCorporateType ? (document.getElementById('assign-gst-address')?.value?.trim() || null) : null,
           status: status
         })
       });
@@ -614,9 +950,32 @@
     }
   }
 
+  function initAssignSearchableSelects() {
+    if (typeof $ === 'undefined' || typeof $.fn.select2 === 'undefined') return;
+    if ($('#assign-company-select').length && !$('#assign-company-select').hasClass('select2-hidden-accessible')) {
+      $('#assign-company-select').select2({
+        width: '100%',
+        placeholder: 'Search Company by name or GSTIN...',
+        allowClear: true
+      }).on('change', function() {
+        onAssignCompanyChange(this);
+      });
+    }
+    if ($('#assign-regular-guest-select').length && !$('#assign-regular-guest-select').hasClass('select2-hidden-accessible')) {
+      $('#assign-regular-guest-select').select2({
+        width: '100%',
+        placeholder: 'Search Regular Guest by mobile or name...',
+        allowClear: true
+      }).on('change', function() {
+        onAssignRegularGuestChange(this);
+      });
+    }
+  }
+
   document.addEventListener('DOMContentLoaded', function() {
     renderAssignRoomOptions(document.getElementById('assign-category-select')?.value || '');
     onAssignRateOrPlanChange();
+    initAssignSearchableSelects();
   });
 </script>
 @endpush

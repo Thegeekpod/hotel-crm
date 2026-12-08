@@ -78,7 +78,7 @@
       </a>
       <a href="{{ route('pos.orders.index') }}" class="{{ $btnBase }} {{ request()->routeIs('pos.orders.*') ? $btnActive : $btnDefault }}">
         <span class="w-5 h-5 rounded-md bg-cyan-50 text-cyan-600 flex items-center justify-center text-xs ico-box"><i class="fa-solid fa-clock-rotate-left"></i></span>
-        <span class="lbl-box">Order History</span>
+        <span class="lbl-box">KOT History</span>
       </a>
       <a href="{{ route('pos.food-settlement') }}" class="{{ $btnBase }} {{ request()->routeIs('pos.food-settlement*') ? $btnActive : $btnDefault }}">
         <span class="w-5 h-5 rounded-md bg-amber-50 text-amber-600 flex items-center justify-center text-xs ico-box"><i class="fa-solid fa-file-invoice-dollar"></i></span>

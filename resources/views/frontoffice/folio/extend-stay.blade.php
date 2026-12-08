@@ -161,27 +161,37 @@
         return;
       }
 
-      const fin = data.financials || {};
+      const fin = data.financials || data;
       document.getElementById('ext-add-nights').textContent = `${data.additional_nights || 0} Night(s)`;
       document.getElementById('ext-daily-rate').textContent = `₹ ${Number(fin.daily_tariff || 0).toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
       document.getElementById('ext-add-tariff').textContent = `₹ ${Number(fin.additional_tariff || 0).toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
-      document.getElementById('ext-new-payable').textContent = `₹ ${Number(fin.new_payable || 0).toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
-      document.getElementById('ext-new-balance').textContent = `₹ ${Number(fin.new_balance || 0).toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+      document.getElementById('ext-new-payable').textContent = `₹ ${Number(fin.new_payable ?? fin.estimated_payable ?? 0).toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+      document.getElementById('ext-new-balance').textContent = `₹ ${Number(fin.new_balance ?? fin.estimated_balance ?? 0).toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
 
-      if (data.all_available) {
+      const isAvailable = (data.available === true || data.all_available === true);
+
+      if (data.has_rooms === false) {
         if (box) {
           box.className = 'text-xs text-emerald-800 p-3 rounded-xl bg-emerald-50 border border-emerald-200 font-bold';
-          box.innerHTML = `<i class="fa-solid fa-circle-check mr-1.5"></i> All current rooms are available through ${newOut}!`;
+          box.innerHTML = `<i class="fa-solid fa-circle-check mr-1.5"></i> ${data.message || ('Stay dates can be extended through ' + newOut + '.')}`;
         }
         if (altWrap) altWrap.classList.add('hidden');
+        if (altSel) altSel.value = '';
+      } else if (isAvailable) {
+        if (box) {
+          box.className = 'text-xs text-emerald-800 p-3 rounded-xl bg-emerald-50 border border-emerald-200 font-bold';
+          box.innerHTML = `<i class="fa-solid fa-circle-check mr-1.5"></i> ${data.message || ('All current rooms are available through ' + newOut + '!')}`;
+        }
+        if (altWrap) altWrap.classList.add('hidden');
+        if (altSel) altSel.value = '';
       } else {
         if (box) {
           box.className = 'text-xs text-rose-800 p-3 rounded-xl bg-rose-50 border border-rose-200 font-bold';
-          box.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1.5"></i> Conflict detected on current room(s) for the extended dates. Please pick an alternate room below.`;
+          box.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1.5"></i> ${data.message || 'Conflict detected on current room(s) for the extended dates. Please pick an alternate room below.'}`;
         }
         if (altWrap && altSel) {
           altWrap.classList.remove('hidden');
-          const alts = data.alternate_rooms || [];
+          const alts = data.available_rooms || data.alternate_rooms || [];
           altSel.innerHTML = '<option value="">-- Select Alternate Available Room --</option>' + alts.map(r => `<option value="${r.id}">R${r.room_number} (${r.category}) - ₹${r.rate}/N</option>`).join('');
         }
       }

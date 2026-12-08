@@ -885,9 +885,9 @@
 </main>
 
 <!-- MODAL 1: KOT & POS Thermal Slip Modal (Supports KOT tickets and Final Bills) -->
-<div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden" id="kot-modal" style="z-index: 9999;">
-  <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
-    <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between">
+<div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 hidden" id="kot-modal" style="z-index: 9999;">
+  <div class="bg-white w-full max-w-lg max-h-[92vh] rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
+    <div class="bg-slate-900 text-white px-4 sm:px-5 py-3 flex items-center justify-between shrink-0">
       <div>
         <h3 class="text-sm font-extrabold text-white flex items-center gap-2" id="kot-modal-title">
           <i class="fa-solid fa-print text-indigo-400"></i> KOT Ticket &amp; POS Guest Bill
@@ -898,32 +898,25 @@
     </div>
 
     <!-- Copy Filter Switcher -->
-    <div class="flex items-center justify-between px-5 py-2.5 bg-slate-100 border-b border-slate-200 text-xs">
-      <span class="font-bold text-slate-600"><i class="fa-solid fa-copy text-slate-400 mr-1"></i> Preview Copies:</span>
+    <div id="kot-preview-switcher-bar" class="flex items-center justify-between px-4 sm:px-5 py-2 bg-slate-100 border-b border-slate-200 text-xs shrink-0">
+      <span class="font-bold text-slate-600"><i class="fa-solid fa-copy text-slate-400 mr-1"></i> Preview:</span>
       <div class="inline-flex p-0.5 bg-white border border-slate-200 rounded-lg shadow-2xs">
-        <button type="button" id="tab-kot-both" onclick="switchKotPreview('both')" class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-indigo-600 text-white shadow-xs cursor-pointer transition-all">Both Copies</button>
-        <button type="button" id="tab-kot-guest" onclick="switchKotPreview('guest')" class="px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-600 hover:text-slate-900 cursor-pointer transition-all">Guest Copy</button>
-        <button type="button" id="tab-kot-kitchen" onclick="switchKotPreview('kitchen')" class="px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-600 hover:text-slate-900 cursor-pointer transition-all">Kitchen Copy</button>
+        <button type="button" id="tab-kot-guest" onclick="switchKotPreview('guest')" class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-indigo-600 text-white shadow-xs cursor-pointer transition-all">Guest Copy</button>
+        <button type="button" id="tab-kot-kitchen" onclick="switchKotPreview('kitchen')" class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-indigo-600 text-white shadow-xs cursor-pointer transition-all">Kitchen Copy</button>
       </div>
     </div>
 
-    <div class="p-5 bg-slate-50 overflow-y-auto max-h-[68vh]">
+    <div class="p-3 sm:p-5 bg-slate-50 overflow-y-auto flex-1 min-h-0">
       @include('pos.includes.thermal-ticket-body')
     </div>
     
     <!-- Modal Footer Actions -->
-    <div class="px-5 py-3.5 bg-white border-t border-slate-200 flex justify-between items-center flex-wrap gap-2">
+    <div class="px-4 sm:px-5 py-3 bg-white border-t border-slate-200 flex justify-between items-center flex-wrap gap-2 shrink-0">
       <button type="button" class="inline-flex items-center h-9 px-4 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-xs cursor-pointer" onclick="closeKotModal()">Close</button>
       
       <div class="flex items-center gap-2 flex-wrap">
-        <button type="button" class="inline-flex items-center gap-1.5 h-9 px-3 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-all shadow-xs cursor-pointer" onclick="printThermalTicket('guest')">
-          <i class="fa-solid fa-receipt text-indigo-600"></i> Guest Copy
-        </button>
-        <button type="button" class="inline-flex items-center gap-1.5 h-9 px-3 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-all shadow-xs cursor-pointer" onclick="printThermalTicket('kitchen')">
-          <i class="fa-solid fa-kitchen-set text-rose-600"></i> Kitchen Copy
-        </button>
-        <button type="button" class="inline-flex items-center gap-1.5 h-9 px-4 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition-all shadow-xs cursor-pointer" onclick="printThermalTicket('both')">
-          <i class="fa-solid fa-print text-[11px]"></i> Print Both Copies
+        <button type="button" id="btn-kot-modal-print" class="inline-flex items-center gap-1.5 h-9 px-4 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition-all shadow-xs cursor-pointer" onclick="printThermalTicket('both')">
+          <i class="fa-solid fa-kitchen-set"></i> Kitchen Copy
         </button>
       </div>
     </div>
@@ -4131,10 +4124,25 @@
     document.getElementById('kot-kitchen-total-qty').textContent = totQty;
     document.getElementById('kot-kitchen-notes-line').textContent = notesStr;
 
-    // If KOT: default preview to Kitchen Copy. If Bill: default to Guest Copy
+    // If KOT: show only Kitchen Copy. If Bill (after settlement): show only Guest Copy
+    const printBtn = document.getElementById('btn-kot-modal-print');
+    const tabGuest = document.getElementById('tab-kot-guest');
+    const tabKitchen = document.getElementById('tab-kot-kitchen');
     if (isKot) {
+      if (tabGuest) tabGuest.style.display = 'none';
+      if (tabKitchen) tabKitchen.style.display = 'inline-block';
+      if (printBtn) {
+        printBtn.innerHTML = '<i class="fa-solid fa-kitchen-set"></i> Kitchen Copy';
+        printBtn.setAttribute('onclick', "printThermalTicket('kitchen')");
+      }
       switchKotPreview('kitchen');
     } else {
+      if (tabGuest) tabGuest.style.display = 'inline-block';
+      if (tabKitchen) tabKitchen.style.display = 'none';
+      if (printBtn) {
+        printBtn.innerHTML = '<i class="fa-solid fa-receipt"></i> Guest Copy';
+        printBtn.setAttribute('onclick', "printThermalTicket('guest')");
+      }
       switchKotPreview('guest');
     }
     document.getElementById('kot-modal').style.display = 'flex';
@@ -4179,21 +4187,21 @@
     const tKitchen = document.getElementById('kot-ticket-kitchen');
     if (!tGuest || !tKitchen) return;
 
+    const isKotOrder = activeKotOrder && (activeKotOrder.is_kot === true || activeKotOrder.is_kot === 1);
+    const pageBreak = '<div class="page-break"></div>';
+
     let printHtml = '';
     if (mode === 'guest') {
-      printHtml = tGuest.outerHTML;
+      printHtml = `${tGuest.outerHTML}${pageBreak}${tGuest.outerHTML}`;
     } else if (mode === 'kitchen') {
-      printHtml = tKitchen.outerHTML;
+      printHtml = `${tKitchen.outerHTML}${pageBreak}${tKitchen.outerHTML}`;
     } else {
-      printHtml = `
-        ${tGuest.outerHTML}
-        <div class="print-cut-line">
-          - - - - - - - - - - - - - - - - - - - -<br>
-          ✂ CUT / TEAR HERE (KITCHEN COPY) ✂<br>
-          - - - - - - - - - - - - - - - - - - - -
-        </div>
-        ${tKitchen.outerHTML}
-      `;
+      // 'both' -> 2 copies (2 pages) of KOT when KOT, or 2 copies (2 pages) of Thermal Bill when settled
+      if (isKotOrder) {
+        printHtml = `${tKitchen.outerHTML}${pageBreak}${tKitchen.outerHTML}`;
+      } else {
+        printHtml = `${tGuest.outerHTML}${pageBreak}${tGuest.outerHTML}`;
+      }
     }
 
     let iframe = document.getElementById('kot-print-frame');
@@ -4215,7 +4223,7 @@
       @page { size: 80mm auto; margin: 2mm; }
       body { font-family: Arial, Helvetica, sans-serif; padding: 2mm; font-size: 11px; color: #000; margin: 0; background: #fff; }
       * { color: #000 !important; background: transparent !important; border-color: #000 !important; box-sizing: border-box; }
-      .kot-ticket-slip { width: 100%; max-width: 310px; margin: 0 auto; page-break-inside: avoid; border: none !important; padding: 0 !important; }
+      .kot-ticket-slip { width: 100%; max-width: 310px; margin: 0 auto; border: none !important; padding: 0 !important; }
       h3 { text-align: center; margin: 0 0 2px; font-size: 13.5px; font-weight: 700; text-transform: uppercase; }
       .text-center { text-align: center; }
       .text-right { text-align: right; }
@@ -4230,6 +4238,7 @@
       th, td { padding: 2.5px 0; vertical-align: top; }
       th { border-bottom: 1px dashed #000; font-weight: 700; }
       .print-cut-line { text-align: center; font-family: monospace; font-size: 10px; margin: 12px 0; }
+      .page-break { display: block; page-break-after: always !important; break-after: page !important; height: 0; margin: 0; padding: 0; border: none; }
     `);
     doc.write('</' + 'style></' + 'head><' + 'body>');
     doc.write(printHtml);

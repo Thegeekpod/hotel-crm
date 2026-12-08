@@ -266,18 +266,24 @@
             }
           @endphp
           @if(count($allRemarks) > 0)
-            <div class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-              <div class="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                <i class="fa-regular fa-note-sticky text-indigo-500"></i> Remarks ({{ count($allRemarks) }})
+            @php
+              $isBookingCancelled = in_array(strtolower($booking->status ?? ''), ['cancelled', 'cancel']);
+            @endphp
+            <div class="mt-3 p-3 rounded-xl {{ $isBookingCancelled ? 'bg-rose-50/70 border border-rose-200' : 'bg-slate-50 border border-slate-200' }} space-y-2">
+              <div class="text-[10.5px] font-extrabold uppercase tracking-wider {{ $isBookingCancelled ? 'text-rose-700' : 'text-slate-500' }} flex items-center gap-1.5">
+                <i class="fa-regular fa-note-sticky {{ $isBookingCancelled ? 'text-rose-600' : 'text-indigo-500' }}"></i> Remarks ({{ count($allRemarks) }})
               </div>
               <div class="space-y-1.5">
                 @foreach($allRemarks as $rmk)
-                  <div class="flex items-start gap-2 text-[11px] bg-white border border-slate-200/80 rounded-lg px-2.5 py-1.5">
-                    <span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200/70 text-[9.5px] font-extrabold uppercase shrink-0">{{ $rmk['source'] }}</span>
-                    <div class="text-slate-700 flex-1 min-w-0 break-words">
+                  @php
+                    $isCancelRmk = ($rmk['source'] === 'Booking' && $isBookingCancelled) || str_contains(strtolower($rmk['text']), 'cancel remark:');
+                  @endphp
+                  <div class="flex items-start gap-2 text-[11px] rounded-lg px-2.5 py-1.5 {{ $isCancelRmk ? 'bg-rose-50 border border-rose-300' : 'bg-white border border-slate-200/80' }}">
+                    <span class="px-1.5 py-0.5 rounded text-[9.5px] font-extrabold uppercase shrink-0 border {{ $isCancelRmk ? 'bg-rose-100 text-rose-700 border-rose-300' : 'bg-indigo-50 text-indigo-700 border-indigo-200/70' }}">{{ $rmk['source'] }}</span>
+                    <div class="{{ $isCancelRmk ? 'text-rose-800 font-semibold' : 'text-slate-700' }} flex-1 min-w-0 break-words">
                       <span>{{ $rmk['text'] }}</span>
                       @if(!empty($rmk['meta']))
-                        <span class="text-[10px] text-slate-400 font-mono ml-1">({{ $rmk['meta'] }})</span>
+                        <span class="text-[10px] {{ $isCancelRmk ? 'text-rose-500' : 'text-slate-400' }} font-mono ml-1">({{ $rmk['meta'] }})</span>
                       @endif
                     </div>
                   </div>

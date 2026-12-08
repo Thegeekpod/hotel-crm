@@ -1298,6 +1298,7 @@
       const sl = startIndex + idx + 1;
       const formatINR = val => '₹ ' + Number(val || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       const badgeColor = getStatusBadgeColor(item.status);
+      const isCancelled = ['cancelled', 'cancel'].includes((item.status || '').toLowerCase());
 
       return `
         <tr class="guest-row" id="row-guest-${item.id}">
@@ -1308,7 +1309,16 @@
 
           <!-- Allotted Room (Clickable Room Number to Change Status or Choose Room if Unassigned) -->
           <td>
-            ${(item.rooms && item.rooms.length > 0) ? `
+            ${isCancelled ? `
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-2 py-0.5 rounded-md text-[10.5px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                  <i class="fa-solid fa-ban text-[9px] mr-0.5"></i> Cancelled
+                </span>
+                ${(item.rooms && item.rooms.length > 0) ? `
+                  <span class="text-[10px] text-slate-400 font-semibold">${escapeHtml(item.rooms[0].category)}</span>
+                ` : ''}
+              </div>
+            ` : ((item.rooms && item.rooms.length > 0) ? `
               <div class="flex flex-col gap-1.5">
                 ${item.rooms.map(r => {
                   const isUnassigned = !r.room_id || r.room_number === 'Unassigned';
@@ -1366,7 +1376,7 @@
                   <i class="fa-solid fa-plus text-[8px] text-amber-600 ml-0.5"></i>
                 </button>
               </div>
-            `}
+            `)}
           </td>
 
           <!-- Booking Ref & Folio (Not in text wrap) -->
@@ -1426,9 +1436,9 @@
 
           <!-- Status Dropdown / Badge -->
           <td class="text-center">
-            ${(item.is_locked || ['settlement done', 'checked out', 'checked in'].includes((item.status || '').toLowerCase())) ? `
+            ${(item.is_locked || isCancelled || ['settlement done', 'checked out', 'checked in'].includes((item.status || '').toLowerCase())) ? `
               <span id="badge-status-${item.id}" class="status-badge ${badgeColor}">
-                ${(item.is_locked || ['settlement done', 'checked out'].includes((item.status || '').toLowerCase())) ? '<i class="fa-solid fa-lock text-[8px]"></i>' : '<i class="fa-solid fa-circle text-[6px]"></i>'}
+                ${(item.is_locked || isCancelled || ['settlement done', 'checked out'].includes((item.status || '').toLowerCase())) ? '<i class="fa-solid fa-lock text-[8px]"></i>' : '<i class="fa-solid fa-circle text-[6px]"></i>'}
                 <span class="status-text">${escapeHtml(item.status)}</span>
               </span>
             ` : `
@@ -1450,7 +1460,7 @@
                  title="View Complete Arrival Dossier Page">
                 <i class="fa-solid fa-eye"></i>
               </a>
-              ${item.guest_id ? `
+              ${item.guest_id && !isCancelled ? `
                 <a href="{{ url('front-office/guest') }}/${item.guest_id}/edit?back=${encodeURIComponent(window.location.href)}"
                    class="btn-action-view inline-flex items-center justify-center no-underline"
                    style="background:#eff6ff;color:#2563eb;border-color:#bfdbfe;"
@@ -1458,7 +1468,7 @@
                   <i class="fa-solid fa-user-pen"></i>
                 </a>
               ` : ''}
-              ${!['checked out', 'cancelled', 'settlement done'].includes((item.status || '').toLowerCase()) ? `
+              ${!['checked out', 'cancelled', 'cancel', 'settlement done'].includes((item.status || '').toLowerCase()) ? `
                 <a href="{{ url('front-office/folio') }}/${item.id}/extend-stay?back=arrivals"
                    class="btn-action-extend inline-flex items-center justify-center no-underline"
                    title="Extend Stay Duration Page">
@@ -1472,13 +1482,15 @@
                   <i class="fa-solid fa-indian-rupee-sign"></i>
                 </button>
               ` : ''}
-              <button type="button"
-                      onclick="printArrivalAdvanceBill(${item.id})"
-                      class="btn-action-view inline-flex items-center justify-center cursor-pointer"
-                      style="background:#eef2ff;color:#4f46e5;border-color:#c7d2fe;"
-                      title="Print Reservation / Advance Bill">
-                <i class="fa-solid fa-print"></i>
-              </button>
+              ${!isCancelled ? `
+                <button type="button"
+                        onclick="printArrivalAdvanceBill(${item.id})"
+                        class="btn-action-view inline-flex items-center justify-center cursor-pointer"
+                        style="background:#eef2ff;color:#4f46e5;border-color:#c7d2fe;"
+                        title="Print Reservation / Advance Bill">
+                  <i class="fa-solid fa-print"></i>
+                </button>
+              ` : ''}
             </div>
           </td>
         </tr>
@@ -1683,9 +1695,9 @@
   }
 
   // Update guest status via AJAX
-  function updateGuestStatus(guestId, newStatus, selectElement) {
+  async function updateGuestStatus(guestId, newStatus, selectElement) {
     const item = (window.allArrivalGuests || []).find(g => String(g.id) === String(guestId));
-    const isLocked = item && (item.is_locked || ['settlement done', 'checked out'].includes((item.status || '').toLowerCase()));
+    const isLocked = item && (item.is_locked || ['settlement done', 'checked out', 'cancelled', 'cancel'].includes((item.status || '').toLowerCase()));
     if (isLocked) {
       if (typeof PmsAlert !== 'undefined') {
         PmsAlert.toast(`This reservation is locked in '${item.status}' status and cannot be modified.`, 'warning');
@@ -1694,6 +1706,42 @@
       }
       if (selectElement) selectElement.value = item.status;
       return;
+    }
+
+    let cancelRemarks = null;
+    if (newStatus === 'Cancelled' || newStatus === 'Cancel') {
+      if (typeof Swal !== 'undefined') {
+        const res = await Swal.fire({
+          title: 'Cancel Reservation?',
+          html: `<div class="text-xs text-slate-600 mb-2">Are you sure you want to cancel <strong>${escapeHtml(item?.guest_name || 'this guest')}</strong> (${escapeHtml(item?.reserve_id || '')})? This action cannot be undone.</div>`,
+          icon: 'warning',
+          input: 'textarea',
+          inputLabel: 'Cancellation Remarks',
+          inputPlaceholder: 'Enter reason / remarks for cancellation...',
+          inputAttributes: {
+            'aria-label': 'Cancellation Remarks',
+            rows: 3
+          },
+          showCancelButton: true,
+          confirmButtonColor: '#e11d48',
+          cancelButtonColor: '#64748b',
+          confirmButtonText: 'Yes, Cancel Reservation',
+          cancelButtonText: 'Keep Confirmed'
+        });
+
+        if (!res.isConfirmed) {
+          if (selectElement) selectElement.value = item ? item.status : 'Confirmed';
+          return;
+        }
+        cancelRemarks = (res.value || '').trim();
+      } else {
+        const typed = prompt('Enter cancellation remarks (reason):', '');
+        if (typed === null) {
+          if (selectElement) selectElement.value = item ? item.status : 'Confirmed';
+          return;
+        }
+        cancelRemarks = typed.trim();
+      }
     }
 
     // Disallow Check-In without an assigned room
@@ -1721,7 +1769,7 @@
         'X-CSRF-TOKEN': token,
         'Accept': 'application/json'
       },
-      body: JSON.stringify({ status: newStatus })
+      body: JSON.stringify({ status: newStatus, remarks: cancelRemarks })
     })
     .then(res => res.json())
     .then(data => {

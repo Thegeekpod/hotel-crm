@@ -262,11 +262,19 @@ class ArrivalController extends Controller
     {
         $validated = $request->validate([
             'status' => 'required|string|max:50',
+            'remarks' => 'nullable|string|max:500',
         ]);
 
         $booking = Booking::with(['room', 'guest', 'settlements'])->findOrFail($id);
         $oldStatus = $booking->status ?: 'Confirmed';
         $newStatus = $validated['status'];
+
+        if (strtolower($oldStatus) === 'cancelled' && strtolower($newStatus) !== 'cancelled') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Cancelled reservation cannot be reverted to ' . $newStatus . '.',
+            ], 422);
+        }
 
         // Find ALL related bookings under this reservation / room / guest dossier:
         $masterBookingId = $booking->primary_booking_id ?: $booking->id;
@@ -348,6 +356,10 @@ class ArrivalController extends Controller
             } elseif ($newStatus === 'Checked Out') {
                 $b->checkout_date = now()->toDateString();
                 $b->checkout_time = now()->format('H:i');
+            }
+            if (strtolower($newStatus) === 'cancelled' && $request->filled('remarks')) {
+                $cancelRemark = trim((string)$validated['remarks']);
+                $b->remarks = !empty($b->remarks) ? ($b->remarks . ' | Cancel Remark: ' . $cancelRemark) : $cancelRemark;
             }
             $b->save();
         }

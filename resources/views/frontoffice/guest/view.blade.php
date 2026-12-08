@@ -219,26 +219,45 @@
           </div>
         @endif
 
-        <!-- 4. Uploaded Documents -->
-        @if(!empty($docs) && count($docs) > 0)
-          <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5">
-            <h2 class="text-xs font-bold text-slate-700 uppercase tracking-wider m-0 pb-2.5 mb-3 border-b border-slate-100">
-              Uploaded ID &amp; Documents ({{ count($docs) }})
+        <!-- 4. Uploaded ID Proof & Documents -->
+        <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5">
+          <div class="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-slate-100">
+            <h2 class="text-xs font-bold text-slate-700 uppercase tracking-wider m-0">
+              Uploaded ID Proof &amp; Documents ({{ count($docs) }})
             </h2>
+            <a href="{{ route('frontoffice.guest.edit', ['id' => $guest['id'], 'back' => url()->full()]) }}" class="text-[11px] font-bold text-indigo-600 hover:underline no-underline">
+              <i class="fa-solid fa-cloud-arrow-up mr-1"></i> Upload / Manage
+            </a>
+          </div>
+          @if(!empty($docs) && count($docs) > 0)
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
               @foreach($docs as $idx => $doc)
                 @php
                   $docPath = is_array($doc) ? ($doc['path'] ?? ($doc['url'] ?? '')) : $doc;
                   $docLabel = is_array($doc) ? ($doc['label'] ?? ('Document #' . ($idx + 1))) : ('Document #' . ($idx + 1));
                   $docUrl = str_starts_with($docPath, 'http') ? $docPath : asset('storage/' . ltrim($docPath, '/'));
+                  $isImage = preg_match('/\.(jpg|jpeg|png|webp|gif)$/i', $docPath);
                 @endphp
-                <a href="{{ $docUrl }}" target="_blank" class="block p-2.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 truncate transition-colors">
-                  <i class="fa-solid fa-file-image text-slate-400 mr-1.5"></i>{{ $docLabel }}
+                <a href="{{ $docUrl }}" target="_blank" class="block rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 overflow-hidden transition-colors no-underline">
+                  @if($isImage)
+                    <img src="{{ $docUrl }}" alt="{{ $docLabel }}" class="w-full h-24 object-cover border-b border-slate-200 bg-white">
+                  @else
+                    <div class="w-full h-24 flex items-center justify-center bg-white border-b border-slate-200 text-rose-500 text-2xl">
+                      <i class="fa-solid fa-file-pdf"></i>
+                    </div>
+                  @endif
+                  <div class="p-2 text-[11px] font-semibold text-slate-700 truncate">
+                    {{ $docLabel }}
+                  </div>
                 </a>
               @endforeach
             </div>
-          </div>
-        @endif
+          @else
+            <div class="text-xs text-slate-400 py-3 text-center">
+              No ID proof document uploaded yet.
+            </div>
+          @endif
+        </div>
 
       </div>
 
@@ -291,44 +310,6 @@
           </div>
         </div>
 
-        @if(!$isLocked)
-          <div class="no-print bg-white border border-slate-200 rounded-xl p-4 sm:p-5 space-y-3 text-xs">
-            <h2 class="text-xs font-bold text-slate-700 uppercase tracking-wider m-0 pb-2 border-b border-slate-100">
-              Quick Settlement &amp; Check-Out
-            </h2>
-
-            @if($balance > 0.01)
-              <div class="space-y-2.5">
-                <div>
-                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Settlement Amount (₹)</label>
-                  <input type="number" step="0.01" id="gv-settle-amount" value="{{ number_format($balance, 2, '.', '') }}" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 font-mono font-bold text-xs text-slate-800">
-                </div>
-                <div>
-                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Payment Mode</label>
-                  <select id="gv-settle-mode" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 bg-white">
-                    @foreach($paymentModes as $pm)
-                      <option value="{{ $pm->id }}">{{ $pm->name }}</option>
-                    @endforeach
-                  </select>
-                </div>
-                <div>
-                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Remarks</label>
-                  <input type="text" id="gv-settle-remarks" placeholder="Optional payment note..." class="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs">
-                </div>
-                <button type="button" onclick="submitGuestPageSettlement({{ $guest['id'] }})" class="w-full py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold cursor-pointer transition-colors">
-                  Record Settlement Payment
-                </button>
-              </div>
-            @endif
-
-            @if(($guest['status'] ?? '') !== 'Checked Out')
-              <button type="button" onclick="executeGuestPageCheckout({{ $guest['id'] }})" class="w-full py-2 px-3 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 text-xs font-semibold cursor-pointer transition-colors">
-                Check Out Guest
-              </button>
-            @endif
-          </div>
-        @endif
-
       </div>
 
     </div>
@@ -336,66 +317,3 @@
   </div>
 </main>
 @endsection
-
-@push('scripts')
-<script>
-  async function submitGuestPageSettlement(guestId) {
-    const amount = parseFloat(document.getElementById('gv-settle-amount')?.value || 0);
-    const modeId = document.getElementById('gv-settle-mode')?.value || '';
-    const remarks = document.getElementById('gv-settle-remarks')?.value || '';
-
-    if (isNaN(amount) || amount <= 0) {
-      alert('Please enter a valid settlement amount.');
-      return;
-    }
-
-    try {
-      const res = await fetch(`{{ url('front-office/guest') }}/${guestId}/settle`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': '{{ csrf_token() }}',
-          'Accept': 'application/json'
-        },
-        body: JSON.stringify({
-          amount: amount,
-          payment_mode_id: modeId,
-          remarks: remarks
-        })
-      });
-      const data = await res.json();
-      if (data.success) {
-        window.location.reload();
-      } else {
-        alert(data.message || 'Failed to record settlement.');
-      }
-    } catch (e) {
-      console.error(e);
-      alert('Error processing settlement.');
-    }
-  }
-
-  async function executeGuestPageCheckout(guestId) {
-    if (!confirm('Are you sure you want to check out this guest?')) return;
-    try {
-      const res = await fetch(`{{ url('front-office/guest') }}/${guestId}/checkout`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': '{{ csrf_token() }}',
-          'Accept': 'application/json'
-        }
-      });
-      const data = await res.json();
-      if (data.success) {
-        window.location.reload();
-      } else {
-        alert(data.message || 'Failed to check out guest.');
-      }
-    } catch (e) {
-      console.error(e);
-      alert('Error checking out guest.');
-    }
-  }
-</script>
-@endpush

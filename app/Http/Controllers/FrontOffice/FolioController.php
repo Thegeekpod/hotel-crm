@@ -56,6 +56,10 @@ class FolioController extends Controller
             'additionalBookings.roomServiceOrders.items',
         ])
         ->whereNull('primary_booking_id')
+        ->where(function ($q) {
+            $q->whereNotNull('room_id')
+              ->orWhereHas('additionalBookings', fn($aq) => $aq->whereNotNull('room_id'));
+        })
         ->orderBy('id', 'desc');
 
         $today = now()->toDateString();
@@ -1487,6 +1491,9 @@ class FolioController extends Controller
             'food_advance' => $faSummary,
             'unused_food_advance_credit' => $unusedAdvanceCredit,
             'room_transfers' => $roomTransfersHistory,
+            'food_bill_attach_flag' => (bool)($booking->food_bill_attach_flag ?? false),
+            'food_bill_atatch_service_charge' => (float)($booking->food_bill_atatch_service_charge ?? 0),
+            'after_attach_amount' => (float)($booking->after_attach_amount ?? 0),
         ];
     }
 
@@ -2135,5 +2142,52 @@ class FolioController extends Controller
         $back = $request->query('back', 'folio');
 
         return view('frontoffice.folio.extend-stay', compact('folio', 'back'));
+    }
+
+    /**
+     * Attach / Detach Food Bill into Room Tariff with optional service charge
+     */
+    public function attachFoodBill(Request $request, $id)
+    {
+        $validated = $request->validate([
+            'attach' => 'required|boolean',
+            'food_bill_atatch_service_charge' => 'nullable|numeric|min:0',
+        ]);
+
+        $booking = Booking::findOrFail($id);
+        $attach = (bool)$validated['attach'];
+
+        if ($attach) {
+            $folioData = $this->getDetails($id)->getData(true)['folio'] ?? [];
+            $roomTariff = (float)($folioData['room_total_amount'] ?? 0);
+            $rawFood = (float)($folioData['raw_food_balance'] ?? 0) > 0
+                ? (float)$folioData['raw_food_balance']
+                : (float)($folioData['total_food_amount'] ?? 0);
+            $corpDisc = (float)($folioData['corporate_food_discount']['amount'] ?? $folioData['total_food_discount'] ?? 0);
+            $netFood = max(0, round($rawFood - $corpDisc, 2));
+
+            $serviceCharge = round((float)($validated['food_bill_atatch_service_charge'] ?? 0), 2);
+            $afterAttachAmount = round($roomTariff + $netFood, 2);
+
+            $booking->food_bill_attach_flag = true;
+            $booking->food_bill_atatch_service_charge = $serviceCharge;
+            $booking->after_attach_amount = $afterAttachAmount;
+        } else {
+            $booking->food_bill_attach_flag = false;
+            $booking->food_bill_atatch_service_charge = 0;
+            $booking->after_attach_amount = 0;
+        }
+
+        $booking->save();
+
+        return response()->json([
+            'success' => true,
+            'food_bill_attach_flag' => (bool)$booking->food_bill_attach_flag,
+            'food_bill_atatch_service_charge' => (float)$booking->food_bill_atatch_service_charge,
+            'after_attach_amount' => (float)$booking->after_attach_amount,
+            'message' => $attach
+                ? 'Food bill attached to room tariff successfully!'
+                : 'Food bill detached from room tariff.',
+        ]);
     }
 }

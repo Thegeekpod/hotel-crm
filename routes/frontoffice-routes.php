@@ -46,6 +46,7 @@ Route::prefix('front-office')->name('frontoffice.')->middleware('section:frontof
     Route::get('/folio/{id}/extend-stay', [FolioController::class, 'extendStayPage'])->name('folio.extend-stay');
     Route::get('/folio/{id}/details', [FolioController::class, 'getDetails'])->name('folio.details');
     Route::post('/folio/{id}/settle', [FolioController::class, 'settle'])->name('folio.settle');
+    Route::post('/folio/{id}/attach-food-bill', [FolioController::class, 'attachFoodBill'])->name('folio.attach-food-bill');
     Route::post('/folio/{id}/checkout', [FolioController::class, 'checkout'])->name('folio.checkout');
     Route::post('/folio/early-checkout-guest/{bookingId}', [FolioController::class, 'earlyCheckoutGuest'])->name('folio.early-checkout-guest');
     Route::get('/room-swipe/available-rooms', [FolioController::class, 'getSwipeInfo'])->name('room-swipe.available');
@@ -68,7 +69,9 @@ Route::prefix('front-office')->name('frontoffice.')->middleware('section:frontof
     // Night Audit Management
     Route::get('/nightaudit', [NightAuditController::class, 'index'])->name('nightaudit');
     Route::get('/night-audit', [NightAuditController::class, 'index'])->name('night-audit');
+    Route::get('/night-audit/complete', function() { return redirect()->route('frontoffice.nightaudit'); });
     Route::post('/night-audit/complete', [NightAuditController::class, 'complete'])->name('night-audit.complete');
+    Route::get('/night-audit/booking/{id}', [NightAuditController::class, 'bookingView'])->name('nightaudit.booking-view');
     Route::get('/night-audit/{id}/report', [NightAuditController::class, 'getReport'])->name('night-audit.report');
 
     // Housekeeping Management

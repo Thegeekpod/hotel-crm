@@ -144,6 +144,43 @@
           </div>
         </div>
 
+        <!-- Guest Identity / ID Proof Section -->
+        @php
+          $hasGuestId = !empty($d['id_card_number']);
+        @endphp
+        <div class="bg-indigo-50/50 border border-indigo-200 rounded-xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-indigo-950 inline-flex items-center gap-1.5">
+              <i class="fa-solid fa-id-card text-indigo-600"></i> Guest Identity / ID Proof
+            </span>
+            @if($hasGuestId)
+              <span class="text-[10px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                <i class="fa-solid fa-circle-check mr-1"></i> ID On File{{ !empty($d['id_card_type_name']) ? ': ' . $d['id_card_type_name'] : '' }}
+              </span>
+            @else
+              <span class="text-[10px] font-extrabold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
+                <i class="fa-solid fa-triangle-exclamation mr-1"></i> Not Provided (Add Below)
+              </span>
+            @endif
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:10px;">
+            <div>
+              <label for="assign-id-card-type" class="block text-[10px] font-bold text-indigo-900 uppercase mb-1">ID Card Type</label>
+              <select id="assign-id-card-type" class="w-full h-9 px-2.5 text-xs font-bold rounded-lg border border-indigo-200 bg-white text-slate-900 focus:border-indigo-500 outline-none cursor-pointer">
+                <option value="">-- Select ID Type --</option>
+                @foreach(($d['id_card_types'] ?? []) as $idType)
+                  <option value="{{ $idType['id'] }}" {{ (string)($d['id_card_type_id'] ?? '') === (string)$idType['id'] ? 'selected' : '' }}>{{ $idType['name'] }}</option>
+                @endforeach
+              </select>
+            </div>
+            <div>
+              <label for="assign-id-card-number" class="block text-[10px] font-bold text-indigo-900 uppercase mb-1">ID Card Number</label>
+              <input type="text" id="assign-id-card-number" value="{{ $d['id_card_number'] ?? '' }}" placeholder="Enter ID Number (e.g. Aadhaar / Passport)..." class="w-full h-9 px-3 text-xs font-mono font-bold rounded-lg border border-indigo-200 bg-white text-slate-900 focus:border-indigo-500 outline-none">
+            </div>
+          </div>
+        </div>
+
         <!-- Discount, Inc/Excl GST, Advance & Remarks -->
         <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-4 space-y-3">
           <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px;">
@@ -521,6 +558,8 @@
     const privRoomVal = parseFloat(document.getElementById('assign-priv-room-val')?.value || 0);
     const privFoodType = document.getElementById('assign-priv-food-type')?.value || 'percentage';
     const privFoodVal = parseFloat(document.getElementById('assign-priv-food-val')?.value || 0);
+    const idCardTypeId = document.getElementById('assign-id-card-type')?.value || null;
+    const idCardNumber = document.getElementById('assign-id-card-number')?.value?.trim() || '';
 
     if (status === 'Checked In' && !roomId) {
       Swal.fire({ icon: 'warning', title: 'Room Required', text: 'Please choose a vacant room to check in the guest!' });
@@ -554,6 +593,8 @@
           privilege_room_discount_value: privRoomVal,
           privilege_food_discount_type: privFoodType,
           privilege_food_discount_value: privFoodVal,
+          id_card_type_id: idCardTypeId,
+          id_card_number: idCardNumber,
           status: status
         })
       });

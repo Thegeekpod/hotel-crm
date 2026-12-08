@@ -3494,7 +3494,8 @@
       const combinedTotal = Number(f.effective_payable !== undefined ? f.effective_payable : (f.grand_total_bill ?? (roomTotal + foodTotal + extraTotal)));
       const isSettled = Number(f.balance || 0) <= 0.01 || ['settlement done', 'settled', 'checked out'].includes((f.status || '').toLowerCase());
 
-      const attachFlagInit = Boolean(window.attachFoodToRoomTariffFlag);
+      window.attachFoodToRoomTariffFlag = Boolean(f.food_bill_attach_flag);
+      const attachFlagInit = Boolean(f.food_bill_attach_flag);
       const initRoomDispTotal = attachFlagInit ? (roomTotal + foodTotal) : roomTotal;
 
       Swal.fire({
@@ -3583,34 +3584,25 @@
                 ? '<i class="fa-solid fa-check-circle"></i> Food Attached to Room Tariff (Detach)'
                 : '<i class="fa-solid fa-link"></i> Food Bill Attach to Room Tariff';
             };
-            syncAttachBtnUI(Boolean(window.attachFoodToRoomTariffFlag));
+            syncAttachBtnUI(Boolean(f.food_bill_attach_flag));
 
             attachBtn.addEventListener('click', () => {
-              const isCurrentlyOn = Boolean(window.attachFoodToRoomTariffFlag);
-              Swal.fire({
-                icon: 'question',
-                title: isCurrentlyOn ? 'Detach Food Bill from Room Tariff?' : 'Attach Food Bill to Room Tariff?',
-                text: isCurrentlyOn
-                  ? 'Room Bill and Combined Bill will go back to showing KOTs & Room Tariff separately.'
-                  : `Food Bill (${formatINR(foodTotal)}) will be added to Room Tariff and KOTs/KOT prices will be hidden on Room & Combined Bills. Food Bill Only will stay separate.`,
-                showCancelButton: true,
-                confirmButtonText: isCurrentlyOn ? 'Yes, Detach' : 'Yes, Attach to Room Tariff',
-                confirmButtonColor: isCurrentlyOn ? '#e11d48' : '#d97706',
-                cancelButtonText: 'Cancel',
-              }).then((conf) => {
-                if (conf.isConfirmed) {
-                  window.attachFoodToRoomTariffFlag = !isCurrentlyOn;
-                }
-                openPrintBillModal(bookingId, onDone);
-              });
+              if (typeof window.openAttachFoodBillModal === 'function') {
+                window.openAttachFoodBillModal(f, () => {
+                  openPrintBillModal(bookingId, onDone);
+                });
+              }
             });
 
             actionsEl.insertBefore(attachBtn, actionsEl.firstChild);
           }
 
           const doPrint = (mode, label) => {
-            const flagOn = Boolean(window.attachFoodToRoomTariffFlag);
-            printFolioInvoice(mode, f, { attachFoodToRoomTariff: flagOn });
+            const flagOn = Boolean(f.food_bill_attach_flag || window.attachFoodToRoomTariffFlag);
+            printFolioInvoice(mode, f, {
+              attachFoodToRoomTariff: flagOn,
+              food_bill_atatch_service_charge: f.food_bill_atatch_service_charge || 0,
+            });
             if (statusDiv) {
               statusDiv.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600"></i> <strong>${label}</strong> print preview generated! You may print another format or click <strong>Done &amp; Close</strong> below.`;
               statusDiv.classList.remove('hidden');

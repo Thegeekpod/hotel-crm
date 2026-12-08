@@ -470,6 +470,10 @@ class ArrivalController extends Controller
             'folio_number' => $masterBooking->settle_number ?: $masterBooking->folio_number,
             'guest_name' => $booking->guest?->guest_name ?? 'Guest',
             'mobile' => $booking->guest?->mobile ?? '',
+            'id_card_type_id' => $booking->guest?->id_card_type_id,
+            'id_card_type_name' => $booking->guest?->idCardType?->name ?? '',
+            'id_card_number' => $booking->guest?->id_card_number ?? '',
+            'id_card_types' => IdCardType::where('status', 'Active')->get(['id', 'name']),
             'has_privilege_card' => (bool)($booking->guest?->has_privilege_card ?? false),
             'privilege_card_no' => $booking->guest?->privilege_card_no ?? '',
             'privilege_room_discount_type' => $privMember?->room_discount_type ?? 'percentage',
@@ -536,6 +540,8 @@ class ArrivalController extends Controller
             'privilege_room_discount_value' => 'nullable|numeric|min:0',
             'privilege_food_discount_type' => 'nullable|string|in:percentage,amount',
             'privilege_food_discount_value' => 'nullable|numeric|min:0',
+            'id_card_type_id' => 'nullable|exists:id_card_types,id',
+            'id_card_number' => 'nullable|string|max:100',
         ]);
 
         $booking = Booking::with(['room', 'guest', 'plan', 'primaryBooking', 'additionalBookings', 'categoryRelation'])->findOrFail($id);
@@ -735,6 +741,16 @@ class ArrivalController extends Controller
                 }
             }
 
+            if ($booking->guest && ($request->has('id_card_type_id') || $request->has('id_card_number'))) {
+                if ($request->has('id_card_type_id')) {
+                    $booking->guest->id_card_type_id = $validated['id_card_type_id'] ?? null;
+                }
+                if ($request->has('id_card_number')) {
+                    $booking->guest->id_card_number = $validated['id_card_number'] ?? null;
+                }
+                $booking->guest->save();
+            }
+
             $booking->save();
             DB::commit();
 
@@ -793,6 +809,16 @@ class ArrivalController extends Controller
 
             $booking->advance_amount = $newAdvance;
             $booking->balance = $newBalance;
+            if ($booking->guest && ($request->has('id_card_type_id') || $request->has('id_card_number'))) {
+                if ($request->has('id_card_type_id')) {
+                    $booking->guest->id_card_type_id = $validated['id_card_type_id'] ?? null;
+                }
+                if ($request->has('id_card_number')) {
+                    $booking->guest->id_card_number = $validated['id_card_number'] ?? null;
+                }
+                $booking->guest->save();
+            }
+
             $booking->save();
 
             $folioNo = $booking->folio_number ?: ($booking->guest?->folio_number ?: ('SET-' . $booking->id));

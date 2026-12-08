@@ -4688,8 +4688,13 @@
         if (data.success) {
           const resId = data.reserve_id;
           const nextId = data.next_reserve_id;
+          const primaryBookingId = data.booking_id || (data.guests && data.guests[0] && data.guests[0].id);
 
           closeModal('reserve-modal');
+
+          if (primaryBookingId && typeof printFolioInvoiceForBooking === 'function') {
+            printFolioInvoiceForBooking(primaryBookingId);
+          }
 
           if (typeof Swal !== 'undefined') {
             const isCheckInSuccess = data.status === 'Checked In';

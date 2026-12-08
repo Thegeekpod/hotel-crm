@@ -977,7 +977,7 @@ class NightAuditController extends Controller
     /**
      * Build comprehensive Booking-wise Ledgers grouped by Reservation / Booking Number with Room Services
      */
-    protected function getBookingLedgers($date): array
+    public function getBookingLedgers($date): array
     {
         $todayActiveBookings = Booking::with([
             'guest.title',
@@ -1162,7 +1162,11 @@ class NightAuditController extends Controller
             $effectiveFoodCharges = $corpFoodDiscount['net_food_charges'];
             $effectiveExtra = round($extraServicesOnlyCharges + $effectiveFoodCharges, 0);
 
-            $grandTotal = round($roomCharges + $effectiveExtra - $unusedAdvanceCredit, 0);
+            $attachFlag = (bool)($master->food_bill_attach_flag ?? false);
+            $attachSvcCharge = $attachFlag ? round((float)($master->food_bill_atatch_service_charge ?? 0), 0) : 0.0;
+            $afterAttachAmt = $attachFlag ? round((float)($master->after_attach_amount ?? 0), 0) : 0.0;
+
+            $grandTotal = round($roomCharges + $effectiveExtra - $unusedAdvanceCredit + $attachSvcCharge, 0);
 
             $paymentsSum = (float)\App\Models\Payment::whereIn('booking_id', $allResBookingIds)->sum('amount');
             $advAmount = (float)$master->advance_amount;
@@ -1270,6 +1274,14 @@ class NightAuditController extends Controller
                 'remaining_amount' => $rem,
                 'remaining_balance' => $rem,
                 'is_settled' => $isSettled,
+                'food_bill_attach_flag' => $attachFlag,
+                'food_bill_atatch_service_charge' => $attachSvcCharge,
+                'after_attach_amount' => $afterAttachAmt,
+                'id_card_type' => $pGuest?->idCardType?->name ?? 'ID Proof',
+                'id_card_number' => $pGuest?->id_card_number ?: 'N/A',
+                'discount_percentage' => (float)($master->discount_percentage ?? 0),
+                'discount_amount' => (float)($master->discount_amount ?? 0),
+                'advance_amount' => $advAmount,
             ];
         }
 
@@ -1367,5 +1379,21 @@ class NightAuditController extends Controller
             'unsettledCount' => $unsettledBookingsCount,
             'settledCount' => $settledBookingsCount,
         ];
+    }
+
+    /**
+     * Dedicated Night Audit Booking Dossier / Detail View Page
+     */
+    public function bookingView(Request $request, $id)
+    {
+        $detailsRes = app(FolioController::class)->getDetails($id);
+        if ($detailsRes->getStatusCode() !== 200) {
+            abort(404, 'Booking not found');
+        }
+        $folio = $detailsRes->getData(true)['folio'];
+        $auditDate = $request->query('date', Carbon::today()->format('Y-m-d'));
+        $backSource = $request->query('from', 'frontoffice');
+
+        return view('frontoffice.nightaudit.view', compact('folio', 'auditDate', 'backSource'));
     }
 }

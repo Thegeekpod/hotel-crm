@@ -1844,6 +1844,7 @@ class DashboardController extends Controller
                 'message' => 'Reservation #' . $reserveId . ' saved successfully with status "' . $autoStatus . '" for ' . count($savedGuests) . ' guest(s)!',
                 'status' => $autoStatus,
                 'reserve_id' => $reserveId,
+                'booking_id' => $savedGuests[0]->id ?? null,
                 'next_reserve_id' => Booking::generateNextReserveId(),
                 'guests' => $savedGuests,
             ]);

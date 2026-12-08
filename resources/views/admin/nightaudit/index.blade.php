@@ -609,229 +609,109 @@
 
             </div>
 
-            <!-- TAB 2: TODAY PAYMENTS (Booking Billings & Extra Services) -->
+            <!-- TAB 2: TODAY PAYMENTS (Clean Minimalistic Bordered Ledger) -->
             <div id="md-tab-payments" class="dossier-tab-pane hidden">
-              <div class="bg-white border border-slate-200/80 rounded-2xl shadow-xs overflow-x-auto">
-                <table class="w-full text-left border-collapse text-xs">
+              <div class="bg-white border border-slate-200 rounded-xl overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs" style="border-collapse:collapse;">
                   <thead>
-                    <tr class="bg-slate-50/80 text-slate-500 uppercase tracking-wider text-[11px] font-bold border-b border-slate-200/80">
-                      <th class="px-3.5 py-3 text-center w-11">SL</th>
-                      <th class="px-3.5 py-3">BOOKING NUMBER</th>
-                      <th class="px-3.5 py-3">ROOM(S) &amp; FLOOR</th>
-                      <th class="px-3.5 py-3">PRIMARY GUEST &amp; OCCUPANTS</th>
-                      <th class="px-3.5 py-3">SETTLE / FOLIO #</th>
-                      <th class="px-3.5 py-3">STAY DATES</th>
-                      <th class="px-3.5 py-3 text-center">STATUS</th>
-                      <th class="px-3.5 py-3 text-right">ROOM BILL</th>
-                      <th class="px-3.5 py-3 text-right">EXTRA SERVICES</th>
-                      <th class="px-3.5 py-3 text-right">TOTAL BILL</th>
-                      <th class="px-3.5 py-3 text-right">PAID</th>
-                      <th class="px-3.5 py-3 text-right">REMAINING</th>
-                      <th class="px-3.5 py-3 text-center">SETTLEMENT</th>
+                    <tr class="bg-slate-50 text-slate-600 uppercase tracking-wider text-[11px] font-bold">
+                      <th class="px-3 py-2.5 text-center w-11 border border-slate-200">SL</th>
+                      <th class="px-3 py-2.5 border border-slate-200">Booking #</th>
+                      <th class="px-3 py-2.5 border border-slate-200">Room(s)</th>
+                      <th class="px-3 py-2.5 border border-slate-200">Guest Name</th>
+                      <th class="px-3 py-2.5 border border-slate-200">Stay Dates</th>
+                      <th class="px-3 py-2.5 text-center border border-slate-200">Status</th>
+                      <th class="px-3 py-2.5 text-right border border-slate-200">Total Bill</th>
+                      <th class="px-3 py-2.5 text-right border border-slate-200">Paid</th>
+                      <th class="px-3 py-2.5 text-right border border-slate-200">Remaining</th>
+                      <th class="px-3 py-2.5 text-center border border-slate-200">Settlement</th>
+                      <th class="px-3 py-2.5 text-center border border-slate-200 w-20">Action</th>
                     </tr>
                   </thead>
-                  <tbody class="divide-y divide-slate-100">
+                  <tbody>
                     ${guestsList.length > 0 ? guestsList.map((g, idx) => {
                       const roomsList = Array.isArray(g.rooms) && g.rooms.length > 0 ? g.rooms : [{ room_number: g.room_number || 'Room', floor: '1' }];
-                      const extraServicesVal = Number(g.extra_service_charges || 0);
-                      const extraCount = Number(g.extra_orders_count || 0);
-                      const occupants = Array.isArray(g.occupants_names) ? g.occupants_names : [];
-                      const totalOccupants = Number(g.total_occupants || occupants.length || 1);
                       const pName = g.primary_guest_name || g.guest_name || 'Guest';
-                      const pPhone = g.primary_mobile || g.mobile_no || '-';
-
                       const validRooms = roomsList.filter(r => r.room_number && r.room_number !== '-' && r.room_number !== 'N/A');
                       const bkNo = (g.booking_number && g.booking_number !== '-' && g.booking_number !== 'N/A') ? g.booking_number : (g.booking_id ? ('RES-' + g.booking_id) : 'N/A');
-                      const settleNo = (g.settle_number && g.settle_number !== '-' && g.settle_number !== 'N/A') ? g.settle_number : ((g.folio_number && g.folio_number !== '-' && g.folio_number !== 'N/A') ? g.folio_number : 'N/A');
                       const inDate = (g.checkin_date && g.checkin_date !== '-' && g.checkin_date !== 'N/A') ? g.checkin_date : 'N/A';
                       const outDate = (g.checkout_date && g.checkout_date !== '-' && g.checkout_date !== 'N/A') ? g.checkout_date : 'N/A';
+                      const bid = g.booking_id || g.id;
+                      const isNumericId = bid && /^\d+$/.test(String(bid));
+                      const auditDateParam = a.audit_date ? String(a.audit_date).slice(0, 10) : '';
 
                       return `
                         <tr class="hover:bg-slate-50/80 transition-colors">
-                          <td class="px-3.5 py-2.5 text-center font-mono font-bold text-slate-400 text-xs">${idx + 1}</td>
-                          <td class="px-3.5 py-2.5">
-                            <div class="font-bold text-indigo-700 font-mono text-xs whitespace-nowrap">
-                              ${bkNo !== 'N/A' ? escapeHtml(bkNo) : '<span class="text-slate-400 font-mono">N/A</span>'}
-                            </div>
-                            ${validRooms.length > 0 ? `
-                              <div class="text-[10px] text-slate-400 font-medium mt-0.5">
-                                ${validRooms.length} Room(s)
-                              </div>
-                            ` : ''}
+                          <td class="px-3 py-2.5 text-center font-mono font-bold text-slate-500 text-xs border border-slate-200">${idx + 1}</td>
+                          <td class="px-3 py-2.5 font-bold text-indigo-700 font-mono text-xs whitespace-nowrap border border-slate-200">
+                            ${bkNo !== 'N/A' ? escapeHtml(bkNo) : '<span class="text-slate-400">N/A</span>'}
                           </td>
-                          <td class="px-3.5 py-2.5">
-                            ${validRooms.length > 0 ? `
-                              <div class="flex flex-wrap gap-1.5 items-center">
-                                ${validRooms.map(rm => `
-                                  <span class="inline-flex items-center gap-1 font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-lg font-mono text-xs whitespace-nowrap border border-indigo-200/60">
-                                    <i class="fa-solid fa-door-open text-[9px]"></i> ${escapeHtml(rm.room_number)}
-                                    <span class="text-[10px] opacity-75">(Fl ${escapeHtml(rm.floor)})</span>
-                                  </span>
-                                `).join('')}
-                                ${Array.isArray(g.transfers) && g.transfers.length > 0 ? g.transfers.map(tf => `
-                                  <span class="text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded-md inline-flex items-center gap-1" title="Room swiped: R${escapeHtml(tf.from)} to R${escapeHtml(tf.to)} on ${escapeHtml(tf.date)}">
-                                    <i class="fa-solid fa-repeat text-[8px]"></i> R${escapeHtml(tf.from)}&rarr;R${escapeHtml(tf.to)}
-                                  </span>
-                                `).join('') : ''}
-                              </div>
-                            ` : '<span class="text-slate-400 font-mono font-bold text-xs">N/A</span>'}
+                          <td class="px-3 py-2.5 font-mono font-semibold text-slate-700 whitespace-nowrap border border-slate-200">
+                            ${validRooms.length > 0 ? validRooms.map(r => escapeHtml(r.room_number)).join(', ') : '<span class="text-slate-400">N/A</span>'}
                           </td>
-                          <td class="px-3.5 py-2.5">
-                            <div class="font-bold text-slate-800 text-xs">
-                              ${escapeHtml(pName)}
-                              ${totalOccupants > 1 ? `
-                                <span class="text-[10px] font-bold bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded-full ml-1 whitespace-nowrap">
-                                  +${totalOccupants - 1}
-                                </span>
-                              ` : ''}
-                            </div>
-                            ${g.customer_gstin ? `
-                              <div class="text-[9.5px] font-mono font-bold text-amber-700 mt-0.5 flex items-center gap-1">
-                                <i class="fa-solid fa-file-invoice text-[8px]"></i> GSTIN: ${escapeHtml(g.customer_gstin)}
-                              </div>
-                            ` : ''}
-                            <div class="text-[11px] text-slate-400 font-mono mt-0.5">
-                              ${pPhone && pPhone !== '-' && pPhone !== 'N/A' ? `<i class="fa-solid fa-phone text-[9px] opacity-60"></i> ${escapeHtml(pPhone)}` : ''}
-                            </div>
+                          <td class="px-3 py-2.5 font-semibold text-slate-900 border border-slate-200">
+                            ${escapeHtml(pName)}
                           </td>
-                          <td class="px-3.5 py-2.5">
-                            ${settleNo !== 'N/A' ? `
-                              <span class="font-mono text-xs font-bold text-teal-800 bg-teal-50 px-2 py-0.5 rounded-lg border border-teal-200/80 whitespace-nowrap">
-                                ${escapeHtml(settleNo)}
-                              </span>
-                            ` : '<span class="text-slate-400 font-mono font-bold text-xs">N/A</span>'}
+                          <td class="px-3 py-2.5 text-[11px] text-slate-600 whitespace-nowrap border border-slate-200">
+                            ${inDate !== 'N/A' ? `${escapeHtml(inDate)} &rarr; ${escapeHtml(outDate)}` : 'N/A'}
                           </td>
-                          <td class="px-3.5 py-2.5 whitespace-nowrap text-xs">
-                            ${inDate !== 'N/A' ? `
-                              <div class="text-slate-700 flex items-center gap-1">
-                                <i class="fa-solid fa-arrow-right-to-bracket text-[9px] text-emerald-600"></i> ${escapeHtml(inDate)}
-                              </div>
-                              <div class="text-slate-400 text-[11px] flex items-center gap-1 mt-0.5">
-                                <i class="fa-solid fa-arrow-right-from-bracket text-[9px] text-rose-500"></i> ${escapeHtml(outDate)}
-                              </div>
-                            ` : '<span class="text-slate-400 font-mono font-bold text-xs">N/A</span>'}
-                          </td>
-                          <td class="px-3.5 py-2.5 text-center whitespace-nowrap">
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                          <td class="px-3 py-2.5 text-center whitespace-nowrap border border-slate-200">
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200">
                               ${escapeHtml(g.stay_status || g.status || 'Active')}
                             </span>
                           </td>
-                          <td class="px-3.5 py-2.5 text-right font-mono whitespace-nowrap text-xs">
-                            <div class="font-bold text-slate-800">
-                              ₹ ${fmt(g.room_charges !== undefined ? g.room_charges : (Number(g.total_bill || 0) - extraServicesVal))}
-                            </div>
-                            ${g.category && g.category !== 'N/A' ? `
-                              <div class="mt-0.5">
-                                <span class="text-[9px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200/70 px-1.5 py-0.5 rounded">
-                                  ${escapeHtml(g.category)}
-                                </span>
-                              </div>
-                            ` : ''}
-                            ${Number(g.room_rate || 0) > 0 ? `
-                              <div class="text-[9px] text-slate-500 font-medium mt-0.5">
-                                @ ₹${fmt(g.room_rate)}/N (${g.nights || 1}N)
-                              </div>
-                            ` : ''}
-                            ${g.plan_name && !['none', 'room only (ep)', 'ep', 'no meal plan'].includes(String(g.plan_name).toLowerCase()) ? `
-                              <div class="text-[9px] text-orange-700 font-bold mt-0.5">
-                                <i class="fa-solid fa-utensils text-[8px]"></i> ${escapeHtml(g.plan_name)}
-                                ${Number(g.plan_price || 0) > 0 ? `(+₹${fmt(g.plan_price)}/N)` : ''}
-                              </div>
-                            ` : ''}
-                            ${(Number(g.cgst_amount || 0) > 0 || Number(g.sgst_amount || 0) > 0) ? `
-                              <div class="text-[8px] text-indigo-900 bg-indigo-50/80 border border-indigo-100 rounded px-1.5 py-0.5 mt-0.5 text-right font-semibold">
-                                CGST 2.5%: ₹${fmt(g.cgst_amount || 0)} &bull; SGST 2.5%: ₹${fmt(g.sgst_amount || 0)}
-                              </div>
-                            ` : ''}
-                          </td>
-                          <td class="px-3.5 py-2.5 text-right font-mono whitespace-nowrap">
-                            ${(extraServicesVal > 0 || Number(g.extra_paid_charges || 0) > 0) ? `
-                              ${extraServicesVal > 0 ? `<div class="font-bold text-amber-700">+₹ ${fmt(extraServicesVal)}</div>` : ''}
-                              ${Number(g.extra_paid_charges || 0) > 0 ? `<div class="font-bold text-emerald-700 text-[11px]"><i class="fa-solid fa-circle-check"></i> ₹ ${fmt(g.extra_paid_charges)} <span class="text-[9px] opacity-75">(Paid)</span></div>` : ''}
-                              <div class="text-[10px] font-bold text-amber-600 mt-0.5">
-                                <i class="fa-solid fa-bell-concierge"></i> ${extraCount} order(s)
-                              </div>
-                              ${Array.isArray(g.extra_orders_detailed) && g.extra_orders_detailed.length > 0 ? `
-                                <div class="flex flex-col gap-1 mt-1.5 items-end">
-                                  ${g.extra_orders_detailed.map(eo => eo.is_paid ? `
-                                    <div class="text-[9px] text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-md px-1.5 py-0.5 inline-flex items-center gap-1" title="${escapeHtml(eo.order_number)}: ${escapeHtml(eo.items_summary || '')} (Paid Direct)">
-                                      <span class="opacity-75"><i class="fa-solid fa-check text-[7.5px]"></i> ${escapeHtml(eo.date_short)}:</span>
-                                      <span class="font-bold">₹ ${fmt(eo.total_amount)} (PAID)</span>
-                                      ${eo.table_number ? `<span class="text-[8px] bg-emerald-200 text-emerald-900 px-1 rounded-sm font-bold"><i class="fa-solid fa-chair text-[7px]"></i> ${escapeHtml(eo.table_number)}</span>` : ''}
-                                    </div>
-                                  ` : `
-                                    <div class="text-[9px] text-orange-900 bg-orange-50 border border-orange-200 rounded-md px-1.5 py-0.5 inline-flex items-center gap-1" title="${escapeHtml(eo.order_number)}: ${escapeHtml(eo.items_summary || '')} (Charged to Folio)">
-                                      <span class="opacity-75"><i class="fa-regular fa-clock text-[7.5px]"></i> ${escapeHtml(eo.date_short)}:</span>
-                                      <span class="font-bold">+ ₹ ${fmt(eo.total_amount)}</span>
-                                      ${eo.table_number ? `<span class="text-[8px] bg-orange-200 text-orange-900 px-1 rounded-sm font-bold"><i class="fa-solid fa-chair text-[7px]"></i> ${escapeHtml(eo.table_number)}</span>` : ''}
-                                    </div>
-                                  `).join('')}
-                                </div>
-                              ` : ''}
-                              ${(g.food_advance && g.food_advance.has_food_advance && Number(g.food_advance.excess_food || 0) > 0) ? `
-                                <div class="text-[9px] text-amber-900 bg-amber-50 border border-amber-200 rounded px-1.5 py-0.5 mt-1 text-right font-medium">
-                                  Food Adv Excess: ₹${fmt(g.food_advance.excess_food)} + CGST 2.5% (₹${fmt(g.food_advance.excess_cgst || (g.food_advance.excess_gst / 2))}) &amp; SGST 2.5% (₹${fmt(g.food_advance.excess_sgst || (g.food_advance.excess_gst / 2))})
-                                </div>
-                              ` : ''}
-                            ` : `
-                              <span class="text-slate-400 text-xs">₹ 0</span>
-                            `}
-                          </td>
-                          <td class="px-3.5 py-2.5 text-right font-mono font-black text-slate-900 whitespace-nowrap">
+                          <td class="px-3 py-2.5 text-right font-mono font-bold text-slate-900 whitespace-nowrap border border-slate-200">
                             ₹ ${fmt(g.grand_total_bill !== undefined ? g.grand_total_bill : g.total_bill)}
                           </td>
-                          <td class="px-3.5 py-2.5 text-right font-mono text-emerald-600 font-bold whitespace-nowrap">
+                          <td class="px-3 py-2.5 text-right font-mono text-emerald-700 font-bold whitespace-nowrap border border-slate-200">
                             ₹ ${fmt(g.paid_amount)}
                           </td>
-                          <td class="px-3.5 py-2.5 text-right font-mono font-bold ${Number(g.remaining_amount || 0) > 0.01 ? 'text-rose-600' : 'text-emerald-600'} whitespace-nowrap">
-                            <div>₹ ${fmt(g.remaining_amount)}</div>
-                            ${extraServicesVal > 0 && Number(g.remaining_amount || 0) > 0.01 ? `
-                              <div class="text-[10px] font-bold text-amber-700 mt-0.5">
-                                (incl. +₹${fmt(extraServicesVal)} serv.)
-                              </div>
-                            ` : ''}
+                          <td class="px-3 py-2.5 text-right font-mono font-bold ${Number(g.remaining_amount || 0) > 0.01 ? 'text-rose-600' : 'text-slate-500'} whitespace-nowrap border border-slate-200">
+                            ₹ ${fmt(g.remaining_amount)}
                           </td>
-                          <td class="px-3.5 py-2.5 text-center whitespace-nowrap">
+                          <td class="px-3 py-2.5 text-center whitespace-nowrap border border-slate-200">
                             ${g.is_settled ? `
-                              <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 inline-flex items-center gap-1">
+                              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 inline-flex items-center gap-1">
                                 <i class="fa-solid fa-circle-check text-[9px]"></i> Settled
                               </span>
                             ` : `
-                              <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200/80 inline-flex items-center gap-1">
+                              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 inline-flex items-center gap-1">
                                 <i class="fa-solid fa-clock text-[9px]"></i> Unsettled
                               </span>
                             `}
+                          </td>
+                          <td class="px-3 py-2.5 text-center whitespace-nowrap border border-slate-200">
+                            ${isNumericId ? `
+                              <a href="{{ url('front-office/night-audit/booking') }}/${bid}?date=${encodeURIComponent(auditDateParam)}&from=admin"
+                                 class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold no-underline">
+                                <i class="fa-solid fa-eye text-[10px]"></i> View
+                              </a>
+                            ` : '<span class="text-slate-400">-</span>'}
                           </td>
                         </tr>
                       `;
                     }).join('') : `
                       <tr>
-                        <td colspan="13" class="text-center py-8 text-slate-400">No booking payment records recorded for this audit date.</td>
+                        <td colspan="11" class="text-center py-8 text-slate-400 border border-slate-200">No booking payment records recorded for this audit date.</td>
                       </tr>
                     `}
                   </tbody>
                   ${guestsList.length > 0 ? `
-                    <tfoot class="bg-slate-50 font-bold border-t-2 border-slate-200 text-xs">
+                    <tfoot class="bg-slate-50 font-bold text-xs">
                       <tr>
-                        <td colspan="7" class="px-3.5 py-3 text-right text-slate-500 uppercase tracking-wider text-[11px]">
-                          TOTALS (ROOMS / EXTRA SERVICES / GRAND BILL / PAID / REMAINING):
+                        <td colspan="6" class="px-3 py-2.5 text-right text-slate-600 uppercase tracking-wider text-[11px] border border-slate-200">
+                          Total (${guestsList.length} Bookings):
                         </td>
-                        <td class="px-3.5 py-3 text-right font-mono text-slate-800 whitespace-nowrap">
-                          ₹ ${fmt(totalRoomBill)}
-                        </td>
-                        <td class="px-3.5 py-3 text-right font-mono text-amber-700 whitespace-nowrap">
-                          ₹ ${fmt(totalExtraServices)}
-                        </td>
-                        <td class="px-3.5 py-3 text-right font-mono text-slate-900 font-black whitespace-nowrap">
+                        <td class="px-3 py-2.5 text-right font-mono text-slate-900 whitespace-nowrap border border-slate-200">
                           ₹ ${fmt(totalGrandBill)}
                         </td>
-                        <td class="px-3.5 py-3 text-right font-mono text-emerald-700 whitespace-nowrap">
+                        <td class="px-3 py-2.5 text-right font-mono text-emerald-700 whitespace-nowrap border border-slate-200">
                           ₹ ${fmt(totalPaid)}
                         </td>
-                        <td class="px-3.5 py-3 text-right font-mono ${totalDue > 0.01 ? 'text-rose-600' : 'text-slate-600'} whitespace-nowrap">
+                        <td class="px-3 py-2.5 text-right font-mono ${totalDue > 0.01 ? 'text-rose-600' : 'text-slate-600'} whitespace-nowrap border border-slate-200">
                           ₹ ${fmt(totalDue)}
                         </td>
-                        <td class="px-3.5 py-3 text-center text-xs ${unsettledCount > 0 ? 'text-rose-600' : 'text-emerald-600'} whitespace-nowrap">
+                        <td colspan="2" class="px-3 py-2.5 text-center text-xs ${unsettledCount > 0 ? 'text-rose-600' : 'text-emerald-600'} whitespace-nowrap border border-slate-200">
                           ${unsettledCount} Unsettled
                         </td>
                       </tr>

@@ -108,18 +108,12 @@
       targetOrders.forEach(o => {
         if (mode === 'food') {
           foodBillCount++;
-          const kots = (o.kots && o.kots.length > 0)
-            ? o.kots
-            : [{ kot_number: o.kot_number || o.order_number || 'KOT' }];
-          const kotCsv = kots.map(k => k.kot_number || k.order_number).filter(Boolean).join(', ');
           const billNo = o.order_number || 'Food Bill';
-          const detailsText = kotCsv || (o.table_number ? o.table_number : 'Food Order');
           const oNetTaxable = Math.max(0, r2(Number(o.subtotal || 0) - Number(o.discount_amount || 0)))
             || Math.max(0, r2(Number(o.total_amount || 0) + Number(o.universal_discount_amount || 0) - Number(o.tax_amount || 0)));
           itemRows += `
             <tr>
               <td><strong>${esc(billNo)}</strong></td>
-              <td>${esc(detailsText)}</td>
               <td class="num">${fmt(oNetTaxable)}</td>
             </tr>`;
         } else if (o.items && o.items.length > 0) {
@@ -148,7 +142,7 @@
       });
 
       if (!itemRows) {
-        itemRows = `<tr><td colspan="4" style="text-align:center; padding:12px;">No ${mode === 'food' ? 'food / restaurant' : 'extra service'} charges recorded.</td></tr>`;
+        itemRows = `<tr><td colspan="${mode === 'food' ? 2 : 4}" style="text-align:center; padding:12px;">No ${mode === 'food' ? 'food / restaurant' : 'extra service'} charges recorded.</td></tr>`;
       }
 
       const cfd = f.corporate_food_discount || {};
@@ -199,8 +193,7 @@
               ${mode === 'food'
                 ? `<tr>
                     <th>Bill No. (RF / RMF)</th>
-                    <th>KOTs</th>
-                    <th class="num" style="width:90px;">Amount</th>
+                    <th class="num" style="width:110px;">Amount</th>
                   </tr>`
                 : `<tr>
                     <th>Item Name</th>
@@ -342,12 +335,8 @@
         const hsn = isEx ? '999711' : '996331';
         const dt = o.created_at_fmt || o.date_short || checkinDateShort;
         if (!isEx) {
-          const kots = (o.kots && o.kots.length > 0)
-            ? o.kots
-            : [{ kot_number: o.kot_number || o.order_number || 'KOT' }];
-          const kotCsv = kots.map(k => k.kot_number || k.order_number).filter(Boolean).join(', ');
           const billLabel = o.order_number || 'Food Bill';
-          const descText = kotCsv && kotCsv !== billLabel ? `${billLabel} (KOTs: ${kotCsv})` : billLabel;
+          const descText = billLabel;
           const oNetTaxable = Math.max(0, r2(Number(o.subtotal || 0) - Number(o.discount_amount || 0)))
             || Math.max(0, r2(Number(o.total_amount || 0) + Number(o.universal_discount_amount || 0) - Number(o.tax_amount || 0)));
           ledgerRows += `

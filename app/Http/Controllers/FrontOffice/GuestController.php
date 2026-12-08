@@ -577,6 +577,8 @@ class GuestController extends Controller
             'new_company_address' => 'nullable|string|max:500',
             'new_company_gstin' => 'nullable|string|max:50',
             'new_company_phone' => 'nullable|string|max:50',
+            'id_proof_files' => 'nullable|array',
+            'id_proof_files.*' => 'nullable|file|mimes:jpg,jpeg,png,webp,gif,pdf|max:5120',
         ]);
 
         $hasPrivilege = $request->boolean('has_privilege_card') || $request->input('has_privilege_card') === '1' || $request->input('has_privilege_card') === 1;
@@ -598,6 +600,29 @@ class GuestController extends Controller
         } else {
             $validated['company_id'] = null;
         }
+
+        // Handle ID Proof file uploads
+        $existingDocs = is_array($guest->documents) ? $guest->documents : [];
+        if ($request->filled('remove_documents')) {
+            $toRemove = is_array($request->input('remove_documents')) ? $request->input('remove_documents') : [];
+            $existingDocs = array_values(array_filter($existingDocs, function ($doc) use ($toRemove) {
+                $p = is_array($doc) ? ($doc['path'] ?? ($doc['url'] ?? '')) : $doc;
+                return !in_array($p, $toRemove, true);
+            }));
+        }
+        if ($request->hasFile('id_proof_files')) {
+            foreach ($request->file('id_proof_files') as $file) {
+                if ($file && $file->isValid()) {
+                    $path = $file->store('guest-documents', 'public');
+                    $existingDocs[] = [
+                        'path' => $path,
+                        'label' => $file->getClientOriginalName() ?: 'ID Proof',
+                        'uploaded_at' => now()->toDateTimeString(),
+                    ];
+                }
+            }
+        }
+        $validated['documents'] = $existingDocs;
 
         // Update ONLY this particular guest details
         $guest->update($validated);

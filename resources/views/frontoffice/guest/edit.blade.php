@@ -142,6 +142,39 @@
             </div>
           </div>
 
+          @php
+            $existingDocs = is_array($guest->documents) ? $guest->documents : (is_string($guest->documents) ? json_decode($guest->documents, true) : []);
+            if (!is_array($existingDocs)) $existingDocs = [];
+          @endphp
+          <div class="p-3 rounded-xl bg-slate-50/80 border border-slate-200/80 space-y-2.5 text-xs">
+            <label for="ge-id-proof-files" class="block text-[11px] font-bold text-slate-700">
+              <i class="fa-solid fa-cloud-arrow-up text-indigo-500 mr-1"></i> Upload ID Proof (Image / PDF)
+            </label>
+            <input type="file" id="ge-id-proof-files" multiple accept="image/*,.pdf" onchange="previewEditGuestIdProof(this)"
+                   class="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer">
+            <div id="ge-id-proof-preview" class="hidden grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1"></div>
+            @if(count($existingDocs) > 0)
+              <div class="pt-2 border-t border-slate-200/70 space-y-1.5">
+                <div class="text-[10px] font-bold uppercase text-slate-500">Uploaded ID Proof(s):</div>
+                <div class="flex flex-wrap gap-2">
+                  @foreach($existingDocs as $dIdx => $doc)
+                    @php
+                      $dPath = is_array($doc) ? ($doc['path'] ?? ($doc['url'] ?? '')) : $doc;
+                      $dLabel = is_array($doc) ? ($doc['label'] ?? ('Document #' . ($dIdx + 1))) : ('Document #' . ($dIdx + 1));
+                      $dUrl = str_starts_with($dPath, 'http') ? $dPath : asset('storage/' . ltrim($dPath, '/'));
+                    @endphp
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px]">
+                      <a href="{{ $dUrl }}" target="_blank" class="font-semibold text-indigo-700 hover:underline truncate max-w-[140px]">{{ $dLabel }}</a>
+                      <label class="inline-flex items-center gap-1 text-rose-600 cursor-pointer text-[10px] font-bold ml-1" title="Check to remove on save">
+                        <input type="checkbox" class="ge-remove-doc-cb accent-rose-600" value="{{ $dPath }}"> Remove
+                      </label>
+                    </div>
+                  @endforeach
+                </div>
+              </div>
+            @endif
+          </div>
+
           <div class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200/80 space-y-2.5 text-xs">
             <label class="inline-flex items-center gap-2 cursor-pointer font-bold text-emerald-900">
               <input type="checkbox" id="ge-has-privilege" {{ $guest->has_privilege_card ? 'checked' : '' }} onchange="document.getElementById('ge-privilege-wrap').classList.toggle('hidden', !this.checked)" class="w-4 h-4 accent-emerald-600 rounded border-emerald-300 cursor-pointer">
@@ -215,6 +248,39 @@
 
 @push('scripts')
 <script>
+  function previewEditGuestIdProof(input) {
+    const wrap = document.getElementById('ge-id-proof-preview');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    const files = input && input.files ? Array.from(input.files) : [];
+    if (files.length === 0) {
+      wrap.classList.add('hidden');
+      return;
+    }
+    wrap.classList.remove('hidden');
+    files.forEach(file => {
+      const card = document.createElement('div');
+      card.className = 'rounded-lg border border-indigo-200 bg-white overflow-hidden shadow-2xs';
+      if (file.type && file.type.startsWith('image/')) {
+        const img = document.createElement('img');
+        img.src = URL.createObjectURL(file);
+        img.alt = file.name;
+        img.className = 'w-full h-20 object-cover border-b border-slate-100';
+        card.appendChild(img);
+      } else {
+        const iconBox = document.createElement('div');
+        iconBox.className = 'w-full h-20 flex items-center justify-center bg-slate-50 border-b border-slate-100 text-rose-500 text-xl';
+        iconBox.innerHTML = '<i class="fa-solid fa-file-pdf"></i>';
+        card.appendChild(iconBox);
+      }
+      const lbl = document.createElement('div');
+      lbl.className = 'px-2 py-1 text-[10px] font-semibold text-slate-700 truncate';
+      lbl.textContent = file.name;
+      card.appendChild(lbl);
+      wrap.appendChild(card);
+    });
+  }
+
   function onEditCompanyPageChange(val) {
     const wrap = document.getElementById('ge-new-company-fields');
     if (wrap) wrap.classList.toggle('hidden', val !== 'new');
@@ -225,34 +291,43 @@
     const btn = document.getElementById('btn-save-guest-edit');
     if (btn) btn.disabled = true;
 
-    const payload = {
-      title_id: document.getElementById('ge-title-id').value || null,
-      guest_name: document.getElementById('ge-guest-name').value.trim(),
-      mobile: document.getElementById('ge-mobile').value.trim(),
-      email: document.getElementById('ge-email').value.trim(),
-      city: document.getElementById('ge-city').value.trim(),
-      guest_address: document.getElementById('ge-address').value.trim(),
-      nationality_id: document.getElementById('ge-nationality-id').value || null,
-      id_card_type_id: document.getElementById('ge-id-card-type-id').value || null,
-      id_card_number: document.getElementById('ge-id-card-number').value.trim(),
-      has_privilege_card: document.getElementById('ge-has-privilege').checked ? 1 : 0,
-      privilege_card_no: document.getElementById('ge-privilege-no').value.trim(),
-      company_id: document.getElementById('ge-company-id').value || null,
-      new_company_name: document.getElementById('ge-new-comp-name').value.trim(),
-      new_company_gstin: document.getElementById('ge-new-comp-gstin').value.trim(),
-      new_company_phone: document.getElementById('ge-new-comp-phone').value.trim(),
-      new_company_address: document.getElementById('ge-new-comp-address').value.trim(),
-    };
+    const formData = new FormData();
+    const appendIfSet = (k, v) => { if (v !== null && v !== undefined) formData.append(k, v); };
+    appendIfSet('title_id', document.getElementById('ge-title-id').value || '');
+    appendIfSet('guest_name', document.getElementById('ge-guest-name').value.trim());
+    appendIfSet('mobile', document.getElementById('ge-mobile').value.trim());
+    appendIfSet('email', document.getElementById('ge-email').value.trim());
+    appendIfSet('city', document.getElementById('ge-city').value.trim());
+    appendIfSet('guest_address', document.getElementById('ge-address').value.trim());
+    appendIfSet('nationality_id', document.getElementById('ge-nationality-id').value || '');
+    appendIfSet('id_card_type_id', document.getElementById('ge-id-card-type-id').value || '');
+    appendIfSet('id_card_number', document.getElementById('ge-id-card-number').value.trim());
+    appendIfSet('has_privilege_card', document.getElementById('ge-has-privilege').checked ? '1' : '0');
+    appendIfSet('privilege_card_no', document.getElementById('ge-privilege-no').value.trim());
+    appendIfSet('company_id', document.getElementById('ge-company-id').value || '');
+    appendIfSet('new_company_name', document.getElementById('ge-new-comp-name').value.trim());
+    appendIfSet('new_company_gstin', document.getElementById('ge-new-comp-gstin').value.trim());
+    appendIfSet('new_company_phone', document.getElementById('ge-new-comp-phone').value.trim());
+    appendIfSet('new_company_address', document.getElementById('ge-new-comp-address').value.trim());
+
+    const fileInput = document.getElementById('ge-id-proof-files');
+    if (fileInput && fileInput.files) {
+      for (let i = 0; i < fileInput.files.length; i++) {
+        formData.append('id_proof_files[]', fileInput.files[i]);
+      }
+    }
+    document.querySelectorAll('.ge-remove-doc-cb:checked').forEach(cb => {
+      formData.append('remove_documents[]', cb.value);
+    });
 
     try {
       const res = await fetch(`{{ route('frontoffice.guest.update', $guest->id) }}`, {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
           'X-CSRF-TOKEN': '{{ csrf_token() }}',
           'Accept': 'application/json',
         },
-        body: JSON.stringify(payload)
+        body: formData
       });
       const data = await res.json();
       if (res.ok && data.success) {

@@ -1,36 +1,34 @@
 @extends('frontoffice.layouts.app')
 
-@section('title', 'Food Settlement & Sales Register - Hotel Sagar Sonnet PMS')
+@section('title', 'Restaurant Report & Sales Register - Hotel Sagar Sonnet PMS')
 
 @section('content')
 <main class="flex-1 w-full p-3 sm:p-4 lg:p-5 flex flex-col gap-4 pms-main-viewport">
   <div class="w-full flex flex-col gap-4 pms-page-container">
 
     <!-- Top Header Card -->
-    <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div>
-          <h1 class="m-0 text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2.5 flex-wrap">
-            <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-sm shrink-0">
-              <i class="fa-solid fa-file-invoice-dollar"></i>
-            </span>
-            <span>Food Settlement &amp; Sales Register</span>
-            <span class="text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-0.5 rounded-full">
-              {{ $restaurantBills->count() + $roomServiceBills->count() }} Bills
-            </span>
-          </h1>
-          <p class="text-xs text-slate-500 mt-1 m-0">
-            Latest bills shown first &bull; Restaurant (<strong>/RF</strong>) and Room Service (<strong>/RMF</strong>) settled food register with instant Room Transfer.
-          </p>
+    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-linear-to-br from-amber-500 to-orange-600 flex items-center justify-center text-white shadow-xs shrink-0">
+            <i class="fa-solid fa-file-invoice-dollar text-base"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <h1 class="text-base font-extrabold text-slate-900 tracking-tight m-0">Restaurant Report</h1>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200/80">
+                {{ $restaurantBills->count() + $roomServiceBills->count() }} Bills
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 font-medium mt-0.5 m-0">
+              Latest bills shown first &bull; Restaurant (<strong>/RF</strong>) and Room Service (<strong>/RMF</strong>) settled food register with instant Room Transfer.
+            </p>
+          </div>
         </div>
-        <div class="w-full md:w-auto flex items-center gap-2 flex-wrap">
-          <a href="{{ route('pos.index') }}" class="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition-all shadow-xs">
-            <i class="fa-solid fa-utensils"></i> POS Terminal
-          </a>
-          <a href="{{ route('pos.orders.index') }}" class="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-xs">
-            <i class="fa-solid fa-clock-rotate-left text-cyan-600"></i> KOT History
-          </a>
-          <a href="{{ request()->fullUrlWithQuery(['export' => 'excel']) }}" class="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition-all shadow-xs" title="Export RF & RMF Bills to Excel">
+
+        <div class="flex items-center gap-2 flex-wrap">
+          
+          <a href="{{ request()->fullUrlWithQuery(['export' => 'excel']) }}" class="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 rounded-xl transition-all shadow-xs cursor-pointer" title="Export RF & RMF Bills to Excel">
             <i class="fa-solid fa-file-excel text-emerald-600"></i> Export Excel
           </a>
         </div>
@@ -39,16 +37,17 @@
 
     <!-- Filter Toolbar -->
     <div class="bg-white border border-slate-200/80 rounded-2xl p-3.5 sm:p-4 shadow-xs print:hidden">
-      <form method="GET" action="{{ route('pos.food-settlement') }}" id="food-settlement-filter-form" class="flex flex-wrap items-center gap-2.5">
+      <form method="GET" action="{{ route('pos.restaurant-report') }}" id="food-settlement-filter-form" class="flex flex-wrap items-center gap-2.5">
         <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 text-xs font-bold text-slate-700 cursor-pointer hover:bg-slate-100">
           <input type="checkbox" name="zero_only" value="1" {{ $zeroOnly ? 'checked' : '' }} onchange="this.form.submit()" class="accent-rose-600 w-3.5 h-3.5 cursor-pointer">
           <span>Zero / Cancelled Only</span>
         </label>
 
-        <select name="outlet" onchange="this.form.submit()" class="h-9 px-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 focus:outline-none focus:border-indigo-500">
+        <select name="outlet" id="fs-outlet-select" onchange="this.form.submit()" class="h-9 px-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 focus:outline-none focus:border-indigo-500">
           <option value="all" {{ $outlet === 'all' ? 'selected' : '' }}>All Outlets (RF &amp; RMF)</option>
           <option value="RF" {{ $outlet === 'RF' ? 'selected' : '' }}>Restaurant (/RF)</option>
           <option value="RMF" {{ $outlet === 'RMF' ? 'selected' : '' }}>Room Service (/RMF)</option>
+          <option value="TAKEAWAY" {{ $outlet === 'TAKEAWAY' ? 'selected' : '' }}>Takeaway Sale</option>
         </select>
 
         <select name="billing_type" onchange="this.form.submit()" class="h-9 px-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 focus:outline-none focus:border-indigo-500">
@@ -88,60 +87,69 @@
           SHOW
         </button>
 
-        <a href="{{ route('pos.food-settlement') }}" class="h-9 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs inline-flex items-center gap-1">
+        <a href="{{ route('pos.restaurant-report') }}" class="h-9 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs inline-flex items-center gap-1">
           <i class="fa-solid fa-rotate-left text-[10px]"></i> Reset
         </a>
       </form>
     </div>
 
-    <!-- Summary KPI Strip -->
+    <!-- Summary KPI Strip (Clickable to filter table) -->
     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
-      <div class="bg-white border border-indigo-100 rounded-2xl p-4 shadow-xs flex items-center justify-between">
+      <div onclick="filterByFoodSettlementKpi('RF')" class="bg-white rounded-2xl p-4 shadow-xs flex items-center justify-between cursor-pointer transition-all hover:shadow-md {{ $outlet === 'RF' ? 'border-2 border-indigo-500 ring-2 ring-indigo-200' : 'border border-indigo-100 hover:border-indigo-300' }}" title="Click to filter Restaurant (/RF) bills">
         <div>
           <div class="text-[11px] font-bold uppercase text-indigo-500">Restaurant (/RF)</div>
-          <div class="text-lg font-black font-mono text-indigo-700 mt-0.5">₹ {{ number_format(round($restaurantBillTotal), 0) }}</div>
-          <div class="text-[11px] text-slate-500">{{ $restaurantBills->count() }} Bill(s) &bull; Net: ₹{{ number_format(round($restaurantNetTotal), 0) }}</div>
+          <div class="text-lg font-black font-mono text-indigo-700 mt-0.5">₹ {{ number_format(round($kpiRfBillTotal ?? $restaurantBillTotal), 0) }}</div>
+          <div class="text-[11px] text-slate-500">{{ $kpiRfCount ?? $restaurantBills->count() }} Bill(s) &bull; Net: ₹{{ number_format(round($kpiRfNetTotal ?? $restaurantNetTotal), 0) }}</div>
         </div>
         <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center"><i class="fa-solid fa-chair"></i></div>
       </div>
 
-      <div class="bg-white border border-emerald-100 rounded-2xl p-4 shadow-xs flex items-center justify-between">
+      <div onclick="filterByFoodSettlementKpi('RMF')" class="bg-white rounded-2xl p-4 shadow-xs flex items-center justify-between cursor-pointer transition-all hover:shadow-md {{ $outlet === 'RMF' ? 'border-2 border-emerald-500 ring-2 ring-emerald-200' : 'border border-emerald-100 hover:border-emerald-300' }}" title="Click to filter Room Service (/RMF) bills">
         <div>
           <div class="text-[11px] font-bold uppercase text-emerald-600">Room Service (/RMF)</div>
-          <div class="text-lg font-black font-mono text-emerald-700 mt-0.5">₹ {{ number_format(round($roomBillTotal), 0) }}</div>
-          <div class="text-[11px] text-slate-500">{{ $roomServiceBills->count() }} Bill(s) &bull; Net: ₹{{ number_format(round($roomNetTotal), 0) }}</div>
+          <div class="text-lg font-black font-mono text-emerald-700 mt-0.5">₹ {{ number_format(round($kpiRmfBillTotal ?? $roomBillTotal), 0) }}</div>
+          <div class="text-[11px] text-slate-500">{{ $kpiRmfCount ?? $roomServiceBills->count() }} Bill(s) &bull; Net: ₹{{ number_format(round($kpiRmfNetTotal ?? $roomNetTotal), 0) }}</div>
         </div>
         <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-bell-concierge"></i></div>
       </div>
 
-      <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs flex items-center justify-between">
+      <div onclick="filterByFoodSettlementKpi('TAKEAWAY')" class="bg-white rounded-2xl p-4 shadow-xs flex items-center justify-between cursor-pointer transition-all hover:shadow-md {{ $outlet === 'TAKEAWAY' ? 'border-2 border-orange-500 ring-2 ring-orange-200' : 'border border-orange-200/80 hover:border-orange-300' }}" title="Click to filter Takeaway Sale bills">
         <div>
-          <div class="text-[11px] font-bold uppercase text-slate-400">Total Net Amount</div>
-          <div class="text-lg font-black font-mono text-slate-900 mt-0.5">₹ {{ number_format(round($grandNetTotal), 0) }}</div>
-          <div class="text-[11px] text-slate-500">Before GST / Taxes</div>
+          <div class="text-[11px] font-bold uppercase text-orange-600">Takeaway Sale</div>
+          <div class="text-lg font-black font-mono text-orange-700 mt-0.5">₹ {{ number_format(round($takeawayBillTotal ?? 0), 0) }}</div>
+          <div class="text-[11px] text-slate-500">{{ $takeawayCount ?? 0 }} Bill(s) &bull; Net: ₹{{ number_format(round($takeawayNetTotal ?? 0), 0) }}</div>
         </div>
-        <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center"><i class="fa-solid fa-calculator"></i></div>
+        <div class="w-10 h-10 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center"><i class="fa-solid fa-bag-shopping"></i></div>
       </div>
 
-      <div class="bg-white border border-amber-200 rounded-2xl p-4 shadow-xs flex items-center justify-between">
+      <div onclick="filterByFoodSettlementKpi('all')" class="bg-white rounded-2xl p-4 shadow-xs flex items-center justify-between cursor-pointer transition-all hover:shadow-md {{ $outlet === 'all' ? 'border-2 border-amber-500 ring-2 ring-amber-200' : 'border border-amber-200 hover:border-amber-300' }}" title="Click to show all RF + RMF bills">
         <div>
           <div class="text-[11px] font-bold uppercase text-amber-600">Grand Bill Amount</div>
-          <div class="text-lg font-black font-mono text-amber-700 mt-0.5">₹ {{ number_format(round($grandBillTotal), 0) }}</div>
+          <div class="text-lg font-black font-mono text-amber-700 mt-0.5">₹ {{ number_format(round($kpiGrandBillTotal ?? $grandBillTotal), 0) }}</div>
           <div class="text-[11px] text-slate-500">Combined RF + RMF Total</div>
         </div>
         <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-indian-rupee-sign"></i></div>
       </div>
     </div>
 
-    {{-- SECTION 1: RESTAURANT (/RF) --}}
-    @if($outlet === 'all' || $outlet === 'RF')
+    <script>
+      function filterByFoodSettlementKpi(outletVal) {
+        const sel = document.getElementById('fs-outlet-select');
+        const form = document.getElementById('food-settlement-filter-form');
+        if (sel) sel.value = outletVal;
+        if (form) form.submit();
+      }
+    </script>
+
+    {{-- SECTION 1: RESTAURANT (/RF) / TAKEAWAY --}}
+    @if($outlet === 'all' || $outlet === 'RF' || $outlet === 'TAKEAWAY')
       <div class="bg-white border border-indigo-200/80 rounded-2xl shadow-xs overflow-hidden">
         <div class="bg-gradient-to-r from-indigo-50 to-white px-4 py-3 border-b border-indigo-100 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
-            <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs"><i class="fa-solid fa-chair"></i></span>
+            <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs"><i class="fa-solid {{ $outlet === 'TAKEAWAY' ? 'fa-bag-shopping' : 'fa-chair' }}"></i></span>
             <div>
-              <h2 class="text-xs sm:text-sm font-black text-indigo-950 m-0 uppercase tracking-wide">Restaurant (/RF)</h2>
-              <p class="text-[11px] text-indigo-600/80 m-0 font-medium">Table Dine-In &amp; Takeaway Bills &bull; Transfer to Guest Room if requested</p>
+              <h2 class="text-xs sm:text-sm font-black text-indigo-950 m-0 uppercase tracking-wide">{{ $outlet === 'TAKEAWAY' ? 'Takeaway Sale (/RF)' : 'Restaurant (/RF)' }}</h2>
+              <p class="text-[11px] text-indigo-600/80 m-0 font-medium">{{ $outlet === 'TAKEAWAY' ? 'Takeaway Bills Only • Transfer to Guest Room if requested' : 'Table Dine-In & Takeaway Bills • Transfer to Guest Room if requested' }}</p>
             </div>
           </div>
           <div class="text-xs font-mono font-black text-indigo-800 bg-white px-3 py-1 rounded-xl border border-indigo-200">
@@ -498,7 +506,7 @@
     }
 
     try {
-      const res = await fetch(`{{ url('pos/food-settlement') }}/${trmOrderId}/transfer-to-room`, {
+      const res = await fetch(`{{ url('pos/restaurant-report') }}/${trmOrderId}/transfer-to-room`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -549,7 +557,7 @@
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Transferring...';
     }
     try {
-      const res = await fetch(`{{ url('pos/food-settlement') }}/${trfOrderId}/transfer-to-rf`, {
+      const res = await fetch(`{{ url('pos/restaurant-report') }}/${trfOrderId}/transfer-to-rf`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

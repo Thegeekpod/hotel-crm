@@ -8,9 +8,9 @@ Route::prefix('pos')->name('pos.')->middleware('section:pos')->group(function ()
     Route::get('/reports', [PosController::class, 'reportsIndex'])->name('reports');
     Route::get('/orders', [PosController::class, 'ordersIndex'])->name('orders.index');
     Route::get('/orders/history', [PosController::class, 'ordersIndex'])->name('orders.history');
-    Route::get('/food-settlement', [PosController::class, 'foodSettlementIndex'])->name('food-settlement');
-    Route::post('/food-settlement/{order}/transfer-to-room', [PosController::class, 'transferFoodBillToRoom'])->name('food-settlement.transfer-to-room');
-    Route::post('/food-settlement/{order}/transfer-to-rf', [PosController::class, 'transferFoodBillToRf'])->name('food-settlement.transfer-to-rf');
+    Route::get('/restaurant-report', [PosController::class, 'foodSettlementIndex'])->name('restaurant-report');
+    Route::post('/restaurant-report/{order}/transfer-to-room', [PosController::class, 'transferFoodBillToRoom'])->name('restaurant-report.transfer-to-room');
+    Route::post('/restaurant-report/{order}/transfer-to-rf', [PosController::class, 'transferFoodBillToRf'])->name('restaurant-report.transfer-to-rf');
     Route::post('/orders', [PosController::class, 'storeOrder'])->name('orders.store');
     Route::get('/orders/{order}', [PosController::class, 'getOrderDetails'])->name('orders.show');
     Route::post('/orders/{order}/status', [PosController::class, 'updateOrderStatus'])->name('orders.status');

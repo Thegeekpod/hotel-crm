@@ -123,18 +123,18 @@
         </div>
 
         <!-- Quick Action Buttons -->
-        <a href="{{ route('stores.index') }}" class="inline-flex items-center gap-1.5 h-9.5 px-3.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-xs" title="Manage Store & Menus">
-          <i class="fa-solid fa-boxes-stacked text-emerald-600"></i> Store
-        </a>
-        <a href="{{ route('pos.orders.index') }}" class="inline-flex items-center gap-1.5 h-9.5 px-3.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-xs" title="View All KOT Tickets & Orders">
-          <i class="fa-solid fa-clock-rotate-left text-cyan-600"></i> KOT History
-        </a>
-        <a href="{{ route('pos.food-settlement') }}" class="inline-flex items-center gap-1.5 h-9.5 px-3.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-xs" title="Food Settlement & Sales Register">
-          <i class="fa-solid fa-file-invoice-dollar text-amber-600"></i> Food Settlement
-        </a>
-        <a href="{{ route('pos.reports') }}" class="inline-flex items-center gap-1.5 h-9.5 px-3.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-xs" title="POS Analytics & Sales Reports">
+          <!-- <a href="{{ route('stores.index') }}" class="inline-flex items-center gap-1.5 h-9.5 px-3.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-xs" title="Manage Store & Menus">
+            <i class="fa-solid fa-boxes-stacked text-emerald-600"></i> Store
+          </a>
+          <a href="{{ route('pos.orders.index') }}" class="inline-flex items-center gap-1.5 h-9.5 px-3.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-xs" title="View All KOT Tickets & Orders">
+            <i class="fa-solid fa-clock-rotate-left text-cyan-600"></i> KOT History
+          </a>
+          <a href="{{ route('pos.restaurant-report') }}" class="inline-flex items-center gap-1.5 h-9.5 px-3.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-xs" title="Restaurant Report & Sales Register">
+            <i class="fa-solid fa-file-invoice-dollar text-amber-600"></i> Restaurant Report
+          </a> -->
+        {{-- <a href="{{ route('pos.reports') }}" class="inline-flex items-center gap-1.5 h-9.5 px-3.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-xs" title="POS Analytics & Sales Reports">
           <i class="fa-solid fa-chart-pie text-emerald-600"></i> POS Reports
-        </a>
+        </a> --}}
       </div>
     </div>
 

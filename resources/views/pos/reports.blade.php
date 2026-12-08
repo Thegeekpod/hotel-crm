@@ -52,15 +52,7 @@
         </div>
 
         <div class="flex items-center gap-2 flex-wrap">
-          <a href="{{ route('pos.index') }}" class="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition-all shadow-xs cursor-pointer">
-            <i class="fa-solid fa-utensils"></i> Open POS
-          </a>
-          <a href="{{ route('pos.orders.index') }}" class="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-xs cursor-pointer">
-            <i class="fa-solid fa-clock-rotate-left text-cyan-600"></i> KOT History
-          </a>
-          <a href="{{ route('pos.food-settlement') }}" class="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-xs cursor-pointer">
-            <i class="fa-solid fa-file-invoice-dollar text-amber-600"></i> Food Settlement
-          </a>
+         
           <a href="{{ request()->fullUrlWithQuery(['export' => 'excel']) }}" class="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition-all shadow-xs cursor-pointer" title="Export current view to Excel">
             <i class="fa-solid fa-file-excel text-emerald-600"></i> Export Excel
           </a>

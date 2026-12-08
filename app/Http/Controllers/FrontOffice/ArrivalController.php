@@ -552,7 +552,7 @@ class ArrivalController extends Controller
             'new_company_phone' => $masterBooking->new_company_phone ?? '',
             'food_discount' => $masterBooking->food_discount ?? 'percentage',
             'food_value' => (float)($masterBooking->food_value ?? 0),
-            'food_advance' => (float)($masterBooking->food_advance ?? 0),
+            'food_advance' => (float)(\App\Models\FoodAdvance::where('booking_id', $masterBooking->id)->value('advance_amount') ?? 0),
             'has_gst' => (bool)$masterBooking->has_gst,
             'company_name' => $masterBooking->company_name ?? '',
             'company_gst' => $masterBooking->company_gst ?? '',
@@ -832,7 +832,13 @@ class ArrivalController extends Controller
                     $booking->food_value = (float)($validated['food_value'] ?? 0);
                 }
                 if ($request->has('food_advance')) {
-                    $booking->food_advance = (float)($validated['food_advance'] ?? 0);
+                    $foodAdvanceAmt = (float)($validated['food_advance'] ?? 0);
+                    if ($foodAdvanceAmt > 0) {
+                        \App\Models\FoodAdvance::updateOrCreate(
+                            ['booking_id' => $booking->id],
+                            ['advance_amount' => $foodAdvanceAmt]
+                        );
+                    }
                 }
                 if ($request->has('has_gst')) {
                     $hasGst = $request->boolean('has_gst');

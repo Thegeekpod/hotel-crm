@@ -181,14 +181,17 @@ class PosController extends Controller
      */
     public function ordersIndex(Request $request)
     {
-        $query = PosOrder::with(['items', 'room', 'booking.guest', 'parentOrder'])
-            ->where('is_kot', true)
-            ->latest();
+        $nature = $request->query('nature', 'kot');
+        if (!in_array($nature, ['kot', 'bill'], true)) {
+            $nature = 'kot';
+        }
+
+        $baseQuery = PosOrder::with(['items', 'room', 'booking.guest', 'parentOrder'])->latest();
 
         // Search
         if ($request->filled('search')) {
             $s = trim($request->search);
-            $query->where(function ($q) use ($s) {
+            $baseQuery->where(function ($q) use ($s) {
                 $q->where('order_number', 'like', "%{$s}%")
                   ->orWhere('kot_number', 'like', "%{$s}%")
                   ->orWhere('customer_name', 'like', "%{$s}%")
@@ -203,25 +206,30 @@ class PosController extends Controller
 
         // Order Type filter
         if ($request->filled('type') && $request->type !== 'all') {
-            $query->where('order_type', $request->type);
+            $baseQuery->where('order_type', $request->type);
         }
 
         // Status filter
         if ($request->filled('status') && $request->status !== 'all') {
-            $query->where('status', $request->status);
+            $baseQuery->where('status', $request->status);
         }
 
         // Billing Mode filter
         if ($request->filled('billing_type') && $request->billing_type !== 'all') {
-            $query->where('billing_type', $request->billing_type);
+            $baseQuery->where('billing_type', $request->billing_type);
         }
 
         // Date filter
         if ($request->filled('date')) {
-            $query->whereDate('created_at', $request->date);
+            $baseQuery->whereDate('created_at', $request->date);
         }
 
-        // Single Excel Export (Normal all-KOTs or Filter-wise)
+        $kotCount = (clone $baseQuery)->where('is_kot', true)->count();
+        $billCount = (clone $baseQuery)->where('is_kot', false)->count();
+
+        $query = (clone $baseQuery)->where('is_kot', $nature === 'kot');
+
+        // Single Excel Export (Normal or Filter-wise, respects active KOT / RMF-RF tab)
         if ($request->query('export') === 'excel') {
             $exportOrders = (clone $query)->get();
             $rows = [];
@@ -232,20 +240,38 @@ class PosController extends Controller
                         ? (($order->table_number ?: 'Table') . ($order->room_number ? ' (Room ' . $order->room_number . ')' : ''))
                         : ('Takeaway' . ($order->table_number ? ' (' . $order->table_number . ')' : '')));
                 $itemsText = $order->items->map(fn($it) => $it->item_name . ' x' . $it->quantity)->implode(', ');
-                $rows[] = [
-                    $idx + 1,
-                    $order->order_number,
-                    'KOT #' . ($order->kot_sequence ?: 1),
-                    $order->created_at ? $order->created_at->format('d M Y, h:i A') : '-',
-                    $order->order_type ?? '-',
-                    $dest,
-                    $order->customer_name ?: 'Walk-in Guest',
-                    $order->customer_phone ?: '-',
-                    $itemsText ?: '-',
-                    (int)$order->items->sum('quantity'),
-                    $order->status ?? '-',
-                    $order->parentOrder?->order_number ?? '-',
-                ];
+
+                if ($nature === 'bill') {
+                    $rows[] = [
+                        $idx + 1,
+                        $order->order_number,
+                        $order->created_at ? $order->created_at->format('d M Y, h:i A') : '-',
+                        $order->order_type ?? '-',
+                        $dest,
+                        $order->customer_name ?: 'Walk-in Guest',
+                        $order->customer_phone ?: '-',
+                        $itemsText ?: '-',
+                        (int)$order->items->sum('quantity'),
+                        round((float)($order->total_amount ?? 0), 2),
+                        $order->billing_type ?? '-',
+                        $order->status ?? '-',
+                    ];
+                } else {
+                    $rows[] = [
+                        $idx + 1,
+                        $order->order_number,
+                        'KOT #' . ($order->kot_sequence ?: 1),
+                        $order->created_at ? $order->created_at->format('d M Y, h:i A') : '-',
+                        $order->order_type ?? '-',
+                        $dest,
+                        $order->customer_name ?: 'Walk-in Guest',
+                        $order->customer_phone ?: '-',
+                        $itemsText ?: '-',
+                        (int)$order->items->sum('quantity'),
+                        $order->status ?? '-',
+                        $order->parentOrder?->order_number ?? '-',
+                    ];
+                }
             }
 
             $filterParts = [];
@@ -254,15 +280,20 @@ class PosController extends Controller
             if ($request->filled('status') && $request->status !== 'all') $filterParts[] = 'Status: ' . $request->status;
             if ($request->filled('billing_type') && $request->billing_type !== 'all') $filterParts[] = 'Billing: ' . $request->billing_type;
             if ($request->filled('search')) $filterParts[] = 'Search: ' . trim($request->search);
-            $subtitle = !empty($filterParts) ? implode(' | ', $filterParts) : 'All KOT Tickets';
+            $tabLabel = $nature === 'bill' ? 'RMF / RF Bills' : 'KOT Tickets';
+            $subtitle = $tabLabel . (!empty($filterParts) ? ' | ' . implode(' | ', $filterParts) : ' | All Records');
+
+            $headers = $nature === 'bill'
+                ? ['SL', 'Bill #', 'Date & Time', 'Order Type', 'Destination', 'Guest / Customer', 'Phone', 'Items', 'Total Qty', 'Total Bill (₹)', 'Billing Mode', 'Status']
+                : ['SL', 'KOT #', 'Sequence', 'Date & Time', 'Order Type', 'Destination', 'Guest / Customer', 'Phone', 'Items', 'Total Qty', 'Status', 'Settled Bill #'];
 
             return \App\Support\ExcelExportHelper::downloadXls(
-                'kot_history_' . (!empty($filterParts) ? 'filtered_' : 'all_') . date('Ymd_His') . '.xlsx',
-                'HOTEL SAGAR SONNET — KOT HISTORY',
+                ($nature === 'bill' ? 'rmf_rf_bills_' : 'kot_history_') . (!empty($filterParts) ? 'filtered_' : 'all_') . date('Ymd_His') . '.xlsx',
+                'HOTEL SAGAR SONNET — ' . strtoupper($tabLabel),
                 $subtitle,
                 [[
-                    'heading' => 'KOT Tickets (' . count($rows) . ' records)',
-                    'headers' => ['SL', 'KOT #', 'Sequence', 'Date & Time', 'Order Type', 'Destination', 'Guest / Customer', 'Phone', 'Items', 'Total Qty', 'Status', 'Settled Bill #'],
+                    'heading' => $tabLabel . ' (' . count($rows) . ' records)',
+                    'headers' => $headers,
                     'rows' => $rows,
                 ]]
             );
@@ -277,7 +308,7 @@ class PosController extends Controller
             $orders = $query->paginate($perPage)->withQueryString();
         }
 
-        return view('pos.orders', compact('orders'));
+        return view('pos.orders', compact('orders', 'nature', 'kotCount', 'billCount'));
     }
 
     /**
@@ -2637,18 +2668,45 @@ class PosController extends Controller
 
         $restaurantBills = collect();
         $roomServiceBills = collect();
+        $kpiRfCount = 0;
+        $kpiRfNetTotal = 0.0;
+        $kpiRfBillTotal = 0.0;
+        $kpiRmfCount = 0;
+        $kpiRmfNetTotal = 0.0;
+        $kpiRmfBillTotal = 0.0;
+        $takeawayCount = 0;
+        $takeawayNetTotal = 0.0;
+        $takeawayBillTotal = 0.0;
 
         foreach ($orders as $o) {
             $isRoomService = ($o->order_type === 'Room Dining') || str_ends_with(strtoupper((string)$o->order_number), '/RMF');
+            $netAmount = max(0, round((float)$o->subtotal - (float)$o->discount_amount));
+            $billAmount = round((float)$o->total_amount);
+
+            if ($isRoomService) {
+                $kpiRmfCount++;
+                $kpiRmfNetTotal += $netAmount;
+                $kpiRmfBillTotal += $billAmount;
+            } else {
+                $kpiRfCount++;
+                $kpiRfNetTotal += $netAmount;
+                $kpiRfBillTotal += $billAmount;
+            }
+            if ($o->order_type === 'Takeaway') {
+                $takeawayCount++;
+                $takeawayNetTotal += $netAmount;
+                $takeawayBillTotal += $billAmount;
+            }
+
             if ($outlet === 'RF' && $isRoomService) {
                 continue;
             }
             if ($outlet === 'RMF' && !$isRoomService) {
                 continue;
             }
-
-            $netAmount = max(0, round((float)$o->subtotal - (float)$o->discount_amount));
-            $billAmount = round((float)$o->total_amount);
+            if ($outlet === 'TAKEAWAY' && $o->order_type !== 'Takeaway') {
+                continue;
+            }
             $isTransferred = in_array($o->payment_status, ['Transferred to Room', 'Transferred to RF']);
             $hasRoomGuest = !empty($o->room_id) || !empty($o->booking_id) || !empty($o->room_number);
             $canTransferToRoom = !$isRoomService
@@ -2705,6 +2763,7 @@ class PosController extends Controller
         $roomBillTotal = round($roomServiceBills->sum('bill_amount'), 2);
         $grandNetTotal = round($restaurantNetTotal + $roomNetTotal, 2);
         $grandBillTotal = round($restaurantBillTotal + $roomBillTotal, 2);
+        $kpiGrandBillTotal = round($kpiRfBillTotal + $kpiRmfBillTotal, 2);
 
         if ($request->query('export') === 'excel') {
             $summaryRows = [
@@ -2789,6 +2848,16 @@ class PosController extends Controller
             'roomBillTotal',
             'grandNetTotal',
             'grandBillTotal',
+            'kpiRfCount',
+            'kpiRfNetTotal',
+            'kpiRfBillTotal',
+            'kpiRmfCount',
+            'kpiRmfNetTotal',
+            'kpiRmfBillTotal',
+            'kpiGrandBillTotal',
+            'takeawayCount',
+            'takeawayNetTotal',
+            'takeawayBillTotal',
             'activeRooms',
             'tables',
             'fromDate',

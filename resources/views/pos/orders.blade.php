@@ -27,15 +27,7 @@
         </div>
 
         <div class="flex items-center gap-2 flex-wrap">
-          <a href="{{ route('pos.index') }}" class="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition-all shadow-xs cursor-pointer">
-            <i class="fa-solid fa-utensils"></i> Open POS Terminal
-          </a>
-          <a href="{{ route('stores.index') }}" class="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-xs cursor-pointer">
-            <i class="fa-solid fa-boxes-stacked text-amber-600"></i> Manage Store
-          </a>
-          <a href="{{ route('pos.reports') }}" class="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-xs cursor-pointer">
-            <i class="fa-solid fa-chart-pie text-emerald-600"></i> POS Reports
-          </a>
+          
           <button type="button" class="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 rounded-xl transition-all shadow-xs cursor-pointer" onclick="exportKotHistoryExcel()">
             <i class="fa-solid fa-file-excel text-emerald-600"></i> Export Excel
           </button>
@@ -47,6 +39,7 @@
     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4">
       <form method="GET" action="{{ route('pos.orders.index') }}" id="pos-orders-filter-form" class="flex flex-wrap items-center justify-between gap-3">
         <input type="hidden" name="per_page" id="pos-filter-per-page" value="{{ request('per_page', 10) }}">
+        <input type="hidden" name="nature" id="pos-filter-nature" value="{{ $nature ?? request('nature', 'kot') }}">
         <div class="flex flex-wrap items-center gap-2.5 flex-1 min-w-[280px]">
           <!-- Search -->
           <div class="relative flex-1 min-w-[220px] max-w-md">
@@ -97,11 +90,23 @@
     <!-- 4. Orders Data Table Card -->
     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden flex flex-col">
       <div class="px-5 py-4 border-b border-slate-200/80 flex items-center justify-between flex-wrap gap-3">
-        <div class="flex items-center gap-2.5">
-          <h2 class="text-sm font-extrabold text-slate-900 tracking-tight">KOT History Register</h2>
-          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80">
-            {{ $orders->total() }} Records
-          </span>
+        <div class="flex items-center gap-2">
+          <div class="inline-flex p-1 bg-slate-100 rounded-xl gap-1">
+            <button type="button"
+                    onclick="switchOrdersNatureTab('kot')"
+                    class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer inline-flex items-center gap-1.5 {{ ($nature ?? 'kot') === 'kot' ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-600 hover:text-slate-900' }}">
+              <i class="fa-solid fa-kitchen-set text-amber-600"></i>
+              <span>KOT</span>
+              <span class="px-1.5 py-0.2 rounded-md text-[10px] font-black {{ ($nature ?? 'kot') === 'kot' ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-200 text-slate-700' }}">{{ $kotCount ?? $orders->total() }}</span>
+            </button>
+            <button type="button"
+                    onclick="switchOrdersNatureTab('bill')"
+                    class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer inline-flex items-center gap-1.5 {{ ($nature ?? 'kot') === 'bill' ? 'bg-white text-emerald-700 shadow-xs' : 'text-slate-600 hover:text-slate-900' }}">
+              <i class="fa-solid fa-file-invoice-dollar text-emerald-600"></i>
+              <span>RMF / RF</span>
+              <span class="px-1.5 py-0.2 rounded-md text-[10px] font-black {{ ($nature ?? 'kot') === 'bill' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700' }}">{{ $billCount ?? 0 }}</span>
+            </button>
+          </div>
         </div>
         
         <div class="flex items-center gap-3">
@@ -125,10 +130,10 @@
           <thead>
             <tr class="bg-slate-100/90 text-slate-600 uppercase tracking-wider text-[11px] font-bold">
               <th class="px-3.5 py-3 text-center w-12 border border-slate-300">SL</th>
-              <th class="px-4 py-3 border border-slate-300">KOT # &amp; Time</th>
+              <th class="px-4 py-3 border border-slate-300">{{ ($nature ?? 'kot') === 'bill' ? 'Bill # & Time' : 'KOT # & Time' }}</th>
               <th class="px-4 py-3 border border-slate-300">Destination / Type</th>
               <th class="px-4 py-3 border border-slate-300">Guest / Customer</th>
-              <th class="px-4 py-3 text-right border border-slate-300">Items</th>
+              <th class="px-4 py-3 text-right border border-slate-300">{{ ($nature ?? 'kot') === 'bill' ? 'Total Bill' : 'Items' }}</th>
               <th class="px-4 py-3 text-center border border-slate-300">Action</th>
             </tr>
           </thead>
@@ -146,21 +151,14 @@
                     <span class="font-mono font-black text-indigo-700 text-xs">
                       {{ $order->order_number }}
                     </span>
-                    @if($order->is_kot)
+                    @if($order->is_kot && $order->parentOrder)
                       <span class="px-1.5 py-0.5 rounded text-[9.5px] font-black bg-amber-100 text-amber-800 border border-amber-300">
-                        KOT #{{ $order->kot_sequence }}
+                        {{ $order->parentOrder->order_number }}
                       </span>
-                    @else
-                      <span class="px-1.5 py-0.5 rounded text-[9.5px] font-black bg-emerald-100 text-emerald-800 border border-emerald-300">
-                        Final Bill
-                      </span>
+                    
                     @endif
                   </div>
-                  @if($order->is_kot && $order->parentOrder)
-                    <div class="text-[10px] text-slate-400 font-medium mt-0.5">
-                      <i class="fa-solid fa-link text-[9px] text-slate-300"></i> Settled in <span class="font-mono text-indigo-600 font-bold">{{ $order->parentOrder->order_number }}</span>
-                    </div>
-                  @endif
+                  
                   <div class="text-[11px] text-slate-400 font-medium mt-0.5 flex items-center gap-1">
                     <i class="fa-regular fa-clock text-[10px]"></i>
                     {{ $order->created_at->format('d M Y, h:i A') }}
@@ -179,7 +177,7 @@
                     </span>
                     @if($order->room_number)
                       <div class="text-[10px] text-indigo-600 font-bold mt-1 flex items-center gap-1">
-                        <i class="fa-solid fa-door-open text-[9px]"></i> Folio Room {{ $order->room_number }}
+                        <i class="fa-solid fa-door-open text-[9px]"></i> Room {{ $order->room_number }}
                       </div>
                     @endif
                   @else
@@ -215,7 +213,6 @@
                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
                       <i class="fa-solid fa-kitchen-set text-[10px]"></i> KOT ({{ $order->items->sum('quantity') }} items)
                     </span>
-                    <div class="text-[10px] text-slate-400 font-medium mt-0.5">Rates on Final Bill</div>
                   @else
                     <div class="font-mono font-black text-slate-900 text-sm">
                       ₹ {{ number_format($order->total_amount, 2) }}
@@ -234,15 +231,21 @@
                   @endif
                 </td>
 
-                <!-- Action Buttons (View & KOT only) -->
+                <!-- Action Buttons (View & KOT/Bill) -->
                 <td class="px-4 py-3 text-center border border-slate-200">
                   <div class="inline-flex items-center justify-center gap-1.5">
-                    <button type="button" class="inline-flex items-center gap-1 h-8 px-2.5 text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-xl transition-all shadow-2xs cursor-pointer" onclick="openOrderDetailsModal({{ $order->id }})" title="View KOT Details">
+                    <button type="button" class="inline-flex items-center gap-1 h-8 px-2.5 text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-xl transition-all shadow-2xs cursor-pointer" onclick="openOrderDetailsModal({{ $order->id }})" title="View Details">
                       <i class="fa-solid fa-eye text-[11px]"></i> View
                     </button>
-                    <button type="button" class="inline-flex items-center gap-1 h-8 px-2.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-2xs hover:border-slate-300 cursor-pointer" onclick="reprintOrderKot({{ $order->id }}, 'kitchen')" title="Print Kitchen KOT Copy">
-                      <i class="fa-solid fa-print text-indigo-600"></i> KOT
-                    </button>
+                    @if($order->is_kot)
+                      <button type="button" class="inline-flex items-center gap-1 h-8 px-2.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-2xs hover:border-slate-300 cursor-pointer" onclick="reprintOrderKot({{ $order->id }}, 'kitchen')" title="Print Kitchen KOT Copy">
+                        <i class="fa-solid fa-print text-indigo-600"></i> KOT
+                      </button>
+                    @else
+                      <button type="button" class="inline-flex items-center gap-1 h-8 px-2.5 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition-all shadow-2xs cursor-pointer" onclick="reprintOrderKot({{ $order->id }}, 'guest')" title="Print Guest Bill Copy">
+                        <i class="fa-solid fa-print text-emerald-600"></i> Bill
+                      </button>
+                    @endif
                   </div>
                 </td>
               </tr>
@@ -496,7 +499,11 @@
       document.getElementById('odm-badge').textContent = isKot ? `KOT #${o.kot_sequence || 1}` : 'Final Bill';
       document.getElementById('odm-subtitle').textContent = `${dest} • ${createdAt}`;
 
-      document.getElementById('odm-btn-kot').onclick = () => { closeOrderDetailsModal(); reprintOrderKot(o.id, 'kitchen'); };
+      const odmPrintBtn = document.getElementById('odm-btn-kot');
+      if (odmPrintBtn) {
+        odmPrintBtn.innerHTML = isKot ? '<i class="fa-solid fa-print"></i> Print KOT' : '<i class="fa-solid fa-print"></i> Print Bill';
+        odmPrintBtn.onclick = () => { closeOrderDetailsModal(); reprintOrderKot(o.id, isKot ? 'kitchen' : 'guest'); };
+      }
 
       const fmt = n => Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       const tRate = Number(o.tax_percentage || 5);
@@ -681,41 +688,76 @@
       }
     }
 
+    const kotsRow = document.getElementById('row-kot-guest-kots');
+    const kotsListSpan = document.getElementById('kot-guest-kots-list');
+    const primaryTableWrap = document.getElementById('kot-guest-primary-table-wrap');
+    const foodItemsSec = document.getElementById('kot-guest-food-items-section');
+    const foodItemsTbody = document.getElementById('kot-guest-food-items-tbody');
+
+    const billItems = (Array.isArray(order.items) && order.items.length > 0)
+      ? order.items
+      : (Array.isArray(order.kot_orders) ? order.kot_orders.flatMap(k => k.items || []) : []);
+
     if (!isKot) {
       const kotsList = Array.isArray(order.kot_orders) && order.kot_orders.length > 0
         ? order.kot_orders
-        : [{
-            order_number: order.kot_number || order.order_number,
-            kot_number: order.kot_number || order.order_number,
-            subtotal: order.subtotal || order.total_amount || 0,
-            room_number: order.room_number,
-            table_number: order.table_number,
-          }];
-      guestItemsHtml = kotsList.map(k => {
-        const kNo = k.kot_number || k.order_number || 'KOT';
-        const kAmt = Math.round(Number(k.subtotal || 0)).toLocaleString('en-IN');
-        const kDetail = order.room_number
-          ? `Room ${escapeHtml(order.room_number)}${order.table_number ? ' • ' + escapeHtml(order.table_number) : ''}`
-          : (order.table_number ? escapeHtml(order.table_number) : escapeHtml(order.order_type || 'Food Order'));
-        return `
-          <tr>
-            <td class="py-1 font-bold font-mono text-slate-900">${escapeHtml(kNo)}</td>
-            <td class="py-1 text-center text-[10px] text-slate-600">${kDetail}</td>
-            <td class="py-1 text-right font-mono font-bold">₹ ${kAmt}</td>
-          </tr>
-        `;
-      }).join('');
-      totQty = kotsList.length;
+        : (order.kot_number ? [{ order_number: order.kot_number, kot_number: order.kot_number }] : []);
+      const kotNumbersCsv = kotsList
+        .map(k => k.kot_number || k.order_number)
+        .filter(Boolean)
+        .join(', ');
+
+      if (kotsRow && kotsListSpan) {
+        if (kotNumbersCsv) {
+          kotsListSpan.textContent = kotNumbersCsv;
+          kotsRow.style.display = 'block';
+        } else {
+          kotsRow.style.display = 'none';
+        }
+      }
+    } else if (kotsRow) {
+      kotsRow.style.display = 'none';
     }
 
     const col1 = document.getElementById('kot-guest-col-1');
     const col2 = document.getElementById('kot-guest-col-2');
     const totLbl = document.getElementById('kot-guest-total-label');
-    if (col1) col1.textContent = isKot ? 'Item(s)' : 'KOT No.';
-    if (col2) col2.textContent = isKot ? 'Qty' : 'Details';
-    if (totLbl) totLbl.textContent = isKot ? 'Total Qty' : 'Total KOTs';
+    if (col1) col1.textContent = 'Item(s)';
+    if (col2) col2.textContent = 'Qty';
+    if (totLbl) totLbl.textContent = 'Total Qty';
 
     document.getElementById('kot-guest-items-table').innerHTML = guestItemsHtml;
+
+    if (!isKot && billItems.length > 0 && foodItemsSec && foodItemsTbody) {
+      if (primaryTableWrap) primaryTableWrap.style.display = 'none';
+      totQty = billItems.reduce((sum, it) => sum + parseInt(it.quantity || 1, 10), 0);
+      foodItemsTbody.innerHTML = billItems.map(it => {
+        const q = parseInt(it.quantity || 1, 10);
+        const rate = Number(it.unit_price ?? it.price ?? 0);
+        const lineAmt = Number(it.line_total ?? (rate * q));
+        return `
+          <tr>
+            <td class="py-0.5 font-semibold text-slate-900">
+              ${escapeHtml(it.item_name)}
+              ${it.instructions ? `<div class="text-[9px] italic text-slate-500">${escapeHtml(it.instructions)}</div>` : ''}
+            </td>
+            <td class="py-0.5 text-center font-mono">${q}</td>
+            <td class="py-0.5 text-right font-mono">${rate.toFixed(0)}</td>
+            <td class="py-0.5 text-right font-mono font-bold">${lineAmt.toFixed(0)}</td>
+          </tr>
+        `;
+      }).join('');
+      foodItemsSec.classList.remove('hidden');
+      foodItemsSec.style.display = 'block';
+    } else {
+      if (primaryTableWrap) primaryTableWrap.style.display = 'block';
+      if (foodItemsTbody) foodItemsTbody.innerHTML = '';
+      if (foodItemsSec) {
+        foodItemsSec.classList.add('hidden');
+        foodItemsSec.style.display = 'none';
+      }
+    }
+
     document.getElementById('kot-guest-total-qty').textContent = totQty;
     document.getElementById('kot-guest-grand-total').textContent = Math.round(Number(order.total_amount || 0)).toLocaleString('en-IN');
     document.getElementById('kot-guest-notes-line').textContent = notesStr;
@@ -923,7 +965,21 @@
     }, 250);
   }
 
-  // 3. Export Excel Helper (Normal all-KOTs or Filter-wise)
+  // 3. Switch KOT / RMF-RF Tab while keeping all upper filters
+  function switchOrdersNatureTab(nature) {
+    const natureInput = document.getElementById('pos-filter-nature');
+    const form = document.getElementById('pos-orders-filter-form');
+    if (natureInput) natureInput.value = nature;
+    if (form) {
+      form.submit();
+    } else {
+      const url = new URL(window.location.href);
+      url.searchParams.set('nature', nature);
+      window.location.href = url.toString();
+    }
+  }
+
+  // 4. Export Excel Helper (Normal or Filter-wise, respects active tab)
   function exportKotHistoryExcel() {
     const form = document.getElementById('pos-orders-filter-form');
     const url = new URL('{{ route("pos.orders.index") }}', window.location.origin);

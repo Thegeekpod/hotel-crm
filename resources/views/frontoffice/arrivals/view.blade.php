@@ -48,19 +48,6 @@
             <span>Extend Stay</span>
           </a>
         @endif
-        @if($booking->status === 'Confirmed' || $booking->status === 'Arrived')
-          <button type="button"
-                  onclick="updateArrivalStatusPage({{ $booking->id }}, 'Checked In')"
-                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition-colors cursor-pointer">
-            <i class="fa-solid fa-right-to-bracket"></i>
-            <span>Check In Guest</span>
-          </button>
-        @endif
-        <a href="{{ route('frontoffice.folio.view', $booking->id) }}"
-           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold transition-colors">
-          <i class="fa-solid fa-file-invoice-dollar text-slate-400"></i>
-          <span>Open Folio</span>
-        </a>
       </div>
     </div>
 

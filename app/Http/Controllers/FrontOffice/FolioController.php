@@ -56,6 +56,10 @@ class FolioController extends Controller
             'additionalBookings.roomServiceOrders.items',
         ])
         ->whereNull('primary_booking_id')
+        ->where(function ($q) {
+            $q->whereNotNull('room_id')
+              ->orWhereHas('additionalBookings', fn($aq) => $aq->whereNotNull('room_id'));
+        })
         ->orderBy('id', 'desc');
 
         $today = now()->toDateString();

@@ -349,10 +349,12 @@
             </tr>`;
         } else {
           const subExclTax = Math.max(0, r2(Number(o.total_amount || 0) - Number(o.tax_amount || 0)));
+          const svcNames = (o.items || []).map(it => it.item_name || it.name).filter(Boolean).join(', ');
+          const svcLabel = svcNames || o.items_summary || 'Service';
           ledgerRows += `
             <tr>
               <td>${esc(dt)}</td>
-              <td>Extra Service (${esc(o.order_number || '')})</td>
+              <td>Extra Service (${esc(svcLabel)})</td>
               <td class="num">${hsn}</td>
               <td class="num">${fmt(subExclTax)}</td>
               <td class="num">0</td>

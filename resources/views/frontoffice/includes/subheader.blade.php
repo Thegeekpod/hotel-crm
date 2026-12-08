@@ -162,12 +162,12 @@
         <span class="w-5 h-5 rounded-md bg-amber-50 text-amber-600 flex items-center justify-center text-xs ico-box"><i class="fa-solid fa-broom"></i></span>
         <span class="lbl-box">House Keeping</span>
       </a>
-      @if($canBanquetAccess)
+      <!-- @if($canBanquetAccess)
       <a href="{{ route('banquet.index') }}" class="{{ $btnBase }} {{ request()->routeIs('banquet*') ? $btnActive : $btnDefault }}">
         <span class="w-5 h-5 rounded-md bg-amber-50 text-amber-500 flex items-center justify-center text-xs ico-box"><i class="fa-solid fa-champagne-glasses"></i></span>
         <span class="lbl-box">Banquet</span>
       </a>
-      @endif
+      @endif -->
       <a href="{{ route('frontoffice.checkout') }}" class="{{ $btnBase }} {{ request()->routeIs('frontoffice.checkout*') ? $btnActive : $btnDefault }}">
         <span class="w-5 h-5 rounded-md bg-rose-50 text-rose-600 flex items-center justify-center text-xs ico-box"><i class="fa-solid fa-person-walking-dashed-line-arrow-right"></i></span>
         <span class="lbl-box">Checkout</span>

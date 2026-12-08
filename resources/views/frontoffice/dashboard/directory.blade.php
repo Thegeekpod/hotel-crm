@@ -46,11 +46,21 @@
           </div>
         </div>
 
-        <a href="{{ route('frontoffice.dashboard', ['date' => $selectedDate]) }}"
-           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-slate-700 hover:bg-slate-50 border border-slate-200 text-xs font-semibold transition-colors whitespace-nowrap shrink-0">
-          <i class="fa-solid fa-table-cells-large text-slate-500"></i>
-          <span>Room Rack</span>
-        </a>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="dir-export-excel-btn"
+             href="{{ route('frontoffice.directory', ['type' => $type, 'date' => $selectedDate, 'end_date' => $endDate ?? $selectedDate, 'export' => 'excel']) }}"
+             data-base-url="{{ route('frontoffice.directory', ['type' => $type, 'date' => $selectedDate, 'end_date' => $endDate ?? $selectedDate, 'export' => 'excel']) }}"
+             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition-colors whitespace-nowrap shrink-0"
+             title="Export current filtered data to Excel">
+            <i class="fa-solid fa-file-excel text-emerald-600"></i>
+            <span>Export Excel</span>
+          </a>
+          <a href="{{ route('frontoffice.dashboard', ['date' => $selectedDate]) }}"
+             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-slate-700 hover:bg-slate-50 border border-slate-200 text-xs font-semibold transition-colors whitespace-nowrap shrink-0">
+            <i class="fa-solid fa-table-cells-large text-slate-500"></i>
+            <span>Room Rack</span>
+          </a>
+        </div>
       </div>
 
       <!-- Row 2: Search & Date Range Toolbar -->
@@ -310,6 +320,17 @@
     const emptyEl = document.getElementById('dir-search-empty');
     if (emptyEl && rows.length > 0) {
       emptyEl.classList.toggle('hidden', visibleCount > 0);
+    }
+
+    const expBtn = document.getElementById('dir-export-excel-btn');
+    if (expBtn) {
+      const baseUrl = expBtn.getAttribute('data-base-url');
+      if (baseUrl) {
+        const url = new URL(baseUrl, window.location.origin);
+        if (q) url.searchParams.set('search', q);
+        else url.searchParams.delete('search');
+        expBtn.href = url.toString();
+      }
     }
   }
 

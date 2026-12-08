@@ -188,12 +188,13 @@ class AccountsController extends Controller
                 ->where('order_status', '!=', 'Cancelled')
                 ->get();
 
-            $rsFolioCharged = (float)$rsOrders->where('payment_status', 'Charged to Room Folio')->sum('total_amount');
+            $rsFolioCharged = (float)$rsOrders->whereIn('payment_status', ['Charged to Room Folio', 'Settled in Folio'])->sum('total_amount');
             $faSummary = FoodAdvanceService::calculateSummary($b, $allResBookingIds, $rsOrders);
             $effectiveExtra = $faSummary['has_food_advance'] ? $faSummary['excess_total'] : $rsFolioCharged;
             $unusedAdvanceCredit = $faSummary['has_food_advance'] ? $faSummary['unused_advance'] : 0.00;
+            $uniDiscAmt = (float)($b->universal_discount_amount ?? 0);
 
-            $rsPaidDirect = (float)$rsOrders->where('payment_status', '!=', 'Charged to Room Folio')->sum('total_amount');
+            $rsPaidDirect = (float)$rsOrders->whereNotIn('payment_status', ['Charged to Room Folio', 'Settled in Folio'])->sum('total_amount');
             $rsOrdersCount = $rsOrders->count();
 
             $extraOrdersDetailed = [];
@@ -205,14 +206,15 @@ class AccountsController extends Controller
                 $extraOrdersDetailed[] = [
                     'order_number' => $rso->order_number,
                     'total_amount' => (float)$rso->total_amount,
-                    'is_paid' => ($rso->payment_status !== 'Charged to Room Folio'),
+                    'is_paid' => !in_array($rso->payment_status, ['Charged to Room Folio']),
+                    'payment_status' => $rso->payment_status,
                     'items_summary' => implode(', ', $orderItems),
                     'table_number' => $rso->table_number ?: null,
                     'date_short' => $rso->created_at ? $rso->created_at->format('d M') : '',
                 ];
             }
 
-            $grandBill = round($roomBill + $effectiveExtra - $unusedAdvanceCredit, 2);
+            $grandBill = max(0, round($roomBill + $effectiveExtra - $unusedAdvanceCredit - $uniDiscAmt, 2));
 
             $paid = (float)Payment::whereIn('booking_id', $allResBookingIds)->sum('amount');
             if ($paid <= 0 && (float)$b->advance_amount > 0) {
@@ -220,6 +222,9 @@ class AccountsController extends Controller
             }
 
             $rem = max(0, round($grandBill - $paid, 2));
+            if (strtolower((string)$b->status) === 'settlement done' && $rem <= 1.0) {
+                $rem = 0.0;
+            }
 
             $foTotalRoomTariffs += $roomBill;
             $foTotalExtraCharged += $effectiveExtra;
@@ -263,7 +268,7 @@ class AccountsController extends Controller
         // ==========================================
         // 3. POS & RESTAURANT SALES FINANCIAL DATA
         // ==========================================
-        $posQuery = PosOrder::with(['items', 'room', 'booking.guest'])
+        $posQuery = PosOrder::with(['items', 'room', 'booking.guest', 'roomServiceOrder'])
             ->whereBetween('created_at', [$startDate, $endDate])
             ->where('is_kot', false)
             ->where('status', '!=', 'Cancelled');
@@ -297,6 +302,27 @@ class AccountsController extends Controller
             $itemsSummary = $po->items->map(fn($it) => "{$it->quantity}x {$it->item_name}")->implode(', ');
             $totalPlates = (int)$po->items->sum('quantity');
 
+            $psLower = strtolower((string)($po->payment_status ?? ''));
+            $btLower = strtolower((string)($po->billing_type ?? ''));
+            $rsPayStatus = strtolower((string)($po->roomServiceOrder?->payment_status ?? ''));
+            $bkStatus = strtolower((string)($po->booking?->status ?? ''));
+            $bkBal = (float)($po->booking?->balance ?? 0);
+
+            if (in_array($psLower, ['paid', 'settled', 'paid direct', 'settled in folio']) || $rsPayStatus === 'settled in folio') {
+                $isPosSettled = true;
+            } elseif (in_array($btLower, ['cash paid', 'digital upi / card paid']) && $psLower !== 'pending') {
+                $isPosSettled = true;
+            } elseif (in_array($psLower, ['charged to room folio', 'transferred to room', 'transferred to rf']) || $btLower === 'charged to room folio') {
+                $isPosSettled = ($rsPayStatus === 'settled in folio') || ($bkStatus === 'settlement done') || ($bkStatus === 'checked out' && $bkBal <= 0.01);
+            } else {
+                $isPosSettled = false;
+            }
+
+            $effectivePayStatus = $po->payment_status;
+            if ($isPosSettled && in_array($psLower, ['charged to room folio', 'transferred to room', 'transferred to rf'])) {
+                $effectivePayStatus = 'Settled in Folio';
+            }
+
             return [
                 'id' => $po->id,
                 'order_number' => $po->order_number,
@@ -309,7 +335,8 @@ class AccountsController extends Controller
                 'tax_amount' => (float)$po->tax_amount,
                 'total_amount' => (float)$po->total_amount,
                 'billing_type' => $po->billing_type,
-                'payment_status' => $po->payment_status,
+                'payment_status' => $effectivePayStatus,
+                'is_settled' => $isPosSettled,
                 'status' => $po->status,
                 'special_instructions' => $po->special_instructions,
                 'total_plates' => $totalPlates,
@@ -441,6 +468,35 @@ class AccountsController extends Controller
         // Sort unified receipts by timestamp descending
         usort($unifiedReceipts, fn($a, $b) => $b['timestamp'] <=> $a['timestamp']);
 
+        // ==========================================
+        // 6. STRICTLY SEPARATED SETTLED / UNSETTLED LISTS
+        //    (No mixing of Settled vs Unsettled, or Front Office vs POS vs Company)
+        // ==========================================
+        $foSettledList = array_values(array_filter($foBookingsLedger, fn($r) => !empty($r['is_settled']) || (float)($r['remaining_amount'] ?? 0) <= 0.01));
+        $foUnsettledList = array_values(array_filter($foBookingsLedger, fn($r) => empty($r['is_settled']) && (float)($r['remaining_amount'] ?? 0) > 0.01));
+
+        $posSettledList = array_values(array_filter($posOrdersList, fn($o) => !empty($o['is_settled'])));
+        $posUnsettledList = array_values(array_filter($posOrdersList, fn($o) => empty($o['is_settled'])));
+
+        $companySettledList = array_values(array_filter($foSettledList, fn($r) => !empty($r['is_company'])));
+        $companyUnsettledList = array_values(array_filter($foUnsettledList, fn($r) => !empty($r['is_company'])));
+
+        $settledFoTotalAmt = round((float)collect($foSettledList)->sum('paid_amount'), 2);
+        $settledPosTotalAmt = round((float)collect($posSettledList)->sum('total_amount'), 2);
+        // For summary card total, avoid double-counting POS orders already settled inside Front Office folios
+        $posDirectSettledAmt = round((float)collect($posSettledList)->filter(fn($o) => strtolower((string)($o['payment_status'] ?? '')) !== 'settled in folio')->sum('total_amount'), 2);
+        $settledTotalAmt = round($settledFoTotalAmt + $posDirectSettledAmt, 2);
+        $settledTotalCount = count($foSettledList) + count($posSettledList);
+
+        $unsettledFoDueAmt = round((float)collect($foUnsettledList)->sum('remaining_amount'), 2);
+        $unsettledPosDueAmt = round((float)collect($posUnsettledList)->sum('total_amount'), 2);
+        $posStandaloneUnsettledAmt = round((float)collect($posUnsettledList)->filter(fn($o) => !in_array(strtolower((string)($o['payment_status'] ?? '')), ['charged to room folio', 'transferred to room', 'transferred to rf']))->sum('total_amount'), 2);
+        $unsettledTotalAmt = round($unsettledFoDueAmt + $posStandaloneUnsettledAmt, 2);
+        $unsettledTotalCount = count($foUnsettledList) + count($posUnsettledList);
+
+        $companySettledTotalAmt = round((float)collect($companySettledList)->sum('paid_amount'), 2);
+        $companyUnsettledDueAmt = round((float)collect($companyUnsettledList)->sum('remaining_amount'), 2);
+
         return compact(
             'filterType',
             'filterLabel',
@@ -483,6 +539,23 @@ class AccountsController extends Controller
             'storeInwardCount',
             'storeOutwardCount',
             'storeMovementsList',
+            // Separated Settled / Unsettled / Company Lists & Totals
+            'foSettledList',
+            'foUnsettledList',
+            'posSettledList',
+            'posUnsettledList',
+            'companySettledList',
+            'companyUnsettledList',
+            'settledFoTotalAmt',
+            'settledPosTotalAmt',
+            'settledTotalAmt',
+            'settledTotalCount',
+            'unsettledFoDueAmt',
+            'unsettledPosDueAmt',
+            'unsettledTotalAmt',
+            'unsettledTotalCount',
+            'companySettledTotalAmt',
+            'companyUnsettledDueAmt',
             // Consolidated Metrics
             'totalRealizedCollections',
             'totalGrossRevenue',
@@ -503,145 +576,227 @@ class AccountsController extends Controller
     public function export(Request $request)
     {
         $isAll = $request->query('scope') === 'all';
-        $isCompanyOnly = $request->query('scope') === 'company';
+        $scope = $request->query('scope', '');
         $targetReq = $isAll ? new Request(['date_filter' => 'all', 'search' => '']) : $request;
         $d = $this->buildAccountsData($targetReq);
 
-        $companyRows = [];
-        foreach ($d['foBookingsLedger'] as $r) {
-            if (empty($r['is_company'])) {
-                continue;
+        $mapFoRows = fn(array $list, bool $isCompany = false) => array_map(function ($r) use ($isCompany) {
+            if ($isCompany) {
+                return [
+                    $r['company_name'] ?? '-',
+                    $r['booking_number'],
+                    $r['folio_number'],
+                    $r['guest_name'],
+                    $r['room_number'],
+                    $r['checkin_date'],
+                    $r['checkout_date'],
+                    (float)($r['total_bill'] ?? 0),
+                    (float)($r['paid_amount'] ?? 0),
+                    (float)($r['remaining_amount'] ?? 0),
+                    !empty($r['is_settled']) ? 'Settled' : 'Unsettled',
+                ];
             }
-            $isSettled = !empty($r['is_settled']) || (float)($r['remaining_amount'] ?? 0) <= 0.01;
-            $companyRows[] = [
-                $r['company_name'] ?? '-',
+            return [
                 $r['booking_number'],
                 $r['folio_number'],
                 $r['guest_name'],
+                $r['mobile'],
                 $r['room_number'],
                 $r['checkin_date'],
                 $r['checkout_date'],
+                $r['status'],
+                (float)($r['room_charges'] ?? 0),
+                (float)($r['extra_charged'] ?? 0),
                 (float)($r['total_bill'] ?? 0),
                 (float)($r['paid_amount'] ?? 0),
                 (float)($r['remaining_amount'] ?? 0),
-                $isSettled ? 'Settled' : 'Unsettled',
             ];
-        }
+        }, $list);
 
-        if ($isCompanyOnly) {
-            $slug = $d['filterType'] . '_' . $d['startDate']->format('Ymd');
-            $subtitle = 'Period: ' . $d['filterLabel'] . (!empty($d['search']) ? ' | Search: ' . $d['search'] : '');
-            return ExcelExportHelper::downloadXls(
-                "company_settled_unsettled_{$slug}.xlsx",
-                'HOTEL SAGAR SONNET — COMPANY SETTLED & UNSETTLED',
-                $subtitle,
+        $mapPosRows = fn(array $list) => array_map(fn($o) => [
+            $o['order_number'] ?? '-',
+            $o['created_at'] ?? '-',
+            $o['order_type'] ?? '-',
+            ($o['table_number'] ?? '') !== '-' ? $o['table_number'] : ($o['room_number'] ?? '-'),
+            $o['customer_name'] ?? 'Guest',
+            $o['items_summary'] ?? '-',
+            (int)($o['total_plates'] ?? 0),
+            (float)($o['subtotal'] ?? 0),
+            (float)($o['tax_amount'] ?? 0),
+            (float)($o['total_amount'] ?? 0),
+            $o['billing_type'] ?? '-',
+            $o['payment_status'] ?? '-',
+        ], $list);
+
+        $mapStoreRows = fn(array $list) => array_map(fn ($m) => [
+            $m['created_at'],
+            $m['type'],
+            $m['item_name'],
+            $m['category'],
+            (int) $m['quantity'],
+            (float) ($m['unit_cost'] ?? 0),
+            (float) ($m['total_cost'] ?? 0),
+            $m['reference_no'],
+            $m['department'],
+            $m['remarks'],
+        ], $list);
+
+        $foHeaders = ['Booking #', 'Folio #', 'Guest', 'Mobile', 'Room', 'Check-In', 'Check-Out', 'Status', 'Room Charges', 'Extra/Food Folio', 'Grand Bill', 'Paid', 'Due Balance'];
+        $posHeaders = ['Order / Bill #', 'Date & Time', 'Type', 'Table / Room', 'Guest', 'Items', 'Qty', 'Subtotal', 'GST', 'Total', 'Billing Mode', 'Payment Status'];
+        $storeHeaders = ['Date & Time', 'Type', 'Item', 'Category', 'Qty', 'Unit Cost', 'Total Cost', 'Ref #', 'Department', 'Remarks'];
+        $companyHeaders = ['Company Name', 'Booking #', 'Folio #', 'Guest', 'Room', 'Check-In', 'Check-Out', 'Grand Bill', 'Paid', 'Balance Due', 'Status'];
+
+        $slug = $isAll ? 'all_time' : ($d['filterType'] . '_' . $d['startDate']->format('Ymd'));
+        $subtitle = 'Period: ' . $d['filterLabel'] . (!empty($d['search']) ? ' | Search: ' . $d['search'] : '');
+
+        $scopedExports = [
+            'frontoffice' => [
+                "front_office_{$slug}.xlsx",
+                'HOTEL SAGAR SONNET — FRONT OFFICE LEDGER',
                 [[
-                    'heading' => 'Company Settled & Unsettled (' . count($companyRows) . ' records)',
-                    'headers' => ['Company Name', 'Booking #', 'Folio #', 'Guest', 'Room', 'Check-In', 'Check-Out', 'Grand Bill', 'Paid', 'Balance Due', 'Status'],
-                    'rows' => $companyRows,
-                ]]
-            );
-        }
+                    'heading' => 'Front Office Ledger (' . count($d['foBookingsLedger']) . ' records)',
+                    'headers' => $foHeaders,
+                    'rows' => $mapFoRows($d['foBookingsLedger']),
+                ]],
+            ],
+            'pos' => [
+                "pos_sales_{$slug}.xlsx",
+                'HOTEL SAGAR SONNET — POS SALES LEDGER',
+                [[
+                    'heading' => 'POS Sales Ledger (' . count($d['posOrdersList']) . ' records)',
+                    'headers' => $posHeaders,
+                    'rows' => $mapPosRows($d['posOrdersList']),
+                ]],
+            ],
+            'stores' => [
+                "store_stock_{$slug}.xlsx",
+                'HOTEL SAGAR SONNET — STOCK ENTRY (STORE)',
+                [[
+                    'heading' => 'Stock Entry (Store) (' . count($d['storeMovementsList']) . ' records)',
+                    'headers' => $storeHeaders,
+                    'rows' => $mapStoreRows($d['storeMovementsList']),
+                ]],
+            ],
+            'settled' => [
+                "settled_bills_{$slug}.xlsx",
+                'HOTEL SAGAR SONNET — SETTLED BILLS ONLY',
+                [
+                    [
+                        'heading' => '1. Settled — Front Office (' . count($d['foSettledList']) . ' records)',
+                        'headers' => $foHeaders,
+                        'rows' => $mapFoRows($d['foSettledList']),
+                    ],
+                    [
+                        'heading' => '2. Settled — POS (' . count($d['posSettledList']) . ' records)',
+                        'headers' => $posHeaders,
+                        'rows' => $mapPosRows($d['posSettledList']),
+                    ],
+                ],
+            ],
+            'unsettled' => [
+                "unsettled_bills_{$slug}.xlsx",
+                'HOTEL SAGAR SONNET — UNSETTLED BILLS ONLY',
+                [
+                    [
+                        'heading' => '1. Unsettled — Front Office (' . count($d['foUnsettledList']) . ' records)',
+                        'headers' => $foHeaders,
+                        'rows' => $mapFoRows($d['foUnsettledList']),
+                    ],
+                    [
+                        'heading' => '2. Unsettled — POS (' . count($d['posUnsettledList']) . ' records)',
+                        'headers' => $posHeaders,
+                        'rows' => $mapPosRows($d['posUnsettledList']),
+                    ],
+                ],
+            ],
+            'company_settled' => [
+                "company_settled_{$slug}.xlsx",
+                'HOTEL SAGAR SONNET — COMPANY SETTLED',
+                [[
+                    'heading' => 'Company Settled (' . count($d['companySettledList']) . ' records)',
+                    'headers' => $companyHeaders,
+                    'rows' => $mapFoRows($d['companySettledList'], true),
+                ]],
+            ],
+            'company_unsettled' => [
+                "company_unsettled_{$slug}.xlsx",
+                'HOTEL SAGAR SONNET — COMPANY UNSETTLED',
+                [[
+                    'heading' => 'Company Unsettled (' . count($d['companyUnsettledList']) . ' records)',
+                    'headers' => $companyHeaders,
+                    'rows' => $mapFoRows($d['companyUnsettledList'], true),
+                ]],
+            ],
+            'company' => [
+                "company_accounts_{$slug}.xlsx",
+                'HOTEL SAGAR SONNET — COMPANY ACCOUNTS (SEPARATED)',
+                [
+                    [
+                        'heading' => '1. Company Settled (' . count($d['companySettledList']) . ' records)',
+                        'headers' => $companyHeaders,
+                        'rows' => $mapFoRows($d['companySettledList'], true),
+                    ],
+                    [
+                        'heading' => '2. Company Unsettled (' . count($d['companyUnsettledList']) . ' records)',
+                        'headers' => $companyHeaders,
+                        'rows' => $mapFoRows($d['companyUnsettledList'], true),
+                    ],
+                ],
+            ],
+        ];
 
-        // Build unified Settled & Unsettled ledger (Front Office + POS)
-        $settledUnsettledRows = [];
-        foreach ($d['foBookingsLedger'] as $r) {
-            $isSettled = !empty($r['is_settled']) || (float)($r['remaining_amount'] ?? 0) <= 0.01;
-            $settledUnsettledRows[] = [
-                'Front Office',
-                $r['booking_number'] . ' / ' . $r['folio_number'],
-                $r['guest_name'] . ' (Room ' . $r['room_number'] . ')',
-                $r['checkin_date'] . ' - ' . $r['checkout_date'],
-                (float)($r['total_bill'] ?? 0),
-                (float)($r['paid_amount'] ?? 0),
-                (float)($r['remaining_amount'] ?? 0),
-                $isSettled ? 'Settled' : 'Unsettled',
-            ];
-        }
-        foreach ($d['posOrdersList'] as $o) {
-            $pStatus = strtolower((string)($o['payment_status'] ?? ''));
-            $isPosSettled = in_array($pStatus, ['paid', 'settled', 'transferred to room', 'transferred to rf']) || $pStatus === 'paid direct';
-            $totAmt = (float)($o['total_amount'] ?? 0);
-            $settledUnsettledRows[] = [
-                'POS (' . ($o['order_type'] ?? 'Food') . ')',
-                $o['order_number'] ?? '-',
-                ($o['customer_name'] ?? 'Guest') . ($o['table_number'] ? ' (' . $o['table_number'] . ')' : ($o['room_number'] ? ' (Room ' . $o['room_number'] . ')' : '')),
-                $o['created_at'] ?? '-',
-                $totAmt,
-                $isPosSettled ? $totAmt : 0.0,
-                $isPosSettled ? 0.0 : $totAmt,
-                $isPosSettled ? 'Settled' : 'Unsettled',
-            ];
+        if ($scope !== '' && isset($scopedExports[$scope])) {
+            [$fileName, $docTitle, $scopedSections] = $scopedExports[$scope];
+            return ExcelExportHelper::downloadXls($fileName, $docTitle, $subtitle, $scopedSections);
         }
 
         $sections = [
             [
                 'heading' => '1. Front Office Ledger (' . count($d['foBookingsLedger']) . ' records)',
-                'headers' => ['Booking #', 'Folio #', 'Guest', 'Mobile', 'Room', 'Check-In', 'Check-Out', 'Status', 'Room Charges', 'Extra/Food Folio', 'Grand Bill', 'Paid', 'Due Balance'],
-                'rows' => array_map(fn ($r) => [
-                    $r['booking_number'],
-                    $r['folio_number'],
-                    $r['guest_name'],
-                    $r['mobile'],
-                    $r['room_number'],
-                    $r['checkin_date'],
-                    $r['checkout_date'],
-                    $r['status'],
-                    (float) ($r['room_charges'] ?? 0),
-                    (float) ($r['extra_charged'] ?? 0),
-                    (float) ($r['total_bill'] ?? 0),
-                    (float) ($r['paid_amount'] ?? 0),
-                    (float) ($r['remaining_amount'] ?? 0),
-                ], $d['foBookingsLedger']),
+                'headers' => $foHeaders,
+                'rows' => $mapFoRows($d['foBookingsLedger']),
             ],
             [
                 'heading' => '2. POS Sales Ledger (' . count($d['posOrdersList']) . ' records)',
-                'headers' => ['Order / Bill #', 'Date & Time', 'Type', 'Table / Room', 'Guest', 'Items', 'Qty', 'Subtotal', 'GST', 'Total', 'Billing Mode', 'Payment Status'],
-                'rows' => array_map(fn ($o) => [
-                    $o['order_number'] ?? '-',
-                    $o['created_at'] ?? '-',
-                    $o['order_type'] ?? '-',
-                    ($o['table_number'] ?? '') ?: ($o['room_number'] ?? '-'),
-                    $o['customer_name'] ?? 'Guest',
-                    $o['items_summary'] ?? '-',
-                    (int) ($o['total_plates'] ?? 0),
-                    (float) ($o['subtotal'] ?? 0),
-                    (float) ($o['tax_amount'] ?? 0),
-                    (float) ($o['total_amount'] ?? 0),
-                    $o['billing_type'] ?? '-',
-                    $o['payment_status'] ?? '-',
-                ], $d['posOrdersList']),
+                'headers' => $posHeaders,
+                'rows' => $mapPosRows($d['posOrdersList']),
             ],
             [
                 'heading' => '3. Stock Entry (Store) (' . count($d['storeMovementsList']) . ' records)',
-                'headers' => ['Date & Time', 'Type', 'Item', 'Category', 'Qty', 'Unit Cost', 'Total Cost', 'Ref #', 'Department', 'Remarks'],
-                'rows' => array_map(fn ($m) => [
-                    $m['created_at'],
-                    $m['type'],
-                    $m['item_name'],
-                    $m['category'],
-                    (int) $m['quantity'],
-                    (float) ($m['unit_cost'] ?? 0),
-                    (float) ($m['total_cost'] ?? 0),
-                    $m['reference_no'],
-                    $m['department'],
-                    $m['remarks'],
-                ], $d['storeMovementsList']),
+                'headers' => $storeHeaders,
+                'rows' => $mapStoreRows($d['storeMovementsList']),
             ],
             [
-                'heading' => '4. Settled & Unsettled Ledger (' . count($settledUnsettledRows) . ' records)',
-                'headers' => ['Source', 'Ref / Folio #', 'Guest / Party', 'Date / Period', 'Total Bill', 'Paid / Settled', 'Balance Due', 'Settlement Status'],
-                'rows' => $settledUnsettledRows,
+                'heading' => '4. Settled — Front Office (' . count($d['foSettledList']) . ' records)',
+                'headers' => $foHeaders,
+                'rows' => $mapFoRows($d['foSettledList']),
             ],
             [
-                'heading' => '5. Company Settled & Unsettled (' . count($companyRows) . ' records)',
-                'headers' => ['Company Name', 'Booking #', 'Folio #', 'Guest', 'Room', 'Check-In', 'Check-Out', 'Grand Bill', 'Paid', 'Balance Due', 'Status'],
-                'rows' => $companyRows,
+                'heading' => '5. Settled — POS (' . count($d['posSettledList']) . ' records)',
+                'headers' => $posHeaders,
+                'rows' => $mapPosRows($d['posSettledList']),
+            ],
+            [
+                'heading' => '6. Unsettled — Front Office (' . count($d['foUnsettledList']) . ' records)',
+                'headers' => $foHeaders,
+                'rows' => $mapFoRows($d['foUnsettledList']),
+            ],
+            [
+                'heading' => '7. Unsettled — POS (' . count($d['posUnsettledList']) . ' records)',
+                'headers' => $posHeaders,
+                'rows' => $mapPosRows($d['posUnsettledList']),
+            ],
+            [
+                'heading' => '8. Company Settled (' . count($d['companySettledList']) . ' records)',
+                'headers' => $companyHeaders,
+                'rows' => $mapFoRows($d['companySettledList'], true),
+            ],
+            [
+                'heading' => '9. Company Unsettled (' . count($d['companyUnsettledList']) . ' records)',
+                'headers' => $companyHeaders,
+                'rows' => $mapFoRows($d['companyUnsettledList'], true),
             ],
         ];
-
-        $slug = $isAll ? 'all_time' : ($d['filterType'] . '_' . $d['startDate']->format('Ymd'));
-        $subtitle = 'Period: ' . $d['filterLabel'] . (!empty($d['search']) ? ' | Search: ' . $d['search'] : '');
 
         return ExcelExportHelper::downloadXls("accounts_summary_{$slug}.xls", 'HOTEL SAGAR SONNET - ACCOUNTS SUMMARY', $subtitle, $sections);
     }

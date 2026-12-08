@@ -59,10 +59,6 @@
           <i class="fa-solid fa-pen-to-square"></i>
           <span>Edit Guest</span>
         </a>
-        <button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold transition-colors cursor-pointer">
-          <i class="fa-solid fa-print text-slate-400"></i>
-          <span>Print</span>
-        </button>
         <a href="{{ route('frontoffice.guest') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold transition-colors">
           <span>Back</span>
         </a>
@@ -168,6 +164,8 @@
                     <th class="py-2 px-3">#</th>
                     <th class="py-2 px-3">Room</th>
                     <th class="py-2 px-3">Category &amp; Bedding</th>
+                    <th class="py-2 px-3">Check-In</th>
+                    <th class="py-2 px-3">Check-Out</th>
                     <th class="py-2 px-3">Occupant</th>
                     <th class="py-2 px-3">Status</th>
                   </tr>
@@ -176,13 +174,25 @@
                   @foreach($allRooms as $rm)
                     <tr>
                       <td class="py-2 px-3 font-mono text-slate-400">{{ $loop->iteration }}</td>
-                      <td class="py-2 px-3 font-mono font-bold text-slate-900">{{ $rm['room_number'] }} (F{{ $rm['floor'] }})</td>
+                      <td class="py-2 px-3 font-mono font-bold text-slate-900 whitespace-nowrap">{{ $rm['room_number'] }} (F{{ $rm['floor'] }})</td>
                       <td class="py-2 px-3">{{ $rm['category'] }} &bull; {{ $rm['bedding'] }}</td>
+                      <td class="py-2 px-3 whitespace-nowrap">
+                        <div class="font-mono font-semibold text-emerald-700">{{ $rm['checkin_date'] ?? ($guest['reserve_date'] ?? '-') }}</div>
+                        @if(!empty($rm['checkin_time'] ?? ($guest['reserve_time'] ?? '')))
+                          <div class="text-[10.5px] text-slate-400 font-mono">{{ $rm['checkin_time'] ?? ($guest['reserve_time'] ?? '') }}</div>
+                        @endif
+                      </td>
+                      <td class="py-2 px-3 whitespace-nowrap">
+                        <div class="font-mono font-semibold text-rose-700">{{ $rm['checkout_date'] ?? ($guest['checkout_date'] ?? '-') }}</div>
+                        @if(!empty($rm['checkout_time'] ?? ($guest['checkout_time'] ?? '')))
+                          <div class="text-[10.5px] text-slate-400 font-mono">{{ $rm['checkout_time'] ?? ($guest['checkout_time'] ?? '') }}</div>
+                        @endif
+                      </td>
                       <td class="py-2 px-3">
                         <div class="font-semibold text-slate-800">{{ $rm['occupant_name'] }}</div>
                         <div class="text-[11px] text-slate-500 font-mono">{{ $rm['occupant_phone'] }}</div>
                       </td>
-                      <td class="py-2 px-3">
+                      <td class="py-2 px-3 whitespace-nowrap">
                         <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-[11px] font-semibold">{{ $rm['status'] }}</span>
                       </td>
                     </tr>

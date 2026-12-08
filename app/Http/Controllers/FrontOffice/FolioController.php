@@ -184,7 +184,9 @@ class FolioController extends Controller
             : collect();
 
         $totalExtraServices = 0.0;
+        $totalUnpaidExtraServices = 0.0;
         $totalFoodAdvanceCredits = 0.0;
+        $totalUnpaidFoodAdvanceCredits = 0.0;
 
         foreach ($filteredBookings as $fb) {
             $associatedIds = Booking::where('primary_booking_id', $fb->id)->pluck('id')->concat([$fb->id])->unique()->all();
@@ -202,6 +204,18 @@ class FolioController extends Controller
             } else {
                 $totalExtraServices += (float)$fbOrders->sum('total_amount');
             }
+
+            $fbUnpaidOrders = $fbOrders->where('payment_status', 'Charged to Room Folio');
+            if ($fbUnpaidOrders->isNotEmpty()) {
+                if ($faSummary['has_food_advance']) {
+                    $totalUnpaidExtraServices += min((float)$fbUnpaidOrders->sum('total_amount'), $faSummary['excess_total']);
+                    $totalUnpaidFoodAdvanceCredits += $faSummary['unused_advance'];
+                } else {
+                    $totalUnpaidExtraServices += (float)$fbUnpaidOrders->sum('total_amount');
+                }
+            } elseif ($faSummary['has_food_advance'] && ($fb->status ?? '') !== 'Settlement Done' && (float)$fb->balance > 0.01) {
+                $totalUnpaidFoodAdvanceCredits += $faSummary['unused_advance'];
+            }
         }
 
         $totalReceivable = round((float)$filteredBookings->sum('payable_amount') + $totalExtraServices, 2);
@@ -210,7 +224,7 @@ class FolioController extends Controller
             ? (float)Settlement::whereIn('booking_id', $filteredIds)->sum('paid_amount') 
             : 0.0;
         $totalPaid = round($totalAdvance + $totalSettled, 2);
-        $totalOutstanding = max(0, round((float)$filteredBookings->sum('balance') + $totalExtraServices - $totalFoodAdvanceCredits, 2));
+        $totalOutstanding = max(0, round((float)$filteredBookings->sum('balance') + $totalUnpaidExtraServices - $totalUnpaidFoodAdvanceCredits, 2));
         $settledCount = $filteredBookings->filter(function ($b) {
             return (float)$b->balance <= 0.01 || in_array(strtolower($b->status ?? ''), ['settlement done', 'settled']);
         })->count();
@@ -565,6 +579,8 @@ class FolioController extends Controller
                 ? 'Settlement of ₹ ' . number_format($settleAmount, 2) . ' processed and Reservation successfully Checked Out!'
                 : 'Settlement of ₹ ' . number_format($settleAmount, 2) . ' processed successfully!';
 
+            $freshFolio = $this->getDetails($booking->id)->getData(true)['folio'] ?? null;
+
             return response()->json([
                 'success' => true,
                 'message' => $msg,
@@ -576,6 +592,7 @@ class FolioController extends Controller
                 'is_fully_settled' => ($newBalance <= 0),
                 'is_checked_out' => $isCheckedOut,
                 'settlement_number' => $settlementNumber,
+                'folio' => $freshFolio,
             ]);
         } catch (\Exception $e) {
             DB::rollBack();
@@ -664,12 +681,15 @@ class FolioController extends Controller
 
             DB::commit();
 
+            $freshFolio = $this->getDetails($booking->id)->getData(true)['folio'] ?? null;
+
             return response()->json([
                 'success' => true,
                 'message' => 'Reservation successfully checked out! Room(s) scheduled for housekeeping.',
                 'status' => 'Checked Out',
                 'checkout_date' => Carbon::parse($checkoutDate)->format('d M Y'),
                 'checkout_time' => date('h:i A', strtotime($checkoutTime)),
+                'folio' => $freshFolio,
             ]);
         } catch (\Exception $e) {
             DB::rollBack();
@@ -1286,15 +1306,38 @@ class FolioController extends Controller
         $folioUniDisc = (float)($booking->universal_discount_amount ?? 0);
         if ($faSummary['has_food_advance']) {
             $unusedAdvanceCredit = $faSummary['unused_advance'];
-            $effectiveBalance = max(0, round($balance + $effectiveExtra - $unusedAdvanceCredit, 2));
             $effectivePayable = max(0, round((float)$booking->payable_amount + $effectiveExtra - $unusedAdvanceCredit - $folioUniDisc, 2));
             $effectiveGross = max(0, round((float)$booking->total_amount + $effectiveExtra - $unusedAdvanceCredit, 2));
         } else {
             $unusedAdvanceCredit = 0.00;
-            $effectiveBalance = max(0, round($balance + $effectiveExtra, 2));
             $effectivePayable = max(0, round((float)$booking->payable_amount + $effectiveExtra - $folioUniDisc, 2));
             $effectiveGross = max(0, round((float)$booking->total_amount + $effectiveExtra, 2));
         }
+
+        // Remaining unpaid balances exclude orders already marked 'Settled in Folio'
+        $unpaidExtraServicesAmount = (float)$extraServiceOrders
+            ->where('payment_status', 'Charged to Room Folio')
+            ->where('order_status', '!=', 'Cancelled')
+            ->sum('total_amount');
+
+        $unpaidFoodOrders = $foodOrders
+            ->where('payment_status', 'Charged to Room Folio')
+            ->where('order_status', '!=', 'Cancelled');
+        $unpaidFoodChargesOnly = (float)$unpaidFoodOrders->sum('total_amount');
+
+        if ($unpaidFoodChargesOnly <= 0.01) {
+            $unpaidFoodCharges = 0.0;
+        } elseif ($unpaidFoodChargesOnly >= ($totalFoodChargesOnly - 0.01)) {
+            $unpaidFoodCharges = $effectiveFoodCharges;
+        } else {
+            $unpaidBaseFood = $faSummary['has_food_advance'] ? min($unpaidFoodChargesOnly, $faSummary['excess_total']) : $unpaidFoodChargesOnly;
+            $unpaidFoodCharges = FoodAdvanceService::calculateCorporateFoodDiscount($booking, $unpaidBaseFood, $unpaidFoodOrders)['net_food_charges'];
+        }
+        $unpaidExtra = round($unpaidExtraServicesAmount + $unpaidFoodCharges, 2);
+
+        $hasUnpaidFolioOrders = ($unpaidExtraServicesAmount > 0.01 || $unpaidFoodChargesOnly > 0.01);
+        $applyUnusedAdvanceToBalance = ($faSummary['has_food_advance'] && ($booking->status !== 'Settlement Done' || $hasUnpaidFolioOrders));
+        $effectiveBalance = max(0, round($balance + $unpaidExtra - ($applyUnusedAdvanceToBalance ? $unusedAdvanceCredit : 0.0), 2));
 
         // Group rooms and their occupants
         $roomsMap = [];
@@ -1481,12 +1524,14 @@ class FolioController extends Controller
             'total_paid' => round($totalPaid, 0),
             'balance' => round($effectiveBalance, 0),
             'room_balance' => max(0, round((float)$booking->balance, 0)),
-            'food_balance' => round((float)$effectiveFoodCharges, 0),
-            'raw_food_balance' => round((float)$totalFoodChargesOnly, 0),
+            'food_balance' => max(0, round((float)$unpaidFoodCharges + min(0.0, (float)$booking->balance), 0)),
+            'raw_food_balance' => round((float)$unpaidFoodChargesOnly, 0),
             'corporate_food_discount' => $corpFoodDiscount,
-            'extra_services_balance' => round((float)$totalExtraServicesAmount, 0),
+            'extra_services_balance' => round((float)$unpaidExtraServicesAmount, 0),
             'total_extra_services_amount' => (float)$extraServiceOrders->where('order_status', '!=', 'Cancelled')->sum('total_amount'),
             'total_food_amount' => (float)$foodOrders->where('order_status', '!=', 'Cancelled')->sum('total_amount'),
+            'folio_food_amount' => round((float)$effectiveFoodCharges, 0),
+            'folio_extra_services_amount' => round((float)$totalExtraServicesAmount, 0),
             'food_paid_direct' => (float)$foodOrders->whereNotIn('payment_status', ['Charged to Room Folio', 'Settled in Folio'])->where('order_status', '!=', 'Cancelled')->sum('total_amount'),
             'extra_paid_direct' => (float)$extraServiceOrders->whereNotIn('payment_status', ['Charged to Room Folio', 'Settled in Folio'])->where('order_status', '!=', 'Cancelled')->sum('total_amount'),
             'payment_mode' => $booking->payments?->first()?->paymentMode?->name ?? 'Cash / Direct',

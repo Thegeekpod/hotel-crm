@@ -386,12 +386,12 @@ class NightAuditController extends Controller
                 ->orderBy('id', 'asc')
                 ->get();
 
-            $extraServicesCharge = (float)$extraOrders->where('payment_status', 'Charged to Room Folio')->sum('total_amount');
+            $extraServicesCharge = (float)$extraOrders->whereIn('payment_status', ['Charged to Room Folio', 'Settled in Folio'])->sum('total_amount');
             $faSummary = FoodAdvanceService::calculateSummary($master, $allResBookingIds, $extraOrders);
             $effectiveExtra = $faSummary['has_food_advance'] ? $faSummary['excess_total'] : $extraServicesCharge;
             $unusedAdvanceCredit = $faSummary['has_food_advance'] ? $faSummary['unused_advance'] : 0.00;
 
-            $extraPaidCharges = (float)$extraOrders->where('payment_status', '!=', 'Charged to Room Folio')->sum('total_amount');
+            $extraPaidCharges = (float)$extraOrders->whereNotIn('payment_status', ['Charged to Room Folio', 'Settled in Folio'])->sum('total_amount');
             $extraOrdersCount = $extraOrders->count();
             $extraOrdersDetailed = [];
             $extraItemsList = [];
@@ -406,12 +406,12 @@ class NightAuditController extends Controller
 
                 if ($isExtra) {
                     $extraServicesOnlyCount++;
-                    if ($eo->payment_status === 'Charged to Room Folio') {
+                    if (in_array($eo->payment_status, ['Charged to Room Folio', 'Settled in Folio'])) {
                         $extraServicesOnlyCharges += (float)$eo->total_amount;
                     }
                 } else {
                     $foodOrdersCount++;
-                    if ($eo->payment_status === 'Charged to Room Folio') {
+                    if (in_array($eo->payment_status, ['Charged to Room Folio', 'Settled in Folio'])) {
                         $foodCharges += (float)$eo->total_amount;
                     }
                 }
@@ -421,7 +421,7 @@ class NightAuditController extends Controller
                     $orderItems[] = "{$it->quantity}x {$it->item_name}";
                     $extraItemsList[] = "{$it->quantity}x {$it->item_name}";
                 }
-                $isPaid = ($eo->payment_status !== 'Charged to Room Folio');
+                $isPaid = !in_array($eo->payment_status, ['Charged to Room Folio']);
                 $extraOrdersDetailed[] = [
                     'id' => $eo->id,
                     'order_number' => $eo->order_number,
@@ -445,8 +445,9 @@ class NightAuditController extends Controller
             $corpFoodDiscount = FoodAdvanceService::calculateCorporateFoodDiscount($master, $baseFoodForDiscount, $extraOrders);
             $effectiveFoodCharges = $corpFoodDiscount['net_food_charges'];
             $effectiveExtra = round($extraServicesOnlyCharges + $effectiveFoodCharges, 2);
+            $uniDiscAmt = (float)($master->universal_discount_amount ?? 0);
 
-            $grandTotal = round($roomCharges + $effectiveExtra - $unusedAdvanceCredit, 2);
+            $grandTotal = max(0, round($roomCharges + $effectiveExtra - $unusedAdvanceCredit - $uniDiscAmt, 2));
 
             $paymentsSum = (float)\App\Models\Payment::whereIn('booking_id', $allResBookingIds)->sum('amount');
             $advAmount = (float)$master->advance_amount;

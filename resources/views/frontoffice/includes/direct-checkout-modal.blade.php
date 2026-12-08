@@ -3,19 +3,19 @@
 <!-- DIRECT CHECKOUT & SETTLEMENT {{ $isPage ? 'PAGE' : 'MODAL' }}              -->
 <!-- ========================================================================= -->
 @if($isPage)
-<main class="flex-1 w-full p-3 sm:p-4 lg:p-5 flex flex-col gap-4 pms-main-viewport">
-  <div class="w-full flex flex-col gap-4 pms-page-container">
-    <div class="bg-white rounded-2xl shadow-xs border border-slate-200/90 w-full flex flex-col overflow-hidden">
+<main class="flex-1 w-full max-w-full p-2.5 sm:p-4 lg:p-5 flex flex-col gap-4 overflow-x-hidden pms-main-viewport">
+  <div class="w-full flex flex-col gap-4 min-w-0 pms-page-container">
+    <div class="bg-white rounded-2xl shadow-xs border border-slate-200/90 w-full flex flex-col min-w-0">
 @else
 <div class="fixed inset-0 z-[65] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 hidden" id="direct-checkout-modal">
   <div class="bg-white rounded-2xl shadow-2xl border border-slate-200/90 w-full max-w-6xl h-[95vh] sm:h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
 @endif
 
     <!-- Modal / Page Header -->
-    <div class="bg-white border-b border-slate-200 px-4 py-3.5 sm:px-6 flex justify-between items-center shrink-0">
-      <div class="flex items-center gap-3 min-w-0">
+    <div class="bg-white border-b border-slate-200 px-3.5 py-3 sm:px-6 sm:py-3.5 flex justify-between items-center gap-2 shrink-0 {{ $isPage ? 'rounded-t-2xl' : '' }}">
+      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
         @if($isPage)
-          <a href="{{ route('frontoffice.checkout') }}" class="w-9 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-xs text-slate-700 shrink-0 transition-colors" title="Back to Checkout">
+          <a href="{{ route('frontoffice.checkout') }}" class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-xs text-slate-700 shrink-0 transition-colors" title="Back to Checkout">
             <i class="fa-solid fa-arrow-left"></i>
           </a>
         @else
@@ -23,20 +23,20 @@
             <i class="fa-solid fa-bolt"></i>
           </div>
         @endif
-        <div class="min-w-0">
+        <div class="min-w-0 flex-1">
           <div class="flex items-center gap-2 flex-wrap">
-            <h3 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight m-0 leading-tight truncate">Direct Checkout &amp; Settlement</h3>
+            <h3 class="text-sm sm:text-lg font-bold text-slate-900 tracking-tight m-0 leading-tight">Direct Checkout &amp; Settlement</h3>
             <span id="dcm-header-status-badge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 uppercase tracking-wide shrink-0">-</span>
           </div>
-          <p class="text-xs text-slate-500 mt-0.5 m-0 leading-tight truncate">
+          <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5 m-0 leading-snug">
             Instant lookup by Room, Booking #, or Phone &bull; Complete Stay, POS, Room Services &amp; GST Settlement
           </p>
         </div>
       </div>
       @if($isPage)
-        <a href="{{ route('frontoffice.checkout') }}" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-colors shrink-0 ml-2">
+        <a href="{{ route('frontoffice.checkout') }}" class="hidden sm:inline-flex px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold items-center gap-1.5 transition-colors shrink-0 ml-2">
           <i class="fa-solid fa-arrow-left text-slate-400"></i>
-          <span class="hidden sm:inline">Back to Checkout</span>
+          <span>Back to Checkout</span>
         </a>
       @else
         <button type="button" onclick="closeDirectCheckoutModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-lg transition-colors cursor-pointer leading-none border-none shrink-0 ml-2" title="Close">
@@ -46,25 +46,25 @@
     </div>
 
     <!-- Search Controls Bar (Radios + Input) -->
-    <div class="bg-slate-50/70 border-b border-slate-200 px-4 py-3 sm:px-6 shrink-0 space-y-2.5">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+    <div class="bg-slate-50/70 border-b border-slate-200 px-3.5 py-3 sm:px-6 shrink-0 space-y-2.5">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
         <!-- Search Type Radios -->
-        <div class="flex flex-wrap items-center gap-2" role="radiogroup" aria-label="Search booking by">
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2" role="radiogroup" aria-label="Search booking by">
           <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mr-1">Search By:</span>
 
-          <label class="dcm-radio-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer transition-colors bg-slate-800 border-slate-800 text-white">
+          <label class="dcm-radio-pill inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer transition-colors bg-slate-800 border-slate-800 text-white">
             <input type="radio" name="dcm_search_by" value="room" checked onchange="onDcmSearchTypeChange(this.value)" class="accent-slate-800 cursor-pointer hidden">
             <i class="fa-solid fa-door-open text-[11px]"></i>
             <span>Room Number</span>
           </label>
 
-          <label class="dcm-radio-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer transition-colors bg-white border-slate-200 text-slate-700 hover:bg-slate-100">
+          <label class="dcm-radio-pill inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer transition-colors bg-white border-slate-200 text-slate-700 hover:bg-slate-100">
             <input type="radio" name="dcm_search_by" value="booking" onchange="onDcmSearchTypeChange(this.value)" class="accent-slate-800 cursor-pointer hidden">
             <i class="fa-solid fa-receipt text-[11px]"></i>
             <span>Booking Number</span>
           </label>
 
-          <label class="dcm-radio-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer transition-colors bg-white border-slate-200 text-slate-700 hover:bg-slate-100">
+          <label class="dcm-radio-pill inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer transition-colors bg-white border-slate-200 text-slate-700 hover:bg-slate-100">
             <input type="radio" name="dcm_search_by" value="phone" onchange="onDcmSearchTypeChange(this.value)" class="accent-slate-800 cursor-pointer hidden">
             <i class="fa-solid fa-phone text-[11px]"></i>
             <span>Phone Number</span>
@@ -72,8 +72,8 @@
         </div>
 
         <!-- Search Input & Submit Button -->
-        <div class="flex items-center gap-2 flex-1 md:max-w-md">
-          <div class="relative flex-1">
+        <div class="flex items-center gap-2 w-full lg:flex-1 lg:max-w-md min-w-0">
+          <div class="relative flex-1 min-w-0">
             <i id="dcm-search-input-icon" class="fa-solid fa-door-open absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
             <input type="text"
                    id="dcm-search-input"
@@ -86,7 +86,7 @@
               <i class="fa-solid fa-xmark"></i>
             </button>
           </div>
-          <button type="button" onclick="performDirectCheckoutLookup()" id="dcm-search-btn" class="px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1.5">
+          <button type="button" onclick="performDirectCheckoutLookup()" id="dcm-search-btn" class="px-3.5 sm:px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1.5">
             <i class="fa-solid fa-magnifying-glass"></i>
             <span>Find</span>
           </button>
@@ -100,8 +100,8 @@
       </div>
     </div>
 
-    <!-- Scrollable Modal Body -->
-    <div class="flex-1 min-h-0 overflow-y-auto p-3 sm:p-5 bg-slate-50/40 overscroll-contain" id="dcm-body-scroll">
+    <!-- Body Container (natural flow on Page, scrollable container on Modal) -->
+    <div class="{{ $isPage ? 'p-3 sm:p-4 lg:p-5 bg-slate-50/40 min-w-0' : 'flex-1 min-h-0 overflow-y-auto p-3 sm:p-5 bg-slate-50/40 overscroll-contain' }}" id="dcm-body-scroll">
 
       <!-- Initial Prompt State -->
       <div id="dcm-initial-state" class="h-full min-h-[260px] flex flex-col items-center justify-center text-center px-4 py-10">
@@ -137,15 +137,15 @@
       </div>
 
       <!-- Loaded 2-Column Content (Left: Whole Details, Right: Settlement & GST Breakdown) -->
-      <div id="dcm-loaded-content" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <div id="dcm-loaded-content" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4 items-start w-full min-w-0">
 
         <!-- LEFT SIDE (7 Cols): Guest, Rooms, Room Services, POS Food, Other History -->
-        <div class="lg:col-span-7 space-y-3.5" id="dcm-left-details">
+        <div class="lg:col-span-7 min-w-0 w-full space-y-3.5" id="dcm-left-details">
           <!-- Populated dynamically via JS -->
         </div>
 
         <!-- RIGHT SIDE (5 Cols): Total Costing Breakdown, GSTs, & Settlement Action -->
-        <div class="lg:col-span-5 space-y-3.5 lg:sticky lg:top-0" id="dcm-right-settlement">
+        <div class="lg:col-span-5 min-w-0 w-full space-y-3.5 {{ $isPage ? 'lg:sticky lg:top-28' : 'lg:sticky lg:top-0' }}" id="dcm-right-settlement">
           <!-- Populated dynamically via JS -->
         </div>
 
@@ -153,7 +153,7 @@
     </div>
 
     <!-- Modal Footer -->
-    <div class="bg-white border-t border-slate-200 px-4 py-2.5 sm:px-6 flex items-center justify-between gap-2 shrink-0">
+    <div class="bg-white border-t border-slate-200 px-3.5 py-2.5 sm:px-6 flex flex-wrap items-center justify-between gap-2 shrink-0 {{ $isPage ? 'rounded-b-2xl' : '' }}">
       <div class="text-[11px] font-semibold text-slate-500 flex items-center gap-1.5 truncate">
         <i class="fa-solid fa-shield-check text-emerald-600"></i>
         <span>Live Folio & GST Verified Settlement</span>
@@ -183,6 +183,7 @@
 @endif
 
 <script>
+  const DCM_IS_PAGE = {{ $isPage ? 'true' : 'false' }};
   let dcmActiveFolio = null;
   let dcmSearchTimer = null;
 
@@ -424,20 +425,20 @@
 
     // 1. Primary Guest Card
     const companyHtml = f.company ? `
-      <div class="mt-2.5 pt-2.5 border-t border-slate-100 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] bg-indigo-50/60 px-2.5 py-2 rounded-lg border border-indigo-100">
-        <span class="font-extrabold text-indigo-800"><i class="fa-solid fa-building mr-1"></i>${dcmEscape(f.company.name)}</span>
-        <span class="font-mono text-indigo-700">GSTIN: <b>${dcmEscape(f.company.gstin || 'N/A')}</b></span>
+      <div class="mt-2.5 pt-2.5 border-t border-slate-100 flex flex-wrap items-center gap-3 text-[11px] bg-indigo-50/60 px-2.5 py-2 rounded-lg border border-indigo-100 min-w-0">
+        <span class="font-extrabold text-indigo-800 break-words"><i class="fa-solid fa-building mr-1.5"></i>${dcmEscape(f.company.name)}</span>
+        <span class="font-mono text-indigo-700 break-all">GSTIN: <b>${dcmEscape(f.company.gstin || 'N/A')}</b></span>
       </div>
     ` : '';
 
     const guestHtml = `
-      <div class="bg-white border border-slate-200/90 rounded-2xl p-3.5 sm:p-4 shadow-2xs">
-        <div class="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-slate-100">
-          <div class="flex items-center gap-2 min-w-0">
+      <div class="bg-white border border-slate-200/90 rounded-2xl p-3.5 sm:p-4 shadow-2xs min-w-0">
+        <div class="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-slate-100 min-w-0">
+          <div class="flex items-center gap-2 min-w-0 flex-1">
             <span class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100 flex items-center justify-center text-sm shrink-0">
               <i class="fa-solid fa-user-tie"></i>
             </span>
-            <div class="min-w-0">
+            <div class="min-w-0 flex-1">
               <h4 class="text-xs sm:text-sm font-black text-slate-800 m-0 truncate">${dcmEscape(pg.name || 'Guest')}</h4>
               <div class="text-[11px] text-slate-500 font-mono truncate">
                 Booking: <b class="text-indigo-600">${dcmEscape(f.reserve_id)}</b>
@@ -452,30 +453,30 @@
           }">${dcmEscape(f.status)}</span>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
-          <div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 text-xs">
+          <div class="min-w-0">
             <div class="text-[10px] font-bold text-slate-400 uppercase">Mobile</div>
-            <div class="font-mono font-bold text-slate-700 mt-0.5">${dcmEscape(pg.mobile || 'N/A')}</div>
+            <div class="font-mono font-bold text-slate-700 mt-0.5 break-all">${dcmEscape(pg.mobile || 'N/A')}</div>
           </div>
-          <div>
+          <div class="min-w-0">
             <div class="text-[10px] font-bold text-slate-400 uppercase">City / Address</div>
             <div class="font-semibold text-slate-700 mt-0.5 truncate" title="${dcmEscape(pg.address || pg.city)}">${dcmEscape(pg.city || pg.address || 'N/A')}</div>
           </div>
-          <div>
+          <div class="min-w-0">
             <div class="text-[10px] font-bold text-slate-400 uppercase">ID Proof</div>
             <div class="font-semibold text-slate-700 mt-0.5 truncate">${dcmEscape(pg.id_card_type || 'ID')}: ${dcmEscape(pg.id_card_number || 'N/A')}</div>
           </div>
-          <div>
+          <div class="min-w-0">
             <div class="text-[10px] font-bold text-slate-400 uppercase">Check-In</div>
             <div class="font-mono font-bold text-emerald-700 mt-0.5">${dcmEscape(f.checkin_date_fmt)} <span class="text-[10px] text-slate-400">${dcmEscape(f.checkin_time_fmt)}</span></div>
           </div>
-          <div>
+          <div class="min-w-0">
             <div class="text-[10px] font-bold text-slate-400 uppercase">Check-Out</div>
             <div class="font-mono font-bold text-rose-700 mt-0.5">${dcmEscape(f.checkout_date_fmt)} <span class="text-[10px] text-slate-400">${dcmEscape(f.checkout_time_fmt)}</span></div>
           </div>
-          <div>
+          <div class="min-w-0">
             <div class="text-[10px] font-bold text-slate-400 uppercase">Duration & Plan</div>
-            <div class="font-bold text-slate-700 mt-0.5">${f.total_nights} Night(s) &bull; ${dcmEscape(f.plan_name)}</div>
+            <div class="font-bold text-slate-700 mt-0.5 break-words">${f.total_nights} Night(s) &bull; ${dcmEscape(f.plan_name)}</div>
           </div>
         </div>
         ${companyHtml}
@@ -490,12 +491,12 @@
         </span>
       `).join('');
       return `
-        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
+        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 min-w-0">
+          <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="px-2 py-0.5 rounded-lg bg-indigo-600 text-white font-mono font-black text-xs">R${dcmEscape(rm.room_number)}</span>
+              <span class="px-2 py-0.5 rounded-lg bg-indigo-600 text-white font-mono font-black text-xs shrink-0">R${dcmEscape(rm.room_number)}</span>
               <span class="text-xs font-extrabold text-slate-800">${dcmEscape(rm.category)}</span>
-              <span class="text-[11px] text-slate-500">Floor ${dcmEscape(rm.floor)} &bull; ${dcmEscape(rm.bedding || '')}</span>
+              <span class="text-[11px] text-slate-500 break-words">Floor ${dcmEscape(rm.floor)} &bull; ${dcmEscape(rm.bedding || '')}</span>
             </div>
             ${occs ? `<div class="mt-1.5 flex flex-wrap gap-1">${occs}</div>` : ''}
           </div>
@@ -542,7 +543,7 @@
           </h5>
           <span class="font-mono text-xs font-black text-slate-800">${dcmFormatINR(f.total_extra_services_amount)}</span>
         </div>
-        <div class="space-y-2 max-h-48 overflow-y-auto pr-1">${extraRowsHtml}</div>
+        <div class="${DCM_IS_PAGE ? 'space-y-2' : 'space-y-2 max-h-48 overflow-y-auto pr-1'}">${extraRowsHtml}</div>
       </div>
     `;
 
@@ -582,7 +583,7 @@
           <span class="font-mono text-xs font-black text-slate-800">${dcmFormatINR(f.total_food_amount)}</span>
         </div>
         ${foodAdvBanner}
-        <div class="space-y-2 max-h-48 overflow-y-auto pr-1">${foodRowsHtml}</div>
+        <div class="${DCM_IS_PAGE ? 'space-y-2' : 'space-y-2 max-h-48 overflow-y-auto pr-1'}">${foodRowsHtml}</div>
       </div>
     `;
 
@@ -773,14 +774,14 @@
           </span>
           <span class="text-[10px] font-bold opacity-80">${isAttachOn ? 'ON' : 'OFF'}</span>
         </button>
-        <div class="grid grid-cols-3 gap-1.5">
-          <button type="button" onclick="printDirectCheckoutInvoice('combined')" class="py-1.5 px-2 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-[11px] font-bold cursor-pointer">
+        <div class="flex flex-wrap sm:grid sm:grid-cols-3 gap-1.5">
+          <button type="button" onclick="printDirectCheckoutInvoice('combined')" class="flex-1 min-w-[90px] py-1.5 px-2 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-[11px] font-bold cursor-pointer">
             <i class="fa-solid fa-receipt mr-1"></i>Combined
           </button>
-          <button type="button" onclick="printDirectCheckoutInvoice('room')" class="py-1.5 px-2 rounded-lg border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-800 text-[11px] font-bold cursor-pointer">
+          <button type="button" onclick="printDirectCheckoutInvoice('room')" class="flex-1 min-w-[90px] py-1.5 px-2 rounded-lg border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-800 text-[11px] font-bold cursor-pointer">
             <i class="fa-solid fa-bed mr-1"></i>Room Bill
           </button>
-          <button type="button" onclick="printDirectCheckoutInvoice('food')" class="py-1.5 px-2 rounded-lg border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-800 text-[11px] font-bold cursor-pointer">
+          <button type="button" onclick="printDirectCheckoutInvoice('food')" class="flex-1 min-w-[90px] py-1.5 px-2 rounded-lg border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-800 text-[11px] font-bold cursor-pointer">
             <i class="fa-solid fa-utensils mr-1"></i>Food Bill
           </button>
         </div>
@@ -980,18 +981,28 @@
       if (data.success) {
         if (data.folio) {
           dcmActiveFolio = data.folio;
-          renderDirectCheckoutView(dcmActiveFolio);
+        } else {
+          const detRes = await fetch(`{{ url('front-office/folio') }}/${dcmActiveFolio.id}/details`, {
+            headers: { 'Accept': 'application/json' }
+          });
+          const detData = await detRes.json();
+          if (detData?.success && detData.folio) dcmActiveFolio = detData.folio;
         }
-        Swal.fire({
-          icon: 'success',
-          title: autoCheckout ? 'Settled & Checked Out!' : 'Payment Settled!',
-          text: data.message || 'Operation completed successfully.',
-          confirmButtonColor: '#059669'
-        }).then(() => {
-          if (autoCheckout) {
-            window.location.reload();
-          }
-        });
+        renderDirectCheckoutView(dcmActiveFolio);
+
+        if (typeof Swal !== 'undefined') {
+          Swal.fire({
+            toast: true,
+            position: 'top-end',
+            icon: 'success',
+            title: (autoCheckout || data.is_checked_out) ? 'Settled & Checked Out!' : 'Payment Settled!',
+            text: data.message || 'Operation completed successfully.',
+            showConfirmButton: false,
+            timer: 4000,
+            timerProgressBar: true
+          });
+        }
+        printDirectCheckoutInvoice('combined');
       } else {
         Swal.fire({ icon: 'error', title: 'Failed', text: data.error || data.message || 'Settlement failed.' });
       }
@@ -1028,14 +1039,30 @@
 
       const data = await res.json();
       if (data.success) {
-        Swal.fire({
-          icon: 'success',
-          title: 'Checked Out!',
-          text: data.message || 'Guest checked out successfully.',
-          confirmButtonColor: '#e11d48'
-        }).then(() => {
-          window.location.reload();
-        });
+        if (data.folio) {
+          dcmActiveFolio = data.folio;
+        } else {
+          const detRes = await fetch(`{{ url('front-office/folio') }}/${dcmActiveFolio.id}/details`, {
+            headers: { 'Accept': 'application/json' }
+          });
+          const detData = await detRes.json();
+          if (detData?.success && detData.folio) dcmActiveFolio = detData.folio;
+        }
+        renderDirectCheckoutView(dcmActiveFolio);
+
+        if (typeof Swal !== 'undefined') {
+          Swal.fire({
+            toast: true,
+            position: 'top-end',
+            icon: 'success',
+            title: 'Checked Out!',
+            text: data.message || 'Guest checked out successfully.',
+            showConfirmButton: false,
+            timer: 4000,
+            timerProgressBar: true
+          });
+        }
+        printDirectCheckoutInvoice('combined');
       } else {
         Swal.fire({ icon: 'error', title: 'Checkout Failed', text: data.error || data.message || 'Unable to checkout.' });
       }
@@ -1053,8 +1080,8 @@
   function confirmToggleDcmAttachFood() {
     if (!dcmActiveFolio || typeof window.openAttachFoodBillModal !== 'function') return;
     window.openAttachFoodBillModal(dcmActiveFolio, () => {
-      if (typeof renderDirectCheckoutModalBody === 'function') {
-        renderDirectCheckoutModalBody(dcmActiveFolio);
+      if (typeof renderDirectCheckoutView === 'function') {
+        renderDirectCheckoutView(dcmActiveFolio);
       }
     });
   }

@@ -16,9 +16,12 @@
   $attachSvcCharge = round((float)($folio['food_bill_atatch_service_charge'] ?? 0), 0);
   $afterAttachAmt = round((float)($folio['after_attach_amount'] ?? 0), 0);
 
-  $grandTotal = round((float)($folio['effective_payable'] ?? $folio['payable_amount'] ?? 0) + ($attachOn ? $attachSvcCharge : 0), 0);
+  $folioFoodAmt = round((float)($folio['folio_food_amount'] ?? $folio['total_room_service_charges'] ?? $folio['food_balance'] ?? 0), 0);
+  $folioExtraSvcAmt = round((float)($folio['folio_extra_services_amount'] ?? $folio['total_extra_services_amount'] ?? 0), 0);
+
+  $grandTotal = round((float)($folio['effective_payable'] ?? $folio['payable_amount'] ?? 0), 0);
   $totalPaid = round((float)($folio['total_paid'] ?? 0), 0);
-  $netBalance = max(0, round($grandTotal - $totalPaid, 0));
+  $netBalance = max(0, round((float)($folio['balance'] ?? ($grandTotal - $totalPaid)), 0));
   $isSettled = $netBalance <= 0.01;
 
   $backUrl = ($backSource ?? 'frontoffice') === 'admin'
@@ -69,7 +72,7 @@
       </div>
       <div class="bg-white border border-slate-200 rounded-xl p-3.5">
         <div class="text-[11px] font-bold text-slate-500 uppercase">Food &amp; Extra Services</div>
-        <div class="text-lg font-bold font-mono text-amber-700 mt-0.5">₹ {{ number_format(round((float)($folio['food_balance'] ?? 0) + (float)($folio['total_extra_services_amount'] ?? 0)), 0) }}</div>
+        <div class="text-lg font-bold font-mono text-amber-700 mt-0.5">₹ {{ number_format($folioFoodAmt + $folioExtraSvcAmt, 0) }}</div>
       </div>
       <div class="bg-white border border-slate-200 rounded-xl p-3.5">
         <div class="text-[11px] font-bold text-slate-500 uppercase">Grand Total / Paid</div>
@@ -220,8 +223,8 @@
               <div class="flex justify-between text-rose-600"><span>Room Discount</span><strong class="font-mono">- ₹ {{ number_format(round((float)$folio['discount_amount']), 0) }}</strong></div>
             @endif
             <div class="flex justify-between"><span class="text-slate-600">Room GST ({{ $folio['gst_percentage'] ?? 0 }}%)</span><strong class="font-mono">₹ {{ number_format(round((float)($folio['gst_amount'] ?? 0)), 0) }}</strong></div>
-            <div class="flex justify-between"><span class="text-slate-600">Food &amp; Dining (Folio)</span><strong class="font-mono">₹ {{ number_format(round((float)($folio['food_balance'] ?? 0)), 0) }}</strong></div>
-            <div class="flex justify-between"><span class="text-slate-600">Extra Services</span><strong class="font-mono">₹ {{ number_format(round((float)($folio['total_extra_services_amount'] ?? 0)), 0) }}</strong></div>
+            <div class="flex justify-between"><span class="text-slate-600">Food &amp; Dining (Folio)</span><strong class="font-mono">₹ {{ number_format($folioFoodAmt, 0) }}</strong></div>
+            <div class="flex justify-between"><span class="text-slate-600">Extra Services</span><strong class="font-mono">₹ {{ number_format($folioExtraSvcAmt, 0) }}</strong></div>
 
             @if($attachOn)
               <div class="mt-2 p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 space-y-1">

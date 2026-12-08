@@ -1382,13 +1382,13 @@ class NightAuditController extends Controller
                 ->orderBy('id', 'asc')
                 ->get();
 
-            // Outstanding extra services charged to folio (unpaid, adds to balance)
-            $extraServicesCharge = (float)$extraOrders->where('payment_status', 'Charged to Room Folio')->sum('total_amount');
+            // Total extra services & food charged to folio (including already Settled in Folio)
+            $extraServicesCharge = (float)$extraOrders->whereIn('payment_status', ['Charged to Room Folio', 'Settled in Folio'])->sum('total_amount');
             $faSummary = FoodAdvanceService::calculateSummary($master, $allResBookingIds, $extraOrders);
             $effectiveExtra = $faSummary['has_food_advance'] ? $faSummary['excess_total'] : $extraServicesCharge;
             $unusedAdvanceCredit = $faSummary['has_food_advance'] ? $faSummary['unused_advance'] : 0.00;
 
-            $extraPaidCharges = (float)$extraOrders->where('payment_status', '!=', 'Charged to Room Folio')->sum('total_amount');
+            $extraPaidCharges = (float)$extraOrders->whereNotIn('payment_status', ['Charged to Room Folio', 'Settled in Folio'])->sum('total_amount');
             $extraOrdersCount = $extraOrders->count();
             $extraOrdersDetailed = [];
             $extraItemsList = [];
@@ -1403,12 +1403,12 @@ class NightAuditController extends Controller
                 
                 if ($isExtra) {
                     $extraServicesOnlyCount++;
-                    if ($eo->payment_status === 'Charged to Room Folio') {
+                    if (in_array($eo->payment_status, ['Charged to Room Folio', 'Settled in Folio'])) {
                         $extraServicesOnlyCharges += (float)$eo->total_amount;
                     }
                 } else {
                     $foodOrdersCount++;
-                    if ($eo->payment_status === 'Charged to Room Folio') {
+                    if (in_array($eo->payment_status, ['Charged to Room Folio', 'Settled in Folio'])) {
                         $foodCharges += (float)$eo->total_amount;
                     }
                 }
@@ -1418,7 +1418,7 @@ class NightAuditController extends Controller
                     $orderItems[] = "{$it->quantity}x {$it->item_name}";
                     $extraItemsList[] = "{$it->quantity}x {$it->item_name}";
                 }
-                $isPaid = ($eo->payment_status !== 'Charged to Room Folio');
+                $isPaid = !in_array($eo->payment_status, ['Charged to Room Folio']);
                 $extraOrdersDetailed[] = [
                     'id' => $eo->id,
                     'order_number' => $eo->order_number,
@@ -1449,8 +1449,9 @@ class NightAuditController extends Controller
             $attachFlag = (bool)($master->food_bill_attach_flag ?? false);
             $attachSvcCharge = $attachFlag ? round((float)($master->food_bill_atatch_service_charge ?? 0), 0) : 0.0;
             $afterAttachAmt = $attachFlag ? round((float)($master->after_attach_amount ?? 0), 0) : 0.0;
+            $uniDiscAmt = round((float)($master->universal_discount_amount ?? 0), 0);
 
-            $grandTotal = round($roomCharges + $effectiveExtra - $unusedAdvanceCredit + $attachSvcCharge, 0);
+            $grandTotal = max(0, round($roomCharges + $effectiveExtra - $unusedAdvanceCredit - $uniDiscAmt, 0));
 
             $paymentsSum = (float)\App\Models\Payment::whereIn('booking_id', $allResBookingIds)->sum('amount');
             $advAmount = (float)$master->advance_amount;
@@ -1458,6 +1459,9 @@ class NightAuditController extends Controller
             $paid = max($paymentsSum, round($advAmount + $settleAmount, 2));
 
             $rem = max(0, round($grandTotal - $paid, 2));
+            if (strtolower((string)$master->status) === 'settlement done' && $rem <= 1.0) {
+                $rem = 0.0;
+            }
             $isSettled = ($rem <= 0.01);
 
             if ($rem > 0.01) {
@@ -1467,7 +1471,7 @@ class NightAuditController extends Controller
             }
 
             $totalRoomChargesAll += $roomCharges;
-            $totalExtraChargesAll += $extraServicesCharge;
+            $totalExtraChargesAll += $effectiveExtra;
             $totalGrandBillAll += $grandTotal;
             $totalPaidAll += $paid;
             $totalRemainingAll += $rem;

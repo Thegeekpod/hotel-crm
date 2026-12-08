@@ -2611,6 +2611,108 @@ class DashboardController extends Controller
             abort(500, $payload['message'] ?? 'Unable to load directory data.');
         }
 
+        if ($request->query('export') === 'excel') {
+            $viewMode = $payload['view_mode'] ?? 'room';
+            $items = $payload['items'] ?? [];
+            $search = strtolower(trim((string) $request->query('search', '')));
+
+            if ($search !== '') {
+                $items = array_values(array_filter($items, function ($item) use ($viewMode, $search) {
+                    if ($viewMode === 'room') {
+                        $hay = strtolower(
+                            ($item['room_number'] ?? '') . ' ' .
+                            ($item['category'] ?? '') . ' ' .
+                            ($item['floor'] ?? '') . ' ' .
+                            ($item['guest_name'] ?? '') . ' ' .
+                            ($item['guest_mobile'] ?? '') . ' ' .
+                            ($item['reserve_id'] ?? '')
+                        );
+                    } else {
+                        $gName = $item['guest_name'] ?? ($item['primary_guest'] ?? '');
+                        $hay = strtolower(
+                            ($item['room_number'] ?? '') . ' ' .
+                            $gName . ' ' .
+                            ($item['mobile'] ?? '') . ' ' .
+                            ($item['reserve_id'] ?? '') . ' ' .
+                            ($item['category'] ?? '') . ' ' .
+                            ($item['city'] ?? '')
+                        );
+                    }
+                    return str_contains($hay, $search);
+                }));
+            }
+
+            $rows = [];
+            if ($viewMode === 'room') {
+                $headers = ['#', 'Room', 'Floor', 'Category', 'Bedding', 'Rate / Night (₹)', 'Housekeeping', 'Status', 'Guest Name', 'Mobile', 'Booking Ref', 'Check-In', 'Check-Out', 'Pax', 'Due Balance (₹)'];
+                foreach ($items as $idx => $rm) {
+                    $isOcc = !empty($rm['is_occupied']) || ($rm['status'] ?? '') === 'occupied';
+                    $isDirty = !empty($rm['is_dirty']) || ($rm['status'] ?? '') === 'dirty';
+                    $isBlocked = !empty($rm['is_blocked']) || ($rm['status'] ?? '') === 'blocked';
+                    $statusLabel = $isOcc ? 'Occupied' : ($isDirty ? 'Dirty' : ($isBlocked ? 'Blocked' : 'Available'));
+
+                    $rows[] = [
+                        $idx + 1,
+                        $rm['room_number'] ?? '-',
+                        $rm['floor'] ?? '-',
+                        $rm['category'] ?? '-',
+                        $rm['bedding'] ?? '-',
+                        round((float) ($rm['rate'] ?? 0), 2),
+                        $rm['housekeeping_status'] ?? '-',
+                        $statusLabel,
+                        $isOcc ? ($rm['guest_name'] ?? '-') : '-',
+                        $isOcc ? ($rm['guest_mobile'] ?? '-') : '-',
+                        $isOcc ? ($rm['reserve_id'] ?? '-') : '-',
+                        $isOcc ? ($rm['checkin_date'] ?? '-') : '-',
+                        $isOcc ? ($rm['checkout_date'] ?? '-') : '-',
+                        $isOcc ? (int) ($rm['pax_count'] ?? 1) : 0,
+                        $isOcc ? round((float) ($rm['balance'] ?? 0), 2) : 0.0,
+                    ];
+                }
+            } else {
+                $headers = ['#', 'Room', 'Guest Name', 'Additional Guests', 'Mobile', 'City', 'Booking Ref', 'Category', 'Check-In', 'Check-Out', 'Nights', 'Pax', 'Status', 'Advance (₹)', 'Due Balance (₹)'];
+                foreach ($items as $idx => $g) {
+                    $isHold = ($type === 'arrival_hold') || (($g['room_number'] ?? '') === 'Unassigned (Hold)');
+                    $gName = $g['guest_name'] ?? ($g['primary_guest'] ?? 'Guest');
+                    $addNames = !empty($g['additional_guests'])
+                        ? collect($g['additional_guests'])->pluck('name')->filter()->implode(', ')
+                        : '-';
+
+                    $rows[] = [
+                        $idx + 1,
+                        $isHold ? 'HOLD' : ('R' . ($g['room_number'] ?? '-')),
+                        $gName,
+                        $addNames ?: '-',
+                        $g['mobile'] ?? '-',
+                        $g['city'] ?? '-',
+                        $g['reserve_id'] ?? '-',
+                        $g['category'] ?? '-',
+                        $g['checkin_date'] ?? '-',
+                        $g['checkout_date'] ?? '-',
+                        (int) ($g['nights'] ?? 1),
+                        (int) ($g['pax_count'] ?? 1),
+                        $g['status'] ?? '-',
+                        round((float) ($g['advance'] ?? 0), 2),
+                        round((float) ($g['balance'] ?? 0), 2),
+                    ];
+                }
+            }
+
+            $dateRangeStr = ($selectedDate === $endDate) ? $selectedDate : "{$selectedDate} to {$endDate}";
+            $subtitle = 'Filter: ' . strtoupper($type) . ' | Date: ' . $dateRangeStr . ($search !== '' ? ' | Search: ' . $search : '');
+
+            return \App\Support\ExcelExportHelper::downloadXls(
+                "directory_{$type}_{$selectedDate}.xlsx",
+                'HOTEL SAGAR SONNET — ' . strtoupper($payload['title'] ?? 'DIRECTORY'),
+                $subtitle,
+                [[
+                    'heading' => ($payload['title'] ?? 'Directory') . ' (' . count($rows) . ' records)',
+                    'headers' => $headers,
+                    'rows' => $rows,
+                ]]
+            );
+        }
+
         $housekeepingStates = HousekeepingState::where('status', 'Active')->get();
         $operationalStatuses = OperationalStatus::where('status', 'Active')->get();
 

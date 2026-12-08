@@ -147,6 +147,11 @@
           </div>
         </div>
         <div class="flex gap-2 items-center">
+          <a id="guest-export-excel-btn"
+             href="{{ route('frontoffice.guest', array_merge(request()->except('page'), ['export' => 'excel'])) }}"
+             class="border border-emerald-200 bg-emerald-50 text-emerald-700 no-underline px-3.5 py-1.5 rounded-full text-xs font-bold inline-flex items-center gap-1.5 hover:bg-emerald-100 transition">
+            <i class="fa-solid fa-file-excel text-emerald-600"></i> Export Excel
+          </a>
           <a href="{{ route('frontoffice.dashboard') }}" class="btn-ui-secondary border border-slate-300 bg-white text-slate-700 no-underline px-3.5 py-1.5 rounded-full text-xs font-bold inline-flex items-center gap-1.5 hover:bg-slate-50 transition">
             <i class="fa-solid fa-table-cells"></i> Room Rack
           </a>
@@ -1993,5 +1998,18 @@
 
     window.print();
   }
+
+  document.getElementById('guest-crm-search-input')?.addEventListener('input', function () {
+    const btn = document.getElementById('guest-export-excel-btn');
+    if (!btn) return;
+    const url = new URL(btn.href, window.location.origin);
+    const val = this.value.trim();
+    if (val) {
+      url.searchParams.set('search', val);
+    } else {
+      url.searchParams.delete('search');
+    }
+    btn.href = url.toString();
+  });
 </script>
 @endpush

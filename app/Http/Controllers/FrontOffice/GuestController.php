@@ -123,6 +123,96 @@ class GuestController extends Controller
             });
         }
 
+        if ($request->query('export') === 'excel') {
+            $exportGuests = $query->get();
+            $this->annotateGuestPaxDetails($exportGuests);
+
+            $dateLabel = $request->has('all_dates')
+                ? 'All Dates'
+                : ('Check-In: ' . ($fromDate ? \Carbon\Carbon::parse($fromDate)->format('d M Y') : 'Start')
+                    . ' to ' . ($toDate ? \Carbon\Carbon::parse($toDate)->format('d M Y') : 'End'));
+            $filterParts = [$dateLabel];
+            if ($request->filled('status') && $request->status !== 'all') {
+                $filterParts[] = 'Status: ' . $request->status;
+            }
+            if ($request->filled('registration_type') && $request->registration_type !== 'all') {
+                $filterParts[] = 'Reg Type: ' . $request->registration_type;
+            }
+            if ($request->filled('search')) {
+                $filterParts[] = 'Search: ' . trim($request->search);
+            }
+            $subtitle = implode(' • ', $filterParts) . ' • Records: ' . $exportGuests->count()
+                . ' • Generated: ' . now()->format('d M Y, h:i A');
+
+            $rows = [];
+            foreach ($exportGuests as $idx => $item) {
+                $lb = $item->latestBooking;
+                $roomObj = $item->room ?? $lb?->room;
+                $rawRoom = $roomObj?->room_number ?? null;
+                $cleanRoomNum = $rawRoom ? preg_replace('/^r[-_\s]?/i', '', trim($rawRoom)) : null;
+                $roomLabel = $cleanRoomNum ? ('R' . $cleanRoomNum) : 'Unassigned';
+                $floorVal = $roomObj?->floorRelation?->floor ?? $roomObj?->floor;
+                $floorLabel = $cleanRoomNum ? ('Floor ' . ($floorVal ?: '1')) : '—';
+                $categoryLabel = $roomObj?->categoryRelation?->name ?? $roomObj?->category ?? '—';
+
+                $guestName = trim(($item->title?->name ? $item->title->name . ' ' : '') . ($item->guest_name ?? ''));
+                $regType = $item->registrationType?->name ?? $lb?->registrationType?->name ?? 'Regular';
+                $idProof = trim(($item->idCardType?->name ? $item->idCardType->name . ': ' : '') . ($item->id_card_number ?? ''));
+                $checkIn = $item->reserve_date
+                    ? \Carbon\Carbon::parse($item->reserve_date)->format('d M Y') . ($item->reserve_time ? ', ' . date('h:i A', strtotime($item->reserve_time)) : '')
+                    : 'N/A';
+                $checkOut = $item->checkout_date
+                    ? \Carbon\Carbon::parse($item->checkout_date)->format('d M Y') . ($item->checkout_time ? ', ' . date('h:i A', strtotime($item->checkout_time)) : '')
+                    : 'N/A';
+
+                $advVal = (float) ($item->advance_amount ?? 0);
+                $settleVal = (float) ($item->settlements?->sum('paid_amount') ?: $lb?->payments?->where('payment_type', 'Settlement')->sum('amount') ?: 0);
+                $paidVal = round($advVal + $settleVal, 2);
+                $payableVal = round((float) ($item->payable_amount ?? $lb?->payable_amount ?? 0), 2);
+                $balanceVal = round((float) ($item->balance ?? $lb?->balance ?? 0), 2);
+
+                $rows[] = [
+                    $idx + 1,
+                    $regType,
+                    $item->reserve_id ?: ($lb?->reserve_id ?: ('RES-' . $item->id)),
+                    $item->folio_number ?: ($lb?->settle_number ?: '—'),
+                    $guestName ?: '—',
+                    $item->mobile ?: 'N/A',
+                    $item->email ?: '—',
+                    $item->city ?: '—',
+                    $idProof ?: 'N/A',
+                    $roomLabel,
+                    $floorLabel,
+                    $categoryLabel,
+                    (int) ($item->pax_count ?? 1),
+                    $item->occupants_names ?: ($guestName ?: '—'),
+                    $checkIn,
+                    $checkOut,
+                    (int) ($item->total_nights ?? $lb?->total_nights ?? 1),
+                    $payableVal,
+                    $paidVal,
+                    $balanceVal,
+                    $item->status ?? ($lb?->status ?? 'Confirmed'),
+                ];
+            }
+
+            return \App\Support\ExcelExportHelper::downloadXls(
+                'guest-crm-directory-' . now()->format('Y-m-d') . '.xlsx',
+                'Guest Master & CRM Directory Export',
+                $subtitle,
+                [[
+                    'heading' => 'Guest Master & CRM Records (' . count($rows) . ')',
+                    'headers' => [
+                        'SL', 'Reg Type', 'Booking #', 'Folio #', 'Guest Name', 'Mobile',
+                        'Email', 'City', 'ID Proof', 'Room', 'Floor', 'Category',
+                        'Pax', 'Occupants', 'Check-In', 'Check-Out', 'Nights',
+                        'Payable (₹)', 'Paid (₹)', 'Balance Due (₹)', 'Status',
+                    ],
+                    'rows' => $rows,
+                ]]
+            );
+        }
+
         // Backend Pagination
         $perPage = $request->query('per_page', 10);
         if ($perPage === 'all') {
@@ -147,54 +237,7 @@ class GuestController extends Controller
             })->count(),
         ];
 
-        // Batch fetch all associated bookings for all guests on current page for fast PAX calculation
-        $guestCollection = $guests->getCollection();
-        $allGuestIds = $guestCollection->pluck('id')->filter()->all();
-        $latestBookings = $guestCollection->map(fn($g) => $g->latestBooking)->filter();
-        $primaryBookingIds = $latestBookings->pluck('primary_booking_id')->filter()->all();
-        $bookingIds = $latestBookings->pluck('id')->filter()->all();
-        $reserveIds = $latestBookings->pluck('reserve_id')->filter()->all();
-
-        $allGroupBookings = \App\Models\Booking::where(function($q) use ($allGuestIds, $primaryBookingIds, $bookingIds, $reserveIds) {
-            $q->whereIn('guest_id', $allGuestIds);
-            if (!empty($primaryBookingIds)) {
-                $q->orWhereIn('primary_booking_id', $primaryBookingIds)->orWhereIn('id', $primaryBookingIds);
-            }
-            if (!empty($bookingIds)) {
-                $q->orWhereIn('primary_booking_id', $bookingIds)->orWhereIn('id', $bookingIds);
-            }
-            if (!empty($reserveIds)) {
-                $q->orWhereIn('reserve_id', $reserveIds);
-            }
-        })->with(['room.categoryRelation', 'room.floorRelation', 'room.beddingConfigRelation', 'guest.title'])->get();
-
-        // Annotate each guest with pax details
-        $guests->getCollection()->transform(function($item) use ($allGroupBookings) {
-            $lb = $item->latestBooking;
-            $group = $allGroupBookings->filter(function($b) use ($item, $lb) {
-                if ($lb?->primary_booking_id) {
-                    return $b->primary_booking_id === $lb->primary_booking_id || $b->id === $lb->primary_booking_id;
-                } elseif ($lb?->reserve_id) {
-                    return $b->reserve_id === $lb->reserve_id || $b->primary_booking_id === $lb->id || $b->id === $lb->id;
-                }
-                return $b->guest_id === $item->id;
-            });
-
-            $roomOccupants = ($lb && $lb->room_id) ? $group->where('room_id', $lb->room_id) : collect();
-            if ($roomOccupants->isEmpty() && $lb) {
-                $roomOccupants = collect([$lb]);
-            }
-            $paxCount = max(1, $roomOccupants->count());
-            $occupantNamesList = $roomOccupants->map(function($b) {
-                return ($b->guest?->title?->name ? $b->guest->title->name . ' ' : '') . ($b->guest?->guest_name ?? 'Guest');
-            })->filter()->unique()->values();
-
-            $item->pax_count = $paxCount;
-            $item->occupants_names = $occupantNamesList->implode(', ');
-            $item->occupants_list = $occupantNamesList->all();
-
-            return $item;
-        });
+        $allGroupBookings = $this->annotateGuestPaxDetails($guests->getCollection());
 
         // Serialized guests for instant client-side dossier rendering
         $serializedGuests = $guests->getCollection()->map(function($item) use ($allGroupBookings) {
@@ -363,6 +406,64 @@ class GuestController extends Controller
         ));
     }
 
+    /**
+     * Batch-load associated bookings for a collection of guests and annotate PAX details.
+     */
+    private function annotateGuestPaxDetails(\Illuminate\Support\Collection $guestCollection): \Illuminate\Support\Collection
+    {
+        if ($guestCollection->isEmpty()) {
+            return collect();
+        }
+
+        $allGuestIds = $guestCollection->pluck('id')->filter()->all();
+        $latestBookings = $guestCollection->map(fn ($g) => $g->latestBooking)->filter();
+        $primaryBookingIds = $latestBookings->pluck('primary_booking_id')->filter()->all();
+        $bookingIds = $latestBookings->pluck('id')->filter()->all();
+        $reserveIds = $latestBookings->pluck('reserve_id')->filter()->all();
+
+        $allGroupBookings = Booking::where(function ($q) use ($allGuestIds, $primaryBookingIds, $bookingIds, $reserveIds) {
+            $q->whereIn('guest_id', $allGuestIds);
+            if (!empty($primaryBookingIds)) {
+                $q->orWhereIn('primary_booking_id', $primaryBookingIds)->orWhereIn('id', $primaryBookingIds);
+            }
+            if (!empty($bookingIds)) {
+                $q->orWhereIn('primary_booking_id', $bookingIds)->orWhereIn('id', $bookingIds);
+            }
+            if (!empty($reserveIds)) {
+                $q->orWhereIn('reserve_id', $reserveIds);
+            }
+        })->with(['room.categoryRelation', 'room.floorRelation', 'room.beddingConfigRelation', 'guest.title'])->get();
+
+        $guestCollection->transform(function ($item) use ($allGroupBookings) {
+            $lb = $item->latestBooking;
+            $group = $allGroupBookings->filter(function ($b) use ($item, $lb) {
+                if ($lb?->primary_booking_id) {
+                    return $b->primary_booking_id === $lb->primary_booking_id || $b->id === $lb->primary_booking_id;
+                } elseif ($lb?->reserve_id) {
+                    return $b->reserve_id === $lb->reserve_id || $b->primary_booking_id === $lb->id || $b->id === $lb->id;
+                }
+                return $b->guest_id === $item->id;
+            });
+
+            $roomOccupants = ($lb && $lb->room_id) ? $group->where('room_id', $lb->room_id) : collect();
+            if ($roomOccupants->isEmpty() && $lb) {
+                $roomOccupants = collect([$lb]);
+            }
+            $paxCount = max(1, $roomOccupants->count());
+            $occupantNamesList = $roomOccupants->map(function ($b) {
+                return ($b->guest?->title?->name ? $b->guest->title->name . ' ' : '') . ($b->guest?->guest_name ?? 'Guest');
+            })->filter()->unique()->values();
+
+            $item->pax_count = $paxCount;
+            $item->occupants_names = $occupantNamesList->implode(', ');
+            $item->occupants_list = $occupantNamesList->all();
+
+            return $item;
+        });
+
+        return $allGroupBookings;
+    }
+
     public function getDetails($id)
     {
         $guest = Guest::with([
@@ -416,6 +517,10 @@ class GuestController extends Controller
 
         $allRooms = $allBookings->map(function($b) {
             $rm = $b->room;
+            $inDate = $b->checkin_date ?: $b->reserve_date;
+            $inTime = $b->checkin_time ?: $b->reserve_time;
+            $outDate = $b->checkout_date;
+            $outTime = $b->checkout_time;
             return [
                 'room_number' => $rm?->room_number ? ('R' . preg_replace('/^r[-_\s]?/i', '', trim($rm->room_number))) : 'Unassigned',
                 'category' => $rm?->categoryRelation?->name ?? ($rm?->category ?? 'Standard'),
@@ -423,11 +528,20 @@ class GuestController extends Controller
                 'bedding' => $rm?->beddingConfigRelation?->name ?? 'Standard',
                 'occupant_name' => ($b->guest?->title?->name ? $b->guest->title->name . ' ' : '') . ($b->guest?->guest_name ?? 'Primary Guest'),
                 'occupant_phone' => $b->guest?->mobile ?? 'N/A',
+                'checkin_date' => $inDate ? \Carbon\Carbon::parse($inDate)->format('d M Y') : '-',
+                'checkin_time' => $inTime ? date('h:i A', strtotime($inTime)) : '',
+                'checkout_date' => $outDate ? \Carbon\Carbon::parse($outDate)->format('d M Y') : '-',
+                'checkout_time' => $outTime ? date('h:i A', strtotime($outTime)) : '',
+                'total_nights' => (int)($b->total_nights ?: 1),
                 'status' => $b->status ?? 'Confirmed',
             ];
         })->values()->all();
 
         if (empty($allRooms) && $room) {
+            $inDate = $guest->reserve_date;
+            $inTime = $guest->reserve_time;
+            $outDate = $guest->checkout_date;
+            $outTime = $guest->checkout_time;
             $allRooms[] = [
                 'room_number' => 'R' . preg_replace('/^r[-_\s]?/i', '', trim($room->room_number)),
                 'category' => $room->categoryRelation?->name ?? ($room->category ?? 'Standard'),
@@ -435,6 +549,11 @@ class GuestController extends Controller
                 'bedding' => $room->beddingConfigRelation?->name ?? 'Standard',
                 'occupant_name' => ($guest->title?->name ? $guest->title->name . ' ' : '') . $guest->guest_name,
                 'occupant_phone' => $guest->mobile ?? 'N/A',
+                'checkin_date' => $inDate ? \Carbon\Carbon::parse($inDate)->format('d M Y') : '-',
+                'checkin_time' => $inTime ? date('h:i A', strtotime($inTime)) : '',
+                'checkout_date' => $outDate ? \Carbon\Carbon::parse($outDate)->format('d M Y') : '-',
+                'checkout_time' => $outTime ? date('h:i A', strtotime($outTime)) : '',
+                'total_nights' => (int)($guest->total_nights ?: 1),
                 'status' => $guest->status ?: 'Confirmed',
             ];
         }

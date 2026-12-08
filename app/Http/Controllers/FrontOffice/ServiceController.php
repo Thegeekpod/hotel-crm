@@ -26,8 +26,21 @@ class ServiceController extends Controller
         }
         $services = $servicesQuery->get();
 
-        // 2. Room Service & Extra Amenity Orders
-        $ordersQuery = RoomServiceOrder::with(['room', 'booking.guest', 'items.service'])->latest();
+        // 2. Extra Services Orders ONLY (exclude POS / In-Room Dining food orders)
+        $extraServiceFilter = function ($q) {
+            $q->whereHas('items', fn($iq) => $iq->whereNotNull('hotel_service_id'))
+              ->orWhere(function ($sub) {
+                  $sub->where(function ($sb) {
+                      $sb->whereNull('served_by')->orWhere('served_by', '!=', 'POS Cashier');
+                  })->where(function ($tn) {
+                      $tn->whereNull('table_number')->orWhere('table_number', '');
+                  });
+              });
+        };
+
+        $ordersQuery = RoomServiceOrder::with(['room', 'booking.guest', 'items.service'])
+            ->where($extraServiceFilter)
+            ->latest();
 
         if ($request->filled('order_status') && $request->order_status !== 'all') {
             $ordersQuery->where('order_status', $request->order_status);
@@ -47,11 +60,15 @@ class ServiceController extends Controller
         // 3. Occupied & Active Rooms for fast order placement
         $activeRooms = Room::with(['activeBooking.guest', 'categoryRelation'])->orderBy('room_number')->get();
 
-        // 4. KPIs
+        // 4. KPIs (Extra Services only)
         $totalServicesCount = HotelService::where('status', 'Active')->count();
-        $activeRoomOrdersCount = RoomServiceOrder::whereIn('order_status', ['Received', 'Preparing', 'Out for Delivery'])->count();
-        $deliveredOrdersCount = RoomServiceOrder::where('order_status', 'Delivered')->count();
-        $totalServicesRevenue = (float) RoomServiceOrder::sum('total_amount');
+        $activeRoomOrdersCount = RoomServiceOrder::where($extraServiceFilter)
+            ->whereIn('order_status', ['Received', 'Preparing', 'Out for Delivery'])
+            ->count();
+        $deliveredOrdersCount = RoomServiceOrder::where($extraServiceFilter)
+            ->where('order_status', 'Delivered')
+            ->count();
+        $totalServicesRevenue = (float) RoomServiceOrder::where($extraServiceFilter)->sum('total_amount');
 
         $allCategories = HotelService::where('status', 'Active')
             ->distinct()

@@ -597,6 +597,9 @@
         <a id="mdl-btn-goto-crm" href="{{ url('front-office/guest') }}" class="btn-ui-secondary hidden px-3.5 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 text-xs font-bold no-underline items-center gap-1.5 hover:bg-indigo-100 transition" title="Open Guest Profile & Folio in CRM">
           <i class="fa-solid fa-users"></i> Guest CRM
         </a>
+        <button type="button" class="btn-ui-secondary px-4 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-700 text-xs font-bold inline-flex items-center gap-1.5 hover:bg-emerald-100 transition cursor-pointer" onclick="shareArrivalAdvanceBill(currentModalGuest?.id, this)">
+          <i class="fa-solid fa-share-nodes"></i> Share
+        </button>
         <button type="button" class="btn-ui-secondary px-4 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-slate-700 text-xs font-bold inline-flex items-center gap-1.5 hover:bg-slate-100 transition" onclick="printGuestDossier()">
           <i class="fa-solid fa-print"></i> Print Dossier
         </button>
@@ -1490,6 +1493,13 @@
                         title="Print Reservation / Advance Bill">
                   <i class="fa-solid fa-print"></i>
                 </button>
+                <button type="button"
+                        onclick="shareArrivalAdvanceBill(${item.id}, this)"
+                        class="btn-action-view inline-flex items-center justify-center cursor-pointer"
+                        style="background:#ecfdf5;color:#059669;border-color:#a7f3d0;"
+                        title="Share Reservation / Advance Bill (WhatsApp / Email / PDF)">
+                  <i class="fa-solid fa-share-nodes"></i>
+                </button>
               ` : ''}
             </div>
           </td>
@@ -2239,6 +2249,14 @@
 
     document.addEventListener('keydown', function(e) {
       if (e.key === 'Escape') {
+        const previewModal = document.getElementById('share-bill-preview-modal');
+        if (previewModal && previewModal.classList.contains('open')) {
+          return;
+        }
+        const shareModal = document.getElementById('share-guest-modal');
+        if (shareModal && shareModal.classList.contains('open')) {
+          return;
+        }
         const swipeModal = document.getElementById('room-swipe-modal');
         if (swipeModal && (swipeModal.classList.contains('open') || swipeModal.style.display === 'flex')) {
           closeRoomSwipeModal();
@@ -3687,11 +3705,20 @@
     }
   }
 
+  async function shareArrivalAdvanceBill(bookingId, btnEl = null) {
+    if (!bookingId) return;
+    if (typeof window.handleShareOccupiedRoomDetails === 'function') {
+      return await window.handleShareOccupiedRoomDetails(bookingId, btnEl);
+    }
+    alert('Share module is not ready.');
+  }
+
   // Explicit window bindings
   window.openArrivalAdvanceModal = openArrivalAdvanceModal;
   window.closeArrivalAdvanceModal = closeArrivalAdvanceModal;
   window.submitArrivalAdvance = submitArrivalAdvance;
   window.printArrivalAdvanceBill = printArrivalAdvanceBill;
+  window.shareArrivalAdvanceBill = shareArrivalAdvanceBill;
   window.openRoomSwipeModal = openRoomSwipeModal;
   window.closeRoomSwipeModal = closeRoomSwipeModal;
   window.toggleAllSwipeOccupants = toggleAllSwipeOccupants;

@@ -136,7 +136,7 @@
           <i class="fa-solid fa-door-open"></i> Room Details
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <button type="button" id="btn-room-modal-share" class="hidden items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-white/20 hover:bg-white/30 border border-white/30 rounded-lg shadow-2xs transition-all cursor-pointer" onclick="handleShareOccupiedRoomDetails()" title="Download PDF & Share Details">
+          <button type="button" id="btn-room-modal-share" class="hidden items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-white/20 hover:bg-white/30 border border-white/30 rounded-lg shadow-2xs transition-all cursor-pointer" onclick="handleShareOccupiedRoomDetails()" title="Share Guest Details via WhatsApp / Email">
             <i class="fa-solid fa-share-nodes text-[11px]"></i>
             <span>Share</span>
           </button>
@@ -151,7 +151,7 @@
   </div>
 
   <!-- GUEST SHARE & FOLIO MODAL -->
-  <div class="modal-backdrop" id="share-guest-modal" style="display: none; z-index: 100050;">
+  <div class="modal-backdrop" id="share-guest-modal" style="z-index: 100050 !important;">
     <div class="modal-window w-full max-w-lg rounded-2xl shadow-2xl border border-slate-100 overflow-hidden flex flex-col bg-white animate-in fade-in zoom-in-95 duration-150">
       
       <!-- Modal Header -->
@@ -162,7 +162,7 @@
           </div>
           <div class="min-w-0">
             <h3 class="text-sm font-black text-white leading-tight">Share Guest Folio &amp; Bill</h3>
-            <p class="text-[11px] text-emerald-100/90 mt-0.5 truncate">PDF Generated! Choose where to share this statement</p>
+            <p class="text-[11px] text-emerald-100/90 mt-0.5 truncate">Choose WhatsApp or Email to share stay &amp; bill details</p>
           </div>
         </div>
         <button type="button" class="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/30 border border-white/30 text-white flex items-center justify-center text-sm transition-all cursor-pointer" onclick="closeModal('share-guest-modal')">&times;</button>
@@ -171,17 +171,17 @@
       <!-- Modal Body -->
       <div class="p-5 space-y-4 bg-slate-50/70 max-h-[80vh] overflow-y-auto">
 
-        <!-- Download Success Banner -->
+        <!-- Share Ready Banner -->
         <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center gap-3">
           <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0 text-sm shadow-2xs">
-            <i class="fa-solid fa-circle-check"></i>
+            <i class="fa-solid fa-paper-plane"></i>
           </div>
           <div class="min-w-0 flex-1">
             <div class="text-xs font-black text-emerald-950 flex items-center gap-1.5">
-              <span>PDF Statement Generated</span>
+              <span>Ready to Share Statement</span>
               <span class="text-[9.5px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.2 rounded font-mono truncate max-w-[170px]" id="share-modal-pdf-filename">Folio.pdf</span>
             </div>
-            <p class="text-[11px] text-emerald-800 mt-0.5">The complete PDF bill breakdown is ready for download &amp; sharing.</p>
+            <p class="text-[11px] text-emerald-800 mt-0.5">Send stay &amp; billing details directly via WhatsApp or Email, or download PDF below.</p>
           </div>
         </div>
 
@@ -271,13 +271,52 @@
       </div>
 
       <!-- Modal Footer -->
-      <div class="px-5 py-3.5 bg-slate-100/80 border-t border-slate-200 flex justify-between items-center shrink-0">
-        <button type="button" onclick="reDownloadPdf()" class="text-xs font-bold text-indigo-700 hover:text-indigo-900 flex items-center gap-1.5 bg-transparent border-0 cursor-pointer">
-          <i class="fa-solid fa-arrow-down"></i> Download / Print Bill (PDF)
-        </button>
+      <div class="px-5 py-3.5 bg-slate-100/80 border-t border-slate-200 flex justify-between items-center gap-2 flex-wrap shrink-0">
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" onclick="openShareBillPreviewModal()" class="px-3 py-1.5 rounded-lg text-xs font-extrabold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 inline-flex items-center gap-1.5 cursor-pointer transition">
+            <i class="fa-regular fa-eye"></i> View Bill
+          </button>
+          <button type="button" onclick="reDownloadPdf()" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 inline-flex items-center gap-1.5 cursor-pointer transition">
+            <i class="fa-solid fa-arrow-down text-indigo-600"></i> Download PDF
+          </button>
+        </div>
         <button type="button" class="btn-ui-secondary text-xs font-bold px-4 py-1.5" onclick="closeModal('share-guest-modal')">Close</button>
       </div>
 
+    </div>
+  </div>
+
+  <!-- BILL PREVIEW MODAL (FOR VIEWING BILL BEFORE SHARING) -->
+  <div class="modal-backdrop" id="share-bill-preview-modal" style="z-index: 100080 !important;">
+    <div class="modal-window w-full max-w-4xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col bg-white" style="height: 92vh; max-height: 94vh;">
+      <div class="modal-top bg-linear-to-r from-slate-800 via-indigo-900 to-slate-900 text-white px-5 py-3.5 flex justify-between items-center shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-lg bg-white/15 border border-white/25 text-white flex items-center justify-center text-sm shrink-0">
+            <i class="fa-solid fa-file-invoice"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 class="text-sm font-black text-white leading-tight m-0">Bill Statement Preview</h3>
+            <p class="text-[11px] text-slate-200 mt-0.5 truncate" id="share-preview-subtitle">Review itemized charges before sharing</p>
+          </div>
+        </div>
+        <button type="button" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white flex items-center justify-center text-sm transition-all cursor-pointer" onclick="closeModal('share-bill-preview-modal')">&times;</button>
+      </div>
+
+      <div class="flex-1 bg-slate-200/80 p-3 sm:p-4 flex flex-col" style="min-height: 0;">
+        <iframe id="share-bill-preview-iframe" class="w-full flex-1 bg-white rounded-xl shadow-md border border-slate-300" style="width: 100%; height: 100%; min-height: 480px;" title="Guest Bill Preview"></iframe>
+      </div>
+
+      <div class="px-5 py-3 bg-white border-t border-slate-200 flex justify-between items-center gap-2 flex-wrap shrink-0">
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" onclick="printSharePreviewBill()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 inline-flex items-center gap-1.5 cursor-pointer transition">
+            <i class="fa-solid fa-print"></i> Print Bill
+          </button>
+          <button type="button" onclick="reDownloadPdf()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 inline-flex items-center gap-1.5 cursor-pointer transition">
+            <i class="fa-solid fa-file-arrow-down"></i> Download PDF
+          </button>
+        </div>
+        <button type="button" class="btn-ui-secondary text-xs font-bold px-4 py-1.5" onclick="closeModal('share-bill-preview-modal')">Back to Share</button>
+      </div>
     </div>
   </div>
 
@@ -354,9 +393,9 @@
             Quick Balance
           </button>
 
-          <!-- Share PDF -->
-          <button type="button" class="w-full h-8 px-2.5 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 active:bg-indigo-200 text-indigo-700 font-bold text-xs flex items-center justify-center transition-all cursor-pointer text-center" onclick="handlePopoverSharePdf(event)" title="Download Folio PDF & Share">
-            Share PDF
+          <!-- Share (WhatsApp / Email) -->
+          <button type="button" class="w-full h-8 px-2.5 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 active:bg-indigo-200 text-indigo-700 font-bold text-xs flex items-center justify-center transition-all cursor-pointer text-center" onclick="handlePopoverSharePdf(event)" title="Share Guest Details via WhatsApp / Email">
+            Share
           </button>
 
           <!-- Guest Dossier -->

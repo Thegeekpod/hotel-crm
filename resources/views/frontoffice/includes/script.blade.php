@@ -100,9 +100,17 @@
     window.print();
   }
 
+  function cleanupSharePdfOverlays() {
+    document.querySelectorAll('.html2pdf__overlay, .html2pdf__container, #folio-pdf-render-frame').forEach(node => node.remove());
+  }
+
   function openModal(id) {
+    cleanupSharePdfOverlays();
     const el = document.getElementById(id);
-    if (el) el.classList.add('open');
+    if (el) {
+      el.style.display = '';
+      el.classList.add('open');
+    }
     if (id === 'reserve-modal') {
       try {
         setInitialDateTime();
@@ -118,14 +126,33 @@
   }
 
   function closeModal(id) {
+    cleanupSharePdfOverlays();
     const el = document.getElementById(id);
-    if (el) el.classList.remove('open');
+    if (el) {
+      el.classList.remove('open', 'active', 'show');
+      el.style.display = '';
+    }
+    if (id === 'share-bill-preview-modal') {
+      const iframe = document.getElementById('share-bill-preview-iframe');
+      if (iframe && iframe.contentWindow) {
+        try {
+          const doc = iframe.contentWindow.document;
+          doc.open();
+          doc.write('');
+          doc.close();
+        } catch (e) {}
+      }
+    }
     if (id === 'reserve-modal') {
       const conflictBox = document.querySelector('.room-conflict-alert-box');
       if (conflictBox) conflictBox.style.display = 'none';
       const datesAlert = document.getElementById('dates-conflict-alert');
       if (datesAlert) datesAlert.style.display = 'none';
       if (typeof stopGuestUploadSession === 'function') stopGuestUploadSession();
+    }
+    if (id === 'share-guest-modal' && window._reloadAfterShareModalClose) {
+      window._reloadAfterShareModalClose = false;
+      window.location.reload();
     }
   }
 
@@ -1017,8 +1044,8 @@
         <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 rounded-lg shadow-xs transition-colors cursor-pointer" onclick="toggleAddOccupiedGuestForm(true)">
           <i class="fa-solid fa-user-plus"></i> Add Guest
         </button>
-        <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 rounded-lg shadow-xs transition-colors cursor-pointer" onclick="handleShareOccupiedRoomDetails()" title="Download PDF & Share via WhatsApp / Email">
-          <i class="fa-solid fa-share-nodes"></i> Share Details &amp; PDF
+        <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 rounded-lg shadow-xs transition-colors cursor-pointer" onclick="handleShareOccupiedRoomDetails()" title="Share Guest Stay &amp; Bill via WhatsApp or Email">
+          <i class="fa-solid fa-share-nodes"></i> Share (WhatsApp / Mail)
         </button>
         <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg shadow-xs transition-colors cursor-pointer" onclick="printFolioInvoiceForBooking('${bookingId}')">
           <i class="fa-solid fa-print"></i> Print Pre-Settlement Bill (A4)
@@ -1590,7 +1617,7 @@
         denyButtonColor: '#059669',
         cancelButtonColor: '#64748b',
         confirmButtonText: '<i class="fa-solid fa-file-invoice-dollar mr-1"></i> Settle Folio',
-        denyButtonText: '<i class="fa-solid fa-share-nodes mr-1"></i> Share PDF',
+        denyButtonText: '<i class="fa-solid fa-share-nodes mr-1"></i> Share',
         cancelButtonText: 'Close'
       }).then((result) => {
         if (result.isConfirmed) {
@@ -2395,12 +2422,54 @@
   let lastGeneratedFolioData = null;
   let lastGeneratedPdfBlob = null;
   let lastGeneratedPdfFilename = '';
+  let lastShareRoomLabel = '';
 
-  // SHARE & PDF DOWNLOAD WORKFLOW FOR OCCUPIED ROOM MODAL
-  async function handleShareOccupiedRoomDetails() {
-    const roomData = window.currentActiveRoomData;
-    const primaryGuest = window.currentModalRoomGuest;
-    const bookingId = primaryGuest?.id || (roomData && roomData.booking_id) || '';
+  function resolveShareRoomLabel(f, useModalRoom = true) {
+    const rooms = Array.isArray(f?.rooms) ? f.rooms : [];
+    const folioRooms = rooms.map(r => r.room_number).filter(r => r && r !== 'Unassigned' && r !== 'Room');
+    if (folioRooms.length > 0) return folioRooms.join(', ');
+    if (useModalRoom && window.currentActiveRoomData?.room && window.currentActiveRoomData.room !== 'Room') return window.currentActiveRoomData.room;
+    const raw = f?.room_number;
+    return (raw && raw !== 'Room') ? raw : 'Unassigned';
+  }
+
+  async function renderShareFolioPdfBlob(f, filename, autoSave = false) {
+    if (typeof html2pdf === 'undefined' || !f) return null;
+    const { html, styles } = buildFolioInvoiceHtml(f);
+    cleanupSharePdfOverlays();
+
+    const host = document.createElement('div');
+    host.id = 'folio-pdf-render-frame';
+    host.style.cssText = 'position:fixed;top:0;left:-200vw;width:800px;background:#ffffff;pointer-events:none;z-index:-1;';
+    host.innerHTML = `<style>${styles}</style>${html}`;
+    document.body.appendChild(host);
+
+    const opt = {
+      margin: [8, 8, 8, 8],
+      filename: filename,
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2, useCORS: true, letterRendering: true, logging: false },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    };
+
+    try {
+      const worker = html2pdf().set(opt).from(host);
+      const blob = await worker.outputPdf('blob').catch(() => null);
+      if (autoSave) {
+        await worker.save();
+      }
+      return blob;
+    } finally {
+      cleanupSharePdfOverlays();
+    }
+  }
+
+  // SHARE WORKFLOW (OPENS WHATSAPP / EMAIL MODAL WITHOUT FORCED PDF DOWNLOAD OR BLOCKING OVERLAYS)
+  async function handleShareOccupiedRoomDetails(bookingIdOverride = null, triggerBtnEl = null) {
+    const useModalContext = !bookingIdOverride;
+    const roomData = useModalContext ? window.currentActiveRoomData : null;
+    const primaryGuest = useModalContext ? window.currentModalRoomGuest : null;
+    const bookingId = bookingIdOverride || primaryGuest?.id || (roomData && roomData.booking_id) || '';
 
     if (!bookingId) {
       if (typeof PmsAlert !== 'undefined') {
@@ -2411,18 +2480,17 @@
       return;
     }
 
-    const shareBtn = document.getElementById('btn-room-modal-share');
+    const shareBtn = triggerBtnEl || document.getElementById('btn-room-modal-share');
     const origShareBtnHtml = shareBtn ? shareBtn.innerHTML : '';
     if (shareBtn) {
-      shareBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-xs"></i> <span>Preparing PDF...</span>';
+      const isIconOnly = !shareBtn.textContent.trim();
+      shareBtn.innerHTML = isIconOnly
+        ? '<i class="fa-solid fa-spinner fa-spin text-xs"></i>'
+        : '<i class="fa-solid fa-spinner fa-spin text-xs"></i> <span>Loading...</span>';
       shareBtn.disabled = true;
     }
 
     try {
-      if (typeof PmsAlert !== 'undefined') {
-        PmsAlert.toast('Generating comprehensive PDF statement & bill breakdown...', 'info');
-      }
-
       const res = await fetch(`{{ url('front-office/folio') }}/${bookingId}/details`, {
         headers: { 'Accept': 'application/json' }
       });
@@ -2433,89 +2501,42 @@
 
       const f = data.folio;
       lastGeneratedFolioData = f;
+      lastGeneratedPdfBlob = null;
 
-      const roomNo = roomData?.room || f.room_number || 'Folio';
-      const filename = `Hotel_Sagar_Sonnet_Room_${roomNo}_Folio_${f.folio_number || f.reserve_id || f.id}.pdf`;
+      const roomNo = resolveShareRoomLabel(f, useModalContext);
+      lastShareRoomLabel = roomNo;
+      const cleanRoomFile = String(roomNo).replace(/[^a-zA-Z0-9_-]+/g, '_');
+      const filename = `Hotel_Sagar_Sonnet_Room_${cleanRoomFile}_Folio_${f.folio_number || f.reserve_id || f.id}.pdf`;
       lastGeneratedPdfFilename = filename;
 
-      // Build printable invoice HTML
-      const { html, styles } = buildFolioInvoiceHtml(f);
-
-      // Create an isolated iframe for clean rendering without Tailwind / oklch style inheritance
-      let renderIframe = document.getElementById('folio-pdf-render-frame');
-      if (renderIframe) renderIframe.remove();
-
-      renderIframe = document.createElement('iframe');
-      renderIframe.id = 'folio-pdf-render-frame';
-      renderIframe.style.cssText = 'position:fixed;top:-9999px;left:-9999px;width:800px;height:1200px;border:none;background:#ffffff;';
-      document.body.appendChild(renderIframe);
-
-      const iframeDoc = renderIframe.contentWindow.document;
-      iframeDoc.open();
-      const iframeHtml = '<!' + 'DOCTYPE html><html><' + 'head><meta charset="utf-8"><title>' + filename + '</title><' + 'style>' + styles + '</' + 'style></' + 'head><' + 'body>' + html + '</' + 'body></' + 'html>';
-      iframeDoc.write(iframeHtml);
-      iframeDoc.close();
-
-      // Convert to PDF and download using html2pdf from isolated iframe body
-      if (typeof html2pdf !== 'undefined') {
-        const opt = {
-          margin: [8, 8, 8, 8],
-          filename: filename,
-          image: { type: 'jpeg', quality: 0.98 },
-          html2canvas: { scale: 2, useCORS: true, letterRendering: true, logging: false },
-          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-        };
-
-        const worker = html2pdf().set(opt).from(iframeDoc.body);
-
-        try {
-          const blob = await worker.outputPdf('blob');
-          lastGeneratedPdfBlob = blob;
-        } catch (bErr) {
-          console.warn('Blob capture warning:', bErr);
-        }
-
-        await worker.save();
-      } else {
-        // Fallback: trigger print on isolated iframe
-        renderIframe.contentWindow.focus();
-        renderIframe.contentWindow.print();
-      }
-
-      setTimeout(() => {
-        if (renderIframe) renderIframe.remove();
-      }, 2000);
-
-      if (shareBtn) {
-        shareBtn.innerHTML = origShareBtnHtml;
-        shareBtn.disabled = false;
-      }
-
-      // Open Share Modal
-      openShareGuestModal(f, filename);
-
+      openShareGuestModal(f, filename, roomNo, useModalContext);
     } catch (err) {
-      console.error('Error generating PDF:', err);
-      if (shareBtn) {
-        shareBtn.innerHTML = origShareBtnHtml;
-        shareBtn.disabled = false;
-      }
+      console.error('Error loading guest details for share:', err);
       if (typeof Swal !== 'undefined') {
         Swal.fire({
           icon: 'error',
-          title: 'PDF Generation Error',
-          text: err.message || 'Could not generate PDF.'
+          title: 'Unable to Load Details',
+          text: err.message || 'Could not load guest folio details.'
         });
       } else {
-        alert('Could not generate PDF: ' + err.message);
+        alert('Could not load guest folio details: ' + err.message);
+      }
+    } finally {
+      if (shareBtn) {
+        shareBtn.innerHTML = origShareBtnHtml;
+        shareBtn.disabled = false;
       }
     }
   }
 
-  function openShareGuestModal(f, filename) {
+  function openShareGuestModal(f, filename, roomLabel = null, useModalContext = true) {
     const pg = f.primary_guest || {};
-    const roomNo = window.currentActiveRoomData?.room || f.room_number || 'Room';
+    const roomNo = roomLabel || resolveShareRoomLabel(f, useModalContext);
     const balance = Number(f.balance || 0);
+    const cleanField = val => {
+      const s = String(val || '').trim();
+      return (s && s.toUpperCase() !== 'N/A' && s !== '-') ? s : '';
+    };
 
     const nameEl = document.getElementById('share-modal-guest-name');
     const roomEl = document.getElementById('share-modal-room-badge');
@@ -2525,14 +2546,14 @@
     const emailInp = document.getElementById('share-modal-email-input');
 
     if (nameEl) nameEl.textContent = pg.name || 'Guest';
-    if (roomEl) roomEl.textContent = `Room ${roomNo}`;
+    if (roomEl) roomEl.textContent = roomNo === 'Unassigned' ? 'Room Unassigned' : `Room ${roomNo}`;
     if (balEl) {
       balEl.textContent = `Balance Due: ₹ ${balance.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
       balEl.className = `text-xs font-black font-mono ${balance > 0.01 ? 'text-rose-600' : 'text-emerald-600'}`;
     }
     if (fileEl) fileEl.textContent = filename;
-    if (phoneInp) phoneInp.value = pg.mobile || '';
-    if (emailInp) emailInp.value = pg.email || '';
+    if (phoneInp) phoneInp.value = cleanField(pg.mobile) || (useModalContext ? cleanField(window.currentModalRoomGuest?.mobile) : '');
+    if (emailInp) emailInp.value = cleanField(pg.email) || (useModalContext ? cleanField(window.currentModalRoomGuest?.email) : '');
 
     // Check if navigator.canShare with files is supported
     const nativeBtn = document.getElementById('share-modal-native-btn');
@@ -2555,11 +2576,12 @@
     if (!lastGeneratedFolioData) return;
     const f = lastGeneratedFolioData;
     const pg = f.primary_guest || {};
-    const roomNo = window.currentActiveRoomData?.room || f.room_number || '';
+    const roomNo = lastShareRoomLabel || resolveShareRoomLabel(f, false);
     const phoneInput = document.getElementById('share-modal-phone-input')?.value?.trim();
-    
+    const fallbackMobile = (pg.mobile && String(pg.mobile).toUpperCase() !== 'N/A') ? pg.mobile : '';
+
     // Clean phone: keep only numbers
-    let cleanPhone = (phoneInput || pg.mobile || '').replace(/[^0-9]/g, '');
+    let cleanPhone = (phoneInput || fallbackMobile).replace(/[^0-9]/g, '');
     if (cleanPhone.length === 10) {
       cleanPhone = '91' + cleanPhone; // add India code if 10 digits
     }
@@ -2573,6 +2595,7 @@
       `🏨 *HOTEL SAGAR SONNET*`,
       `*Guest Stay Folio & Bill Breakdown*`,
       `━━━━━━━━━━━━━━━━━━━━━━━━━`,
+      `🔖 *Folio / Ref:* ${f.folio_number || f.reserve_id || f.id}`,
       `👤 *Guest Name:* ${pg.name || 'Valued Guest'}`,
       `🚪 *Room:* ${roomNo} (${f.rooms?.[0]?.category || 'Standard'})`,
       `📅 *Check-In:* ${f.checkin_date_fmt || ''} ${f.checkin_time_fmt || ''}`,
@@ -2589,19 +2612,14 @@
       `• *Advance Deposit Paid:* - ${formatINR(advancePaid)}`,
       `• *Outstanding Balance Due:* ${formatINR(balance)}`,
       `━━━━━━━━━━━━━━━━━━━━━━━━━`,
-      `📄 *Your comprehensive PDF statement has been downloaded (${lastGeneratedPdfFilename}).*`,
       `Thank you for staying with Hotel Sagar Sonnet!`,
       `📞 Front Desk: +91 98765 43210`
     ].filter(Boolean);
 
     const message = lines.join('\n');
-
-    let waUrl = '';
-    if (cleanPhone) {
-      waUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
-    } else {
-      waUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`;
-    }
+    const waUrl = cleanPhone
+      ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`
+      : `https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`;
 
     window.open(waUrl, '_blank');
   }
@@ -2610,9 +2628,10 @@
     if (!lastGeneratedFolioData) return;
     const f = lastGeneratedFolioData;
     const pg = f.primary_guest || {};
-    const roomNo = window.currentActiveRoomData?.room || f.room_number || '';
+    const roomNo = lastShareRoomLabel || resolveShareRoomLabel(f, false);
     const emailInput = document.getElementById('share-modal-email-input')?.value?.trim();
-    const guestEmail = emailInput || pg.email || '';
+    const fallbackEmail = (pg.email && String(pg.email).toUpperCase() !== 'N/A' && pg.email !== '-') ? String(pg.email).trim() : '';
+    const guestEmail = (emailInput && emailInput.toUpperCase() !== 'N/A' && emailInput !== '-') ? emailInput : fallbackEmail;
 
     const formatINR = num => '₹ ' + Number(num || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const balance = Number(f.balance || 0);
@@ -2643,9 +2662,8 @@
       `- Less Advance Paid: - ${formatINR(advancePaid)}`,
       `- Outstanding Balance Due: ${formatINR(balance)}`,
       `----------------------------------------------------`,
-      `A complete PDF copy (${lastGeneratedPdfFilename}) has been generated and downloaded.`,
       ``,
-      `We hope you enjoyed your stay with us!`,
+      `We hope you enjoy your stay with us!`,
       ``,
       `Warm Regards,`,
       `Front Office & Guest Services`,
@@ -2654,16 +2672,26 @@
     ].filter(l => l !== null);
 
     const mailtoUrl = `mailto:${encodeURIComponent(guestEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyLines.join('\r\n'))}`;
-    window.location.href = mailtoUrl;
+    const mailLink = document.createElement('a');
+    mailLink.href = mailtoUrl;
+    mailLink.style.display = 'none';
+    document.body.appendChild(mailLink);
+    mailLink.click();
+    mailLink.remove();
+
+    if (typeof PmsAlert !== 'undefined') {
+      PmsAlert.toast(guestEmail ? `Opening email draft for ${guestEmail}...` : 'Opening email draft...', 'info');
+    }
   }
 
   async function executeNativeShare() {
     if (!lastGeneratedPdfBlob || !navigator.share) return;
     try {
       const file = new File([lastGeneratedPdfBlob], lastGeneratedPdfFilename, { type: 'application/pdf' });
+      const roomLabel = lastShareRoomLabel || resolveShareRoomLabel(lastGeneratedFolioData, false);
       await navigator.share({
         title: 'Guest Folio & Bill - Hotel Sagar Sonnet',
-        text: `Guest folio and bill breakdown for ${lastGeneratedFolioData?.primary_guest?.name || 'Guest'} (Room ${window.currentActiveRoomData?.room || ''})`,
+        text: `Guest folio and bill breakdown for ${lastGeneratedFolioData?.primary_guest?.name || 'Guest'} (${roomLabel === 'Unassigned' ? 'Room Unassigned' : 'Room ' + roomLabel})`,
         files: [file]
       });
     } catch (e) {
@@ -2677,7 +2705,7 @@
     if (!lastGeneratedFolioData) return;
     const f = lastGeneratedFolioData;
     const pg = f.primary_guest || {};
-    const roomNo = window.currentActiveRoomData?.room || f.room_number || '';
+    const roomNo = lastShareRoomLabel || resolveShareRoomLabel(f, false);
     const formatINR = num => '₹ ' + Number(num || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const balance = Number(f.balance || 0);
 
@@ -2694,19 +2722,104 @@
     }
   }
 
-  function reDownloadPdf() {
+  async function reDownloadPdf() {
     if (!lastGeneratedFolioData) return;
-    handleShareOccupiedRoomDetails();
+    const f = lastGeneratedFolioData;
+    const filename = lastGeneratedPdfFilename || `Hotel_Sagar_Sonnet_Folio_${f.folio_number || f.reserve_id || f.id}.pdf`;
+
+    if (lastGeneratedPdfBlob) {
+      const blobUrl = URL.createObjectURL(lastGeneratedPdfBlob);
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
+      return;
+    }
+
+    if (typeof html2pdf !== 'undefined') {
+      try {
+        if (typeof PmsAlert !== 'undefined') {
+          PmsAlert.toast('Generating PDF bill statement...', 'info');
+        }
+        const blob = await renderShareFolioPdfBlob(f, filename, true);
+        if (blob) lastGeneratedPdfBlob = blob;
+        return;
+      } catch (err) {
+        console.warn('html2pdf download failed, falling back to print:', err);
+      }
+    }
+
+    if (f.id && typeof printFolioInvoiceForBooking === 'function') {
+      printFolioInvoiceForBooking(f.id);
+    }
   }
 
+  function openShareBillPreviewModal() {
+    if (!lastGeneratedFolioData) {
+      if (typeof PmsAlert !== 'undefined') PmsAlert.toast('Bill details not loaded yet.', 'warning');
+      return;
+    }
+    const f = lastGeneratedFolioData;
+    const { html, styles } = buildFolioInvoiceHtml(f);
+    const iframe = document.getElementById('share-bill-preview-iframe');
+    const subEl = document.getElementById('share-preview-subtitle');
+    const roomNo = lastShareRoomLabel || resolveShareRoomLabel(f, false);
+
+    if (subEl) {
+      subEl.textContent = `${f.primary_guest?.name || 'Guest'} • ${roomNo === 'Unassigned' ? 'Room Unassigned' : 'Room ' + roomNo} • Ref: ${f.folio_number || f.reserve_id || f.id}`;
+    }
+    if (iframe) {
+      const doc = iframe.contentWindow.document;
+      doc.open();
+      doc.write('<!' + 'DOCTYPE html><html><' + 'head><meta charset="utf-8"><title>Bill Preview</title><' + 'style>body{padding:16px!important;}' + styles + '</' + 'style></' + 'head><' + 'body>' + html + '</' + 'body></' + 'html>');
+      doc.close();
+      try { iframe.contentWindow.scrollTo(0, 0); } catch (e) {}
+    }
+    openModal('share-bill-preview-modal');
+  }
+
+  function printSharePreviewBill() {
+    const iframe = document.getElementById('share-bill-preview-iframe');
+    if (iframe && iframe.contentWindow) {
+      iframe.contentWindow.focus();
+      iframe.contentWindow.print();
+    }
+  }
+
+  window.openModal = openModal;
+  window.closeModal = closeModal;
   window.printFolioInvoiceForBooking = printFolioInvoiceForBooking;
   window.handleShareOccupiedRoomDetails = handleShareOccupiedRoomDetails;
   window.openShareGuestModal = openShareGuestModal;
+  window.openShareBillPreviewModal = openShareBillPreviewModal;
+  window.printSharePreviewBill = printSharePreviewBill;
   window.executeWhatsAppShare = executeWhatsAppShare;
   window.executeEmailShare = executeEmailShare;
   window.executeNativeShare = executeNativeShare;
   window.copyBillSummaryText = copyBillSummaryText;
   window.reDownloadPdf = reDownloadPdf;
+
+  // Backdrop click and Escape support for Share & Preview modals
+  document.addEventListener('click', function(e) {
+    if (e.target && (e.target.id === 'share-bill-preview-modal' || e.target.id === 'share-guest-modal')) {
+      closeModal(e.target.id);
+    }
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key !== 'Escape') return;
+    const previewModal = document.getElementById('share-bill-preview-modal');
+    if (previewModal && previewModal.classList.contains('open')) {
+      closeModal('share-bill-preview-modal');
+      return;
+    }
+    const shareModal = document.getElementById('share-guest-modal');
+    if (shareModal && shareModal.classList.contains('open')) {
+      closeModal('share-guest-modal');
+    }
+  });
 
   // Master Rooms, Floors, Statuses & Categories JSON Data for Dynamic Front Office Controls
   (function() {
@@ -4692,10 +4805,6 @@
 
           closeModal('reserve-modal');
 
-          if (primaryBookingId && typeof printFolioInvoiceForBooking === 'function') {
-            printFolioInvoiceForBooking(primaryBookingId);
-          }
-
           if (typeof Swal !== 'undefined') {
             const isCheckInSuccess = data.status === 'Checked In';
             Swal.fire({
@@ -4704,12 +4813,20 @@
               html: `<b>Reserve ID:</b> <code class="text-base text-indigo-600 font-bold">${escapeHtml(resId)}</code><br><br>${escapeHtml(data.message)}`,
               confirmButtonColor: '#10b981',
               confirmButtonText: '<i class="fa-solid fa-check"></i> Great',
+              showDenyButton: !!primaryBookingId,
+              denyButtonColor: '#4f46e5',
+              denyButtonText: '<i class="fa-solid fa-share-nodes mr-1"></i> Share (Mail / WhatsApp)',
               heightAuto: false,
               scrollbarPadding: false,
               allowOutsideClick: false,
               allowEscapeKey: false,
             }).then((result) => {
-              window.location.reload();
+              if (result.isDenied && primaryBookingId) {
+                window._reloadAfterShareModalClose = true;
+                handleShareOccupiedRoomDetails(primaryBookingId);
+              } else {
+                window.location.reload();
+              }
             });
           } else if (typeof PmsAlert !== 'undefined') {
             PmsAlert.toast(`Reservation #${resId} confirmed successfully!`, 'success');

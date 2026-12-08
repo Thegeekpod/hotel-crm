@@ -467,6 +467,11 @@ select:not([multiple]):not([size]):not(.select2-hidden-accessible),
     display: flex !important;
 }
 
+.html2pdf__overlay,
+.html2pdf__container {
+    pointer-events: none !important;
+}
+
 .modal-window {
     background-color: #ffffff !important;
     border-radius: 1rem !important;

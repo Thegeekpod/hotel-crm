@@ -2696,21 +2696,26 @@
           roomSessions = data.roomSessions;
         }
 
-        // Show KOT thermal slip modal
-        showKotModal(data.order);
+        // Show KOT thermal slip modal & refresh UI safely (never trigger network error alert after server success)
+        try {
+          if (typeof showKotModal === 'function' && data.order) {
+            showKotModal(data.order);
+          }
 
-        // Reset cart
-        cart = [];
-        renderCart();
-        document.getElementById('order-instructions').value = '';
+          cart = [];
+          renderCart();
+          const instrEl = document.getElementById('order-instructions');
+          if (instrEl) instrEl.value = '';
 
-        // Refresh local session views
-        if (data.table_id) {
-          await refreshTableSessionFromServer(data.table_id);
+          if (data.table_id && typeof refreshTableSessionFromServer === 'function') {
+            await refreshTableSessionFromServer(data.table_id);
+          }
+          if (typeof updateRoomCardsDom === 'function') updateRoomCardsDom();
+          if (typeof renderActiveTableSessionBox === 'function') renderActiveTableSessionBox();
+          if (typeof updateRoomPickerNote === 'function') updateRoomPickerNote();
+        } catch (uiErr) {
+          console.error('Post-order UI update warning:', uiErr);
         }
-        updateRoomCardsDom();
-        renderActiveTableSessionBox();
-        updateRoomPickerNote();
       } else {
         alert(data.message || 'Error posting order.');
       }

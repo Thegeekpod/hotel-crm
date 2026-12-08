@@ -197,104 +197,111 @@
       </form>
     </div>
 
-    <!-- 3. Key Financial & Operational Metric Cards -->
+    <!-- 3. Minimalistic Clickable KPI Cards -->
+    <style>
+      .pos-rep-table { border-collapse: collapse; width: 100%; }
+      .pos-rep-table th, .pos-rep-table td { border: 1px solid #e2e8f0; }
+      .pos-rep-table thead th { background: #f8fafc; color: #475569; }
+      .pos-kpi-card { cursor: pointer; transition: all 0.15s ease; }
+      .pos-kpi-card.kpi-active { border-color: #0f172a; box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.12); }
+    </style>
     <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-3">
       
-      <!-- Total POS Revenue -->
-      <div class="bg-white rounded-2xl border border-emerald-200/90 bg-linear-to-b from-white to-emerald-50/30 p-3.5 shadow-xs flex flex-col justify-between">
-        <div class="flex items-center justify-between text-slate-400">
-          <span class="text-[10px] font-black uppercase tracking-wider text-emerald-800">Net POS Revenue</span>
-          <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-[11px]">
-            <i class="fa-solid fa-indian-rupee-sign"></i>
-          </span>
+      <!-- Total Sales -->
+      <div onclick="onPosKpiClick('all', 'all', 'bill')"
+           class="pos-kpi-card {{ ($orderType === 'all' && $billingType === 'all' && $nature === 'bill') ? 'kpi-active' : '' }} bg-white rounded-xl border border-slate-200 p-3.5 flex flex-col justify-between hover:border-slate-300"
+           title="Click to show Final Bills only">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-600">Total Sales</span>
+          <i class="fa-solid fa-indian-rupee-sign text-emerald-600 text-xs"></i>
         </div>
         <div class="mt-2">
-          <div class="text-xl font-black font-mono text-emerald-700">₹ {{ number_format(round($totalRevenue), 0) }}</div>
-          <div class="text-[10px] font-semibold text-emerald-600/90 mt-0.5">Settled Dining Sales</div>
+          <div class="text-lg font-bold font-mono text-emerald-700">₹ {{ number_format(round($totalRevenue), 0) }}</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">Final Settled Bills</div>
         </div>
       </div>
 
-      <!-- Total Orders Count -->
-      <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-xs flex flex-col justify-between">
-        <div class="flex items-center justify-between text-slate-400">
-          <span class="text-[10px] font-black uppercase tracking-wider text-slate-600">Total Records</span>
-          <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center text-[11px]">
-            <i class="fa-solid fa-receipt"></i>
-          </span>
+      <!-- All Bills & KOTs -->
+      <div onclick="onPosKpiClick('all', 'all', 'all')"
+           class="pos-kpi-card {{ ($orderType === 'all' && $billingType === 'all' && $nature === 'all') ? 'kpi-active' : '' }} bg-white rounded-xl border border-slate-200 p-3.5 flex flex-col justify-between hover:border-slate-300"
+           title="Click to show all Bills &amp; KOTs">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-600">All Records</span>
+          <i class="fa-solid fa-receipt text-slate-500 text-xs"></i>
         </div>
         <div class="mt-2">
-          <div class="text-xl font-black font-mono text-slate-900">{{ number_format($totalOrdersCount) }}</div>
-          <div class="text-[10px] font-semibold text-slate-500 mt-0.5">{{ $masterBillsCount }} Bills • {{ $kotCount }} KOTs</div>
+          <div class="text-lg font-bold font-mono text-slate-900">{{ number_format($totalOrdersCount) }}</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">{{ $masterBillsCount }} Bills • {{ $kotCount }} KOTs</div>
         </div>
       </div>
 
-      <!-- Room Dining Revenue -->
-      <div class="bg-white rounded-2xl border border-indigo-200/80 bg-linear-to-b from-white to-indigo-50/20 p-3.5 shadow-xs flex flex-col justify-between">
-        <div class="flex items-center justify-between text-slate-400">
-          <span class="text-[10px] font-black uppercase tracking-wider text-indigo-800">Room Dining</span>
-          <span class="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center text-[11px]">
-            <i class="fa-solid fa-bell-concierge"></i>
-          </span>
+      <!-- Room Dining Sales -->
+      <div onclick="onPosKpiClick('Room Dining', 'all', 'all')"
+           class="pos-kpi-card {{ $orderType === 'Room Dining' ? 'kpi-active' : '' }} bg-white rounded-xl border border-slate-200 p-3.5 flex flex-col justify-between hover:border-slate-300"
+           title="Click to filter Room Dining orders">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-600">Room Dining</span>
+          <i class="fa-solid fa-bell-concierge text-indigo-600 text-xs"></i>
         </div>
         <div class="mt-2">
-          <div class="text-xl font-black font-mono text-indigo-700">₹ {{ number_format(round($roomDiningRevenue), 0) }}</div>
-          <div class="text-[10px] font-semibold text-indigo-600 mt-0.5">{{ $roomDiningCount }} Room Orders</div>
+          <div class="text-lg font-bold font-mono text-indigo-700">₹ {{ number_format(round($roomDiningRevenue), 0) }}</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">{{ $roomDiningCount }} Room Orders</div>
         </div>
       </div>
 
-      <!-- Table Dine-in Revenue -->
-      <div class="bg-white rounded-2xl border border-purple-200/80 bg-linear-to-b from-white to-purple-50/20 p-3.5 shadow-xs flex flex-col justify-between">
-        <div class="flex items-center justify-between text-slate-400">
-          <span class="text-[10px] font-black uppercase tracking-wider text-purple-800">Table Dine-in</span>
-          <span class="w-6 h-6 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center text-[11px]">
-            <i class="fa-solid fa-chair"></i>
-          </span>
+      <!-- Table Dine-In Sales -->
+      <div onclick="onPosKpiClick('Table Dine-in', 'all', 'all')"
+           class="pos-kpi-card {{ $orderType === 'Table Dine-in' ? 'kpi-active' : '' }} bg-white rounded-xl border border-slate-200 p-3.5 flex flex-col justify-between hover:border-slate-300"
+           title="Click to filter Table Dine-In orders">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-600">Table Dine-In</span>
+          <i class="fa-solid fa-chair text-purple-600 text-xs"></i>
         </div>
         <div class="mt-2">
-          <div class="text-xl font-black font-mono text-purple-700">₹ {{ number_format(round($tableDineInRevenue), 0) }}</div>
-          <div class="text-[10px] font-semibold text-purple-600 mt-0.5">{{ $tableDineInCount }} Table Bills</div>
+          <div class="text-lg font-bold font-mono text-purple-700">₹ {{ number_format(round($tableDineInRevenue), 0) }}</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">{{ $tableDineInCount }} Table Bills</div>
         </div>
       </div>
 
-      <!-- Takeaway Revenue -->
-      <div class="bg-white rounded-2xl border border-cyan-200/80 bg-linear-to-b from-white to-cyan-50/20 p-3.5 shadow-xs flex flex-col justify-between">
-        <div class="flex items-center justify-between text-slate-400">
-          <span class="text-[10px] font-black uppercase tracking-wider text-cyan-800">Takeaway Sales</span>
-          <span class="w-6 h-6 rounded-lg bg-cyan-100 text-cyan-700 flex items-center justify-center text-[11px]">
-            <i class="fa-solid fa-bag-shopping"></i>
-          </span>
+      <!-- Takeaway Sales -->
+      <div onclick="onPosKpiClick('Takeaway', 'all', 'all')"
+           class="pos-kpi-card {{ $orderType === 'Takeaway' ? 'kpi-active' : '' }} bg-white rounded-xl border border-slate-200 p-3.5 flex flex-col justify-between hover:border-slate-300"
+           title="Click to filter Takeaway orders">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-600">Takeaway Sales</span>
+          <i class="fa-solid fa-bag-shopping text-cyan-600 text-xs"></i>
         </div>
         <div class="mt-2">
-          <div class="text-xl font-black font-mono text-cyan-700">₹ {{ number_format(round($takeawayRevenue), 0) }}</div>
-          <div class="text-[10px] font-semibold text-cyan-600 mt-0.5">{{ $takeawayCount }} Parcels</div>
+          <div class="text-lg font-bold font-mono text-cyan-700">₹ {{ number_format(round($takeawayRevenue), 0) }}</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">{{ $takeawayCount }} Parcels</div>
         </div>
       </div>
 
-      <!-- Room Folio Ledger Total -->
-      <div class="bg-white rounded-2xl border border-blue-200/80 bg-linear-to-b from-white to-blue-50/20 p-3.5 shadow-xs flex flex-col justify-between">
-        <div class="flex items-center justify-between text-slate-400">
-          <span class="text-[10px] font-black uppercase tracking-wider text-blue-800">Room Folio Debits</span>
-          <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center text-[11px]">
-            <i class="fa-solid fa-door-closed"></i>
-          </span>
+      <!-- Room Folio Charges -->
+      <div onclick="onPosKpiClick('all', 'Charged to Room Folio', 'all')"
+           class="pos-kpi-card {{ $billingType === 'Charged to Room Folio' ? 'kpi-active' : '' }} bg-white rounded-xl border border-slate-200 p-3.5 flex flex-col justify-between hover:border-slate-300"
+           title="Click to filter orders Charged to Room Folio">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-600">Room Folio</span>
+          <i class="fa-solid fa-door-closed text-blue-600 text-xs"></i>
         </div>
         <div class="mt-2">
-          <div class="text-xl font-black font-mono text-blue-700">₹ {{ number_format(round($roomFolioRevenue), 0) }}</div>
-          <div class="text-[10px] font-semibold text-blue-600 mt-0.5">Charged to Folio</div>
+          <div class="text-lg font-bold font-mono text-blue-700">₹ {{ number_format(round($roomFolioRevenue), 0) }}</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">Charged to Room</div>
         </div>
       </div>
 
       <!-- GST & Discounts -->
-      <div class="bg-white rounded-2xl border border-amber-200/80 bg-linear-to-b from-white to-amber-50/20 p-3.5 shadow-xs flex flex-col justify-between">
-        <div class="flex items-center justify-between text-slate-400">
-          <span class="text-[10px] font-black uppercase tracking-wider text-amber-800">Taxes &amp; Disc</span>
-          <span class="w-6 h-6 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-[11px]">
-            <i class="fa-solid fa-tags"></i>
-          </span>
+      <div onclick="switchReportTab('payments')"
+           class="pos-kpi-card bg-white rounded-xl border border-slate-200 p-3.5 flex flex-col justify-between hover:border-slate-300"
+           title="Click to view Payment &amp; Tax Breakdown">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-600">GST &amp; Discount</span>
+          <i class="fa-solid fa-tags text-amber-600 text-xs"></i>
         </div>
         <div class="mt-2">
-          <div class="text-base font-black font-mono text-amber-800">₹ {{ number_format(round($totalTax), 0) }}</div>
-          <div class="text-[10px] font-semibold text-amber-700 mt-0.5">GST | Disc: ₹ {{ number_format(round($totalDiscounts), 0) }}</div>
+          <div class="text-base font-bold font-mono text-amber-700">₹ {{ number_format(round($totalTax), 0) }}</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">Disc: ₹ {{ number_format(round($totalDiscounts), 0) }}</div>
         </div>
       </div>
 
@@ -351,31 +358,34 @@
       <!-- TAB 1: Orders Ledger -->
       <div id="report-content-orders" class="report-tab-content p-4 sm:p-5">
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse min-w-[950px]" id="pos-reports-orders-table">
+          <table class="pos-rep-table min-w-[950px] text-left" id="pos-reports-orders-table">
             <thead>
-              <tr class="border-b border-slate-200 text-[11px] font-black uppercase text-slate-500 tracking-wider bg-slate-50/50">
-                <th class="py-3 px-3">Order / KOT #</th>
-                <th class="py-3 px-3">Date &amp; Time</th>
-                <th class="py-3 px-3">Type &amp; Nature</th>
-                <th class="py-3 px-3">Location / Room</th>
-                <th class="py-3 px-3">Customer / Guest</th>
-                <th class="py-3 px-3">Items Summary</th>
-                <th class="py-3 px-3 text-right">Subtotal</th>
-                <th class="py-3 px-3 text-right">Discount</th>
-                <th class="py-3 px-3 text-right">GST</th>
-                <th class="py-3 px-3 text-right">Grand Total</th>
-                <th class="py-3 px-3">Billing Mode</th>
-                <th class="py-3 px-3 text-center">Action</th>
+              <tr class="text-[11px] font-bold uppercase text-slate-600 tracking-wider">
+                <th class="py-2.5 px-3 text-center w-11">SL</th>
+                <th class="py-2.5 px-3">Bill / KOT #</th>
+                <th class="py-2.5 px-3">Date &amp; Time</th>
+                <th class="py-2.5 px-3">Order Type</th>
+                <th class="py-2.5 px-3">Table / Room</th>
+                <th class="py-2.5 px-3">Guest Name</th>
+                <th class="py-2.5 px-3">Items</th>
+                <th class="py-2.5 px-3 text-right">Subtotal</th>
+                <th class="py-2.5 px-3 text-right">Discount</th>
+                <th class="py-2.5 px-3 text-right">GST</th>
+                <th class="py-2.5 px-3 text-right">Total Amount</th>
+                <th class="py-2.5 px-3">Payment Status</th>
+                <th class="py-2.5 px-3 text-center">Action</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-100 text-xs">
+            <tbody class="text-xs">
               @forelse($orders as $ord)
                 @php
                   $isKot = (bool)$ord->is_kot;
                   $guestName = $ord->customer_name ?: ($ord->booking?->guest?->name ?? 'Direct Walk-in');
                   $itemsCount = $ord->items->sum('quantity');
+                  $slNo = method_exists($orders, 'currentPage') ? (($orders->currentPage() - 1) * $orders->perPage() + $loop->iteration) : $loop->iteration;
                 @endphp
                 <tr class="hover:bg-slate-50/70 transition-colors">
+                  <td class="py-2.5 px-3 text-center font-mono font-bold text-slate-500 text-[11px]">{{ $slNo }}</td>
                   <!-- Order Number -->
                   <td class="py-3 px-3 font-mono font-bold text-slate-900 whitespace-nowrap">
                     {{ $ord->order_number ?: $ord->kot_number }}
@@ -509,7 +519,7 @@
                 </tr>
               @empty
                 <tr>
-                  <td colspan="12" class="py-12 text-center text-slate-400">
+                  <td colspan="13" class="py-12 text-center text-slate-400">
                     <i class="fa-solid fa-receipt text-3xl mb-2 text-slate-300 block"></i>
                     <p class="font-bold text-slate-600">No POS orders match your filter criteria.</p>
                     <p class="text-xs text-slate-400 mt-1">Try broadening your date range, table, or room filters above.</p>
@@ -544,7 +554,7 @@
         </div>
 
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse min-w-[700px]">
+          <table class="pos-rep-table text-left min-w-[700px]">
             <thead>
               <tr class="border-b border-slate-200 text-[11px] font-black uppercase text-slate-500 tracking-wider bg-slate-50/50">
                 <th class="py-3 px-3 w-16 text-center">Rank</th>
@@ -621,7 +631,7 @@
         </div>
 
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse min-w-[650px]">
+          <table class="pos-rep-table text-left min-w-[650px]">
             <thead>
               <tr class="border-b border-slate-200 text-[11px] font-black uppercase text-slate-500 tracking-wider bg-slate-50/50">
                 <th class="py-3 px-3">Table Identifier</th>
@@ -685,7 +695,7 @@
         </div>
 
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse min-w-[650px]">
+          <table class="pos-rep-table text-left min-w-[650px]">
             <thead>
               <tr class="border-b border-slate-200 text-[11px] font-black uppercase text-slate-500 tracking-wider bg-slate-50/50">
                 <th class="py-3 px-3">Room Number</th>
@@ -744,7 +754,7 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <!-- Table -->
           <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
+            <table class="pos-rep-table text-left">
               <thead>
                 <tr class="border-b border-slate-200 text-[11px] font-black uppercase text-slate-500 tracking-wider bg-slate-50/50">
                   <th class="py-3 px-3">Billing Mode</th>
@@ -867,6 +877,18 @@
 @push('scripts')
 <script>
   // Tab Switcher
+  function onPosKpiClick(orderType, billingType, nature) {
+    const form = document.getElementById('pos-reports-filter-form');
+    if (!form) return;
+    const ot = form.querySelector('select[name="order_type"]');
+    const bt = form.querySelector('select[name="billing_type"]');
+    const nt = form.querySelector('select[name="nature"]');
+    if (ot && orderType !== undefined) ot.value = orderType;
+    if (bt && billingType !== undefined) bt.value = billingType;
+    if (nt && nature !== undefined) nt.value = nature;
+    form.submit();
+  }
+
   function switchReportTab(tabKey) {
     const tabs = ['orders', 'dishes', 'tables', 'rooms', 'payments'];
     tabs.forEach(t => {

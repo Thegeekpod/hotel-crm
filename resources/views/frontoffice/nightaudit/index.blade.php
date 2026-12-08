@@ -68,6 +68,10 @@
         <i class="fa-solid fa-file-pdf text-rose-600"></i> Print / PDF Report
       </button>
 
+      <a href="{{ route('frontoffice.nightaudit', ['date' => $selectedDate, 'export' => 'excel']) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold shadow-xs transition-all" title="Export Night Audit to Excel">
+        <i class="fa-solid fa-file-excel text-emerald-600"></i> Export Excel
+      </a>
+
       @if($isToday)
         @if($existingAudit)
           <button type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-700 text-xs font-bold shadow-2xs cursor-default" title="Audit is completed at {{ $existingAudit->completed_at ? $existingAudit->completed_at->format('h:i A') : '' }}">

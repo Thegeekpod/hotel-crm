@@ -61,11 +61,8 @@
           <a href="{{ route('pos.food-settlement') }}" class="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-xs cursor-pointer">
             <i class="fa-solid fa-file-invoice-dollar text-amber-600"></i> Food Settlement
           </a>
-          <button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-xs cursor-pointer">
-            <i class="fa-solid fa-print text-slate-500"></i> Print Report
-          </button>
-          <a href="{{ request()->fullUrlWithQuery(['export' => 'csv']) }}" class="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-xs cursor-pointer">
-            <i class="fa-solid fa-file-csv text-emerald-600"></i> Export CSV
+          <a href="{{ request()->fullUrlWithQuery(['export' => 'excel']) }}" class="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition-all shadow-xs cursor-pointer" title="Export current view to Excel">
+            <i class="fa-solid fa-file-excel text-emerald-600"></i> Export Excel
           </a>
         </div>
       </div>

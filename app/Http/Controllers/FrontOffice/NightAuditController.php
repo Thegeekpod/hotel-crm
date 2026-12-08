@@ -435,6 +435,148 @@ class NightAuditController extends Controller
         $inwardStockMovements = $inwardStockQuery->get();
         $totalInwardAmount = (float)$inwardStockMovements->sum('total_cost');
 
+        if ($request->query('export') === 'excel') {
+            $isAll = $request->query('scope') === 'all';
+
+            if ($isAll) {
+                $allAudits = NightAudit::orderBy('audit_date', 'desc')->get();
+                $allPayments = Payment::with(['guest.title', 'booking.room', 'paymentMode'])->orderBy('id', 'desc')->get();
+
+                $auditRows = $allAudits->map(fn ($a) => [
+                    $a->audit_date ? Carbon::parse($a->audit_date)->format('d M Y') : '-',
+                    $a->auditor_name ?: 'Auditor',
+                    (int) ($a->total_rooms ?? 0),
+                    (int) ($a->occupied_rooms ?? 0),
+                    (float) ($a->occupancy_rate ?? 0),
+                    (float) ($a->room_revenue ?? 0),
+                    (float) ($a->food_revenue ?? 0),
+                    (float) ($a->tax_amount ?? 0),
+                    (float) ($a->discount_amount ?? 0),
+                    (float) ($a->total_revenue ?? 0),
+                    (float) ($a->total_payments ?? 0),
+                    $a->status ?? 'Completed',
+                    $a->completed_at ? Carbon::parse($a->completed_at)->format('d M Y, h:i A') : '-',
+                ])->all();
+
+                $payRows = $allPayments->map(fn ($p) => [
+                    $p->payment_date ? Carbon::parse($p->payment_date)->format('d M Y') : ($p->created_at ? $p->created_at->format('d M Y') : '-'),
+                    $p->booking?->reserve_id ?: ('#BK-' . ($p->booking_id ?? $p->id)),
+                    $p->guest?->guest_name ? (($p->guest->title?->name ? $p->guest->title->name . ' ' : '') . $p->guest->guest_name) : 'Guest',
+                    $p->booking?->room?->room_number ? ('R' . $p->booking->room->room_number) : '-',
+                    $p->payment_type ?: 'Payment',
+                    $p->paymentMode?->name ?? 'Cash',
+                    (float) $p->amount,
+                    $p->payment_remarks ?: '-',
+                ])->all();
+
+                return \App\Support\ExcelExportHelper::downloadXls(
+                    'night_audit_all_' . date('Ymd_His') . '.xls',
+                    'HOTEL SAGAR SONNET - NIGHT AUDIT HISTORY (ALL)',
+                    'Scope: All Completed Night Audits & Payment History',
+                    [
+                        [
+                            'heading' => '1. Completed Night Audits History',
+                            'headers' => ['Audit Date', 'Auditor', 'Total Rooms', 'Occupied', 'Occupancy %', 'Room Revenue', 'Food Revenue', 'Tax', 'Discount', 'Total Revenue', 'Total Payments', 'Status', 'Completed At'],
+                            'rows' => $auditRows,
+                        ],
+                        [
+                            'heading' => '2. All Front Office Payments',
+                            'headers' => ['Date', 'Booking #', 'Guest', 'Room', 'Type', 'Mode', 'Amount (INR)', 'Remarks'],
+                            'rows' => $payRows,
+                        ],
+                    ]
+                );
+            }
+
+            $summaryRows = [
+                ['Audit Date', Carbon::parse($selectedDate)->format('d M Y')],
+                ['Audit Status', $existingAudit ? 'Completed' : 'Pending'],
+                ['Total Rooms', (int) $totalRoomsCount],
+                ['Occupied Rooms', (int) $occupiedRoomsCount],
+                ['Vacant Rooms', (int) $vacantRoomsCount],
+                ['Occupancy Rate (%)', (float) $occupancyRate],
+                ['ADR (Average Daily Rate)', (float) $adr],
+                ['RevPAR', (float) $revpar],
+                ['Daily Room Revenue (INR)', (float) $dailyRoomRevenue],
+                ['Daily Food Revenue (INR)', (float) $dailyFoodRevenue],
+                ['Daily Tax Amount (INR)', (float) $dailyTaxAmount],
+                ['Daily Discount Amount (INR)', (float) $dailyDiscountAmount],
+                ['Total Daily Revenue (INR)', (float) $totalDailyRevenue],
+                ['Total Payments Collected (INR)', (float) $totalPayments],
+                ['Cash Collection (INR)', (float) $cashCollection],
+                ['UPI Collection (INR)', (float) $upiCollection],
+                ['Card Collection (INR)', (float) $cardCollection],
+                ['Bank Collection (INR)', (float) $bankCollection],
+                ['Other Collection (INR)', (float) $otherCollection],
+                ['Kitchen Inward Stock Cost (INR)', (float) $totalInwardAmount],
+            ];
+
+            $ledgerRows = array_map(fn ($bl) => [
+                $bl['booking_number'] ?? '-',
+                $bl['folio_number'] ?? '-',
+                $bl['guest_name'] ?? 'Guest',
+                $bl['room_number'] ?? '-',
+                $bl['checkin_date'] ?? '-',
+                $bl['checkout_date'] ?? '-',
+                $bl['status'] ?? '-',
+                (float) ($bl['room_charges'] ?? 0),
+                (float) ($bl['food_charges'] ?? 0),
+                (float) ($bl['extra_services_only_charges'] ?? 0),
+                (float) ($bl['grand_total_bill'] ?? 0),
+                (float) ($bl['paid_amount'] ?? 0),
+                (float) ($bl['remaining_amount'] ?? 0),
+            ], $bookingLedgers);
+
+            $payRows = $paymentsList->map(fn ($p) => [
+                $p->created_at ? $p->created_at->format('d M Y, h:i A') : '-',
+                $p->booking?->reserve_id ?: ('#BK-' . ($p->booking_id ?? $p->id)),
+                $p->guest?->guest_name ? (($p->guest->title?->name ? $p->guest->title->name . ' ' : '') . $p->guest->guest_name) : 'Guest',
+                $p->booking?->room?->room_number ? ('R' . $p->booking->room->room_number) : '-',
+                $p->payment_type ?: 'Payment',
+                $p->paymentMode?->name ?? 'Cash',
+                (float) $p->amount,
+                $p->payment_remarks ?: '-',
+            ])->all();
+
+            $inwardRows = $inwardStockMovements->map(fn ($sm) => [
+                $sm->created_at ? $sm->created_at->format('d M Y, h:i A') : '-',
+                $sm->posItem?->name ?? ($sm->item?->name ?? 'Ingredient'),
+                (int) $sm->quantity,
+                (float) ($sm->unit_cost ?? 0),
+                (float) ($sm->total_cost ?? 0),
+                $sm->reference_no ?: '-',
+                $sm->remarks ?: '-',
+            ])->all();
+
+            return \App\Support\ExcelExportHelper::downloadXls(
+                "night_audit_{$selectedDate}.xls",
+                'HOTEL SAGAR SONNET - NIGHT AUDIT REPORT',
+                'Audit Date: ' . Carbon::parse($selectedDate)->format('d M Y'),
+                [
+                    [
+                        'heading' => '1. Night Audit Summary & Revenue',
+                        'headers' => ['Metric', 'Value'],
+                        'rows' => $summaryRows,
+                    ],
+                    [
+                        'heading' => '2. Guest & Room Ledgers',
+                        'headers' => ['Booking #', 'Folio #', 'Guest', 'Room', 'Check-In', 'Check-Out', 'Status', 'Room Charges', 'Food Charges', 'Extra Services', 'Grand Bill', 'Paid', 'Due'],
+                        'rows' => $ledgerRows,
+                    ],
+                    [
+                        'heading' => '3. Payments Collected on ' . Carbon::parse($selectedDate)->format('d M Y'),
+                        'headers' => ['Time', 'Booking #', 'Guest', 'Room', 'Type', 'Mode', 'Amount (INR)', 'Remarks'],
+                        'rows' => $payRows,
+                    ],
+                    [
+                        'heading' => '4. Kitchen Stock Inward Purchases',
+                        'headers' => ['Time', 'Item', 'Qty', 'Unit Cost', 'Total Cost', 'Ref #', 'Remarks'],
+                        'rows' => $inwardRows,
+                    ],
+                ]
+            );
+        }
+
         return view('frontoffice.nightaudit.index', compact(
             'selectedDate',
             'today',

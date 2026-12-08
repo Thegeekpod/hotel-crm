@@ -14,6 +14,7 @@ use App\Models\PosItem;
 use App\Models\StoreMovement;
 use App\Models\RoomServiceOrder;
 use App\Services\FoodAdvanceService;
+use App\Support\ExcelExportHelper;
 
 class AccountsController extends Controller
 {
@@ -22,6 +23,14 @@ class AccountsController extends Controller
      * Integrates Front Office, POS Restaurant Sales, and Stores/Procurement.
      */
     public function index(Request $request)
+    {
+        return view('accounts.index', $this->buildAccountsData($request));
+    }
+
+    /**
+     * Build Accounts report dataset for both view and Excel export.
+     */
+    protected function buildAccountsData(Request $request): array
     {
         $filterType = $request->input('date_filter', 'today');
         $search = trim($request->input('search', ''));
@@ -248,6 +257,7 @@ class AccountsController extends Controller
         // ==========================================
         $posQuery = PosOrder::with(['items', 'room', 'booking.guest'])
             ->whereBetween('created_at', [$startDate, $endDate])
+            ->where('is_kot', false)
             ->where('status', '!=', 'Cancelled');
 
         if ($search) {
@@ -423,7 +433,7 @@ class AccountsController extends Controller
         // Sort unified receipts by timestamp descending
         usort($unifiedReceipts, fn($a, $b) => $b['timestamp'] <=> $a['timestamp']);
 
-        return view('accounts.index', compact(
+        return compact(
             'filterType',
             'filterLabel',
             'startDate',
@@ -476,18 +486,109 @@ class AccountsController extends Controller
             'consolidatedBank',
             'consolidatedOther',
             'unifiedReceipts'
-        ));
+        );
     }
 
     /**
-     * Export / Print Friendly Raw JSON data for Accounts module
+     * Export Accounts Summary & Ledgers to Excel (.xls) — filter-wise or all-time.
      */
     public function export(Request $request)
     {
-        return response()->json([
-            'success' => true,
-            'message' => 'Accounts export ready',
-        ]);
+        $isAll = $request->query('scope') === 'all';
+        $targetReq = $isAll ? new Request(['date_filter' => 'all', 'search' => '']) : $request;
+        $d = $this->buildAccountsData($targetReq);
+
+        $sections = [
+            [
+                'heading' => '1. Accounts Overview & Cash Summary',
+                'headers' => ['Metric', 'Details', 'Amount (INR)'],
+                'rows' => [
+                    ['Money Collected (Cash/UPI/Card/Bank)', 'Rooms + Direct POS', (float) $d['totalRealizedCollections']],
+                    ['Room & Stay Bills', count($d['foBookingsLedger']) . ' Bookings', (float) $d['foTotalGrossBill']],
+                    ['Pending Guest Dues', 'Unpaid Folio Balance', (float) $d['foTotalReceivables']],
+                    ['Food & POS Sales', count($d['posOrdersList']) . ' Orders', (float) $d['posGrossSales']],
+                    ['Kitchen Purchases', $d['storeInwardCount'] . ' Stock Entries', (float) $d['storeTotalPurchases']],
+                    ['Net Cash Balance', 'Collected - Kitchen Purchases', (float) $d['netOperatingPosition']],
+                    ['Cash Received', 'Front Desk + POS', (float) $d['consolidatedCash']],
+                    ['UPI / QR Received', 'GPay / PhonePe / Paytm', (float) $d['consolidatedUpi']],
+                    ['Card Swipe Received', 'Debit / Credit Card', (float) $d['consolidatedCard']],
+                    ['Bank Transfer Received', 'NEFT / RTGS / IMPS', (float) $d['consolidatedBank']],
+                    ['Other Modes Received', 'Other', (float) $d['consolidatedOther']],
+                ],
+            ],
+            [
+                'heading' => '2. Room Bookings & Guest Bills',
+                'headers' => ['Booking #', 'Folio #', 'Guest', 'Mobile', 'Room', 'Check-In', 'Check-Out', 'Status', 'Room Charges', 'Extra/Food Folio', 'Grand Bill', 'Paid', 'Due Balance'],
+                'rows' => array_map(fn ($r) => [
+                    $r['booking_number'],
+                    $r['folio_number'],
+                    $r['guest_name'],
+                    $r['mobile'],
+                    $r['room_number'],
+                    $r['checkin_date'],
+                    $r['checkout_date'],
+                    $r['status'],
+                    (float) ($r['room_charges'] ?? 0),
+                    (float) ($r['extra_charged'] ?? 0),
+                    (float) ($r['grand_bill'] ?? ($r['room_charges'] + $r['extra_charged'])),
+                    (float) ($r['paid'] ?? 0),
+                    (float) ($r['remaining'] ?? 0),
+                ], $d['foBookingsLedger']),
+            ],
+            [
+                'heading' => '3. Restaurant & Room Food Orders',
+                'headers' => ['Order / Bill #', 'Date & Time', 'Type', 'Table / Room', 'Guest', 'Items', 'Qty', 'Subtotal', 'GST', 'Total', 'Billing Mode', 'Payment Status'],
+                'rows' => array_map(fn ($o) => [
+                    $o['order_number'] ?? '-',
+                    $o['created_at'] ?? '-',
+                    $o['order_type'] ?? '-',
+                    ($o['table_number'] ?? '') ?: ($o['room_number'] ?? '-'),
+                    $o['customer_name'] ?? 'Guest',
+                    $o['items_summary'] ?? '-',
+                    (int) ($o['total_plates'] ?? 0),
+                    (float) ($o['subtotal'] ?? 0),
+                    (float) ($o['tax_amount'] ?? 0),
+                    (float) ($o['total_amount'] ?? 0),
+                    $o['billing_type'] ?? '-',
+                    $o['payment_status'] ?? '-',
+                ], $d['posOrdersList']),
+            ],
+            [
+                'heading' => '4. Kitchen Stock & Purchase Expenses',
+                'headers' => ['Date & Time', 'Type', 'Item', 'Category', 'Qty', 'Unit Cost', 'Total Cost', 'Ref #', 'Department', 'Remarks'],
+                'rows' => array_map(fn ($m) => [
+                    $m['created_at'],
+                    $m['type'],
+                    $m['item_name'],
+                    $m['category'],
+                    (int) $m['quantity'],
+                    (float) ($m['unit_cost'] ?? 0),
+                    (float) ($m['total_cost'] ?? 0),
+                    $m['reference_no'],
+                    $m['department'],
+                    $m['remarks'],
+                ], $d['storeMovementsList']),
+            ],
+            [
+                'heading' => '5. All Payment Receipts',
+                'headers' => ['Date & Time', 'Source', 'Ref #', 'Guest / Party', 'Mode', 'Category', 'Flow', 'Amount'],
+                'rows' => array_map(fn ($rec) => [
+                    $rec['date_time'],
+                    $rec['type'],
+                    $rec['ref_no'],
+                    $rec['party'],
+                    $rec['mode'],
+                    $rec['category'],
+                    $rec['is_inflow'] ? 'Inflow (+)' : 'Expense (-)',
+                    (float) $rec['amount'],
+                ], $d['unifiedReceipts']),
+            ],
+        ];
+
+        $slug = $isAll ? 'all_time' : ($d['filterType'] . '_' . $d['startDate']->format('Ymd'));
+        $subtitle = 'Period: ' . $d['filterLabel'] . (!empty($d['search']) ? ' | Search: ' . $d['search'] : '');
+
+        return ExcelExportHelper::downloadXls("accounts_summary_{$slug}.xls", 'HOTEL SAGAR SONNET - ACCOUNTS SUMMARY', $subtitle, $sections);
     }
 }
 

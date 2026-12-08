@@ -14,10 +14,10 @@
           <span class="w-8 h-8 rounded-xl bg-indigo-50 border border-indigo-200/60 flex items-center justify-center text-indigo-600 shadow-xs">
             <i class="fa-solid fa-file-invoice-dollar text-sm"></i>
           </span>
-          <span>Accounts &amp; Financial Master Ledger</span>
+          <span>Accounts Summary</span>
         </h1>
         <p class="text-xs text-slate-500 font-medium mt-1">
-          Audited Real-time Reconciliations: Front Office &bull; Kitchen Stores &bull; POS Dining
+          Simple view of money collected, room &amp; food bills, and kitchen expenses
         </p>
       </div>
 
@@ -64,11 +64,16 @@
         <input type="text" name="search" value="{{ $search }}" placeholder="Search guest, order, vendor..."
                class="h-9.5 pl-8 pr-3 text-xs font-medium rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-indigo-500 w-full">
       </div>
-      <div class="flex items-center gap-2 ml-auto">
+      <div class="flex items-center gap-2 ml-auto flex-wrap">
         <button type="submit"
                 class="inline-flex items-center gap-1.5 h-9.5 px-4 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition-all shadow-xs cursor-pointer">
           <i class="fa-solid fa-filter"></i> Apply Filter
         </button>
+        <a href="{{ route('accounts.export', request()->query()) }}"
+           class="inline-flex items-center gap-1.5 h-9.5 px-3.5 text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition-all shadow-xs"
+           title="Export current view to Excel">
+          <i class="fa-solid fa-file-excel text-emerald-600"></i> Export Excel
+        </a>
         <button type="button" onclick="window.print()"
                 class="inline-flex items-center gap-1.5 h-9.5 px-4 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-xs cursor-pointer">
           <i class="fa-solid fa-print"></i> Print Ledger
@@ -81,99 +86,111 @@
   <div class="flex flex-wrap items-center justify-between gap-3 px-1">
     <div class="flex items-center gap-2 text-xs font-semibold text-slate-600 flex-wrap">
       <i class="fa-regular fa-calendar-check text-indigo-500"></i>
-      <span>Active Accounting Period:</span>
+      <span>Showing Period:</span>
       <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80">{{ $filterLabel }}</span>
       @if($search)
-        <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200/80">Keyword: "{{ $search }}"</span>
-        <a href="{{ route('accounts.index', ['date_filter' => $filterType]) }}" class="text-xs font-bold text-rose-600 hover:text-rose-700 hover:underline">Clear Search &times;</a>
+        <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200/80">Search: "{{ $search }}"</span>
+        <a href="{{ route('accounts.index', ['date_filter' => $filterType]) }}" class="text-xs font-bold text-rose-600 hover:text-rose-700 hover:underline">Clear &times;</a>
       @endif
-    </div>
-    <div class="text-xs font-medium text-slate-500">
-      Hotel Sagar Sonnet &bull; Main Luxury Wing PMS Audit
     </div>
   </div>
 
   <!-- 2. Top 5 Key Performance Stat Cards -->
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
     
-    <!-- 1. Total Direct Collections -->
-    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4 flex flex-col justify-between">
-      <div class="flex items-center justify-between">
-        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Inflow Collected</span>
-        <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs">
+    <!-- 1. Cash & Payments Received -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs p-4 flex flex-col justify-between">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span class="text-xs font-bold text-slate-700 block">Money Collected</span>
+          <span class="text-[10.5px] text-slate-400 font-medium">Actual cash, UPI &amp; card received</span>
+        </div>
+        <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs shrink-0">
           <i class="fa-solid fa-cash-register"></i>
         </span>
       </div>
-      <div class="text-xl font-black font-mono text-slate-900 mt-2">
+      <div class="text-xl font-black font-mono text-slate-900 mt-2.5">
         ₹ {{ number_format($totalRealizedCollections, 2) }}
       </div>
       <div class="text-[11px] text-slate-500 font-medium flex items-center gap-1.5 mt-2 pt-2 border-t border-slate-100">
         <i class="fa-solid fa-circle-check text-emerald-500"></i>
-        <span class="truncate">FO (₹{{ number_format($foTotalPayments, 0) }}) + POS (₹{{ number_format($posDirectSales, 0) }})</span>
+        <span class="truncate">Rooms ₹{{ number_format($foTotalPayments, 0) }} + POS ₹{{ number_format($posDirectSales, 0) }}</span>
       </div>
     </div>
 
-    <!-- 2. Front Office Revenue -->
-    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4 flex flex-col justify-between">
-      <div class="flex items-center justify-between">
-        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">FO Gross Bill</span>
-        <span class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xs">
+    <!-- 2. Total Room Bills -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs p-4 flex flex-col justify-between">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span class="text-xs font-bold text-slate-700 block">Room &amp; Stay Bills</span>
+          <span class="text-[10.5px] text-slate-400 font-medium">Total billed across bookings</span>
+        </div>
+        <span class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xs shrink-0">
           <i class="fa-solid fa-hotel"></i>
         </span>
       </div>
-      <div class="text-xl font-black font-mono text-slate-900 mt-2">
+      <div class="text-xl font-black font-mono text-slate-900 mt-2.5">
         ₹ {{ number_format($foTotalGrossBill, 2) }}
       </div>
       <div class="text-[11px] text-slate-500 font-medium mt-2 pt-2 border-t border-slate-100 truncate">
-        {{ count($foBookingsLedger) }} Booking(s) &bull; Due: ₹{{ number_format($foTotalReceivables, 0) }}
+        {{ count($foBookingsLedger) }} Booking(s) &bull; Pending: ₹{{ number_format($foTotalReceivables, 0) }}
       </div>
     </div>
 
-    <!-- 3. POS Dining Gross Sales -->
-    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4 flex flex-col justify-between">
-      <div class="flex items-center justify-between">
-        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Restaurant POS Sales</span>
-        <span class="w-8 h-8 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center text-xs">
+    <!-- 3. Restaurant & Food Sales -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs p-4 flex flex-col justify-between">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span class="text-xs font-bold text-slate-700 block">Food &amp; POS Sales</span>
+          <span class="text-[10.5px] text-slate-400 font-medium">Room dining, tables &amp; takeaway</span>
+        </div>
+        <span class="w-8 h-8 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center text-xs shrink-0">
           <i class="fa-solid fa-utensils"></i>
         </span>
       </div>
-      <div class="text-xl font-black font-mono text-slate-900 mt-2">
+      <div class="text-xl font-black font-mono text-slate-900 mt-2.5">
         ₹ {{ number_format($posGrossSales, 2) }}
       </div>
       <div class="text-[11px] text-slate-500 font-medium mt-2 pt-2 border-t border-slate-100 truncate">
-        {{ count($posOrdersList) }} Orders &bull; Direct: ₹{{ number_format($posDirectSales, 0) }}
+        {{ count($posOrdersList) }} Order(s) &bull; Paid Direct: ₹{{ number_format($posDirectSales, 0) }}
       </div>
     </div>
 
-    <!-- 4. Kitchen Stores Procurements (Expense) -->
-    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4 flex flex-col justify-between">
-      <div class="flex items-center justify-between">
-        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Procurement Cost</span>
-        <span class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-xs">
+    <!-- 4. Kitchen Purchase Cost -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs p-4 flex flex-col justify-between">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span class="text-xs font-bold text-slate-700 block">Kitchen Purchases</span>
+          <span class="text-[10.5px] text-slate-400 font-medium">Raw material &amp; store spend</span>
+        </div>
+        <span class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-xs shrink-0">
           <i class="fa-solid fa-boxes-stacked"></i>
         </span>
       </div>
-      <div class="text-xl font-black font-mono text-slate-900 mt-2">
+      <div class="text-xl font-black font-mono text-slate-900 mt-2.5">
         ₹ {{ number_format($storeTotalPurchases, 2) }}
       </div>
       <div class="text-[11px] text-slate-500 font-medium mt-2 pt-2 border-t border-slate-100 truncate">
-        {{ $storeInwardCount }} Inward (+{{ $storeTotalPlatesInward }} Plates Yield)
+        {{ $storeInwardCount }} Stock Entry (+{{ $storeTotalPlatesInward }} Plates)
       </div>
     </div>
 
-    <!-- 5. Net Operating Balance / Margin -->
-    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4 flex flex-col justify-between">
-      <div class="flex items-center justify-between">
-        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Net Operating Margin</span>
-        <span class="w-8 h-8 rounded-xl {{ $netOperatingPosition >= 0 ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600' }} flex items-center justify-center text-xs">
+    <!-- 5. Net Cash Balance -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs p-4 flex flex-col justify-between">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span class="text-xs font-bold text-slate-700 block">Net Cash Balance</span>
+          <span class="text-[10.5px] text-slate-400 font-medium">Money collected minus purchases</span>
+        </div>
+        <span class="w-8 h-8 rounded-xl {{ $netOperatingPosition >= 0 ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600' }} flex items-center justify-center text-xs shrink-0">
           <i class="fa-solid fa-chart-line"></i>
         </span>
       </div>
-      <div class="text-xl font-black font-mono mt-2 {{ $netOperatingPosition >= 0 ? 'text-emerald-700' : 'text-rose-700' }}">
+      <div class="text-xl font-black font-mono mt-2.5 {{ $netOperatingPosition >= 0 ? 'text-emerald-700' : 'text-rose-700' }}">
         ₹ {{ number_format($netOperatingPosition, 2) }}
       </div>
       <div class="text-[11px] text-slate-500 font-medium mt-2 pt-2 border-t border-slate-100 truncate">
-        (Direct Inflow &minus; Store Purchases)
+        Collected &minus; Kitchen Purchases
       </div>
     </div>
 
@@ -187,130 +204,139 @@
       <button type="button" 
               class="acc-tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap bg-indigo-50 text-indigo-700 border border-indigo-200/80 shadow-xs" 
               onclick="switchAccTab('tab-overview', this)">
-        <i class="fa-solid fa-chart-pie"></i> Executive Overview &amp; P&amp;L
+        <i class="fa-solid fa-chart-pie"></i> Overview
       </button>
       <button type="button" 
               class="acc-tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-white border border-slate-200/80 hover:bg-slate-50 transition-all cursor-pointer whitespace-nowrap shadow-xs" 
               onclick="switchAccTab('tab-frontoffice', this)">
-        <i class="fa-solid fa-hotel"></i> Front Office Ledger 
+        <i class="fa-solid fa-hotel"></i> Room Bookings 
         <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">{{ count($foBookingsLedger) }}</span>
       </button>
       <button type="button" 
               class="acc-tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-white border border-slate-200/80 hover:bg-slate-50 transition-all cursor-pointer whitespace-nowrap shadow-xs" 
               onclick="switchAccTab('tab-pos', this)">
-        <i class="fa-solid fa-utensils"></i> POS &amp; Restaurant Sales 
+        <i class="fa-solid fa-utensils"></i> Restaurant Sales 
         <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">{{ count($posOrdersList) }}</span>
       </button>
       <button type="button" 
               class="acc-tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-white border border-slate-200/80 hover:bg-slate-50 transition-all cursor-pointer whitespace-nowrap shadow-xs" 
               onclick="switchAccTab('tab-stores', this)">
-        <i class="fa-solid fa-boxes-stacked"></i> Stores &amp; Procurement 
+        <i class="fa-solid fa-boxes-stacked"></i> Kitchen Purchases 
         <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">{{ count($storeMovementsList) }}</span>
       </button>
       <button type="button" 
               class="acc-tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-white border border-slate-200/80 hover:bg-slate-50 transition-all cursor-pointer whitespace-nowrap shadow-xs" 
               onclick="switchAccTab('tab-receipts', this)">
-        <i class="fa-solid fa-receipt"></i> Transaction Receipts Trail 
+        <i class="fa-solid fa-receipt"></i> All Payments 
         <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">{{ count($unifiedReceipts) }}</span>
       </button>
     </div>
 
-    <!-- TAB 1: EXECUTIVE OVERVIEW & P&L STATEMENT -->
+    <!-- TAB 1: OVERVIEW -->
     <div id="tab-overview" class="acc-tab-pane">
       
-      <!-- 2 Columns: Revenue Reconciliations & Payment Drawer -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 p-6">
+      <!-- 2 Columns: Billing Summary & Payment Methods -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 p-5">
         
-        <!-- Section 1: Department Revenue Breakdown -->
-        <div class="bg-slate-50/70 border border-slate-200/80 rounded-2xl p-5 space-y-3">
+        <!-- Section 1: Where Revenue Came From -->
+        <div class="bg-slate-50/60 border border-slate-200/80 rounded-2xl p-5 space-y-3">
           <div class="flex items-center justify-between pb-3 border-b border-slate-200/80">
-            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-900 flex items-center gap-2">
-              <i class="fa-solid fa-building-columns text-indigo-600"></i> Revenue Breakdown By Department
-            </span>
-            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/60 uppercase">Income Statement</span>
+            <div>
+              <span class="text-xs font-extrabold text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-building-columns text-indigo-600"></i> Where Billing Came From
+              </span>
+              <span class="text-[11px] text-slate-400 font-medium block mt-0.5">Total charges created across rooms, services &amp; food</span>
+            </div>
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/60">Bills</span>
           </div>
 
           <div class="flex items-center justify-between text-xs py-1">
             <span class="font-medium text-slate-600 flex items-center gap-2">
-              <i class="fa-solid fa-door-open text-indigo-500 w-4"></i> Room Tariffs &amp; Accommodations:
+              <i class="fa-solid fa-door-open text-indigo-500 w-4"></i> Room Stay Charges
             </span>
             <span class="font-mono font-bold text-indigo-700">₹ {{ number_format($foTotalRoomTariffs, 2) }}</span>
           </div>
 
           <div class="flex items-center justify-between text-xs py-1">
             <span class="font-medium text-slate-600 flex items-center gap-2">
-              <i class="fa-solid fa-bell-concierge text-amber-500 w-4"></i> Extra Services (Folio Transferred):
+              <i class="fa-solid fa-bell-concierge text-amber-500 w-4"></i> Extra Services (Room Folio)
             </span>
             <span class="font-mono font-bold text-amber-600">+ ₹ {{ number_format($foTotalExtraCharged, 2) }}</span>
           </div>
 
           <div class="flex items-center justify-between text-xs py-1">
             <span class="font-medium text-slate-600 flex items-center gap-2">
-              <i class="fa-solid fa-utensils text-cyan-500 w-4"></i> POS Dining Sales (Room &bull; Table &bull; Takeaway):
+              <i class="fa-solid fa-utensils text-cyan-500 w-4"></i> Restaurant &amp; Room Food
             </span>
             <span class="font-mono font-bold text-cyan-700">₹ {{ number_format($posGrossSales, 2) }}</span>
           </div>
 
           <div class="flex items-center justify-between text-xs py-1">
             <span class="font-medium text-slate-600 flex items-center gap-2">
-              <i class="fa-solid fa-percent text-slate-400 w-4"></i> POS Food GST (CGST 2.5% + SGST 2.5%):
+              <i class="fa-solid fa-percent text-slate-400 w-4"></i> Food GST Included (CGST + SGST)
             </span>
             <span class="font-mono font-bold text-slate-600">₹ {{ number_format($posTaxCollected, 2) }}</span>
           </div>
 
           <div class="flex items-center justify-between text-xs pt-3 border-t border-slate-200 font-extrabold text-slate-900">
-            <span>Total Gross Billings Incurred:</span>
+            <span>Total Billed Amount</span>
             <span class="font-mono text-sm text-indigo-700">₹ {{ number_format($totalGrossRevenue, 2) }}</span>
           </div>
 
           <div class="flex items-center justify-between text-xs py-1">
             <span class="font-medium text-slate-600 flex items-center gap-2">
-              <i class="fa-solid fa-boxes-stacked text-rose-500 w-4"></i> Less: Kitchen Store Raw Procurement Expense:
+              <i class="fa-solid fa-boxes-stacked text-rose-500 w-4"></i> Less: Kitchen Stock Purchases
             </span>
             <span class="font-mono font-bold text-rose-600">- ₹ {{ number_format($storeTotalPurchases, 2) }}</span>
           </div>
 
-          <div class="bg-indigo-50/70 border border-indigo-200/80 rounded-xl p-3.5 flex items-center justify-between mt-3">
-            <span class="text-xs font-black text-slate-900">Net Realized Cash Operating Position:</span>
+          <div class="bg-indigo-50/70 border border-indigo-200/80 rounded-xl p-3.5 flex items-center justify-between mt-2">
+            <div>
+              <span class="text-xs font-black text-slate-900 block">Net Cash Balance</span>
+              <span class="text-[10.5px] text-slate-500 font-medium">Money collected minus kitchen purchases</span>
+            </div>
             <span class="text-base font-black font-mono {{ $netOperatingPosition >= 0 ? 'text-emerald-700' : 'text-rose-700' }}">
               ₹ {{ number_format($netOperatingPosition, 2) }}
             </span>
           </div>
         </div>
 
-        <!-- Section 2: Unified Cash Drawer & Payment Modes Reconciliations -->
-        <div class="bg-slate-50/70 border border-slate-200/80 rounded-2xl p-5 space-y-3">
+        <!-- Section 2: How Payments Were Received -->
+        <div class="bg-slate-50/60 border border-slate-200/80 rounded-2xl p-5 space-y-3">
           <div class="flex items-center justify-between pb-3 border-b border-slate-200/80">
-            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-900 flex items-center gap-2">
-              <i class="fa-solid fa-wallet text-emerald-600"></i> Consolidated Cash Drawer &amp; Digital Collections
-            </span>
-            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/60 uppercase">Realized Inflow</span>
+            <div>
+              <span class="text-xs font-extrabold text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-wallet text-emerald-600"></i> How Money Was Received
+              </span>
+              <span class="text-[11px] text-slate-400 font-medium block mt-0.5">Breakdown of cash, UPI, card &amp; bank payments</span>
+            </div>
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/60">Collected</span>
           </div>
 
           <div class="flex items-center justify-between text-xs py-1">
             <span class="font-medium text-slate-600 flex items-center gap-2">
-              <i class="fa-solid fa-money-bill-wave text-emerald-500 w-4"></i> Cash In Hand (Front Desk + POS Counter):
+              <i class="fa-solid fa-money-bill-wave text-emerald-500 w-4"></i> Cash (Front Desk + POS)
             </span>
             <span class="font-mono font-bold text-emerald-700">₹ {{ number_format($consolidatedCash, 2) }}</span>
           </div>
 
           <div class="flex items-center justify-between text-xs py-1">
             <span class="font-medium text-slate-600 flex items-center gap-2">
-              <i class="fa-solid fa-qrcode text-indigo-500 w-4"></i> UPI / Digital Payments (GPay &bull; PhonePe &bull; Paytm):
+              <i class="fa-solid fa-qrcode text-indigo-500 w-4"></i> UPI / QR (GPay, PhonePe, Paytm)
             </span>
             <span class="font-mono font-bold text-indigo-700">₹ {{ number_format($consolidatedUpi, 2) }}</span>
           </div>
 
           <div class="flex items-center justify-between text-xs py-1">
             <span class="font-medium text-slate-600 flex items-center gap-2">
-              <i class="fa-solid fa-credit-card text-amber-500 w-4"></i> Card / EDC POS Swipes:
+              <i class="fa-solid fa-credit-card text-amber-500 w-4"></i> Card Swipe (Debit / Credit)
             </span>
             <span class="font-mono font-bold text-amber-700">₹ {{ number_format($consolidatedCard, 2) }}</span>
           </div>
 
           <div class="flex items-center justify-between text-xs py-1">
             <span class="font-medium text-slate-600 flex items-center gap-2">
-              <i class="fa-solid fa-landmark text-cyan-500 w-4"></i> Direct Bank Transfers (NEFT &bull; RTGS &bull; IMPS):
+              <i class="fa-solid fa-landmark text-cyan-500 w-4"></i> Bank Transfer (NEFT / RTGS / IMPS)
             </span>
             <span class="font-mono font-bold text-cyan-700">₹ {{ number_format($consolidatedBank, 2) }}</span>
           </div>
@@ -318,21 +344,24 @@
           @if($consolidatedOther > 0)
             <div class="flex items-center justify-between text-xs py-1">
               <span class="font-medium text-slate-600 flex items-center gap-2">
-                <i class="fa-solid fa-receipt text-slate-400 w-4"></i> Other Payment Modes:
+                <i class="fa-solid fa-receipt text-slate-400 w-4"></i> Other Payment Modes
               </span>
               <span class="font-mono font-bold text-slate-700">₹ {{ number_format($consolidatedOther, 2) }}</span>
             </div>
           @endif
 
           <div class="flex items-center justify-between text-xs pt-3 border-t border-slate-200 font-extrabold text-slate-900">
-            <span>Total Realized Direct Inflow:</span>
+            <span>Total Money Collected</span>
             <span class="font-mono text-sm text-emerald-700">₹ {{ number_format($totalRealizedCollections, 2) }}</span>
           </div>
 
-          <!-- Outstanding Receivables Warning -->
-          <div class="bg-amber-50 border border-amber-200/80 rounded-xl p-3.5 flex items-center justify-between mt-3">
-            <div class="text-xs text-amber-900 font-bold flex items-center gap-2">
-              <i class="fa-solid fa-clock-rotate-left text-amber-600"></i> Outstanding Pending Receivables:
+          <!-- Pending Dues -->
+          <div class="bg-amber-50 border border-amber-200/80 rounded-xl p-3.5 flex items-center justify-between mt-2">
+            <div>
+              <div class="text-xs text-amber-900 font-bold flex items-center gap-1.5">
+                <i class="fa-solid fa-clock-rotate-left text-amber-600"></i> Pending Guest Dues
+              </div>
+              <span class="text-[10.5px] text-amber-700 font-medium">Unpaid room &amp; folio balance still to collect</span>
             </div>
             <div class="text-sm font-black font-mono text-amber-700">
               ₹ {{ number_format($foTotalReceivables, 2) }}
@@ -343,27 +372,27 @@
       </div>
 
       <!-- POS Order Type Breakdown Mini Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 px-6 pb-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 px-5 pb-5">
         <div class="bg-slate-50/70 border border-slate-200/80 rounded-2xl p-4">
-          <div class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">Room Dining POS Sales</div>
+          <div class="text-xs font-bold text-slate-700">Room Dining</div>
           <div class="text-lg font-black font-mono text-slate-900 mt-1">
             ₹ {{ number_format($posRoomDiningSales, 2) }}
           </div>
-          <div class="text-xs text-slate-500 font-medium mt-1">Direct In-Room orders</div>
+          <div class="text-[11px] text-slate-500 font-medium mt-0.5">Food served to guest rooms</div>
         </div>
         <div class="bg-slate-50/70 border border-slate-200/80 rounded-2xl p-4">
-          <div class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">Table Dine-in Sales</div>
+          <div class="text-xs font-bold text-slate-700">Table Dining</div>
           <div class="text-lg font-black font-mono text-slate-900 mt-1">
             ₹ {{ number_format($posTableDineInSales, 2) }}
           </div>
-          <div class="text-xs text-slate-500 font-medium mt-1">Restaurant tables &amp; deck dining</div>
+          <div class="text-[11px] text-slate-500 font-medium mt-0.5">Restaurant dine-in table orders</div>
         </div>
         <div class="bg-slate-50/70 border border-slate-200/80 rounded-2xl p-4">
-          <div class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">Walk-in Takeaway Sales</div>
+          <div class="text-xs font-bold text-slate-700">Takeaway</div>
           <div class="text-lg font-black font-mono text-slate-900 mt-1">
             ₹ {{ number_format($posTakeawaySales, 2) }}
           </div>
-          <div class="text-xs text-slate-500 font-medium mt-1">Non-resident takeaway patrons</div>
+          <div class="text-[11px] text-slate-500 font-medium mt-0.5">Counter pickup / outside guests</div>
         </div>
       </div>
 
@@ -373,8 +402,8 @@
     <div id="tab-frontoffice" class="acc-tab-pane hidden">
       <div class="px-6 py-4 bg-slate-50/80 border-b border-slate-200/80 flex items-center justify-between">
         <div>
-          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-900">Front Office Guest Bookings &amp; Settlement Ledger</h3>
-          <p class="text-xs text-slate-500 font-medium mt-0.5">All active room bookings, stay tariffs, extra charges, advance receipts &amp; balances.</p>
+          <h3 class="text-xs font-extrabold text-slate-900">Room Bookings &amp; Guest Bills</h3>
+          <p class="text-[11px] text-slate-500 font-medium mt-0.5">Room charges, extra services, payments received &amp; remaining dues</p>
         </div>
         <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80">{{ count($foBookingsLedger) }} Record(s)</span>
       </div>
@@ -522,8 +551,8 @@
     <div id="tab-pos" class="acc-tab-pane hidden">
       <div class="px-6 py-4 bg-slate-50/80 border-b border-slate-200/80 flex items-center justify-between">
         <div>
-          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-900">POS Restaurant Dining &amp; Takeaway Sales Ledger</h3>
-          <p class="text-xs text-slate-500 font-medium mt-0.5">Itemized restaurant orders, food items sold, tax collected, and settlement modes.</p>
+          <h3 class="text-xs font-extrabold text-slate-900">Restaurant &amp; Room Food Orders</h3>
+          <p class="text-[11px] text-slate-500 font-medium mt-0.5">All food bills, dishes ordered, GST &amp; payment modes</p>
         </div>
         <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-cyan-50 text-cyan-700 border border-cyan-200/80">{{ count($posOrdersList) }} POS Order(s)</span>
       </div>
@@ -673,8 +702,8 @@
     <div id="tab-stores" class="acc-tab-pane hidden">
       <div class="px-6 py-4 bg-slate-50/80 border-b border-slate-200/80 flex items-center justify-between">
         <div>
-          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-900">Kitchen Stores &amp; Procurement Expense Ledger</h3>
-          <p class="text-xs text-slate-500 font-medium mt-0.5">Raw ingredient inward receiving, purchase rates, vendor challans, and kitchen stock deductions.</p>
+          <h3 class="text-xs font-extrabold text-slate-900">Kitchen Stock &amp; Purchase Expenses</h3>
+          <p class="text-[11px] text-slate-500 font-medium mt-0.5">Ingredients purchased, vendor rates &amp; kitchen stock updates</p>
         </div>
         <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200/80">{{ count($storeMovementsList) }} Movement(s)</span>
       </div>
@@ -766,8 +795,8 @@
     <div id="tab-receipts" class="acc-tab-pane hidden">
       <div class="px-6 py-4 bg-slate-50/80 border-b border-slate-200/80 flex items-center justify-between">
         <div>
-          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-900">Consolidated Financial Transaction Receipts Trail</h3>
-          <p class="text-xs text-slate-500 font-medium mt-0.5">Chronological audit log of all direct payments received and procurement disbursements.</p>
+          <h3 class="text-xs font-extrabold text-slate-900">All Payment Receipts</h3>
+          <p class="text-[11px] text-slate-500 font-medium mt-0.5">Every payment received and purchase expense in time order</p>
         </div>
         <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80">{{ count($unifiedReceipts) }} Transactions</span>
       </div>

@@ -351,6 +351,67 @@ class PosController extends Controller
             });
         }
 
+        // Excel Export (.xls / .xlsx) if requested — KOT tickets only
+        if ($request->query('export') === 'excel') {
+            $isAll = $request->query('scope') === 'all';
+            $exportQuery = $isAll ? PosOrder::query() : (clone $baseQuery);
+            $exportOrders = $exportQuery->where('is_kot', true)
+                ->with(['items', 'room', 'booking.guest', 'tableManage'])
+                ->latest()
+                ->get();
+
+            $activeKots = $exportOrders->where('status', '!=', 'Cancelled');
+            $summaryRows = [
+                ['Total KOT Tickets', $exportOrders->count()],
+                ['Active / Settled KOTs', $activeKots->count()],
+                ['Cancelled KOTs', $exportOrders->where('status', 'Cancelled')->count()],
+                ['Subtotal (INR)', round((float) $activeKots->sum('subtotal'), 2)],
+                ['Food Discount (INR)', round((float) $activeKots->sum('discount_amount'), 2)],
+                ['Universal Discount (INR)', round((float) $activeKots->sum('universal_discount_amount'), 2)],
+                ['GST (INR)', round((float) $activeKots->sum('tax_amount'), 2)],
+                ['Total KOT Amount (INR)', round((float) $activeKots->sum('total_amount'), 2)],
+            ];
+
+            $orderRows = [];
+            foreach ($exportOrders as $ord) {
+                $itemsSummary = $ord->items->map(fn ($it) => $it->item_name . ' (x' . $it->quantity . ')')->implode(', ');
+                $totalQty = (int) $ord->items->sum('quantity');
+                $guestName = $ord->customer_name ?: ($ord->booking?->guest?->guest_name ?? 'Walk-in');
+                $orderRows[] = [
+                    $ord->kot_number ?: $ord->order_number,
+                    $ord->created_at ? $ord->created_at->format('d M Y, h:i A') : '-',
+                    $ord->order_type,
+                    $ord->table_number ? $ord->table_number : ($ord->tableManage ? $ord->tableManage->table_number : '-'),
+                    $ord->room_number ? 'Room ' . $ord->room_number : ($ord->room ? 'Room ' . $ord->room->room_number : '-'),
+                    $guestName,
+                    $itemsSummary ?: '-',
+                    $totalQty,
+                    (float) $ord->subtotal,
+                    (float) $ord->discount_amount,
+                    (float) ($ord->universal_discount_amount ?? 0),
+                    (float) $ord->tax_amount,
+                    (float) $ord->total_amount,
+                    $ord->status,
+                ];
+            }
+
+            $subtitle = $isAll ? 'Scope: All KOT Tickets' : ('Filter: ' . strtoupper($dateFilter) . (!empty($search) ? ' | Search: ' . $search : ''));
+            $filename = 'pos_kots_report_' . ($isAll ? 'all_' : 'filtered_') . date('Ymd_His') . '.xlsx';
+
+            return \App\Support\ExcelExportHelper::downloadXls($filename, 'HOTEL SAGAR SONNET - POS KOT REPORT', $subtitle, [
+                [
+                    'heading' => '1. POS KOT Summary',
+                    'headers' => ['Metric', 'Value'],
+                    'rows' => $summaryRows,
+                ],
+                [
+                    'heading' => '2. KOT Tickets',
+                    'headers' => ['KOT #', 'Date & Time', 'Type', 'Table', 'Room', 'Customer / Guest', 'Items', 'Qty', 'Subtotal', 'Discount', 'Universal Discount', 'GST', 'Total Amount', 'Status'],
+                    'rows' => $orderRows,
+                ],
+            ]);
+        }
+
         // CSV Export if requested
         if ($request->query('export') === 'csv') {
             $filename = 'pos_report_' . date('Y-m-d_His') . '.csv';
@@ -2522,7 +2583,7 @@ class PosController extends Controller
         $zeroOnly = $request->boolean('zero_only');
         $search = trim((string)$request->query('search', ''));
 
-        $query = PosOrder::with(['items', 'room', 'booking.guest.title', 'tableManage'])
+        $query = PosOrder::with(['items', 'room', 'booking.guest.title', 'tableManage', 'kotOrders'])
             ->where('is_kot', false)
             ->where('status', '!=', 'Cancelled');
 
@@ -2579,6 +2640,10 @@ class PosController extends Controller
                 ? ($o->room_number ?: ($o->room?->room_number ?? '-'))
                 : ($o->tableManage?->table_number ?: ($o->table_number ?: 'Takeaway'));
 
+            $kotsCsv = $o->kotOrders && $o->kotOrders->isNotEmpty()
+                ? $o->kotOrders->map(fn ($k) => $k->kot_number ?: $k->order_number)->filter()->implode(', ')
+                : ($o->kot_number ?: '-');
+
             $row = (object)[
                 'id' => $o->id,
                 'bill_no' => $o->order_number,
@@ -2590,6 +2655,10 @@ class PosController extends Controller
                 'billing_type' => $o->billing_type ?: '-',
                 'payment_status' => $o->payment_status ?: '-',
                 'remarks' => $o->special_instructions ?: '',
+                'kots_csv' => $kotsCsv,
+                'discount_amount' => round((float) ($o->discount_amount ?? 0), 2),
+                'universal_discount_amount' => round((float) ($o->universal_discount_amount ?? 0), 2),
+                'tax_amount' => round((float) ($o->tax_amount ?? 0), 2),
                 'net_amount' => $netAmount,
                 'bill_amount' => $billAmount,
                 'is_zero' => ($billAmount <= 0),
@@ -2612,6 +2681,56 @@ class PosController extends Controller
         $roomBillTotal = round($roomServiceBills->sum('bill_amount'), 2);
         $grandNetTotal = round($restaurantNetTotal + $roomNetTotal, 2);
         $grandBillTotal = round($restaurantBillTotal + $roomBillTotal, 2);
+
+        if ($request->query('export') === 'excel') {
+            $summaryRows = [
+                ['Restaurant (/RF) Bills', $restaurantBills->count(), (float) $restaurantBillTotal],
+                ['Room Service (/RMF) Bills', $roomServiceBills->count(), (float) $roomBillTotal],
+                ['Total Net Amount (Before GST)', $restaurantBills->count() + $roomServiceBills->count(), (float) $grandNetTotal],
+                ['Grand Bill Amount (RF + RMF)', $restaurantBills->count() + $roomServiceBills->count(), (float) $grandBillTotal],
+            ];
+
+            $mapBillRow = fn ($r) => [
+                $r->bill_no,
+                $r->bill_date . ' ' . $r->bill_time,
+                $r->table_or_room,
+                $r->guest_name,
+                $r->is_transferred ? $r->payment_status : $r->billing_type,
+                $r->kots_csv,
+                (float) $r->net_amount,
+                (float) $r->discount_amount,
+                (float) $r->universal_discount_amount,
+                (float) $r->tax_amount,
+                (float) $r->bill_amount,
+                $r->remarks ?: '-',
+            ];
+
+            $periodLabel = ($fromDate && $toDate) ? ($fromDate . ' to ' . $toDate) : 'All Time';
+            $subtitle = 'Period: ' . $periodLabel . ' | Outlet: ' . strtoupper($outlet) . ($search !== '' ? ' | Search: ' . $search : '');
+
+            return \App\Support\ExcelExportHelper::downloadXls(
+                'food_settlement_' . date('Ymd_His') . '.xlsx',
+                'HOTEL SAGAR SONNET - FOOD SETTLEMENT (RF & RMF BILLS)',
+                $subtitle,
+                [
+                    [
+                        'heading' => '1. Food Settlement Summary',
+                        'headers' => ['Category', 'Bills Count', 'Amount (INR)'],
+                        'rows' => $summaryRows,
+                    ],
+                    [
+                        'heading' => '2. Restaurant (/RF) Bills',
+                        'headers' => ['Bill No', 'Date & Time', 'Table', 'Guest', 'Payment Mode', 'KOTs', 'Net Amount', 'Discount', 'Universal Discount', 'GST', 'Bill Amount', 'Remarks'],
+                        'rows' => $restaurantBills->map($mapBillRow)->values()->all(),
+                    ],
+                    [
+                        'heading' => '3. Room Service (/RMF) Bills',
+                        'headers' => ['Bill No', 'Date & Time', 'Room', 'Guest', 'Payment Mode', 'KOTs', 'Net Amount', 'Discount', 'Universal Discount', 'GST', 'Bill Amount', 'Remarks'],
+                        'rows' => $roomServiceBills->map($mapBillRow)->values()->all(),
+                    ],
+                ]
+            );
+        }
 
         $activeRooms = Room::with(['bookings' => function ($q) {
             $q->whereIn('status', ['Checked In', 'Stay Over'])

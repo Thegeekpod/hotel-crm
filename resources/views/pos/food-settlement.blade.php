@@ -30,9 +30,9 @@
           <a href="{{ route('pos.orders.index') }}" class="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-xs">
             <i class="fa-solid fa-clock-rotate-left text-cyan-600"></i> KOT History
           </a>
-          <button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-xs cursor-pointer">
-            <i class="fa-solid fa-print text-indigo-600"></i> Print
-          </button>
+          <a href="{{ request()->fullUrlWithQuery(['export' => 'excel']) }}" class="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition-all shadow-xs" title="Export RF & RMF Bills to Excel">
+            <i class="fa-solid fa-file-excel text-emerald-600"></i> Export Excel
+          </a>
         </div>
       </div>
     </div>
@@ -149,46 +149,46 @@
           </div>
         </div>
 
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs">
+        <div class="overflow-x-auto p-3">
+          <table class="w-full text-left border-collapse text-xs border border-slate-200 rounded-xl overflow-hidden">
             <thead>
-              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">
-                <th class="py-2.5 px-4 whitespace-nowrap">Bill No</th>
-                <th class="py-2.5 px-4 whitespace-nowrap">Date &amp; Time</th>
-                <th class="py-2.5 px-4 whitespace-nowrap">Table</th>
-                <th class="py-2.5 px-4 whitespace-nowrap">Guest &amp; Payment</th>
-                <th class="py-2.5 px-4 min-w-[180px]">Remarks</th>
-                <th class="py-2.5 px-4 text-right whitespace-nowrap">Net Amount</th>
-                <th class="py-2.5 px-4 text-right whitespace-nowrap">Bill Amount</th>
-                <th class="py-2.5 px-4 text-center whitespace-nowrap print:hidden">Action</th>
+              <tr class="bg-slate-100/90 text-[11px] font-extrabold text-slate-600 uppercase tracking-wider">
+                <th class="py-2.5 px-3.5 border border-slate-200 whitespace-nowrap">Bill No</th>
+                <th class="py-2.5 px-3.5 border border-slate-200 whitespace-nowrap">Date &amp; Time</th>
+                <th class="py-2.5 px-3.5 border border-slate-200 whitespace-nowrap">Table</th>
+                <th class="py-2.5 px-3.5 border border-slate-200 whitespace-nowrap">Guest &amp; Payment</th>
+                <th class="py-2.5 px-3.5 border border-slate-200 min-w-[180px]">Remarks</th>
+                <th class="py-2.5 px-3.5 border border-slate-200 text-right whitespace-nowrap">Net Amount</th>
+                <th class="py-2.5 px-3.5 border border-slate-200 text-right whitespace-nowrap">Bill Amount</th>
+                <th class="py-2.5 px-3.5 border border-slate-200 text-center whitespace-nowrap print:hidden">Action</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-100">
+            <tbody>
               @forelse($restaurantBills as $row)
-                <tr class="hover:bg-slate-50/80 transition-colors {{ $row->is_zero ? 'bg-rose-50/40 text-rose-600' : 'text-slate-800' }}">
-                  <td class="py-3 px-4 font-mono font-black whitespace-nowrap">
+                <tr class="even:bg-slate-50/40 hover:bg-indigo-50/30 transition-colors {{ $row->is_zero ? 'bg-rose-50/50 text-rose-600' : 'text-slate-800' }}">
+                  <td class="py-2.5 px-3.5 border border-slate-200 font-mono font-black whitespace-nowrap">
                     {{ $row->bill_no }}
                     @if($row->is_zero)
                       <span class="ml-1 px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[9px] font-black uppercase">Cancelled</span>
                     @endif
                   </td>
-                  <td class="py-3 px-4 font-mono whitespace-nowrap">
+                  <td class="py-2.5 px-3.5 border border-slate-200 font-mono whitespace-nowrap">
                     <div class="font-bold">{{ $row->bill_date }}</div>
                     <div class="text-[10px] opacity-75">{{ $row->bill_time }}</div>
                   </td>
-                  <td class="py-3 px-4 font-bold whitespace-nowrap">{{ $row->table_or_room }}</td>
-                  <td class="py-3 px-4 whitespace-nowrap">
+                  <td class="py-2.5 px-3.5 border border-slate-200 font-bold whitespace-nowrap">{{ $row->table_or_room }}</td>
+                  <td class="py-2.5 px-3.5 border border-slate-200 whitespace-nowrap">
                     <div class="font-bold">{{ $row->guest_name }}</div>
                     <span class="inline-block mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold {{ $row->is_zero ? 'bg-rose-100 text-rose-700 border border-rose-200' : 'bg-slate-100 text-slate-600 border border-slate-200' }}">
                       {{ $row->is_transferred ? 'Transferred to Room' : $row->billing_type }}
                     </span>
                   </td>
-                  <td class="py-3 px-4 text-[11px] font-medium {{ $row->is_zero ? 'text-rose-600 font-bold' : 'text-slate-500' }}">
+                  <td class="py-2.5 px-3.5 border border-slate-200 text-[11px] font-medium {{ $row->is_zero ? 'text-rose-600 font-bold' : 'text-slate-500' }}">
                     {{ $row->remarks ?: '-' }}
                   </td>
-                  <td class="py-3 px-4 text-right font-mono font-bold whitespace-nowrap">₹ {{ number_format(round($row->net_amount), 0) }}</td>
-                  <td class="py-3 px-4 text-right font-mono font-black whitespace-nowrap">₹ {{ number_format(round($row->bill_amount), 0) }}</td>
-                  <td class="py-3 px-4 text-center whitespace-nowrap print:hidden">
+                  <td class="py-2.5 px-3.5 border border-slate-200 text-right font-mono font-bold whitespace-nowrap">₹ {{ number_format(round($row->net_amount), 0) }}</td>
+                  <td class="py-2.5 px-3.5 border border-slate-200 text-right font-mono font-black whitespace-nowrap">₹ {{ number_format(round($row->bill_amount), 0) }}</td>
+                  <td class="py-2.5 px-3.5 border border-slate-200 text-center whitespace-nowrap print:hidden">
                     <div class="inline-flex items-center justify-center gap-1.5">
                       @if(!$row->is_zero)
                         <button type="button"
@@ -242,48 +242,48 @@
           </div>
         </div>
 
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs">
+        <div class="overflow-x-auto p-3">
+          <table class="w-full text-left border-collapse text-xs border border-slate-200 rounded-xl overflow-hidden">
             <thead>
-              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">
-                <th class="py-2.5 px-4 whitespace-nowrap">Bill No</th>
-                <th class="py-2.5 px-4 whitespace-nowrap">Date &amp; Time</th>
-                <th class="py-2.5 px-4 whitespace-nowrap">Room</th>
-                <th class="py-2.5 px-4 whitespace-nowrap">Guest &amp; Payment</th>
-                <th class="py-2.5 px-4 min-w-[180px]">Remarks</th>
-                <th class="py-2.5 px-4 text-right whitespace-nowrap">Net Amount</th>
-                <th class="py-2.5 px-4 text-right whitespace-nowrap">Bill Amount</th>
-                <th class="py-2.5 px-4 text-center whitespace-nowrap print:hidden">Action</th>
+              <tr class="bg-slate-100/90 text-[11px] font-extrabold text-slate-600 uppercase tracking-wider">
+                <th class="py-2.5 px-3.5 border border-slate-200 whitespace-nowrap">Bill No</th>
+                <th class="py-2.5 px-3.5 border border-slate-200 whitespace-nowrap">Date &amp; Time</th>
+                <th class="py-2.5 px-3.5 border border-slate-200 whitespace-nowrap">Room</th>
+                <th class="py-2.5 px-3.5 border border-slate-200 whitespace-nowrap">Guest &amp; Payment</th>
+                <th class="py-2.5 px-3.5 border border-slate-200 min-w-[180px]">Remarks</th>
+                <th class="py-2.5 px-3.5 border border-slate-200 text-right whitespace-nowrap">Net Amount</th>
+                <th class="py-2.5 px-3.5 border border-slate-200 text-right whitespace-nowrap">Bill Amount</th>
+                <th class="py-2.5 px-3.5 border border-slate-200 text-center whitespace-nowrap print:hidden">Action</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-100">
+            <tbody>
               @forelse($roomServiceBills as $row)
-                <tr class="hover:bg-slate-50/80 transition-colors {{ $row->is_zero ? 'bg-rose-50/40 text-rose-600' : 'text-slate-800' }}">
-                  <td class="py-3 px-4 font-mono font-black whitespace-nowrap">
+                <tr class="even:bg-slate-50/40 hover:bg-emerald-50/30 transition-colors {{ $row->is_zero ? 'bg-rose-50/50 text-rose-600' : 'text-slate-800' }}">
+                  <td class="py-2.5 px-3.5 border border-slate-200 font-mono font-black whitespace-nowrap">
                     {{ $row->bill_no }}
                     @if($row->is_zero)
                       <span class="ml-1 px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[9px] font-black uppercase">Cancelled</span>
                     @endif
                   </td>
-                  <td class="py-3 px-4 font-mono whitespace-nowrap">
+                  <td class="py-2.5 px-3.5 border border-slate-200 font-mono whitespace-nowrap">
                     <div class="font-bold">{{ $row->bill_date }}</div>
                     <div class="text-[10px] opacity-75">{{ $row->bill_time }}</div>
                   </td>
-                  <td class="py-3 px-4 font-bold whitespace-nowrap">
+                  <td class="py-2.5 px-3.5 border border-slate-200 font-bold whitespace-nowrap">
                     <span class="px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-mono">R{{ $row->table_or_room }}</span>
                   </td>
-                  <td class="py-3 px-4 whitespace-nowrap">
+                  <td class="py-2.5 px-3.5 border border-slate-200 whitespace-nowrap">
                     <div class="font-bold">{{ $row->guest_name }}</div>
                     <span class="inline-block mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold {{ $row->is_zero ? 'bg-rose-100 text-rose-700 border border-rose-200' : 'bg-indigo-50 text-indigo-700 border border-indigo-200' }}">
                       {{ $row->is_transferred ? $row->payment_status : $row->billing_type }}
                     </span>
                   </td>
-                  <td class="py-3 px-4 text-[11px] font-medium {{ $row->is_zero ? 'text-rose-600 font-bold' : 'text-slate-600' }}">
+                  <td class="py-2.5 px-3.5 border border-slate-200 text-[11px] font-medium {{ $row->is_zero ? 'text-rose-600 font-bold' : 'text-slate-600' }}">
                     {{ $row->remarks ?: '-' }}
                   </td>
-                  <td class="py-3 px-4 text-right font-mono font-bold whitespace-nowrap">₹ {{ number_format(round($row->net_amount), 0) }}</td>
-                  <td class="py-3 px-4 text-right font-mono font-black whitespace-nowrap">₹ {{ number_format(round($row->bill_amount), 0) }}</td>
-                  <td class="py-3 px-4 text-center whitespace-nowrap print:hidden">
+                  <td class="py-2.5 px-3.5 border border-slate-200 text-right font-mono font-bold whitespace-nowrap">₹ {{ number_format(round($row->net_amount), 0) }}</td>
+                  <td class="py-2.5 px-3.5 border border-slate-200 text-right font-mono font-black whitespace-nowrap">₹ {{ number_format(round($row->bill_amount), 0) }}</td>
+                  <td class="py-2.5 px-3.5 border border-slate-200 text-center whitespace-nowrap print:hidden">
                     <div class="inline-flex items-center justify-center gap-1.5">
                       @if(!$row->is_zero)
                         <button type="button"

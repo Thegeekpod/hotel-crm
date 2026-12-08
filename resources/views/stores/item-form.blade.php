@@ -56,7 +56,10 @@
 
           <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:12px;">
             <div>
-              <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Menu Category *</label>
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider m-0">Menu Category *</label>
+                <a href="{{ route('stores.categories.create') }}" class="text-[10.5px] font-bold text-indigo-600 hover:underline">+ New Menu</a>
+              </div>
               <select id="item-category" class="h-10 px-3 text-xs font-semibold rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:border-indigo-500 w-full cursor-pointer" required>
                 <option value="" disabled {{ !$item ? 'selected' : '' }}>-- Select Category --</option>
                 @foreach($categories as $c)

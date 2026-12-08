@@ -7,74 +7,59 @@
 <main class="flex-1 w-full p-3 sm:p-4 lg:p-5 flex flex-col gap-4 pms-main-viewport">
   <div class="w-full flex flex-col gap-4 pms-page-container">
 
-  <!-- 1. Top KPI Summary Strip -->
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+  <!-- 1. Top KPI Summary Strip (Compact) -->
+  <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
     <!-- Total Plates Ready -->
-    <div class="bg-white p-4.5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between gap-3 hover:shadow-md transition-all">
-      <div>
-        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Plates Ready</span>
-        <div class="text-2xl font-black font-mono text-emerald-600 mt-1">{{ number_format($totalPlatesAvailable) }}</div>
-        <div class="text-[11px] font-semibold text-slate-500 flex items-center gap-1.5 mt-1">
-          <i class="fa-solid fa-utensils text-emerald-500 text-[10px]"></i> Kitchen Stock
-        </div>
+    <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-2xs flex items-center justify-between gap-2.5">
+      <div class="min-w-0">
+        <span class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 block truncate">Total Plates Ready</span>
+        <div class="text-xl font-black font-mono text-emerald-600 mt-0.5">{{ number_format($totalPlatesAvailable) }}</div>
       </div>
-      <div class="w-12 h-12 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-600 flex items-center justify-center text-lg shrink-0">
+      <div class="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-600 flex items-center justify-center text-base shrink-0">
         <i class="fa-solid fa-utensils"></i>
       </div>
     </div>
 
     <!-- Total Food Dishes -->
-    <div class="bg-white p-4.5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between gap-3 hover:shadow-md transition-all">
-      <div>
-        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Food Dishes</span>
-        <div class="text-2xl font-black font-mono text-cyan-600 mt-1">{{ $totalItemsCount }}</div>
-        <div class="text-[11px] font-semibold text-slate-500 flex items-center gap-1.5 mt-1">
-          <i class="fa-solid fa-bowl-food text-cyan-500 text-[10px]"></i> Active Recipes
-        </div>
+    <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-2xs flex items-center justify-between gap-2.5">
+      <div class="min-w-0">
+        <span class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 block truncate">Total Food Dishes</span>
+        <div class="text-xl font-black font-mono text-cyan-600 mt-0.5">{{ $totalItemsCount }}</div>
       </div>
-      <div class="w-12 h-12 rounded-xl bg-cyan-50 border border-cyan-200/80 text-cyan-600 flex items-center justify-center text-lg shrink-0">
+      <div class="w-10 h-10 rounded-xl bg-cyan-50 border border-cyan-200/80 text-cyan-600 flex items-center justify-center text-base shrink-0">
         <i class="fa-solid fa-bowl-food"></i>
       </div>
     </div>
 
     <!-- Active Menu Categories -->
-    <div class="bg-white p-4.5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between gap-3 hover:shadow-md transition-all">
-      <div>
-        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Active Menus</span>
-        <div class="text-2xl font-black font-mono text-indigo-600 mt-1">{{ $totalMenusCount }}</div>
-        <div class="text-[11px] font-semibold text-slate-500 flex items-center gap-1.5 mt-1">
-          <i class="fa-solid fa-layer-group text-indigo-500 text-[10px]"></i> Menu Sections
-        </div>
+    <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-2xs flex items-center justify-between gap-2.5">
+      <div class="min-w-0">
+        <span class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 block truncate">Active Menus</span>
+        <div class="text-xl font-black font-mono text-indigo-600 mt-0.5">{{ $totalMenusCount }}</div>
       </div>
-      <div class="w-12 h-12 rounded-xl bg-indigo-50 border border-indigo-200/80 text-indigo-600 flex items-center justify-center text-lg shrink-0">
+      <div class="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-200/80 text-indigo-600 flex items-center justify-center text-base shrink-0">
         <i class="fa-solid fa-layer-group"></i>
       </div>
     </div>
 
     <!-- Low Plate Alerts -->
-    <div class="bg-white p-4.5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between gap-3 hover:shadow-md transition-all">
-      <div>
-        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Low Plate Alerts</span>
-        <div class="text-2xl font-black font-mono {{ $lowStockCount > 0 ? 'text-amber-600' : 'text-emerald-600' }} mt-1">{{ $lowStockCount }}</div>
-        <div class="text-[11px] font-semibold text-slate-500 flex items-center gap-1.5 mt-1">
-          <i class="fa-solid fa-triangle-exclamation text-amber-500 text-[10px]"></i> Needs Inward
-        </div>
+    <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-2xs flex items-center justify-between gap-2.5">
+      <div class="min-w-0">
+        <span class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 block truncate">Low Plate Alerts</span>
+        <div class="text-xl font-black font-mono {{ $lowStockCount > 0 ? 'text-amber-600' : 'text-emerald-600' }} mt-0.5">{{ $lowStockCount }}</div>
       </div>
-      <div class="w-12 h-12 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-600 flex items-center justify-center text-lg shrink-0">
+      <div class="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-600 flex items-center justify-center text-base shrink-0">
         <i class="fa-solid fa-triangle-exclamation"></i>
       </div>
     </div>
 
     <!-- Sold Out Dishes -->
-    <div class="bg-white p-4.5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between gap-3 hover:shadow-md transition-all">
-      <div>
-        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Sold Out Dishes</span>
-        <div class="text-2xl font-black font-mono {{ $outOfStockCount > 0 ? 'text-rose-600' : 'text-emerald-600' }} mt-1">{{ $outOfStockCount }}</div>
-        <div class="text-[11px] font-semibold text-slate-500 flex items-center gap-1.5 mt-1">
-          <i class="fa-solid fa-circle-xmark text-rose-500 text-[10px]"></i> 0 Plates Available
-        </div>
+    <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-2xs flex items-center justify-between gap-2.5">
+      <div class="min-w-0">
+        <span class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 block truncate">Sold Out Dishes</span>
+        <div class="text-xl font-black font-mono {{ $outOfStockCount > 0 ? 'text-rose-600' : 'text-emerald-600' }} mt-0.5">{{ $outOfStockCount }}</div>
       </div>
-      <div class="w-12 h-12 rounded-xl bg-rose-50 border border-rose-200/80 text-rose-600 flex items-center justify-center text-lg shrink-0">
+      <div class="w-10 h-10 rounded-xl bg-rose-50 border border-rose-200/80 text-rose-600 flex items-center justify-center text-base shrink-0">
         <i class="fa-solid fa-circle-xmark"></i>
       </div>
     </div>
@@ -95,23 +80,7 @@
         <p class="text-xs text-slate-500 font-medium mt-1">POS Menus, Dishes, Ingredients &amp; Plate Stock ("Kota Plate Hobe") are managed here.</p>
       </div>
 
-      <div class="flex items-center gap-2.5 flex-wrap">
-        <a href="{{ route('pos.index') }}" class="inline-flex items-center gap-1.5 h-9.5 px-3.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-xs" title="Open POS Terminal">
-          <i class="fa-solid fa-desktop text-indigo-600"></i> Open POS Terminal
-        </a>
-        <a href="{{ route('stores.categories.create') }}" class="inline-flex items-center gap-1.5 h-9.5 px-3.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-xs">
-          <i class="fa-solid fa-folder-plus text-cyan-600"></i> + New Menu
-        </a>
-        <a href="{{ route('stores.raw.index') }}" class="inline-flex items-center gap-1.5 h-9.5 px-3.5 text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-xl transition-all shadow-xs">
-          <i class="fa-solid fa-cubes"></i> Raw Materials ({{ $totalRawCount }})
-        </a>
-        <a href="{{ route('stores.inward.page') }}" class="inline-flex items-center gap-1.5 h-9.5 px-3.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-xs">
-          <i class="fa-solid fa-truck-ramp-box text-amber-600"></i> + Inward Stock
-        </a>
-        <a href="{{ route('stores.items.create') }}" class="inline-flex items-center gap-1.5 h-9.5 px-4 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition-all shadow-xs">
-          <i class="fa-solid fa-circle-plus"></i> + Add Food Item
-        </a>
-      </div>
+
     </div>
 
     <!-- Navigation Tabs -->
@@ -239,10 +208,10 @@
                         <span class="font-mono text-[10px] text-cyan-600 block mt-0.5">{{ $dish->code }}</span>
                       @endif
                     </td>
-                <td class="px-3.5 py-3">
+                <td class="px-3.5 py-3 whitespace-nowrap">
                   <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80">{{ $dish->category }}</span>
                 </td>
-                <td class="px-3.5 py-3">
+                <td class="px-3.5 py-3 whitespace-nowrap">
                   <span class="font-mono font-bold text-xs text-slate-900">₹ {{ number_format($dish->price, 2) }}</span>
                   @if($dish->last_purchase_price)
                     <span class="text-[10px] text-slate-400 block mt-0.5" title="Last Inward Cost">Last: ₹{{ number_format($dish->last_purchase_price, 2) }}</span>
@@ -350,36 +319,41 @@
         </div>
       </div>
 
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-xs">
+      <div class="overflow-x-auto p-3 sm:p-4">
+        <table class="w-full text-left border-collapse text-xs store-grid-table">
           <thead>
-            <tr class="bg-slate-50/80 text-slate-500 uppercase tracking-wider text-[11px] font-bold border-b border-slate-200/80">
-              <th class="px-4 py-3">SKU</th>
-              <th class="px-4 py-3">Raw Material</th>
-              <th class="px-4 py-3">Current Stock</th>
-              <th class="px-4 py-3">Min Threshold</th>
-              <th class="px-4 py-3">Used In Dishes</th>
-              <th class="px-4 py-3 text-center">Status</th>
-              <th class="px-4 py-3 text-right">Action</th>
+            <tr class="bg-slate-100/80 text-slate-600 uppercase tracking-wider text-[11px] font-bold">
+              <th class="px-3.5 py-2.5">SKU</th>
+              <th class="px-3.5 py-2.5">Raw Material</th>
+              <th class="px-3.5 py-2.5">Current Stock</th>
+              <th class="px-3.5 py-2.5">Min Threshold</th>
+              <th class="px-3.5 py-2.5">Used In Dishes</th>
+              <th class="px-3.5 py-2.5 text-center">Status</th>
+              <th class="px-3.5 py-2.5 text-right whitespace-nowrap">Action</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-100">
+          <tbody>
             @forelse($rawMaterials as $rm)
               <tr class="hover:bg-slate-50/80">
-                <td class="px-4 py-3 font-mono text-[11px] text-slate-500">{{ $rm->sku }}</td>
-                <td class="px-4 py-3 font-bold text-slate-900">{{ $rm->name }}</td>
-                <td class="px-4 py-3 font-mono font-black text-slate-900">{{ ($rm->current_stock + 0) }} {{ $rm->unit }}</td>
-                <td class="px-4 py-3 font-mono text-slate-500">{{ ($rm->min_threshold + 0) }} {{ $rm->unit }}</td>
-                <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[10px] font-bold">{{ $rm->recipes_count }} Dish(es)</span></td>
-                <td class="px-4 py-3 text-center">
+                <td class="px-3.5 py-2.5 font-mono text-[11px] text-slate-500 whitespace-nowrap">{{ $rm->sku }}</td>
+                <td class="px-3.5 py-2.5 font-bold text-slate-900">{{ $rm->name }}</td>
+                <td class="px-3.5 py-2.5 font-mono font-black text-slate-900 whitespace-nowrap">{{ ($rm->current_stock + 0) }} {{ $rm->unit }}</td>
+                <td class="px-3.5 py-2.5 font-mono text-slate-500 whitespace-nowrap">{{ ($rm->min_threshold + 0) }} {{ $rm->unit }}</td>
+                <td class="px-3.5 py-2.5 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[10px] font-bold">{{ $rm->recipes_count }} Dish(es)</span></td>
+                <td class="px-3.5 py-2.5 text-center whitespace-nowrap">
                   <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ $rm->current_stock <= 0 ? 'bg-rose-50 text-rose-700 border border-rose-200' : ($rm->current_stock <= $rm->min_threshold ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200') }}">
                     {{ $rm->stock_status }}
                   </span>
                 </td>
-                <td class="px-4 py-3 text-right">
-                  <a href="{{ route('stores.inward.page', ['raw_id' => $rm->id]) }}" class="inline-flex items-center gap-1 h-7 px-2.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg">
-                    <i class="fa-solid fa-plus text-[10px]"></i> Inward
-                  </a>
+                <td class="px-3.5 py-2.5 text-right whitespace-nowrap">
+                  <div class="inline-flex items-center gap-1 justify-end">
+                    <a href="{{ route('stores.inward.page', ['raw_id' => $rm->id]) }}" class="inline-flex items-center gap-1 h-7 px-2.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg">
+                      <i class="fa-solid fa-plus text-[10px]"></i> Inward
+                    </a>
+                    <a href="{{ route('stores.raw.edit', $rm->id) }}" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 inline-flex items-center justify-center transition-all" title="Edit Raw Material">
+                      <i class="fa-solid fa-pen text-xs"></i>
+                    </a>
+                  </div>
                 </td>
               </tr>
             @empty

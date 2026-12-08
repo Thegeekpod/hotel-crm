@@ -110,28 +110,22 @@
 <div class="bg-slate-50/95 backdrop-blur-xs border-b border-slate-200/80 px-4 sm:px-6 py-2 flex items-center justify-between gap-4 overflow-x-auto scrollbar-none pms-sub-ribbon">
   <div class="flex items-center gap-2 ribbon-left-section">
     <div class="flex items-center gap-2 ribbon-action-buttons">
-      <a href="{{ route('stores.index') }}" class="{{ $btnBase }} {{ $btnActive }}">
+      <a href="{{ route('stores.index') }}" class="{{ $btnBase }} {{ request()->routeIs('stores.index') ? $btnActive : $btnDefault }}">
         <span class="w-5 h-5 rounded-md bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs ico-box"><i class="fa-solid fa-kitchen-set"></i></span>
         <span class="lbl-box">Store &amp; Menus</span>
       </a>
-      <button type="button" class="{{ $btnBase }} {{ $btnDefault }}" onclick="openFoodItemModal()" @if(request()->routeIs('stores.index')) style="display: none;" @endif>
-        <span class="w-5 h-5 rounded-md bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs ico-box"><i class="fa-solid fa-plus-circle"></i></span>
-        <span class="lbl-box">+ Add Food Item</span>
-      </button>
-      <button type="button" class="{{ $btnBase }} {{ $btnDefault }}" onclick="openMenuCategoryModal()">
+      <a href="{{ route('stores.categories.create') }}" class="{{ $btnBase }} {{ request()->routeIs('stores.categories.*') ? $btnActive : $btnDefault }}">
         <span class="w-5 h-5 rounded-md bg-cyan-50 text-cyan-600 flex items-center justify-center text-xs ico-box"><i class="fa-solid fa-folder-plus"></i></span>
         <span class="lbl-box">+ New Menu</span>
-      </button>
-      <button type="button" class="{{ $btnBase }} {{ $btnDefault }}" onclick="openInwardModal()" @if(request()->routeIs('stores.index')) style="display: none;" @endif>
-        <span class="w-5 h-5 rounded-md bg-amber-50 text-amber-600 flex items-center justify-center text-xs ico-box"><i class="fa-solid fa-truck-ramp-box"></i></span>
-        <span class="lbl-box">+ Inward Stock ("Item Duklo")</span>
-      </button>
-      @if($canPosAccess)
-      <a href="{{ route('pos.index') }}" class="{{ $btnBase }} {{ $btnDefault }}">
-        <span class="w-5 h-5 rounded-md bg-indigo-50 text-indigo-600 flex items-center justify-center text-xs ico-box"><i class="fa-solid fa-desktop"></i></span>
-        <span class="lbl-box">Open POS Terminal</span>
       </a>
-      @endif
+      <a href="{{ route('stores.raw.index') }}" class="{{ $btnBase }} {{ request()->routeIs('stores.raw.*') ? $btnActive : $btnDefault }}">
+        <span class="w-5 h-5 rounded-md bg-indigo-50 text-indigo-600 flex items-center justify-center text-xs ico-box"><i class="fa-solid fa-cubes"></i></span>
+        <span class="lbl-box">Raw Materials</span>
+      </a>
+      <a href="{{ route('stores.items.create') }}" class="{{ $btnBase }} {{ request()->routeIs('stores.items.*') ? $btnActive : $btnDefault }}">
+        <span class="w-5 h-5 rounded-md bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs ico-box"><i class="fa-solid fa-plus-circle"></i></span>
+        <span class="lbl-box">+ Add Food Item</span>
+      </a>
     </div>
   </div>
   <div class="hidden sm:inline-flex items-center gap-2 text-xs font-bold text-emerald-600 bg-emerald-50/80 px-2.5 py-1 rounded-full border border-emerald-200/80 shrink-0">

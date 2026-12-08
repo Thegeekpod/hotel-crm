@@ -49,12 +49,7 @@
         </div>
 
         <div class="flex items-center gap-2 flex-wrap">
-          <a href="{{ route('stores.index') }}" class="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl shadow-xs">
-            <i class="fa-solid fa-utensils text-emerald-600"></i> Menu Dishes
-          </a>
-          <a href="{{ route('stores.inward.page') }}" class="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-bold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl shadow-xs">
-            <i class="fa-solid fa-truck-ramp-box"></i> + Add Stock (Inward)
-          </a>
+          
           <a href="{{ route('stores.raw.create') }}" class="inline-flex items-center gap-1.5 h-9 px-4 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-xs">
             <i class="fa-solid fa-plus"></i> + New Raw Material
           </a>

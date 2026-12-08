@@ -70,6 +70,12 @@
             <i class="fa-solid fa-bell-concierge text-slate-400"></i>
             <span>Extra Services</span>
           </button>
+          @if(!empty($pg['id']))
+            <a href="{{ route('frontoffice.guest.edit', ['id' => $pg['id'], 'back' => url()->full()]) }}" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-xs font-semibold transition-colors">
+              <i class="fa-solid fa-user-pen text-blue-600"></i>
+              <span>Edit Guest</span>
+            </a>
+          @endif
           @if(!$isCheckedOut && ($folio['status'] ?? '') !== 'Cancelled')
             <a href="{{ route('frontoffice.folio.swipe', $folio['id']) }}" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold transition-colors">
               <i class="fa-solid fa-arrow-right-arrow-left text-slate-400"></i>

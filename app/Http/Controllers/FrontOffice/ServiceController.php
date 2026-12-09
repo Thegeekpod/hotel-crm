@@ -57,8 +57,14 @@ class ServiceController extends Controller
 
         $roomOrders = $ordersQuery->get();
 
-        // 3. Occupied & Active Rooms for fast order placement
-        $activeRooms = Room::with(['activeBooking.guest', 'categoryRelation'])->orderBy('room_number')->get();
+        // 3. Occupied & Active Rooms for fast order placement (primary/first guest prioritized)
+        $activeRooms = Room::with([
+            'activeBookings' => fn ($q) => $q->with(['guest.title', 'primaryBooking.guest.title'])
+                ->orderByRaw("CASE WHEN status = 'Checked In' THEN 1 WHEN status = 'Stay Over' THEN 2 WHEN status = 'Arrived' THEN 3 WHEN status = 'Confirmed' THEN 4 ELSE 5 END")
+                ->orderByRaw('CASE WHEN primary_booking_id IS NULL THEN 0 ELSE 1 END')
+                ->latest('id'),
+            'categoryRelation',
+        ])->orderBy('room_number')->get();
 
         // 4. KPIs (Extra Services only)
         $totalServicesCount = HotelService::where('status', 'Active')->count();
@@ -107,9 +113,15 @@ class ServiceController extends Controller
             'items.*.name' => 'nullable|string|max:255',
         ]);
 
-        $room = Room::with('activeBooking.guest')->findOrFail($validated['room_id']);
-        $booking = $room->activeBooking;
-        $guestName = $booking?->guest?->guest_name ?? ($request->guest_name ?: 'Room ' . $room->room_number . ' Guest');
+        $room = Room::with([
+            'activeBookings.guest.title',
+            'activeBookings.primaryBooking.guest.title',
+        ])->findOrFail($validated['room_id']);
+        $booking = $room->primaryActiveBooking();
+        $primaryGuest = $booking?->guest;
+        $guestName = $primaryGuest
+            ? trim(($primaryGuest->title?->name ? $primaryGuest->title->name . ' ' : '') . $primaryGuest->guest_name)
+            : ($request->guest_name ?: 'Room ' . $room->room_number . ' Guest');
 
         return DB::transaction(function () use ($validated, $room, $booking, $guestName) {
             // Generate Order Number

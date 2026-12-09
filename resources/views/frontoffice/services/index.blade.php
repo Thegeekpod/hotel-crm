@@ -271,7 +271,11 @@
               <option value="">Choose Occupied Room</option>
               @foreach($activeRooms as $rm)
                 @php
-                  $occGuest = $rm->activeBooking?->guest?->guest_name ?? ($rm->status === 'Occupied' ? 'Occupied Guest' : 'Vacant Room');
+                  $occBooking = $rm->primaryActiveBooking();
+                  $occGuestModel = $occBooking?->guest;
+                  $occGuest = $occGuestModel
+                    ? trim(($occGuestModel->title?->name ? $occGuestModel->title->name . ' ' : '') . $occGuestModel->guest_name)
+                    : ($rm->status === 'Occupied' ? 'Occupied Guest' : 'Vacant Room');
                 @endphp
                 <option value="{{ $rm->id }}" data-guest="{{ $occGuest }}" data-room="{{ $rm->room_number }}">
                   Room #{{ $rm->room_number }} ({{ $rm->categoryRelation?->name ?? 'Standard' }}) - {{ $occGuest }}

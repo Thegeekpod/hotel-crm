@@ -164,6 +164,52 @@ class Room extends Model
             ->latestOfMany();
     }
 
+    /**
+     * Resolve the primary (first) active booking for this room, avoiding secondary occupant overrides.
+     */
+    public function primaryActiveBooking(): ?Booking
+    {
+        $statusPriority = static fn ($status) => match ($status) {
+            'Checked In' => 1,
+            'Stay Over' => 2,
+            'Arrived' => 3,
+            'Confirmed' => 4,
+            'Settlement Done' => 5,
+            default => 6,
+        };
+
+        $candidates = $this->relationLoaded('activeBookings')
+            ? $this->activeBookings
+            : $this->activeBookings()->with(['guest.title', 'primaryBooking.guest.title'])->get();
+
+        $chosen = $candidates->sort(function ($a, $b) use ($statusPriority) {
+            $sa = $statusPriority($a->status);
+            $sb = $statusPriority($b->status);
+            if ($sa !== $sb) {
+                return $sa <=> $sb;
+            }
+            $pa = is_null($a->primary_booking_id) ? 0 : 1;
+            $pb = is_null($b->primary_booking_id) ? 0 : 1;
+            if ($pa !== $pb) {
+                return $pa <=> $pb;
+            }
+            if (!empty($a->reserve_id) && $a->reserve_id === $b->reserve_id) {
+                return $a->id <=> $b->id;
+            }
+            return $b->id <=> $a->id;
+        })->first();
+
+        if (!$chosen) {
+            return null;
+        }
+
+        if ($chosen->primary_booking_id && $chosen->primaryBooking) {
+            return $chosen->primaryBooking;
+        }
+
+        return $chosen;
+    }
+
 
     public function guests(): \Illuminate\Database\Eloquent\Relations\HasManyThrough
     {

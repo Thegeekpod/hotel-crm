@@ -180,7 +180,9 @@ class AccountsController extends Controller
 
             $allResBookingIds = collect([$b->id])->concat($b->additionalBookings?->pluck('id') ?? collect())->filter()->all();
 
-            $roomBill = (float)($b->payable_amount > 0 ? $b->payable_amount : $b->total_amount);
+            $roomBill = ($b->payable_amount !== null && ((float)$b->payable_amount > 0 || (float)$b->discount_amount > 0 || in_array(strtolower((string)$b->status), ['settlement done', 'checked out'])))
+                ? (float)$b->payable_amount
+                : (float)$b->total_amount;
 
             // Associated room service orders
             $rsOrders = RoomServiceOrder::with('items')

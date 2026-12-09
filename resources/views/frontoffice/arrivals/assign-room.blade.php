@@ -243,19 +243,19 @@
           <div class="flex items-center justify-between gap-2">
             <label class="inline-flex items-center gap-2 text-xs font-extrabold text-emerald-900 cursor-pointer">
               <input type="checkbox" id="assign-has-privilege" class="w-4 h-4 accent-emerald-600 cursor-pointer" {{ ($hasPriv || $isPrivilegeInit) ? 'checked' : '' }} onchange="toggleAssignPrivilegeBox()">
-              <span id="assign-priv-title"><i class="fa-solid fa-crown text-amber-500 mr-1"></i> {{ $isPrivilegeInit ? 'Has Privilege Card (Room & Food Discount)' : 'Make Privilege' }}</span>
+              <span id="assign-priv-title"><i class="fa-solid fa-crown text-amber-500 mr-1"></i> {{ ($hasPriv || $isPrivilegeInit) ? 'Has Privilege Card (Room & Food Discount)' : 'Make Privilege' }}</span>
             </label>
-            <span id="assign-priv-badge" class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded uppercase">{{ $isPrivilegeInit ? 'Privilege Member' : 'New Membership' }}</span>
+            <span id="assign-priv-badge" class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded uppercase">{{ ($hasPriv || $isPrivilegeInit) ? 'Privilege Member' : 'New Membership' }}</span>
           </div>
 
           <div id="assign-privilege-box" class="{{ ($hasPriv || $isPrivilegeInit) ? '' : 'hidden' }} space-y-2.5 pt-2 border-t border-emerald-200/70">
             <div>
               <label id="assign-priv-card-label" class="block text-[10px] font-bold text-emerald-800 uppercase mb-1">
-                {!! $isPrivilegeInit ? 'Privilege Card Number <span class="text-rose-500">*</span>' : 'Privilege Card Number <span class="text-slate-400 font-normal">(Auto if blank)</span>' !!}
+                {!! ($hasPriv || $isPrivilegeInit) ? 'Privilege Card Number <span class="text-rose-500">*</span>' : 'Privilege Card Number <span class="text-slate-400 font-normal">(Auto if blank)</span>' !!}
               </label>
               <div class="flex items-center gap-2">
-                <input type="text" id="assign-priv-no" value="{{ $d['privilege_card_no'] ?? '' }}" placeholder="{{ $isPrivilegeInit ? 'e.g. PRV-1001' : 'AUTO-GENERATED (E.G. PRV-1001) OR ENTER CUSTOM' }}" class="flex-1 h-9 px-3 text-xs font-mono font-bold rounded-lg border border-emerald-300 bg-white focus:outline-none focus:border-emerald-600">
-                <button type="button" id="assign-priv-lookup-btn" onclick="lookupAssignPrivilege()" class="{{ $isPrivilegeInit ? 'inline-flex' : 'hidden' }} items-center h-9 px-3.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer shrink-0">
+                <input type="text" id="assign-priv-no" value="{{ $d['privilege_card_no'] ?? '' }}" placeholder="{{ ($hasPriv || $isPrivilegeInit) ? 'e.g. PRV-1001' : 'AUTO-GENERATED (E.G. PRV-1001) OR ENTER CUSTOM' }}" class="flex-1 h-9 px-3 text-xs font-mono font-bold rounded-lg border border-emerald-300 bg-white focus:outline-none focus:border-emerald-600">
+                <button type="button" id="assign-priv-lookup-btn" onclick="lookupAssignPrivilege()" class="{{ ($hasPriv || $isPrivilegeInit) ? 'inline-flex' : 'hidden' }} items-center h-9 px-3.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer shrink-0">
                   <i class="fa-solid fa-magnifying-glass mr-1"></i> Lookup
                 </button>
               </div>
@@ -766,15 +766,46 @@
     if (!opt || !opt.value) return;
     if (opt.dataset.idType) document.getElementById('assign-id-card-type').value = opt.dataset.idType;
     if (opt.dataset.idNum) document.getElementById('assign-id-card-number').value = opt.dataset.idNum;
+
+    const privChk = document.getElementById('assign-has-privilege');
+    const privTitle = document.getElementById('assign-priv-title');
+    const privBadge = document.getElementById('assign-priv-badge');
+    const privCardLabel = document.getElementById('assign-priv-card-label');
+    const privNoInp = document.getElementById('assign-priv-no');
+    const privLookupBtn = document.getElementById('assign-priv-lookup-btn');
+
     if (opt.dataset.hasPriv === '1') {
-      const privChk = document.getElementById('assign-has-privilege');
+      if (privTitle) privTitle.innerHTML = '<i class="fa-solid fa-crown text-amber-500 mr-1"></i> Has Privilege Card (Room &amp; Food Discount)';
+      if (privBadge) privBadge.textContent = 'Privilege Member';
+      if (privCardLabel) privCardLabel.innerHTML = 'Privilege Card Number <span class="text-rose-500">*</span>';
+      if (privNoInp) privNoInp.placeholder = 'e.g. PRV-1001';
+      if (privLookupBtn) {
+        privLookupBtn.classList.remove('hidden');
+        privLookupBtn.classList.add('inline-flex');
+      }
       if (privChk) {
         privChk.checked = true;
         toggleAssignPrivilegeBox();
       }
       if (opt.dataset.privNo) {
-        document.getElementById('assign-priv-no').value = opt.dataset.privNo;
+        if (privNoInp) privNoInp.value = opt.dataset.privNo;
         lookupAssignPrivilege();
+      }
+    } else {
+      if (privTitle) privTitle.innerHTML = '<i class="fa-solid fa-crown text-amber-500 mr-1"></i> Make Privilege';
+      if (privBadge) privBadge.textContent = 'New Membership';
+      if (privCardLabel) privCardLabel.innerHTML = 'Privilege Card Number <span class="text-slate-400 font-normal">(Auto if blank)</span>';
+      if (privNoInp) {
+        privNoInp.value = '';
+        privNoInp.placeholder = 'AUTO-GENERATED (E.G. PRV-1001) OR ENTER CUSTOM';
+      }
+      if (privLookupBtn) {
+        privLookupBtn.classList.add('hidden');
+        privLookupBtn.classList.remove('inline-flex');
+      }
+      if (privChk) {
+        privChk.checked = false;
+        toggleAssignPrivilegeBox();
       }
     }
   }

@@ -738,7 +738,24 @@
 
                     <!-- Regular Guest Searchable Dropdown -->
                     @php
-                      $regularDropdownGuests = \App\Models\Guest::with(['title', 'latestBooking'])
+                      $privMembersAll = \App\Models\PrivilegeMember::where('status', 'Active')->get();
+                      $privMapByNo = [];
+                      $privMapByGuestId = [];
+                      foreach ($privMembersAll as $pmRow) {
+                        if (!empty($pmRow->privilege_number)) {
+                          $privMapByNo[strtoupper(trim((string)$pmRow->privilege_number))] = $pmRow;
+                        }
+                        if (!empty($pmRow->guest_id) && !isset($privMapByGuestId[$pmRow->guest_id])) {
+                          $privMapByGuestId[$pmRow->guest_id] = $pmRow;
+                        }
+                      }
+
+                      $regularDropdownGuests = \App\Models\Guest::with([
+                          'title',
+                          'company',
+                          'latestBooking.company',
+                          'bookings' => fn($bq) => $bq->with('room')->orderByDesc('id'),
+                        ])
                         ->orderByDesc('id')
                         ->get()
                         ->unique(function ($g) {
@@ -771,6 +788,50 @@
                             $rgFullName = trim(($rg->title?->name ? $rg->title->name . ' ' : '') . ($rg->guest_name ?? ''));
                             $rgMob = trim((string)($rg->mobile ?? ''));
                             $rgLastStatus = trim((string)($rg->latestBooking?->status ?? ''));
+                            $lb = $rg->latestBooking;
+
+                            // Privilege resolution
+                            $pm = (!empty($rg->privilege_card_no) ? ($privMapByNo[strtoupper(trim((string)$rg->privilege_card_no))] ?? null) : null)
+                                ?? ($privMapByGuestId[$rg->id] ?? null);
+                            $rgHasPriv = (bool)($rg->has_privilege_card || $pm);
+                            $rgPrivNo = $rg->privilege_card_no ?: ($pm?->privilege_number ?? '');
+                            $rgPrivRoomType = $pm?->room_discount_type ?? 'percentage';
+                            $rgPrivRoomVal = (float)($pm?->room_discount_value ?? 0);
+                            $rgPrivFoodType = $pm?->food_discount_type ?? 'percentage';
+                            $rgPrivFoodVal = (float)($pm?->food_discount_value ?? 0);
+
+                            // Company / GST resolution (only if previously added)
+                            $rgCompId = $rg->company_id ?: ($lb?->company_id ?? '');
+                            $rgCompName = $rg->company?->name
+                                ?: ($lb?->company?->name
+                                ?: ($rg->company_name
+                                ?: ($rg->new_company_name
+                                ?: ($lb?->company_name
+                                ?: ($lb?->new_company_name ?: '')))));
+                            $rgCompGst = $rg->company?->gstin
+                                ?: ($lb?->company?->gstin
+                                ?: ($rg->company_gst
+                                ?: ($rg->new_company_gstin
+                                ?: ($lb?->company_gst
+                                ?: ($lb?->new_company_gstin ?: '')))));
+                            $rgCompAddr = $rg->company?->address
+                                ?: ($lb?->company?->address
+                                ?: ($rg->company_address
+                                ?: ($rg->new_company_address
+                                ?: ($lb?->company_address
+                                ?: ($lb?->new_company_address ?: '')))));
+                            $rgHasGst = (bool)($rg->has_gst || $lb?->has_gst || $rgCompName !== '' || $rgCompGst !== '' || $rgCompId !== '');
+
+                            // Last room assignment resolution
+                            $lastRoomBooking = $rg->bookings->first(fn($bk) => !empty($bk->room_id) || !empty($bk->category_id));
+                            $lastRoomId = $lastRoomBooking?->room_id ?? '';
+                            $lastRoomNo = $lastRoomBooking?->room?->room_number ?? '';
+                            $lastCategoryId = $lastRoomBooking?->category_id ?: ($lastRoomBooking?->room?->category_id ?? '');
+                            $lastFloorId = $lastRoomBooking?->room?->floor_id ?: ($lastRoomBooking?->room?->floor ?? '');
+                            $lastRoomRate = ($lastRoomBooking && (float)$lastRoomBooking->room_rate > 0)
+                                ? (float)$lastRoomBooking->room_rate
+                                : ($lastRoomBooking?->room?->rate ? (float)$lastRoomBooking->room->rate : '');
+                            $lastPlanId = $lastRoomBooking?->plan_id ?? '';
                           @endphp
                           <option value="{{ $rg->id }}"
                                   data-mobile="{{ $rgMob }}"
@@ -784,12 +845,23 @@
                                   data-nationality-id="{{ $rg->nationality_id ?? '' }}"
                                   data-id-card-type-id="{{ $rg->id_card_type_id ?? '' }}"
                                   data-id-card-number="{{ $rg->id_card_number ?? '' }}"
-                                  data-has-privilege="{{ $rg->has_privilege_card ? '1' : '0' }}"
-                                  data-privilege-no="{{ $rg->privilege_card_no ?? '' }}"
-                                  data-has-gst="{{ $rg->has_gst ? '1' : '0' }}"
-                                  data-company-name="{{ $rg->company_name ?? '' }}"
-                                  data-company-address="{{ $rg->company_address ?? '' }}"
-                                  data-company-gst="{{ $rg->company_gst ?? '' }}">
+                                  data-has-privilege="{{ $rgHasPriv ? '1' : '0' }}"
+                                  data-privilege-no="{{ $rgPrivNo }}"
+                                  data-priv-room-type="{{ $rgPrivRoomType }}"
+                                  data-priv-room-val="{{ $rgPrivRoomVal }}"
+                                  data-priv-food-type="{{ $rgPrivFoodType }}"
+                                  data-priv-food-val="{{ $rgPrivFoodVal }}"
+                                  data-has-gst="{{ $rgHasGst ? '1' : '0' }}"
+                                  data-company-id="{{ $rgCompId }}"
+                                  data-company-name="{{ $rgCompName }}"
+                                  data-company-address="{{ $rgCompAddr }}"
+                                  data-company-gst="{{ $rgCompGst }}"
+                                  data-last-room-id="{{ $lastRoomId }}"
+                                  data-last-room-no="{{ $lastRoomNo }}"
+                                  data-last-category-id="{{ $lastCategoryId }}"
+                                  data-last-floor-id="{{ $lastFloorId }}"
+                                  data-last-room-rate="{{ $lastRoomRate }}"
+                                  data-last-plan-id="{{ $lastPlanId }}">
                             {{ $rgMob !== '' ? $rgMob : 'No Mobile' }}{{ $rgFullName !== '' ? ' - ' . $rgFullName : '' }}{{ $rgLastStatus !== '' ? ' (' . $rgLastStatus . ')' : '' }}
                           </option>
                         @endforeach

@@ -3099,6 +3099,102 @@
     }
   }
 
+  function setPrivilegeBlockState(block, opts = {}) {
+    if (!block) return;
+    const hasPriv = Boolean(opts.hasPriv);
+    const privContainer = block.querySelector('.privilege-checkbox-container');
+    if (!privContainer) return;
+
+    const chkPriv = privContainer.querySelector('.chk-privilege');
+    const privInput = privContainer.querySelector('.privilege-input-container');
+    const labelText = privContainer.querySelector('.privilege-label-text');
+    const badgeText = privContainer.querySelector('.privilege-badge-text');
+    const cardLabel = privContainer.querySelector('.privilege-card-label');
+    const applyBtn = privContainer.querySelector('.privilege-apply-btn');
+    const cardInp = privContainer.querySelector('.privilege-card-input');
+    const statusMsg = privContainer.querySelector('.privilege-status-msg');
+    const rTypeSel = privContainer.querySelector('.priv-room-disc-type');
+    const rValInp = privContainer.querySelector('.priv-room-disc-val');
+    const fTypeSel = privContainer.querySelector('.priv-food-disc-type');
+    const fValInp = privContainer.querySelector('.priv-food-disc-val');
+
+    if (hasPriv) {
+      if (chkPriv) chkPriv.checked = true;
+      if (labelText) labelText.textContent = 'Has Privilege Card';
+      if (badgeText) badgeText.textContent = 'Privilege Member';
+      if (cardLabel) cardLabel.innerHTML = 'Privilege Card Number <span class="text-rose-500">*</span>';
+      if (applyBtn) {
+        applyBtn.classList.remove('hidden');
+        applyBtn.style.display = 'inline-flex';
+      }
+      if (cardInp) {
+        cardInp.placeholder = 'e.g. PRV-1001';
+        cardInp.dataset.mode = 'has';
+        cardInp.dataset.loadedGuest = '1';
+        cardInp.value = opts.privilegeNo || '';
+      }
+      if (privInput) privInput.style.display = 'block';
+      const rType = opts.privRoomType || 'percentage';
+      const rVal = parseFloat(opts.privRoomVal || 0) || 0;
+      const fType = opts.privFoodType || 'percentage';
+      const fVal = parseFloat(opts.privFoodVal || 0) || 0;
+      if (rTypeSel) rTypeSel.value = rType;
+      if (rValInp) rValInp.value = rVal;
+      if (fTypeSel) fTypeSel.value = fType;
+      if (fValInp) fValInp.value = fVal;
+
+      if (rVal > 0 && typeof applyPrivilegeRoomDiscountToBilling === 'function') {
+        applyPrivilegeRoomDiscountToBilling(rType, rVal, opts.privilegeNo || 'Privilege');
+      } else if (opts.privilegeNo && typeof lookupPrivilegeCard === 'function') {
+        lookupPrivilegeCard(cardInp || privContainer);
+      }
+
+      if (statusMsg && opts.privilegeNo) {
+        statusMsg.className = 'privilege-status-msg text-[10px] font-bold mt-1 text-emerald-700 block';
+        statusMsg.innerHTML = `<i class="fa-solid fa-circle-check"></i> Existing Privilege Member (${opts.privilegeNo})${rVal > 0 ? ' • Room Disc: <strong>' + (rType === 'amount' ? '₹' : '') + rVal + (rType === 'percentage' ? '%' : '') + '</strong>' : ''}${fVal > 0 ? ' • Food Disc: <strong>' + (fType === 'amount' ? '₹' : '') + fVal + (fType === 'percentage' ? '%' : '') + '</strong>' : ''}`;
+      }
+    } else {
+      if (chkPriv) chkPriv.checked = false;
+      if (labelText) labelText.textContent = 'Make Privilege';
+      if (badgeText) badgeText.textContent = 'New Membership';
+      if (cardLabel) cardLabel.innerHTML = 'Privilege Card Number <span class="text-slate-400 font-normal">(Auto if blank)</span>';
+      if (applyBtn) {
+        applyBtn.classList.add('hidden');
+        applyBtn.style.display = 'none';
+      }
+      if (cardInp) {
+        cardInp.placeholder = 'Auto-generated (e.g. PRV-1001) or enter custom';
+        cardInp.dataset.mode = 'make';
+        delete cardInp.dataset.loadedGuest;
+        cardInp.value = '';
+      }
+      if (rTypeSel) rTypeSel.value = 'percentage';
+      if (rValInp) rValInp.value = 0;
+      if (fTypeSel) fTypeSel.value = 'percentage';
+      if (fValInp) fValInp.value = 0;
+      if (statusMsg) {
+        statusMsg.textContent = '';
+        statusMsg.className = 'privilege-status-msg text-[10px] font-bold mt-1 hidden';
+      }
+      if (privInput) privInput.style.display = 'none';
+
+      // Clear previously auto-applied privilege discount if any
+      const pctInp = document.getElementById('calc-discount-percentage');
+      const amtInp = document.getElementById('calc-discount-amount');
+      const appliedText = document.getElementById('company-discount-applied-text');
+      const noteSpan = document.getElementById('company-discount-note');
+      if (noteSpan && noteSpan.textContent.includes('Privilege')) {
+        if (pctInp) pctInp.value = 0;
+        if (amtInp) amtInp.value = 0;
+        if (appliedText) {
+          appliedText.classList.add('hidden');
+          appliedText.classList.remove('flex');
+        }
+        noteSpan.textContent = '';
+      }
+    }
+  }
+
   function clearGuestBlockFields(block) {
     if (!block) return;
     const setVal = (sel, val = '') => {
@@ -3118,6 +3214,8 @@
     const idTypeSel = block.querySelector('.pms-select-idtype');
     if (idTypeSel) idTypeSel.value = '';
 
+    setPrivilegeBlockState(block, { hasPriv: false });
+
     const chkGst = block.querySelector('.chk-has-gst');
     const gstFields = block.querySelector('.gst-fields-container');
     if (chkGst) chkGst.checked = false;
@@ -3125,6 +3223,20 @@
     setVal('.guest-company-name', '');
     setVal('.guest-company-address', '');
     setVal('.guest-company-gst', '');
+
+    const rmSel = block.querySelector('.select-room-no');
+    if (rmSel && !rmSel.disabled) {
+      const catSel = block.querySelector('.select-room-category');
+      const flSel = block.querySelector('.select-room-floor');
+      const customRateInp = block.querySelector('.custom-room-rate-input');
+      const banner = block.querySelector('.room-capacity-banner');
+      if (catSel) catSel.value = '';
+      if (flSel) flSel.value = '';
+      rmSel.value = '';
+      if (customRateInp) customRateInp.value = '';
+      if (banner) banner.style.display = 'none';
+    }
+    if (typeof calculateReservationBilling === 'function') calculateReservationBilling();
   }
 
   function fillGuestBlockFromOption(block, opt) {
@@ -3160,14 +3272,92 @@
     setExact('.pms-select-idtype', d.idCardTypeId);
     setExact('.guest-id-number', d.idCardNumber);
 
+    // 1. Privilege: show existing Privilege data if present, else Make Privilege
+    const hasPriv = d.hasPrivilege === '1' || Boolean((d.privilegeNo || '').trim());
+    setPrivilegeBlockState(block, {
+      hasPriv: hasPriv,
+      privilegeNo: d.privilegeNo || '',
+      privRoomType: d.privRoomType || 'percentage',
+      privRoomVal: d.privRoomVal || 0,
+      privFoodType: d.privFoodType || 'percentage',
+      privFoodVal: d.privFoodVal || 0
+    });
+
+    // 2. Company / GST: show if previously added, else keep hidden & clear
     const chkGst = block.querySelector('.chk-has-gst');
     const gstFields = block.querySelector('.gst-fields-container');
-    const hasGst = d.hasGst === '1';
-    if (chkGst) chkGst.checked = hasGst;
-    if (gstFields) gstFields.style.display = hasGst ? 'block' : 'none';
-    setExact('.guest-company-name', d.companyName);
-    setExact('.guest-company-address', d.companyAddress);
-    setExact('.guest-company-gst', d.companyGst);
+    const hasCompanyOrGst = d.hasGst === '1' || Boolean((d.companyName || '').trim()) || Boolean((d.companyGst || '').trim());
+    if (chkGst) chkGst.checked = hasCompanyOrGst;
+    if (gstFields) {
+      gstFields.classList.remove('hidden');
+      gstFields.style.display = hasCompanyOrGst ? 'flex' : 'none';
+    }
+    setExact('.guest-company-name', hasCompanyOrGst ? d.companyName : '');
+    setExact('.guest-company-address', hasCompanyOrGst ? d.companyAddress : '');
+    setExact('.guest-company-gst', hasCompanyOrGst ? d.companyGst : '');
+
+    // 3. Auto-fill last Room Assignment (Category -> Floor -> Room -> Rate -> Plan) if not locked
+    const rmSel = block.querySelector('.select-room-no');
+    if (rmSel && !rmSel.disabled && (d.lastCategoryId || d.lastRoomId)) {
+      const assignGrid = block.querySelector('.room-assignment-grid');
+      const unassignNotice = block.querySelector('.unassigned-room-notice');
+      if (assignGrid && assignGrid.classList.contains('hidden')) {
+        assignGrid.classList.remove('hidden');
+        if (unassignNotice) unassignNotice.classList.add('hidden');
+      }
+
+      const catSel = block.querySelector('.select-room-category');
+      const flSel = block.querySelector('.select-room-floor');
+
+      if (catSel && d.lastCategoryId) {
+        catSel.value = d.lastCategoryId;
+        if (typeof onCategoryChange === 'function') onCategoryChange(catSel);
+      }
+
+      if (flSel && d.lastFloorId) {
+        flSel.value = d.lastFloorId;
+        if (!flSel.value) {
+          for (let flOpt of flSel.options) {
+            if (flOpt.value == d.lastFloorId || flOpt.dataset.floorNo == d.lastFloorId) {
+              flSel.value = flOpt.value;
+              break;
+            }
+          }
+        }
+        if (typeof onFloorChange === 'function') onFloorChange(flSel);
+      }
+
+      if (d.lastRoomId) {
+        rmSel.value = d.lastRoomId;
+        if (!rmSel.value && d.lastRoomNo) {
+          for (let rOpt of rmSel.options) {
+            if (rOpt.value == d.lastRoomId || rOpt.dataset.roomNo == d.lastRoomNo) {
+              rmSel.value = rOpt.value;
+              break;
+            }
+          }
+        }
+        if (rmSel.value && typeof onRoomChange === 'function') {
+          onRoomChange(rmSel);
+        }
+      }
+
+      if (d.lastRoomRate && parseFloat(d.lastRoomRate) > 0) {
+        const customRateInp = block.querySelector('.custom-room-rate-input');
+        if (customRateInp) {
+          customRateInp.value = d.lastRoomRate;
+          if (typeof onCustomRoomRateChange === 'function') onCustomRoomRateChange(customRateInp);
+        }
+      }
+
+      if (d.lastPlanId && typeof $ !== 'undefined' && $('#plan-id-select').length) {
+        $('#plan-id-select').val(String(d.lastPlanId)).trigger('change');
+      }
+    }
+
+    if (typeof calculateReservationBilling === 'function') {
+      calculateReservationBilling();
+    }
 
     const displayName = d.fullname || d.name || d.mobile || 'Guest';
     if (typeof PmsAlert !== 'undefined') {
@@ -3402,6 +3592,11 @@
             cardInp.dataset.mode = 'has';
           }
           if (chkPriv) chkPriv.checked = true;
+          if (privInput) privInput.style.display = 'block';
+        } else if (cardInp && cardInp.dataset.loadedGuest === '1' && chkPriv && chkPriv.checked) {
+          privContainer.style.order = '0';
+          if (labelText) labelText.textContent = 'Has Privilege Card';
+          if (badgeText) badgeText.textContent = 'Privilege Member';
           if (privInput) privInput.style.display = 'block';
         } else {
           privContainer.style.order = '0';

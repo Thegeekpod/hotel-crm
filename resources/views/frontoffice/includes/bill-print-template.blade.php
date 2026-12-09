@@ -345,25 +345,49 @@
     let ledgerRows = '';
     const checkinDateShort = f.checkin_date_fmt || invDate;
 
-    (f.rooms || []).forEach((r, idx) => {
-      const rate = Number(r.rate || 0);
-      let roomTot = (f.rooms.length === 1 && Number(f.room_total_amount || 0) > 0) ? r2(f.room_total_amount) : r2(rate * nights);
-      if (attachFoodToRoom && idx === 0) {
-        if (Number(f.after_attach_amount || 0) > 0 && f.rooms.length === 1) {
-          roomTot = r2(Number(f.after_attach_amount) + attachServiceCharge);
-        } else {
-          roomTot = r2(roomTot + mergedFoodPayable + attachServiceCharge);
+    const tariffSegments = Array.isArray(f.tariff_segments) ? f.tariff_segments : [];
+    if (!isArrivalBill && tariffSegments.length > 0 && (f.rooms || []).length <= 1) {
+      const attachExtra = attachFoodToRoom
+        ? ((Number(f.after_attach_amount || 0) > 0)
+            ? Math.max(0, r2(Number(f.after_attach_amount) - grossRoom) + attachServiceCharge)
+            : r2(mergedFoodPayable + attachServiceCharge))
+        : 0;
+      tariffSegments.forEach((seg, sIdx) => {
+        const segNights = Number(seg.nights || 1);
+        let segAmt = r2(seg.amount || (Number(seg.rate || 0) * segNights));
+        if (attachFoodToRoom && sIdx === tariffSegments.length - 1) {
+          segAmt = r2(segAmt + attachExtra);
         }
-      }
-      ledgerRows += `
-        <tr>
-          <td>${esc(checkinDateShort)}</td>
-          <td>Room Tariff${nights > 1 ? ` (${nights} Nights)` : ''}</td>
-          ${!isArrivalBill ? '<td class="num">996311</td>' : ''}
-          <td class="num">${fmt(roomTot)}</td>
-          <td class="num">0</td>
-        </tr>`;
-    });
+        ledgerRows += `
+          <tr>
+            <td>${esc(seg.date_fmt || checkinDateShort)}</td>
+            <td>Room Tariff${segNights > 1 ? ` (${segNights} Nights)` : ''}</td>
+            <td class="num">996311</td>
+            <td class="num">${fmt(segAmt)}</td>
+            <td class="num">0</td>
+          </tr>`;
+      });
+    } else {
+      (f.rooms || []).forEach((r, idx) => {
+        const rate = Number(r.rate || 0);
+        let roomTot = (f.rooms.length === 1 && Number(f.room_total_amount || 0) > 0) ? r2(f.room_total_amount) : r2(rate * nights);
+        if (attachFoodToRoom && idx === 0) {
+          if (Number(f.after_attach_amount || 0) > 0 && f.rooms.length === 1) {
+            roomTot = r2(Number(f.after_attach_amount) + attachServiceCharge);
+          } else {
+            roomTot = r2(roomTot + mergedFoodPayable + attachServiceCharge);
+          }
+        }
+        ledgerRows += `
+          <tr>
+            <td>${esc(checkinDateShort)}</td>
+            <td>Room Tariff${nights > 1 ? ` (${nights} Nights)` : ''}</td>
+            ${!isArrivalBill ? '<td class="num">996311</td>' : ''}
+            <td class="num">${fmt(roomTot)}</td>
+            <td class="num">0</td>
+          </tr>`;
+      });
+    }
 
     if (mode === 'combined' || isArrivalBill) {
       arrivalServices.forEach(as => {

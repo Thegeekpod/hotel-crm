@@ -314,6 +314,14 @@
             <span>Gross Room Tariff ({{ $folio['total_nights'] }} Night{{ $folio['total_nights'] > 1 ? 's' : '' }})</span>
             <span class="font-mono font-bold text-slate-800">₹ {{ number_format(round($folio['room_total_amount'] ?? 0), 0) }}</span>
           </div>
+          @if(!empty($folio['tariff_segments']) && count($folio['tariff_segments']) > 1)
+            @foreach($folio['tariff_segments'] as $seg)
+              <div class="flex justify-between text-[10.5px] text-slate-500 pl-3">
+                <span>• {{ $seg['date_fmt'] }} ({{ $seg['nights'] }} Night{{ $seg['nights'] > 1 ? 's' : '' }} @ ₹{{ number_format($seg['rate'], 0) }})</span>
+                <span class="font-mono font-semibold text-slate-700">₹ {{ number_format(round($seg['amount']), 0) }}</span>
+              </div>
+            @endforeach
+          @endif
           @if(($folio['plan_price'] ?? 0) > 0)
             <div class="flex justify-between text-slate-600">
               <span>Meal Plan ({{ $folio['plan_name'] }})</span>

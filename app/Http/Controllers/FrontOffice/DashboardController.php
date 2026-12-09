@@ -18,6 +18,7 @@ use App\Models\BeddingConfig;
 use App\Models\Guest;
 use App\Models\ArraivalService;
 use App\Models\Booking;
+use App\Models\BookingTariffSegment;
 use App\Models\Payment;
 use App\Models\Settlement;
 use App\Models\Checkout;
@@ -2060,6 +2061,9 @@ class DashboardController extends Controller
             ]);
             $guestRows = [$request->all()];
         }
+        $request->validate([
+            'room_rate' => 'nullable|numeric|min:0',
+        ]);
 
         DB::beginTransaction();
         try {
@@ -2106,6 +2110,8 @@ class DashboardController extends Controller
             if (!$room && $activeBooking->room_id) {
                 $room = Room::find($activeBooking->room_id);
             }
+
+            $previousRate = (float) ($primaryBooking->room_rate > 0 ? $primaryBooking->room_rate : ($room?->rate ?? 0));
 
             // 3-5. Loop over guestRows and create each additional guest + booking
             $createdBookings = [];
@@ -2217,6 +2223,21 @@ class DashboardController extends Controller
                 ];
             }
 
+            $tariffUpdated = null;
+            if ($request->filled('room_rate') && is_numeric($request->input('room_rate'))) {
+                $requestedRate = round(max(0, (float) $request->input('room_rate')), 2);
+                if (abs($requestedRate - $previousRate) >= 0.01) {
+                    $guestNamesLabel = collect($createdBookings)->pluck('guest_name')->filter()->implode(', ');
+                    $tariffUpdated = BookingTariffSegment::applyRateFromNextDay(
+                        $primaryBooking,
+                        $requestedRate,
+                        $previousRate,
+                        now(),
+                        $guestNamesLabel ? ('Added Guest: ' . $guestNamesLabel) : 'Added Guest Tariff'
+                    );
+                }
+            }
+
             DB::commit();
 
             $first = $createdBookings[0] ?? null;
@@ -2232,6 +2253,7 @@ class DashboardController extends Controller
                 'guest_name' => $first['guest_name'] ?? null,
                 'added_count' => $cnt,
                 'room_number' => $room?->room_number ?? '',
+                'tariff' => $tariffUpdated,
             ]);
         } catch (\Throwable $e) {
             DB::rollBack();
@@ -2240,6 +2262,62 @@ class DashboardController extends Controller
                 'message' => 'Failed to add guest: ' . $e->getMessage(),
             ], 500);
         }
+    }
+
+    /**
+     * Recalculate and persist primary booking totals after a per-night room tariff change.
+     */
+    private function recalculateBookingTariff(Booking $primaryBooking, float $rawRate): array
+    {
+        $newRate = round(max(0, $rawRate), 2);
+        $nights = max(1, (int) ($primaryBooking->total_nights ?? 1));
+        $planPrice = (float) ($primaryBooking->plan_price ?? 0);
+
+        $totalAmount = round(($newRate + $planPrice) * $nights, 2);
+
+        $discPct = (float) ($primaryBooking->discount_percentage ?? 0);
+        $discAmt = $discPct > 0
+            ? round(($totalAmount * $discPct) / 100, 2)
+            : min($totalAmount, (float) ($primaryBooking->discount_amount ?? 0));
+
+        $netAfterDisc = max(0, round($totalAmount - $discAmt, 2));
+
+        $gstPct = (float) ($primaryBooking->gst_percentage ?? 0);
+        $gstType = $primaryBooking->gst_type ?: 'exclusive';
+
+        if ($gstPct > 0 && $netAfterDisc > 0) {
+            if ($gstType === 'inclusive') {
+                $gstAmt = round($netAfterDisc - ($netAfterDisc / (1 + ($gstPct / 100))), 2);
+                $payable = $netAfterDisc;
+            } else {
+                $gstAmt = round(($netAfterDisc * $gstPct) / 100, 2);
+                $payable = round($netAfterDisc + $gstAmt, 2);
+            }
+        } else {
+            $gstAmt = 0.00;
+            $payable = $netAfterDisc;
+        }
+
+        $advPaid = (float) ($primaryBooking->advance_amount ?? 0);
+        $settlePaid = (float) Payment::where('booking_id', $primaryBooking->id)
+            ->where('payment_type', 'Settlement')
+            ->sum('amount');
+        $balance = max(0, round($payable - $advPaid - $settlePaid, 2));
+
+        $primaryBooking->room_rate = $newRate;
+        $primaryBooking->total_amount = $totalAmount;
+        $primaryBooking->discount_amount = $discAmt;
+        $primaryBooking->gst_amount = $gstAmt;
+        $primaryBooking->payable_amount = $payable;
+        $primaryBooking->balance = $balance;
+        $primaryBooking->save();
+
+        return [
+            'room_rate' => $newRate,
+            'total_amount' => $totalAmount,
+            'payable_amount' => $payable,
+            'balance' => $balance,
+        ];
     }
 
     /**
@@ -2258,56 +2336,15 @@ class DashboardController extends Controller
                 ? (Booking::lockForUpdate()->find($booking->primary_booking_id) ?? $booking)
                 : $booking;
 
-            $newRate = round((float) $validated['room_rate'], 2);
-            $nights = max(1, (int) ($primaryBooking->total_nights ?? 1));
-            $planPrice = (float) ($primaryBooking->plan_price ?? 0);
-
-            $totalAmount = round(($newRate + $planPrice) * $nights, 2);
-
-            $discPct = (float) ($primaryBooking->discount_percentage ?? 0);
-            $discAmt = $discPct > 0
-                ? round(($totalAmount * $discPct) / 100, 2)
-                : min($totalAmount, (float) ($primaryBooking->discount_amount ?? 0));
-
-            $netAfterDisc = max(0, round($totalAmount - $discAmt, 2));
-
-            $gstPct = (float) ($primaryBooking->gst_percentage ?? 0);
-            $gstType = $primaryBooking->gst_type ?: 'exclusive';
-
-            if ($gstPct > 0 && $netAfterDisc > 0) {
-                if ($gstType === 'inclusive') {
-                    $gstAmt = round($netAfterDisc - ($netAfterDisc / (1 + ($gstPct / 100))), 2);
-                    $payable = $netAfterDisc;
-                } else {
-                    $gstAmt = round(($netAfterDisc * $gstPct) / 100, 2);
-                    $payable = round($netAfterDisc + $gstAmt, 2);
-                }
-            } else {
-                $gstAmt = 0.00;
-                $payable = $netAfterDisc;
-            }
-
-            $advPaid = (float) ($primaryBooking->advance_amount ?? 0);
-            $settlePaid = (float) Payment::where('booking_id', $primaryBooking->id)
-                ->where('payment_type', 'Settlement')
-                ->sum('amount');
-            $balance = max(0, round($payable - $advPaid - $settlePaid, 2));
-
-            $primaryBooking->room_rate = $newRate;
-            $primaryBooking->total_amount = $totalAmount;
-            $primaryBooking->discount_amount = $discAmt;
-            $primaryBooking->gst_amount = $gstAmt;
-            $primaryBooking->payable_amount = $payable;
-            $primaryBooking->balance = $balance;
-            $primaryBooking->save();
+            $result = $this->recalculateBookingTariff($primaryBooking, (float) $validated['room_rate']);
 
             return response()->json([
                 'success' => true,
-                'message' => 'Room tariff updated to ₹' . number_format($newRate, 2) . '/night!',
-                'room_rate' => $newRate,
-                'total_amount' => $totalAmount,
-                'payable_amount' => $payable,
-                'balance' => $balance,
+                'message' => 'Room tariff updated to ₹' . number_format($result['room_rate'], 2) . '/night!',
+                'room_rate' => $result['room_rate'],
+                'total_amount' => $result['total_amount'],
+                'payable_amount' => $result['payable_amount'],
+                'balance' => $result['balance'],
             ]);
         });
     }

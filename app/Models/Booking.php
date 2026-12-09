@@ -360,5 +360,12 @@ class Booking extends Model
     {
         return $this->hasMany(RoomTransfer::class, 'primary_booking_id')->latest();
     }
+
+    public function tariffSegments(): HasMany
+    {
+        return $this->hasMany(BookingTariffSegment::class, 'booking_id')
+            ->orderBy('start_date')
+            ->orderBy('id');
+    }
 }
 

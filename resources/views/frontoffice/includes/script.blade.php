@@ -890,7 +890,7 @@
 
             <!-- Inline Add Guest Form Container (hidden by default) -->
             <div id="add-occupied-guest-form-container" class="hidden mt-3.5">
-              ${renderAddOccupiedGuestFormHtml(roomNo, roomId, bookingId)}
+              ${renderAddOccupiedGuestFormHtml(roomNo, roomId, bookingId, Number((primaryGuest && primaryGuest.room_rate > 0) ? primaryGuest.room_rate : rate))}
             </div>
 
           </div>
@@ -958,7 +958,7 @@
 
             <!-- Inline Add Guest Form Container (hidden by default) -->
             <div id="add-occupied-guest-form-container" class="hidden mt-3.5">
-              ${renderAddOccupiedGuestFormHtml(roomNo, roomId, bookingId)}
+              ${renderAddOccupiedGuestFormHtml(roomNo, roomId, bookingId, Number((primaryGuest && primaryGuest.room_rate > 0) ? primaryGuest.room_rate : rate))}
             </div>
 
           </div>
@@ -1039,22 +1039,8 @@
 
     // Action Buttons Footer
     if (isOccupied && guestsList.length > 0) {
-      const primaryGuest = guestsList[0];
-      const bookingId = primaryGuest.id || (roomData && roomData.booking_id) || '';
-      const currentTariff = Number((primaryGuest && primaryGuest.room_rate > 0) ? primaryGuest.room_rate : rate);
       footerEl.style.display = 'flex';
       footerEl.innerHTML = `
-        <div class="flex items-center gap-2 flex-wrap mr-auto">
-          <label for="occ-room-tariff-input" class="text-[11px] font-extrabold text-slate-600 uppercase tracking-wider">Room Tariff:</label>
-          <div class="flex items-center gap-1.5">
-            <span class="font-mono text-sm font-black text-indigo-600">₹</span>
-            <input type="number" id="occ-room-tariff-input" min="0" step="any" value="${currentTariff}" class="w-28 h-9 px-2.5 text-right font-mono text-xs font-black text-indigo-700 border border-indigo-300 rounded-lg bg-indigo-50/40 focus:outline-none focus:border-indigo-600">
-            <span class="text-xs font-semibold text-slate-400">/ night</span>
-            <button type="button" id="btn-update-occ-tariff" onclick="updateOccupiedRoomTariff('${bookingId}')" class="h-9 px-3.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer transition-colors">
-              Update
-            </button>
-          </div>
-        </div>
         <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg shadow-xs transition-colors cursor-pointer" onclick="closeModal('room-modal')">Close</button>
       `;
     } else {
@@ -1160,7 +1146,7 @@
     `;
   }
 
-  function renderAddOccupiedGuestFormHtml(roomNo, roomId, bookingId) {
+  function renderAddOccupiedGuestFormHtml(roomNo, roomId, bookingId, currentTariff = 0) {
     return `
       <div class="bg-indigo-50/50 border-2 border-indigo-300 border-dashed rounded-xl p-4 sm:p-5 shadow-xs">
         <div class="flex justify-between items-center border-b border-indigo-200 pb-2.5 mb-3.5">
@@ -1184,6 +1170,21 @@
           <button type="button" onclick="addAnotherOccupiedGuestBlock()" class="w-full h-9 border border-dashed border-indigo-400 text-indigo-700 bg-white hover:bg-indigo-50 font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-all">
             <i class="fa-solid fa-user-plus"></i> Add Another Guest
           </button>
+
+          <!-- Editable Room Tariff while Adding Guest -->
+          <div class="bg-white border border-emerald-200 rounded-xl p-3 flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <label for="add-guest-room-tariff-input" class="block text-[10.5px] font-black text-emerald-800 uppercase tracking-wider m-0">
+                <i class="fa-solid fa-indian-rupee-sign text-emerald-600 mr-1"></i> Room Tariff (Per Night)
+              </label>
+              <div class="text-[10px] text-slate-500 font-medium">Earlier day(s) keep old tariff; new rate applies from next day</div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-mono text-sm font-black text-emerald-700">₹</span>
+              <input type="number" id="add-guest-room-tariff-input" name="room_rate" min="0" step="any" value="${Number(currentTariff || 0)}" class="w-32 h-9 px-2.5 text-right font-mono text-xs font-black text-emerald-800 border border-emerald-300 rounded-lg bg-emerald-50/40 focus:outline-none focus:border-emerald-600">
+              <span class="text-xs font-semibold text-slate-400">/ night</span>
+            </div>
+          </div>
 
           <!-- Actions -->
           <div class="flex items-center justify-end gap-2 pt-2 border-t border-indigo-200 mt-1">
@@ -1247,53 +1248,6 @@
     }
   }
 
-  async function updateOccupiedRoomTariff(bookingId) {
-    const inp = document.getElementById('occ-room-tariff-input');
-    const btn = document.getElementById('btn-update-occ-tariff');
-    if (!bookingId || !inp) return;
-    const rate = parseFloat(inp.value);
-    if (isNaN(rate) || rate < 0) {
-      alert('Please enter a valid room tariff amount.');
-      return;
-    }
-    const origText = btn ? btn.textContent : 'Update';
-    if (btn) {
-      btn.disabled = true;
-      btn.textContent = '...';
-    }
-    try {
-      const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-      const res = await fetch(`{{ route('frontoffice.room.update-tariff') }}`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-          'X-CSRF-TOKEN': csrfToken
-        },
-        body: JSON.stringify({ booking_id: bookingId, room_rate: rate })
-      });
-      const data = await res.json();
-      if (res.ok && data.success) {
-        if (typeof PmsAlert !== 'undefined' && PmsAlert.toast) {
-          PmsAlert.toast(data.message || 'Room tariff updated!', 'success');
-        } else {
-          alert(data.message || 'Room tariff updated!');
-        }
-        setTimeout(() => window.location.reload(), 600);
-      } else {
-        alert(data.message || 'Failed to update room tariff.');
-      }
-    } catch (err) {
-      console.error(err);
-      alert('Network error while updating room tariff.');
-    } finally {
-      if (btn) {
-        btn.disabled = false;
-        btn.textContent = origText;
-      }
-    }
-  }
-
   function submitAddOccupiedRoomGuest(e) {
     e.preventDefault();
     const form = e.target;
@@ -1329,10 +1283,14 @@
       return;
     }
 
+    const addGuestTariffRaw = form.querySelector('input[name="room_rate"]')?.value;
     const payload = {
       room_id: form.querySelector('input[name="room_id"]')?.value || null,
       room_no: form.querySelector('input[name="room_no"]')?.value || null,
       booking_id: form.querySelector('input[name="booking_id"]')?.value || null,
+      room_rate: (addGuestTariffRaw !== undefined && addGuestTariffRaw !== '' && !isNaN(parseFloat(addGuestTariffRaw)))
+        ? parseFloat(addGuestTariffRaw)
+        : null,
       guests: guests,
     };
 

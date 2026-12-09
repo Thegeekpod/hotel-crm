@@ -1443,6 +1443,23 @@ class FolioController extends Controller
         $checkoutDateFmt = $checkoutDateVal ? Carbon::parse($checkoutDateVal)->format('d M Y') : 'N/A';
         $checkoutTimeFmt = $checkoutTimeVal ? date('h:i A', strtotime($checkoutTimeVal)) : '11:00 AM';
 
+        $booking->loadMissing('tariffSegments');
+        $tariffSegmentsFormatted = ($booking->tariffSegments ?? collect())
+            ->sortBy([['start_date', 'asc'], ['id', 'asc']])
+            ->values()
+            ->map(function ($seg) {
+                return [
+                    'id' => $seg->id,
+                    'date_fmt' => $seg->start_date ? Carbon::parse($seg->start_date)->format('d M Y') : '',
+                    'end_date_fmt' => $seg->end_date ? Carbon::parse($seg->end_date)->format('d M Y') : '',
+                    'nights' => (int) $seg->nights,
+                    'rate' => (float) $seg->room_rate,
+                    'plan_price' => (float) $seg->plan_price,
+                    'amount' => (float) $seg->segment_total,
+                    'note' => $seg->note,
+                ];
+            })->all();
+
         // Room transfers (Swipes) history
         $roomTransfersHistory = RoomTransfer::with(['fromRoom', 'toRoom', 'staffUser'])
             ->where(function ($q) use ($booking, $allBookings) {
@@ -1534,6 +1551,7 @@ class FolioController extends Controller
             'total_guests_count' => $allBookings->count(),
             'additional_guests_count' => max(0, $allBookings->count() - 1),
             'rooms' => array_values($roomsMap),
+            'tariff_segments' => $tariffSegmentsFormatted,
             'total_nights' => (int)($booking->total_nights ?: 1),
             'room_rate' => (float)$booking->room_rate,
             'plan_name' => $booking->plan_name ?: ($booking->plan?->plan_name ?: 'Room Only (EP)'),
@@ -1683,6 +1701,7 @@ class FolioController extends Controller
             'status' => $masterBooking->status,
             'is_locked' => in_array($masterBooking->status, ['Settlement Done', 'Checked Out']),
             'rooms' => array_values($roomsMap),
+            'tariff_segments' => $tariffSegmentsFormatted,
             'active_tariff_per_night' => $activeTariffPerNight,
             'min_checkout_date' => $minNewCheckout,
             'total_amount' => (float)$masterBooking->total_amount,
@@ -2038,6 +2057,20 @@ class FolioController extends Controller
             $oldGross = (float)$masterBooking->total_amount;
             $newGross = max(0, round($oldGross + $additionalTariff, 2));
             $masterBooking->total_amount = $newGross;
+
+            if (\App\Models\BookingTariffSegment::where('booking_id', $masterBooking->id)->exists()) {
+                $extPerNight = $additionalNights > 0 ? round($additionalTariff / $additionalNights, 2) : (float) ($altRate ?? $dailyTariff ?? $masterBooking->room_rate);
+                \App\Models\BookingTariffSegment::create([
+                    'booking_id' => $masterBooking->id,
+                    'start_date' => $windowStart,
+                    'end_date' => $windowEnd,
+                    'nights' => $additionalNights,
+                    'room_rate' => $extPerNight,
+                    'plan_price' => 0,
+                    'segment_total' => $additionalTariff,
+                    'note' => 'Extended Stay',
+                ]);
+            }
             $masterBooking->checkout_date = $newCheckout->toDateString();
             $masterBooking->total_nights = $newTotalNights;
 

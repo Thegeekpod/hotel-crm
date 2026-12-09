@@ -346,6 +346,11 @@ class Booking extends Model
         return $this->hasMany(RoomServiceOrder::class, 'booking_id')->latest();
     }
 
+    public function arraivalServices(): HasMany
+    {
+        return $this->hasMany(ArraivalService::class, 'booking_id')->orderBy('id');
+    }
+
     public function roomTransfers(): HasMany
     {
         return $this->hasMany(RoomTransfer::class, 'booking_id')->latest();

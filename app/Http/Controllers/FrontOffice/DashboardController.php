@@ -16,6 +16,7 @@ use App\Models\Nationality;
 use App\Models\Amenity;
 use App\Models\BeddingConfig;
 use App\Models\Guest;
+use App\Models\ArraivalService;
 use App\Models\Booking;
 use App\Models\Payment;
 use App\Models\Settlement;
@@ -1768,6 +1769,34 @@ class DashboardController extends Controller
                             ['booking_id' => $primaryBooking->id],
                             ['advance_amount' => $foodAdvanceAmt]
                         );
+                    }
+
+                    // 3c. Store Arrival Extra Services if provided
+                    $arrivalServicesInput = $request->input('arraival_services', []);
+                    if (is_array($arrivalServicesInput) && count($arrivalServicesInput) > 0) {
+                        foreach ($arrivalServicesInput as $srvRow) {
+                            $srvId = !empty($srvRow['hotel_service_id']) ? (int)$srvRow['hotel_service_id'] : null;
+                            $srvName = trim((string)($srvRow['service_name'] ?? ''));
+                            $srvPrice = max(0, (float)($srvRow['price'] ?? 0));
+                            $srvQty = max(1, (int)($srvRow['quantity'] ?? 1));
+                            if ($srvId && $srvName === '') {
+                                $hs = \App\Models\HotelService::find($srvId);
+                                if ($hs) {
+                                    $srvName = $hs->name;
+                                    if ($srvPrice <= 0) $srvPrice = (float)$hs->price;
+                                }
+                            }
+                            if ($srvName !== '') {
+                                ArraivalService::create([
+                                    'booking_id' => $primaryBooking->id,
+                                    'hotel_service_id' => $srvId,
+                                    'service_name' => $srvName,
+                                    'price' => $srvPrice,
+                                    'quantity' => $srvQty,
+                                    'total_amount' => round($srvPrice * $srvQty, 2),
+                                ]);
+                            }
+                        }
                     }
 
                     if ($advanceAmount > 0 || $paymentModeId) {

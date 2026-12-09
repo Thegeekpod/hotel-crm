@@ -94,6 +94,9 @@
       return { rawSub: r2(rawSub), disc: r2(disc), uniDisc: r2(uniDisc), tax: r2(tax), sgst, cgst, taxable, total: r2(total), qty, halfPct };
     };
 
+    const arrivalServices = Array.isArray(f.arraival_services) ? f.arraival_services : [];
+    const arrivalServicesTotal = r2(arrivalServices.reduce((s, a) => s + Number(a.total_amount || 0), 0));
+
     const foodSum = summarizeOrders(foodOrders);
     const extraSum = summarizeOrders(extraOrders);
     const attachFoodToRoom = Boolean(
@@ -342,6 +345,23 @@
         </tr>`;
     });
 
+    if (mode === 'combined' || isArrivalBill) {
+      arrivalServices.forEach(as => {
+        const q = Number(as.quantity || 1);
+        const p = Number(as.price || 0);
+        const tot = Number(as.total_amount || (q * p));
+        const qtyLabel = q > 1 ? ` (${q} x ₹${fmt(p)})` : '';
+        ledgerRows += `
+          <tr>
+            <td>${esc(checkinDateShort)}</td>
+            <td>Extra Service: ${esc(as.service_name || 'Service')}${qtyLabel}</td>
+            ${!isArrivalBill ? '<td class="num">999711</td>' : ''}
+            <td class="num">${fmt(tot)}</td>
+            <td class="num">0</td>
+          </tr>`;
+      });
+    }
+
     if (mode === 'combined') {
       activeOrders.forEach(o => {
         const isEx = isExtraOrder(o);
@@ -529,7 +549,7 @@
     }
 
     const invoiceTotal = isArrivalBill
-      ? Math.max(0, r2(grossRoom - discAmt))
+      ? Math.max(0, r2(grossRoom - discAmt + arrivalServicesTotal))
       : (mode === 'room'
           ? (attachFoodToRoom ? r2(roomPayable + mergedFoodPayable + attachServiceCharge) : roomPayable)
           : r2((f.effective_payable !== undefined ? f.effective_payable : (roomPayable + Number(f.total_room_service_charges || 0))) + attachServiceCharge));
@@ -587,7 +607,7 @@
           <table class="a4-meta-left">
             <tr><td class="lbl">Room No</td><td>: <strong>${esc(roomNumbers)}</strong></td></tr>
             ${!isPreSettlement ? `<tr><td class="lbl">Invoice No.</td><td>: <strong>${esc(f.folio_number || 'FOL-' + f.id)}</strong></td></tr>` : ''}
-            <tr><td class="lbl">Check-in ID</td><td>: ${esc(f.reserve_id || ('RES-' + f.id))}</td></tr>
+            <tr><td class="lbl">${isArrivalBill ? 'Booking ID' : 'Check-in ID'}</td><td>: ${esc(f.reserve_id || ('RES-' + f.id))}</td></tr>
             <tr><td class="lbl">Guest Name</td><td>: <strong>${esc(pg.name || 'In-House Guest')}</strong></td></tr>
             <tr><td class="lbl">Company Name</td><td>: <strong>${esc(companyName || '-')}</strong></td></tr>
             <tr><td class="lbl">Address</td><td>: ${esc(pg.address || '-')}</td></tr>
@@ -646,6 +666,7 @@
             <table class="a4-tot-tbl">
               ${isArrivalBill ? `
                 <tr><td>Room Tariff</td><td class="num">${fmt(grossRoom)}</td></tr>
+                ${arrivalServicesTotal > 0 ? `<tr><td>Extra Services</td><td class="num">${fmt(arrivalServicesTotal)}</td></tr>` : ''}
                 ${discAmt > 0 ? `<tr><td>Less: Discount</td><td class="num">- ${fmt(discAmt)}</td></tr>` : ''}
                 <tr class="bold-row"><td>Total Amount</td><td class="num">${fmt(invoiceTotal)}</td></tr>
                 ${(Array.isArray(f.advance_payments) && f.advance_payments.length > 0)

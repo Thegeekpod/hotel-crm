@@ -370,6 +370,7 @@
     const modalTitle = document.getElementById('reserve-modal-title');
     const modalSub = document.getElementById('reserve-modal-subtitle');
     const submitBtn = document.getElementById('reserve-submit-btn');
+    if (typeof resetArrivalExtraServices === 'function') resetArrivalExtraServices();
     const statusBadge = document.getElementById('reservation-status-badge');
 
     if (modalTitle) {
@@ -2046,7 +2047,9 @@
 // Helper to construct complete Folio & Invoice printable HTML and styles
   function buildFolioInvoiceHtml(f) {
     if (typeof window.buildSagarSonnetBillDocument === 'function') {
-      return window.buildSagarSonnetBillDocument(f, 'combined');
+      const stLower = String(f?.status || '').toLowerCase();
+      const isArrivalCtx = window.location.pathname.includes('/arrivals') && ['confirmed', 'arrived', 'pending'].includes(stLower);
+      return window.buildSagarSonnetBillDocument(f, 'combined', isArrivalCtx ? { arrivalBill: true } : {});
     }
     const pg = f.primary_guest || {};
     const balance = Number(f.balance || 0);
@@ -4277,6 +4280,7 @@
     const modalTitle = document.getElementById('reserve-modal-title');
     const modalSub = document.getElementById('reserve-modal-subtitle');
     const submitBtn = document.getElementById('reserve-submit-btn');
+    if (typeof resetArrivalExtraServices === 'function') resetArrivalExtraServices();
 
     const now = new Date();
     const year = now.getFullYear();
@@ -4574,9 +4578,24 @@
     const gstAmtInp = document.getElementById('calc-gst-amount');
     if (gstAmtInp) gstAmtInp.value = gstAmount.toFixed(2);
 
+    const extraSrvTotal = typeof getArrivalExtraServicesTotal === 'function' ? getArrivalExtraServicesTotal() : 0;
+    const extraSrvCard = document.getElementById('calc-arrival-extra-services-card');
+    const extraSrvDisp = document.getElementById('calc-arrival-extra-services-display');
+    const extraSrvCnt = document.getElementById('calc-arrival-extra-count');
+    if (extraSrvCard && extraSrvDisp) {
+      if (extraSrvTotal > 0 || (window.arrivalExtraServices && window.arrivalExtraServices.length > 0)) {
+        extraSrvCard.style.display = 'block';
+        extraSrvDisp.textContent = `+ ₹ ${extraSrvTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        if (extraSrvCnt) extraSrvCnt.textContent = (window.arrivalExtraServices || []).length;
+      } else {
+        extraSrvCard.style.display = 'none';
+      }
+    }
+
+    const combinedPayableDisplay = payableAmount + extraSrvTotal;
     const payableDisplay = document.getElementById('calc-payable-display');
     if (payableDisplay) {
-      payableDisplay.textContent = `₹ ${payableAmount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      payableDisplay.textContent = `₹ ${combinedPayableDisplay.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     }
     const payableAmtInp = document.getElementById('calc-payable-amount');
     if (payableAmtInp) payableAmtInp.value = payableAmount.toFixed(2);
@@ -4584,14 +4603,15 @@
     // Advance amount and remaining balance
     const advInput = document.getElementById('payment-advance-amount');
     const advanceVal = parseFloat(advInput?.value) || 0;
-    const remainingBalance = Math.max(0, payableAmount - advanceVal);
+    const remainingBalance = Math.max(0, combinedPayableDisplay - advanceVal);
+    const roomOnlyRemaining = Math.max(0, payableAmount - advanceVal);
 
     const balanceDisplay = document.getElementById('calc-balance-display');
     if (balanceDisplay) {
       balanceDisplay.textContent = `₹ ${remainingBalance.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     }
     const balanceInp = document.getElementById('calc-balance-amount');
-    if (balanceInp) balanceInp.value = remainingBalance.toFixed(2);
+    if (balanceInp) balanceInp.value = roomOnlyRemaining.toFixed(2);
 
     // Company Food Advance Allowance display update
     const checkedResRadio = document.querySelector('input[name="res_type"]:checked');
@@ -5100,6 +5120,7 @@
       privilege_food_discount_type: form.querySelector('select[name="privilege_food_discount_type"]')?.value || 'percentage',
       privilege_food_discount_value: parseFloat(form.querySelector('input[name="privilege_food_discount_value"]')?.value) || 0,
       guests: guests,
+      arraival_services: Array.isArray(window.arrivalExtraServices) ? window.arrivalExtraServices : [],
       payment_mode_id: paymentModeId,
       plan_id: planId,
       meal_plan_amount: form.querySelector('input[name="meal_plan_amount"]')?.value || 0,
@@ -5433,11 +5454,108 @@
     }
   }
 
+  window.arrivalExtraServices = [];
+
+  function initArrivalExtraServicesSelect2() {
+    if (typeof $ === 'undefined' || !$.fn || !$.fn.select2) return;
+    const $sel = $('#arrival-extra-service-select');
+    const modalParent = $('#reserve-modal').length ? $('#reserve-modal') : undefined;
+    if ($sel.length && !$sel.hasClass('select2-hidden-accessible')) {
+      $sel.select2({
+        width: '100%',
+        placeholder: '-- Search & Add Extra Service --',
+        allowClear: true,
+        dropdownParent: modalParent
+      }).on('change', function() {
+        const val = this.value;
+        if (!val) return;
+        const opt = this.options[this.selectedIndex];
+        const name = opt?.getAttribute('data-name') || opt?.text || 'Service';
+        const price = parseFloat(opt?.getAttribute('data-price') || 0) || 0;
+        addArrivalExtraServiceItem(val, name, price);
+        $sel.val('').trigger('change.select2');
+      });
+    }
+  }
+
+  function addArrivalExtraServiceItem(serviceId, name, price) {
+    const existing = window.arrivalExtraServices.find(s => String(s.hotel_service_id) === String(serviceId));
+    if (existing) {
+      existing.quantity = (parseInt(existing.quantity, 10) || 1) + 1;
+      existing.total_amount = Math.round(existing.price * existing.quantity * 100) / 100;
+    } else {
+      window.arrivalExtraServices.push({
+        hotel_service_id: Number(serviceId),
+        service_name: name,
+        price: Number(price) || 0,
+        quantity: 1,
+        total_amount: Number(price) || 0
+      });
+    }
+    renderArrivalExtraServicesList();
+    if (typeof calculateReservationBilling === 'function') calculateReservationBilling();
+  }
+
+  function updateArrivalExtraServiceQty(idx, qty) {
+    const item = window.arrivalExtraServices[idx];
+    if (!item) return;
+    item.quantity = Math.max(1, parseInt(qty, 10) || 1);
+    item.total_amount = Math.round(item.price * item.quantity * 100) / 100;
+    renderArrivalExtraServicesList();
+    if (typeof calculateReservationBilling === 'function') calculateReservationBilling();
+  }
+
+  function updateArrivalExtraServicePrice(idx, price) {
+    const item = window.arrivalExtraServices[idx];
+    if (!item) return;
+    item.price = Math.max(0, parseFloat(price) || 0);
+    item.total_amount = Math.round(item.price * item.quantity * 100) / 100;
+    renderArrivalExtraServicesList();
+    if (typeof calculateReservationBilling === 'function') calculateReservationBilling();
+  }
+
+  function removeArrivalExtraService(idx) {
+    window.arrivalExtraServices.splice(idx, 1);
+    renderArrivalExtraServicesList();
+    if (typeof calculateReservationBilling === 'function') calculateReservationBilling();
+  }
+
+  function getArrivalExtraServicesTotal() {
+    return (window.arrivalExtraServices || []).reduce((sum, s) => sum + (Number(s.total_amount) || 0), 0);
+  }
+
+  function resetArrivalExtraServices() {
+    window.arrivalExtraServices = [];
+    renderArrivalExtraServicesList();
+    initArrivalExtraServicesSelect2();
+  }
+
+  function renderArrivalExtraServicesList() {
+    const box = document.getElementById('arrival-extra-services-list');
+    if (!box) return;
+    if (!window.arrivalExtraServices || window.arrivalExtraServices.length === 0) {
+      box.innerHTML = '';
+      box.classList.add('hidden');
+      return;
+    }
+    box.classList.remove('hidden');
+    box.innerHTML = window.arrivalExtraServices.map((s, idx) => `
+      <div class="flex items-center justify-between gap-1.5 bg-white border border-emerald-200 rounded-lg px-2 py-1.5 text-[11px]">
+        <div class="min-w-0 flex-1 font-bold text-slate-800 truncate" title="${escapeHtml(s.service_name)}">${escapeHtml(s.service_name)}</div>
+        <input type="number" min="1" value="${s.quantity}" onchange="updateArrivalExtraServiceQty(${idx}, this.value)" class="w-11 h-6 px-1 text-center font-mono font-bold border border-slate-200 rounded text-[11px]" title="Qty">
+        <input type="number" min="0" step="any" value="${s.price}" onchange="updateArrivalExtraServicePrice(${idx}, this.value)" class="w-16 h-6 px-1 text-right font-mono font-bold border border-slate-200 rounded text-[11px]" title="Price">
+        <span class="font-mono font-extrabold text-emerald-700 w-16 text-right shrink-0">₹${Number(s.total_amount || 0).toLocaleString('en-IN')}</span>
+        <button type="button" onclick="removeArrivalExtraService(${idx})" class="text-rose-500 hover:text-rose-700 font-black px-1 cursor-pointer bg-transparent border-none">&times;</button>
+      </div>
+    `).join('');
+  }
+
   window.addEventListener('DOMContentLoaded', () => {
     try {
       setInitialDateTime();
       initPlanSelect2();
       initCompanySelect2();
+      initArrivalExtraServicesSelect2();
       if (typeof $ !== 'undefined') {
         $('#company-select').off('change.corpSync').on('change.corpSync', function() {
           toggleNewCompany(this);

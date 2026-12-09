@@ -356,7 +356,8 @@ class FolioController extends Controller
                 || ($ro->served_by !== 'POS Cashier' && empty($ro->table_number));
         });
 
-        $totalExtraServicesAmount = (float)$extraServiceOrders->sum('total_amount');
+        $arrivalServicesTotal = (float) \App\Models\ArraivalService::whereIn('booking_id', $allBookingIds)->sum('total_amount');
+        $totalExtraServicesAmount = (float)$extraServiceOrders->sum('total_amount') + $arrivalServicesTotal;
         $totalFoodChargesOnly = (float)$foodOrders->sum('total_amount');
 
         $faSummary = FoodAdvanceService::calculateSummary($booking, $allBookingIds, $roomServiceOrders);
@@ -1279,10 +1280,13 @@ class FolioController extends Controller
                 || ($ro->served_by !== 'POS Cashier' && empty($ro->table_number));
         });
 
+        $arrivalServicesRows = \App\Models\ArraivalService::whereIn('booking_id', $allBookingIds)->orderBy('id')->get();
+        $arrivalServicesTotal = (float) $arrivalServicesRows->sum('total_amount');
+
         $totalExtraServicesAmount = (float)$extraServiceOrders
             ->whereIn('payment_status', ['Charged to Room Folio', 'Settled in Folio'])
             ->where('order_status', '!=', 'Cancelled')
-            ->sum('total_amount');
+            ->sum('total_amount') + $arrivalServicesTotal;
 
         $totalFoodChargesOnly = (float)$foodOrders
             ->whereIn('payment_status', ['Charged to Room Folio', 'Settled in Folio'])
@@ -1316,10 +1320,11 @@ class FolioController extends Controller
         }
 
         // Remaining unpaid balances exclude orders already marked 'Settled in Folio'
+        $isBookingSettled = in_array($booking->status, ['Settlement Done', 'Checked Out']);
         $unpaidExtraServicesAmount = (float)$extraServiceOrders
             ->where('payment_status', 'Charged to Room Folio')
             ->where('order_status', '!=', 'Cancelled')
-            ->sum('total_amount');
+            ->sum('total_amount') + ($isBookingSettled ? 0.0 : $arrivalServicesTotal);
 
         $unpaidFoodOrders = $foodOrders
             ->where('payment_status', 'Charged to Room Folio')
@@ -1561,6 +1566,17 @@ class FolioController extends Controller
             'checkout_time_fmt' => $checkoutTimeFmt,
             'settlements_history' => $settlementsHistory,
             'advance_payments' => $advancePaymentsHistory,
+            'arraival_services' => $arrivalServicesRows->map(function ($as) {
+                return [
+                    'id' => $as->id,
+                    'hotel_service_id' => $as->hotel_service_id,
+                    'service_name' => $as->service_name,
+                    'price' => (float) $as->price,
+                    'quantity' => (int) $as->quantity,
+                    'total_amount' => (float) $as->total_amount,
+                ];
+            })->values()->all(),
+            'arraival_services_total' => round($arrivalServicesTotal, 2),
             'room_service_orders' => $serviceOrdersList->values()->all(),
             'total_room_service_charges' => $effectiveExtra,
             'raw_room_service_charges' => $totalRoomServiceCharges,

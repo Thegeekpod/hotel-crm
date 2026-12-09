@@ -276,9 +276,6 @@
       <!-- Modal Footer -->
       <div class="px-5 py-3.5 bg-slate-100/80 border-t border-slate-200 flex justify-between items-center gap-2 flex-wrap shrink-0">
         <div class="flex items-center gap-2 flex-wrap">
-          <button type="button" onclick="openShareBillPreviewModal()" class="px-3 py-1.5 rounded-lg text-xs font-extrabold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 inline-flex items-center gap-1.5 cursor-pointer transition">
-            <i class="fa-regular fa-eye"></i> View Bill
-          </button>
           <button type="button" onclick="reDownloadPdf()" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 inline-flex items-center gap-1.5 cursor-pointer transition">
             <i class="fa-solid fa-arrow-down text-indigo-600"></i> Download PDF
           </button>
@@ -1327,6 +1324,26 @@
                   </select>
                 </div>
 
+                <!-- Add Extra Services (Searchable Multi-Add) -->
+                <div id="arrival-extra-services-section" class="bg-emerald-50/40 border border-emerald-200/80 rounded-xl p-2.5 space-y-2">
+                  <label class="flex items-center justify-between text-[10px] font-black text-emerald-800 uppercase tracking-wider">
+                    <span><i class="fa-solid fa-bell-concierge text-emerald-600 mr-1"></i> Add Extra Services</span>
+                    <span class="text-[9px] font-bold text-emerald-700 normal-case"><i class="fa-solid fa-magnifying-glass"></i> Searchable</span>
+                  </label>
+                  <select id="arrival-extra-service-select" class="pms-input-field w-full text-xs font-semibold">
+                    <option value="">-- Search &amp; Add Extra Service --</option>
+                    @foreach(\App\Models\HotelService::where('status', 'Active')->orderBy('name')->get() as $hs)
+                      <option value="{{ $hs->id }}"
+                              data-name="{{ $hs->name }}"
+                              data-code="{{ $hs->code }}"
+                              data-price="{{ (float)($hs->price ?? 0) }}">
+                        {{ $hs->name }}{{ $hs->code ? ' [' . $hs->code . ']' : '' }} — ₹{{ number_format((float)($hs->price ?? 0), 2) }}
+                      </option>
+                    @endforeach
+                  </select>
+                  <div id="arrival-extra-services-list" class="space-y-1.5 hidden"></div>
+                </div>
+
                 <!-- Dynamic Calculation & Billing Breakdown Panel -->
                 <div id="payment-details-container" class="flex flex-col gap-2">
                   
@@ -1354,6 +1371,14 @@
                       <span id="calc-meal-plan-display" class="text-xs font-black text-amber-800 font-mono">+ ₹ 0.00</span>
                     </div>
                     <input type="hidden" name="meal_plan_amount" id="calc-meal-plan-amount" value="0">
+                  </div>
+
+                  <!-- Extra Services Summary Card -->
+                  <div id="calc-arrival-extra-services-card" class="hidden bg-emerald-50/70 border border-emerald-200 rounded-lg p-2.5 transition-all">
+                    <div class="flex justify-between items-baseline">
+                      <span class="text-xs font-bold text-emerald-900"><i class="fa-solid fa-bell-concierge text-emerald-600 mr-1"></i> Extra Services (<span id="calc-arrival-extra-count">0</span>):</span>
+                      <span id="calc-arrival-extra-services-display" class="text-xs font-black text-emerald-700 font-mono">+ ₹ 0.00</span>
+                    </div>
                   </div>
 
                   <!-- Combined Gross -->

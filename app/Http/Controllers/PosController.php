@@ -1822,6 +1822,10 @@ class PosController extends Controller
                     $totalAmount = round($taxableSubtotal + $taxAmount);
                 }
 
+                $firstCreated = $firstKot->created_at;
+                $elapsedMins = $firstCreated ? max(0, (int)$firstCreated->diffInMinutes(now())) : 0;
+                $elapsedHm = sprintf('%d:%02d', intdiv($elapsedMins, 60), $elapsedMins % 60);
+
                 $tableSessions[$tbl->id] = [
                     'table_id' => $tbl->id,
                     'table_number' => $tbl->table_number,
@@ -1834,6 +1838,8 @@ class PosController extends Controller
                     'customer_phone' => $firstKot->customer_phone,
                     'customer_gstin' => $firstKot->customer_gstin,
                     'privilege_card_no' => $kotPriv?->privilege_card_no,
+                    'first_kot_at' => $firstCreated?->toIso8601String(),
+                    'elapsed_hm' => $elapsedHm,
                     'kots_count' => $kots->count(),
                     'kots' => $kots->map(function ($k) {
                         return [

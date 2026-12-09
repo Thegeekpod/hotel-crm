@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>Guest Verification & KYC Upload | Hotel Sagar Sonnet</title>
+  <link rel="icon" href="{{ asset('favicon.ico') }}?v=2" sizes="any">
+  <link rel="icon" href="{{ asset('favicon.svg') }}?v=2" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}?v=2">
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>

@@ -936,7 +936,13 @@
       });
       const data = await res.json();
       if (data.success) {
-        Swal.fire({ icon: 'success', title: 'Success!', text: data.message }).then(() => {
+        Swal.fire({
+          icon: 'success',
+          title: 'Success!',
+          text: data.message,
+          allowOutsideClick: false,
+          allowEscapeKey: false,
+        }).then(() => {
           window.location.href = '{{ route('frontoffice.arrivals') }}';
         });
       } else {

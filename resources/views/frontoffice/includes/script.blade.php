@@ -4864,14 +4864,6 @@
               }
             }
           });
-
-          // If on other pages (arrivals, inhouse, guest), reload to display fresh DB data
-          if (window.location.pathname.includes('/arrivals') || 
-              window.location.pathname.includes('/inhouse') || 
-              window.location.pathname.includes('/guest')) {
-            setTimeout(() => window.location.reload(), 1200);
-          }
-
         } else {
           const errMsg = data.message || data.error || (data.errors ? Object.values(data.errors).flat().join('<br>') : 'Unable to store reservation. Please try again.');
           if (typeof Swal !== 'undefined') {

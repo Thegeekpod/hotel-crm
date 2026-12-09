@@ -1041,22 +1041,24 @@
     if (isOccupied && guestsList.length > 0) {
       const primaryGuest = guestsList[0];
       const bookingId = primaryGuest.id || (roomData && roomData.booking_id) || '';
+      const currentTariff = Number((primaryGuest && primaryGuest.room_rate > 0) ? primaryGuest.room_rate : rate);
+      footerEl.style.display = 'flex';
       footerEl.innerHTML = `
-        <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 rounded-lg shadow-xs transition-colors cursor-pointer" onclick="toggleAddOccupiedGuestForm(true)">
-          <i class="fa-solid fa-user-plus"></i> Add Guest
-        </button>
-        <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 rounded-lg shadow-xs transition-colors cursor-pointer" onclick="handleShareOccupiedRoomDetails()" title="Share Guest Stay &amp; Bill via WhatsApp or Email">
-          <i class="fa-solid fa-share-nodes"></i> Share (WhatsApp / Mail)
-        </button>
-        <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg shadow-xs transition-colors cursor-pointer" onclick="printFolioInvoiceForBooking('${bookingId}')">
-          <i class="fa-solid fa-print"></i> Print Pre-Settlement Bill (A4)
-        </button>
-        <a href="{{ url('front-office/folio') }}?search=R${roomNo}" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-slate-800 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-lg shadow-xs transition-colors cursor-pointer">
-          <i class="fa-solid fa-file-invoice-dollar"></i> Settle Folio
-        </a>
+        <div class="flex items-center gap-2 flex-wrap mr-auto">
+          <label for="occ-room-tariff-input" class="text-[11px] font-extrabold text-slate-600 uppercase tracking-wider">Room Tariff:</label>
+          <div class="flex items-center gap-1.5">
+            <span class="font-mono text-sm font-black text-indigo-600">₹</span>
+            <input type="number" id="occ-room-tariff-input" min="0" step="any" value="${currentTariff}" class="w-28 h-9 px-2.5 text-right font-mono text-xs font-black text-indigo-700 border border-indigo-300 rounded-lg bg-indigo-50/40 focus:outline-none focus:border-indigo-600">
+            <span class="text-xs font-semibold text-slate-400">/ night</span>
+            <button type="button" id="btn-update-occ-tariff" onclick="updateOccupiedRoomTariff('${bookingId}')" class="h-9 px-3.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer transition-colors">
+              Update
+            </button>
+          </div>
+        </div>
         <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg shadow-xs transition-colors cursor-pointer" onclick="closeModal('room-modal')">Close</button>
       `;
     } else {
+      footerEl.style.display = 'flex';
       footerEl.innerHTML = `
         <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 rounded-lg shadow-xs transition-colors cursor-pointer" onclick="checkInFromRoomModal('${roomNo}')"><i class="fa-solid fa-key"></i> New Check-In</button>
         <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg shadow-xs transition-colors cursor-pointer" onclick="closeModal('room-modal')">Close</button>
@@ -1066,7 +1068,7 @@
     openModal('room-modal');
   }
 
-  function renderAddOccupiedGuestFormHtml(roomNo, roomId, bookingId) {
+  function buildOccupiedGuestBlockFieldsHtml(roomNo, guestIndex = 1) {
     const titles = window.pmsTitles || [];
     const nats = window.pmsNationalities || [];
     const idTypes = window.pmsIdCardTypes || [];
@@ -1076,10 +1078,94 @@
     const idTypesOptions = idTypes.map(it => `<option value="${it.id}">${escapeHtml(it.name)}</option>`).join('');
 
     return `
+      <div class="occupied-guest-block bg-white border border-indigo-200 rounded-xl p-3.5 flex flex-col gap-3">
+        <div class="flex justify-between items-center border-b border-indigo-100 pb-2">
+          <span class="occ-guest-block-title text-[11px] font-black text-indigo-700 uppercase tracking-wider flex items-center gap-1.5">
+            <i class="fa-solid fa-user-plus text-indigo-600"></i> New Guest #${guestIndex}
+          </span>
+          ${guestIndex > 1 ? `<button type="button" onclick="this.closest('.occupied-guest-block').remove(); renumberOccupiedGuestBlocks();" class="text-[11px] font-extrabold text-rose-600 hover:text-rose-700 bg-transparent border-none cursor-pointer"><i class="fa-solid fa-trash"></i> Remove</button>` : ''}
+        </div>
+
+        <!-- Row 1: Title + Guest Name -->
+        <div class="flex gap-3">
+          <div class="w-28 shrink-0">
+            <label class="block text-[10px] font-black mb-1 text-slate-500 uppercase tracking-wider">Title</label>
+            <select name="title_id" class="pms-input-field w-full font-semibold text-xs h-9">
+              ${titlesOptions}
+            </select>
+          </div>
+          <div class="flex-1 min-w-0">
+            <label class="block text-[10px] font-black mb-1 text-slate-500 uppercase tracking-wider">Guest Name <span class="text-rose-600">*</span></label>
+            <input type="text" name="guest_name" class="pms-input-field w-full text-xs h-9" placeholder="First and Last Name as per ID" required>
+          </div>
+        </div>
+
+        <!-- Row 2: Address -->
+        <div>
+          <label class="block text-[10px] font-black mb-1 text-slate-500 uppercase tracking-wider">Guest Address</label>
+          <input type="text" name="guest_address" class="pms-input-field w-full text-xs h-9" placeholder="House No, Street, Landmark">
+        </div>
+
+        <!-- Row 3: Nationality + City -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[10px] font-black mb-1 text-slate-500 uppercase tracking-wider">Nationality</label>
+            <select name="nationality_id" class="pms-input-field w-full font-semibold text-xs h-9">
+              ${natsOptions}
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-black mb-1 text-slate-500 uppercase tracking-wider">City</label>
+            <input type="text" name="city" class="pms-input-field w-full text-xs h-9" placeholder="e.g. Kolkata, Mumbai">
+          </div>
+        </div>
+
+        <!-- Row 4: Mobile + Email -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[10px] font-black mb-1 text-slate-500 uppercase tracking-wider">Telephone / Mobile</label>
+            <input type="text" name="mobile" class="pms-input-field w-full font-mono text-xs h-9" placeholder="+91 9876543210">
+          </div>
+          <div>
+            <label class="block text-[10px] font-black mb-1 text-slate-500 uppercase tracking-wider">Email ID</label>
+            <input type="email" name="email" class="pms-input-field w-full text-xs h-9" placeholder="guest@email.com">
+          </div>
+        </div>
+
+        <!-- Row 5: ID Card Type + Card Number -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[10px] font-black mb-1 text-slate-500 uppercase tracking-wider">Identity Card Type</label>
+            <select name="id_card_type_id" class="pms-input-field w-full font-semibold text-xs h-9">
+              <option value="">Select ID Type</option>
+              ${idTypesOptions}
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-black mb-1 text-slate-500 uppercase tracking-wider">Card Number</label>
+            <input type="text" name="id_card_number" class="pms-input-field w-full font-mono text-xs h-9" placeholder="ID Card Number">
+          </div>
+        </div>
+
+        <!-- Privilege Card Row -->
+        <div class="flex flex-col gap-2 p-2.5 bg-emerald-50/50 border border-emerald-200 rounded-lg">
+          <label class="flex items-center gap-2 font-bold text-xs cursor-pointer text-emerald-800">
+            <input type="checkbox" name="has_privilege_card" value="1" class="accent-emerald-600 cursor-pointer" onchange="const inp = this.closest('div').querySelector('.priv-input-wrap'); if(inp) inp.style.display = this.checked ? 'block' : 'none';"> Make Privilege
+          </label>
+          <div class="priv-input-wrap hidden">
+            <input type="text" name="privilege_card_no" class="pms-input-field w-full text-xs h-9" placeholder="Privilege Card Number (Auto if blank)">
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderAddOccupiedGuestFormHtml(roomNo, roomId, bookingId) {
+    return `
       <div class="bg-indigo-50/50 border-2 border-indigo-300 border-dashed rounded-xl p-4 sm:p-5 shadow-xs">
         <div class="flex justify-between items-center border-b border-indigo-200 pb-2.5 mb-3.5">
           <h4 class="m-0 text-xs font-black text-indigo-700 uppercase tracking-wider flex items-center gap-2">
-            <i class="fa-solid fa-user-plus text-indigo-600"></i> Add Additional Guest to Room ${escapeHtml(roomNo)}
+            <i class="fa-solid fa-user-plus text-indigo-600"></i> Add Additional Guest(s) to Room ${escapeHtml(roomNo)}
           </h4>
           <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-100 text-indigo-800 border border-indigo-300">
             <i class="fa-solid fa-bed mr-1"></i> Same Room (${escapeHtml(roomNo)})
@@ -1091,76 +1177,13 @@
           <input type="hidden" name="room_no" value="${escapeHtml(roomNo)}">
           <input type="hidden" name="booking_id" value="${escapeHtml(bookingId)}">
 
-          <!-- Row 1: Title + Guest Name -->
-          <div class="flex gap-3">
-            <div class="w-28 shrink-0">
-              <label class="block text-[10px] font-black mb-1 text-slate-500 uppercase tracking-wider">Title</label>
-              <select name="title_id" class="pms-input-field w-full font-semibold text-xs h-9">
-                ${titlesOptions}
-              </select>
-            </div>
-            <div class="flex-1 min-w-0">
-              <label class="block text-[10px] font-black mb-1 text-slate-500 uppercase tracking-wider">Guest Name <span class="text-rose-600">*</span></label>
-              <input type="text" name="guest_name" class="pms-input-field w-full text-xs h-9" placeholder="First and Last Name as per ID" required>
-            </div>
+          <div id="occupied-guest-blocks-list" class="flex flex-col gap-3">
+            ${buildOccupiedGuestBlockFieldsHtml(roomNo, 1)}
           </div>
 
-          <!-- Row 2: Address -->
-          <div>
-            <label class="block text-[10px] font-black mb-1 text-slate-500 uppercase tracking-wider">Guest Address</label>
-            <input type="text" name="guest_address" class="pms-input-field w-full text-xs h-9" placeholder="House No, Street, Landmark">
-          </div>
-
-          <!-- Row 3: Nationality + City -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-[10px] font-black mb-1 text-slate-500 uppercase tracking-wider">Nationality</label>
-              <select name="nationality_id" class="pms-input-field w-full font-semibold text-xs h-9">
-                ${natsOptions}
-              </select>
-            </div>
-            <div>
-              <label class="block text-[10px] font-black mb-1 text-slate-500 uppercase tracking-wider">City</label>
-              <input type="text" name="city" class="pms-input-field w-full text-xs h-9" placeholder="e.g. Kolkata, Mumbai">
-            </div>
-          </div>
-
-          <!-- Row 4: Mobile + Email -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-[10px] font-black mb-1 text-slate-500 uppercase tracking-wider">Telephone / Mobile</label>
-              <input type="text" name="mobile" class="pms-input-field w-full font-mono text-xs h-9" placeholder="+91 9876543210">
-            </div>
-            <div>
-              <label class="block text-[10px] font-black mb-1 text-slate-500 uppercase tracking-wider">Email ID</label>
-              <input type="email" name="email" class="pms-input-field w-full text-xs h-9" placeholder="guest@email.com">
-            </div>
-          </div>
-
-          <!-- Row 5: ID Card Type + Card Number -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-[10px] font-black mb-1 text-slate-500 uppercase tracking-wider">Identity Card Type</label>
-              <select name="id_card_type_id" class="pms-input-field w-full font-semibold text-xs h-9">
-                <option value="">Select ID Type</option>
-                ${idTypesOptions}
-              </select>
-            </div>
-            <div>
-              <label class="block text-[10px] font-black mb-1 text-slate-500 uppercase tracking-wider">Card Number</label>
-              <input type="text" name="id_card_number" class="pms-input-field w-full font-mono text-xs h-9" placeholder="ID Card Number">
-            </div>
-          </div>
-
-          <!-- Privilege Card Row -->
-          <div class="flex flex-col gap-2 p-2.5 bg-emerald-50/50 border border-emerald-200 rounded-lg">
-            <label class="flex items-center gap-2 font-bold text-xs cursor-pointer text-emerald-800">
-              <input type="checkbox" name="has_privilege_card" value="1" class="accent-emerald-600 cursor-pointer" onchange="const inp = this.closest('div').querySelector('.priv-input-wrap'); if(inp) inp.style.display = this.checked ? 'block' : 'none';"> Make Privilege
-            </label>
-            <div class="priv-input-wrap hidden">
-              <input type="text" name="privilege_card_no" class="pms-input-field w-full text-xs h-9" placeholder="Privilege Card Number (Auto if blank)">
-            </div>
-          </div>
+          <button type="button" onclick="addAnotherOccupiedGuestBlock()" class="w-full h-9 border border-dashed border-indigo-400 text-indigo-700 bg-white hover:bg-indigo-50 font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-all">
+            <i class="fa-solid fa-user-plus"></i> Add Another Guest
+          </button>
 
           <!-- Actions -->
           <div class="flex items-center justify-end gap-2 pt-2 border-t border-indigo-200 mt-1">
@@ -1168,12 +1191,36 @@
               Cancel
             </button>
             <button type="submit" id="btn-submit-occupied-guest" class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 rounded-lg shadow-xs transition-colors cursor-pointer">
-              <i class="fa-solid fa-check"></i> Save &amp; Add Guest
+              <i class="fa-solid fa-check"></i> Save &amp; Add Guest(s)
             </button>
           </div>
         </form>
       </div>
     `;
+  }
+
+  function renumberOccupiedGuestBlocks() {
+    document.querySelectorAll('#occupied-guest-blocks-list .occupied-guest-block').forEach((blk, idx) => {
+      const title = blk.querySelector('.occ-guest-block-title');
+      if (title) title.innerHTML = `<i class="fa-solid fa-user-plus text-indigo-600"></i> New Guest #${idx + 1}`;
+    });
+  }
+
+  function addAnotherOccupiedGuestBlock() {
+    const list = document.getElementById('occupied-guest-blocks-list');
+    const form = document.getElementById('form-add-occupied-guest');
+    if (!list || !form) return;
+    const roomNo = form.querySelector('input[name="room_no"]')?.value || '';
+    const nextIdx = list.querySelectorAll('.occupied-guest-block').length + 1;
+    const wrapper = document.createElement('div');
+    wrapper.innerHTML = buildOccupiedGuestBlockFieldsHtml(roomNo, nextIdx).trim();
+    const blockEl = wrapper.firstElementChild;
+    list.appendChild(blockEl);
+    setTimeout(() => {
+      blockEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      const nameInput = blockEl.querySelector('input[name="guest_name"]');
+      if (nameInput) nameInput.focus();
+    }, 50);
   }
 
   function toggleAddOccupiedGuestForm(show) {
@@ -1182,16 +1229,68 @@
     if (!container) return;
 
     if (show) {
+      const alreadyOpen = !container.classList.contains('hidden');
       container.classList.remove('hidden');
       if (btn) btn.classList.add('hidden');
-      setTimeout(() => {
-        container.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        const nameInput = container.querySelector('input[name="guest_name"]');
-        if (nameInput) nameInput.focus();
-      }, 50);
+      if (alreadyOpen) {
+        addAnotherOccupiedGuestBlock();
+      } else {
+        setTimeout(() => {
+          container.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          const nameInput = container.querySelector('input[name="guest_name"]');
+          if (nameInput) nameInput.focus();
+        }, 50);
+      }
     } else {
       container.classList.add('hidden');
       if (btn) btn.classList.remove('hidden');
+    }
+  }
+
+  async function updateOccupiedRoomTariff(bookingId) {
+    const inp = document.getElementById('occ-room-tariff-input');
+    const btn = document.getElementById('btn-update-occ-tariff');
+    if (!bookingId || !inp) return;
+    const rate = parseFloat(inp.value);
+    if (isNaN(rate) || rate < 0) {
+      alert('Please enter a valid room tariff amount.');
+      return;
+    }
+    const origText = btn ? btn.textContent : 'Update';
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = '...';
+    }
+    try {
+      const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+      const res = await fetch(`{{ route('frontoffice.room.update-tariff') }}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'X-CSRF-TOKEN': csrfToken
+        },
+        body: JSON.stringify({ booking_id: bookingId, room_rate: rate })
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        if (typeof PmsAlert !== 'undefined' && PmsAlert.toast) {
+          PmsAlert.toast(data.message || 'Room tariff updated!', 'success');
+        } else {
+          alert(data.message || 'Room tariff updated!');
+        }
+        setTimeout(() => window.location.reload(), 600);
+      } else {
+        alert(data.message || 'Failed to update room tariff.');
+      }
+    } catch (err) {
+      console.error(err);
+      alert('Network error while updating room tariff.');
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = origText;
+      }
     }
   }
 
@@ -1201,8 +1300,27 @@
     const submitBtn = document.getElementById('btn-submit-occupied-guest');
     const origHtml = submitBtn ? submitBtn.innerHTML : '';
 
-    const guestName = form.querySelector('input[name="guest_name"]')?.value?.trim();
-    if (!guestName) {
+    const blocks = form.querySelectorAll('.occupied-guest-block');
+    const guests = [];
+    blocks.forEach(blk => {
+      const gName = blk.querySelector('input[name="guest_name"]')?.value?.trim();
+      if (!gName) return;
+      guests.push({
+        title_id: blk.querySelector('select[name="title_id"]')?.value || null,
+        guest_name: gName,
+        guest_address: blk.querySelector('input[name="guest_address"]')?.value?.trim() || null,
+        nationality_id: blk.querySelector('select[name="nationality_id"]')?.value || null,
+        city: blk.querySelector('input[name="city"]')?.value?.trim() || null,
+        mobile: blk.querySelector('input[name="mobile"]')?.value?.trim() || null,
+        email: blk.querySelector('input[name="email"]')?.value?.trim() || null,
+        id_card_type_id: blk.querySelector('select[name="id_card_type_id"]')?.value || null,
+        id_card_number: blk.querySelector('input[name="id_card_number"]')?.value?.trim() || null,
+        has_privilege_card: blk.querySelector('input[name="has_privilege_card"]')?.checked ? 1 : 0,
+        privilege_card_no: blk.querySelector('input[name="privilege_card_no"]')?.value?.trim() || null,
+      });
+    });
+
+    if (guests.length === 0) {
       if (typeof PmsAlert !== 'undefined' && PmsAlert.toast) {
         PmsAlert.toast('Please enter guest name!', 'error');
       } else {
@@ -1215,17 +1333,7 @@
       room_id: form.querySelector('input[name="room_id"]')?.value || null,
       room_no: form.querySelector('input[name="room_no"]')?.value || null,
       booking_id: form.querySelector('input[name="booking_id"]')?.value || null,
-      title_id: form.querySelector('select[name="title_id"]')?.value || null,
-      guest_name: guestName,
-      guest_address: form.querySelector('input[name="guest_address"]')?.value?.trim() || null,
-      nationality_id: form.querySelector('select[name="nationality_id"]')?.value || null,
-      city: form.querySelector('input[name="city"]')?.value?.trim() || null,
-      mobile: form.querySelector('input[name="mobile"]')?.value?.trim() || null,
-      email: form.querySelector('input[name="email"]')?.value?.trim() || null,
-      id_card_type_id: form.querySelector('select[name="id_card_type_id"]')?.value || null,
-      id_card_number: form.querySelector('input[name="id_card_number"]')?.value?.trim() || null,
-      has_privilege_card: form.querySelector('input[name="has_privilege_card"]')?.checked ? 1 : 0,
-      privilege_card_no: form.querySelector('input[name="privilege_card_no"]')?.value?.trim() || null,
+      guests: guests,
     };
 
     if (submitBtn) {

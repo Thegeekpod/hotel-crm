@@ -209,7 +209,13 @@
       <div class="font-extrabold text-slate-900 text-xs flex items-center gap-2">
         <i class="fa-solid fa-book-open text-cyan-600"></i> Available Room Dining Dishes &amp; Guest Amenities
       </div>
-      <div class="flex items-center gap-2.5">
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <select id="filter-catalog-category" onchange="filterCatalogByCategory(this.value)" class="py-1.5 px-3 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-700 focus:bg-white focus:border-indigo-500 focus:outline-hidden cursor-pointer">
+          <option value="all">All Categories</option>
+          @foreach($allCategories ?? [] as $cat)
+            <option value="{{ $cat }}">{{ $cat }}</option>
+          @endforeach
+        </select>
         <a href="{{ route('admin.services.index') }}" class="btn-ui-secondary py-1.5 px-3 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 font-bold text-xs inline-flex items-center gap-1.5 no-underline">
           <i class="fa-solid fa-plus text-indigo-500"></i> Add New in Admin
         </a>
@@ -232,7 +238,7 @@
         </thead>
         <tbody>
           @foreach($services as $srv)
-            <tr class="hover:bg-slate-50/70 border-b border-slate-100 transition-colors">
+            <tr data-category="{{ $srv->category }}" class="catalog-service-row hover:bg-slate-50/70 border-b border-slate-100 transition-colors">
               <td class="py-3 px-3 whitespace-nowrap"><span class="font-mono font-bold text-cyan-700 bg-cyan-50 border border-cyan-200 px-1.5 py-0.5 rounded text-xs">{{ $srv->code }}</span></td>
               <td class="py-3 px-3 font-bold text-slate-900">{{ $srv->name }}</td>
               <td class="py-3 px-3 whitespace-nowrap"><span class="bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-extrabold px-2 py-0.5 rounded-md">{{ $srv->category }}</span></td>
@@ -411,6 +417,13 @@
     }
     calculateRoomOrderTotal();
     openSrvModal('modal-new-room-order');
+  }
+
+  function filterCatalogByCategory(cat) {
+    document.querySelectorAll('.catalog-service-row').forEach(row => {
+      const rowCat = row.getAttribute('data-category') || '';
+      row.style.display = (cat === 'all' || rowCat === cat) ? '' : 'none';
+    });
   }
 
   function quickOrderThisService(serviceId, name, price) {

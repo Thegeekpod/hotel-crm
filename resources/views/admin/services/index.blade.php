@@ -14,6 +14,9 @@
       </div>
     </div>
     <div class="flex items-center gap-2.5">
+      <a href="{{ route('admin.services.categories.index') }}" class="h-9.5 px-4 rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 text-indigo-700 text-xs font-bold shadow-xs transition-all flex items-center gap-2 no-underline">
+        <i class="fa-solid fa-tags text-indigo-600"></i> Service Categories
+      </a>
       <button type="button" onclick="exportDataCSV()" class="h-9.5 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold shadow-xs hover:border-slate-300 transition-all flex items-center gap-2 cursor-pointer">
         <i class="fa-solid fa-file-csv text-slate-500"></i> Export CSV
       </button>
@@ -276,20 +279,18 @@
         <!-- Row 2: Category and Charge Unit -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1.5" for="form-category">Category <span class="text-rose-500">*</span></label>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="block text-xs font-bold text-slate-700" for="form-category">Category <span class="text-rose-500">*</span></label>
+              <a href="{{ route('admin.services.categories.index') }}" class="text-[11px] font-bold text-indigo-600 hover:underline no-underline">+ Manage Categories</a>
+            </div>
             <select id="form-category" class="w-full h-9.5 px-3.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all cursor-pointer" required>
-              <option value="Room Dining">Room Dining</option>
-              <option value="Laundry & Dry Clean">Laundry & Dry Clean</option>
-              <option value="Concierge & Transport">Concierge & Transport</option>
-              <option value="Room Addon">Room Addon</option>
-              <option value="Spa & Wellness">Spa & Wellness</option>
-              <option value="Banquet Addon">Banquet Addon</option>
-              <option value="Housekeeping Amenity">Housekeeping Amenity</option>
-              @foreach(($allCategories ?? []) as $cat)
-                @if(!in_array($cat, ['Room Dining', 'Laundry & Dry Clean', 'Concierge & Transport', 'Room Addon', 'Spa & Wellness', 'Banquet Addon', 'Housekeeping Amenity']))
+              @forelse(($activeCategories ?? $serviceCategories ?? []) as $catObj)
+                <option value="{{ $catObj->name }}" data-category-id="{{ $catObj->id }}">{{ $catObj->name }}</option>
+              @empty
+                @foreach(($allCategories ?? ['Room Dining', 'Laundry & Dry Clean', 'Concierge & Transport', 'Room Addon', 'Spa & Wellness', 'Banquet Addon', 'Housekeeping Amenity']) as $cat)
                   <option value="{{ $cat }}">{{ $cat }}</option>
-                @endif
-              @endforeach
+                @endforeach
+              @endforelse
             </select>
           </div>
 
@@ -554,10 +555,12 @@
     document.getElementById('item-id').value = '';
     document.getElementById('form-name').value = '';
     document.getElementById('form-code').value = '';
+    const catSel = document.getElementById('form-category');
+    const defaultCat = catSel && catSel.options.length > 0 ? catSel.options[0].value : '';
     if ($('#form-category').data('select2')) {
-      $('#form-category').val('Room Dining').trigger('change');
-    } else {
-      document.getElementById('form-category').value = 'Room Dining';
+      $('#form-category').val(defaultCat).trigger('change');
+    } else if (catSel) {
+      catSel.value = defaultCat;
     }
     document.getElementById('form-price').value = '0.00';
     if ($('#form-unit').data('select2')) {
@@ -616,7 +619,10 @@
     const id = document.getElementById('item-id').value;
     const name = document.getElementById('form-name').value.trim();
     const code = document.getElementById('form-code').value.trim();
-    const category = $('#form-category').val() || document.getElementById('form-category').value.trim();
+    const catSel = document.getElementById('form-category');
+    const selectedCatOpt = (catSel && catSel.selectedIndex >= 0) ? catSel.options[catSel.selectedIndex] : null;
+    const serviceCategoryId = selectedCatOpt ? (selectedCatOpt.getAttribute('data-category-id') || null) : null;
+    const category = $('#form-category').val() || (catSel ? catSel.value.trim() : '');
     const price = parseFloat(document.getElementById('form-price').value || 0);
     const unit = $('#form-unit').val() || document.getElementById('form-unit').value;
     const status = $('#form-status').val() || document.getElementById('form-status').value;
@@ -641,6 +647,7 @@
         body: JSON.stringify({
           name,
           code,
+          service_category_id: serviceCategoryId,
           category,
           price,
           unit,

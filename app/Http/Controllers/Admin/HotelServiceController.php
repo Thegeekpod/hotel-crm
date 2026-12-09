@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\HotelService;
+use App\Models\ServiceCategory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -34,20 +35,29 @@ class HotelServiceController extends Controller
             $query->where('status', $request->status);
         }
 
-        $items = $query->orderBy('category')->orderBy('name')->get();
+        $items = $query->with('serviceCategory')->orderBy('category')->orderBy('name')->get();
+
+        $serviceCategories = ServiceCategory::orderBy('name')->get();
+        $activeCategories = $serviceCategories->where('status', 'Active')->values();
+
+        $allCategories = $serviceCategories->pluck('name')
+            ->merge(
+                HotelService::distinct()
+                    ->whereNotNull('category')
+                    ->where('category', '!=', '')
+                    ->pluck('category')
+            )
+            ->unique()
+            ->sort()
+            ->values()
+            ->toArray();
 
         $stats = [
             'total' => HotelService::count(),
             'active' => HotelService::where('status', 'Active')->count(),
             'inactive' => HotelService::where('status', 'Inactive')->count(),
-            'categories' => HotelService::distinct('category')->whereNotNull('category')->count('category'),
+            'categories' => ServiceCategory::count() ?: count($allCategories),
         ];
-
-        $allCategories = HotelService::distinct()
-            ->whereNotNull('category')
-            ->where('category', '!=', '')
-            ->pluck('category')
-            ->toArray();
 
         if ($request->ajax()) {
             return response()->json([
@@ -57,7 +67,7 @@ class HotelServiceController extends Controller
             ]);
         }
 
-        return view('admin.services.index', compact('items', 'stats', 'allCategories'));
+        return view('admin.services.index', compact('items', 'stats', 'allCategories', 'serviceCategories', 'activeCategories'));
     }
 
     /**
@@ -68,12 +78,27 @@ class HotelServiceController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'code' => 'nullable|string|max:50',
-            'category' => 'required|string|max:100',
+            'service_category_id' => 'nullable|integer|exists:service_categories,id',
+            'category' => 'required_without:service_category_id|nullable|string|max:100',
             'price' => 'required|numeric|min:0',
             'unit' => 'nullable|string|max:50',
             'description' => 'nullable|string|max:1000',
             'status' => 'required|in:Active,Inactive',
         ]);
+
+        if (!empty($validated['service_category_id'])) {
+            $cat = ServiceCategory::find($validated['service_category_id']);
+            if ($cat) {
+                $validated['category'] = $cat->name;
+            }
+        } elseif (!empty($validated['category'])) {
+            $cat = ServiceCategory::firstOrCreate(
+                ['name' => trim($validated['category'])],
+                ['status' => 'Active']
+            );
+            $validated['service_category_id'] = $cat->id;
+            $validated['category'] = $cat->name;
+        }
 
         if (empty($validated['code'])) {
             $lastId = (int) (HotelService::max('id') ?? 0) + 1;
@@ -120,12 +145,27 @@ class HotelServiceController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'code' => 'nullable|string|max:50',
-            'category' => 'required|string|max:100',
+            'service_category_id' => 'nullable|integer|exists:service_categories,id',
+            'category' => 'required_without:service_category_id|nullable|string|max:100',
             'price' => 'required|numeric|min:0',
             'unit' => 'nullable|string|max:50',
             'description' => 'nullable|string|max:1000',
             'status' => 'required|in:Active,Inactive',
         ]);
+
+        if (!empty($validated['service_category_id'])) {
+            $cat = ServiceCategory::find($validated['service_category_id']);
+            if ($cat) {
+                $validated['category'] = $cat->name;
+            }
+        } elseif (!empty($validated['category'])) {
+            $cat = ServiceCategory::firstOrCreate(
+                ['name' => trim($validated['category'])],
+                ['status' => 'Active']
+            );
+            $validated['service_category_id'] = $cat->id;
+            $validated['category'] = $cat->name;
+        }
 
         if (empty($validated['unit'])) {
             $validated['unit'] = $service->unit ?: 'Per Order';

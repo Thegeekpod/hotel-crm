@@ -233,16 +233,40 @@
       <span>Operational Services</span>
     </div>
 
-    <!-- Main Item: Extra Services Master -->
-    <a href="{{ route('admin.services.index') }}" class="flex items-center justify-between px-3 py-2.5 text-xs font-bold rounded-xl transition-all border border-slate-100 select-none admin-nav-flat group {{ request()->routeIs('admin.services.*') ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs active' : 'bg-slate-50/60 text-slate-700 hover:bg-indigo-50/60 hover:text-indigo-700 hover:border-indigo-100' }}">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-7 h-7 rounded-lg flex items-center justify-center text-xs shrink-0 group-hover:scale-105 transition-transform shadow-2xs {{ request()->routeIs('admin.services.*') ? 'bg-white/20 text-white' : 'bg-indigo-100/80 text-indigo-600' }}">
-          <i class="fa-solid fa-bell-concierge"></i>
+    <!-- Group: Extra Services (Collapsible) -->
+    <div class="admin-nav-group rounded-xl overflow-hidden border border-slate-100 transition-all bg-white" data-group-name="extra-services">
+      @php
+        $isServicesGroupActive = request()->routeIs('admin.services.*');
+        $isServicesMainActive = request()->routeIs('admin.services.*') && !request()->routeIs('admin.services.categories.*');
+        $isServiceCatActive = request()->routeIs('admin.services.categories.*');
+      @endphp
+      <div class="px-3 py-2.5 flex items-center justify-between cursor-pointer transition-all select-none admin-nav-header group {{ $isServicesGroupActive ? 'bg-indigo-50/80 text-indigo-900 font-bold active' : 'bg-slate-50/60 text-slate-700 hover:bg-indigo-50/40 hover:text-indigo-700' }}" onclick="toggleNavGroup(this)">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-7 h-7 rounded-lg bg-indigo-100/80 text-indigo-600 flex items-center justify-center text-xs shrink-0 group-hover:scale-105 transition-transform shadow-2xs">
+            <i class="fa-solid fa-bell-concierge"></i>
+          </div>
+          <span class="text-xs font-bold tracking-tight truncate">Extra Services</span>
         </div>
-        <span class="truncate font-bold">Extra Services</span>
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="text-[9.5px] font-extrabold px-1.5 py-0.5 rounded-md bg-white border border-slate-200/80 text-slate-500 group-hover:border-indigo-200 group-hover:text-indigo-600 transition-colors">2</span>
+          <i class="fa-solid fa-chevron-right text-[10px] text-slate-400 transition-transform duration-200 {{ $isServicesGroupActive ? 'rotate-90 text-indigo-600' : '' }}"></i>
+        </div>
       </div>
-      <i class="fa-solid fa-chevron-right text-[10px] {{ request()->routeIs('admin.services.*') ? 'text-white/80' : 'text-slate-400 group-hover:text-indigo-600' }}"></i>
-    </a>
+      <ul class="admin-sub-list flex flex-col gap-1.5 mt-2 pt-3 pb-2.5 px-2.5 list-none border-t border-slate-100 bg-slate-50/40 {{ $isServicesGroupActive ? '' : 'hidden' }}">
+        <li>
+          <a href="{{ route('admin.services.categories.index') }}" class="flex items-center gap-2.5 px-3 py-2 text-xs font-semibold rounded-lg transition-all admin-sub-item {{ $isServiceCatActive ? 'active' : 'text-slate-600 hover:bg-indigo-50 hover:text-indigo-700' }}">
+            <i class="fa-solid fa-tags text-xs w-4 text-center {{ $isServiceCatActive ? 'text-indigo-600' : 'text-slate-400 group-hover:text-indigo-600' }}"></i>
+            <span class="truncate">Categories</span>
+          </a>
+        </li>
+        <li>
+          <a href="{{ route('admin.services.index') }}" class="flex items-center gap-2.5 px-3 py-2 text-xs font-semibold rounded-lg transition-all admin-sub-item {{ $isServicesMainActive ? 'active' : 'text-slate-600 hover:bg-indigo-50 hover:text-indigo-700' }}">
+            <i class="fa-solid fa-bell-concierge text-xs w-4 text-center {{ $isServicesMainActive ? 'text-indigo-600' : 'text-slate-400 group-hover:text-indigo-600' }}"></i>
+            <span class="truncate">Services</span>
+          </a>
+        </li>
+      </ul>
+    </div>
 
     <!-- Main Item: Night Audit Master Dossier -->
     <a href="{{ route('admin.nightaudit.index') }}" class="flex items-center justify-between px-3 py-2.5 text-xs font-bold rounded-xl transition-all border border-slate-100 select-none admin-nav-flat group {{ request()->routeIs('admin.nightaudit.*') ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs active' : 'bg-slate-50/60 text-slate-700 hover:bg-indigo-50/60 hover:text-indigo-700 hover:border-indigo-100' }}">

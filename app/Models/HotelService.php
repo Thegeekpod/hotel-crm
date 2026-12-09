@@ -12,6 +12,7 @@ class HotelService extends Model
     protected $fillable = [
         'name',
         'code',
+        'service_category_id',
         'category',
         'price',
         'unit',
@@ -22,4 +23,9 @@ class HotelService extends Model
     protected $casts = [
         'price' => 'decimal:2',
     ];
+
+    public function serviceCategory()
+    {
+        return $this->belongsTo(ServiceCategory::class, 'service_category_id');
+    }
 }

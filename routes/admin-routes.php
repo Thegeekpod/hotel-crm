@@ -22,6 +22,7 @@ use App\Http\Controllers\Admin\RoomManagementController;
 use App\Http\Controllers\Admin\RoomMaintainController;
 use App\Http\Controllers\Admin\NightAuditController as AdminNightAuditController;
 use App\Http\Controllers\Admin\HotelServiceController;
+use App\Http\Controllers\Admin\ServiceCategoryController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AuthController;
 
@@ -147,6 +148,16 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
     // Hotel Services Directory (CRUD & Status)
     Route::prefix('services')->name('services.')->group(function () {
+        // Service Categories CRUD
+        Route::prefix('categories')->name('categories.')->group(function () {
+            Route::get('/', [ServiceCategoryController::class, 'index'])->name('index');
+            Route::post('/', [ServiceCategoryController::class, 'store'])->name('store');
+            Route::post('/bulk-delete', [ServiceCategoryController::class, 'bulkDestroy'])->name('bulk-destroy');
+            Route::put('/{id}', [ServiceCategoryController::class, 'update'])->name('update');
+            Route::delete('/{id}', [ServiceCategoryController::class, 'destroy'])->name('destroy');
+            Route::post('/{id}/toggle-status', [ServiceCategoryController::class, 'toggleStatus'])->name('toggle-status');
+        });
+
         Route::get('/', [HotelServiceController::class, 'index'])->name('index');
         Route::post('/', [HotelServiceController::class, 'store'])->name('store');
         Route::post('/bulk-delete', [HotelServiceController::class, 'bulkDestroy'])->name('bulk-destroy');

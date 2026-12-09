@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Models\AppSetting;
 use App\Models\HotelService;
+use App\Models\ServiceCategory;
 use App\Models\RoomServiceOrder;
 use App\Models\RoomServiceOrderItem;
 use App\Models\Room;
@@ -19,8 +20,15 @@ class ServiceController extends Controller
      */
     public function index(Request $request)
     {
-        // 1. Hotel Services Catalog (Active only for guest orders)
-        $servicesQuery = HotelService::where('status', 'Active')->orderBy('category')->orderBy('name');
+        // 1. Hotel Services Catalog (Active only, and exclude services whose category is Inactive)
+        $servicesQuery = HotelService::with('serviceCategory')
+            ->where('status', 'Active')
+            ->where(function ($q) {
+                $q->whereNull('service_category_id')
+                  ->orWhereHas('serviceCategory', fn($cq) => $cq->where('status', 'Active'));
+            })
+            ->orderBy('category')
+            ->orderBy('name');
         if ($request->filled('category') && $request->category !== 'all') {
             $servicesQuery->where('category', $request->category);
         }
@@ -67,7 +75,11 @@ class ServiceController extends Controller
         ])->orderBy('room_number')->get();
 
         // 4. KPIs (Extra Services only)
-        $totalServicesCount = HotelService::where('status', 'Active')->count();
+        $totalServicesCount = HotelService::where('status', 'Active')
+            ->where(function ($q) {
+                $q->whereNull('service_category_id')
+                  ->orWhereHas('serviceCategory', fn($cq) => $cq->where('status', 'Active'));
+            })->count();
         $activeRoomOrdersCount = RoomServiceOrder::where($extraServiceFilter)
             ->whereIn('order_status', ['Received', 'Preparing', 'Out for Delivery'])
             ->count();
@@ -76,9 +88,20 @@ class ServiceController extends Controller
             ->count();
         $totalServicesRevenue = (float) RoomServiceOrder::where($extraServiceFilter)->sum('total_amount');
 
-        $allCategories = HotelService::where('status', 'Active')
-            ->distinct()
-            ->pluck('category')
+        $allCategories = ServiceCategory::where('status', 'Active')
+            ->orderBy('name')
+            ->pluck('name')
+            ->merge(
+                HotelService::where('status', 'Active')
+                    ->whereNull('service_category_id')
+                    ->whereNotNull('category')
+                    ->where('category', '!=', '')
+                    ->distinct()
+                    ->pluck('category')
+            )
+            ->unique()
+            ->sort()
+            ->values()
             ->toArray();
 
         $defaultGstExtraServices = (float) AppSetting::get('default_gst_extra_services', 5.00);

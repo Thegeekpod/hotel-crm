@@ -608,10 +608,36 @@
                     <select name="company_id" id="company-select" class="pms-input-field w-full border-emerald-400 font-bold" onchange="toggleNewCompany(this)">
                       <option value="">-- Select Corporate Account --</option>
                       @foreach($companies ?? \App\Models\Company::where('status', 'Active')->get() as $cmp)
-                        <option value="{{ $cmp->id }}" data-discount-type="{{ $cmp->discount_type ?? 'percentage' }}" data-discount-value="{{ (float)($cmp->discount_value ?? 0) }}" data-food-discount="{{ $cmp->food_discount ?? 'percentage' }}" data-food-value="{{ (float)($cmp->food_value ?? 0) }}" data-meal-discounts="{{ json_encode($cmp->meal_discounts ?? []) }}">{{ $cmp->name }}</option>
+                        <option value="{{ $cmp->id }}"
+                                data-name="{{ $cmp->name }}"
+                                data-gstin="{{ $cmp->gstin ?? '' }}"
+                                data-phone="{{ $cmp->phone ?? '' }}"
+                                data-address="{{ $cmp->address ?? '' }}"
+                                data-discount-type="{{ $cmp->discount_type ?? 'percentage' }}"
+                                data-discount-value="{{ (float)($cmp->discount_value ?? 0) }}"
+                                data-food-discount="{{ $cmp->food_discount ?? 'percentage' }}"
+                                data-food-value="{{ (float)($cmp->food_value ?? 0) }}"
+                                data-meal-discounts="{{ json_encode($cmp->meal_discounts ?? []) }}">
+                          {{ $cmp->name }}{{ !empty($cmp->gstin) ? ' (' . $cmp->gstin . ')' : '' }}
+                        </option>
                       @endforeach
                       <option value="new" class="text-indigo-600 font-black">+ Register New Company</option>
                     </select>
+                  </div>
+                  <!-- Selected Company Details Preview -->
+                  <div id="selected-company-details-card" class="hidden mb-3 p-3 bg-white border border-emerald-300 rounded-xl text-xs space-y-1.5 shadow-2xs">
+                    <div class="flex items-center justify-between gap-2 border-b border-emerald-100 pb-1.5">
+                      <span class="font-extrabold text-emerald-900 flex items-center gap-1.5">
+                        <i class="fa-solid fa-building text-emerald-600"></i>
+                        <span id="sel-comp-name">-</span>
+                      </span>
+                      <span id="sel-comp-disc-badge" class="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full"></span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px] text-slate-600">
+                      <div><span class="font-bold text-slate-500">GSTIN:</span> <span id="sel-comp-gstin" class="font-mono font-bold text-slate-800">-</span></div>
+                      <div><span class="font-bold text-slate-500">Phone:</span> <span id="sel-comp-phone" class="font-mono font-semibold text-slate-800">-</span></div>
+                    </div>
+                    <div class="text-[11px] text-slate-600"><span class="font-bold text-slate-500">Address:</span> <span id="sel-comp-address">-</span></div>
                   </div>
                   <div id="new-company-details" class="hidden border-t border-emerald-200 pt-3">
                     <div class="mb-3">
@@ -800,27 +826,14 @@
                             $rgPrivFoodType = $pm?->food_discount_type ?? 'percentage';
                             $rgPrivFoodVal = (float)($pm?->food_discount_value ?? 0);
 
-                            // Company / GST resolution (only if previously added)
+                            // Corporate Company resolution (separate from personal Has GST)
                             $rgCompId = $rg->company_id ?: ($lb?->company_id ?? '');
-                            $rgCompName = $rg->company?->name
-                                ?: ($lb?->company?->name
-                                ?: ($rg->company_name
-                                ?: ($rg->new_company_name
-                                ?: ($lb?->company_name
-                                ?: ($lb?->new_company_name ?: '')))));
-                            $rgCompGst = $rg->company?->gstin
-                                ?: ($lb?->company?->gstin
-                                ?: ($rg->company_gst
-                                ?: ($rg->new_company_gstin
-                                ?: ($lb?->company_gst
-                                ?: ($lb?->new_company_gstin ?: '')))));
-                            $rgCompAddr = $rg->company?->address
-                                ?: ($lb?->company?->address
-                                ?: ($rg->company_address
-                                ?: ($rg->new_company_address
-                                ?: ($lb?->company_address
-                                ?: ($lb?->new_company_address ?: '')))));
-                            $rgHasGst = (bool)($rg->has_gst || $lb?->has_gst || $rgCompName !== '' || $rgCompGst !== '' || $rgCompId !== '');
+
+                            // Personal / Guest Has GST resolution (strictly independent of Corporate Company)
+                            $rgGstName = $rg->company_name ?: ($lb?->company_name ?: '');
+                            $rgGstNo = $rg->company_gst ?: ($lb?->company_gst ?: '');
+                            $rgGstAddr = $rg->company_address ?: ($lb?->company_address ?: '');
+                            $rgHasGst = (bool)($rg->has_gst || $lb?->has_gst);
 
                             // Last room assignment resolution
                             $lastRoomBooking = $rg->bookings->first(fn($bk) => !empty($bk->room_id) || !empty($bk->category_id));
@@ -853,9 +866,9 @@
                                   data-priv-food-val="{{ $rgPrivFoodVal }}"
                                   data-has-gst="{{ $rgHasGst ? '1' : '0' }}"
                                   data-company-id="{{ $rgCompId }}"
-                                  data-company-name="{{ $rgCompName }}"
-                                  data-company-address="{{ $rgCompAddr }}"
-                                  data-company-gst="{{ $rgCompGst }}"
+                                  data-company-name="{{ $rgGstName }}"
+                                  data-company-address="{{ $rgGstAddr }}"
+                                  data-company-gst="{{ $rgGstNo }}"
                                   data-last-room-id="{{ $lastRoomId }}"
                                   data-last-room-no="{{ $lastRoomNo }}"
                                   data-last-category-id="{{ $lastCategoryId }}"

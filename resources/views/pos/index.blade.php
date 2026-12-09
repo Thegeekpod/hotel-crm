@@ -86,7 +86,7 @@
           <select class="h-9.5 text-xs font-medium rounded-xl border border-slate-200 bg-white min-w-[240px]" id="pos-room-select">
             <option value="">-- Choose Room / Deselect --</option>
             @forelse($selectableRooms as $rm)
-              <option value="{{ $rm->id }}" data-room="{{ $rm->room_number }}" data-guest="{{ $rm->guest_name }}" data-has-food-adv="{{ $rm->has_food_advance ? 1 : 0 }}" data-food-adv="{{ $rm->food_advance_amount ?? 0 }}" data-rem-adv="{{ $rm->remaining_advance ?? 0 }}" data-used-adv="{{ $rm->used_food_advance ?? 0 }}" data-has-food-discount="{{ $rm->has_food_discount ? 1 : 0 }}" data-food-discount="{{ $rm->food_discount }}" data-food-value="{{ $rm->food_value }}">
+              <option value="{{ $rm->id }}" data-room="{{ $rm->room_number }}" data-guest="{{ $rm->guest_name }}" data-has-food-adv="{{ $rm->has_food_advance ? 1 : 0 }}" data-food-adv="{{ $rm->food_advance_amount ?? 0 }}" data-rem-adv="{{ $rm->remaining_advance ?? 0 }}" data-used-adv="{{ $rm->used_food_advance ?? 0 }}" data-has-food-discount="{{ $rm->has_food_discount ? 1 : 0 }}" data-food-discount="{{ $rm->food_discount }}" data-food-value="{{ $rm->food_value }}" data-company-id="{{ $rm->company_id ?? '' }}" data-company-name="{{ $rm->company_name ?? '' }}">
                 Room {{ $rm->room_number }} - {{ $rm->guest_name }}{{ $rm->has_food_discount ? ' [Disc: ' . $rm->formatted_food_discount . ']' : '' }}{{ $rm->has_food_advance ? ' [Food Allowance: ₹' . number_format($rm->food_advance_amount, 0) . ']' : '' }}
               </option>
             @empty
@@ -402,7 +402,7 @@
               <select class="w-full h-8.5 px-2.5 text-xs font-medium rounded-lg border border-slate-200 bg-white focus:outline-none focus:border-indigo-500" id="cart-room-folio-select" onchange="onCartRoomChange(this.value)">
                 <option value="">-- Choose Room / Deselect --</option>
                 @forelse($selectableRooms as $rm)
-                  <option value="{{ $rm->id }}" data-room="{{ $rm->room_number }}" data-guest="{{ $rm->guest_name }}" data-has-food-adv="{{ $rm->has_food_advance ? 1 : 0 }}" data-food-adv="{{ $rm->food_advance_amount ?? 0 }}" data-rem-adv="{{ $rm->remaining_advance ?? 0 }}" data-used-adv="{{ $rm->used_food_advance ?? 0 }}" data-has-food-discount="{{ $rm->has_food_discount ? 1 : 0 }}" data-food-discount="{{ $rm->food_discount }}" data-food-value="{{ $rm->food_value }}" data-has-privilege="{{ $rm->has_privilege_card ? 1 : 0 }}" data-priv-no="{{ $rm->privilege_card_no ?? '' }}" data-priv-food-type="{{ $rm->privilege_food_discount_type ?? 'percentage' }}" data-priv-food-val="{{ $rm->privilege_food_discount_value ?? 0 }}">
+                  <option value="{{ $rm->id }}" data-room="{{ $rm->room_number }}" data-guest="{{ $rm->guest_name }}" data-has-food-adv="{{ $rm->has_food_advance ? 1 : 0 }}" data-food-adv="{{ $rm->food_advance_amount ?? 0 }}" data-rem-adv="{{ $rm->remaining_advance ?? 0 }}" data-used-adv="{{ $rm->used_food_advance ?? 0 }}" data-has-food-discount="{{ $rm->has_food_discount ? 1 : 0 }}" data-food-discount="{{ $rm->food_discount }}" data-food-value="{{ $rm->food_value }}" data-has-privilege="{{ $rm->has_privilege_card ? 1 : 0 }}" data-priv-no="{{ $rm->privilege_card_no ?? '' }}" data-priv-food-type="{{ $rm->privilege_food_discount_type ?? 'percentage' }}" data-priv-food-val="{{ $rm->privilege_food_discount_value ?? 0 }}" data-company-id="{{ $rm->company_id ?? '' }}" data-company-name="{{ $rm->company_name ?? '' }}">
                     Room {{ $rm->room_number }} - {{ $rm->guest_name }}{{ $rm->has_food_discount ? ' [Disc: ' . $rm->formatted_food_discount . ']' : '' }}{{ $rm->has_food_advance ? ' [Food Allowance: ₹' . number_format($rm->food_advance_amount, 0) . ']' : '' }}
                   </option>
                 @empty
@@ -1397,6 +1397,11 @@
 
   function onCartRoomChange(val) {
     const privChk = document.getElementById('pos-has-privilege');
+    const compSel = document.getElementById('pos-company-select');
+    if (compSel) {
+      delete compSel.dataset.manualOverride;
+      if (!val) compSel.value = '';
+    }
     if (privChk) {
       delete privChk.dataset.manualOverride;
       if (!val) {
@@ -1477,6 +1482,7 @@
 
   function onPosCompanyChange() {
     const sel = document.getElementById('pos-company-select');
+    if (sel) sel.dataset.manualOverride = '1';
     const opt = (sel && sel.selectedIndex >= 0) ? sel.options[sel.selectedIndex] : null;
     const typeSel = document.getElementById('pos-priv-food-type');
     const valInp = document.getElementById('pos-priv-food-val');
@@ -1584,26 +1590,48 @@
 
     let subtotal = Math.round(cart.reduce((acc, i) => acc + (i.price * i.qty), 0));
 
-    // Auto-populate Privilege / Food Discount if room is selected
+    // Auto-populate Company, Privilege & Food Discount if room is selected
+    const compSel = document.getElementById('pos-company-select');
     const privChk = document.getElementById('pos-has-privilege');
     const privBox = document.getElementById('pos-privilege-box');
     const privNoInp = document.getElementById('pos-priv-no');
     const privTypeSel = document.getElementById('pos-priv-food-type');
     const privValInp = document.getElementById('pos-priv-food-val');
-    if (selectedOpt && selectedOpt.value && (selectedOpt.getAttribute('data-has-privilege') === '1' || hasFoodDisc)) {
+
+    const roomCompanyId = (selectedOpt && selectedOpt.value) ? (selectedOpt.getAttribute('data-company-id') || '') : '';
+    const roomHasPrivilege = (selectedOpt && selectedOpt.value && selectedOpt.getAttribute('data-has-privilege') === '1');
+
+    if (compSel && !compSel.dataset.manualOverride) {
+      compSel.value = roomCompanyId;
+      if (roomCompanyId && (!compSel.value || compSel.value !== roomCompanyId)) {
+        compSel.value = '';
+      }
+    }
+
+    if (selectedOpt && selectedOpt.value && (roomHasPrivilege || roomCompanyId || hasFoodDisc)) {
       const pNo = selectedOpt.getAttribute('data-priv-no') || '';
-      const pType = selectedOpt.getAttribute('data-priv-food-type') || foodDiscType || 'percentage';
-      const pVal = parseFloat(selectedOpt.getAttribute('data-priv-food-val')) || foodDiscVal || 0;
+      const pType = roomHasPrivilege
+        ? (selectedOpt.getAttribute('data-priv-food-type') || foodDiscType || 'percentage')
+        : (foodDiscType || 'percentage');
+      const pVal = roomHasPrivilege
+        ? (parseFloat(selectedOpt.getAttribute('data-priv-food-val')) || foodDiscVal || 0)
+        : (foodDiscVal || 0);
+
       if (privChk && !privChk.dataset.manualOverride) {
-        privChk.checked = true;
+        privChk.checked = roomHasPrivilege;
         if (privBox) {
           privBox.classList.remove('hidden');
-          privBox.style.display = 'block';
+          privBox.style.display = roomHasPrivilege ? 'block' : 'none';
         }
-        if (privNoInp && pNo) privNoInp.value = pNo;
+        if (privNoInp) privNoInp.value = roomHasPrivilege ? pNo : '';
         if (privTypeSel) privTypeSel.value = pType;
-        if (privValInp && pVal > 0) privValInp.value = pVal;
+        if (privValInp) privValInp.value = pVal > 0 ? pVal : 0;
       }
+    } else if (privChk && !privChk.dataset.manualOverride) {
+      privChk.checked = false;
+      if (privBox) privBox.style.display = 'none';
+      if (privNoInp) privNoInp.value = '';
+      if (privValInp && !(compSel && compSel.value)) privValInp.value = 0;
     }
 
     const discInfo = getPosFoodDiscount(subtotal);

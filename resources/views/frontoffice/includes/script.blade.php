@@ -3195,6 +3195,33 @@
     }
   }
 
+  function syncCompanySectionFromGuestOption(companyId) {
+    const compFields = document.getElementById('section-company-fields');
+    const compSelect = document.getElementById('company-select');
+    const checkedRadio = document.querySelector('input[name="res_type"]:checked');
+    const activeType = (checkedRadio?.dataset?.slug || checkedRadio?.value || 'new').toLowerCase();
+    const cleanId = (companyId || '').toString().trim();
+
+    if (cleanId && compSelect) {
+      if (compFields) compFields.style.display = 'block';
+      if (typeof initCompanySelect2 === 'function') initCompanySelect2();
+      compSelect.value = cleanId;
+      if (typeof $ !== 'undefined' && $.fn.select2 && $(compSelect).hasClass('select2-hidden-accessible')) {
+        $(compSelect).val(cleanId).trigger('change.select2');
+      }
+      if (typeof toggleNewCompany === 'function') toggleNewCompany(compSelect);
+    } else if (activeType !== 'company') {
+      if (compSelect) {
+        compSelect.value = '';
+        if (typeof $ !== 'undefined' && $.fn.select2 && $(compSelect).hasClass('select2-hidden-accessible')) {
+          $(compSelect).val('').trigger('change.select2');
+        }
+        if (typeof toggleNewCompany === 'function') toggleNewCompany(compSelect);
+      }
+      if (compFields) compFields.style.display = 'none';
+    }
+  }
+
   function clearGuestBlockFields(block) {
     if (!block) return;
     const setVal = (sel, val = '') => {
@@ -3223,6 +3250,8 @@
     setVal('.guest-company-name', '');
     setVal('.guest-company-address', '');
     setVal('.guest-company-gst', '');
+
+    syncCompanySectionFromGuestOption('');
 
     const rmSel = block.querySelector('.select-room-no');
     if (rmSel && !rmSel.disabled) {
@@ -3283,22 +3312,25 @@
       privFoodVal: d.privFoodVal || 0
     });
 
-    // 2. Company / GST: show if previously added, else keep hidden & clear
+    // 2. Personal / Guest GST: strictly separate from Corporate Company
     const chkGst = block.querySelector('.chk-has-gst');
     const gstFields = block.querySelector('.gst-fields-container');
-    const hasCompanyOrGst = d.hasGst === '1' || Boolean((d.companyName || '').trim()) || Boolean((d.companyGst || '').trim());
-    if (chkGst) chkGst.checked = hasCompanyOrGst;
+    const hasPersonalGst = d.hasGst === '1';
+    if (chkGst) chkGst.checked = hasPersonalGst;
     if (gstFields) {
       gstFields.classList.remove('hidden');
-      gstFields.style.display = hasCompanyOrGst ? 'flex' : 'none';
+      gstFields.style.display = hasPersonalGst ? 'flex' : 'none';
     }
-    setExact('.guest-company-name', hasCompanyOrGst ? d.companyName : '');
-    setExact('.guest-company-address', hasCompanyOrGst ? d.companyAddress : '');
-    setExact('.guest-company-gst', hasCompanyOrGst ? d.companyGst : '');
+    setExact('.guest-company-name', hasPersonalGst ? d.companyName : '');
+    setExact('.guest-company-address', hasPersonalGst ? d.companyAddress : '');
+    setExact('.guest-company-gst', hasPersonalGst ? d.companyGst : '');
 
-    // 3. Auto-fill last Room Assignment (Category -> Floor -> Room -> Rate -> Plan) if not locked
+    // 2b. Corporate Company: populate #company-select, preview card & discounts if guest belongs to a company
+    syncCompanySectionFromGuestOption(d.companyId || '');
+
+    // 3. Auto-fill last Room Category & Plan only (keep Floor & Room No. empty when selecting Regular guest)
     const rmSel = block.querySelector('.select-room-no');
-    if (rmSel && !rmSel.disabled && (d.lastCategoryId || d.lastRoomId)) {
+    if (rmSel && !rmSel.disabled) {
       const assignGrid = block.querySelector('.room-assignment-grid');
       const unassignNotice = block.querySelector('.unassigned-room-notice');
       if (assignGrid && assignGrid.classList.contains('hidden')) {
@@ -3308,47 +3340,24 @@
 
       const catSel = block.querySelector('.select-room-category');
       const flSel = block.querySelector('.select-room-floor');
+      const customRateInp = block.querySelector('.custom-room-rate-input');
+      const banner = block.querySelector('.room-capacity-banner');
 
       if (catSel && d.lastCategoryId) {
         catSel.value = d.lastCategoryId;
         if (typeof onCategoryChange === 'function') onCategoryChange(catSel);
+      } else {
+        if (catSel) catSel.value = '';
+        if (flSel) flSel.value = '';
+        rmSel.value = '';
+        if (banner) banner.style.display = 'none';
       }
 
-      if (flSel && d.lastFloorId) {
-        flSel.value = d.lastFloorId;
-        if (!flSel.value) {
-          for (let flOpt of flSel.options) {
-            if (flOpt.value == d.lastFloorId || flOpt.dataset.floorNo == d.lastFloorId) {
-              flSel.value = flOpt.value;
-              break;
-            }
-          }
-        }
-        if (typeof onFloorChange === 'function') onFloorChange(flSel);
-      }
-
-      if (d.lastRoomId) {
-        rmSel.value = d.lastRoomId;
-        if (!rmSel.value && d.lastRoomNo) {
-          for (let rOpt of rmSel.options) {
-            if (rOpt.value == d.lastRoomId || rOpt.dataset.roomNo == d.lastRoomNo) {
-              rmSel.value = rOpt.value;
-              break;
-            }
-          }
-        }
-        if (rmSel.value && typeof onRoomChange === 'function') {
-          onRoomChange(rmSel);
-        }
-      }
-
-      if (d.lastRoomRate && parseFloat(d.lastRoomRate) > 0) {
-        const customRateInp = block.querySelector('.custom-room-rate-input');
-        if (customRateInp) {
-          customRateInp.value = d.lastRoomRate;
-          if (typeof onCustomRoomRateChange === 'function') onCustomRoomRateChange(customRateInp);
-        }
-      }
+      // Explicitly keep Floor, Room No. & Room Tariff empty for Regular guest selection
+      if (flSel) flSel.value = '';
+      rmSel.value = '';
+      if (customRateInp) customRateInp.value = '';
+      if (typeof checkRoomAvailabilityConflict === 'function') checkRoomAvailabilityConflict(block);
 
       if (d.lastPlanId && typeof $ !== 'undefined' && $('#plan-id-select').length) {
         $('#plan-id-select').val(String(d.lastPlanId)).trigger('change');
@@ -3563,9 +3572,13 @@
         }
       }
       
-      // Has GST: Show for ALL guest types EXCEPT Company
+      // Has GST: Always kept independent & separate from Corporate/Company selection
       if (gstContainer) {
-        gstContainer.style.display = (type === 'company') ? 'none' : 'flex';
+        gstContainer.style.display = 'flex';
+      }
+
+      if (type === 'company') {
+        initCompanySelect2();
       }
 
       if (privContainer) {
@@ -4074,10 +4087,53 @@
 
   function toggleNewCompany(selectElem) {
     const newCompDetails = document.getElementById('new-company-details');
+    const selCard = document.getElementById('selected-company-details-card');
+    const val = selectElem ? selectElem.value : '';
+
     if (newCompDetails) {
-      newCompDetails.style.display = (selectElem.value === 'new') ? 'block' : 'none';
+      newCompDetails.style.display = (val === 'new') ? 'block' : 'none';
     }
+
+    if (selCard) {
+      if (val && val !== 'new' && selectElem.selectedIndex >= 0) {
+        const opt = selectElem.options[selectElem.selectedIndex];
+        const cName = opt?.dataset?.name || opt?.text?.trim() || '-';
+        const cGstin = opt?.dataset?.gstin || 'N/A';
+        const cPhone = opt?.dataset?.phone || 'N/A';
+        const cAddr = opt?.dataset?.address || 'N/A';
+        const rType = opt?.dataset?.discountType || 'percentage';
+        const rVal = parseFloat(opt?.dataset?.discountValue || 0);
+        const fType = opt?.dataset?.foodDiscount || 'percentage';
+        const fVal = parseFloat(opt?.dataset?.foodValue || 0);
+        const rText = rVal > 0 ? `Room: ${rType === 'amount' ? '₹' + rVal : rVal + '%'}` : 'Room: 0%';
+        const fText = fVal > 0 ? `Food: ${fType === 'amount' ? '₹' + fVal : fVal + '%'}` : 'Food: 0%';
+
+        if (document.getElementById('sel-comp-name')) document.getElementById('sel-comp-name').textContent = cName;
+        if (document.getElementById('sel-comp-gstin')) document.getElementById('sel-comp-gstin').textContent = cGstin;
+        if (document.getElementById('sel-comp-phone')) document.getElementById('sel-comp-phone').textContent = cPhone;
+        if (document.getElementById('sel-comp-address')) document.getElementById('sel-comp-address').textContent = cAddr;
+        if (document.getElementById('sel-comp-disc-badge')) document.getElementById('sel-comp-disc-badge').textContent = `${rText} • ${fText}`;
+        selCard.classList.remove('hidden');
+      } else {
+        selCard.classList.add('hidden');
+      }
+    }
+
     applyCompanyDiscountFromSelect();
+  }
+
+  function initCompanySelect2() {
+    if (typeof $ === 'undefined' || typeof $.fn.select2 === 'undefined') return;
+    const $comp = $('#company-select');
+    const modalParent = $('#reserve-modal').length ? $('#reserve-modal') : undefined;
+    if ($comp.length && !$comp.hasClass('select2-hidden-accessible')) {
+      $comp.select2({
+        width: '100%',
+        placeholder: '-- Search & Select Corporate Account --',
+        allowClear: true,
+        dropdownParent: modalParent
+      });
+    }
   }
 
   function toggleNewCompanyDiscountType(type) {
@@ -4941,7 +4997,7 @@
     const advanceAmount = form.querySelector('input[name="advance_amount"]')?.value || 0;
     const paymentRemarks = form.querySelector('input[name="payment_remarks"]')?.value || '';
 
-    const isCompanyRes = resTypeSlug === 'company' || (registrationTypeId && document.querySelector('input[name="res_type"]:checked')?.dataset?.slug === 'company');
+    const isCompanyRes = resTypeSlug === 'company' || (registrationTypeId && document.querySelector('input[name="res_type"]:checked')?.dataset?.slug === 'company') || Boolean(companyId);
     const hasPrivilegeSelected = resTypeSlug === 'privilege' || guests.some(g => g.has_privilege_card) || (form.querySelector('.chk-privilege')?.checked);
     const privFoodDiscount = form.querySelector('select[name="privilege_food_discount_type"]')?.value || 'percentage';
     const privFoodValue = parseFloat(form.querySelector('input[name="privilege_food_discount_value"]')?.value) || 0;
@@ -5330,6 +5386,7 @@
     try {
       setInitialDateTime();
       initPlanSelect2();
+      initCompanySelect2();
       if (typeof $ !== 'undefined') {
         $('#company-select').off('change.corpSync').on('change.corpSync', function() {
           toggleNewCompany(this);

@@ -50,7 +50,7 @@ class PosController extends Controller
         $validStatuses = ['Checked In', 'Stay Over'];
         $rooms = Room::with(['bookings' => function ($q) use ($validStatuses) {
             $q->whereIn('status', $validStatuses)
-              ->with(['guest', 'primaryBooking.guest', 'company', 'primaryBooking.company'])
+              ->with(['guest.company', 'primaryBooking.guest.company', 'company', 'primaryBooking.company'])
               ->orderByRaw('CASE WHEN primary_booking_id IS NULL THEN 0 ELSE 1 END')
               ->latest('id');
         }])
@@ -76,7 +76,14 @@ class PosController extends Controller
             $effectiveBooking = $primaryBooking->primaryBooking ?? $primaryBooking;
             $foodDiscType = $primaryBooking->food_discount ?? $effectiveBooking->food_discount;
             $foodDiscVal = (float)($primaryBooking->food_value ?? ($effectiveBooking->food_value ?? 0));
-            $companyObj = $primaryBooking->company ?? $effectiveBooking->company;
+            $companyObj = $primaryBooking->company
+                ?? $effectiveBooking->company
+                ?? $primaryGuest->company
+                ?? null;
+            $companyId = $primaryBooking->company_id
+                ?? $effectiveBooking->company_id
+                ?? $primaryGuest->company_id
+                ?? ($companyObj?->id ?? null);
             if ($foodDiscVal <= 0 && $companyObj) {
                 $foodDiscType = $companyObj->food_discount ?? 'percentage';
                 $foodDiscVal = (float)($companyObj->food_value ?? 0);
@@ -113,6 +120,8 @@ class PosController extends Controller
                 'privilege_card_no' => $privCardNo,
                 'privilege_food_discount_type' => $privFoodType ?: 'percentage',
                 'privilege_food_discount_value' => $privFoodVal,
+                'company_id' => $companyId ?: '',
+                'company_name' => $companyObj?->name ?? '',
             ]);
         }
 

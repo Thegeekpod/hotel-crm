@@ -283,9 +283,14 @@
               </div>
             @endforeach
             @foreach($transfers as $t)
+              @php
+                $tDate = $t['transfer_date'] ?? ($t['date'] ?? 'N/A');
+                $fromRm = 'R' . preg_replace('/^r/i', '', trim((string)($t['from_room'] ?? 'N/A')));
+                $toRm = 'R' . preg_replace('/^r/i', '', trim((string)($t['to_room'] ?? 'N/A')));
+              @endphp
               <div class="text-xs py-1 text-slate-600">
                 <i class="fa-solid fa-right-left text-indigo-500 mr-1.5"></i>
-                Swapped <b>R{{ $t['from_room'] }}</b> &rarr; <b>R{{ $t['to_room'] }}</b> ({{ $t['transfer_date'] }})
+                Swapped <b>{{ $fromRm }}</b> &rarr; <b>{{ $toRm }}</b> ({{ $tDate }})
               </div>
             @endforeach
           </div>

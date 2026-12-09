@@ -55,9 +55,9 @@
               @foreach($rooms as $idx => $rm)
                 <label class="swipe-source-card flex items-center justify-between p-3 rounded-xl border cursor-pointer transition-all {{ $idx === 0 ? 'bg-indigo-50 border-indigo-400 ring-1 ring-indigo-300' : 'bg-slate-50 border-slate-200 hover:bg-slate-100' }}">
                   <div class="flex items-center gap-2.5">
-                    <input type="radio" name="swipe_from_room" value="{{ $rm['room_id'] }}" {{ $idx === 0 ? 'checked' : '' }} onchange="loadSwipeAvailableRooms({{ $rm['room_id'] }})" class="accent-indigo-600 cursor-pointer">
+                    <input type="radio" name="swipe_from_room" value="{{ $rm['room_id'] }}" data-rate="{{ (float)($rm['rate'] ?? 0) }}" {{ $idx === 0 ? 'checked' : '' }} onchange="loadSwipeAvailableRooms({{ $rm['room_id'] }})" class="accent-indigo-600 cursor-pointer">
                     <div>
-                      <div class="text-xs font-black text-slate-800">R{{ $rm['room_number'] }} &bull; {{ $rm['category'] }}</div>
+                      <div class="text-xs font-black text-slate-800">R{{ preg_replace('/^r/i', '', trim((string)($rm['room_number'] ?? ''))) }} &bull; {{ $rm['category'] }}</div>
                       <div class="text-[11px] text-slate-500">Floor {{ $rm['floor'] }} &bull; ₹{{ number_format($rm['rate'] ?? 0, 2) }}/N</div>
                     </div>
                   </div>
@@ -169,6 +169,14 @@
         return;
       }
 
+      // Auto-fill New Room Rate with the previous (source) room's current rent
+      const sourceRadio = document.querySelector(`input[name="swipe_from_room"][value="${fromRoomId}"]`);
+      const prevRate = Number(data.from_room?.rate ?? sourceRadio?.dataset.rate ?? 0);
+      const rateInp = document.getElementById('swipe-new-rate');
+      if (rateInp) {
+        rateInp.value = prevRate.toFixed(2);
+      }
+
       const occs = data.occupants || [];
       if (occList) {
         occList.innerHTML = occs.length > 0 ? occs.map(o => `
@@ -193,7 +201,7 @@
               <div class="flex items-center gap-2.5">
                 <input type="radio" name="swipe_to_room" value="${rm.id}" data-rate="${rm.rate}" onchange="onSelectTargetSwipeRoom(this)" class="accent-emerald-600 cursor-pointer">
                 <div>
-                  <div class="text-xs font-black text-slate-800">R${rm.room_number} &bull; ${rm.category}</div>
+                  <div class="text-xs font-black text-slate-800">R${String(rm.room_number || '').replace(/^r/i, '')} &bull; ${rm.category}</div>
                   <div class="text-[11px] text-slate-500">Floor ${rm.floor} &bull; ${rm.bedding || ''}</div>
                 </div>
               </div>
@@ -209,9 +217,14 @@
 
   function onSelectTargetSwipeRoom(radio) {
     swipeSelectedToRoomId = radio.value;
+    // Preserve previous room's rent in #swipe-new-rate (user can edit manually if desired)
     const rateInp = document.getElementById('swipe-new-rate');
-    if (rateInp && radio.dataset.rate !== undefined) {
-      rateInp.value = Number(radio.dataset.rate || 0).toFixed(2);
+    if (rateInp && (rateInp.value === '' || Number(rateInp.value) === 0)) {
+      const srcRadio = document.querySelector('input[name="swipe_from_room"]:checked');
+      const fallbackRate = Number(srcRadio?.dataset.rate || 0);
+      if (fallbackRate > 0) {
+        rateInp.value = fallbackRate.toFixed(2);
+      }
     }
     document.querySelectorAll('.swipe-target-card').forEach(lbl => {
       const r = lbl.querySelector('input[type="radio"]');

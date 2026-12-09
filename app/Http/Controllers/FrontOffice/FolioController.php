@@ -958,7 +958,7 @@ class FolioController extends Controller
                 'room_number' => $fromRoom->room_number,
                 'category' => $fromRoom->categoryRelation?->name ?? 'Standard',
                 'floor' => $fromRoom->floorRelation?->floor ?? '1',
-                'rate' => (float)($fromRoom->rate ?? $booking->room_rate),
+                'rate' => (float)($booking->room_rate > 0 ? $booking->room_rate : ($fromRoom->rate ?? 0)),
             ] : null,
             'occupants' => $occupantsInRoom,
             'checkin_date' => $checkinDate ? Carbon::parse($checkinDate)->format('Y-m-d') : null,
@@ -1060,7 +1060,8 @@ class FolioController extends Controller
 
             $isWholeRoom = ($targetBookings->count() >= $totalInFromRoom);
 
-            $oldRate = (float)($fromRoom->rate ?? $targetBookings->first()->room_rate);
+            $firstTargetRate = (float)($targetBookings->first()->room_rate ?? 0);
+            $oldRate = $firstTargetRate > 0 ? $firstTargetRate : (float)($fromRoom->rate ?? 0);
 
             if ($isWholeRoom) {
                 // Room shifted: old room is vacated for remaining nights, new room taken
@@ -1433,6 +1434,7 @@ class FolioController extends Controller
                     'from_room' => $rt->fromRoom?->room_number ?? 'N/A',
                     'to_room' => $rt->toRoom?->room_number ?? 'N/A',
                     'date' => $rt->transfer_date ? $rt->transfer_date->format('d M Y') : 'N/A',
+                    'transfer_date' => $rt->transfer_date ? $rt->transfer_date->format('d M Y') : 'N/A',
                     'time' => $rt->transfer_time ? date('h:i A', strtotime($rt->transfer_time)) : '',
                     'old_rate' => (float)$rt->old_room_rate,
                     'new_rate' => (float)$rt->new_room_rate,

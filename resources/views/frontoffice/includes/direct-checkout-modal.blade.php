@@ -603,7 +603,7 @@
       const trfRows = transfers.map(t => `
         <div class="text-[11px] py-1 text-slate-600 border-b border-slate-100 last:border-0">
           <i class="fa-solid fa-right-left text-indigo-500 mr-1"></i>
-          Swapped <b>R${dcmEscape(t.from_room)}</b> &rarr; <b>R${dcmEscape(t.to_room)}</b> (${dcmEscape(t.transfer_date)})
+          Swapped <b>R${dcmEscape(String(t.from_room || '').replace(/^r/i, ''))}</b> &rarr; <b>R${dcmEscape(String(t.to_room || '').replace(/^r/i, ''))}</b> (${dcmEscape(t.transfer_date || t.date || 'N/A')})
         </div>
       `).join('');
 

@@ -2842,6 +2842,11 @@
       if (loadingEl) loadingEl.style.display = 'none';
       if (contentEl) contentEl.style.display = 'flex';
 
+      const prevRoomRateInp = document.getElementById('rswipe-new-rate-input');
+      if (prevRoomRateInp && data.from_room && data.from_room.rate !== undefined) {
+        prevRoomRateInp.value = Number(data.from_room.rate || 0);
+      }
+
       calculateSwipePricing();
     })
     .catch(err => {
@@ -3042,12 +3047,9 @@
   function onSwipeRoomSelected() {
     const select = document.getElementById('rswipe-target-room-select');
     if (!select) return;
-    const val = select.value;
-    const selectedOpt = val ? select.querySelector(`option[value="${val}"]`) : null;
-    if (selectedOpt && selectedOpt.dataset.rate) {
-      document.getElementById('rswipe-new-rate-input').value = selectedOpt.dataset.rate;
-    } else if (!val) {
-      document.getElementById('rswipe-new-rate-input').value = '';
+    const rateInp = document.getElementById('rswipe-new-rate-input');
+    if (rateInp && (rateInp.value === '' || Number(rateInp.value) === 0) && currentSwipeData?.from_room?.rate !== undefined) {
+      rateInp.value = Number(currentSwipeData.from_room.rate || 0);
     }
     calculateSwipePricing();
   }

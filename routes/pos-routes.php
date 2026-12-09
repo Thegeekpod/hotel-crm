@@ -18,6 +18,7 @@ Route::prefix('pos')->name('pos.')->middleware('section:pos')->group(function ()
     Route::post('/orders/{order}/items/{item}/cancel', [PosController::class, 'cancelKotItem'])->name('orders.items.cancel');
     Route::post('/orders/{order}/cancel-item', [PosController::class, 'cancelKotItem'])->name('orders.items.cancel-post');
     Route::post('/orders/{order}/update-items', [PosController::class, 'updateKotItems'])->name('orders.items.update');
+    Route::post('/orders/{order}/delete-kot', [PosController::class, 'deleteKot'])->name('orders.kot.delete');
 
     // Table management from POS
     Route::get('/tables', [PosController::class, 'getTablesList'])->name('tables.index');

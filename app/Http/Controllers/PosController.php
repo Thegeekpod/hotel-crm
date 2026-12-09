@@ -2823,6 +2823,117 @@ class PosController extends Controller
     }
 
     /**
+     * Delete/Cancel an entire active KOT ticket with required remarks and restore kitchen stock.
+     */
+    public function deleteKot(Request $request, PosOrder $order)
+    {
+        if (!$order->is_kot || $order->payment_status === 'Settled' || $order->status === 'Cancelled') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Only active running KOT tickets can be deleted.',
+            ], 422);
+        }
+
+        $validated = $request->validate([
+            'remarks' => 'required|string|min:2|max:500',
+        ], [
+            'remarks.required' => 'Please enter a remark explaining why this KOT is being deleted.',
+            'remarks.min' => 'Please enter at least 2 characters for the delete remark.',
+        ]);
+
+        $remarks = trim($validated['remarks']);
+        $staffName = auth()->user()?->name ?? 'POS Cashier';
+
+        return DB::transaction(function () use ($order, $remarks, $staffName) {
+            $order->load(['items', 'roomServiceOrder']);
+
+            foreach ($order->items as $item) {
+                if ($item->pos_item_id) {
+                    $posDish = PosItem::lockForUpdate()->find($item->pos_item_id);
+                    if ($posDish) {
+                        KitchenStockService::restoreStockForOrderItem(
+                            $posDish,
+                            (int) $item->quantity,
+                            $order->order_number,
+                            $staffName
+                        );
+                    }
+                }
+            }
+
+            if ($order->room_service_order_id && $order->roomServiceOrder) {
+                $rso = $order->roomServiceOrder;
+                $rsoNote = trim((string) $rso->special_instructions);
+                $rso->update([
+                    'order_status' => 'Cancelled',
+                    'special_instructions' => trim(($rsoNote !== '' ? $rsoNote . ' | ' : '') . "[Deleted KOT Reason: {$remarks} | By: {$staffName}]"),
+                ]);
+            }
+
+            // Preserve items, subtotal, tax_amount & total_amount for Cancelled audit history
+            $existingNote = trim((string) $order->special_instructions);
+            $deleteAuditNote = trim(($existingNote !== '' ? $existingNote . ' | ' : '') . "[Deleted KOT Reason: {$remarks} | By: {$staffName}]");
+
+            $order->update([
+                'status' => 'Cancelled',
+                'payment_status' => 'Cancelled',
+                'special_instructions' => $deleteAuditNote,
+            ]);
+
+            if ($order->parent_order_id) {
+                $parentBill = PosOrder::with(['kotOrders.items'])->find($order->parent_order_id);
+                if ($parentBill && $parentBill->status === 'Bill Generated' && $parentBill->payment_status === 'Pending') {
+                    $remainingChildren = $parentBill->kotOrders->filter(fn ($k) => $k->id !== $order->id && $k->status !== 'Cancelled');
+                    if ($remainingChildren->isEmpty()) {
+                        $parentBill->update([
+                            'status' => 'Cancelled',
+                            'payment_status' => 'Cancelled',
+                            'special_instructions' => trim((($parentBill->special_instructions ? $parentBill->special_instructions . ' | ' : '') . "[Deleted KOT Reason: {$remarks}]")),
+                        ]);
+                    }
+                }
+            }
+
+            $tableReleased = false;
+            if ($order->table_id) {
+                $hasRemainingKots = PosOrder::where('table_id', $order->table_id)
+                    ->where('id', '!=', $order->id)
+                    ->where('is_kot', true)
+                    ->where('status', '!=', 'Cancelled')
+                    ->whereIn('payment_status', ['Pending', 'Billed'])
+                    ->exists();
+                $hasRemainingGenBill = PosOrder::where('table_id', $order->table_id)
+                    ->where('is_kot', false)
+                    ->where('status', 'Bill Generated')
+                    ->where('payment_status', 'Pending')
+                    ->exists();
+
+                if (!$hasRemainingKots && !$hasRemainingGenBill) {
+                    TableManage::where('id', $order->table_id)->update(['status' => 'available']);
+                    $tableReleased = true;
+                }
+            }
+
+            $allTables = TableManage::with(['activeKots' => function ($q) {
+                $q->with(['items', 'room', 'booking.guest'])->orderBy('id', 'asc');
+            }])->orderBy('id', 'asc')->get();
+
+            $availableTables = $allTables->where('status', 'available')->values();
+            $tableSessions = $this->buildTableSessionsMap($allTables);
+
+            return response()->json([
+                'success' => true,
+                'message' => "KOT #{$order->order_number} deleted. Stock restored.",
+                'tableSessions' => $tableSessions,
+                'roomSessions' => $this->buildRoomSessionsMap(),
+                'allTables' => $allTables,
+                'availableTables' => $availableTables,
+                'table_released' => $tableReleased,
+            ]);
+        });
+    }
+
+    /**
      * Update items and quantities inside an active KOT.
      */
     public function updateKotItems(Request $request, PosOrder $order)

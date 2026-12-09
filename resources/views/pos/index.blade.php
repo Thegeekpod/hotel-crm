@@ -457,21 +457,6 @@
                        class="h-7.5 px-2 text-xs font-medium rounded border border-slate-300 bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none w-full"
                        placeholder="Kitchen notes / remarks (optional)...">
               </div>
-
-              <!-- Room Dining Billing Mode (Compact) -->
-              <div id="room-dining-billing-options" style="display: none;">
-                <div class="grid grid-cols-3 gap-1">
-                  <div class="billing-pill active px-1.5 py-1 rounded text-[10px] font-bold text-center cursor-pointer border border-emerald-400 bg-emerald-50 text-emerald-800" id="bill-folio" onclick="setBillingType('Charged to Room Folio')">
-                    Room Folio
-                  </div>
-                  <div class="billing-pill px-1.5 py-1 rounded text-[10px] font-semibold text-slate-600 text-center cursor-pointer border border-slate-200 bg-white" id="bill-cash" onclick="setBillingType('Cash Paid')">
-                    Cash
-                  </div>
-                  <div class="billing-pill px-1.5 py-1 rounded text-[10px] font-semibold text-slate-600 text-center cursor-pointer border border-slate-200 bg-white" id="bill-digital" onclick="setBillingType('Digital UPI / Card Paid')">
-                    UPI / Card
-                  </div>
-                </div>
-              </div>
             </div>
 
             <!-- Right Column inside Totals: Classic Bordered Ledger Box -->
@@ -520,7 +505,7 @@
           </div>
 
           <!-- F. Bottom Keyboard Action Dock (Matching Reference Photo Toolbar!) -->
-          <div class="grid grid-cols-4 sm:grid-cols-7 gap-1.5">
+          <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
             <button type="button" id="btn-post-order" onclick="postOrder()"
                     class="pos-fn-btn col-span-2 flex flex-col items-center justify-center py-1.5 px-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-700 cursor-pointer shadow-xs transition-colors"
                     title="Send KOT / Save Order (Insert key)">
@@ -536,13 +521,6 @@
                     title="Generate Bill / Settle Session (F8)">
               <span class="text-[11px] font-black"><i class="fa-solid fa-file-invoice-dollar mr-0.5"></i> Bill</span>
               <span class="text-[9px] font-mono opacity-85">[F8]</span>
-            </button>
-
-            <button type="button" onclick="triggerPosSettleAction()"
-                    class="pos-fn-btn flex flex-col items-center justify-center py-1.5 px-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white border border-teal-700 cursor-pointer shadow-xs transition-colors"
-                    title="Settle Bill (F7)">
-              <span class="text-[11px] font-black"><i class="fa-solid fa-receipt mr-0.5"></i> Settle</span>
-              <span class="text-[9px] font-mono opacity-85">[F7]</span>
             </button>
 
             <button type="button" onclick="switchRightView('tables', true)"
@@ -3755,8 +3733,11 @@
       if (data.success) {
         closeTableSettleModal();
 
-        // Show Single Consolidated Final Bill
-        showKotModal(data.bill);
+        // Instantly print Single Consolidated Final Guest Bill without preview modal
+        showKotModal(data.bill, {
+          autoPrintOnly: true,
+          printMode: 'guest',
+        });
 
         if (activeSettleMode === 'room') {
           if (data.roomSessions) {
@@ -3904,6 +3885,9 @@
               <button type="button" onclick="reprintOrderKot(${k.id})" class="px-2 py-0.5 text-[10.5px] font-bold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md transition-colors cursor-pointer flex items-center gap-1" title="Print KOT Slip">
                 <i class="fa-solid fa-print text-[9px] text-indigo-600"></i> Print
               </button>
+              <button type="button" onclick="deleteFullKot(${k.id}, '${escapeHtml(k.order_number)}')" class="px-2 py-0.5 text-[10.5px] font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-md transition-colors cursor-pointer flex items-center gap-1" title="Delete entire KOT with remarks">
+                <i class="fa-solid fa-trash-can text-[9px]"></i> Delete KOT
+              </button>
             </div>
           </div>
           <div class="divide-y divide-slate-100 text-[11px]">
@@ -3972,6 +3956,86 @@
   function closeRunningKotsModal() {
     const modal = document.getElementById('running-kots-modal');
     if (modal) modal.style.display = 'none';
+  }
+
+  // Delete entire KOT ticket with mandatory reason/remarks
+  async function deleteFullKot(orderId, kotNumber) {
+    let remarks = '';
+    if (typeof Swal !== 'undefined') {
+      const result = await Swal.fire({
+        title: `Delete ${kotNumber}?`,
+        text: 'Please write why you are deleting this KOT. All items will be cancelled & stock restored.',
+        icon: 'warning',
+        input: 'textarea',
+        inputPlaceholder: 'Enter delete reason / remarks (required)...',
+        inputAttributes: { 'aria-label': 'Delete KOT Remarks' },
+        showCancelButton: true,
+        confirmButtonColor: '#e11d48',
+        cancelButtonColor: '#64748b',
+        confirmButtonText: 'Delete Full KOT',
+        cancelButtonText: 'Keep KOT',
+        preConfirm: (val) => {
+          const trimmed = (val || '').trim();
+          if (trimmed.length < 2) {
+            Swal.showValidationMessage('Please enter remarks (reason) before deleting the KOT.');
+            return false;
+          }
+          return trimmed;
+        }
+      });
+      if (!result.isConfirmed || !result.value) return;
+      remarks = result.value;
+    } else {
+      const p = prompt(`Enter reason / remarks for deleting ${kotNumber}:`);
+      if (!p || p.trim().length < 2) return;
+      remarks = p.trim();
+    }
+
+    try {
+      const resp = await fetch(`{{ url('pos/orders') }}/${orderId}/delete-kot`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-TOKEN': '{{ csrf_token() }}',
+          'Accept': 'application/json',
+        },
+        body: JSON.stringify({ remarks })
+      });
+      const data = await resp.json();
+      if (!resp.ok || !data.success) {
+        alert(data.message || 'Failed to delete KOT.');
+        return;
+      }
+
+      tableSessions = data.tableSessions || {};
+      if (data.roomSessions) roomSessions = data.roomSessions;
+      if (Array.isArray(data.allTables)) {
+        allTablesData = data.allTables;
+      }
+
+      if (activeSessionMode === 'room') {
+        if (!roomSessions[selectedRoomId]) {
+          closeRunningKotsModal();
+          toggleInlineKotsSection(false);
+        }
+      } else if (data.table_released || !tableSessions[selectedTableId]) {
+        closeRunningKotsModal();
+        toggleInlineKotsSection(false);
+        selectedTableId = null;
+      }
+
+      try { updateTablePillsDom(); } catch (err) { console.error('updateTablePillsDom:', err); }
+      try { updateRoomCardsDom(); } catch (err) { console.error('updateRoomCardsDom:', err); }
+      try { renderActiveTableSessionBox(); } catch (err) { console.error('renderActiveTableSessionBox:', err); }
+      try { renderCart(); } catch (err) { console.error('renderCart:', err); }
+
+      if ((activeSessionMode === 'room' && selectedRoomId && roomSessions[selectedRoomId]) || (selectedTableId && tableSessions[selectedTableId])) {
+        toggleInlineKotsSection(true);
+      }
+    } catch (e) {
+      console.error('deleteFullKot error:', e);
+      alert('Error deleting KOT: ' + (e?.message || 'Network error'));
+    }
   }
 
   // Cancel an individual food item inside a KOT

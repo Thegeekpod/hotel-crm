@@ -150,7 +150,16 @@
           </thead>
           <tbody>
             @forelse($orders as $order)
-              <tr class="hover:bg-slate-50/70 transition-colors">
+              @php
+                $isCancelledOrder = strtolower((string) ($order->status ?? '')) === 'cancelled';
+                $cancelReasonBadge = null;
+                if ($isCancelledOrder && !empty($order->special_instructions)) {
+                    if (preg_match('/\[Deleted KOT Reason:\s*([^\]]+)\]/i', $order->special_instructions, $crm)) {
+                        $cancelReasonBadge = trim($crm[1]);
+                    }
+                }
+              @endphp
+              <tr class="{{ $isCancelledOrder ? 'bg-rose-50/50 hover:bg-rose-50/80' : 'hover:bg-slate-50/70' }} transition-colors">
                 <!-- SL -->
                 <td class="px-3.5 py-3 text-center font-mono font-bold text-slate-500 text-xs border border-slate-200">
                   {{ ($orders->firstItem() ?? 1) + $loop->index }}
@@ -159,16 +168,25 @@
                 <!-- Order Number & Timestamp -->
                 <td class="px-4 py-3 border border-slate-200">
                   <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="font-mono font-black text-indigo-700 text-xs">
+                    <span class="font-mono font-black {{ $isCancelledOrder ? 'text-rose-700 line-through' : 'text-indigo-700' }} text-xs">
                       {{ $order->order_number }}
                     </span>
+                    @if($isCancelledOrder)
+                      <span class="px-1.5 py-0.5 rounded text-[9.5px] font-black bg-rose-100 text-rose-700 border border-rose-300 uppercase inline-flex items-center gap-1">
+                        <i class="fa-solid fa-ban text-[8px]"></i> Cancelled
+                      </span>
+                    @endif
                     @if($order->is_kot && $order->parentOrder)
                       <span class="px-1.5 py-0.5 rounded text-[9.5px] font-black bg-amber-100 text-amber-800 border border-amber-300">
                         {{ $order->parentOrder->order_number }}
                       </span>
-                    
                     @endif
                   </div>
+                  @if($cancelReasonBadge)
+                    <div class="text-[10px] font-bold text-rose-700 mt-0.5 truncate max-w-[240px]" title="{{ $cancelReasonBadge }}">
+                      Reason: {{ $cancelReasonBadge }}
+                    </div>
+                  @endif
                   
                   <div class="text-[11px] text-slate-400 font-medium mt-0.5 flex items-center gap-1">
                     <i class="fa-regular fa-clock text-[10px]"></i>
@@ -226,7 +244,7 @@
                 <!-- Total Amount -->
                 <td class="px-4 py-3 text-right border border-slate-200">
                   @if($order->is_kot)
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold {{ $isCancelledOrder ? 'bg-rose-100 text-rose-800 border border-rose-200 line-through' : 'bg-amber-50 text-amber-800 border border-amber-200' }}">
                       <i class="fa-solid fa-kitchen-set text-[10px]"></i> KOT ({{ $order->items->sum('quantity') }} items)
                     </span>
                   @else
@@ -253,26 +271,28 @@
                     <button type="button" class="inline-flex items-center gap-1 h-8 px-2.5 text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-xl transition-all shadow-2xs cursor-pointer" onclick="openOrderDetailsModal({{ $order->id }})" title="View Details">
                       <i class="fa-solid fa-eye text-[11px]"></i> View
                     </button>
-                    <button type="button"
-                            id="btn-edit-order-guest-{{ $order->id }}"
-                            data-order-number="{{ $order->order_number }}"
-                            data-customer-name="{{ $order->customer_name ?? '' }}"
-                            data-customer-phone="{{ $order->customer_phone ?? '' }}"
-                            data-company-name="{{ $order->company_name ?? '' }}"
-                            data-customer-gstin="{{ $order->customer_gstin ?? '' }}"
-                            onclick="openEditOrderGuestModal({{ $order->id }}, this)"
-                            class="inline-flex items-center gap-1 h-8 px-2.5 text-xs font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl transition-all shadow-2xs cursor-pointer"
-                            title="Edit Guest Name &amp; GST Details">
-                      <i class="fa-solid fa-pen-to-square text-[11px]"></i> Edit
-                    </button>
-                    @if($order->is_kot)
-                      <button type="button" class="inline-flex items-center gap-1 h-8 px-2.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-2xs hover:border-slate-300 cursor-pointer" onclick="reprintOrderKot({{ $order->id }}, 'kitchen')" title="Print Kitchen KOT Copy">
-                        <i class="fa-solid fa-print text-indigo-600"></i> KOT
+                    @if(!$isCancelledOrder)
+                      <button type="button"
+                              id="btn-edit-order-guest-{{ $order->id }}"
+                              data-order-number="{{ $order->order_number }}"
+                              data-customer-name="{{ $order->customer_name ?? '' }}"
+                              data-customer-phone="{{ $order->customer_phone ?? '' }}"
+                              data-company-name="{{ $order->company_name ?? '' }}"
+                              data-customer-gstin="{{ $order->customer_gstin ?? '' }}"
+                              onclick="openEditOrderGuestModal({{ $order->id }}, this)"
+                              class="inline-flex items-center gap-1 h-8 px-2.5 text-xs font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl transition-all shadow-2xs cursor-pointer"
+                              title="Edit Guest Name &amp; GST Details">
+                        <i class="fa-solid fa-pen-to-square text-[11px]"></i> Edit
                       </button>
-                    @else
-                      <button type="button" class="inline-flex items-center gap-1 h-8 px-2.5 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition-all shadow-2xs cursor-pointer" onclick="reprintOrderKot({{ $order->id }}, 'guest')" title="Print Guest Bill Copy">
-                        <i class="fa-solid fa-print text-emerald-600"></i> Bill
-                      </button>
+                      @if($order->is_kot)
+                        <button type="button" class="inline-flex items-center gap-1 h-8 px-2.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-2xs hover:border-slate-300 cursor-pointer" onclick="reprintOrderKot({{ $order->id }}, 'kitchen')" title="Print Kitchen KOT Copy">
+                          <i class="fa-solid fa-print text-indigo-600"></i> KOT
+                        </button>
+                      @else
+                        <button type="button" class="inline-flex items-center gap-1 h-8 px-2.5 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition-all shadow-2xs cursor-pointer" onclick="reprintOrderKot({{ $order->id }}, 'guest')" title="Print Guest Bill Copy">
+                          <i class="fa-solid fa-print text-emerald-600"></i> Bill
+                        </button>
+                      @endif
                     @endif
                   </div>
                 </td>
@@ -560,7 +580,14 @@
 
       const o = data.order;
       const isKot = (o.is_kot === true || o.is_kot === 1);
+      const isCancelled = String(o.status || '').toLowerCase() === 'cancelled';
       const createdAt = o.created_at ? new Date(o.created_at).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-';
+
+      let cancelReasonText = '';
+      if (isCancelled && o.special_instructions) {
+        const m = o.special_instructions.match(/\[Deleted KOT Reason:\s*([^\]]+)\]/i);
+        cancelReasonText = m ? m[1].trim() : o.special_instructions;
+      }
 
       let dest = o.order_type || '-';
       if (o.order_type === 'Room Dining') {
@@ -572,11 +599,16 @@
       }
 
       document.getElementById('odm-title').textContent = o.order_number || ('Order #' + o.id);
-      document.getElementById('odm-badge').textContent = isKot ? `KOT #${o.kot_sequence || 1}` : 'Final Bill';
+      const badgeEl = document.getElementById('odm-badge');
+      badgeEl.textContent = isCancelled ? (isKot ? 'Cancelled KOT' : 'Cancelled') : (isKot ? `KOT #${o.kot_sequence || 1}` : 'Final Bill');
+      badgeEl.className = isCancelled
+        ? 'px-2 py-0.5 rounded text-[10px] font-black bg-rose-500 text-white uppercase'
+        : 'px-2 py-0.5 rounded text-[10px] font-black bg-indigo-500 text-white uppercase';
       document.getElementById('odm-subtitle').textContent = `${dest} • ${createdAt}`;
 
       const odmEditBtn = document.getElementById('odm-btn-edit-guest');
       if (odmEditBtn) {
+        odmEditBtn.style.display = isCancelled ? 'none' : '';
         odmEditBtn.onclick = () => {
           closeOrderDetailsModal();
           openEditOrderGuestModal(o.id, null, o);
@@ -584,6 +616,7 @@
       }
       const odmPrintBtn = document.getElementById('odm-btn-kot');
       if (odmPrintBtn) {
+        odmPrintBtn.style.display = isCancelled ? 'none' : '';
         odmPrintBtn.innerHTML = isKot ? '<i class="fa-solid fa-print"></i> Print KOT' : '<i class="fa-solid fa-print"></i> Print Bill';
         odmPrintBtn.onclick = () => { closeOrderDetailsModal(); reprintOrderKot(o.id, isKot ? 'kitchen' : 'guest'); };
       }
@@ -616,6 +649,17 @@
       });
 
       body.innerHTML = `
+        ${isCancelled ? `
+        <div class="bg-rose-50 border border-rose-300 rounded-xl p-3 flex items-start gap-2.5 text-rose-900">
+          <i class="fa-solid fa-ban text-rose-600 mt-0.5 text-sm"></i>
+          <div>
+            <div class="text-xs font-black uppercase tracking-wide text-rose-800">${isKot ? 'KOT Cancelled / Deleted' : 'Order Cancelled'}</div>
+            <div class="text-xs font-semibold text-rose-700 mt-0.5">
+              Cancel Reason: ${escapeHtml(cancelReasonText || 'No remarks recorded')}
+            </div>
+          </div>
+        </div>` : ''}
+
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="bg-white border border-slate-200/80 rounded-xl p-3 space-y-1.5">
             <div class="text-[10px] font-black uppercase text-slate-400">Guest &amp; Destination</div>
@@ -628,8 +672,8 @@
 
           <div class="bg-white border border-slate-200/80 rounded-xl p-3 space-y-1.5">
             <div class="text-[10px] font-black uppercase text-slate-400">Billing &amp; Status</div>
-            <div><span class="text-slate-500">Billing Mode:</span> <strong class="text-slate-900">${escapeHtml(billingText)}</strong></div>
-            <div><span class="text-slate-500">Payment Status:</span> <span class="font-bold text-emerald-700">${escapeHtml(o.payment_status || '-')}</span></div>
+            <div><span class="text-slate-500">Billing Mode:</span> <strong class="text-slate-900">${escapeHtml(isCancelled ? 'Cancelled' : billingText)}</strong></div>
+            <div><span class="text-slate-500">Payment Status:</span> <span class="font-bold ${isCancelled ? 'text-rose-700' : 'text-emerald-700'}">${escapeHtml(o.payment_status || '-')}</span></div>
             ${o.room_number ? `<div><span class="text-slate-500">Room Folio:</span> <span class="font-bold text-indigo-700">Room ${escapeHtml(o.room_number)}</span></div>` : ''}
             ${o.parent_order ? `<div><span class="text-slate-500">Settled In:</span> <span class="font-mono font-bold text-indigo-700">${escapeHtml(o.parent_order.order_number)}</span></div>` : ''}
           </div>
@@ -663,8 +707,8 @@
             <span class="font-mono">₹ ${fmt(o.total_amount)}</span>
           </div>
         </div>` : `
-        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-amber-800 font-bold text-center">
-          Running / Linked KOT &bull; Item rates and GST are calculated on the Final Bill.
+        <div class="${isCancelled ? 'bg-rose-50 border-rose-200 text-rose-800' : 'bg-amber-50 border-amber-200 text-amber-800'} border rounded-xl p-3 font-bold text-center">
+          ${isCancelled ? 'Cancelled KOT &bull; Removed from Table / Room session and excluded from billing.' : 'Running / Linked KOT &bull; Item rates and GST are calculated on the Final Bill.'}
         </div>`}
 
         ${o.special_instructions ? `

@@ -482,8 +482,9 @@ class ArrivalController extends Controller
      */
     public function getAvailableRooms(Request $request, $id)
     {
-        $booking = Booking::with(['room', 'guest', 'plan', 'primaryBooking'])->findOrFail($id);
+        $booking = Booking::with(['room', 'guest.idCardType', 'plan', 'primaryBooking.guest.idCardType'])->findOrFail($id);
         $masterBooking = $booking->primary_booking_id ? $booking->primaryBooking : $booking;
+        $guestObj = $booking->guest ?? $masterBooking->guest;
 
         $checkinDate = $booking->reserve_date ?: ($masterBooking->reserve_date ?: now()->toDateString());
         $checkoutDate = $booking->checkout_date ?: ($masterBooking->checkout_date ?: Carbon::parse($checkinDate)->addDay()->toDateString());
@@ -545,14 +546,21 @@ class ArrivalController extends Controller
             $privMember = PrivilegeMember::where('privilege_number', $booking->guest->privilege_card_no)->first();
         }
 
+        $guestIdCardTypeId = $guestObj?->id_card_type_id;
+        $guestIdCardTypeName = $guestObj?->idCardType?->name ?? '';
+        $idCardTypesList = IdCardType::where('status', 'Active')->get(['id', 'name']);
+        if ($guestIdCardTypeId && !$idCardTypesList->contains('id', $guestIdCardTypeId) && $guestObj?->idCardType) {
+            $idCardTypesList->push($guestObj->idCardType->only(['id', 'name']));
+        }
+
         return response()->json([
             'success' => true,
             'booking_id' => $booking->id,
             'reserve_id' => $masterBooking->reserve_id,
             'folio_number' => $masterBooking->settle_number ?: $masterBooking->folio_number,
-            'guest_id' => $booking->guest_id,
-            'guest_name' => $booking->guest?->guest_name ?? 'Guest',
-            'mobile' => $booking->guest?->mobile ?? '',
+            'guest_id' => $booking->guest_id ?: $guestObj?->id,
+            'guest_name' => $guestObj?->guest_name ?? 'Guest',
+            'mobile' => $guestObj?->mobile ?? '',
             'registration_type_id' => $booking->registration_type_id,
             'registration_type_name' => $booking->registrationType?->name ?? '',
             'registration_types' => \App\Models\RegistrationType::where('status', 'Active')->get(['id', 'name']),
@@ -577,12 +585,12 @@ class ArrivalController extends Controller
                 ->latest('id')
                 ->limit(100)
                 ->get(['id', 'title_id', 'guest_name', 'mobile', 'email', 'id_card_type_id', 'id_card_number', 'has_privilege_card', 'privilege_card_no']),
-            'id_card_type_id' => $booking->guest?->id_card_type_id,
-            'id_card_type_name' => $booking->guest?->idCardType?->name ?? '',
-            'id_card_number' => $booking->guest?->id_card_number ?? '',
-            'id_card_types' => IdCardType::where('status', 'Active')->get(['id', 'name']),
-            'has_privilege_card' => (bool)($booking->guest?->has_privilege_card ?? false),
-            'privilege_card_no' => $booking->guest?->privilege_card_no ?? '',
+            'id_card_type_id' => $guestIdCardTypeId,
+            'id_card_type_name' => $guestIdCardTypeName,
+            'id_card_number' => $guestObj?->id_card_number ?? '',
+            'id_card_types' => $idCardTypesList,
+            'has_privilege_card' => (bool)($guestObj?->has_privilege_card ?? false),
+            'privilege_card_no' => $guestObj?->privilege_card_no ?? '',
             'privilege_room_discount_type' => $privMember?->room_discount_type ?? 'percentage',
             'privilege_room_discount_value' => (float)($privMember?->room_discount_value ?? 0),
             'privilege_food_discount_type' => $masterBooking->food_discount ?: ($privMember?->food_discount_type ?? 'percentage'),

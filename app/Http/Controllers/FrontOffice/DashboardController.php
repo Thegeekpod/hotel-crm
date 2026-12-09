@@ -1562,7 +1562,9 @@ class DashboardController extends Controller
 
                 $titleId = (!empty($gData['title_id']) && Title::where('id', $gData['title_id'])->exists()) ? (int)$gData['title_id'] : null;
                 $nationalityId = (!empty($gData['nationality_id']) && Nationality::where('id', $gData['nationality_id'])->exists()) ? (int)$gData['nationality_id'] : null;
-                $idCardTypeId = (!empty($gData['id_card_type_id']) && IdCardType::where('id', $gData['id_card_type_id'])->exists()) ? (int)$gData['id_card_type_id'] : null;
+                $rawIdCardTypeId = $gData['id_card_type_id'] ?? ($idx === 0 ? $request->input('id_card_type_id') : null);
+                $idCardTypeId = (!empty($rawIdCardTypeId) && IdCardType::where('id', $rawIdCardTypeId)->exists()) ? (int)$rawIdCardTypeId : null;
+                $rawIdCardNumber = !empty($gData['id_card_number']) ? $gData['id_card_number'] : ($idx === 0 ? $request->input('id_card_number') : null);
 
                 $hasGst = !empty($gData['has_gst']) || ($idx === 0 && $request->boolean('has_gst')) || ($idx === 0 && $request->has('chk_has_gst'));
                 $companyName = !empty($gData['company_name']) ? $gData['company_name'] : ($idx === 0 ? $request->input('company_name') : null);
@@ -1587,7 +1589,7 @@ class DashboardController extends Controller
                     'company_address' => $companyAddress,
                     'company_gst' => $companyGst,
                     'id_card_type_id' => $idCardTypeId,
-                    'id_card_number' => $gData['id_card_number'] ?? null,
+                    'id_card_number' => $rawIdCardNumber,
                     'company_id' => $companyId,
                     'new_company_name' => $request->input('new_company_name'),
                     'new_company_address' => $request->input('new_company_address'),

@@ -3115,7 +3115,7 @@
     setVal('.guest-email-input', '');
     setVal('.guest-id-number', '');
 
-    const idTypeSel = block.querySelector('.pms-select-id-type');
+    const idTypeSel = block.querySelector('.pms-select-idtype');
     if (idTypeSel) idTypeSel.value = '';
 
     const chkGst = block.querySelector('.chk-has-gst');
@@ -3157,7 +3157,7 @@
       natSel.value = d.nationalityId;
     }
 
-    setExact('.pms-select-id-type', d.idCardTypeId);
+    setExact('.pms-select-idtype', d.idCardTypeId);
     setExact('.guest-id-number', d.idCardNumber);
 
     const chkGst = block.querySelector('.chk-has-gst');
@@ -3257,6 +3257,15 @@
           const idInp = block.querySelector('.guest-id-number');
           const titleSel = block.querySelector('.pms-select-title');
           const natSel = block.querySelector('.pms-select-nationality');
+          const idTypeSel = block.querySelector('.pms-select-idtype');
+          if (nameInp && g.name) nameInp.value = g.name;
+          if (addrInp && g.address) addrInp.value = g.address;
+          if (cityInp && g.city) cityInp.value = g.city;
+          if (mobInp && g.mobile) mobInp.value = g.mobile;
+          if (emailInp && g.email) emailInp.value = g.email;
+          if (idInp && g.id_card_number) idInp.value = g.id_card_number;
+          if (titleSel && g.title_id) titleSel.value = g.title_id;
+          if (natSel && g.nationality_id) natSel.value = g.nationality_id;
           if (idTypeSel && g.id_card_type_id) idTypeSel.value = g.id_card_type_id;
 
           if (typeof PmsAlert !== 'undefined') {
@@ -3554,6 +3563,8 @@
     if (heading) heading.innerText = 'Guest #' + guestNum;
     
     newBlock.querySelectorAll('input:not([type="radio"]):not([type="checkbox"])').forEach(inp => inp.value = '');
+    const clonedIdTypeSel = newBlock.querySelector('.pms-select-idtype');
+    if (clonedIdTypeSel) clonedIdTypeSel.value = '';
     
     // Enable "Same Room" checkbox for Guest #2 and above
     const sameRoomWrap = newBlock.querySelector('.same-room-checkbox-wrapper');
@@ -5321,8 +5332,10 @@
     if (data.id_card_type) {
       const idSelect = document.querySelector('.pms-select-idtype');
       if (idSelect && !idSelect.value) {
+        const needle = String(data.id_card_type).toLowerCase().trim();
         for (let opt of idSelect.options) {
-          if (opt.text.toLowerCase().includes(data.id_card_type.toLowerCase())) {
+          const hay = opt.text.toLowerCase();
+          if (hay.includes(needle) || (needle.includes('aadhar') && hay.includes('aadhaar')) || (needle.includes('govt') && hay.includes('government'))) {
             idSelect.value = opt.value;
             break;
           }

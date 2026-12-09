@@ -3175,27 +3175,55 @@
     }
   }
 
+  function pmsGuestOptionMatcher(params, data) {
+    if (!params.term || !params.term.trim()) return data;
+    if (typeof data.text === 'undefined') return null;
+    const term = params.term.toLowerCase().trim();
+    const el = data.element;
+    const blob = [
+      data.text || '',
+      el ? (el.getAttribute('data-mobile') || '') : '',
+      el ? (el.getAttribute('data-fullname') || '') : '',
+      el ? (el.getAttribute('data-name') || '') : '',
+      el ? (el.getAttribute('data-city') || '') : '',
+      el ? (el.getAttribute('data-id-card-number') || '') : ''
+    ].join(' ').toLowerCase();
+    if (blob.includes(term)) return data;
+    const termDigits = term.replace(/\D+/g, '');
+    if (termDigits.length >= 3) {
+      const mobDigits = (el ? (el.getAttribute('data-mobile') || '') : data.text).replace(/\D+/g, '');
+      const idDigits = (el ? (el.getAttribute('data-id-card-number') || '') : '').replace(/\D+/g, '');
+      if (mobDigits.includes(termDigits) || idDigits.includes(termDigits)) return data;
+    }
+    return null;
+  }
+
   function initRegularGuestSelect2(scopeEl = document) {
     if (typeof $ === 'undefined' || !$.fn || !$.fn.select2) return;
-    const modalParent = $('#reservation-modal').length ? $('#reservation-modal') : undefined;
+    const modalParent = $('#reserve-modal').length ? $('#reserve-modal') : undefined;
 
     $(scopeEl).find('.regular-guest-select').each(function() {
       const $sel = $(this);
-      if ($sel.hasClass('select2-hidden-accessible')) return;
+      if ($sel.hasClass('select2-hidden-accessible')) {
+        $sel.next('.select2-container').css('width', '100%');
+        return;
+      }
 
       $sel.select2({
         width: '100%',
         placeholder: '-- Search Mobile Number or Guest Name --',
         allowClear: true,
         dropdownParent: modalParent,
+        matcher: pmsGuestOptionMatcher,
         templateResult: function(item) {
           if (!item.id) return item.text;
           const el = item.element;
           const mob = (el && el.getAttribute('data-mobile')) || '';
           const fullName = (el && el.getAttribute('data-fullname')) || '';
+          const lastStatus = (el && el.getAttribute('data-last-status')) || '';
           const mobHtml = mob
-            ? `<div class="reg-opt-mob" style="font-family:monospace;font-weight:700;font-size:12px;">${mob}</div>`
-            : `<div class="reg-opt-mob reg-opt-muted" style="font-size:12px;font-weight:700;">No Mobile</div>`;
+            ? `<div class="reg-opt-mob" style="font-family:monospace;font-weight:700;font-size:12px;">${mob}${lastStatus ? ' <span style="font-family:sans-serif;font-size:10px;opacity:0.75;font-weight:600;">• ' + lastStatus + '</span>' : ''}</div>`
+            : `<div class="reg-opt-mob reg-opt-muted" style="font-size:12px;font-weight:700;">No Mobile${lastStatus ? ' <span style="font-size:10px;opacity:0.75;font-weight:600;">• ' + lastStatus + '</span>' : ''}</div>`;
           const nameHtml = fullName
             ? `<div class="reg-opt-name" style="font-size:11px;margin-top:1px;">${fullName}</div>`
             : '';

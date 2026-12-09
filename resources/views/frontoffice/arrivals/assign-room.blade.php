@@ -971,7 +971,18 @@
       $('#assign-regular-guest-select').select2({
         width: '100%',
         placeholder: 'Search Regular Guest by mobile or name...',
-        allowClear: true
+        allowClear: true,
+        matcher: function(params, data) {
+          if (!params.term || !params.term.trim()) return data;
+          if (typeof data.text === 'undefined') return null;
+          const term = params.term.toLowerCase().trim();
+          const el = data.element;
+          const blob = [data.text || '', el ? (el.getAttribute('data-id-num') || '') : ''].join(' ').toLowerCase();
+          if (blob.includes(term)) return data;
+          const termDigits = term.replace(/\D+/g, '');
+          if (termDigits.length >= 3 && (data.text || '').replace(/\D+/g, '').includes(termDigits)) return data;
+          return null;
+        }
       }).on('change', function() {
         onAssignRegularGuestChange(this);
       });

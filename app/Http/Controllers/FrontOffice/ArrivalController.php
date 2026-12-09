@@ -578,13 +578,14 @@ class ArrivalController extends Controller
             'company_gst' => $masterBooking->company_gst ?? '',
             'company_address' => $masterBooking->company_address ?? '',
             'regular_guests' => \App\Models\Guest::with(['title', 'idCardType'])
-                ->where(function ($q) use ($booking) {
-                    $q->whereHas('bookings.registrationType', fn($rq) => $rq->where('name', 'like', '%Regular%'))
-                      ->orWhere('id', $booking->guest_id);
-                })
                 ->latest('id')
-                ->limit(100)
-                ->get(['id', 'title_id', 'guest_name', 'mobile', 'email', 'id_card_type_id', 'id_card_number', 'has_privilege_card', 'privilege_card_no']),
+                ->get(['id', 'title_id', 'guest_name', 'mobile', 'email', 'id_card_type_id', 'id_card_number', 'has_privilege_card', 'privilege_card_no'])
+                ->unique(function ($g) {
+                    $mobDigits = preg_replace('/\D+/', '', (string)($g->mobile ?? ''));
+                    $nameNorm = mb_strtolower(trim((string)($g->guest_name ?? '')));
+                    return ($mobDigits !== '' ? ('mob:' . $mobDigits) : 'nomob') . '|name:' . $nameNorm;
+                })
+                ->values(),
             'id_card_type_id' => $guestIdCardTypeId,
             'id_card_type_name' => $guestIdCardTypeName,
             'id_card_number' => $guestObj?->id_card_number ?? '',

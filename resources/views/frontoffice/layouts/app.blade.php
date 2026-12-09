@@ -738,13 +738,15 @@
 
                     <!-- Regular Guest Searchable Dropdown -->
                     @php
-                      $regularDropdownGuests = \App\Models\Guest::with('title')
+                      $regularDropdownGuests = \App\Models\Guest::with(['title', 'latestBooking'])
                         ->orderByDesc('id')
                         ->get()
                         ->unique(function ($g) {
-                          $mob = trim((string)($g->mobile ?? ''));
-                          return $mob !== '' ? ('mob:' . $mob) : ('id:' . $g->id);
-                        });
+                          $mobDigits = preg_replace('/\D+/', '', (string)($g->mobile ?? ''));
+                          $nameNorm = mb_strtolower(trim((string)($g->guest_name ?? '')));
+                          return ($mobDigits !== '' ? ('mob:' . $mobDigits) : 'nomob') . '|name:' . $nameNorm;
+                        })
+                        ->values();
                     @endphp
                     <style>
                       .select2-results__option .reg-opt-mob { color: #0f172a; }
@@ -768,11 +770,13 @@
                           @php
                             $rgFullName = trim(($rg->title?->name ? $rg->title->name . ' ' : '') . ($rg->guest_name ?? ''));
                             $rgMob = trim((string)($rg->mobile ?? ''));
+                            $rgLastStatus = trim((string)($rg->latestBooking?->status ?? ''));
                           @endphp
                           <option value="{{ $rg->id }}"
                                   data-mobile="{{ $rgMob }}"
                                   data-name="{{ $rg->guest_name ?? '' }}"
                                   data-fullname="{{ $rgFullName }}"
+                                  data-last-status="{{ $rgLastStatus }}"
                                   data-title-id="{{ $rg->title_id ?? '' }}"
                                   data-address="{{ $rg->guest_address ?? '' }}"
                                   data-city="{{ $rg->city ?? '' }}"
@@ -786,7 +790,7 @@
                                   data-company-name="{{ $rg->company_name ?? '' }}"
                                   data-company-address="{{ $rg->company_address ?? '' }}"
                                   data-company-gst="{{ $rg->company_gst ?? '' }}">
-                            {{ $rgMob !== '' ? $rgMob : 'No Mobile' }}{{ $rgFullName !== '' ? ' - ' . $rgFullName : '' }}
+                            {{ $rgMob !== '' ? $rgMob : 'No Mobile' }}{{ $rgFullName !== '' ? ' - ' . $rgFullName : '' }}{{ $rgLastStatus !== '' ? ' (' . $rgLastStatus . ')' : '' }}
                           </option>
                         @endforeach
                       </select>

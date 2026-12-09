@@ -14,6 +14,7 @@ Route::prefix('pos')->name('pos.')->middleware('section:pos')->group(function ()
     Route::post('/orders', [PosController::class, 'storeOrder'])->name('orders.store');
     Route::get('/orders/{order}', [PosController::class, 'getOrderDetails'])->name('orders.show');
     Route::post('/orders/{order}/status', [PosController::class, 'updateOrderStatus'])->name('orders.status');
+    Route::post('/orders/{order}/guest-details', [PosController::class, 'updateOrderGuestDetails'])->name('orders.update-guest');
     Route::post('/orders/{order}/items/{item}/cancel', [PosController::class, 'cancelKotItem'])->name('orders.items.cancel');
     Route::post('/orders/{order}/cancel-item', [PosController::class, 'cancelKotItem'])->name('orders.items.cancel-post');
     Route::post('/orders/{order}/update-items', [PosController::class, 'updateKotItems'])->name('orders.items.update');

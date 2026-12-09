@@ -191,7 +191,7 @@ class PosController extends Controller
     public function ordersIndex(Request $request)
     {
         $nature = $request->query('nature', 'kot');
-        if (!in_array($nature, ['kot', 'bill'], true)) {
+        if (!in_array($nature, ['kot', 'rmf', 'rf', 'bill'], true)) {
             $nature = 'kot';
         }
 
@@ -205,6 +205,8 @@ class PosController extends Controller
                   ->orWhere('kot_number', 'like', "%{$s}%")
                   ->orWhere('customer_name', 'like', "%{$s}%")
                   ->orWhere('customer_phone', 'like', "%{$s}%")
+                  ->orWhere('customer_gstin', 'like', "%{$s}%")
+                  ->orWhere('company_name', 'like', "%{$s}%")
                   ->orWhere('table_number', 'like', "%{$s}%")
                   ->orWhere('room_number', 'like', "%{$s}%")
                   ->orWhereHas('items', function ($iq) use ($s) {
@@ -233,12 +235,42 @@ class PosController extends Controller
             $baseQuery->whereDate('created_at', $request->date);
         }
 
+        $rmfScope = function ($q) {
+            $q->where('order_number', 'like', '%/RMF')
+              ->orWhere(function ($sub) {
+                  $sub->where('order_number', 'not like', '%/RF')
+                      ->where('order_type', 'Room Dining');
+              });
+        };
+        $rfScope = function ($q) {
+            $q->where('order_number', 'like', '%/RF')
+              ->orWhere(function ($sub) {
+                  $sub->where('order_number', 'not like', '%/RMF')
+                      ->where(function ($t) {
+                          $t->where('order_type', '!=', 'Room Dining')
+                            ->orWhereNull('order_type');
+                      });
+              });
+        };
+
         $kotCount = (clone $baseQuery)->where('is_kot', true)->count();
-        $billCount = (clone $baseQuery)->where('is_kot', false)->count();
+        $rmfCount = (clone $baseQuery)->where('is_kot', false)->where($rmfScope)->count();
+        $rfCount = (clone $baseQuery)->where('is_kot', false)->where($rfScope)->count();
+        $billCount = $rmfCount + $rfCount;
 
-        $query = (clone $baseQuery)->where('is_kot', $nature === 'kot');
+        if ($nature === 'kot') {
+            $query = (clone $baseQuery)->where('is_kot', true);
+        } elseif ($nature === 'rmf') {
+            $query = (clone $baseQuery)->where('is_kot', false)->where($rmfScope);
+        } elseif ($nature === 'rf') {
+            $query = (clone $baseQuery)->where('is_kot', false)->where($rfScope);
+        } else {
+            $query = (clone $baseQuery)->where('is_kot', false);
+        }
 
-        // Single Excel Export (Normal or Filter-wise, respects active KOT / RMF-RF tab)
+        $isBillNature = in_array($nature, ['rmf', 'rf', 'bill'], true);
+
+        // Single Excel Export (Normal or Filter-wise, respects active KOT / RMF / RF tab)
         if ($request->query('export') === 'excel') {
             $exportOrders = (clone $query)->get();
             $rows = [];
@@ -250,7 +282,7 @@ class PosController extends Controller
                         : ('Takeaway' . ($order->table_number ? ' (' . $order->table_number . ')' : '')));
                 $itemsText = $order->items->map(fn($it) => $it->item_name . ' x' . $it->quantity)->implode(', ');
 
-                if ($nature === 'bill') {
+                if ($isBillNature) {
                     $rows[] = [
                         $idx + 1,
                         $order->order_number,
@@ -289,15 +321,26 @@ class PosController extends Controller
             if ($request->filled('status') && $request->status !== 'all') $filterParts[] = 'Status: ' . $request->status;
             if ($request->filled('billing_type') && $request->billing_type !== 'all') $filterParts[] = 'Billing: ' . $request->billing_type;
             if ($request->filled('search')) $filterParts[] = 'Search: ' . trim($request->search);
-            $tabLabel = $nature === 'bill' ? 'RMF / RF Bills' : 'KOT Tickets';
+            $tabLabel = match ($nature) {
+                'rmf' => 'RMF Bills',
+                'rf' => 'RF Bills',
+                'bill' => 'RMF / RF Bills',
+                default => 'KOT Tickets',
+            };
+            $filePrefix = match ($nature) {
+                'rmf' => 'rmf_bills_',
+                'rf' => 'rf_bills_',
+                'bill' => 'rmf_rf_bills_',
+                default => 'kot_history_',
+            };
             $subtitle = $tabLabel . (!empty($filterParts) ? ' | ' . implode(' | ', $filterParts) : ' | All Records');
 
-            $headers = $nature === 'bill'
+            $headers = $isBillNature
                 ? ['SL', 'Bill #', 'Date & Time', 'Order Type', 'Destination', 'Guest / Customer', 'Phone', 'Items', 'Total Qty', 'Total Bill (₹)', 'Billing Mode', 'Status']
                 : ['SL', 'KOT #', 'Sequence', 'Date & Time', 'Order Type', 'Destination', 'Guest / Customer', 'Phone', 'Items', 'Total Qty', 'Status', 'Settled Bill #'];
 
             return \App\Support\ExcelExportHelper::downloadXls(
-                ($nature === 'bill' ? 'rmf_rf_bills_' : 'kot_history_') . (!empty($filterParts) ? 'filtered_' : 'all_') . date('Ymd_His') . '.xlsx',
+                $filePrefix . (!empty($filterParts) ? 'filtered_' : 'all_') . date('Ymd_His') . '.xlsx',
                 'HOTEL SAGAR SONNET — ' . strtoupper($tabLabel),
                 $subtitle,
                 [[
@@ -317,7 +360,7 @@ class PosController extends Controller
             $orders = $query->paginate($perPage)->withQueryString();
         }
 
-        return view('pos.orders', compact('orders', 'nature', 'kotCount', 'billCount'));
+        return view('pos.orders', compact('orders', 'nature', 'kotCount', 'rmfCount', 'rfCount', 'billCount'));
     }
 
     /**
@@ -1514,6 +1557,63 @@ class PosController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to update order status: ' . $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    /**
+     * Update Guest Name, Phone, Company Name & Customer GSTIN on a POS Order / Bill.
+     */
+    public function updateOrderGuestDetails(Request $request, PosOrder $order)
+    {
+        $validated = $request->validate([
+            'customer_name' => 'nullable|string|max:150',
+            'customer_phone' => 'nullable|string|max:40',
+            'company_name' => 'nullable|string|max:150',
+            'customer_gstin' => 'nullable|string|max:30',
+        ]);
+
+        try {
+            $customerName = isset($validated['customer_name']) && trim((string) $validated['customer_name']) !== ''
+                ? trim((string) $validated['customer_name'])
+                : null;
+            $companyName = isset($validated['company_name']) && trim((string) $validated['company_name']) !== ''
+                ? trim((string) $validated['company_name'])
+                : null;
+            $customerGstin = isset($validated['customer_gstin']) && trim((string) $validated['customer_gstin']) !== ''
+                ? strtoupper(trim((string) $validated['customer_gstin']))
+                : null;
+
+            $payload = [
+                'customer_name' => $customerName,
+                'company_name' => $companyName,
+                'customer_gstin' => $customerGstin,
+            ];
+
+            if ($request->has('customer_phone')) {
+                $payload['customer_phone'] = isset($validated['customer_phone']) && trim((string) $validated['customer_phone']) !== ''
+                    ? trim((string) $validated['customer_phone'])
+                    : null;
+            }
+
+            $order->update($payload);
+
+            // Keep child KOTs in sync with edited guest/GST info
+            PosOrder::where('parent_order_id', $order->id)->update($payload);
+
+            return response()->json([
+                'success' => true,
+                'message' => "Guest & GST details updated for {$order->order_number}.",
+                'order' => $order->fresh(),
+            ]);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('POS updateOrderGuestDetails error: ' . $e->getMessage(), [
+                'order_id' => $order->id ?? null,
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to update guest details: ' . $e->getMessage(),
             ], 500);
         }
     }

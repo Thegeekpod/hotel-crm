@@ -90,21 +90,32 @@
     <!-- 4. Orders Data Table Card -->
     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden flex flex-col">
       <div class="px-5 py-4 border-b border-slate-200/80 flex items-center justify-between flex-wrap gap-3">
+        @php
+          $activeNature = $nature ?? 'kot';
+          $isBillTab = in_array($activeNature, ['rmf', 'rf', 'bill'], true);
+        @endphp
         <div class="flex items-center gap-2">
           <div class="inline-flex p-1 bg-slate-100 rounded-xl gap-1">
             <button type="button"
                     onclick="switchOrdersNatureTab('kot')"
-                    class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer inline-flex items-center gap-1.5 {{ ($nature ?? 'kot') === 'kot' ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-600 hover:text-slate-900' }}">
+                    class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer inline-flex items-center gap-1.5 {{ $activeNature === 'kot' ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-600 hover:text-slate-900' }}">
               <i class="fa-solid fa-kitchen-set text-amber-600"></i>
               <span>KOT</span>
-              <span class="px-1.5 py-0.2 rounded-md text-[10px] font-black {{ ($nature ?? 'kot') === 'kot' ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-200 text-slate-700' }}">{{ $kotCount ?? $orders->total() }}</span>
+              <span class="px-1.5 py-0.2 rounded-md text-[10px] font-black {{ $activeNature === 'kot' ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-200 text-slate-700' }}">{{ $kotCount ?? $orders->total() }}</span>
             </button>
             <button type="button"
-                    onclick="switchOrdersNatureTab('bill')"
-                    class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer inline-flex items-center gap-1.5 {{ ($nature ?? 'kot') === 'bill' ? 'bg-white text-emerald-700 shadow-xs' : 'text-slate-600 hover:text-slate-900' }}">
-              <i class="fa-solid fa-file-invoice-dollar text-emerald-600"></i>
-              <span>RMF / RF</span>
-              <span class="px-1.5 py-0.2 rounded-md text-[10px] font-black {{ ($nature ?? 'kot') === 'bill' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700' }}">{{ $billCount ?? 0 }}</span>
+                    onclick="switchOrdersNatureTab('rmf')"
+                    class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer inline-flex items-center gap-1.5 {{ $activeNature === 'rmf' ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-600 hover:text-slate-900' }}">
+              <i class="fa-solid fa-door-open text-indigo-600"></i>
+              <span>RMF</span>
+              <span class="px-1.5 py-0.2 rounded-md text-[10px] font-black {{ $activeNature === 'rmf' ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-200 text-slate-700' }}">{{ $rmfCount ?? 0 }}</span>
+            </button>
+            <button type="button"
+                    onclick="switchOrdersNatureTab('rf')"
+                    class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer inline-flex items-center gap-1.5 {{ $activeNature === 'rf' ? 'bg-white text-emerald-700 shadow-xs' : 'text-slate-600 hover:text-slate-900' }}">
+              <i class="fa-solid fa-utensils text-emerald-600"></i>
+              <span>RF</span>
+              <span class="px-1.5 py-0.2 rounded-md text-[10px] font-black {{ $activeNature === 'rf' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700' }}">{{ $rfCount ?? 0 }}</span>
             </button>
           </div>
         </div>
@@ -130,10 +141,10 @@
           <thead>
             <tr class="bg-slate-100/90 text-slate-600 uppercase tracking-wider text-[11px] font-bold">
               <th class="px-3.5 py-3 text-center w-12 border border-slate-300">SL</th>
-              <th class="px-4 py-3 border border-slate-300">{{ ($nature ?? 'kot') === 'bill' ? 'Bill # & Time' : 'KOT # & Time' }}</th>
+              <th class="px-4 py-3 border border-slate-300">{{ $isBillTab ? 'Bill # & Time' : 'KOT # & Time' }}</th>
               <th class="px-4 py-3 border border-slate-300">Destination / Type</th>
               <th class="px-4 py-3 border border-slate-300">Guest / Customer</th>
-              <th class="px-4 py-3 text-right border border-slate-300">{{ ($nature ?? 'kot') === 'bill' ? 'Total Bill' : 'Items' }}</th>
+              <th class="px-4 py-3 text-right border border-slate-300">{{ $isBillTab ? 'Total Bill' : 'Items' }}</th>
               <th class="px-4 py-3 text-center border border-slate-300">Action</th>
             </tr>
           </thead>
@@ -193,8 +204,13 @@
                 </td>
 
                 <!-- Customer Details -->
-                <td class="px-4 py-3 border border-slate-200">
+                <td class="px-4 py-3 border border-slate-200" id="order-customer-cell-{{ $order->id }}">
                   <strong class="text-slate-800 block">{{ $order->customer_name ?: 'Walk-in Guest' }}</strong>
+                  @if(!empty($order->company_name))
+                    <div class="text-[10.5px] text-indigo-700 font-bold mt-0.5 flex items-center gap-1">
+                      <i class="fa-solid fa-building text-[9px]"></i> {{ $order->company_name }}
+                    </div>
+                  @endif
                   @if($order->customer_phone)
                     <div class="text-[11px] text-slate-400 font-mono mt-0.5 flex items-center gap-1">
                       <i class="fa-solid fa-phone text-[9px]"></i> {{ $order->customer_phone }}
@@ -231,11 +247,23 @@
                   @endif
                 </td>
 
-                <!-- Action Buttons (View & KOT/Bill) -->
+                <!-- Action Buttons (View, Edit Guest/GST & KOT/Bill) -->
                 <td class="px-4 py-3 text-center border border-slate-200">
                   <div class="inline-flex items-center justify-center gap-1.5">
                     <button type="button" class="inline-flex items-center gap-1 h-8 px-2.5 text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-xl transition-all shadow-2xs cursor-pointer" onclick="openOrderDetailsModal({{ $order->id }})" title="View Details">
                       <i class="fa-solid fa-eye text-[11px]"></i> View
+                    </button>
+                    <button type="button"
+                            id="btn-edit-order-guest-{{ $order->id }}"
+                            data-order-number="{{ $order->order_number }}"
+                            data-customer-name="{{ $order->customer_name ?? '' }}"
+                            data-customer-phone="{{ $order->customer_phone ?? '' }}"
+                            data-company-name="{{ $order->company_name ?? '' }}"
+                            data-customer-gstin="{{ $order->customer_gstin ?? '' }}"
+                            onclick="openEditOrderGuestModal({{ $order->id }}, this)"
+                            class="inline-flex items-center gap-1 h-8 px-2.5 text-xs font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl transition-all shadow-2xs cursor-pointer"
+                            title="Edit Guest Name &amp; GST Details">
+                      <i class="fa-solid fa-pen-to-square text-[11px]"></i> Edit
                     </button>
                     @if($order->is_kot)
                       <button type="button" class="inline-flex items-center gap-1 h-8 px-2.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-2xs hover:border-slate-300 cursor-pointer" onclick="reprintOrderKot({{ $order->id }}, 'kitchen')" title="Print Kitchen KOT Copy">
@@ -385,11 +413,66 @@
     <div class="px-5 py-3 bg-white border-t border-slate-200 flex items-center justify-between flex-wrap gap-2 shrink-0">
       <button type="button" onclick="closeOrderDetailsModal()" class="h-9 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs cursor-pointer">Close</button>
       <div class="flex items-center gap-2">
+        <button type="button" id="odm-btn-edit-guest" class="h-9 px-3.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-pen-to-square"></i> Edit Guest / GST
+        </button>
         <button type="button" id="odm-btn-kot" class="h-9 px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer">
           <i class="fa-solid fa-print"></i> Print KOT
         </button>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- Edit Guest Name & GST Modal -->
+<div class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 hidden" id="edit-order-guest-modal" onclick="if(event.target===this) closeEditOrderGuestModal()">
+  <div class="bg-white rounded-2xl shadow-2xl border border-slate-200/80 w-full max-w-md overflow-hidden flex flex-col">
+    <div class="bg-indigo-900 text-white px-5 py-3.5 flex items-center justify-between">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center text-sm shrink-0">
+          <i class="fa-solid fa-user-pen"></i>
+        </span>
+        <div class="min-w-0">
+          <h3 class="text-sm font-black m-0 truncate">Edit Guest &amp; GST Details</h3>
+          <p class="text-[11px] text-indigo-200 m-0 mt-0.5 font-mono" id="eog-order-number-label">-</p>
+        </div>
+      </div>
+      <button type="button" onclick="closeEditOrderGuestModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-lg cursor-pointer border-0">&times;</button>
+    </div>
+
+    <form id="edit-order-guest-form" onsubmit="submitEditOrderGuestForm(event)" class="p-5 space-y-3.5 bg-slate-50/70">
+      <input type="hidden" id="eog-order-id" value="">
+
+      <div>
+        <label for="eog-customer-name" class="block text-[10.5px] font-black text-slate-600 uppercase tracking-wider mb-1">
+          Guest / Customer Name <span class="text-slate-400 font-semibold normal-case">(Optional)</span>
+        </label>
+        <input type="text" id="eog-customer-name" maxlength="150" placeholder="Enter Guest / Customer Name" class="w-full h-10 px-3 text-xs font-bold rounded-xl border border-slate-300 bg-white text-slate-900 focus:border-indigo-500 outline-none">
+      </div>
+
+      <div>
+        <label for="eog-company-name" class="block text-[10.5px] font-black text-slate-600 uppercase tracking-wider mb-1">
+          Company / Business Name <span class="text-slate-400 font-semibold normal-case">(Optional)</span>
+        </label>
+        <input type="text" id="eog-company-name" maxlength="150" placeholder="e.g. ABC Enterprises Pvt Ltd" class="w-full h-10 px-3 text-xs font-semibold rounded-xl border border-slate-300 bg-white text-slate-900 focus:border-indigo-500 outline-none">
+      </div>
+
+      <div>
+        <label for="eog-customer-gstin" class="block text-[10.5px] font-black text-slate-600 uppercase tracking-wider mb-1">
+          Customer GSTIN <span class="text-slate-400 font-semibold normal-case">(Optional)</span>
+        </label>
+        <input type="text" id="eog-customer-gstin" maxlength="30" oninput="this.value = this.value.toUpperCase()" placeholder="e.g. 19ABCDE1234F1Z5" class="w-full h-10 px-3 text-xs font-mono font-bold uppercase rounded-xl border border-slate-300 bg-white text-slate-900 focus:border-indigo-500 outline-none">
+      </div>
+
+      <div class="pt-2 border-t border-slate-200 flex items-center justify-end gap-2">
+        <button type="button" onclick="closeEditOrderGuestModal()" class="h-9 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-bold text-xs cursor-pointer">
+          Cancel
+        </button>
+        <button type="submit" id="eog-submit-btn" class="h-9 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer shadow-xs">
+          <i class="fa-solid fa-check"></i> Save Details
+        </button>
+      </div>
+    </form>
   </div>
 </div>
 @endsection
@@ -492,6 +575,13 @@
       document.getElementById('odm-badge').textContent = isKot ? `KOT #${o.kot_sequence || 1}` : 'Final Bill';
       document.getElementById('odm-subtitle').textContent = `${dest} • ${createdAt}`;
 
+      const odmEditBtn = document.getElementById('odm-btn-edit-guest');
+      if (odmEditBtn) {
+        odmEditBtn.onclick = () => {
+          closeOrderDetailsModal();
+          openEditOrderGuestModal(o.id, null, o);
+        };
+      }
       const odmPrintBtn = document.getElementById('odm-btn-kot');
       if (odmPrintBtn) {
         odmPrintBtn.innerHTML = isKot ? '<i class="fa-solid fa-print"></i> Print KOT' : '<i class="fa-solid fa-print"></i> Print Bill';
@@ -530,6 +620,7 @@
           <div class="bg-white border border-slate-200/80 rounded-xl p-3 space-y-1.5">
             <div class="text-[10px] font-black uppercase text-slate-400">Guest &amp; Destination</div>
             <div><span class="text-slate-500">Guest:</span> <strong class="text-slate-900">${escapeHtml(o.customer_name || 'Walk-in Guest')}</strong></div>
+            ${o.company_name ? `<div><span class="text-slate-500">Company:</span> <strong class="text-indigo-700">${escapeHtml(o.company_name)}</strong></div>` : ''}
             ${o.customer_phone ? `<div><span class="text-slate-500">Phone:</span> <span class="font-mono font-semibold">${escapeHtml(o.customer_phone)}</span></div>` : ''}
             ${o.customer_gstin ? `<div><span class="text-slate-500">GSTIN:</span> <span class="font-mono font-bold text-amber-700">${escapeHtml(o.customer_gstin)}</span></div>` : ''}
             <div><span class="text-slate-500">Destination:</span> <strong class="text-indigo-700">${escapeHtml(dest)}</strong></div>
@@ -1031,6 +1122,102 @@
     return String(str).replace(/[&<>"']/g, function(m) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m];
     });
+  }
+
+  function openEditOrderGuestModal(orderId, btnEl = null, orderObj = null) {
+    const modal = document.getElementById('edit-order-guest-modal');
+    if (!modal) return;
+    const srcBtn = btnEl || document.getElementById('btn-edit-order-guest-' + orderId);
+    const orderNum = orderObj?.order_number || srcBtn?.dataset?.orderNumber || ('Order #' + orderId);
+    const name = orderObj ? (orderObj.customer_name || '') : (srcBtn?.dataset?.customerName || '');
+    const company = orderObj ? (orderObj.company_name || '') : (srcBtn?.dataset?.companyName || '');
+    const gstin = orderObj ? (orderObj.customer_gstin || '') : (srcBtn?.dataset?.customerGstin || '');
+
+    document.getElementById('eog-order-id').value = String(orderId);
+    document.getElementById('eog-order-number-label').textContent = orderNum;
+    document.getElementById('eog-customer-name').value = name;
+    document.getElementById('eog-company-name').value = company;
+    document.getElementById('eog-customer-gstin').value = gstin;
+
+    modal.classList.remove('hidden');
+    setTimeout(() => document.getElementById('eog-customer-name')?.focus(), 50);
+  }
+
+  function closeEditOrderGuestModal() {
+    document.getElementById('edit-order-guest-modal')?.classList.add('hidden');
+  }
+
+  async function submitEditOrderGuestForm(e) {
+    e.preventDefault();
+    const orderId = document.getElementById('eog-order-id')?.value;
+    if (!orderId) return;
+
+    const btn = document.getElementById('eog-submit-btn');
+    const origHtml = btn ? btn.innerHTML : '';
+    const payload = {
+      customer_name: document.getElementById('eog-customer-name')?.value?.trim() || null,
+      company_name: document.getElementById('eog-company-name')?.value?.trim() || null,
+      customer_gstin: document.getElementById('eog-customer-gstin')?.value?.trim().toUpperCase() || null,
+    };
+
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+    }
+
+    try {
+      const res = await fetch(`{{ url('pos/orders') }}/${orderId}/guest-details`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-TOKEN': '{{ csrf_token() }}',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (res.ok && data.success && data.order) {
+        const o = data.order;
+        const cell = document.getElementById('order-customer-cell-' + orderId);
+        if (cell) {
+          cell.innerHTML = `
+            <strong class="text-slate-800 block">${escapeHtml(o.customer_name || 'Walk-in Guest')}</strong>
+            ${o.company_name ? `<div class="text-[10.5px] text-indigo-700 font-bold mt-0.5 flex items-center gap-1"><i class="fa-solid fa-building text-[9px]"></i> ${escapeHtml(o.company_name)}</div>` : ''}
+            ${o.customer_phone ? `<div class="text-[11px] text-slate-400 font-mono mt-0.5 flex items-center gap-1"><i class="fa-solid fa-phone text-[9px]"></i> ${escapeHtml(o.customer_phone)}</div>` : ''}
+            ${o.customer_gstin ? `<div class="text-[10px] text-amber-700 font-mono font-bold mt-0.5 flex items-center gap-1"><i class="fa-solid fa-file-invoice text-[9px]"></i> GSTIN: ${escapeHtml(o.customer_gstin)}</div>` : ''}
+          `;
+        }
+        const editBtn = document.getElementById('btn-edit-order-guest-' + orderId);
+        if (editBtn) {
+          editBtn.dataset.customerName = o.customer_name || '';
+          editBtn.dataset.customerPhone = o.customer_phone || '';
+          editBtn.dataset.companyName = o.company_name || '';
+          editBtn.dataset.customerGstin = o.customer_gstin || '';
+        }
+        closeEditOrderGuestModal();
+        if (typeof Swal !== 'undefined') {
+          Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: data.message || 'Guest & GST details updated', showConfirmButton: false, timer: 2500 });
+        }
+      } else {
+        const msg = data.message || 'Failed to update guest details.';
+        if (typeof Swal !== 'undefined') {
+          Swal.fire({ icon: 'error', title: 'Update Failed', text: msg });
+        } else {
+          alert(msg);
+        }
+      }
+    } catch (err) {
+      if (typeof Swal !== 'undefined') {
+        Swal.fire({ icon: 'error', title: 'Error', text: 'Network error while updating guest details.' });
+      } else {
+        alert('Network error while updating guest details.');
+      }
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+      }
+    }
   }
 
   function changePosPerPage(val) {

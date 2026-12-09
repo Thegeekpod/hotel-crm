@@ -72,7 +72,7 @@
         <span>Sub Total</span>
         <span class="font-mono">₹ <span id="kot-guest-subtotal">0.00</span></span>
       </div>
-      <div class="flex justify-between hidden" id="row-kot-guest-discount">
+      <div class="flex justify-between" id="row-kot-guest-discount" style="display: none;">
         <span>Discount (<span id="kot-guest-discount-rate">0%</span>)</span>
         <span class="font-mono">- ₹ <span id="kot-guest-discount-amount">0.00</span></span>
       </div>
@@ -84,8 +84,8 @@
         <span>State GST (<span id="kot-guest-sgst-rate">2.50</span>%)</span>
         <span class="font-mono">₹ <span id="kot-guest-sgst-amount">0.00</span></span>
       </div>
-      <div class="flex justify-between hidden" id="row-kot-guest-universal-discount">
-        <span>Universal Discount (<span id="kot-guest-universal-discount-rate">0%</span>)</span>
+      <div class="flex justify-between" id="row-kot-guest-universal-discount" style="display: none;">
+        <span>Special Discount (<span id="kot-guest-universal-discount-rate">0%</span>)</span>
         <span class="font-mono">- ₹ <span id="kot-guest-universal-discount-amount">0.00</span></span>
       </div>
     </div>

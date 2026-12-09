@@ -814,7 +814,7 @@
               ${kotNumbersCsv ? `KOTs Included: <strong>${esc(kotNumbersCsv)}</strong><br>` : ''}
               ${privCardNo ? `Privilege Card Applied: <strong>${esc(privCardNo)}</strong><br>` : ''}
               ${companyName ? `Company Applied: <strong>${esc(companyName)}</strong><br>` : ''}
-              ${uniDiscAmt > 0 ? `Universal Discount: <strong>- ₹${fmt(uniDiscAmt)} ${uniDiscRateLabel ? '(' + esc(uniDiscRateLabel) + ')' : ''}</strong><br>` : ''}
+              ${uniDiscAmt > 0 ? `Special Discount: <strong>- ₹${fmt(uniDiscAmt)} ${uniDiscRateLabel ? '(' + esc(uniDiscRateLabel) + ')' : ''}</strong><br>` : ''}
               Payment Mode: ${esc(o.billing_type || 'Paid')}
             </div>
           </div>
@@ -825,7 +825,7 @@
               <tr><td>Taxable Amount</td><td class="num">${fmt(taxable)}</td></tr>
               <tr><td>SGST (${halfPct}%)</td><td class="num">${fmt(sgst)}</td></tr>
               <tr><td>CGST (${halfPct}%)</td><td class="num">${fmt(cgst)}</td></tr>
-              ${uniDiscAmt > 0 ? `<tr><td>Less: Universal Discount ${uniDiscRateLabel ? '(' + esc(uniDiscRateLabel) + ')' : ''}</td><td class="num">- ${fmt(uniDiscAmt)}</td></tr>` : ''}
+              ${uniDiscAmt > 0 ? `<tr><td>Less: Special Discount ${uniDiscRateLabel ? '(' + esc(uniDiscRateLabel) + ')' : ''}</td><td class="num">- ${fmt(uniDiscAmt)}</td></tr>` : ''}
               <tr class="bold-row" style="border-top:1px solid #000;"><td>Total Bill Payable</td><td class="num">₹ ${fmt(grandTotal)}</td></tr>
             </table>
           </div>

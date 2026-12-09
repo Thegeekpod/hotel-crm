@@ -818,11 +818,30 @@
       if (rowKotDisc) {
         if (discAmt > 0) {
           rowKotDisc.classList.remove('hidden');
+          rowKotDisc.style.display = 'flex';
           const dLabel = order.discount_type === 'amount' ? `₹${discAmt.toLocaleString('en-IN')}` : `${Number(order.discount_percentage || 0)}%`;
           if (document.getElementById('kot-guest-discount-rate')) document.getElementById('kot-guest-discount-rate').textContent = dLabel;
           if (document.getElementById('kot-guest-discount-amount')) document.getElementById('kot-guest-discount-amount').textContent = discAmt.toLocaleString('en-IN');
         } else {
           rowKotDisc.classList.add('hidden');
+          rowKotDisc.style.display = 'none';
+        }
+      }
+
+      const univDiscAmt = Math.round(Number(order.universal_discount_amount || 0));
+      const rowKotUnivDisc = document.getElementById('row-kot-guest-universal-discount');
+      if (rowKotUnivDisc) {
+        if (univDiscAmt > 0) {
+          rowKotUnivDisc.classList.remove('hidden');
+          rowKotUnivDisc.style.display = 'flex';
+          const uLabel = (order.universal_discount_type === 'percentage' && Number(order.universal_discount_value || 0) > 0)
+            ? `${Number(order.universal_discount_value)}%`
+            : `₹${univDiscAmt.toLocaleString('en-IN')}`;
+          if (document.getElementById('kot-guest-universal-discount-rate')) document.getElementById('kot-guest-universal-discount-rate').textContent = uLabel;
+          if (document.getElementById('kot-guest-universal-discount-amount')) document.getElementById('kot-guest-universal-discount-amount').textContent = univDiscAmt.toLocaleString('en-IN');
+        } else {
+          rowKotUnivDisc.classList.add('hidden');
+          rowKotUnivDisc.style.display = 'none';
         }
       }
       if (document.getElementById('kot-guest-cgst-rate')) document.getElementById('kot-guest-cgst-rate').textContent = (halfRate % 1 === 0 ? halfRate.toString() : halfRate.toFixed(1));

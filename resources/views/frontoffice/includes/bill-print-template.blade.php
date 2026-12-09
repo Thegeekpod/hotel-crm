@@ -231,7 +231,7 @@
               <td></td>
               <td class="num"><strong>${fmt(totalBeforeAdjust)}</strong></td>
             </tr>
-            ${sepUniDisc > 0 ? `<tr><td>Less: Universal Discount</td><td></td><td class="num">- ${fmt(sepUniDisc)}</td></tr>` : ''}
+            ${sepUniDisc > 0 ? `<tr><td>Less: Special Discount</td><td></td><td class="num">- ${fmt(sepUniDisc)}</td></tr>` : ''}
             ${corpFoodDisc > 0 ? `<tr><td>Less: Overall Food Discount (${esc(cfd.label || (f.food_discount === 'amount' ? '₹' + fmt(corpFoodDisc) : (f.food_value ? f.food_value + '%' : '₹' + fmt(corpFoodDisc))))})</td><td></td><td class="num">- ${fmt(corpFoodDisc)}</td></tr>` : ''}
             ${foodAdvUsed > 0 ? `<tr><td>Less: Company Food Advance</td><td></td><td class="num">- ${fmt(foodAdvUsed)}</td></tr>` : ''}
             ${paidDirect > 0 ? `<tr><td>Less: Already Paid Direct</td><td></td><td class="num">- ${fmt(paidDirect)}</td></tr>` : ''}
@@ -600,7 +600,7 @@
             <table class="a4-tot-tbl">
               <tr><td>Taxable Amount</td><td class="num">${fmt(totalTaxableSum)}</td></tr>
               ${gstSummaryRowsHtml}
-              ${mode === 'combined' && !attachFoodToRoom && foodSum.uniDisc > 0 ? `<tr><td>Less: Food Universal Disc.</td><td class="num">- ${fmt(foodSum.uniDisc)}</td></tr>` : ''}
+              ${mode === 'combined' && !attachFoodToRoom && foodSum.uniDisc > 0 ? `<tr><td>Less: Food Special Discount</td><td class="num">- ${fmt(foodSum.uniDisc)}</td></tr>` : ''}
               ${mode === 'combined' && !attachFoodToRoom && (allFoodDiscount + foodAdvUsed + foodAdvUnused) > 0 ? `<tr><td>Less Overall Food Disc.${allFoodDiscount > 0 ? ' (' + esc(overallFoodDiscLbl) + ')' : ''}</td><td class="num">- ${fmt(allFoodDiscount + foodAdvUsed + foodAdvUnused)}</td></tr>` : ''}
               ${Number(f.universal_discount_amount || 0) > 0 ? `<tr><td>Less: Universal Discount${f.universal_discount_type === 'amount' ? '' : (Number(f.universal_discount_value || 0) > 0 ? ' (' + Number(f.universal_discount_value) + '%)' : '')}</td><td class="num">- ${fmt(f.universal_discount_amount)}</td></tr>` : ''}
               <tr class="bold-row"><td>${isPreSettlement ? 'Proforma Total' : 'Invoice Amount'}</td><td class="num">${fmt(invoiceTotal)}</td></tr>

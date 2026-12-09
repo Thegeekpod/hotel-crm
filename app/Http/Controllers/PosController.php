@@ -919,7 +919,7 @@ class PosController extends Controller
                     if ($foodAdvImpact && $foodAdvImpact['has_food_advance']) {
                         $taxRate = $foodAdvImpact['gst_rate'];
                         $taxAmount = $foodAdvImpact['gst_amount'];
-                        $totalAmount = round($taxableSubtotal + $taxAmount, 2);
+                        $totalAmount = max(0, round($taxableSubtotal + $taxAmount - $uniDiscAmount, 2));
                         if ($foodAdvImpact['excess_amount'] > 0) {
                             $instructionsNote .= " [Food Advance: ₹" . number_format($foodAdvImpact['covered_amount'], 2) . " covered | Excess: ₹" . number_format($foodAdvImpact['charged_total'], 2) . " Folio Due]";
                         } else {

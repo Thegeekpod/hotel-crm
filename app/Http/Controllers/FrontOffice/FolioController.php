@@ -593,7 +593,7 @@ class FolioController extends Controller
                 'is_fully_settled' => ($newBalance <= 0),
                 'is_checked_out' => $isCheckedOut,
                 'settlement_number' => $settlementNumber,
-                'invoice_number' => $freshFolio['invoice_number'] ?? (string)$settlement->id,
+                'invoice_number' => $freshFolio['invoice_number'] ?? \App\Models\FolioInvoice::formatNumber($settlement->id),
                 'folio' => $freshFolio,
             ]);
         } catch (\Exception $e) {
@@ -1492,8 +1492,8 @@ class FolioController extends Controller
         $isSettledOrOut = in_array(strtolower((string)$effectiveStatus), ['settlement done', 'settled', 'checked out'], true);
         $splitInvoices = \App\Models\FolioInvoice::getMapForBooking($booking, $isSettledOrOut);
         $invoiceNumber = $splitInvoices['combined'] ?? ($settledRow
-            ? (string) $settledRow->id
-            : ($isSettledOrOut ? (string) $booking->id : null));
+            ? \App\Models\FolioInvoice::formatNumber($settledRow->id, $settledRow->created_at?->format('Y'))
+            : ($isSettledOrOut ? \App\Models\FolioInvoice::formatNumber($booking->id) : null));
 
         return [
             'id' => $booking->id,

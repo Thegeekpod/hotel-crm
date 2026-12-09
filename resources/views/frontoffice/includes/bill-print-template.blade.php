@@ -47,9 +47,14 @@
     const statusLower = (f.status || '').toLowerCase().trim();
     const isSettledStatus = ['settlement done', 'settled', 'checked out'].includes(statusLower);
     const isPreSettlement = statusLower ? !isSettledStatus : (balance > 0.01);
-    const activeInvoiceNo = (f.split_invoices && f.split_invoices[mode])
+    const rawInvoiceNo = (f.split_invoices && f.split_invoices[mode])
       ? f.split_invoices[mode]
       : (f.invoice_number || f.latest_settlement_id || f.id);
+    const invYear = new Date().getFullYear();
+    const activeInvoiceNo = /^S-\d{4}-/.test(String(rawInvoiceNo || ''))
+      ? String(rawInvoiceNo)
+      : `S-${invYear}-${rawInvoiceNo}`;
+    const settleNo = isArrivalBill ? '' : (f.settle_number || f.folio_number || '');
 
     const isExtraOrder = o => Boolean(
       o.is_extra_service ||
@@ -212,6 +217,7 @@
 
           <table class="sep-meta">
             ${!isPreSettlement ? `<tr><td class="lbl">Invoice No.</td><td>: <strong>${esc(activeInvoiceNo)}</strong></td></tr>` : ''}
+            ${settleNo ? `<tr><td class="lbl">Settlement ID</td><td>: <strong>${esc(settleNo)}</strong></td></tr>` : ''}
             <tr><td class="lbl">Date</td><td>: ${invDateTime}</td></tr>
             <tr><td class="lbl">Guest</td><td>: ${esc(pg.name || 'In-House Guest')}</td></tr>
             <tr><td class="lbl">Room No</td><td>: ${esc(roomNumbers)}</td></tr>
@@ -286,10 +292,10 @@
 
       const styles = `
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        @page { size: A4 portrait; margin: 12mm 14mm; }
-        body { font-family: Arial, Helvetica, sans-serif; color: #000; background: #fff; font-size: 11.5px; line-height: 1.45; }
+        @page { size: A4 portrait; margin: 0; }
+        body { font-family: Arial, Helvetica, sans-serif; color: #000; background: #fff; font-size: 11.5px; line-height: 1.45; margin: 0; }
         .page-break { page-break-before: always; break-before: page; height: 0; }
-        .sep-wrap { width: 100%; max-width: 720px; margin: 0 auto; color: #000; }
+        .sep-wrap { width: 100%; max-width: 780px; margin: 0 auto; padding: 12mm 14mm; color: #000; }
         .sep-header { text-align: center; font-size: 11px; line-height: 1.4; margin-bottom: 8px; }
         .sep-logo { width: 54px; height: 54px; object-fit: contain; display: block; margin: 0 auto 4px; }
         .sep-header .h-name { font-size: 15px; font-weight: 700; letter-spacing: 0.4px; }
@@ -617,9 +623,18 @@
         `#${idx + 1} (${esc(p.date || invDate)}): ${esc(p.payment_mode || 'Cash')} — ₹ ${fmt(p.amount)}`
       ).join('<br>');
     } else if (f.settlements_history && f.settlements_history.length > 0) {
-      settlementText = f.settlements_history.map(s => `${esc(s.payment_mode || 'Cash')} ${fmt(s.amount || s.paid_amount)}`).join(', ');
+      settlementText = f.settlements_history.map(s => {
+        const dtStr = (s.date && s.date !== 'N/A') ? ` (${esc(s.date)})` : '';
+        return `${esc(s.payment_mode || 'Cash')} ${fmt(s.amount || s.paid_amount)}${dtStr}`;
+      }).join('<br>');
     } else if (advancePaid > 0) {
-      settlementText = `Advance Paid ${fmt(advancePaid)}`;
+      if (Array.isArray(f.advance_payments) && f.advance_payments.length > 0) {
+        settlementText = f.advance_payments.map(p =>
+          `${esc(p.payment_mode || 'Advance')} ${fmt(p.amount)}${p.date && p.date !== 'N/A' ? ` (${esc(p.date)})` : ''}`
+        ).join('<br>');
+      } else {
+        settlementText = `Advance Paid ${fmt(advancePaid)}`;
+      }
     }
 
     const invoiceTitle = isPreSettlement ? 'PROFORMA INVOICE (PI)' : 'TAX INVOICE';
@@ -652,22 +667,22 @@
 
         <div class="a4-meta-box">
           <table class="a4-meta-left">
-            <tr><td class="lbl">Room No</td><td>: <strong>${esc(roomNumbers)}</strong></td></tr>
-            ${!isPreSettlement ? `<tr><td class="lbl">Invoice No.</td><td>: <strong>${esc(activeInvoiceNo)}</strong></td></tr>` : ''}
-            <tr><td class="lbl">${isArrivalBill ? 'Booking ID' : 'Check-in ID'}</td><td>: ${esc(f.reserve_id || ('RES-' + f.id))}</td></tr>
             <tr><td class="lbl">Guest Name</td><td>: <strong>${esc(pg.name || 'In-House Guest')}</strong></td></tr>
             <tr><td class="lbl">Company Name</td><td>: <strong>${esc(companyName || '-')}</strong></td></tr>
             <tr><td class="lbl">Address</td><td>: ${esc(pg.address || '-')}</td></tr>
             <tr><td class="lbl">Phone</td><td>: ${esc(pg.mobile || '-')}</td></tr>
             <tr><td class="lbl">GST #</td><td>: ${esc(companyGstin || '-')}</td></tr>
             <tr><td class="lbl">Place of supply</td><td>: WEST BENGAL - 19</td></tr>
-          </table>
-          <table class="a4-meta-right">
-            <tr><td class="lbl">Page</td><td>: 1</td></tr>
-            <tr><td class="lbl">Date</td><td>: ${invDate}</td></tr>
-            <tr><td class="lbl">Pax</td><td>: ${esc(String(f.total_guests_count || 1))}</td></tr>
             <tr><td class="lbl">${isArrivalBill ? 'Expected Check In' : 'Check In'}</td><td>: ${esc(f.checkin_date_fmt || '')} ${esc(f.checkin_time_fmt || '')}</td></tr>
             <tr><td class="lbl">${isArrivalBill ? 'Expected Check Out' : 'Check Out'}</td><td>: ${esc(f.checkout_date_fmt || '')} ${esc(f.checkout_time_fmt || '')}</td></tr>
+          </table>
+          <table class="a4-meta-right">
+            <tr><td class="lbl">Room No</td><td>: <strong>${esc(roomNumbers)}</strong></td></tr>
+            ${!isPreSettlement ? `<tr><td class="lbl">Invoice No.</td><td>: <strong>${esc(activeInvoiceNo)}</strong></td></tr>` : ''}
+            ${settleNo ? `<tr><td class="lbl">Settlement ID</td><td>: <strong>${esc(settleNo)}</strong></td></tr>` : ''}
+            <tr><td class="lbl">${isArrivalBill ? 'Booking ID' : 'Check-in ID'}</td><td>: ${esc(f.reserve_id || ('RES-' + f.id))}</td></tr>
+            <tr><td class="lbl">Date</td><td>: ${invDate}</td></tr>
+            <tr><td class="lbl">Pax</td><td>: ${esc(String(f.total_guests_count || 1))}</td></tr>
             <tr><td class="lbl">No. of Day(s)</td><td>: ${nights}</td></tr>
             <tr><td class="lbl">Pay Inst.</td><td>: ${esc(f.reservation_mode || 'Direct Payment')}</td></tr>
           </table>
@@ -727,8 +742,6 @@
                 ${mode === 'combined' && !attachFoodToRoom && (allFoodDiscount + foodAdvUsed + foodAdvUnused) > 0 ? `<tr><td>Less Overall Food Disc.${allFoodDiscount > 0 ? ' (' + esc(overallFoodDiscLbl) + ')' : ''}</td><td class="num">- ${fmt(allFoodDiscount + foodAdvUsed + foodAdvUnused)}</td></tr>` : ''}
                 ${Number(f.universal_discount_amount || 0) > 0 ? `<tr><td>Less: Universal Discount${f.universal_discount_type === 'amount' ? '' : (Number(f.universal_discount_value || 0) > 0 ? ' (' + Number(f.universal_discount_value) + '%)' : '')}</td><td class="num">- ${fmt(f.universal_discount_amount)}</td></tr>` : ''}
                 <tr class="bold-row"><td>${isPreSettlement ? 'Proforma Total' : 'Invoice Amount'}</td><td class="num">${fmt(invoiceTotal)}</td></tr>
-                <tr><td>Less Advance / Paid</td><td class="num">${fmt(displayPaid)}</td></tr>
-                <tr class="bold-row"><td>Balance</td><td class="num">${fmt(displayBalance)}</td></tr>
               `}
             </table>
           </div>
@@ -761,10 +774,10 @@
 
     const styles = `
       * { box-sizing: border-box; margin: 0; padding: 0; }
-      @page { size: A4 portrait; margin: 10mm 12mm; }
-      body { font-family: Arial, Helvetica, sans-serif; color: #000; background: #fff; font-size: 11px; line-height: 1.4; }
+      @page { size: A4 portrait; margin: 0; }
+      body { font-family: Arial, Helvetica, sans-serif; color: #000; background: #fff; font-size: 11px; line-height: 1.4; margin: 0; }
       .page-break { page-break-before: always; break-before: page; height: 0; }
-      .a4-wrap { width: 100%; max-width: 780px; margin: 0 auto; color: #000; }
+      .a4-wrap { width: 100%; max-width: 794px; margin: 0 auto; padding: 10mm 12mm; color: #000; }
       .a4-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 6px; }
       .a4-logo-box { width: 85px; flex-shrink: 0; }
       .a4-logo-box img { width: 76px; height: 76px; object-fit: contain; display: block; }
@@ -775,17 +788,17 @@
       .a4-title-bar { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #000; border-bottom: 1px solid #000; padding: 3px 4px; font-size: 10.5px; font-weight: 700; }
       .a4-title-bar .t-center { font-size: 12px; text-align: center; }
       .a4-title-bar .t-right { text-align: right; }
-      .a4-meta-box { display: flex; justify-content: space-between; gap: 16px; border-left: 1px solid #000; border-right: 1px solid #000; border-bottom: 1px solid #000; padding: 6px 8px; }
-      .a4-meta-left { width: 58%; border-collapse: collapse; font-size: 10.5px; }
-      .a4-meta-right { width: 40%; border-collapse: collapse; font-size: 10.5px; }
+      .a4-meta-box { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; border-left: 1px solid #000; border-right: 1px solid #000; border-bottom: 1px solid #000; padding: 6px 8px; }
+      .a4-meta-left { width: 49%; border-collapse: collapse; font-size: 10.5px; }
+      .a4-meta-right { width: 49%; border-collapse: collapse; font-size: 10.5px; }
       .a4-meta-left td, .a4-meta-right td { padding: 1.5px 2px; vertical-align: top; }
-      .a4-meta-left td.lbl { width: 105px; }
-      .a4-meta-right td.lbl { width: 85px; }
+      .a4-meta-left td.lbl { width: 105px; white-space: nowrap; }
+      .a4-meta-right td.lbl { width: 100px; white-space: nowrap; }
       .a4-ledger-box { border-left: 1px solid #000; border-right: 1px solid #000; border-bottom: 1px solid #000; min-height: 210px; }
       .a4-ledger { width: 100%; border-collapse: collapse; font-size: 10.5px; }
       .a4-ledger th { border-bottom: 1px solid #000; padding: 4px 6px; text-align: left; font-weight: 700; }
       .a4-ledger td { padding: 3.5px 6px; vertical-align: top; }
-      .num { text-align: right; font-variant-numeric: tabular-nums; }
+      .a4-ledger th.num, .a4-ledger td.num, .num { text-align: right; font-variant-numeric: tabular-nums; }
       .a4-summary-box { display: flex; justify-content: space-between; border-left: 1px solid #000; border-right: 1px solid #000; border-bottom: 1px solid #000; padding: 6px 8px; gap: 16px; }
       .a4-sum-left { width: 54%; display: flex; flex-direction: column; justify-content: space-between; }
       .a4-sum-right { width: 44%; }
@@ -799,7 +812,6 @@
       .a4-words { border-left: 1px solid #000; border-right: 1px solid #000; border-bottom: 1px solid #000; padding: 4px 8px; font-size: 10.5px; }
       .a4-decl { padding: 6px 4px; font-size: 10px; }
       .a4-sign-row { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 28px; padding: 0 4px; font-size: 10px; font-weight: 700; }
-      @media print { body { padding: 0; } }
     `;
 
     return { html, styles };
@@ -907,8 +919,8 @@
 
     const styles = `
       * { box-sizing: border-box; margin: 0; padding: 0; }
-      @page { size: A4 portrait; margin: 12mm 14mm; }
-      body { font-family: Arial, Helvetica, sans-serif; color: #000; background: #fff; font-size: 11px; line-height: 1.45; }
+      @page { size: A4 portrait; margin: 0; }
+      body { font-family: Arial, Helvetica, sans-serif; color: #000; background: #fff; font-size: 11px; line-height: 1.45; padding: 12mm 14mm; margin: 0; }
       .rcp-wrap { width: 100%; max-width: 740px; margin: 0 auto; border: 1px solid #000; padding: 14px; }
       .rcp-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
       .rcp-logo { width: 64px; height: 64px; object-fit: contain; }

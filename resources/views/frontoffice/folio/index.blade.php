@@ -325,20 +325,6 @@
                       <span class="text-rose-700 bg-rose-100 px-1.5 py-0.5 rounded text-[9px] font-extrabold">
                         <i class="fa-solid fa-triangle-exclamation text-[8px]"></i> Due
                       </span>
-                      @if($extraServicesTotal > 0)
-                        <div class="text-[9.5px] text-amber-700 font-bold mt-0.5" title="{{ $allResServiceOrders->map(fn($o) => ($o->created_at ? $o->created_at->format('d M, h:i A') : 'N/A') . ' - ₹' . number_format($o->total_amount, 2) . ' (' . ($o->items ? $o->items->map(fn($it)=>$it->quantity.'x '.$it->item_name)->implode(', ') : 'Order') . ')')->implode(' | ') }}">
-                          <i class="fa-solid fa-bell-concierge text-[8.5px]"></i> +₹{{ number_format($extraServicesTotal, 2) }} ({{ $allResServiceOrders->count() }} {{ $allResServiceOrders->count() === 1 ? 'order' : 'orders' }})
-                        </div>
-                        @if($allResServiceOrders->count() > 1)
-                          <div class="flex flex-col gap-0.5 mt-0.5 items-end">
-                            @foreach($allResServiceOrders as $ord)
-                              <span class="text-[8.5px] font-bold text-amber-800 bg-orange-50 border border-orange-200 px-1 py-0.2 rounded inline-flex items-center gap-1" title="{{ $ord->created_at ? $ord->created_at->format('d M Y, h:i A') : '-' }}">
-                                <i class="fa-regular fa-clock text-[7.5px] opacity-70"></i> {{ $ord->created_at ? $ord->created_at->format('d M') : '-' }}: ₹{{ number_format($ord->total_amount, 2) }}
-                              </span>
-                            @endforeach
-                          </div>
-                        @endif
-                      @endif
                     @else
                       <span class="text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded text-[9px] font-extrabold">
                         <i class="fa-solid fa-check text-[8px]"></i> Cleared

@@ -17,6 +17,15 @@ class FolioInvoice extends Model
     public const SPLIT_MODES = ['combined', 'room', 'food', 'extra'];
 
     /**
+     * Format invoice number as S-{YYYY}-{ID} (e.g., S-2026-9).
+     */
+    public static function formatNumber(int|string $id, ?string $year = null): string
+    {
+        $yr = $year ?: date('Y');
+        return "S-{$yr}-{$id}";
+    }
+
+    /**
      * Get or sequentially issue unique per-split-bill invoice IDs after a folio is settled.
      */
     public static function getMapForBooking(Booking $booking, bool $issueIfSettled = false): array
@@ -28,8 +37,9 @@ class FolioInvoice extends Model
         $existing = self::where('booking_id', $booking->id)
             ->orderBy('id', 'asc')
             ->get()
-            ->pluck('id', 'bill_mode')
-            ->map(fn ($id) => (string) $id)
+            ->mapWithKeys(fn ($row) => [
+                $row->bill_mode => self::formatNumber($row->id, $row->created_at?->format('Y')),
+            ])
             ->all();
 
         if (!$issueIfSettled) {
@@ -42,7 +52,7 @@ class FolioInvoice extends Model
                     'booking_id' => $booking->id,
                     'bill_mode' => $mode,
                 ]);
-                $existing[$mode] = (string) $row->id;
+                $existing[$mode] = self::formatNumber($row->id, $row->created_at?->format('Y'));
             }
         }
 

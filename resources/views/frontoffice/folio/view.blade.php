@@ -562,7 +562,8 @@
     iframe.style.cssText = 'position:fixed;top:-9999px;left:-9999px;width:1px;height:1px;border:none;opacity:0;';
     document.body.appendChild(iframe);
     const isSettledDoc = ['settlement done', 'settled', 'checked out'].includes((viewFolioData.status || '').toLowerCase().trim());
-    const docLabel = isSettledDoc ? 'Tax Invoice - ' + (viewFolioData.folio_number || viewFolioData.id) : 'Proforma Invoice (PI)';
+    const splitInvLabel = (viewFolioData.split_invoices && viewFolioData.split_invoices[mode]) ? viewFolioData.split_invoices[mode] : (viewFolioData.invoice_number || viewFolioData.latest_settlement_id || viewFolioData.id);
+    const docLabel = isSettledDoc ? 'Tax Invoice - ' + splitInvLabel : 'Proforma Invoice (PI)';
     const doc = iframe.contentWindow.document;
     doc.open();
     doc.write('<!DOCTYPE html><html><' + 'head><title>' + docLabel + '</title><style>' + built.styles + '</style></' + 'head><' + 'body>' + built.html + '</' + 'body></html>');

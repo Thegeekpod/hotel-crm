@@ -47,6 +47,9 @@
     const statusLower = (f.status || '').toLowerCase().trim();
     const isSettledStatus = ['settlement done', 'settled', 'checked out'].includes(statusLower);
     const isPreSettlement = statusLower ? !isSettledStatus : (balance > 0.01);
+    const activeInvoiceNo = (f.split_invoices && f.split_invoices[mode])
+      ? f.split_invoices[mode]
+      : (f.invoice_number || f.latest_settlement_id || f.id);
 
     const isExtraOrder = o => Boolean(
       o.is_extra_service ||
@@ -170,9 +173,24 @@
       const sepHalfPct = targetSum.halfPct;
       const sepUniDisc = mode === 'food' ? r2(targetSum.uniDisc || 0) : 0;
       const totalBeforeAdjust = r2(targetSum.taxable + targetSum.tax);
-      const finalPayable = mode === 'food'
-        ? r2(f.food_balance !== undefined ? f.food_balance : Math.max(0, targetSum.total - corpFoodDisc - foodAdvUsed))
-        : r2(f.extra_services_balance !== undefined ? f.extra_services_balance : totalBeforeAdjust);
+      const afterKnownDisc = Math.max(0, r2(totalBeforeAdjust - sepUniDisc - corpFoodDisc - foodAdvUsed - paidDirect));
+      let attachDiscountAmt = 0;
+      let folioSettledFoodAmt = 0;
+      let finalPayable = 0;
+
+      if (mode === 'food') {
+        if (attachFoodToRoom) {
+          attachDiscountAmt = afterKnownDisc;
+          finalPayable = 0;
+        } else {
+          finalPayable = r2(f.food_balance !== undefined ? f.food_balance : Math.max(0, targetSum.total - corpFoodDisc - foodAdvUsed));
+          if (finalPayable < afterKnownDisc) {
+            folioSettledFoodAmt = Math.max(0, r2(afterKnownDisc - finalPayable));
+          }
+        }
+      } else {
+        finalPayable = r2(f.extra_services_balance !== undefined ? f.extra_services_balance : totalBeforeAdjust);
+      }
 
       const renderSepCopy = (copyLabel) => `
         <div class="sep-wrap">
@@ -193,7 +211,7 @@
           <div class="sep-rule"></div>
 
           <table class="sep-meta">
-            ${!isPreSettlement ? `<tr><td class="lbl">Invoice No.</td><td>: ${esc(f.folio_number || 'FOL-' + f.id)}/${mode === 'food' ? 'FB' : 'EB'}</td></tr>` : ''}
+            ${!isPreSettlement ? `<tr><td class="lbl">Invoice No.</td><td>: <strong>${esc(activeInvoiceNo)}</strong></td></tr>` : ''}
             <tr><td class="lbl">Date</td><td>: ${invDateTime}</td></tr>
             <tr><td class="lbl">Guest</td><td>: ${esc(pg.name || 'In-House Guest')}</td></tr>
             <tr><td class="lbl">Room No</td><td>: ${esc(roomNumbers)}</td></tr>
@@ -246,6 +264,8 @@
             ${corpFoodDisc > 0 ? `<tr><td>Less: Overall Food Discount (${esc(cfd.label || (f.food_discount === 'amount' ? '₹' + fmt(corpFoodDisc) : (f.food_value ? f.food_value + '%' : '₹' + fmt(corpFoodDisc))))})</td><td></td><td class="num">- ${fmt(corpFoodDisc)}</td></tr>` : ''}
             ${foodAdvUsed > 0 ? `<tr><td>Less: Company Food Advance</td><td></td><td class="num">- ${fmt(foodAdvUsed)}</td></tr>` : ''}
             ${paidDirect > 0 ? `<tr><td>Less: Already Paid Direct</td><td></td><td class="num">- ${fmt(paidDirect)}</td></tr>` : ''}
+            ${attachDiscountAmt > 0 ? `<tr><td>Discount</td><td></td><td class="num">- ${fmt(attachDiscountAmt)}</td></tr>` : ''}
+            ${folioSettledFoodAmt > 0 ? `<tr><td>Less: Settled in Folio</td><td></td><td class="num">- ${fmt(folioSettledFoodAmt)}</td></tr>` : ''}
           </table>
 
           <div class="sep-grand">
@@ -371,7 +391,10 @@
         const dt = o.created_at_fmt || o.date_short || checkinDateShort;
         if (!isEx) {
           const billLabel = o.order_number || 'Food Bill';
-          const descText = billLabel;
+          const isRmf = String(billLabel).toUpperCase().includes('RMF') || String(o.order_type || '').toLowerCase() === 'room dining';
+          const descText = (isRmf && !String(billLabel).toLowerCase().includes('room service'))
+            ? `${billLabel} (Room Service)`
+            : billLabel;
           const oNetTaxable = Math.max(0, r2(Number(o.subtotal || 0) - Number(o.discount_amount || 0)))
             || Math.max(0, r2(Number(o.total_amount || 0) + Number(o.universal_discount_amount || 0) - Number(o.tax_amount || 0)));
           ledgerRows += `
@@ -606,7 +629,7 @@
         <div class="a4-meta-box">
           <table class="a4-meta-left">
             <tr><td class="lbl">Room No</td><td>: <strong>${esc(roomNumbers)}</strong></td></tr>
-            ${!isPreSettlement ? `<tr><td class="lbl">Invoice No.</td><td>: <strong>${esc(f.folio_number || 'FOL-' + f.id)}</strong></td></tr>` : ''}
+            ${!isPreSettlement ? `<tr><td class="lbl">Invoice No.</td><td>: <strong>${esc(activeInvoiceNo)}</strong></td></tr>` : ''}
             <tr><td class="lbl">${isArrivalBill ? 'Booking ID' : 'Check-in ID'}</td><td>: ${esc(f.reserve_id || ('RES-' + f.id))}</td></tr>
             <tr><td class="lbl">Guest Name</td><td>: <strong>${esc(pg.name || 'In-House Guest')}</strong></td></tr>
             <tr><td class="lbl">Company Name</td><td>: <strong>${esc(companyName || '-')}</strong></td></tr>

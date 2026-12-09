@@ -94,9 +94,13 @@
       'extra_guests_count' => $extraGuestsCount,
       'rooms' => $roomsList,
       'reserve_date' => $g->reserve_date ? $g->reserve_date->format('d M Y') : date('d M Y'),
+      'reserve_date_iso' => $g->reserve_date ? $g->reserve_date->format('Y-m-d') : date('Y-m-d'),
       'reserve_time' => $g->reserve_time ? date('h:i A', strtotime($g->reserve_time)) : '12:00 PM',
+      'reserve_time_24' => $g->reserve_time ? date('H:i', strtotime($g->reserve_time)) : '12:00',
       'checkout_date' => $g->checkout_date ? $g->checkout_date->format('d M Y') : date('d M Y', strtotime('+1 day')),
+      'checkout_date_iso' => $g->checkout_date ? $g->checkout_date->format('Y-m-d') : date('Y-m-d', strtotime('+1 day')),
       'checkout_time' => $g->checkout_time ? date('h:i A', strtotime($g->checkout_time)) : '11:00 AM',
+      'checkout_time_24' => $g->checkout_time ? date('H:i', strtotime($g->checkout_time)) : '11:00',
       'total_nights' => (int)($g->total_nights ?: 1),
       'total_amount' => (float)$g->total_amount,
       'discount_percentage' => (float)$g->discount_percentage,
@@ -231,6 +235,7 @@
             <option value="all">All Statuses</option>
             <option value="Confirmed">Confirm</option>
             <option value="Arrived">Arrived</option>
+            <option value="No Show">No Show</option>
             <option value="Cancelled">Cancel</option>
           </select>
         </div>
@@ -308,6 +313,8 @@
     <span><i class="fa-solid fa-circle-check text-indigo-700"></i> Confirmed: <strong id="footer-confirmed" class="text-slate-800">{{ $stats['confirmed'] ?? 0 }}</strong></span>
     <span class="text-slate-300">•</span>
     <span><i class="fa-solid fa-bell-concierge text-emerald-600"></i> Arrived: <strong id="footer-arrived" class="text-slate-800">{{ $stats['arrived'] ?? 0 }}</strong></span>
+    <span class="text-slate-300">•</span>
+    <span><i class="fa-solid fa-user-clock text-amber-500"></i> No Show: <strong id="footer-no-show" class="text-slate-800">{{ $stats['no_show'] ?? 0 }}</strong></span>
     <span class="text-slate-300">•</span>
     <span><i class="fa-solid fa-ban text-rose-500"></i> Cancelled: <strong id="footer-cancelled" class="text-slate-800">{{ $stats['cancelled'] ?? 0 }}</strong></span>
   </div>
@@ -578,6 +585,7 @@
           <select class="status-quick-select" id="mdl-quick-status-select" onchange="onModalStatusChange(this.value)">
             <option value="Confirmed">Confirm</option>
             <option value="Checked In">Checkin</option>
+            <option value="No Show">No Show</option>
             <option value="Cancelled">Cancel</option>
           </select>
           <span id="mdl-status-locked-indicator" class="badge-locked settled hidden py-1 px-2.5 text-xs font-bold">
@@ -1120,12 +1128,85 @@
     </div>
     <i class="fa-solid fa-check check-icon text-[10px] opacity-0"></i>
   </div>
+  <div class="room-status-item noshow" data-status="No Show" onclick="selectRoomStatus('No Show')">
+    <div class="flex items-center">
+      <span class="dot"></span>
+      <span>No Show</span>
+    </div>
+    <i class="fa-solid fa-check check-icon text-[10px] opacity-0"></i>
+  </div>
   <div class="room-status-item cancelled" data-status="Cancelled" onclick="selectRoomStatus('Cancelled')">
     <div class="flex items-center">
       <span class="dot"></span>
       <span>Cancel</span>
     </div>
     <i class="fa-solid fa-check check-icon text-[10px] opacity-0"></i>
+  </div>
+</div>
+
+<!-- Edit Arrival & Stay Dates Modal -->
+<div class="modal-backdrop" id="edit-arrival-dates-modal" style="display: none;" onclick="if(event.target===this) closeEditArrivalDatesModal()">
+  <div class="modal-window max-w-md w-full rounded-2xl overflow-hidden shadow-2xl border border-slate-200 bg-white">
+    <div class="bg-gradient-to-r from-indigo-600 to-indigo-800 text-white px-5 py-3.5 flex items-center justify-between">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center text-sm shrink-0">
+          <i class="fa-regular fa-calendar-days"></i>
+        </span>
+        <div class="min-w-0">
+          <h3 class="text-sm font-black m-0 truncate text-white">Change Arrival &amp; Stay Dates</h3>
+          <p class="text-[11px] text-indigo-100 m-0 mt-0.5 truncate" id="ead-guest-subtitle">-</p>
+        </div>
+      </div>
+      <button type="button" onclick="closeEditArrivalDatesModal()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center text-lg cursor-pointer border-0">&times;</button>
+    </div>
+
+    <form id="edit-arrival-dates-form" onsubmit="submitEditArrivalDates(event)" class="p-5 space-y-4 bg-slate-50/70">
+      <input type="hidden" id="ead-booking-id" value="">
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label for="ead-reserve-date" class="block text-[10.5px] font-black text-indigo-700 uppercase tracking-wider mb-1">
+            Arrival Date <span class="text-rose-500">*</span>
+          </label>
+          <input type="date" id="ead-reserve-date" required onchange="onEditArrivalCheckinDateChange()" class="w-full h-10 px-3 text-xs font-bold rounded-xl border border-slate-300 bg-white text-slate-900 focus:border-indigo-500 outline-none">
+        </div>
+        <div>
+          <label for="ead-reserve-time" class="block text-[10.5px] font-black text-slate-500 uppercase tracking-wider mb-1">
+            Arrival Time
+          </label>
+          <input type="time" id="ead-reserve-time" class="w-full h-10 px-3 text-xs font-mono font-bold rounded-xl border border-slate-300 bg-white text-slate-900 focus:border-indigo-500 outline-none">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label for="ead-checkout-date" class="block text-[10.5px] font-black text-emerald-700 uppercase tracking-wider mb-1">
+            Check-Out Date <span class="text-rose-500">*</span>
+          </label>
+          <input type="date" id="ead-checkout-date" required onchange="updateEditArrivalNightsPreview()" class="w-full h-10 px-3 text-xs font-bold rounded-xl border border-slate-300 bg-white text-slate-900 focus:border-emerald-500 outline-none">
+        </div>
+        <div>
+          <label for="ead-checkout-time" class="block text-[10.5px] font-black text-slate-500 uppercase tracking-wider mb-1">
+            Check-Out Time
+          </label>
+          <input type="time" id="ead-checkout-time" class="w-full h-10 px-3 text-xs font-mono font-bold rounded-xl border border-slate-300 bg-white text-slate-900 focus:border-emerald-500 outline-none">
+        </div>
+      </div>
+
+      <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl px-3.5 py-2.5 flex items-center justify-between">
+        <span class="text-[11px] font-bold text-indigo-900">Calculated Stay Duration</span>
+        <span id="ead-nights-badge" class="px-2.5 py-0.5 rounded-full text-xs font-black bg-indigo-600 text-white">1 Night</span>
+      </div>
+
+      <div class="pt-2 border-t border-slate-200 flex items-center justify-end gap-2">
+        <button type="button" onclick="closeEditArrivalDatesModal()" class="h-9 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-bold text-xs cursor-pointer">
+          Cancel
+        </button>
+        <button type="submit" id="ead-submit-btn" class="h-9 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer shadow-xs">
+          <i class="fa-solid fa-check"></i> Update Dates
+        </button>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -1242,6 +1323,7 @@
       case 'Settlement Done': return 'settled';
       case 'Confirmed': return 'confirmed';
       case 'Arrived': return 'arrived';
+      case 'No Show': return 'noshow';
       case 'Checked In': return 'checkedin';
       case 'Stay Over': return 'stayover';
       case 'Checked Out': return 'checkedout';
@@ -1420,8 +1502,16 @@
 
           <!-- Stay Dates & Plan -->
           <td>
-            <div class="text-[11px] font-bold text-slate-800">
-              ${escapeHtml(item.reserve_date)}
+            <div class="text-[11px] font-bold text-slate-800 flex items-center gap-1.5">
+              <span>${escapeHtml(item.reserve_date)}</span>
+              ${(!item.is_locked && !isCancelled && !['settlement done', 'checked out', 'checked in'].includes((item.status || '').toLowerCase())) ? `
+                <button type="button"
+                        onclick="openEditArrivalDatesModal(${item.id})"
+                        class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[9.5px] font-bold cursor-pointer transition"
+                        title="Change Arrival / Stay Dates">
+                  <i class="fa-regular fa-calendar-days text-[9px]"></i> Edit
+                </button>
+              ` : ''}
             </div>
             <div class="text-[10px] text-slate-500 flex items-center gap-1 mt-0.5">
               <span>to ${escapeHtml(item.checkout_date)}</span>
@@ -1453,9 +1543,10 @@
             ` : `
               <select id="select-status-${item.id}"
                       onchange="updateGuestStatus(${item.id}, this.value, this)"
-                      class="px-2.5 py-1 rounded-full text-[11px] font-extrabold border cursor-pointer outline-none transition ${((item.status || '').toLowerCase() === 'cancelled') ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-indigo-50 text-indigo-700 border-indigo-200'}"
+                      class="px-2.5 py-1 rounded-full text-[11px] font-extrabold border cursor-pointer outline-none transition ${((item.status || '').toLowerCase() === 'cancelled') ? 'bg-rose-50 text-rose-700 border-rose-200' : (((item.status || '').toLowerCase() === 'no show') ? 'bg-amber-50 text-amber-800 border-amber-300' : 'bg-indigo-50 text-indigo-700 border-indigo-200')}"
                       title="Change Confirmation Status">
                 <option value="Confirmed" ${((item.status || '').toLowerCase() === 'confirmed') ? 'selected' : ''}>Confirm</option>
+                <option value="No Show" ${((item.status || '').toLowerCase() === 'no show') ? 'selected' : ''}>No Show</option>
                 <option value="Cancelled" ${((item.status || '').toLowerCase() === 'cancelled') ? 'selected' : ''}>Cancel</option>
               </select>
             `}
@@ -1902,9 +1993,138 @@
     }
 
     const guestId = currentActiveGuest.id;
-    const rowSelect = document.getElementById(`status-select-${guestId}`);
+    const rowSelect = document.getElementById(`select-status-${guestId}`) || document.getElementById(`status-select-${guestId}`);
     if (rowSelect) rowSelect.value = newStatus;
     updateGuestStatus(guestId, newStatus, rowSelect);
+  }
+
+  let eadCachedNights = 1;
+  function openEditArrivalDatesModal(bookingId) {
+    const item = (window.allArrivalGuests || []).find(g => String(g.id) === String(bookingId));
+    if (!item) return;
+
+    document.getElementById('ead-booking-id').value = String(bookingId);
+    document.getElementById('ead-guest-subtitle').textContent = `${item.guest_name} (${item.reserve_id})`;
+    document.getElementById('ead-reserve-date').value = item.reserve_date_iso || '';
+    document.getElementById('ead-reserve-time').value = item.reserve_time_24 || '12:00';
+    document.getElementById('ead-checkout-date').value = item.checkout_date_iso || '';
+    document.getElementById('ead-checkout-time').value = item.checkout_time_24 || '11:00';
+    eadCachedNights = Math.max(1, parseInt(item.total_nights || 1, 10));
+    updateEditArrivalNightsPreview();
+
+    openModal('edit-arrival-dates-modal');
+  }
+
+  function closeEditArrivalDatesModal() {
+    closeModal('edit-arrival-dates-modal');
+  }
+
+  function onEditArrivalCheckinDateChange() {
+    const inVal = document.getElementById('ead-reserve-date')?.value;
+    const outEl = document.getElementById('ead-checkout-date');
+    if (inVal && outEl) {
+      const inDt = new Date(inVal + 'T00:00:00');
+      const curOutDt = outEl.value ? new Date(outEl.value + 'T00:00:00') : null;
+      if (!curOutDt || curOutDt <= inDt) {
+        const nextDt = new Date(inDt.getTime());
+        nextDt.setDate(nextDt.getDate() + (eadCachedNights || 1));
+        const yyyy = nextDt.getFullYear();
+        const mm = String(nextDt.getMonth() + 1).padStart(2, '0');
+        const dd = String(nextDt.getDate()).padStart(2, '0');
+        outEl.value = `${yyyy}-${mm}-${dd}`;
+      }
+      outEl.min = inVal;
+    }
+    updateEditArrivalNightsPreview();
+  }
+
+  function updateEditArrivalNightsPreview() {
+    const inVal = document.getElementById('ead-reserve-date')?.value;
+    const outVal = document.getElementById('ead-checkout-date')?.value;
+    const badge = document.getElementById('ead-nights-badge');
+    if (!badge) return;
+    if (inVal && outVal) {
+      const diff = Math.round((new Date(outVal + 'T00:00:00') - new Date(inVal + 'T00:00:00')) / 86400000);
+      const nights = Math.max(1, diff);
+      if (diff > 0) eadCachedNights = nights;
+      badge.textContent = diff <= 0 ? 'Check-out must be after arrival' : `${nights} ${nights === 1 ? 'Night' : 'Nights'}`;
+      badge.className = diff <= 0
+        ? 'px-2.5 py-0.5 rounded-full text-xs font-black bg-rose-600 text-white'
+        : 'px-2.5 py-0.5 rounded-full text-xs font-black bg-indigo-600 text-white';
+    }
+  }
+
+  async function submitEditArrivalDates(e) {
+    e.preventDefault();
+    const bookingId = document.getElementById('ead-booking-id')?.value;
+    if (!bookingId) return;
+
+    const reserveDate = document.getElementById('ead-reserve-date')?.value;
+    const reserveTime = document.getElementById('ead-reserve-time')?.value || '12:00';
+    const checkoutDate = document.getElementById('ead-checkout-date')?.value;
+    const checkoutTime = document.getElementById('ead-checkout-time')?.value || '11:00';
+
+    if (!reserveDate || !checkoutDate || checkoutDate <= reserveDate) {
+      if (typeof PmsAlert !== 'undefined') {
+        PmsAlert.toast('Check-out date must be after Arrival date.', 'error');
+      } else {
+        alert('Check-out date must be after Arrival date.');
+      }
+      return;
+    }
+
+    const btn = document.getElementById('ead-submit-btn');
+    const origHtml = btn ? btn.innerHTML : '';
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+    }
+
+    try {
+      const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '{{ csrf_token() }}';
+      const res = await fetch(`{{ url('front-office/arrivals') }}/${bookingId}/dates`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-TOKEN': token,
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          reserve_date: reserveDate,
+          reserve_time: reserveTime,
+          checkout_date: checkoutDate,
+          checkout_time: checkoutTime
+        })
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        closeEditArrivalDatesModal();
+        if (typeof PmsAlert !== 'undefined') {
+          PmsAlert.toast(data.message || 'Arrival dates updated.', 'success');
+        }
+        setTimeout(() => {
+          window.location.reload();
+        }, 400);
+      } else {
+        const msg = data.message || 'Failed to update arrival dates.';
+        if (typeof Swal !== 'undefined') {
+          Swal.fire({ icon: 'error', title: 'Update Failed', text: msg });
+        } else {
+          alert(msg);
+        }
+      }
+    } catch (err) {
+      if (typeof PmsAlert !== 'undefined') {
+        PmsAlert.toast('Network error while updating dates.', 'error');
+      } else {
+        alert('Network error while updating dates.');
+      }
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+      }
+    }
   }
 
   // Direct Check In button click from inside the Eye Details Modal
@@ -3755,6 +3975,11 @@
   window.submitRoomAssignment = submitRoomAssignment;
   window.goToTodayArrivals = goToTodayArrivals;
   window.printGuestDossier = printGuestDossier;
+  window.openEditArrivalDatesModal = openEditArrivalDatesModal;
+  window.closeEditArrivalDatesModal = closeEditArrivalDatesModal;
+  window.onEditArrivalCheckinDateChange = onEditArrivalCheckinDateChange;
+  window.updateEditArrivalNightsPreview = updateEditArrivalNightsPreview;
+  window.submitEditArrivalDates = submitEditArrivalDates;
 </script>
 @endpush
 

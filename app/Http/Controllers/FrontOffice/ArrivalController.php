@@ -91,7 +91,7 @@ class ArrivalController extends Controller
             $arrivalScope = function ($q) use ($today) {
                 $q->where(function ($sub) use ($today) {
                     $sub->whereDate('reserve_date', '>=', $today)
-                        ->orWhereIn('status', ['Confirmed', 'Arrived', 'Pending']);
+                        ->orWhereIn('status', ['Confirmed', 'Arrived', 'Pending', 'No Show']);
                 });
             };
             $query->where($arrivalScope);
@@ -235,6 +235,7 @@ class ArrivalController extends Controller
             'total' => (clone $baseQuery)->count(),
             'confirmed' => (clone $baseQuery)->where('status', 'Confirmed')->count(),
             'arrived' => (clone $baseQuery)->where('status', 'Arrived')->count(),
+            'no_show' => (clone $baseQuery)->where('status', 'No Show')->count(),
             'checked_in' => (clone $baseQuery)->where('status', 'Checked In')->count(),
             'stay_over' => (clone $baseQuery)->where('status', 'Stay Over')->count(),
             'settlement_done' => (clone $baseQuery)->where('status', 'Settlement Done')->count(),
@@ -360,6 +361,9 @@ class ArrivalController extends Controller
             if (strtolower($newStatus) === 'cancelled' && $request->filled('remarks')) {
                 $cancelRemark = trim((string)$validated['remarks']);
                 $b->remarks = !empty($b->remarks) ? ($b->remarks . ' | Cancel Remark: ' . $cancelRemark) : $cancelRemark;
+            } elseif (strtolower($newStatus) === 'no show' && $request->filled('remarks')) {
+                $nsRemark = trim((string)$validated['remarks']);
+                $b->remarks = !empty($b->remarks) ? ($b->remarks . ' | No Show Remark: ' . $nsRemark) : $nsRemark;
             }
             $b->save();
         }
@@ -428,6 +432,7 @@ class ArrivalController extends Controller
             'Settlement Done' => 'settled',
             'Confirmed' => 'blue',
             'Arrived' => 'green',
+            'No Show' => 'yellow',
             'Checked In' => 'cyan',
             'Stay Over' => 'yellow',
             'Checked Out' => 'purple',
@@ -447,6 +452,141 @@ class ArrivalController extends Controller
             'guests' => $guestNames,
             'is_locked' => in_array($newStatus, ['Settlement Done', 'Checked Out'])
         ]);
+    }
+
+    /**
+     * Update Arrival (reserve_date / reserve_time) & Check-Out dates on an Arrival reservation.
+     */
+    public function updateArrivalDates(Request $request, $id)
+    {
+        $validated = $request->validate([
+            'reserve_date' => 'required|date',
+            'reserve_time' => 'nullable|string|max:20',
+            'checkout_date' => 'required|date|after:reserve_date',
+            'checkout_time' => 'nullable|string|max:20',
+        ]);
+
+        $booking = Booking::with(['room', 'settlements'])->findOrFail($id);
+        $masterBookingId = $booking->primary_booking_id ?: $booking->id;
+        $reserveId = $booking->reserve_id;
+        $settleNumber = $booking->settle_number ?: $booking->folio_number;
+
+        $allRelatedBookings = Booking::with(['room', 'settlements'])
+            ->where(function ($q) use ($masterBookingId, $reserveId, $settleNumber) {
+                $q->where('id', $masterBookingId)
+                  ->orWhere('primary_booking_id', $masterBookingId);
+                if (!empty($reserveId)) {
+                    $q->orWhere('reserve_id', $reserveId);
+                }
+                if (!empty($settleNumber)) {
+                    $q->orWhere('settle_number', $settleNumber);
+                }
+            })
+            ->get();
+
+        if ($allRelatedBookings->isEmpty()) {
+            $allRelatedBookings = collect([$booking]);
+        }
+
+        foreach ($allRelatedBookings as $relB) {
+            if (in_array($relB->status, ['Checked In', 'Stay Over', 'Settlement Done', 'Checked Out', 'Cancelled'])) {
+                return response()->json([
+                    'success' => false,
+                    'message' => "Cannot change arrival dates for a reservation in '{$relB->status}' status.",
+                ], 422);
+            }
+        }
+
+        $newReserveDate = Carbon::parse($validated['reserve_date'])->toDateString();
+        $newCheckoutDate = Carbon::parse($validated['checkout_date'])->toDateString();
+        $newNights = max(1, (int) Carbon::parse($newReserveDate)->startOfDay()->diffInDays(Carbon::parse($newCheckoutDate)->startOfDay(), false));
+        $newReserveTime = !empty($validated['reserve_time']) ? $validated['reserve_time'] : ($booking->reserve_time ?: '12:00');
+        $newCheckoutTime = !empty($validated['checkout_time']) ? $validated['checkout_time'] : ($booking->checkout_time ?: '11:00');
+
+        // Conflict check if rooms are already allocated
+        $assignedRoomIds = $allRelatedBookings->pluck('room_id')->filter()->unique()->values();
+        if ($assignedRoomIds->isNotEmpty()) {
+            $relatedIds = $allRelatedBookings->pluck('id')->all();
+            $conflict = Booking::with('room')
+                ->whereIn('room_id', $assignedRoomIds)
+                ->whereNotIn('id', $relatedIds)
+                ->whereIn('status', ['Confirmed', 'Checked In', 'Arrived', 'Stay Over', 'Settlement Done'])
+                ->where(function ($q) use ($newReserveDate, $newCheckoutDate) {
+                    $q->whereDate('reserve_date', '<', $newCheckoutDate)
+                      ->where(function ($sub) use ($newReserveDate) {
+                          $sub->whereDate('checkout_date', '>', $newReserveDate)
+                              ->orWhereNull('checkout_date');
+                      });
+                })
+                ->first();
+
+            if ($conflict) {
+                return response()->json([
+                    'success' => false,
+                    'message' => "Room #{$conflict->room?->room_number} is already booked during those dates (Ref: {$conflict->reserve_id}). Please choose different dates or unassign the room first.",
+                ], 422);
+            }
+        }
+
+        return DB::transaction(function () use ($allRelatedBookings, $newReserveDate, $newReserveTime, $newCheckoutDate, $newCheckoutTime, $newNights) {
+            $master = $allRelatedBookings->firstWhere('primary_booking_id', null) ?: $allRelatedBookings->first();
+            $grossGroupTotal = 0.0;
+
+            foreach ($allRelatedBookings as $relB) {
+                $relB->reserve_date = $newReserveDate;
+                $relB->reserve_time = $newReserveTime;
+                $relB->checkout_date = $newCheckoutDate;
+                $relB->checkout_time = $newCheckoutTime;
+                $relB->total_nights = $newNights;
+                $relB->save();
+
+                $perNightRate = (float) ($relB->room_rate ?: ($relB->room?->rate ?: 0));
+                $planPerNight = (float) ($relB->plan_price ?? 0);
+                if ($perNightRate > 0 || $planPerNight > 0) {
+                    $grossGroupTotal += round($perNightRate * $newNights, 0) + round($planPerNight * $newNights, 0);
+                }
+            }
+
+            if ($master && $grossGroupTotal > 0) {
+                $discPct = (float) ($master->discount_percentage ?? 0);
+                $discAmt = $discPct > 0
+                    ? round(($grossGroupTotal * $discPct) / 100, 0)
+                    : min($grossGroupTotal, round((float) ($master->discount_amount ?? 0), 0));
+                $taxable = max(0, round($grossGroupTotal - $discAmt, 0));
+                $gstType = $master->gst_type ?: 'exclusive';
+                $gstPct = (float) ($master->gst_percentage ?? 0);
+
+                if ($gstType === 'inclusive') {
+                    $payable = round($taxable, 0);
+                    $gstAmt = $gstPct > 0 ? round($payable - ($payable / (1 + ($gstPct / 100))), 2) : 0.0;
+                } else {
+                    $gstAmt = $gstPct > 0 ? round(($taxable * $gstPct) / 100, 0) : 0.0;
+                    $payable = round($taxable + $gstAmt, 0);
+                }
+
+                $advance = round((float) ($master->advance_amount ?? 0), 0);
+                $master->total_amount = $grossGroupTotal;
+                $master->discount_amount = $discAmt;
+                $master->gst_amount = $gstAmt;
+                $master->payable_amount = $payable;
+                $master->balance = max(0, round($payable - $advance, 0));
+                $master->save();
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Arrival & stay dates updated successfully.',
+                'reserve_date' => Carbon::parse($newReserveDate)->format('d M Y'),
+                'reserve_date_iso' => $newReserveDate,
+                'reserve_time' => date('h:i A', strtotime($newReserveTime)),
+                'reserve_time_24' => date('H:i', strtotime($newReserveTime)),
+                'checkout_date' => Carbon::parse($newCheckoutDate)->format('d M Y'),
+                'checkout_date_iso' => $newCheckoutDate,
+                'checkout_time' => date('h:i A', strtotime($newCheckoutTime)),
+                'checkout_time_24' => date('H:i', strtotime($newCheckoutTime)),
+                'total_nights' => $newNights,
+            ]);
+        });
     }
 
     public function getDetails($id)

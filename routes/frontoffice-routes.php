@@ -22,6 +22,7 @@ Route::prefix('front-office')->name('frontoffice.')->middleware('section:frontof
     Route::get('/arrivals', [ArrivalController::class, 'index'])->name('arrivals');
     Route::get('/arrivals/{id}/view', [ArrivalController::class, 'viewPage'])->name('arrivals.view');
     Route::post('/arrivals/{id}/status', [ArrivalController::class, 'updateStatus'])->name('arrivals.update-status');
+    Route::post('/arrivals/{id}/dates', [ArrivalController::class, 'updateArrivalDates'])->name('arrivals.update-dates');
     Route::get('/arrivals/{id}/details', [ArrivalController::class, 'getDetails'])->name('arrivals.details');
     Route::get('/arrivals/{id}/available-rooms', [ArrivalController::class, 'getAvailableRooms'])->name('arrivals.available-rooms');
     Route::get('/arrivals/{id}/assign-room', [ArrivalController::class, 'assignRoomPage'])->name('arrivals.assign-room.page');

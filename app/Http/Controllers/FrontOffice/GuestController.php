@@ -563,6 +563,13 @@ class GuestController extends Controller
             $occupantsNames = $item->occupants_names ?? (($item->title?->name ? $item->title->name . ' ' : '') . $item->guest_name);
             $occupantsList = $item->occupants_list ?? [$occupantsNames];
 
+            $settledRow = ($item->settlements ?? collect())->where('status', 'Settled')->sortByDesc('id')->first()
+                ?? ($lb?->settlements ?? collect())->where('status', 'Settled')->sortByDesc('id')->first()
+                ?? ($item->settlements ?? collect())->sortByDesc('id')->first();
+            $isSettledOrOut = $hasSettled || in_array($item->status, ['Settlement Done', 'Checked Out']);
+            $splitInvoices = $lb ? \App\Models\FolioInvoice::getMapForBooking($lb, $isSettledOrOut) : [];
+            $invNo = $splitInvoices['combined'] ?? ($settledRow ? (string) $settledRow->id : ($isSettledOrOut ? (string) ($lb?->id ?: $item->id) : null));
+
             return [
                 'id' => $item->id,
                 'title_id' => $item->title_id,
@@ -571,6 +578,9 @@ class GuestController extends Controller
                 'guest_name' => ($item->title?->name ? $item->title->name . ' ' : '') . $item->guest_name,
                 'reserve_id' => $item->reserve_id ?: ('RES-' . $item->id),
                 'folio_number' => $item->folio_number ?: '-',
+                'latest_settlement_id' => $settledRow?->id,
+                'invoice_number' => $invNo,
+                'split_invoices' => $splitInvoices,
                 'created_at_fmt' => $item->created_at ? $item->created_at->format('d M Y, h:i A') : 'N/A',
                 'status' => $item->status ?: 'Confirmed',
                 'is_locked' => $isLocked,
@@ -816,11 +826,20 @@ class GuestController extends Controller
             ];
         }
 
+        $gSettledRow = ($guest->settlements ?? collect())->where('status', 'Settled')->sortByDesc('id')->first()
+            ?? ($lb?->settlements ?? collect())->where('status', 'Settled')->sortByDesc('id')->first()
+            ?? ($guest->settlements ?? collect())->sortByDesc('id')->first();
+        $gSplitInvoices = $lb ? \App\Models\FolioInvoice::getMapForBooking($lb, $isLocked) : [];
+        $gInvNo = $gSplitInvoices['combined'] ?? ($gSettledRow ? (string) $gSettledRow->id : ($isLocked ? (string) ($lb?->id ?: $guest->id) : null));
+
         $serialized = [
             'id' => $guest->id,
             'guest_name' => ($guest->title?->name ? $guest->title->name . ' ' : '') . $guest->guest_name,
             'reserve_id' => $guest->reserve_id ?: ('RES-' . $guest->id),
             'folio_number' => $guest->folio_number ?: '-',
+            'latest_settlement_id' => $gSettledRow?->id,
+            'invoice_number' => $gInvNo,
+            'split_invoices' => $gSplitInvoices,
             'created_at_fmt' => $guest->created_at ? $guest->created_at->format('d M Y, h:i A') : 'N/A',
             'status' => $guest->status ?: 'Confirmed',
             'is_locked' => $isLocked,

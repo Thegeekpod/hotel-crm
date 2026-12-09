@@ -740,6 +740,7 @@ select:not([multiple]):not([size]):not(.select2-hidden-accessible),
 .status-badge.stay-over,
 .status-badge.stayover,
 .status-badge.yellow,
+.status-badge.noshow,
 .status-badge.dirty,
 .status-badge.pending,
 .badge-dirty {
@@ -2201,6 +2202,7 @@ select:not([multiple]):not([size]):not(.select2-hidden-accessible),
 
 .room-status-item.confirmed .dot { background: #6366f1; }
 .room-status-item.checkedin .dot { background: #06b6d4; }
+.room-status-item.noshow .dot { background: #f59e0b; }
 .room-status-item.cancelled .dot { background: #ef4444; }
 
 .room-status-item.active {

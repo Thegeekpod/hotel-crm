@@ -486,7 +486,7 @@ class FolioController extends Controller
                 $settleRemarks .= " [Includes -₹" . number_format($unusedAdvanceCredit, 2) . " credit for unspent Company Food Advance]";
             }
 
-            Settlement::create([
+            $settlement = Settlement::create([
                 'settlement_number' => $settlementNumber,
                 'settle_number' => $booking->settle_number ?: $booking->folio_number,
                 'guest_id' => $booking->guest_id,
@@ -593,6 +593,7 @@ class FolioController extends Controller
                 'is_fully_settled' => ($newBalance <= 0),
                 'is_checked_out' => $isCheckedOut,
                 'settlement_number' => $settlementNumber,
+                'invoice_number' => $freshFolio['invoice_number'] ?? (string)$settlement->id,
                 'folio' => $freshFolio,
             ]);
         } catch (\Exception $e) {
@@ -1469,11 +1470,22 @@ class FolioController extends Controller
                 ];
             })->all();
 
+        $settledRow = ($booking->settlements ?? collect())->where('status', 'Settled')->sortByDesc('id')->first()
+            ?? ($booking->settlements ?? collect())->sortByDesc('id')->first();
+        $isSettledOrOut = in_array(strtolower((string)$effectiveStatus), ['settlement done', 'settled', 'checked out'], true);
+        $splitInvoices = \App\Models\FolioInvoice::getMapForBooking($booking, $isSettledOrOut);
+        $invoiceNumber = $splitInvoices['combined'] ?? ($settledRow
+            ? (string) $settledRow->id
+            : ($isSettledOrOut ? (string) $booking->id : null));
+
         return [
             'id' => $booking->id,
             'reserve_id' => $booking->reserve_id ?: ('RES-' . $booking->id),
             'settle_number' => $booking->settle_number ?: ($booking->folio_number ?: ('SET-' . ($booking->room?->room_number ?? '100') . '-' . $booking->id)),
             'folio_number' => $booking->settle_number ?: ($booking->folio_number ?: ('SET-' . ($booking->room?->room_number ?? '100') . '-' . $booking->id)),
+            'latest_settlement_id' => $settledRow?->id,
+            'invoice_number' => $invoiceNumber,
+            'split_invoices' => $splitInvoices,
             'status' => $effectiveStatus ?: 'Confirmed',
             'is_all_checked_out' => $isAllCheckedOut,
             'active_occupants_count' => max(0, $totalOccupantsCount - $checkedOutOccupantsCount),

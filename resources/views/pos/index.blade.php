@@ -169,13 +169,14 @@
         <div class="space-y-2">
 
           <!-- A. Compact Header Meta Bar (Order / Table / Date / Room / Privilege) -->
-          <div class="bg-white rounded-lg border border-slate-300 p-2 space-y-1.5 shadow-2xs">
-            <!-- Row 1: Table | Pending KOTs | Date/Time | Order Mode -->
-            <div class="grid grid-cols-2 sm:grid-cols-12 gap-1.5 items-end">
-              <div class="sm:col-span-4">
+          <div class="bg-white rounded-lg border border-slate-300 p-2.5 space-y-2 shadow-2xs">
+            <!-- Row 1: Table | Pending KOTs | Bill Date & Time -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; align-items: end;">
+              <div style="min-width: 0;">
                 <label for="pos-kb-table-select" class="block text-[9.5px] font-black uppercase tracking-wider text-slate-500 mb-0.5">Table / Counter</label>
                 <select id="pos-kb-table-select" tabindex="1" onchange="onKbTableSelectChange(this.value)"
-                        class="w-full h-7.5 px-2 text-xs font-bold rounded border border-slate-300 bg-white text-slate-900 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/20 outline-none">
+                        style="width: 100%; box-sizing: border-box;"
+                        class="w-full h-8 px-2 text-xs font-bold rounded border border-slate-300 bg-white text-slate-900 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/20 outline-none">
                   <option value="">Takeaway / Walk-in</option>
                   @foreach($allTables as $tbl)
                     @php
@@ -186,66 +187,68 @@
                   @endforeach
                 </select>
               </div>
-              <div class="sm:col-span-3">
+              <div style="min-width: 0;">
+                <label class="block text-[9.5px] font-black uppercase tracking-wider text-slate-500 mb-0.5">Running Orders</label>
                 <button type="button" onclick="openRunningKotsModal()" tabindex="-1"
-                        class="w-full h-7.5 px-2 rounded border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-[10.5px] font-extrabold flex items-center justify-center gap-1 cursor-pointer transition-colors" title="View Pending KOTs">
+                        class="w-full h-8 px-2 rounded border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-[11px] font-extrabold flex items-center justify-center gap-1.5 cursor-pointer transition-colors" title="View Pending KOTs">
                   <i class="fa-solid fa-clock text-amber-600 text-[10px]"></i>
                   <span>Pending KOTs</span>
                 </button>
               </div>
-              <div class="sm:col-span-5">
+              <div style="min-width: 0;">
                 <label class="block text-[9.5px] font-black uppercase tracking-wider text-slate-500 mb-0.5">Bill Date &amp; Time</label>
-                <div id="pos-live-clock" class="w-full h-7.5 px-2 rounded border border-slate-200 bg-slate-100 text-slate-800 text-[11px] font-mono font-bold flex items-center justify-between">
-                  <span>{{ now()->format('d-m-Y H:i:s') }}</span>
-                  <span class="text-[9px] text-emerald-700 font-sans font-extrabold">POS-01</span>
+                <div id="pos-live-clock" class="w-full h-8 px-2 rounded border border-slate-200 bg-slate-100 text-slate-800 text-[11px] font-mono font-bold flex items-center justify-between gap-1">
+                  <span class="truncate">{{ now()->format('d-m-Y H:i:s') }}</span>
+                  <span class="text-[9px] text-emerald-700 font-sans font-extrabold shrink-0">POS-01</span>
                 </div>
               </div>
             </div>
 
-            <!-- Row 2: Residing Room (RMF) + Privilege Card ID + Company -->
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-1.5 items-end pt-1 border-t border-slate-100">
-              <div class="sm:col-span-5" id="room-folio-picker-box">
-                <label for="cart-room-folio-select" id="room-picker-label" class="flex items-center justify-between text-[9.5px] font-black uppercase tracking-wider text-slate-500 mb-0.5">
-                  <span id="room-picker-title"><i class="fa-solid fa-bed text-indigo-600 mr-0.5"></i> Guest Room (RMF)</span>
-                  <span id="room-picker-badge" class="text-[8.5px] text-emerald-700 font-bold">Opt</span>
-                </label>
-                <select id="cart-room-folio-select" tabindex="2" onchange="onCartRoomChange(this.value)"
-                        class="w-full h-7.5 px-2 text-xs font-semibold rounded border border-slate-300 bg-white text-slate-900 focus:border-indigo-600 outline-none">
-                  <option value="">-- Choose Room (Opt) --</option>
-                  @forelse($selectableRooms as $rm)
-                    <option value="{{ $rm->id }}" data-room="{{ $rm->room_number }}" data-guest="{{ $rm->guest_name }}" data-has-food-adv="{{ $rm->has_food_advance ? 1 : 0 }}" data-food-adv="{{ $rm->food_advance_amount ?? 0 }}" data-rem-adv="{{ $rm->remaining_advance ?? 0 }}" data-used-adv="{{ $rm->used_food_advance ?? 0 }}" data-has-food-discount="{{ $rm->has_food_discount ? 1 : 0 }}" data-food-discount="{{ $rm->food_discount }}" data-food-value="{{ $rm->food_value }}" data-has-privilege="{{ $rm->has_privilege_card ? 1 : 0 }}" data-priv-no="{{ $rm->privilege_card_no ?? '' }}" data-priv-food-type="{{ $rm->privilege_food_discount_type ?? 'percentage' }}" data-priv-food-val="{{ $rm->privilege_food_discount_value ?? 0 }}" data-company-id="{{ $rm->company_id ?? '' }}" data-company-name="{{ $rm->company_name ?? '' }}">
-                      Rm {{ $rm->room_number }} - {{ $rm->guest_name }}
-                    </option>
-                  @empty
-                    <option value="">No Checked In Rooms</option>
-                  @endforelse
-                </select>
-                <div id="room-picker-info-note" class="text-[10px] text-slate-500 mt-0.5 empty:hidden"></div>
-              </div>
+            <!-- Row 2: Residing Guest Room (Full Width Clean Bar) -->
+            <div class="pt-1.5 border-t border-slate-100" id="room-folio-picker-box">
+              <label for="cart-room-folio-select" id="room-picker-label" class="flex items-center justify-between gap-2 text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1">
+                <span id="room-picker-title" class="truncate"><i class="fa-solid fa-bed text-indigo-600 mr-1"></i> Guest Room (RMF)</span>
+                <span id="room-picker-badge" class="text-[9px] text-emerald-700 font-bold shrink-0">Optional</span>
+              </label>
+              <select id="cart-room-folio-select" tabindex="2" onchange="onCartRoomChange(this.value)"
+                      style="width: 100%; box-sizing: border-box;"
+                      class="w-full h-8 px-2 text-xs font-semibold rounded border border-slate-300 bg-white text-slate-900 focus:border-indigo-600 outline-none">
+                <option value="">-- Choose Room (Optional) --</option>
+                @forelse($selectableRooms as $rm)
+                  <option value="{{ $rm->id }}" data-room="{{ $rm->room_number }}" data-guest="{{ $rm->guest_name }}" data-has-food-adv="{{ $rm->has_food_advance ? 1 : 0 }}" data-food-adv="{{ $rm->food_advance_amount ?? 0 }}" data-rem-adv="{{ $rm->remaining_advance ?? 0 }}" data-used-adv="{{ $rm->used_food_advance ?? 0 }}" data-has-food-discount="{{ $rm->has_food_discount ? 1 : 0 }}" data-food-discount="{{ $rm->food_discount }}" data-food-value="{{ $rm->food_value }}" data-has-privilege="{{ $rm->has_privilege_card ? 1 : 0 }}" data-priv-no="{{ $rm->privilege_card_no ?? '' }}" data-priv-food-type="{{ $rm->privilege_food_discount_type ?? 'percentage' }}" data-priv-food-val="{{ $rm->privilege_food_discount_value ?? 0 }}" data-company-id="{{ $rm->company_id ?? '' }}" data-company-name="{{ $rm->company_name ?? '' }}">
+                    Rm {{ $rm->room_number }} - {{ $rm->guest_name }}
+                  </option>
+                @empty
+                  <option value="">No Checked In Rooms</option>
+                @endforelse
+              </select>
+              <div id="room-picker-info-note" class="text-[10.5px] text-slate-500 mt-1 empty:hidden"></div>
+            </div>
 
-              <div class="sm:col-span-4">
-                <label class="flex items-center justify-between text-[9.5px] font-black uppercase tracking-wider text-slate-500 mb-0.5">
-                  <span>Privilege Card ID</span>
-                  <label class="inline-flex items-center gap-1 cursor-pointer text-[9px] text-amber-700 font-bold">
-                    <input type="checkbox" id="pos-has-privilege" class="w-3 h-3 accent-amber-600" onchange="togglePosPrivilegeBox()"> On
-                  </label>
-                </label>
+            <!-- Row 3: Privilege Card ID & Company (Clean 2-Col Responsive Row) -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; align-items: end;" class="pt-1.5 border-t border-slate-100">
+              <div style="min-width: 0;">
+                <label for="pos-priv-no" class="block text-[9.5px] font-black uppercase tracking-wider text-slate-500 mb-0.5">Privilege Card ID</label>
+                <input type="checkbox" id="pos-has-privilege" class="hidden" onchange="togglePosPrivilegeBox()">
                 <div class="flex items-center gap-1" id="pos-privilege-wrapper">
                   <input type="text" id="pos-priv-no" tabindex="3" placeholder="Card # / Phone (Enter)"
+                         oninput="const chk=document.getElementById('pos-has-privilege'); if(chk){chk.checked=this.value.trim().length>0;}"
                          onkeydown="if(event.key==='Enter'){event.preventDefault(); document.getElementById('pos-has-privilege').checked=true; togglePosPrivilegeBox(); lookupPosPrivilege();}"
-                         class="w-full h-7.5 px-2 text-xs font-mono font-bold rounded border border-slate-300 bg-white focus:border-amber-500 outline-none">
+                         style="box-sizing: border-box;"
+                         class="w-full h-8 px-2 text-xs font-mono font-bold rounded border border-slate-300 bg-white focus:border-amber-500 outline-none">
                   <button type="button" onclick="document.getElementById('pos-has-privilege').checked=true; togglePosPrivilegeBox(); lookupPosPrivilege();" tabindex="-1"
-                          class="h-7.5 px-2 rounded bg-amber-500 hover:bg-amber-600 text-white text-[10px] font-bold cursor-pointer shrink-0" title="Lookup Privilege">
+                          class="h-8 px-2.5 rounded bg-amber-500 hover:bg-amber-600 text-white text-[10px] font-bold cursor-pointer shrink-0" title="Lookup Privilege">
                     <i class="fa-solid fa-magnifying-glass"></i>
                   </button>
                 </div>
                 <div id="pos-privilege-box" style="display:none;"></div>
               </div>
 
-              <div class="sm:col-span-3">
-                <label for="pos-company-select" class="block text-[9.5px] font-black uppercase tracking-wider text-slate-500 mb-0.5">Company</label>
+              <div style="min-width: 0;">
+                <label for="pos-company-select" class="block text-[9.5px] font-black uppercase tracking-wider text-slate-500 mb-0.5">Company / Corporate</label>
                 <select id="pos-company-select" tabindex="4" onchange="onPosCompanyChange()"
-                        class="w-full h-7.5 px-1.5 text-[11px] font-semibold rounded border border-slate-300 bg-white text-slate-900 focus:border-indigo-500 outline-none">
+                        style="width: 100%; box-sizing: border-box;"
+                        class="w-full h-8 px-2 text-xs font-semibold rounded border border-slate-300 bg-white text-slate-900 focus:border-indigo-500 outline-none">
                   <option value="">-- Walk-in --</option>
                   @foreach($companies ?? [] as $comp)
                     @php
@@ -517,7 +520,7 @@
           </div>
 
           <!-- F. Bottom Keyboard Action Dock (Matching Reference Photo Toolbar!) -->
-          <div class="grid grid-cols-4 sm:grid-cols-8 gap-1.5">
+          <div class="grid grid-cols-4 sm:grid-cols-7 gap-1.5">
             <button type="button" id="btn-post-order" onclick="postOrder()"
                     class="pos-fn-btn col-span-2 flex flex-col items-center justify-center py-1.5 px-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-700 cursor-pointer shadow-xs transition-colors"
                     title="Send KOT / Save Order (Insert key)">
@@ -540,13 +543,6 @@
                     title="Settle Bill (F7)">
               <span class="text-[11px] font-black"><i class="fa-solid fa-receipt mr-0.5"></i> Settle</span>
               <span class="text-[9px] font-mono opacity-85">[F7]</span>
-            </button>
-
-            <button type="button" onclick="triggerPosPrintAction()"
-                    class="pos-fn-btn flex flex-col items-center justify-center py-1.5 px-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 cursor-pointer shadow-2xs transition-colors"
-                    title="Print Running Bill / KOT (F9)">
-              <span class="text-[11px] font-extrabold"><i class="fa-solid fa-print text-indigo-600 mr-0.5"></i> Print</span>
-              <span class="text-[9px] font-mono text-slate-500">[F9]</span>
             </button>
 
             <button type="button" onclick="switchRightView('tables', true)"
@@ -656,7 +652,7 @@
                 <div class="text-[10px] font-semibold opacity-90 truncate max-w-full mt-0.5">{{ $tbl->table_name }}</div>
                 @if($isBooked && $sess)
                   <div class="mt-1.5 flex items-center gap-1.5 text-[10.5px] font-mono font-black bg-black/25 px-2 py-0.5 rounded">
-                    <span>{{ $sess['elapsed_hm'] ?? '0:00' }}</span>
+                    <span>{{ !empty($sess['is_billed']) && !empty($sess['generated_bill_number']) ? ('BILL ' . $sess['generated_bill_number']) : ($sess['elapsed_hm'] ?? '0:00') }}</span>
                     <span>•</span>
                     <span>₹{{ number_format($sess['total_amount'] ?? 0, 0) }}</span>
                   </div>
@@ -908,6 +904,35 @@
         </div>
       </div>
 
+      <!-- Optional Checked-In Room Attachment (for Table Dine-In settlement) -->
+      <div id="settle-room-picker-wrap" class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3">
+        <label class="flex items-center justify-between text-[11px] font-extrabold text-indigo-900 uppercase tracking-wider mb-1.5">
+          <span><i class="fa-solid fa-door-closed text-indigo-600 mr-1"></i> Optional: Attach Checked-In Room</span>
+          <span class="text-[10px] font-bold text-indigo-600 normal-case">Auto-applies discount &amp; GSTIN</span>
+        </label>
+        <select id="settle-room-select" onchange="onSettleRoomChange(this.value)"
+                class="w-full h-9 px-3 text-xs font-bold rounded-lg border border-indigo-300 bg-white text-slate-800 focus:outline-none focus:border-indigo-600">
+          <option value="">-- Walk-in / No Room --</option>
+          @foreach($selectableRooms as $rm)
+            <option value="{{ $rm->id }}"
+                    data-room="{{ $rm->room_number }}"
+                    data-guest="{{ $rm->guest_name }}"
+                    data-company-id="{{ $rm->company_id }}"
+                    data-company-name="{{ $rm->company_name }}"
+                    data-gstin="{{ $rm->customer_gstin ?? '' }}"
+                    data-has-food-discount="{{ $rm->has_food_discount ? '1' : '0' }}"
+                    data-food-discount="{{ $rm->food_discount }}"
+                    data-food-value="{{ $rm->food_value }}"
+                    data-has-privilege="{{ $rm->has_privilege_card ? '1' : '0' }}"
+                    data-priv-no="{{ $rm->privilege_card_no }}"
+                    data-priv-food-type="{{ $rm->privilege_food_discount_type }}"
+                    data-priv-food-val="{{ $rm->privilege_food_discount_value }}">
+              Room {{ $rm->room_number }} — {{ $rm->guest_name }}@if(!empty($rm->company_name)) ({{ $rm->company_name }})@endif @if($rm->has_privilege_card)[Priv {{ $rm->privilege_food_discount_type === 'amount' ? '₹'.number_format(round($rm->privilege_food_discount_value),0) : $rm->privilege_food_discount_value.'%' }}]@elseif($rm->has_food_discount)[Disc {{ $rm->formatted_food_discount }}]@endif
+            </option>
+          @endforeach
+        </select>
+      </div>
+
       <!-- Itemized Table of ALL dishes across all KOTs -->
       <div>
         <div class="flex items-center justify-between mb-2">
@@ -986,45 +1011,77 @@
           Choose Settlement Mode: *
         </label>
         
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="settle-mode-grid">
-          <!-- Option 1: Room Attach (Available for Table Dine-In with room) -->
-          <label id="opt-settle-folio" class="settle-mode-card border-2 border-indigo-500 bg-indigo-50/60 rounded-xl p-3 cursor-pointer transition-all flex flex-col justify-between">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-black text-indigo-900 flex items-center gap-1.5">
-                <i class="fa-solid fa-door-closed text-indigo-600"></i> Room Attach
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="settle-mode-grid">
+          <!-- Option 1: Room Attach (Available for Table Dine-In / RMF with room) -->
+          <label id="opt-settle-folio" class="settle-mode-card border-2 border-indigo-500 bg-indigo-50/60 rounded-xl p-2.5 cursor-pointer transition-all flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-1.5">
+              <span class="text-[11px] font-black text-indigo-900 flex items-center gap-1.5 leading-tight">
+                <i class="fa-solid fa-door-closed text-indigo-600 shrink-0"></i>
+                <span>Room Attach</span>
               </span>
-              <input type="radio" name="settle_billing_type" value="Charged to Room Folio" checked class="text-indigo-600">
+              <input type="radio" name="settle_billing_type" value="Charged to Room Folio" checked onchange="onSettleModeRadioChange()" class="text-indigo-600 shrink-0">
             </div>
-            <div class="mt-2 text-[10.5px] text-indigo-800/90 leading-tight">
-              <strong>Unpaid Bill:</strong> Attached to guest room folio. Settle during room checkout.
+            <div class="mt-1.5 text-[10px] text-indigo-800/90 leading-tight">
+              <strong>Unpaid Bill:</strong> Attached to room folio.
             </div>
           </label>
 
-          <!-- Option 2: Cash -->
-          <label id="opt-settle-cash" class="settle-mode-card border border-slate-200 bg-white hover:bg-slate-50 rounded-xl p-3 cursor-pointer transition-all flex flex-col justify-between">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-black text-slate-800 flex items-center gap-1.5">
-                <i class="fa-solid fa-money-bill-wave text-emerald-600"></i> Cash Paid
-              </span>
-              <input type="radio" name="settle_billing_type" value="Cash Paid" class="text-emerald-600">
-            </div>
-            <div class="mt-2 text-[10.5px] text-slate-500 leading-tight" id="settle-cash-note">
-              Paid in Cash on spot. Attached to room as Paid.
-            </div>
-          </label>
-
-          <!-- Option 3: UPI -->
-          <label id="opt-settle-upi" class="settle-mode-card border border-slate-200 bg-white hover:bg-slate-50 rounded-xl p-3 cursor-pointer transition-all flex flex-col justify-between">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-black text-slate-800 flex items-center gap-1.5">
-                <i class="fa-solid fa-qrcode text-cyan-600"></i> Digital UPI
-              </span>
-              <input type="radio" name="settle_billing_type" value="Digital UPI / Card Paid" class="text-cyan-600">
-            </div>
-            <div class="mt-2 text-[10.5px] text-slate-500 leading-tight" id="settle-upi-note">
-              Paid via UPI / Card on spot. Attached to room as Paid.
-            </div>
-          </label>
+          <!-- Admin-configured Active Payment Modes -->
+          @forelse(($paymentModes ?? collect()) as $pm)
+            @php
+              $pmLower = strtolower($pm->name);
+              if (str_contains($pmLower, 'cash')) {
+                  $pmIcon = 'fa-money-bill-wave text-emerald-600';
+              } elseif (str_contains($pmLower, 'card') || str_contains($pmLower, 'pos terminal')) {
+                  $pmIcon = 'fa-credit-card text-purple-600';
+              } elseif (str_contains($pmLower, 'upi') || str_contains($pmLower, 'qr') || str_contains($pmLower, 'phonepe') || str_contains($pmLower, 'google') || str_contains($pmLower, 'paytm')) {
+                  $pmIcon = 'fa-qrcode text-cyan-600';
+              } elseif (str_contains($pmLower, 'bank') || str_contains($pmLower, 'neft') || str_contains($pmLower, 'rtgs')) {
+                  $pmIcon = 'fa-building-columns text-sky-600';
+              } elseif (str_contains($pmLower, 'cheque') || str_contains($pmLower, 'draft')) {
+                  $pmIcon = 'fa-money-check-dollar text-amber-600';
+              } elseif (str_contains($pmLower, 'company') || str_contains($pmLower, 'btc')) {
+                  $pmIcon = 'fa-building text-slate-700';
+              } else {
+                  $pmIcon = 'fa-wallet text-indigo-600';
+              }
+            @endphp
+            <label class="settle-mode-card border border-slate-200 bg-white hover:bg-slate-50 rounded-xl p-2.5 cursor-pointer transition-all flex flex-col justify-between">
+              <div class="flex items-center justify-between gap-1.5">
+                <span class="text-[11px] font-black text-slate-800 flex items-center gap-1.5 leading-tight">
+                  <i class="fa-solid {{ $pmIcon }} shrink-0"></i>
+                  <span>{{ $pm->name }}</span>
+                </span>
+                <input type="radio" name="settle_billing_type" value="{{ $pm->name }}" onchange="onSettleModeRadioChange()" class="settle-admin-mode-radio text-emerald-600 shrink-0">
+              </div>
+              <div class="settle-mode-note mt-1.5 text-[10px] text-slate-500 leading-tight" data-mode-name="{{ $pm->name }}">
+                Paid via {{ $pm->name }} at counter.
+              </div>
+            </label>
+          @empty
+            <label id="opt-settle-cash" class="settle-mode-card border border-slate-200 bg-white hover:bg-slate-50 rounded-xl p-2.5 cursor-pointer transition-all flex flex-col justify-between">
+              <div class="flex items-center justify-between gap-1.5">
+                <span class="text-[11px] font-black text-slate-800 flex items-center gap-1.5">
+                  <i class="fa-solid fa-money-bill-wave text-emerald-600"></i> Cash Paid
+                </span>
+                <input type="radio" name="settle_billing_type" value="Cash Paid" onchange="onSettleModeRadioChange()" class="settle-admin-mode-radio text-emerald-600">
+              </div>
+              <div class="settle-mode-note mt-1.5 text-[10px] text-slate-500 leading-tight" data-mode-name="Cash Paid">
+                Paid in Cash at counter.
+              </div>
+            </label>
+            <label id="opt-settle-upi" class="settle-mode-card border border-slate-200 bg-white hover:bg-slate-50 rounded-xl p-2.5 cursor-pointer transition-all flex flex-col justify-between">
+              <div class="flex items-center justify-between gap-1.5">
+                <span class="text-[11px] font-black text-slate-800 flex items-center gap-1.5">
+                  <i class="fa-solid fa-qrcode text-cyan-600"></i> Digital UPI
+                </span>
+                <input type="radio" name="settle_billing_type" value="Digital UPI / Card Paid" onchange="onSettleModeRadioChange()" class="settle-admin-mode-radio text-cyan-600">
+              </div>
+              <div class="settle-mode-note mt-1.5 text-[10px] text-slate-500 leading-tight" data-mode-name="Digital UPI / Card Paid">
+                Paid via UPI / Card at counter.
+              </div>
+            </label>
+          @endforelse
         </div>
       </div>
 
@@ -1473,9 +1530,6 @@
         const pBox = document.getElementById('pos-privilege-box');
         if (pBox) pBox.style.display = 'block';
         renderCart();
-        if (typeof Swal !== 'undefined') {
-          Swal.fire({ icon: 'success', title: 'Privilege Applied!', text: `Card ${m.privilege_number} food discount applied.`, timer: 1400, showConfirmButton: false });
-        }
       } else {
         if (typeof Swal !== 'undefined') {
           Swal.fire({ icon: 'info', title: 'Not Found', text: data.message || 'Privilege card not found. You can enter Food Discount manually.' });
@@ -1611,7 +1665,7 @@
       }
 
       if (box) box.style.display = 'block';
-      if (title) title.innerHTML = '<span class="flex items-center gap-1.5"><i class="fa-solid fa-door-open text-emerald-600"></i> Residing Guest Room (for Table KOT) <span class="text-[10px] font-semibold text-slate-500">(Optional)</span></span>';
+      if (title) title.innerHTML = '<span class="flex items-center gap-1.5 whitespace-nowrap"><i class="fa-solid fa-bed text-indigo-600"></i> Guest Room (Optional)</span>';
       if (badge) {
         badge.textContent = sess ? 'Active Session Room' : 'Optional';
         badge.className = 'text-[10px] bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-full font-bold';
@@ -1630,7 +1684,7 @@
       if (btnIcon) btnIcon.className = 'fa-solid fa-bag-shopping';
       if (btnLabel) btnLabel.textContent = `Place Takeaway Order (${grandFmt})`;
       if (box) box.style.display = 'block';
-      if (title) title.innerHTML = '<span class="flex items-center gap-1.5"><i class="fa-solid fa-door-open text-emerald-600"></i> Residing Guest Room (for Table KOT) <span class="text-[10px] font-semibold text-slate-500">(Optional)</span></span>';
+      if (title) title.innerHTML = '<span class="flex items-center gap-1.5 whitespace-nowrap"><i class="fa-solid fa-bed text-indigo-600"></i> Guest Room (Optional)</span>';
       if (badge) {
         badge.textContent = 'Optional';
         badge.className = 'text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold';
@@ -2185,7 +2239,9 @@
       const sess = roomSessions[selectedRoomId];
       box.style.display = 'block';
       document.getElementById('sess-table-title').textContent = `Room ${sess.room_number}`;
-      document.getElementById('sess-kot-count-badge').textContent = `${sess.kots_count} KOT${sess.kots_count > 1 ? 's' : ''} Active`;
+      document.getElementById('sess-kot-count-badge').textContent = sess.is_billed
+        ? `BILL ${sess.generated_bill_number} • Unsettled`
+        : `${sess.kots_count} KOT${sess.kots_count > 1 ? 's' : ''} Active`;
       document.getElementById('sess-running-subtotal').textContent = '₹ ' + Math.round(Number(sess.net_total || sess.total_amount || 0)).toLocaleString('en-IN');
 
       if (actionsGrid) actionsGrid.className = 'grid grid-cols-3 gap-2 pt-1';
@@ -2225,7 +2281,9 @@
 
     box.style.display = 'block';
     document.getElementById('sess-table-title').textContent = `${sess.table_number} (${sess.table_name})`;
-    document.getElementById('sess-kot-count-badge').textContent = `${sess.kots_count} KOT${sess.kots_count > 1 ? 's' : ''} Active`;
+    document.getElementById('sess-kot-count-badge').textContent = sess.is_billed
+      ? `BILL ${sess.generated_bill_number} • Unsettled`
+      : `${sess.kots_count} KOT${sess.kots_count > 1 ? 's' : ''} Active`;
     document.getElementById('sess-running-subtotal').textContent = '₹ ' + Math.round(Number(sess.total_amount || 0)).toLocaleString('en-IN');
 
     const inlineKotsSec = document.getElementById('inline-running-kots-section');
@@ -2863,14 +2921,13 @@
   }
 
   function triggerPosBillingAction() {
-    if (currentOrderType === 'Room Dining' && selectedRoomId && roomSessions[selectedRoomId]) {
-      openRoomSettleModal();
-    } else if (selectedTableId && tableSessions[selectedTableId]) {
-      openTableSettleModal();
-    } else if (cart.length > 0) {
+    if (cart.length > 0) {
       postOrder();
+    } else if ((currentOrderType === 'Room Dining' && selectedRoomId && roomSessions[selectedRoomId])
+        || (selectedTableId && tableSessions[selectedTableId])) {
+      printRunningSessionBill();
     } else if (typeof PmsAlert !== 'undefined') {
-      PmsAlert.toast('Add items or select a running table/room to bill.', 'info');
+      PmsAlert.toast('Add items or select a running table/room to generate bill.', 'info');
     }
   }
 
@@ -3040,7 +3097,8 @@
       payload.room_id = chosenRoomId || tableSessions[selectedTableId]?.room_id || null;
       const tblObj = allTablesData.find(t => t.id == selectedTableId);
       if (!payload.room_id && tblObj) {
-        payload.customer_name = `Table ${tblObj.table_number} Guest`;
+        const tNumStr = String(tblObj.table_number || '').trim();
+        payload.customer_name = /^table\b/i.test(tNumStr) ? `${tNumStr} Guest` : `Table ${tNumStr} Guest`;
       }
 
     } else if (currentOrderType === 'Takeaway') {
@@ -3069,16 +3127,6 @@
       if (btn) btn.disabled = false;
 
       if (data.success) {
-        if (typeof Swal !== 'undefined') {
-          Swal.fire({
-            icon: 'success',
-            title: data.is_kot ? `KOT #${data.kot_sequence} Sent to Kitchen!` : 'Order Placed Successfully!',
-            text: data.message,
-            timer: 2000,
-            showConfirmButton: false
-          });
-        }
-
         if (data.tableSessions) {
           tableSessions = data.tableSessions;
         }
@@ -3086,10 +3134,14 @@
           roomSessions = data.roomSessions;
         }
 
-        // Show KOT thermal slip modal & refresh UI safely (never trigger network error alert after server success)
+        // Direct thermal POS print without blocking modal or Swal alert
         try {
           if (typeof showKotModal === 'function' && data.order) {
-            showKotModal(data.order);
+            const isKotRes = (data.order.is_kot === true || data.order.is_kot === 1);
+            showKotModal(data.order, {
+              autoPrintOnly: true,
+              printMode: isKotRes ? 'kitchen' : 'kot_and_guest',
+            });
           }
 
           cart = [];
@@ -3209,7 +3261,9 @@
           `;
         } else if (isBooked) {
           card.className = 'pos-table-grid-card pos-floor-tile select-none relative p-3 rounded-md border-2 cursor-pointer flex flex-col items-center justify-center text-center min-h-[96px] shadow-xs bg-rose-600 border-rose-800 text-white hover:bg-rose-700';
-          const elapsedStr = (sess && sess.elapsed_hm) ? sess.elapsed_hm : ((sess ? sess.kots_count : 1) + ' KOT');
+          const elapsedStr = (sess && sess.is_billed && sess.generated_bill_number)
+            ? `BILL ${sess.generated_bill_number}`
+            : ((sess && sess.elapsed_hm) ? sess.elapsed_hm : ((sess ? sess.kots_count : 1) + ' KOT'));
           const amtStr = sess ? Number(sess.total_amount || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 }) : '0';
           card.innerHTML = `
             <div class="text-sm sm:text-base font-black tracking-tight leading-tight">${escapeHtml(tbl.table_number)}</div>
@@ -3278,31 +3332,49 @@
   }
 
   function populateSettleModal(sess, destLabel, hasRoom) {
+    if (!sess._settleSnapTaken) {
+      sess._origRoomId = sess.room_id ? String(sess.room_id) : '';
+      sess._origRoomNumber = sess.room_number || null;
+      sess._origCustomerName = sess.customer_name || '';
+      sess._origCustomerGstin = sess.customer_gstin || '';
+      sess._origDiscountType = sess.discount_type || null;
+      sess._origDiscountPct = Number(sess.discount_percentage || 0);
+      sess._origDiscountAmt = Number(sess.discount_amount || 0);
+      sess._settleSnapTaken = true;
+    } else {
+      sess.room_id = sess._origRoomId || null;
+      sess.room_number = sess._origRoomNumber;
+      sess.customer_name = sess._origCustomerName;
+      sess.customer_gstin = sess._origCustomerGstin;
+      sess.discount_type = sess._origDiscountType;
+      sess.discount_percentage = sess._origDiscountPct;
+      sess.discount_amount = sess._origDiscountAmt;
+    }
+    sess._settleRoomTouched = false;
+
+    const roomPickerWrap = document.getElementById('settle-room-picker-wrap');
+    const roomSelect = document.getElementById('settle-room-select');
+    if (roomPickerWrap && roomSelect) {
+      if (activeSettleMode === 'table') {
+        roomPickerWrap.style.display = 'block';
+        roomSelect.value = sess._origRoomId || '';
+      } else {
+        roomPickerWrap.style.display = 'none';
+      }
+    }
+
     document.getElementById('settle-dest-label').textContent = destLabel;
     document.getElementById('settle-kots-badge').textContent = `${sess.kots_count} KOT Ticket${sess.kots_count > 1 ? 's' : ''}`;
 
     const roomBlock = document.getElementById('settle-room-block');
-    const optFolio = document.getElementById('opt-settle-folio');
-    const cashNote = document.getElementById('settle-cash-note');
-    const upiNote = document.getElementById('settle-upi-note');
 
     if (hasRoom && sess.room_number) {
       if (roomBlock) roomBlock.style.display = 'block';
       document.getElementById('settle-guest-label').textContent = `Room ${sess.room_number} - ${sess.customer_name || 'Guest'}`;
-      if (optFolio) optFolio.style.display = 'flex';
-      if (cashNote) cashNote.textContent = `Paid in Cash now. Attached to Room ${sess.room_number} as Paid.`;
-      if (upiNote) upiNote.textContent = `Paid via UPI now. Attached to Room ${sess.room_number} as Paid.`;
-
-      const folioRadio = document.querySelector('input[name="settle_billing_type"][value="Charged to Room Folio"]');
-      if (folioRadio) folioRadio.checked = true;
+      syncSettleModeUi(true, sess.room_number, true);
     } else {
       if (roomBlock) roomBlock.style.display = 'none';
-      if (optFolio) optFolio.style.display = 'none';
-      if (cashNote) cashNote.textContent = `Paid in Cash at restaurant counter.`;
-      if (upiNote) upiNote.textContent = `Paid via UPI / Card at counter.`;
-
-      const cashRadio = document.querySelector('input[name="settle_billing_type"][value="Cash Paid"]');
-      if (cashRadio) cashRadio.checked = true;
+      syncSettleModeUi(false, null, true);
     }
 
     const gstinInput = document.getElementById('settle-customer-gstin');
@@ -3344,6 +3416,121 @@
 
     onSettleUniversalDiscountChange();
     document.getElementById('table-settle-modal').style.display = 'flex';
+  }
+
+  function onSettleModeRadioChange() {
+    document.querySelectorAll('#settle-mode-grid .settle-mode-card').forEach(card => {
+      const radio = card.querySelector('input[name="settle_billing_type"]');
+      if (radio && radio.checked) {
+        card.className = 'settle-mode-card border-2 border-indigo-500 bg-indigo-50/60 rounded-xl p-2.5 cursor-pointer transition-all flex flex-col justify-between';
+      } else {
+        card.className = 'settle-mode-card border border-slate-200 bg-white hover:bg-slate-50 rounded-xl p-2.5 cursor-pointer transition-all flex flex-col justify-between';
+      }
+    });
+  }
+
+  function syncSettleModeUi(hasRoom, roomNo, forceDefaultSelection = false) {
+    const optFolio = document.getElementById('opt-settle-folio');
+    if (optFolio) optFolio.style.display = hasRoom ? 'flex' : 'none';
+
+    document.querySelectorAll('#settle-mode-grid .settle-mode-note').forEach(noteEl => {
+      const mName = noteEl.getAttribute('data-mode-name') || 'Selected mode';
+      noteEl.textContent = (hasRoom && roomNo)
+        ? `Paid via ${mName}. Attached to Room ${roomNo} as Paid.`
+        : `Paid via ${mName} at counter.`;
+    });
+
+    if (hasRoom && roomNo) {
+      if (forceDefaultSelection) {
+        const folioRadio = document.querySelector('input[name="settle_billing_type"][value="Charged to Room Folio"]');
+        if (folioRadio) folioRadio.checked = true;
+      }
+    } else {
+      const checkedRadio = document.querySelector('input[name="settle_billing_type"]:checked');
+      if (forceDefaultSelection || !checkedRadio || checkedRadio.value === 'Charged to Room Folio') {
+        const adminRadios = Array.from(document.querySelectorAll('#settle-mode-grid .settle-admin-mode-radio'));
+        const cashRadio = adminRadios.find(r => /cash/i.test(r.value)) || adminRadios[0];
+        if (cashRadio) cashRadio.checked = true;
+      }
+    }
+
+    onSettleModeRadioChange();
+  }
+
+  function onSettleRoomChange(roomId) {
+    const sess = activeSettleSession;
+    if (!sess) return;
+    sess._settleRoomTouched = true;
+
+    const sel = document.getElementById('settle-room-select');
+    const opt = (sel && sel.selectedIndex >= 0 && roomId) ? sel.options[sel.selectedIndex] : null;
+    const roomBlock = document.getElementById('settle-room-block');
+    const guestLabel = document.getElementById('settle-guest-label');
+    const gstinInput = document.getElementById('settle-customer-gstin');
+
+    if (opt && roomId) {
+      const roomNo = opt.getAttribute('data-room') || '';
+      const guestName = opt.getAttribute('data-guest') || 'Guest';
+      const compId = opt.getAttribute('data-company-id') || '';
+      const compName = opt.getAttribute('data-company-name') || '';
+      const roomGstin = opt.getAttribute('data-gstin') || '';
+      const hasPriv = opt.getAttribute('data-has-privilege') === '1';
+      const privNo = opt.getAttribute('data-priv-no') || '';
+      const privFoodType = opt.getAttribute('data-priv-food-type') || 'percentage';
+      const privFoodVal = parseFloat(opt.getAttribute('data-priv-food-val') || 0);
+      const hasFoodDisc = opt.getAttribute('data-has-food-discount') === '1';
+      const foodDiscType = opt.getAttribute('data-food-discount') || 'percentage';
+      const foodDiscVal = parseFloat(opt.getAttribute('data-food-value') || 0);
+
+      const dType = hasPriv
+        ? (privFoodType || foodDiscType || 'percentage')
+        : (hasFoodDisc ? (foodDiscType || 'percentage') : 'percentage');
+      const dVal = hasPriv
+        ? (privFoodVal || foodDiscVal || 0)
+        : (hasFoodDisc ? (foodDiscVal || 0) : 0);
+
+      const subtotal = Math.round(Number(sess.subtotal || 0));
+      const dAmt = dVal > 0
+        ? (dType === 'amount' ? Math.min(subtotal, Math.round(dVal)) : Math.round((subtotal * dVal) / 100))
+        : 0;
+
+      sess.room_id = roomId;
+      sess.room_number = roomNo;
+      sess.discount_type = dVal > 0 ? dType : null;
+      sess.discount_percentage = (dType !== 'amount' && dVal > 0) ? dVal : 0;
+      sess.discount_amount = dAmt;
+
+      sess._overrideRoomId = roomId;
+      sess._overrideCompanyId = compId;
+      sess._overrideHasPriv = hasPriv ? 1 : 0;
+      sess._overridePrivNo = hasPriv ? privNo : '';
+      sess._overrideFoodDiscType = dType;
+      sess._overrideFoodDiscVal = dVal > 0 ? dVal : 0;
+
+      if (roomBlock) roomBlock.style.display = 'block';
+      if (guestLabel) guestLabel.textContent = `Room ${roomNo} - ${guestName}${compName ? ' (' + compName + ')' : ''}`;
+      if (gstinInput) gstinInput.value = roomGstin;
+      syncSettleModeUi(true, roomNo, true);
+    } else {
+      sess.room_id = null;
+      sess.room_number = null;
+      sess.discount_type = sess._origRoomId ? null : sess._origDiscountType;
+      sess.discount_percentage = sess._origRoomId ? 0 : sess._origDiscountPct;
+      sess.discount_amount = sess._origRoomId ? 0 : sess._origDiscountAmt;
+
+      sess._overrideRoomId = '';
+      sess._overrideCompanyId = '';
+      sess._overrideHasPriv = 0;
+      sess._overridePrivNo = '';
+      sess._overrideFoodDiscType = 'percentage';
+      sess._overrideFoodDiscVal = 0;
+
+      if (roomBlock) roomBlock.style.display = 'none';
+      if (gstinInput) gstinInput.value = sess._origRoomId ? '' : (sess._origCustomerGstin || '');
+      syncSettleModeUi(false, null, false);
+    }
+
+    onSettleUniversalDiscountChange();
   }
 
   function onSettleUniversalDiscountChange() {
@@ -3414,92 +3601,96 @@
     return printRunningTableBill();
   }
 
-  function printRunningTableBill() {
+  async function printRunningTableBill() {
     if (!selectedTableId || !tableSessions[selectedTableId]) {
       alert('No active KOTs found for this table.');
       return;
     }
     const sess = tableSessions[selectedTableId];
-    const subtotalRounded = Math.round(Number(sess.subtotal || 0));
-    const discAmt = Math.round(Number(sess.discount_amount || 0));
-    const taxableSubtotal = Math.max(0, Math.round(subtotalRounded - discAmt));
-    const gstRate = parseFloat(sess.gst_rate || 5);
-    const taxAmt = Math.round((taxableSubtotal * gstRate) / 100);
-    const grossTotal = Math.round(taxableSubtotal + taxAmt);
-    const univ = getUniversalDiscount(grossTotal);
-    const uAmt = univ.amount > 0 ? univ.amount : Math.round(Number(sess.universal_discount_amount || 0));
-    const grandTotal = Math.max(0, Math.round(grossTotal - uAmt));
-
-    showKotModal({
-      order_number: `PREVIEW-RF-${sess.table_number || selectedTableId}`,
-      order_type: sess.order_type || currentOrderType || 'Table Dine-in',
-      table_number: sess.table_number || null,
-      room_number: sess.room_number || null,
-      customer_name: sess.customer_name || 'Guest',
-      billing_type: 'Running Table Bill (Preview)',
-      is_kot: false,
-      kot_orders: (sess.kots || []).map(k => ({
-        order_number: k.order_number,
-        kot_number: k.order_number,
-        subtotal: k.subtotal || 0,
-        table_number: sess.table_number || null,
-        room_number: sess.room_number || null,
-      })),
-      items: sess.consolidated_items || [],
-      subtotal: subtotalRounded,
-      discount_type: sess.discount_type || 'percentage',
-      discount_percentage: sess.discount_percentage || 0,
-      discount_amount: discAmt,
-      universal_discount_type: univ.amount > 0 ? univ.type : (sess.universal_discount_type || 'percentage'),
-      universal_discount_value: univ.amount > 0 ? univ.value : (sess.universal_discount_value || 0),
-      universal_discount_amount: uAmt,
-      tax_percentage: gstRate,
-      tax_amount: taxAmt,
-      total_amount: grandTotal,
-    });
+    const hasLinkedRoom = !!(sess.room_id || sess.room_number);
+    let billingMode = 'Cash Paid';
+    if (hasLinkedRoom) {
+      billingMode = (currentBillingType === 'Cash Paid' || currentBillingType === 'Digital UPI / Card Paid')
+        ? currentBillingType
+        : 'Charged to Room Folio';
+    } else if (currentBillingType === 'Digital UPI / Card Paid') {
+      billingMode = 'Digital UPI / Card Paid';
+    }
+    await executeDirectSessionSettlement('table', selectedTableId, billingMode, sess);
   }
 
-  function printRunningRoomBill() {
+  async function printRunningRoomBill() {
     if (!selectedRoomId || !roomSessions[selectedRoomId]) {
       alert('No active KOTs found for this room.');
       return;
     }
     const sess = roomSessions[selectedRoomId];
-    const subtotalRounded = Math.round(Number(sess.subtotal || 0));
-    const discAmt = Math.round(Number(sess.discount_amount || 0));
-    const taxableSubtotal = Math.max(0, Math.round(subtotalRounded - discAmt));
-    const gstRate = parseFloat(sess.gst_rate || 5);
-    const taxAmt = Math.round((taxableSubtotal * gstRate) / 100);
-    const grossTotal = Math.round(taxableSubtotal + taxAmt);
-    const univ = getUniversalDiscount(grossTotal);
-    const uAmt = univ.amount > 0 ? univ.amount : Math.round(Number(sess.universal_discount_amount || 0));
-    const grandTotal = Math.max(0, Math.round(grossTotal - uAmt));
+    const billingMode = (currentBillingType === 'Cash Paid' || currentBillingType === 'Digital UPI / Card Paid')
+      ? currentBillingType
+      : 'Charged to Room Folio';
+    await executeDirectSessionSettlement('room', selectedRoomId, billingMode, sess);
+  }
 
-    showKotModal({
-      order_number: `PREVIEW-RM-${sess.room_number}`,
-      order_type: 'Room Dining',
-      room_number: sess.room_number,
-      customer_name: sess.customer_name || 'Guest',
-      billing_type: 'Running Room Bill (Preview)',
-      is_kot: false,
-      kot_orders: (sess.kots || []).map(k => ({
-        order_number: k.order_number,
-        kot_number: k.order_number,
-        subtotal: k.subtotal || 0,
-        room_number: sess.room_number,
-      })),
-      items: sess.consolidated_items || [],
-      subtotal: subtotalRounded,
-      discount_type: sess.discount_type || 'percentage',
-      discount_percentage: sess.discount_percentage || 0,
-      discount_amount: discAmt,
-      universal_discount_type: univ.amount > 0 ? univ.type : (sess.universal_discount_type || 'percentage'),
-      universal_discount_value: univ.amount > 0 ? univ.value : (sess.universal_discount_value || 0),
-      universal_discount_amount: uAmt,
-      tax_percentage: gstRate,
-      tax_amount: taxAmt,
-      total_amount: grandTotal,
-    });
+  async function executeDirectSessionSettlement(mode, targetId, billingMode, sess) {
+    const endpoint = mode === 'room'
+      ? `{{ url('pos/rooms') }}/${targetId}/settle`
+      : `{{ url('pos/tables') }}/${targetId}/settle`;
+
+    const cUnivType = document.getElementById('pos-univ-disc-type')?.value || 'percentage';
+    const cUnivVal = parseFloat(document.getElementById('pos-univ-disc-val')?.value || 0);
+    const uType = Number(sess?.universal_discount_value || 0) > 0 ? (sess.universal_discount_type || cUnivType) : cUnivType;
+    const uVal = cUnivVal > 0 ? cUnivVal : (parseFloat(sess?.universal_discount_value || 0) || 0);
+
+    try {
+      const billBtn = document.getElementById('btn-sess-bill-print');
+      if (billBtn) billBtn.disabled = true;
+
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-TOKEN': '{{ csrf_token() }}',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          action: 'generate_bill',
+          billing_type: 'Pending Settlement',
+          customer_gstin: sess?.customer_gstin || null,
+          has_privilege_card: document.getElementById('pos-has-privilege')?.checked ? 1 : 0,
+          privilege_card_no: document.getElementById('pos-priv-no')?.value?.trim() || sess?.privilege_card_no || null,
+          company_id: document.getElementById('pos-company-select')?.value || sess?.company_id || null,
+          food_discount_type: document.getElementById('pos-priv-food-type')?.value || 'percentage',
+          food_discount_value: parseFloat(document.getElementById('pos-priv-food-val')?.value || 0),
+          universal_discount_type: uType,
+          universal_discount_value: uVal
+        })
+      });
+
+      const data = await res.json();
+      if (billBtn) billBtn.disabled = false;
+
+      if (data.success && data.bill) {
+        showKotModal(data.bill);
+
+        if (data.roomSessions) roomSessions = data.roomSessions;
+        if (data.tableSessions) tableSessions = data.tableSessions;
+        if (mode === 'room') {
+          updateRoomCardsDom();
+        } else {
+          updateTablePillsDom();
+        }
+        renderActiveTableSessionBox();
+        renderCart();
+        updateRoomPickerNote();
+      } else {
+        alert(data.message || 'Could not generate bill.');
+      }
+    } catch (err) {
+      console.error(err);
+      const billBtn = document.getElementById('btn-sess-bill-print');
+      if (billBtn) billBtn.disabled = false;
+      alert('Network or server error while generating settle bill.');
+    }
   }
 
   function closeTableSettleModal() {
@@ -3527,6 +3718,24 @@
         ? `{{ url('pos/rooms') }}/${selectedRoomId}/settle`
         : `{{ url('pos/tables') }}/${selectedTableId}/settle`;
 
+      const settleRoomEl = document.getElementById('settle-room-select');
+      const useOverride = (activeSettleMode === 'table' && activeSettleSession?._settleRoomTouched);
+      const settlePayload = {
+        action: 'settle',
+        billing_type: selectedMode,
+        customer_gstin: gstinVal || null,
+        has_privilege_card: useOverride ? (activeSettleSession._overrideHasPriv ? 1 : 0) : (document.getElementById('pos-has-privilege')?.checked ? 1 : 0),
+        privilege_card_no: useOverride ? (activeSettleSession._overridePrivNo || null) : (document.getElementById('pos-priv-no')?.value?.trim() || null),
+        company_id: useOverride ? (activeSettleSession._overrideCompanyId || null) : (document.getElementById('pos-company-select')?.value || null),
+        food_discount_type: useOverride ? (activeSettleSession._overrideFoodDiscType || 'percentage') : (document.getElementById('pos-priv-food-type')?.value || 'percentage'),
+        food_discount_value: useOverride ? Number(activeSettleSession._overrideFoodDiscVal || 0) : parseFloat(document.getElementById('pos-priv-food-val')?.value || 0),
+        universal_discount_type: document.getElementById('settle-univ-disc-type')?.value || 'percentage',
+        universal_discount_value: parseFloat(document.getElementById('settle-univ-disc-val')?.value || 0)
+      };
+      if (activeSettleMode === 'table' && settleRoomEl) {
+        settlePayload.room_id = settleRoomEl.value || null;
+      }
+
       const res = await fetch(targetEndpoint, {
         method: "POST",
         headers: {
@@ -3534,17 +3743,7 @@
           "X-CSRF-TOKEN": "{{ csrf_token() }}",
           "Accept": "application/json"
         },
-        body: JSON.stringify({
-          billing_type: selectedMode,
-          customer_gstin: gstinVal || null,
-          has_privilege_card: document.getElementById('pos-has-privilege')?.checked ? 1 : 0,
-          privilege_card_no: document.getElementById('pos-priv-no')?.value?.trim() || null,
-          company_id: document.getElementById('pos-company-select')?.value || null,
-          food_discount_type: document.getElementById('pos-priv-food-type')?.value || 'percentage',
-          food_discount_value: parseFloat(document.getElementById('pos-priv-food-val')?.value || 0),
-          universal_discount_type: document.getElementById('settle-univ-disc-type')?.value || 'percentage',
-          universal_discount_value: parseFloat(document.getElementById('settle-univ-disc-val')?.value || 0)
-        })
+        body: JSON.stringify(settlePayload)
       });
 
       const data = await res.json();
@@ -3555,16 +3754,6 @@
 
       if (data.success) {
         closeTableSettleModal();
-
-        if (typeof Swal !== 'undefined') {
-          Swal.fire({
-            icon: 'success',
-            title: activeSettleMode === 'room' ? 'RMF Bill Generated!' : 'Table Settled & Bill Generated!',
-            text: data.message,
-            timer: 2500,
-            showConfirmButton: false
-          });
-        }
 
         // Show Single Consolidated Final Bill
         showKotModal(data.bill);
@@ -3583,6 +3772,8 @@
             delete tableSessions[selectedTableId];
           }
           selectedTableId = null;
+          const kbTblSel = document.getElementById('pos-kb-table-select');
+          if (kbTblSel) kbTblSel.value = '';
           updateTablePillsDom();
         }
         renderActiveTableSessionBox();
@@ -3853,16 +4044,6 @@
         if ((activeSessionMode === 'room' && selectedRoomId && roomSessions[selectedRoomId]) || (selectedTableId && tableSessions[selectedTableId])) {
           toggleInlineKotsSection(true);
         }
-
-        if (typeof Swal !== 'undefined') {
-          Swal.fire({
-            icon: 'success',
-            title: 'Item Cancelled',
-            text: data.message,
-            timer: 1800,
-            showConfirmButton: false
-          });
-        }
       } else {
         alert(data.message || 'Failed to cancel item.');
       }
@@ -4039,18 +4220,6 @@
         renderActiveTableSessionBox();
         renderCart();
 
-        if (typeof Swal !== 'undefined') {
-          await Swal.fire({
-            icon: 'success',
-            title: 'KOT Updated',
-            text: data.message,
-            timer: 1500,
-            showConfirmButton: false
-          });
-        } else {
-          alert(data.message || 'KOT Updated');
-        }
-
         if (data.order) {
           showKotModal(data.order);
         } else {
@@ -4129,16 +4298,6 @@
 
       const data = await resp.json();
       if (data.success) {
-        if (typeof Swal !== 'undefined') {
-          Swal.fire({
-            icon: 'success',
-            title: 'Table Shifted!',
-            text: data.message,
-            timer: 2500,
-            showConfirmButton: false
-          });
-        }
-
         tableSessions = data.tableSessions;
         allTablesData = data.allTables;
 
@@ -4172,10 +4331,12 @@
   // 9. KOT Thermal Slip Modal Handling (Supports KOT tickets and Final Bills)
   let activeKotOrder = null;
 
-  function showKotModal(order) {
+  function showKotModal(order, options = {}) {
     closeRunningKotsModal();
     activeKotOrder = order;
-    const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const createdAt = order.created_at ? new Date(order.created_at) : new Date();
+    const pad2 = n => String(n).padStart(2, '0');
+    const dateTimeStr = `${pad2(createdAt.getDate())}-${pad2(createdAt.getMonth() + 1)}-${createdAt.getFullYear()} ${createdAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
 
     let dest = order.order_type;
     if (order.table_number) {
@@ -4239,49 +4400,27 @@
 
     // Populate Guest Ticket
     document.getElementById('kot-guest-order-num').innerHTML = `<strong>${isKot ? 'KOT' : 'BILL'}: ${order.order_number}</strong>`;
-    document.getElementById('kot-guest-time').textContent = `Time: ${timeStr}`;
+    document.getElementById('kot-guest-time').textContent = `Date: ${dateTimeStr}`;
     document.getElementById('kot-guest-dest').textContent = dest;
     document.getElementById('kot-guest-name').textContent = guestName;
     document.getElementById('kot-guest-billing').textContent = billingType;
 
-    // Show / hide GSTIN on guest bill
+    // Show / hide GSTIN on guest bill (auto-fallback to company GSTIN if present)
     const gstinRow = document.getElementById('row-kot-guest-gstin');
     const gstinSpan = document.getElementById('kot-guest-gstin');
+    const resolvedGstin = order.customer_gstin || order.company_gstin || order.company?.gstin || order.booking?.company?.gstin || order.booking?.company_gst || '';
     if (gstinRow && gstinSpan) {
-      if (order.customer_gstin) {
+      if (resolvedGstin) {
         gstinRow.style.display = 'block';
-        gstinSpan.textContent = order.customer_gstin;
+        gstinSpan.textContent = resolvedGstin;
       } else {
         gstinRow.style.display = 'none';
       }
     }
 
-    const kotsRow = document.getElementById('row-kot-guest-kots');
-    const kotsListSpan = document.getElementById('kot-guest-kots-list');
     const primaryTableWrap = document.getElementById('kot-guest-primary-table-wrap');
     const foodItemsSec = document.getElementById('kot-guest-food-items-section');
     const foodItemsTbody = document.getElementById('kot-guest-food-items-tbody');
-
-    if (!isKot) {
-      const kotsList = Array.isArray(order.kot_orders) && order.kot_orders.length > 0
-        ? order.kot_orders
-        : (order.kot_number ? [{ order_number: order.kot_number, kot_number: order.kot_number }] : []);
-      const kotNumbersCsv = kotsList
-        .map(k => k.kot_number || k.order_number)
-        .filter(Boolean)
-        .join(', ');
-
-      if (kotsRow && kotsListSpan) {
-        if (kotNumbersCsv) {
-          kotsListSpan.textContent = kotNumbersCsv;
-          kotsRow.style.display = 'block';
-        } else {
-          kotsRow.style.display = 'none';
-        }
-      }
-    } else if (kotsRow) {
-      kotsRow.style.display = 'none';
-    }
 
     const col1 = document.getElementById('kot-guest-col-1');
     const col2 = document.getElementById('kot-guest-col-2');
@@ -4420,10 +4559,11 @@
 
     // Populate Kitchen Ticket (Only quantities, no amount)
     document.getElementById('kot-kitchen-order-num').innerHTML = `<strong>${isKot ? 'KOT' : 'BILL'}: ${order.order_number}</strong>`;
-    document.getElementById('kot-kitchen-time').textContent = `Time: ${timeStr}`;
+    document.getElementById('kot-kitchen-time').textContent = `Date: ${dateTimeStr}`;
     document.getElementById('kot-kitchen-dest').textContent = dest;
     document.getElementById('kot-kitchen-name').textContent = guestName;
-    document.getElementById('kot-kitchen-billing').textContent = billingType;
+    const kbBillingEl = document.getElementById('kot-kitchen-billing');
+    if (kbBillingEl) kbBillingEl.textContent = billingType;
     document.getElementById('kot-kitchen-items-table').innerHTML = kitchenItemsHtml;
     document.getElementById('kot-kitchen-total-qty').textContent = totQty;
     document.getElementById('kot-kitchen-notes-line').textContent = notesStr;
@@ -4449,7 +4589,12 @@
       }
       switchKotPreview('guest');
     }
-    document.getElementById('kot-modal').style.display = 'flex';
+    if (options && options.autoPrintOnly) {
+      const printMode = options.printMode || (isKot ? 'kitchen' : 'guest');
+      printThermalTicket(printMode);
+    } else {
+      document.getElementById('kot-modal').style.display = 'flex';
+    }
   }
 
   function switchKotPreview(mode) {
@@ -4499,6 +4644,8 @@
       printHtml = `${tGuest.outerHTML}${pageBreak}${tGuest.outerHTML}`;
     } else if (mode === 'kitchen') {
       printHtml = `${tKitchen.outerHTML}${pageBreak}${tKitchen.outerHTML}`;
+    } else if (mode === 'kot_and_guest') {
+      printHtml = `${tKitchen.outerHTML}${pageBreak}${tGuest.outerHTML}`;
     } else {
       // 'both' -> 2 copies (2 pages) of KOT when KOT, or 2 copies (2 pages) of Thermal Bill when settled
       if (isKotOrder) {
@@ -4527,7 +4674,7 @@
       @page { size: 80mm auto; margin: 2mm; }
       body { font-family: Arial, Helvetica, sans-serif; padding: 2mm; font-size: 11px; color: #000; margin: 0; background: #fff; }
       * { color: #000 !important; background: transparent !important; border-color: #000 !important; box-sizing: border-box; }
-      .kot-ticket-slip { width: 100%; max-width: 310px; margin: 0 auto; border: none !important; padding: 0 !important; }
+      .kot-ticket-slip { display: block !important; width: 100%; max-width: 310px; margin: 0 auto; border: none !important; padding: 0 !important; }
       h3 { text-align: center; margin: 0 0 2px; font-size: 13.5px; font-weight: 700; text-transform: uppercase; }
       .text-center { text-align: center; }
       .text-right { text-align: right; }

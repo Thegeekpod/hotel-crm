@@ -147,7 +147,8 @@ class NightAuditController extends Controller
             ->where('is_kot', false)
             ->where('status', '!=', 'Cancelled')
             ->whereNotIn('payment_status', ['Transferred to Room', 'Transferred to RF'])
-            ->whereIn('billing_type', ['Cash Paid', 'Digital UPI / Card Paid'])
+            ->whereNotIn('billing_type', ['Charged to Room Folio', 'Pending Settlement'])
+            ->where('payment_status', 'Paid')
             ->orderBy('id', 'asc')
             ->get();
 
@@ -155,7 +156,9 @@ class NightAuditController extends Controller
             $tableLabel = !empty($pwi->table_number) ? $pwi->table_number : null;
             $custName = $pwi->customer_name ?: ($tableLabel ? "{$tableLabel} Guest" : 'Restaurant Customer');
             $custPhone = $pwi->customer_phone ? ' (' . $pwi->customer_phone . ')' : '';
-            $modeDesc = ($pwi->billing_type === 'Cash Paid') ? 'Cash' : 'UPI / Card';
+            $modeDesc = in_array(strtolower((string)$pwi->billing_type), ['cash paid', 'cash'], true)
+                ? 'Cash'
+                : ($pwi->billing_type === 'Digital UPI / Card Paid' ? 'UPI / Card' : ($pwi->billing_type ?: 'Paid'));
             $orderTypeDesc = $pwi->order_type === 'Table Dine-in'
                 ? ($tableLabel ? "Table Dine-in [{$tableLabel}]" : 'Table Dine-in')
                 : ($pwi->order_type === 'Room Dining' ? "Room Dining [Room {$pwi->room_number}]" : ($tableLabel ? "Takeaway [{$tableLabel}]" : 'Takeaway POS'));
@@ -560,7 +563,9 @@ class NightAuditController extends Controller
             $tableLabel = !empty($pwi->table_number) ? $pwi->table_number : null;
             $custName = $pwi->customer_name ?: ($tableLabel ? "{$tableLabel} Guest" : 'Takeaway Customer');
             $custPhone = $pwi->customer_phone ?: '-';
-            $modeDesc = ($pwi->billing_type === 'Cash Paid') ? 'Cash Paid' : 'UPI / Card Paid';
+            $modeDesc = in_array(strtolower((string)$pwi->billing_type), ['cash paid', 'cash'], true)
+                ? 'Cash Paid'
+                : ($pwi->billing_type === 'Digital UPI / Card Paid' ? 'UPI / Card Paid' : ($pwi->billing_type ?: 'Paid'));
 
             $takeawayItems = [];
             foreach ($pwi->items as $it) {

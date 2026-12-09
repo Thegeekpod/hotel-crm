@@ -322,8 +322,12 @@ class AccountsController extends Controller
         $posSubtotal = (float)$posOrders->sum('subtotal');
         $posTaxCollected = (float)$posOrders->sum('tax_amount');
 
-        $posCashSales = (float)$posOrders->where('billing_type', 'Cash Paid')->sum('total_amount');
-        $posUpiSales = (float)$posOrders->where('billing_type', 'Digital UPI / Card Paid')->sum('total_amount');
+        $posCashSales = (float)$posOrders->filter(fn($po) => in_array(strtolower((string)$po->billing_type), ['cash paid', 'cash'], true))->sum('total_amount');
+        $posUpiSales = (float)$posOrders->filter(function ($po) {
+            $bt = strtolower((string)$po->billing_type);
+            $ps = strtolower((string)$po->payment_status);
+            return $bt !== '' && !in_array($bt, ['cash paid', 'cash', 'charged to room folio', 'pending settlement'], true) && $ps !== 'pending';
+        })->sum('total_amount');
         $posFolioCharged = (float)$posOrders->where('billing_type', 'Charged to Room Folio')->sum('total_amount');
         $posDirectSales = round($posCashSales + $posUpiSales, 2);
 
@@ -360,7 +364,7 @@ class AccountsController extends Controller
                 || strtolower((string)($po->order_type ?? '')) === 'room dining';
             $posCategory = $isRmfOrder ? 'RMF' : 'RF';
 
-            if ($btLower === 'cash paid') {
+            if ($btLower === 'cash paid' || $btLower === 'cash') {
                 $posPaymentMode = 'Cash';
             } elseif ($btLower === 'digital upi / card paid') {
                 $posPaymentMode = 'UPI / Card';
@@ -500,12 +504,14 @@ class AccountsController extends Controller
             ];
         }
 
-        foreach ($posOrders->whereIn('billing_type', ['Cash Paid', 'Digital UPI / Card Paid']) as $po) {
+        foreach ($posOrders->filter(fn($po) => !in_array($po->billing_type, ['Charged to Room Folio', 'Pending Settlement'], true) && strtolower((string)$po->payment_status) !== 'pending') as $po) {
             $unifiedReceipts[] = [
                 'type' => 'POS Sales',
                 'ref_no' => $po->order_number,
                 'party' => $po->customer_name ?: 'Takeaway / Walk-in Customer',
-                'mode' => ($po->billing_type === 'Cash Paid') ? 'Cash' : 'UPI / Card',
+                'mode' => in_array(strtolower((string)$po->billing_type), ['cash paid', 'cash'], true)
+                    ? 'Cash'
+                    : ($po->billing_type === 'Digital UPI / Card Paid' ? 'UPI / Card' : ($po->billing_type ?: 'Paid')),
                 'category' => $po->order_type . ' Dining',
                 'amount' => (float)$po->total_amount,
                 'is_inflow' => true,

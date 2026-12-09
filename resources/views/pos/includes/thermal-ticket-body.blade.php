@@ -21,13 +21,11 @@
         <span id="kot-guest-time">Date: --</span>
       </div>
       <div><strong>Table \ Room :</strong> <span id="kot-guest-dest">--</span></div>
-      <div id="row-kot-guest-kots" style="display:none;"><strong>KOTs :</strong> <span id="kot-guest-kots-list" class="font-mono font-bold">--</span></div>
       <div><strong>Guest Name :</strong> <span id="kot-guest-name">Guest</span></div>
       <div id="row-kot-guest-privilege" style="display:none;"><strong>Privilege Card :</strong> <span id="kot-guest-privilege" class="font-mono font-bold">--</span></div>
       <div id="row-kot-guest-company" style="display:none;"><strong>Company :</strong> <span id="kot-guest-company" class="font-bold">--</span></div>
       <div id="row-kot-guest-gstin" style="display:none;"><strong>GSTIN :</strong> <span id="kot-guest-gstin" class="font-mono">--</span></div>
       <div><strong>Pay Mode :</strong> <span id="kot-guest-billing">--</span></div>
-      <div><strong>User :</strong> {{ auth()->user()->name ?? 'Cashier' }}</div>
     </div>
 
     <div class="text-center font-bold text-xs mt-2 mb-1" id="kot-guest-badge-header">Tax Invoice</div>
@@ -137,7 +135,6 @@
       </div>
       <div><strong>Table \ Room :</strong> <span id="kot-kitchen-dest" class="font-bold">--</span></div>
       <div><strong>Guest :</strong> <span id="kot-kitchen-name">--</span></div>
-      <div><strong>Mode :</strong> <span id="kot-kitchen-billing">--</span></div>
     </div>
 
     <div class="divider-line border-b border-dashed border-black my-2"></div>

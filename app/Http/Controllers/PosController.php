@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use App\Models\PosItem;
 use App\Models\AppSetting;
+use App\Models\PaymentMode;
 use App\Models\PosOrder;
 use App\Models\PosOrderItem;
 use App\Models\Room;
@@ -20,6 +22,16 @@ use App\Services\KitchenStockService;
 
 class PosController extends Controller
 {
+    /**
+     * All allowed billing / settlement modes (Folio + legacy + active Admin Payment Modes).
+     */
+    private function allowedBillingTypes(): array
+    {
+        return array_values(array_unique(array_merge(
+            ['Charged to Room Folio', 'Cash Paid', 'Digital UPI / Card Paid', 'Pending Settlement'],
+            PaymentMode::where('status', 'Active')->pluck('name')->all()
+        )));
+    }
     /**
      * Display the Sea Breeze Dining & In-Room Dining POS screen.
      */
@@ -122,6 +134,7 @@ class PosController extends Controller
                 'privilege_food_discount_value' => $privFoodVal,
                 'company_id' => $companyId ?: '',
                 'company_name' => $companyObj?->name ?? '',
+                'customer_gstin' => $this->resolvePosGstin(null, $companyObj, $effectiveBooking),
             ]);
         }
 
@@ -153,6 +166,7 @@ class PosController extends Controller
             $menuCategories = ['Breakfast', 'Starters', 'Main Course', 'Beverages', 'Desserts'];
         }
         $companies = \App\Models\Company::where('status', 'Active')->orderBy('name')->get();
+        $paymentModes = PaymentMode::where('status', 'Active')->orderBy('id')->get();
 
         // 5. Tables: With their active running KOTs
         $defaultGstPos = (float) AppSetting::get('default_gst_pos', 5.00);
@@ -171,6 +185,7 @@ class PosController extends Controller
             'menuItems',
             'selectableRooms',
             'companies',
+            'paymentModes',
             'recentOrders',
             'todayOrdersCount',
             'todaySalesTotal',
@@ -605,8 +620,11 @@ class PosController extends Controller
 
         // Revenue by Payment / Billing Mode
         $roomFolioRevenue = (clone $salesSourceQuery)->where('billing_type', 'Charged to Room Folio')->sum('total_amount');
-        $cashRevenue = (clone $salesSourceQuery)->where('billing_type', 'Cash Paid')->sum('total_amount');
-        $upiCardRevenue = (clone $salesSourceQuery)->whereIn('billing_type', ['Digital UPI / Card Paid', 'UPI / Online', 'Card Paid'])->sum('total_amount');
+        $cashRevenue = (clone $salesSourceQuery)->whereIn('billing_type', ['Cash Paid', 'Cash'])->sum('total_amount');
+        $upiCardRevenue = (clone $salesSourceQuery)
+            ->where('payment_status', 'Paid')
+            ->whereNotIn('billing_type', ['Cash Paid', 'Cash', 'Charged to Room Folio', 'Pending Settlement'])
+            ->sum('total_amount');
 
         // 3. Item-wise sales breakdown (Top selling dishes)
         $matchingOrderIds = (clone $baseQuery)->where('status', '!=', 'Cancelled')->pluck('id');
@@ -712,7 +730,7 @@ class PosController extends Controller
             'customer_name' => 'nullable|string|max:150',
             'customer_phone' => 'nullable|string|max:30',
             'customer_gstin' => 'nullable|string|max:30',
-            'billing_type' => 'nullable|in:Charged to Room Folio,Cash Paid,Digital UPI / Card Paid,Pending Settlement',
+            'billing_type' => ['nullable', Rule::in($this->allowedBillingTypes())],
             'special_instructions' => 'nullable|string|max:500',
             'has_privilege_card' => 'nullable',
             'privilege_card_no' => 'nullable|string|max:100',
@@ -925,8 +943,8 @@ class PosController extends Controller
                 $billingType = $validated['billing_type'] ?? 'Cash Paid';
                 $paymentStatus = match ($billingType) {
                     'Charged to Room Folio' => 'Charged to Room Folio',
-                    'Cash Paid', 'Digital UPI / Card Paid' => 'Paid',
-                    default => 'Pending',
+                    'Pending Settlement' => 'Pending',
+                    default => 'Paid',
                 };
                 $status = 'In Kitchen';
             }
@@ -935,6 +953,11 @@ class PosController extends Controller
             $companyObj = $reqCompanyId ? \App\Models\Company::find($reqCompanyId) : ($booking?->company ?? $booking?->primaryBooking?->company);
             $companyId = $companyObj?->id ?? $reqCompanyId;
             $companyName = $companyObj?->name;
+            $resolvedStoreGstin = $this->resolvePosGstin(
+                $validated['customer_gstin'] ?? $request->input('customer_gstin'),
+                $companyObj,
+                $booking
+            );
 
             // Sync to room_service_orders ONLY for direct Bills (not intermediate KOTs)
             $roomServiceOrderId = null;
@@ -943,9 +966,9 @@ class PosController extends Controller
 
                 $rsPaymentStatus = match ($billingType) {
                     'Charged to Room Folio' => 'Charged to Room Folio',
-                    'Cash Paid' => 'Paid via Cash',
+                    'Cash Paid', 'Cash' => 'Paid via Cash',
                     'Digital UPI / Card Paid' => 'Paid via UPI/Card',
-                    default => 'Paid',
+                    default => 'Paid via ' . $billingType,
                 };
 
                 $rsOrderStatus = ($billingType === 'Charged to Room Folio') ? 'Preparing' : 'Completed';
@@ -987,7 +1010,7 @@ class PosController extends Controller
                     'guest_name' => $customerName,
                     'room_number' => $roomNumber,
                     'table_number' => $finalTableString,
-                    'customer_gstin' => $validated['customer_gstin'] ?? $request->input('customer_gstin') ?? null,
+                    'customer_gstin' => $resolvedStoreGstin,
                     'privilege_card_no' => $privCardNo,
                     'subtotal' => $subtotal,
                     'discount_type' => $discountAmount > 0 ? $foodDiscType : null,
@@ -1034,7 +1057,7 @@ class PosController extends Controller
                 'company_name' => $companyName,
                 'customer_name' => $customerName,
                 'customer_phone' => $validated['customer_phone'] ?? null,
-                'customer_gstin' => $validated['customer_gstin'] ?? $request->input('customer_gstin') ?? null,
+                'customer_gstin' => $resolvedStoreGstin,
                 'privilege_card_no' => $privCardNo,
                 'room_number' => $roomNumber,
                 'subtotal' => $subtotal,
@@ -1081,7 +1104,8 @@ class PosController extends Controller
                 }
             }
 
-            $posOrder->load(['items', 'room', 'booking.guest', 'tableManage']);
+            $posOrder->load(['items', 'room', 'booking.guest', 'booking.company', 'tableManage']);
+            $posOrder->company_gstin = $resolvedStoreGstin;
 
             $successMsg = '';
             if ($isKot) {
@@ -1151,8 +1175,39 @@ class PosController extends Controller
             'gst_rate' => $sess['gst_rate'],
             'tax_amount' => $sess['tax_amount'],
             'total_amount' => $sess['total_amount'],
+            'is_billed' => $sess['is_billed'] ?? false,
+            'generated_bill_id' => $sess['generated_bill_id'] ?? null,
+            'generated_bill_number' => $sess['generated_bill_number'] ?? null,
+            'company_id' => $sess['company_id'] ?? null,
+            'company_name' => $sess['company_name'] ?? null,
             'session' => $sess,
         ]);
+    }
+
+    /**
+     * Resolve GSTIN from explicit input, KOT, Company master, or Booking/Guest.
+     */
+    private function resolvePosGstin(?string $explicitGstin, ?\App\Models\Company $companyObj, ?Booking $booking, ?PosOrder $fallbackOrder = null): ?string
+    {
+        $candidates = [
+            $explicitGstin,
+            $fallbackOrder?->customer_gstin,
+            $companyObj?->gstin,
+            $booking?->company?->gstin,
+            $booking?->primaryBooking?->company?->gstin,
+            $booking?->company_gst,
+            $booking?->new_company_gstin,
+            $booking?->primaryBooking?->company_gst,
+            $booking?->primaryBooking?->new_company_gstin,
+            $booking?->guest?->company_gst,
+        ];
+        foreach ($candidates as $val) {
+            $trim = trim((string)($val ?? ''));
+            if ($trim !== '') {
+                return $trim;
+            }
+        }
+        return null;
     }
 
     /**
@@ -1170,52 +1225,119 @@ class PosController extends Controller
     public function settleTableBill(Request $request, TableManage $table)
     {
         $validated = $request->validate([
-            'billing_type' => 'required|in:Charged to Room Folio,Cash Paid,Digital UPI / Card Paid',
+            'action' => 'nullable|in:generate_bill,settle',
+            'billing_type' => ['nullable', Rule::in($this->allowedBillingTypes())],
+            'room_id' => 'nullable|integer|exists:rooms,id',
+            'room_id' => 'nullable|integer|exists:rooms,id',
             'customer_gstin' => 'nullable|string|max:30',
             'special_instructions' => 'nullable|string|max:500',
         ]);
 
-        return DB::transaction(function () use ($validated, $table, $request) {
+        $action = $validated['action'] ?? 'settle';
+        $isGenerateOnly = ($action === 'generate_bill');
+        $billingType = $validated['billing_type'] ?? ($isGenerateOnly ? 'Pending Settlement' : 'Cash Paid');
+        if (!$isGenerateOnly && $billingType === 'Pending Settlement') {
+            $billingType = 'Cash Paid';
+        }
+
+        return DB::transaction(function () use ($validated, $table, $request, $isGenerateOnly, $billingType) {
+            $existingGenBill = PosOrder::where('table_id', $table->id)
+                ->where('is_kot', false)
+                ->where('status', 'Bill Generated')
+                ->where('payment_status', 'Pending')
+                ->with(['items', 'room', 'booking.guest', 'booking.company', 'booking.primaryBooking.company', 'kotOrders.items'])
+                ->latest('id')
+                ->first();
+
             $activeKots = PosOrder::where('table_id', $table->id)
                 ->where('is_kot', true)
                 ->whereNull('parent_order_id')
                 ->where('status', '!=', 'Cancelled')
                 ->where('payment_status', 'Pending')
-                ->with(['items', 'room', 'booking.guest'])
+                ->with(['items', 'room', 'booking.guest', 'booking.company', 'booking.primaryBooking.company'])
                 ->orderBy('id', 'asc')
                 ->get();
 
-            if ($activeKots->isEmpty()) {
+            if ($activeKots->isEmpty() && !$existingGenBill) {
                 return response()->json([
                     'success' => false,
                     'message' => "No active running KOTs found on Table {$table->table_number} ({$table->table_name}).",
                 ], 422);
             }
 
-            $firstKot = $activeKots->first();
-            $orderType = $firstKot->order_type;
+            $allKots = $existingGenBill
+                ? $existingGenBill->kotOrders->concat($activeKots)->unique('id')->values()
+                : $activeKots;
+            $firstKot = $allKots->first() ?? $existingGenBill;
+
+            $orderType = $firstKot->order_type ?: 'Table Dine-in';
             $roomId = $firstKot->room_id;
             $bookingId = $firstKot->booking_id;
             $customerName = $firstKot->customer_name;
             $customerPhone = $firstKot->customer_phone;
-            $customerGstin = $validated['customer_gstin'] ?? $request->input('customer_gstin') ?? $firstKot->customer_gstin ?? null;
             $roomNumber = $firstKot->room_number;
             $finalTableString = $table->table_number . ' (' . $table->table_name . ')';
 
-            // Validate billing choice: Room Attach is only allowed if room/booking exists
-            if ($validated['billing_type'] === 'Charged to Room Folio' && !$roomId) {
+            $roomOverridden = false;
+            if (!$isGenerateOnly && $request->has('room_id')) {
+                $requestedRoomId = $request->filled('room_id') ? (int) $request->input('room_id') : null;
+                $resolveActiveRoomBooking = static function (int $rId) {
+                    return Booking::with(['guest', 'company', 'primaryBooking.guest', 'primaryBooking.company'])
+                        ->where('room_id', $rId)
+                        ->whereIn('status', ['Checked In', 'Stay Over'])
+                        ->orderByRaw('CASE WHEN primary_booking_id IS NULL THEN 0 ELSE 1 END')
+                        ->latest('id')
+                        ->first();
+                };
+                if ($requestedRoomId !== ($roomId ? (int) $roomId : null)) {
+                    $roomOverridden = true;
+                    if ($requestedRoomId) {
+                        $pickedRoom = Room::find($requestedRoomId);
+                        $roomId = $pickedRoom?->id;
+                        $roomNumber = $pickedRoom?->room_number;
+                        $activeRoomBooking = $resolveActiveRoomBooking($requestedRoomId);
+                        $bookingId = $activeRoomBooking?->id;
+                        $pickedGuestName = trim((string)($activeRoomBooking?->primaryBooking?->guest?->guest_name ?? ($activeRoomBooking?->guest?->guest_name ?? '')));
+                        if ($pickedGuestName !== '' && (empty($customerName) || str_contains($customerName, 'Walk-in') || str_ends_with($customerName, 'Guest'))) {
+                            $customerName = $pickedGuestName;
+                        }
+                        $pickedGuestPhone = $activeRoomBooking?->primaryBooking?->guest?->mobile ?? $activeRoomBooking?->guest?->mobile ?? null;
+                        if (!empty($pickedGuestPhone) && empty($customerPhone)) {
+                            $customerPhone = $pickedGuestPhone;
+                        }
+                    } else {
+                        $roomId = null;
+                        $bookingId = null;
+                        $roomNumber = null;
+                        $customerName = "Table {$table->table_number} Guest";
+                        $customerPhone = null;
+                    }
+                } elseif ($requestedRoomId && !$bookingId) {
+                    $activeRoomBooking = $resolveActiveRoomBooking($requestedRoomId);
+                    $bookingId = $activeRoomBooking?->id;
+                }
+            }
+
+            if (!$isGenerateOnly && $billingType === 'Charged to Room Folio' && !$roomId) {
                 return response()->json([
                     'success' => false,
                     'message' => "Cannot attach bill to Room Folio because no room was linked to this table! Please choose Cash or UPI.",
                 ], 422);
             }
 
-            // Consolidate all items across all active KOTs
             $consolidatedMap = [];
             $subtotal = 0;
 
-            foreach ($activeKots as $k) {
-                foreach ($k->items as $it) {
+            $sources = collect();
+            if ($existingGenBill) {
+                $sources->push($existingGenBill);
+            }
+            foreach ($activeKots as $ak) {
+                $sources->push($ak);
+            }
+
+            foreach ($sources as $srcOrder) {
+                foreach ($srcOrder->items as $it) {
                     $lineTotal = (float) $it->line_total;
                     $subtotal += $lineTotal;
 
@@ -1237,12 +1359,23 @@ class PosController extends Controller
 
             $consolidatedItems = array_values($consolidatedMap);
 
-            // Taxes and Food Advance impact
             $room = $roomId ? Room::find($roomId) : null;
-            $booking = $bookingId ? Booking::find($bookingId) : null;
-            $billingType = $validated['billing_type'];
+            $booking = $bookingId ? Booking::with(['guest', 'company', 'primaryBooking.company'])->find($bookingId) : null;
 
-            // Privilege / Food Discount calculation
+            $reqCompanyId = $request->has('company_id')
+                ? ($request->filled('company_id') ? (int)$request->input('company_id') : null)
+                : ($roomOverridden ? null : ($existingGenBill?->company_id ?: ($allKots->first(fn($k) => !empty($k->company_id))?->company_id)));
+            $companyObj = $reqCompanyId ? \App\Models\Company::find($reqCompanyId) : ($booking?->company ?? $booking?->primaryBooking?->company);
+            $companyId = $companyObj?->id ?? $reqCompanyId;
+            $companyName = $companyObj?->name ?? ($roomOverridden ? null : ($existingGenBill?->company_name ?: ($allKots->first(fn($k) => !empty($k->company_name))?->company_name)));
+
+            $customerGstin = $this->resolvePosGstin(
+                $validated['customer_gstin'] ?? $request->input('customer_gstin'),
+                $companyObj,
+                $booking,
+                $roomOverridden ? null : ($existingGenBill ?? $firstKot)
+            );
+
             $subtotal = round($subtotal);
             $foodDiscType = null;
             $foodDiscVal = 0.0;
@@ -1251,7 +1384,9 @@ class PosController extends Controller
             $privCardNo = $hasPosPrivilege ? (trim((string)$request->input('privilege_card_no', '')) ?: null) : null;
             $posFoodDiscVal = (float)$request->input('food_discount_value', 0);
 
-            $kotWithPriv = $activeKots->first(fn($k) => !empty($k->privilege_card_no) || (float)$k->discount_amount > 0);
+            $kotWithPriv = $existingGenBill && ((float)$existingGenBill->discount_amount > 0 || !empty($existingGenBill->privilege_card_no))
+                ? $existingGenBill
+                : $allKots->first(fn($k) => !empty($k->privilege_card_no) || (float)$k->discount_amount > 0);
             if (!$privCardNo && $kotWithPriv?->privilege_card_no) {
                 $privCardNo = $kotWithPriv->privilege_card_no;
             }
@@ -1259,11 +1394,7 @@ class PosController extends Controller
             if ($posFoodDiscVal > 0) {
                 $foodDiscType = $request->input('food_discount_type', 'percentage') === 'amount' ? 'amount' : 'percentage';
                 $foodDiscVal = $posFoodDiscVal;
-                if ($foodDiscType === 'amount') {
-                    $discountAmount = min($subtotal, round($foodDiscVal));
-                } else {
-                    $discountAmount = round($subtotal * ($foodDiscVal / 100));
-                }
+                $discountAmount = ($foodDiscType === 'amount') ? min($subtotal, round($foodDiscVal)) : round($subtotal * ($foodDiscVal / 100));
             } elseif ($kotWithPriv && (float)$kotWithPriv->discount_amount > 0) {
                 $foodDiscType = $kotWithPriv->discount_type ?: 'percentage';
                 if ($foodDiscType === 'amount') {
@@ -1282,18 +1413,11 @@ class PosController extends Controller
                     $foodDiscType = $comp->food_discount ?? 'percentage';
                     $foodDiscVal = (float)($comp->food_value ?? 0);
                 }
-
                 if ($foodDiscVal > 0) {
-                    // For Room Folio charges or room-attached KOTs, corporate food discount is evaluated on the OVERALL food total
-                    // at Room Folio / Settlement so that solid fixed amounts are applied only once across the stay.
-                    if (!empty($room) || !empty($validated['room_id']) || $billingType === 'Charged to Room Folio') {
+                    if (!$roomOverridden && (!empty($room) || $billingType === 'Charged to Room Folio')) {
                         $discountAmount = 0.0;
                     } else {
-                        if ($foodDiscType === 'amount') {
-                            $discountAmount = min($subtotal, round($foodDiscVal));
-                        } else {
-                            $discountAmount = round($subtotal * ($foodDiscVal / 100));
-                        }
+                        $discountAmount = ($foodDiscType === 'amount') ? min($subtotal, round($foodDiscVal)) : round($subtotal * ($foodDiscVal / 100));
                     }
                 }
             }
@@ -1308,7 +1432,7 @@ class PosController extends Controller
             $advanceCoveredAmount = 0.00;
             $folioChargedAmount = $grossTotal;
 
-            if ($validated['billing_type'] === 'Charged to Room Folio' && $booking) {
+            if (!$isGenerateOnly && $billingType === 'Charged to Room Folio' && $booking) {
                 $foodAdvImpact = FoodAdvanceService::calculateOrderImpact($booking, $taxableSubtotal);
                 if ($foodAdvImpact && $foodAdvImpact['has_food_advance']) {
                     $taxRate = $foodAdvImpact['gst_rate'];
@@ -1319,49 +1443,47 @@ class PosController extends Controller
                 }
             }
 
-            // Universal Food Discount (applied on overall bill after GST)
             $uniDiscType = null;
             $uniDiscVal = (float) $request->input('universal_discount_value', 0);
+            if ($uniDiscVal <= 0 && $existingGenBill && (float)$existingGenBill->universal_discount_amount > 0) {
+                $uniDiscType = $existingGenBill->universal_discount_type ?: 'percentage';
+                $uniDiscVal = (float)$existingGenBill->universal_discount_value;
+            }
             $uniDiscAmount = 0.0;
             if ($uniDiscVal > 0 && $grossTotal > 0) {
-                $uniDiscType = $request->input('universal_discount_type', 'percentage') === 'amount' ? 'amount' : 'percentage';
-                if ($uniDiscType === 'amount') {
-                    $uniDiscAmount = min($grossTotal, round($uniDiscVal));
-                } else {
-                    $uniDiscAmount = min($grossTotal, round($grossTotal * ($uniDiscVal / 100)));
-                }
+                $uniDiscType = ($uniDiscType ?: ($request->input('universal_discount_type', 'percentage') === 'amount' ? 'amount' : 'percentage'));
+                $uniDiscAmount = ($uniDiscType === 'amount') ? min($grossTotal, round($uniDiscVal)) : min($grossTotal, round($grossTotal * ($uniDiscVal / 100)));
             }
 
             $totalAmount = max(0, round($grossTotal - $uniDiscAmount));
             $folioChargedAmount = max(0, round($folioChargedAmount - $uniDiscAmount));
 
-            // Master Bill Number: POS-YYYYMMDD-XXXX
-            $billSuffix = ($orderType === 'Room Dining') ? 'RMF' : 'RF';
-            $billNumber = $this->generateUniqueBillNumber($billSuffix);
+            $billSuffix = ($orderType === 'Room Dining' || !empty($roomId)) ? 'RMF' : 'RF';
+            $billNumber = $existingGenBill ? $existingGenBill->order_number : $this->generateUniqueBillNumber($billSuffix);
 
-            $paymentStatus = match ($validated['billing_type']) {
-                'Charged to Room Folio' => 'Charged to Room Folio',
-                'Cash Paid', 'Digital UPI / Card Paid' => 'Paid',
-                default => 'Pending',
-            };
-
-            // Synchronize with room_service_orders if room & booking exist
-            $roomServiceOrderId = null;
-            if ($room && $booking) {
-                $rsOrderNumber = $billNumber;
-
-                $rsPaymentStatus = match ($validated['billing_type']) {
+            $paymentStatus = $isGenerateOnly
+                ? 'Pending'
+                : match ($billingType) {
                     'Charged to Room Folio' => 'Charged to Room Folio',
-                    'Cash Paid' => 'Paid via Cash',
-                    'Digital UPI / Card Paid' => 'Paid via UPI/Card',
+                    'Pending Settlement' => 'Pending',
                     default => 'Paid',
                 };
+            $orderStatus = $isGenerateOnly ? 'Bill Generated' : 'Completed';
 
-                $rsOrderStatus = ($validated['billing_type'] === 'Charged to Room Folio') ? 'Delivered' : 'Completed';
+            $roomServiceOrderId = $existingGenBill?->room_service_order_id;
+            if (!$isGenerateOnly && $room && $booking) {
+                $rsOrderNumber = $billNumber;
+                $rsPaymentStatus = match ($billingType) {
+                    'Charged to Room Folio' => 'Charged to Room Folio',
+                    'Cash Paid', 'Cash' => 'Paid via Cash',
+                    'Digital UPI / Card Paid' => 'Paid via UPI/Card',
+                    default => 'Paid via ' . $billingType,
+                };
+                $rsOrderStatus = ($billingType === 'Charged to Room Folio') ? 'Delivered' : 'Completed';
 
-                $instructionsNote = ($validated['billing_type'] === 'Charged to Room Folio')
-                    ? 'POS Dine-in Final Bill (Folio - ' . $activeKots->count() . ' KOTs Combined): '
-                    : 'POS Dine-in Final Bill (' . $validated['billing_type'] . ' - Settled on Spot): ';
+                $instructionsNote = ($billingType === 'Charged to Room Folio')
+                    ? 'POS Dine-in Final Bill (Folio - ' . $allKots->count() . ' KOTs Combined): '
+                    : 'POS Dine-in Final Bill (' . $billingType . ' - Settled on Spot): ';
                 $instructionsNote .= '[' . $finalTableString . '] ' . ($validated['special_instructions'] ?? 'None');
 
                 if ($discountAmount > 0) {
@@ -1372,7 +1494,6 @@ class PosController extends Controller
                     $uLabel = ($uniDiscType === 'amount') ? '₹' . number_format($uniDiscVal, 2) : $uniDiscVal . '%';
                     $instructionsNote .= " [Universal Discount: {$uLabel} (-₹" . number_format($uniDiscAmount, 2) . ")]";
                 }
-
                 if ($foodAdvImpact && $foodAdvImpact['has_food_advance']) {
                     if ($foodAdvImpact['excess_amount'] > 0) {
                         $instructionsNote .= " [Food Advance: ₹" . number_format($advanceCoveredAmount, 2) . " cut | Excess: ₹" . number_format($foodAdvImpact['excess_amount'], 2) . " + CGST 2.5% + SGST 2.5% = ₹" . number_format($folioChargedAmount, 2) . " Folio Due]";
@@ -1388,7 +1509,7 @@ class PosController extends Controller
                     'guest_name' => $customerName,
                     'room_number' => $roomNumber,
                     'table_number' => $finalTableString,
-                    'customer_gstin' => $validated['customer_gstin'] ?? $request->input('customer_gstin') ?? null,
+                    'customer_gstin' => $customerGstin,
                     'privilege_card_no' => $privCardNo,
                     'subtotal' => $subtotal,
                     'discount_type' => $discountAmount > 0 ? $foodDiscType : null,
@@ -1420,13 +1541,7 @@ class PosController extends Controller
                 $roomServiceOrderId = $rsOrder->id;
             }
 
-            $reqCompanyId = $request->input('company_id') ? (int)$request->input('company_id') : ($activeKots->first(fn($k) => !empty($k->company_id))?->company_id);
-            $companyObj = $reqCompanyId ? \App\Models\Company::find($reqCompanyId) : ($booking?->company ?? $booking?->primaryBooking?->company);
-            $companyId = $companyObj?->id ?? $reqCompanyId;
-            $companyName = $companyObj?->name ?? ($activeKots->first(fn($k) => !empty($k->company_name))?->company_name);
-
-            // Create Master Final Bill PosOrder
-            $masterBill = PosOrder::create([
+            $billAttributes = [
                 'order_number' => $billNumber,
                 'order_type' => $orderType,
                 'is_kot' => false,
@@ -1453,57 +1568,88 @@ class PosController extends Controller
                 'tax_percentage' => $taxRate,
                 'tax_amount' => $taxAmount,
                 'total_amount' => $totalAmount,
-                'billing_type' => $validated['billing_type'],
+                'billing_type' => $billingType,
                 'payment_status' => $paymentStatus,
-                'status' => 'Completed',
+                'status' => $orderStatus,
                 'server_name' => 'Debashis Roy (Cashier)',
-                'special_instructions' => $validated['special_instructions'] ?? ("Consolidated bill for {$activeKots->count()} KOTs"),
+                'special_instructions' => $validated['special_instructions'] ?? ("Consolidated bill for {$allKots->count()} KOTs"),
                 'room_service_order_id' => $roomServiceOrderId,
-            ]);
+            ];
 
-            // Save consolidated line items
-            foreach ($consolidatedItems as $ci) {
-                PosOrderItem::create([
-                    'pos_order_id' => $masterBill->id,
-                    'pos_item_id' => $ci['pos_item_id'] ?? null,
-                    'item_name' => $ci['name'],
-                    'unit_price' => $ci['price'],
-                    'quantity' => $ci['quantity'],
-                    'line_total' => $ci['line_total'],
-                    'instructions' => $ci['instructions'] ?? null,
-                ]);
+            if ($existingGenBill) {
+                $existingGenBill->update($billAttributes);
+                if ($activeKots->isNotEmpty()) {
+                    $existingGenBill->items()->delete();
+                    foreach ($consolidatedItems as $ci) {
+                        PosOrderItem::create([
+                            'pos_order_id' => $existingGenBill->id,
+                            'pos_item_id' => $ci['pos_item_id'] ?? null,
+                            'item_name' => $ci['name'],
+                            'unit_price' => $ci['price'],
+                            'quantity' => $ci['quantity'],
+                            'line_total' => $ci['line_total'],
+                            'instructions' => $ci['instructions'] ?? null,
+                        ]);
+                    }
+                }
+                $masterBill = $existingGenBill->fresh();
+            } else {
+                $masterBill = PosOrder::create($billAttributes);
+                foreach ($consolidatedItems as $ci) {
+                    PosOrderItem::create([
+                        'pos_order_id' => $masterBill->id,
+                        'pos_item_id' => $ci['pos_item_id'] ?? null,
+                        'item_name' => $ci['name'],
+                        'unit_price' => $ci['price'],
+                        'quantity' => $ci['quantity'],
+                        'line_total' => $ci['line_total'],
+                        'instructions' => $ci['instructions'] ?? null,
+                    ]);
+                }
             }
 
-            // Mark all active KOTs as settled and linked to this Master Bill
             foreach ($activeKots as $kot) {
                 $kot->update([
                     'parent_order_id' => $masterBill->id,
+                    'payment_status' => $isGenerateOnly ? 'Billed' : 'Settled',
+                    'status' => 'Completed',
+                ]);
+            }
+            if (!$isGenerateOnly && $existingGenBill) {
+                PosOrder::where('parent_order_id', $masterBill->id)->update([
                     'payment_status' => 'Settled',
                     'status' => 'Completed',
                 ]);
             }
 
-            // Free table: set status to available
-            $table->update(['status' => 'available']);
+            if (!$isGenerateOnly) {
+                $table->update(['status' => 'available']);
+            } elseif ($table->status !== 'booked') {
+                $table->update(['status' => 'booked']);
+            }
 
-            $masterBill->load(['items', 'room', 'booking.guest', 'tableManage', 'kotOrders']);
+            $masterBill->load(['items', 'room', 'booking.guest', 'booking.company', 'tableManage', 'kotOrders']);
+            $masterBill->company_gstin = $customerGstin;
 
-            $successMsg = '';
-            if ($validated['billing_type'] === 'Charged to Room Folio') {
-                $successMsg = "Table {$table->table_number} Bill of ₹" . number_format($totalAmount, 2) . " successfully posted to Room {$roomNumber} Folio! Table is now Available.";
+            if ($isGenerateOnly) {
+                $successMsg = "Bill {$billNumber} (₹" . number_format($totalAmount, 2) . ") generated for {$table->table_number}. Pending Settlement.";
+            } elseif ($billingType === 'Charged to Room Folio') {
+                $successMsg = "Table {$table->table_number} Bill ({$billNumber}) of ₹" . number_format($totalAmount, 2) . " successfully posted to Room {$roomNumber} Folio! Table is now Available.";
             } else {
                 $successMsg = $room
-                    ? "Table {$table->table_number} Bill of ₹" . number_format($totalAmount, 2) . " settled via {$validated['billing_type']} and recorded under Room {$roomNumber}! Table is now Available."
-                    : "Table {$table->table_number} Bill of ₹" . number_format($totalAmount, 2) . " successfully settled via {$validated['billing_type']}! Table is now Available.";
+                    ? "Table {$table->table_number} Bill ({$billNumber}) of ₹" . number_format($totalAmount, 2) . " settled via {$billingType} and recorded under Room {$roomNumber}! Table is now Available."
+                    : "Table {$table->table_number} Bill ({$billNumber}) of ₹" . number_format($totalAmount, 2) . " successfully settled via {$billingType}! Table is now Available.";
             }
 
             return response()->json([
                 'success' => true,
+                'is_billed_only' => $isGenerateOnly,
                 'message' => $successMsg,
                 'bill' => $masterBill,
-                'table' => $table,
-                'kots_count' => $activeKots->count(),
+                'table' => $table->fresh(),
+                'kots_count' => $allKots->count(),
                 'tableSessions' => $this->buildTableSessionsMap(),
+                'roomSessions' => $this->buildRoomSessionsMap(),
             ]);
         });
     }
@@ -1514,6 +1660,8 @@ class PosController extends Controller
     public function getOrderDetails(PosOrder $order)
     {
         $order->load(['items', 'room', 'booking.guest', 'booking.company', 'tableManage', 'kotOrders.items']);
+        $compObj = $order->company_id ? \App\Models\Company::find($order->company_id) : ($order->booking?->company ?? null);
+        $order->company_gstin = $this->resolvePosGstin($order->customer_gstin, $compObj, $order->booking, $order);
         return response()->json([
             'success' => true,
             'order' => $order,
@@ -1735,29 +1883,51 @@ class PosController extends Controller
 
         if ($allTables === null) {
             $allTables = TableManage::with(['activeKots' => function ($q) {
-                $q->with(['items', 'room', 'booking.guest'])->orderBy('id', 'asc');
+                $q->with(['items', 'room', 'booking.guest', 'booking.company', 'booking.primaryBooking.company'])->orderBy('id', 'asc');
             }])->orderBy('id', 'asc')->get();
         }
+
+        $generatedBillsByTable = PosOrder::where('is_kot', false)
+            ->where('status', 'Bill Generated')
+            ->where('payment_status', 'Pending')
+            ->whereNotNull('table_id')
+            ->with(['items', 'room', 'booking.guest', 'booking.company', 'booking.primaryBooking.company', 'kotOrders.items'])
+            ->latest('id')
+            ->get()
+            ->groupBy('table_id');
 
         $tableSessions = [];
         foreach ($allTables as $tbl) {
             $kots = $tbl->activeKots;
-            if ($kots->isNotEmpty()) {
-                $firstKot = $kots->first();
+            $genBill = ($generatedBillsByTable[$tbl->id] ?? collect())->first();
+            if ($kots->isNotEmpty() || $genBill !== null) {
+                $displayKots = $genBill
+                    ? $genBill->kotOrders->concat($kots)->unique('id')->values()
+                    : $kots;
+                $firstKot = $displayKots->first() ?? $genBill;
+
                 $allItems = collect();
                 $consolidatedMap = [];
                 $subtotal = 0;
 
+                $itemSources = collect();
+                if ($genBill) {
+                    $itemSources->push($genBill);
+                }
                 foreach ($kots as $k) {
-                    foreach ($k->items as $it) {
+                    $itemSources->push($k);
+                }
+
+                foreach ($itemSources as $src) {
+                    foreach ($src->items as $it) {
                         $lineTotal = (float) $it->line_total;
                         $subtotal += $lineTotal;
 
                         $allItems->push([
                             'id' => $it->id,
                             'pos_item_id' => $it->pos_item_id,
-                            'kot_id' => $k->id,
-                            'kot_number' => $k->order_number,
+                            'kot_id' => $src->id,
+                            'kot_number' => $src->order_number,
                             'item_name' => $it->item_name,
                             'unit_price' => (float)$it->unit_price,
                             'quantity' => (int)$it->quantity,
@@ -1796,13 +1966,9 @@ class PosController extends Controller
                     }
                     if ($foodDiscVal > 0) {
                         if (!empty($firstKot->room_id)) {
-                            $discountAmount = 0.0; // Applied comprehensively at Room Folio / Settlement
+                            $discountAmount = 0.0;
                         } else {
-                            if ($foodDiscType === 'amount') {
-                                $discountAmount = min($subtotal, $foodDiscVal);
-                            } else {
-                                $discountAmount = round($subtotal * ($foodDiscVal / 100), 2);
-                            }
+                            $discountAmount = ($foodDiscType === 'amount') ? min($subtotal, $foodDiscVal) : round($subtotal * ($foodDiscVal / 100), 2);
                         }
                     }
                 }
@@ -1812,7 +1978,9 @@ class PosController extends Controller
                 $taxAmount = round($taxableSubtotal * ($defaultGstPos / 100));
                 $totalAmount = round($taxableSubtotal + $taxAmount);
 
-                $kotPriv = $kots->first(fn($k) => !empty($k->privilege_card_no) || (float)$k->discount_amount > 0);
+                $kotPriv = $genBill && ((float)$genBill->discount_amount > 0 || !empty($genBill->privilege_card_no))
+                    ? $genBill
+                    : $displayKots->first(fn($k) => !empty($k->privilege_card_no) || (float)$k->discount_amount > 0);
                 if ($kotPriv && (float)$kotPriv->discount_amount > 0) {
                     $foodDiscType = $kotPriv->discount_type ?: 'percentage';
                     $foodDiscVal = $foodDiscType === 'amount' ? (float)$kotPriv->discount_amount : (float)$kotPriv->discount_percentage;
@@ -1826,6 +1994,10 @@ class PosController extends Controller
                 $elapsedMins = $firstCreated ? max(0, (int)$firstCreated->diffInMinutes(now())) : 0;
                 $elapsedHm = sprintf('%d:%02d', intdiv($elapsedMins, 60), $elapsedMins % 60);
 
+                $compId = $genBill?->company_id ?: ($displayKots->first(fn($k) => !empty($k->company_id))?->company_id);
+                $compObj = $compId ? \App\Models\Company::find($compId) : ($booking?->company ?? $booking?->primaryBooking?->company);
+                $resolvedGstin = $this->resolvePosGstin($genBill?->customer_gstin, $compObj, $booking, $firstKot);
+
                 $tableSessions[$tbl->id] = [
                     'table_id' => $tbl->id,
                     'table_number' => $tbl->table_number,
@@ -1834,14 +2006,19 @@ class PosController extends Controller
                     'room_id' => $firstKot->room_id,
                     'room_number' => $firstKot->room_number,
                     'booking_id' => $firstKot->booking_id,
+                    'company_id' => $compObj?->id ?? $compId,
+                    'company_name' => $compObj?->name ?? ($genBill?->company_name ?: null),
                     'customer_name' => $firstKot->customer_name,
                     'customer_phone' => $firstKot->customer_phone,
-                    'customer_gstin' => $firstKot->customer_gstin,
+                    'customer_gstin' => $resolvedGstin,
                     'privilege_card_no' => $kotPriv?->privilege_card_no,
+                    'is_billed' => $genBill !== null,
+                    'generated_bill_id' => $genBill?->id,
+                    'generated_bill_number' => $genBill?->order_number,
                     'first_kot_at' => $firstCreated?->toIso8601String(),
                     'elapsed_hm' => $elapsedHm,
-                    'kots_count' => $kots->count(),
-                    'kots' => $kots->map(function ($k) {
+                    'kots_count' => $displayKots->count(),
+                    'kots' => $displayKots->map(function ($k) {
                         return [
                             'id' => $k->id,
                             'order_number' => $k->order_number,
@@ -1898,24 +2075,51 @@ class PosController extends Controller
             ->get()
             ->groupBy('room_id');
 
+        $genRoomBills = PosOrder::where('order_type', 'Room Dining')
+            ->where('is_kot', false)
+            ->where('status', 'Bill Generated')
+            ->where('payment_status', 'Pending')
+            ->whereNotNull('room_id')
+            ->with(['items', 'room', 'booking.guest', 'booking.company', 'booking.primaryBooking.company', 'kotOrders.items'])
+            ->latest('id')
+            ->get()
+            ->groupBy('room_id');
+
+        $allRoomIds = $activeRoomKots->keys()->merge($genRoomBills->keys())->unique();
+
         $roomSessions = [];
-        foreach ($activeRoomKots as $roomId => $kots) {
-            if ($kots->isEmpty()) continue;
-            $firstKot = $kots->first();
+        foreach ($allRoomIds as $roomId) {
+            $kots = $activeRoomKots[$roomId] ?? collect();
+            $genBill = ($genRoomBills[$roomId] ?? collect())->first();
+            if ($kots->isEmpty() && $genBill === null) continue;
+
+            $displayKots = $genBill
+                ? $genBill->kotOrders->concat($kots)->unique('id')->values()
+                : $kots;
+            $firstKot = $displayKots->first() ?? $genBill;
+
             $allItems = collect();
             $consolidatedMap = [];
             $subtotal = 0;
 
+            $itemSources = collect();
+            if ($genBill) {
+                $itemSources->push($genBill);
+            }
             foreach ($kots as $k) {
-                foreach ($k->items as $it) {
+                $itemSources->push($k);
+            }
+
+            foreach ($itemSources as $src) {
+                foreach ($src->items as $it) {
                     $lineTotal = (float) $it->line_total;
                     $subtotal += $lineTotal;
 
                     $allItems->push([
                         'id' => $it->id,
                         'pos_item_id' => $it->pos_item_id,
-                        'kot_id' => $k->id,
-                        'kot_number' => $k->order_number,
+                        'kot_id' => $src->id,
+                        'kot_number' => $src->order_number,
                         'item_name' => $it->item_name,
                         'unit_price' => (float) $it->unit_price,
                         'quantity' => (int) $it->quantity,
@@ -1940,7 +2144,9 @@ class PosController extends Controller
             }
 
             $subtotal = round($subtotal);
-            $kotPriv = $kots->first(fn($k) => !empty($k->privilege_card_no) || (float) $k->discount_amount > 0);
+            $kotPriv = $genBill && ((float)$genBill->discount_amount > 0 || !empty($genBill->privilege_card_no))
+                ? $genBill
+                : $displayKots->first(fn($k) => !empty($k->privilege_card_no) || (float) $k->discount_amount > 0);
             $foodDiscType = null;
             $foodDiscVal = 0.0;
             $discountAmount = 0.0;
@@ -1954,16 +2160,26 @@ class PosController extends Controller
             $taxAmount = round($taxable * ($defaultGstPos / 100));
             $totalAmount = round($taxable + $taxAmount);
 
+            $booking = $firstKot->booking;
+            $compId = $genBill?->company_id ?: ($displayKots->first(fn($k) => !empty($k->company_id))?->company_id);
+            $compObj = $compId ? \App\Models\Company::find($compId) : ($booking?->company ?? $booking?->primaryBooking?->company);
+            $resolvedGstin = $this->resolvePosGstin($genBill?->customer_gstin, $compObj, $booking, $firstKot);
+
             $roomSessions[$roomId] = [
                 'room_id' => (int) $roomId,
                 'room_number' => $firstKot->room_number ?: ($firstKot->room?->room_number ?? ''),
                 'booking_id' => $firstKot->booking_id,
+                'company_id' => $compObj?->id ?? $compId,
+                'company_name' => $compObj?->name ?? ($genBill?->company_name ?: null),
                 'customer_name' => $firstKot->customer_name,
                 'customer_phone' => $firstKot->customer_phone,
-                'customer_gstin' => $firstKot->customer_gstin,
+                'customer_gstin' => $resolvedGstin,
                 'privilege_card_no' => $kotPriv?->privilege_card_no,
-                'kots_count' => $kots->count(),
-                'kots' => $kots->map(function ($k) {
+                'is_billed' => $genBill !== null,
+                'generated_bill_id' => $genBill?->id,
+                'generated_bill_number' => $genBill?->order_number,
+                'kots_count' => $displayKots->count(),
+                'kots' => $displayKots->map(function ($k) {
                     return [
                         'id' => $k->id,
                         'order_number' => $k->order_number,
@@ -2013,19 +2229,36 @@ class PosController extends Controller
     }
 
     /**
-     * Generate a single consolidated RMF Bill for all running KOTs in a Room
+     * Generate OR Settle a single consolidated RMF Bill for all running KOTs in a Room
      */
     public function settleRoomBill(Request $request, Room $room)
     {
         $validated = $request->validate([
-            'billing_type' => 'nullable|in:Charged to Room Folio,Cash Paid,Digital UPI / Card Paid',
+            'action' => 'nullable|in:generate_bill,settle',
+            'billing_type' => ['nullable', Rule::in($this->allowedBillingTypes())],
+            'room_id' => 'nullable|integer|exists:rooms,id',
+            'room_id' => 'nullable|integer|exists:rooms,id',
             'customer_gstin' => 'nullable|string|max:30',
             'special_instructions' => 'nullable|string|max:500',
         ]);
 
-        $billingType = $validated['billing_type'] ?? 'Charged to Room Folio';
+        $action = $validated['action'] ?? 'settle';
+        $isGenerateOnly = ($action === 'generate_bill');
+        $billingType = $validated['billing_type'] ?? ($isGenerateOnly ? 'Pending Settlement' : 'Charged to Room Folio');
+        if (!$isGenerateOnly && $billingType === 'Pending Settlement') {
+            $billingType = 'Charged to Room Folio';
+        }
 
-        return DB::transaction(function () use ($validated, $billingType, $room, $request) {
+        return DB::transaction(function () use ($validated, $billingType, $isGenerateOnly, $room, $request) {
+            $existingGenBill = PosOrder::where('room_id', $room->id)
+                ->where('order_type', 'Room Dining')
+                ->where('is_kot', false)
+                ->where('status', 'Bill Generated')
+                ->where('payment_status', 'Pending')
+                ->with(['items', 'room', 'booking.guest', 'booking.company', 'booking.primaryBooking.company', 'kotOrders.items'])
+                ->latest('id')
+                ->first();
+
             $activeKots = PosOrder::where('room_id', $room->id)
                 ->where('order_type', 'Room Dining')
                 ->where('is_kot', true)
@@ -2036,25 +2269,51 @@ class PosController extends Controller
                 ->orderBy('id', 'asc')
                 ->get();
 
-            if ($activeKots->isEmpty()) {
+            if ($activeKots->isEmpty() && !$existingGenBill) {
                 return response()->json([
                     'success' => false,
                     'message' => "No active running KOTs found for Room {$room->room_number}.",
                 ], 422);
             }
 
-            $firstKot = $activeKots->first();
+            $allKots = $existingGenBill
+                ? $existingGenBill->kotOrders->concat($activeKots)->unique('id')->values()
+                : $activeKots;
+            $firstKot = $allKots->first() ?? $existingGenBill;
+
             $bookingId = $firstKot->booking_id;
             $booking = $bookingId ? Booking::with(['guest', 'company', 'primaryBooking.company'])->find($bookingId) : null;
             $customerName = $firstKot->customer_name ?: ($booking?->primaryBooking?->guest?->guest_name ?? $booking?->guest?->guest_name ?? 'Room Guest');
             $customerPhone = $firstKot->customer_phone ?: ($booking?->guest?->mobile ?? null);
-            $customerGstin = $validated['customer_gstin'] ?? $request->input('customer_gstin') ?? $firstKot->customer_gstin ?? null;
             $roomNumber = $room->room_number;
+
+            $reqCompanyId = $request->input('company_id')
+                ? (int)$request->input('company_id')
+                : ($existingGenBill?->company_id ?: ($allKots->first(fn($k) => !empty($k->company_id))?->company_id));
+            $companyObj = $reqCompanyId ? \App\Models\Company::find($reqCompanyId) : ($booking?->company ?? $booking?->primaryBooking?->company);
+            $companyId = $companyObj?->id ?? $reqCompanyId;
+            $companyName = $companyObj?->name ?? ($existingGenBill?->company_name ?: ($allKots->first(fn($k) => !empty($k->company_name))?->company_name));
+
+            $customerGstin = $this->resolvePosGstin(
+                $validated['customer_gstin'] ?? $request->input('customer_gstin'),
+                $companyObj,
+                $booking,
+                $existingGenBill ?? $firstKot
+            );
 
             $consolidatedMap = [];
             $subtotal = 0;
-            foreach ($activeKots as $k) {
-                foreach ($k->items as $it) {
+
+            $sources = collect();
+            if ($existingGenBill) {
+                $sources->push($existingGenBill);
+            }
+            foreach ($activeKots as $ak) {
+                $sources->push($ak);
+            }
+
+            foreach ($sources as $srcOrder) {
+                foreach ($srcOrder->items as $it) {
                     $lineTotal = (float) $it->line_total;
                     $subtotal += $lineTotal;
                     $key = $it->item_name . '_' . (float) $it->unit_price;
@@ -2076,7 +2335,6 @@ class PosController extends Controller
             $consolidatedItems = array_values($consolidatedMap);
             $subtotal = round($subtotal);
 
-            // Privilege / Food Discount
             $foodDiscType = null;
             $foodDiscVal = 0.0;
             $discountAmount = 0.0;
@@ -2084,7 +2342,9 @@ class PosController extends Controller
             $privCardNo = $hasPosPrivilege ? (trim((string) $request->input('privilege_card_no', '')) ?: null) : null;
             $posFoodDiscVal = (float) $request->input('food_discount_value', 0);
 
-            $kotWithPriv = $activeKots->first(fn($k) => !empty($k->privilege_card_no) || (float) $k->discount_amount > 0);
+            $kotWithPriv = $existingGenBill && ((float)$existingGenBill->discount_amount > 0 || !empty($existingGenBill->privilege_card_no))
+                ? $existingGenBill
+                : $allKots->first(fn($k) => !empty($k->privilege_card_no) || (float) $k->discount_amount > 0);
             if (!$privCardNo && $kotWithPriv?->privilege_card_no) {
                 $privCardNo = $kotWithPriv->privilege_card_no;
             }
@@ -2121,7 +2381,7 @@ class PosController extends Controller
             $advanceCoveredAmount = 0.00;
             $folioChargedAmount = $grossTotal;
 
-            if ($billingType === 'Charged to Room Folio' && $booking) {
+            if (!$isGenerateOnly && $billingType === 'Charged to Room Folio' && $booking) {
                 $foodAdvImpact = FoodAdvanceService::calculateOrderImpact($booking, $taxableSubtotal);
                 if ($foodAdvImpact && $foodAdvImpact['has_food_advance']) {
                     $taxRate = $foodAdvImpact['gst_rate'];
@@ -2132,37 +2392,43 @@ class PosController extends Controller
                 }
             }
 
-            // Universal Food Discount (applied on overall bill after GST)
             $uniDiscType = null;
             $uniDiscVal = (float) $request->input('universal_discount_value', 0);
+            if ($uniDiscVal <= 0 && $existingGenBill && (float)$existingGenBill->universal_discount_amount > 0) {
+                $uniDiscType = $existingGenBill->universal_discount_type ?: 'percentage';
+                $uniDiscVal = (float)$existingGenBill->universal_discount_value;
+            }
             $uniDiscAmount = 0.0;
             if ($uniDiscVal > 0 && $grossTotal > 0) {
-                $uniDiscType = $request->input('universal_discount_type', 'percentage') === 'amount' ? 'amount' : 'percentage';
+                $uniDiscType = ($uniDiscType ?: ($request->input('universal_discount_type', 'percentage') === 'amount' ? 'amount' : 'percentage'));
                 $uniDiscAmount = ($uniDiscType === 'amount') ? min($grossTotal, round($uniDiscVal)) : min($grossTotal, round($grossTotal * ($uniDiscVal / 100)));
             }
 
             $totalAmount = max(0, round($grossTotal - $uniDiscAmount));
             $folioChargedAmount = max(0, round($folioChargedAmount - $uniDiscAmount));
 
-            $billNumber = $this->generateUniqueBillNumber('RMF');
-            $paymentStatus = match ($billingType) {
-                'Charged to Room Folio' => 'Charged to Room Folio',
-                'Cash Paid', 'Digital UPI / Card Paid' => 'Paid',
-                default => 'Pending',
-            };
+            $billNumber = $existingGenBill ? $existingGenBill->order_number : $this->generateUniqueBillNumber('RMF');
+            $paymentStatus = $isGenerateOnly
+                ? 'Pending'
+                : match ($billingType) {
+                    'Charged to Room Folio' => 'Charged to Room Folio',
+                    'Pending Settlement' => 'Pending',
+                    default => 'Paid',
+                };
+            $orderStatus = $isGenerateOnly ? 'Bill Generated' : 'Completed';
 
-            $roomServiceOrderId = null;
-            if ($booking) {
+            $roomServiceOrderId = $existingGenBill?->room_service_order_id;
+            if (!$isGenerateOnly && $booking) {
                 $rsOrderNumber = $billNumber;
                 $rsPaymentStatus = match ($billingType) {
                     'Charged to Room Folio' => 'Charged to Room Folio',
-                    'Cash Paid' => 'Paid via Cash',
+                    'Cash Paid', 'Cash' => 'Paid via Cash',
                     'Digital UPI / Card Paid' => 'Paid via UPI/Card',
-                    default => 'Paid',
+                    default => 'Paid via ' . $billingType,
                 };
                 $rsOrderStatus = ($billingType === 'Charged to Room Folio') ? 'Delivered' : 'Completed';
                 $instructionsNote = ($billingType === 'Charged to Room Folio')
-                    ? "POS Room Dining Final RMF Bill (Folio - {$activeKots->count()} KOTs Combined): "
+                    ? "POS Room Dining Final RMF Bill (Folio - {$allKots->count()} KOTs Combined): "
                     : "POS Room Dining Final RMF Bill ({$billingType} - Settled on Spot): ";
                 $instructionsNote .= "[Room {$roomNumber}] " . ($validated['special_instructions'] ?? 'None');
 
@@ -2221,12 +2487,7 @@ class PosController extends Controller
                 $roomServiceOrderId = $rsOrder->id;
             }
 
-            $reqCompanyId = $request->input('company_id') ? (int) $request->input('company_id') : ($activeKots->first(fn($k) => !empty($k->company_id))?->company_id);
-            $companyObj = $reqCompanyId ? \App\Models\Company::find($reqCompanyId) : ($booking?->company ?? $booking?->primaryBooking?->company);
-            $companyId = $companyObj?->id ?? $reqCompanyId;
-            $companyName = $companyObj?->name ?? ($activeKots->first(fn($k) => !empty($k->company_name))?->company_name);
-
-            $masterBill = PosOrder::create([
+            $billAttributes = [
                 'order_number' => $billNumber,
                 'order_type' => 'Room Dining',
                 'is_kot' => false,
@@ -2255,45 +2516,78 @@ class PosController extends Controller
                 'total_amount' => $totalAmount,
                 'billing_type' => $billingType,
                 'payment_status' => $paymentStatus,
-                'status' => 'Completed',
+                'status' => $orderStatus,
                 'server_name' => 'Debashis Roy (Cashier)',
-                'special_instructions' => $validated['special_instructions'] ?? ("Consolidated RMF bill for {$activeKots->count()} KOTs"),
+                'special_instructions' => $validated['special_instructions'] ?? ("Consolidated RMF bill for {$allKots->count()} KOTs"),
                 'room_service_order_id' => $roomServiceOrderId,
-            ]);
+            ];
 
-            foreach ($consolidatedItems as $ci) {
-                PosOrderItem::create([
-                    'pos_order_id' => $masterBill->id,
-                    'pos_item_id' => $ci['pos_item_id'] ?? null,
-                    'item_name' => $ci['name'],
-                    'unit_price' => $ci['price'],
-                    'quantity' => $ci['quantity'],
-                    'line_total' => $ci['line_total'],
-                    'instructions' => $ci['instructions'] ?? null,
-                ]);
+            if ($existingGenBill) {
+                $existingGenBill->update($billAttributes);
+                if ($activeKots->isNotEmpty()) {
+                    $existingGenBill->items()->delete();
+                    foreach ($consolidatedItems as $ci) {
+                        PosOrderItem::create([
+                            'pos_order_id' => $existingGenBill->id,
+                            'pos_item_id' => $ci['pos_item_id'] ?? null,
+                            'item_name' => $ci['name'],
+                            'unit_price' => $ci['price'],
+                            'quantity' => $ci['quantity'],
+                            'line_total' => $ci['line_total'],
+                            'instructions' => $ci['instructions'] ?? null,
+                        ]);
+                    }
+                }
+                $masterBill = $existingGenBill->fresh();
+            } else {
+                $masterBill = PosOrder::create($billAttributes);
+                foreach ($consolidatedItems as $ci) {
+                    PosOrderItem::create([
+                        'pos_order_id' => $masterBill->id,
+                        'pos_item_id' => $ci['pos_item_id'] ?? null,
+                        'item_name' => $ci['name'],
+                        'unit_price' => $ci['price'],
+                        'quantity' => $ci['quantity'],
+                        'line_total' => $ci['line_total'],
+                        'instructions' => $ci['instructions'] ?? null,
+                    ]);
+                }
             }
 
             foreach ($activeKots as $kot) {
                 $kot->update([
                     'parent_order_id' => $masterBill->id,
+                    'payment_status' => $isGenerateOnly ? 'Billed' : 'Settled',
+                    'status' => 'Completed',
+                ]);
+            }
+            if (!$isGenerateOnly && $existingGenBill) {
+                PosOrder::where('parent_order_id', $masterBill->id)->update([
                     'payment_status' => 'Settled',
                     'status' => 'Completed',
                 ]);
             }
 
-            $masterBill->load(['items', 'room', 'booking.guest', 'kotOrders']);
+            $masterBill->load(['items', 'room', 'booking.guest', 'booking.company', 'kotOrders']);
+            $masterBill->company_gstin = $customerGstin;
 
-            $successMsg = ($billingType === 'Charged to Room Folio')
-                ? "Room {$roomNumber} RMF Bill ({$billNumber}) of ₹" . number_format($totalAmount, 2) . " generated and posted to Room Folio!"
-                : "Room {$roomNumber} RMF Bill ({$billNumber}) of ₹" . number_format($totalAmount, 2) . " generated and settled via {$billingType}!";
+            if ($isGenerateOnly) {
+                $successMsg = "Room {$roomNumber} RMF Bill ({$billNumber}) of ₹" . number_format($totalAmount, 2) . " generated! Pending Settlement.";
+            } else {
+                $successMsg = ($billingType === 'Charged to Room Folio')
+                    ? "Room {$roomNumber} RMF Bill ({$billNumber}) of ₹" . number_format($totalAmount, 2) . " settled and posted to Room Folio!"
+                    : "Room {$roomNumber} RMF Bill ({$billNumber}) of ₹" . number_format($totalAmount, 2) . " settled via {$billingType}!";
+            }
 
             return response()->json([
                 'success' => true,
+                'is_billed_only' => $isGenerateOnly,
                 'message' => $successMsg,
                 'bill' => $masterBill,
                 'room' => $room,
-                'kots_count' => $activeKots->count(),
+                'kots_count' => $allKots->count(),
                 'roomSessions' => $this->buildRoomSessionsMap(),
+                'tableSessions' => $this->buildTableSessionsMap(),
             ]);
         });
     }

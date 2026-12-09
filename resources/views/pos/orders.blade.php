@@ -704,7 +704,8 @@
   function showKotModal(order, previewMode = 'both') {
     activeKotOrder = order;
     const createdAt = order.created_at ? new Date(order.created_at) : new Date();
-    const timeStr = createdAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const pad2 = n => String(n).padStart(2, '0');
+    const dateTimeStr = `${pad2(createdAt.getDate())}-${pad2(createdAt.getMonth() + 1)}-${createdAt.getFullYear()} ${createdAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
     
     let dest = order.order_type;
     if (order.order_type === 'Room Dining') {
@@ -755,25 +756,24 @@
 
     // Populate Guest Ticket
     document.getElementById('kot-guest-order-num').innerHTML = `<strong>${isKot ? 'KOT' : 'BILL'}: ${order.order_number || 'POS'}</strong>`;
-    document.getElementById('kot-guest-time').textContent = `Time: ${timeStr}`;
+    document.getElementById('kot-guest-time').textContent = `Date: ${dateTimeStr}`;
     document.getElementById('kot-guest-dest').textContent = dest;
     document.getElementById('kot-guest-name').textContent = guestName;
     document.getElementById('kot-guest-billing').textContent = billingType;
 
-    // Show/hide GSTIN
+    // Show/hide GSTIN (auto-fallback to company GSTIN if present)
     const gstinRow = document.getElementById('row-kot-guest-gstin');
     const gstinSpan = document.getElementById('kot-guest-gstin');
+    const resolvedGstin = order.customer_gstin || order.company_gstin || order.company?.gstin || order.booking?.company?.gstin || order.booking?.company_gst || '';
     if (gstinRow && gstinSpan) {
-      if (order.customer_gstin) {
+      if (resolvedGstin) {
         gstinRow.style.display = 'block';
-        gstinSpan.textContent = order.customer_gstin;
+        gstinSpan.textContent = resolvedGstin;
       } else {
         gstinRow.style.display = 'none';
       }
     }
 
-    const kotsRow = document.getElementById('row-kot-guest-kots');
-    const kotsListSpan = document.getElementById('kot-guest-kots-list');
     const primaryTableWrap = document.getElementById('kot-guest-primary-table-wrap');
     const foodItemsSec = document.getElementById('kot-guest-food-items-section');
     const foodItemsTbody = document.getElementById('kot-guest-food-items-tbody');
@@ -781,27 +781,6 @@
     const billItems = (Array.isArray(order.items) && order.items.length > 0)
       ? order.items
       : (Array.isArray(order.kot_orders) ? order.kot_orders.flatMap(k => k.items || []) : []);
-
-    if (!isKot) {
-      const kotsList = Array.isArray(order.kot_orders) && order.kot_orders.length > 0
-        ? order.kot_orders
-        : (order.kot_number ? [{ order_number: order.kot_number, kot_number: order.kot_number }] : []);
-      const kotNumbersCsv = kotsList
-        .map(k => k.kot_number || k.order_number)
-        .filter(Boolean)
-        .join(', ');
-
-      if (kotsRow && kotsListSpan) {
-        if (kotNumbersCsv) {
-          kotsListSpan.textContent = kotNumbersCsv;
-          kotsRow.style.display = 'block';
-        } else {
-          kotsRow.style.display = 'none';
-        }
-      }
-    } else if (kotsRow) {
-      kotsRow.style.display = 'none';
-    }
 
     const col1 = document.getElementById('kot-guest-col-1');
     const col2 = document.getElementById('kot-guest-col-2');
@@ -945,10 +924,11 @@
 
     // Populate Kitchen Ticket (Only quantities, no amount)
     document.getElementById('kot-kitchen-order-num').innerHTML = `<strong>${isKot ? 'KOT' : 'BILL'}: ${order.order_number || 'POS'}</strong>`;
-    document.getElementById('kot-kitchen-time').textContent = `Time: ${timeStr}`;
+    document.getElementById('kot-kitchen-time').textContent = `Date: ${dateTimeStr}`;
     document.getElementById('kot-kitchen-dest').textContent = dest;
     document.getElementById('kot-kitchen-name').textContent = guestName;
-    document.getElementById('kot-kitchen-billing').textContent = billingType;
+    const kbBillingEl = document.getElementById('kot-kitchen-billing');
+    if (kbBillingEl) kbBillingEl.textContent = billingType;
     document.getElementById('kot-kitchen-items-table').innerHTML = kitchenItemsHtml;
     document.getElementById('kot-kitchen-total-qty').textContent = totQty;
     document.getElementById('kot-kitchen-notes-line').textContent = notesStr;

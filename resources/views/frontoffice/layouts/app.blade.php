@@ -601,153 +601,6 @@
                   </div>
                 </div>
 
-                <!-- Company Specific Fields -->
-                <div id="section-company-fields" class="hidden p-4 bg-emerald-50/50 border border-dashed border-emerald-400 rounded-xl">
-                  <div class="mb-3">
-                    <label class="block text-[10px] font-black mb-1.5 text-emerald-700 uppercase tracking-wider"><i class="fa-solid fa-building"></i> Company Name</label>
-                    <select name="company_id" id="company-select" class="pms-input-field w-full border-emerald-400 font-bold" onchange="toggleNewCompany(this)">
-                      <option value="">-- Select Corporate Account --</option>
-                      @foreach($companies ?? \App\Models\Company::where('status', 'Active')->get() as $cmp)
-                        <option value="{{ $cmp->id }}"
-                                data-name="{{ $cmp->name }}"
-                                data-gstin="{{ $cmp->gstin ?? '' }}"
-                                data-phone="{{ $cmp->phone ?? '' }}"
-                                data-address="{{ $cmp->address ?? '' }}"
-                                data-discount-type="{{ $cmp->discount_type ?? 'percentage' }}"
-                                data-discount-value="{{ (float)($cmp->discount_value ?? 0) }}"
-                                data-food-discount="{{ $cmp->food_discount ?? 'percentage' }}"
-                                data-food-value="{{ (float)($cmp->food_value ?? 0) }}"
-                                data-meal-discounts="{{ json_encode($cmp->meal_discounts ?? []) }}">
-                          {{ $cmp->name }}{{ !empty($cmp->gstin) ? ' (' . $cmp->gstin . ')' : '' }}
-                        </option>
-                      @endforeach
-                      <option value="new" class="text-indigo-600 font-black">+ Register New Company</option>
-                    </select>
-                  </div>
-                  <!-- Selected Company Details Preview -->
-                  <div id="selected-company-details-card" class="hidden mb-3 p-3 bg-white border border-emerald-300 rounded-xl text-xs space-y-1.5 shadow-2xs">
-                    <div class="flex items-center justify-between gap-2 border-b border-emerald-100 pb-1.5">
-                      <span class="font-extrabold text-emerald-900 flex items-center gap-1.5">
-                        <i class="fa-solid fa-building text-emerald-600"></i>
-                        <span id="sel-comp-name">-</span>
-                      </span>
-                      <span id="sel-comp-disc-badge" class="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full"></span>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px] text-slate-600">
-                      <div><span class="font-bold text-slate-500">GSTIN:</span> <span id="sel-comp-gstin" class="font-mono font-bold text-slate-800">-</span></div>
-                      <div><span class="font-bold text-slate-500">Phone:</span> <span id="sel-comp-phone" class="font-mono font-semibold text-slate-800">-</span></div>
-                    </div>
-                    <div class="text-[11px] text-slate-600"><span class="font-bold text-slate-500">Address:</span> <span id="sel-comp-address">-</span></div>
-                  </div>
-                  <div id="new-company-details" class="hidden border-t border-emerald-200 pt-3">
-                    <div class="mb-3">
-                      <label class="block text-[10px] font-black mb-1.5 text-slate-500 uppercase tracking-wider">New Company Name</label>
-                      <input type="text" name="new_company_name" class="pms-input-field w-full" placeholder="Full Corporate Entity Name">
-                    </div>
-                    <div class="mb-3">
-                      <label class="block text-[10px] font-black mb-1.5 text-slate-500 uppercase tracking-wider">Company Address</label>
-                      <input type="text" name="new_company_address" class="pms-input-field w-full" placeholder="Billing Address">
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-                      <div>
-                        <label class="block text-[10px] font-black mb-1.5 text-slate-500 uppercase tracking-wider">GSTIN</label>
-                        <input type="text" name="new_company_gstin" class="pms-input-field w-full font-mono" placeholder="29ABCDE1234F1Z5">
-                      </div>
-                      <div>
-                        <label class="block text-[10px] font-black mb-1.5 text-slate-500 uppercase tracking-wider">Corporate Phone</label>
-                        <input type="text" name="new_company_phone" class="pms-input-field w-full" placeholder="Office / Mobile">
-                      </div>
-                    </div>
-                    <!-- New Company Corporate Discount Configuration -->
-                    <div class="p-3 bg-white border border-emerald-300 rounded-lg">
-                      <label class="block text-[10px] font-black mb-1.5 text-emerald-700 uppercase tracking-wider">Corporate Discount Rate</label>
-                      <div class="flex gap-4 items-center mb-2">
-                        <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer">
-                          <input type="radio" name="new_company_discount_type" value="percentage" checked onchange="toggleNewCompanyDiscountType(this.value)" class="accent-emerald-600">
-                          <span>Percentage (%)</span>
-                        </label>
-                        <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer">
-                          <input type="radio" name="new_company_discount_type" value="amount" onchange="toggleNewCompanyDiscountType(this.value)" class="accent-emerald-600">
-                          <span>Amount (₹)</span>
-                        </label>
-                      </div>
-                      <div id="new-company-disc-pct-wrap">
-                        <input type="number" name="new_company_discount_pct" id="new-comp-disc-pct" oninput="calculateReservationBilling()" min="0" max="100" step="any" class="pms-input-field w-full" placeholder="Discount Percentage % (e.g. 10)">
-                      </div>
-                      <div id="new-company-disc-amt-wrap" class="hidden">
-                        <input type="number" name="new_company_discount_amt" id="new-comp-disc-amt" oninput="calculateReservationBilling()" min="0" step="any" class="pms-input-field w-full" placeholder="Amount in ₹ (e.g. 500)">
-                      </div>
-                    </div>
-
-                    <!-- New Company Restaurant Food Discount Configuration -->
-                    <div class="mt-3 p-3 bg-white border border-emerald-300 rounded-lg">
-                      <label class="block text-[10px] font-black mb-1.5 text-emerald-700 uppercase tracking-wider">Restaurant Food Discount Rate</label>
-                      <div class="grid grid-cols-2 gap-2">
-                        <div>
-                          <select name="new_company_food_discount" id="new-comp-food-disc-type" onchange="toggleNewCompanyFoodDiscountType(this.value)" class="pms-input-field w-full text-xs font-bold">
-                            <option value="percentage">Percentage (%)</option>
-                            <option value="amount">Solid Amount (₹)</option>
-                          </select>
-                        </div>
-                        <div>
-                          <input type="number" name="new_company_food_value" id="new-comp-food-disc-val" oninput="onNewCompanyFoodDiscountChange()" min="0" step="any" class="pms-input-field w-full text-xs font-bold" placeholder="Value (e.g. 10)">
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <!-- Company Food Advance / Food Allowance -->
-                  <div class="mt-3 p-3 bg-white border border-emerald-300 rounded-lg">
-                    <div class="flex items-center justify-between mb-1.5">
-                      <label class="block text-[10px] font-black text-emerald-800 uppercase tracking-wider">
-                        <i class="fa-solid fa-utensils text-emerald-600 mr-1"></i> Food (Company Food Advance ₹)
-                      </label>
-                      <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 uppercase tracking-wider">Company Only</span>
-                    </div>
-                    <div class="relative">
-                      <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-xs pointer-events-none">₹</span>
-                      <input type="number" name="food_advance_amount" id="company-food-advance-input" min="0" step="any"
-                        oninput="calculateReservationBilling()"
-                        class="pms-input-field w-full pl-6 font-bold text-emerald-700" placeholder="e.g. 500.00">
-                    </div>
-                    <p class="text-[10px] text-slate-500 mt-1.5 leading-tight">
-                      <i class="fa-solid fa-circle-info text-emerald-600 mr-0.5"></i>
-                      Pre-allocated company food budget. When food is ordered in POS, it deducts from this amount. Unspent amount is deducted (-₹) at settlement; food orders exceeding this limit attract GST 5% (CGST 2.5% + SGST 2.5%) on the excess amount.
-                    </p>
-                  </div>
-
-                  <!-- Company Restaurant Food Discount Section -->
-                  <div class="mt-3 p-3 bg-white border border-rose-300 rounded-lg">
-                    <div class="flex items-center justify-between mb-1.5">
-                      <label class="block text-[10px] font-black text-rose-800 uppercase tracking-wider">
-                        <i class="fa-solid fa-utensils text-rose-600 mr-1"></i> Restaurant Food Discount
-                      </label>
-                      <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 uppercase tracking-wider">POS Food Discount</span>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2">
-                      <div>
-                        <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">Discount Type (food_discount)</label>
-                        <select name="food_discount" id="company-food-discount-select" class="pms-input-field w-full text-xs font-bold" onchange="onCompanyFoodDiscountChange()">
-                          <option value="percentage">Percentage (%)</option>
-                          <option value="amount">Solid Amount (₹)</option>
-                        </select>
-                      </div>
-                      <div>
-                        <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">Discount Value (food_value)</label>
-                        <div class="relative">
-                          <input type="number" name="food_value" id="company-food-value-input" min="0" step="any"
-                            oninput="onCompanyFoodDiscountChange()"
-                            class="pms-input-field w-full font-bold text-rose-700 pr-6" placeholder="0.00">
-                          <span id="checkin-food-val-suffix" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-xs pointer-events-none">%</span>
-                        </div>
-                      </div>
-                    </div>
-                    <p class="text-[10px] text-slate-500 mt-1.5 leading-tight">
-                      <i class="fa-solid fa-circle-info text-rose-600 mr-0.5"></i>
-                      Special food discount granted to this company. Automatically applied to restaurant dining and POS orders.
-                    </p>
-                  </div>
-                </div>
               </div>
 
               <!-- Guests Container -->
@@ -805,80 +658,123 @@
                         color: #1e293b;
                       }
                     </style>
+                    @php
+                      $uniqueGuestGstBusinesses = [];
+                      foreach ($regularDropdownGuests as $rgItem) {
+                        $lbItem = $rgItem->latestBooking;
+                        $gHasGst = (bool)($rgItem->has_gst || $lbItem?->has_gst);
+                        $gName = trim((string)($rgItem->company_name ?: ($lbItem?->company_name ?: '')));
+                        $gNo = trim((string)($rgItem->company_gst ?: ($lbItem?->company_gst ?: '')));
+                        if ($gHasGst && ($gName !== '' || $gNo !== '')) {
+                          $gKey = md5(mb_strtolower($gName . '|' . $gNo));
+                          if (!isset($uniqueGuestGstBusinesses[$gKey])) {
+                            $uniqueGuestGstBusinesses[$gKey] = [
+                              'key' => $gKey,
+                              'label' => $gName !== '' ? ($gName . ($gNo !== '' ? ' (' . $gNo . ')' : '')) : $gNo,
+                            ];
+                          }
+                        }
+                      }
+                    @endphp
                     <div class="section-regular-search hidden mb-3 p-3 bg-indigo-50/50 border border-dashed border-indigo-300 rounded-lg">
-                      <label class="block text-[10px] font-black mb-1.5 text-slate-500 uppercase tracking-wider">Select Regular Guest (Search by Mobile or Name)</label>
-                      <select class="regular-guest-select pms-input-field w-full">
-                        <option value="">-- Search Mobile Number or Guest Name --</option>
-                        @foreach($regularDropdownGuests as $rg)
-                          @php
-                            $rgFullName = trim(($rg->title?->name ? $rg->title->name . ' ' : '') . ($rg->guest_name ?? ''));
-                            $rgMob = trim((string)($rg->mobile ?? ''));
-                            $rgLastStatus = trim((string)($rg->latestBooking?->status ?? ''));
-                            $lb = $rg->latestBooking;
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label class="block text-[10px] font-black mb-1.5 text-slate-500 uppercase tracking-wider">Select Regular Guest (Mobile / Name)</label>
+                          <select class="regular-guest-select pms-input-field w-full">
+                            <option value="">-- Search Mobile Number or Guest Name --</option>
+                            @foreach($regularDropdownGuests as $rg)
+                              @php
+                                $rgFullName = trim(($rg->title?->name ? $rg->title->name . ' ' : '') . ($rg->guest_name ?? ''));
+                                $rgMob = trim((string)($rg->mobile ?? ''));
+                                $rgLastStatus = trim((string)($rg->latestBooking?->status ?? ''));
+                                $lb = $rg->latestBooking;
 
-                            // Privilege resolution
-                            $pm = (!empty($rg->privilege_card_no) ? ($privMapByNo[strtoupper(trim((string)$rg->privilege_card_no))] ?? null) : null)
-                                ?? ($privMapByGuestId[$rg->id] ?? null);
-                            $rgHasPriv = (bool)($rg->has_privilege_card || $pm);
-                            $rgPrivNo = $rg->privilege_card_no ?: ($pm?->privilege_number ?? '');
-                            $rgPrivRoomType = $pm?->room_discount_type ?? 'percentage';
-                            $rgPrivRoomVal = (float)($pm?->room_discount_value ?? 0);
-                            $rgPrivFoodType = $pm?->food_discount_type ?? 'percentage';
-                            $rgPrivFoodVal = (float)($pm?->food_discount_value ?? 0);
+                                // Privilege resolution
+                                $pm = (!empty($rg->privilege_card_no) ? ($privMapByNo[strtoupper(trim((string)$rg->privilege_card_no))] ?? null) : null)
+                                    ?? ($privMapByGuestId[$rg->id] ?? null);
+                                $rgHasPriv = (bool)($rg->has_privilege_card || $pm);
+                                $rgPrivNo = $rg->privilege_card_no ?: ($pm?->privilege_number ?? '');
+                                $rgPrivRoomType = $pm?->room_discount_type ?? 'percentage';
+                                $rgPrivRoomVal = (float)($pm?->room_discount_value ?? 0);
+                                $rgPrivFoodType = $pm?->food_discount_type ?? 'percentage';
+                                $rgPrivFoodVal = (float)($pm?->food_discount_value ?? 0);
 
-                            // Corporate Company resolution (separate from personal Has GST)
-                            $rgCompId = $rg->company_id ?: ($lb?->company_id ?? '');
+                                // Corporate Company resolution (separate from personal Has GST)
+                                $rgCompId = $rg->company_id ?: ($lb?->company_id ?? '');
 
-                            // Personal / Guest Has GST resolution (strictly independent of Corporate Company)
-                            $rgGstName = $rg->company_name ?: ($lb?->company_name ?: '');
-                            $rgGstNo = $rg->company_gst ?: ($lb?->company_gst ?: '');
-                            $rgGstAddr = $rg->company_address ?: ($lb?->company_address ?: '');
-                            $rgHasGst = (bool)($rg->has_gst || $lb?->has_gst);
+                                // Personal / Guest Has GST resolution (strictly independent of Corporate Company)
+                                $rgGstName = $rg->company_name ?: ($lb?->company_name ?: '');
+                                $rgGstNo = $rg->company_gst ?: ($lb?->company_gst ?: '');
+                                $rgGstAddr = $rg->company_address ?: ($lb?->company_address ?: '');
+                                $rgHasGst = (bool)($rg->has_gst || $lb?->has_gst);
+                                $rgGstKey = ($rgHasGst && (trim((string)$rgGstName) !== '' || trim((string)$rgGstNo) !== ''))
+                                    ? md5(mb_strtolower(trim((string)$rgGstName) . '|' . trim((string)$rgGstNo)))
+                                    : '';
 
-                            // Last room assignment resolution
-                            $lastRoomBooking = $rg->bookings->first(fn($bk) => !empty($bk->room_id) || !empty($bk->category_id));
-                            $lastRoomId = $lastRoomBooking?->room_id ?? '';
-                            $lastRoomNo = $lastRoomBooking?->room?->room_number ?? '';
-                            $lastCategoryId = $lastRoomBooking?->category_id ?: ($lastRoomBooking?->room?->category_id ?? '');
-                            $lastFloorId = $lastRoomBooking?->room?->floor_id ?: ($lastRoomBooking?->room?->floor ?? '');
-                            $lastRoomRate = ($lastRoomBooking && (float)$lastRoomBooking->room_rate > 0)
-                                ? (float)$lastRoomBooking->room_rate
-                                : ($lastRoomBooking?->room?->rate ? (float)$lastRoomBooking->room->rate : '');
-                            $lastPlanId = $lastRoomBooking?->plan_id ?? '';
-                          @endphp
-                          <option value="{{ $rg->id }}"
-                                  data-mobile="{{ $rgMob }}"
-                                  data-name="{{ $rg->guest_name ?? '' }}"
-                                  data-fullname="{{ $rgFullName }}"
-                                  data-last-status="{{ $rgLastStatus }}"
-                                  data-title-id="{{ $rg->title_id ?? '' }}"
-                                  data-address="{{ $rg->guest_address ?? '' }}"
-                                  data-city="{{ $rg->city ?? '' }}"
-                                  data-email="{{ $rg->email ?? '' }}"
-                                  data-nationality-id="{{ $rg->nationality_id ?? '' }}"
-                                  data-id-card-type-id="{{ $rg->id_card_type_id ?? '' }}"
-                                  data-id-card-number="{{ $rg->id_card_number ?? '' }}"
-                                  data-has-privilege="{{ $rgHasPriv ? '1' : '0' }}"
-                                  data-privilege-no="{{ $rgPrivNo }}"
-                                  data-priv-room-type="{{ $rgPrivRoomType }}"
-                                  data-priv-room-val="{{ $rgPrivRoomVal }}"
-                                  data-priv-food-type="{{ $rgPrivFoodType }}"
-                                  data-priv-food-val="{{ $rgPrivFoodVal }}"
-                                  data-has-gst="{{ $rgHasGst ? '1' : '0' }}"
-                                  data-company-id="{{ $rgCompId }}"
-                                  data-company-name="{{ $rgGstName }}"
-                                  data-company-address="{{ $rgGstAddr }}"
-                                  data-company-gst="{{ $rgGstNo }}"
-                                  data-last-room-id="{{ $lastRoomId }}"
-                                  data-last-room-no="{{ $lastRoomNo }}"
-                                  data-last-category-id="{{ $lastCategoryId }}"
-                                  data-last-floor-id="{{ $lastFloorId }}"
-                                  data-last-room-rate="{{ $lastRoomRate }}"
-                                  data-last-plan-id="{{ $lastPlanId }}">
-                            {{ $rgMob !== '' ? $rgMob : 'No Mobile' }}{{ $rgFullName !== '' ? ' - ' . $rgFullName : '' }}{{ $rgLastStatus !== '' ? ' (' . $rgLastStatus . ')' : '' }}
-                          </option>
-                        @endforeach
-                      </select>
+                                // Last room assignment resolution
+                                $lastRoomBooking = $rg->bookings->first(fn($bk) => !empty($bk->room_id) || !empty($bk->category_id));
+                                $lastRoomId = $lastRoomBooking?->room_id ?? '';
+                                $lastRoomNo = $lastRoomBooking?->room?->room_number ?? '';
+                                $lastCategoryId = $lastRoomBooking?->category_id ?: ($lastRoomBooking?->room?->category_id ?? '');
+                                $lastFloorId = $lastRoomBooking?->room?->floor_id ?: ($lastRoomBooking?->room?->floor ?? '');
+                                $lastRoomRate = ($lastRoomBooking && (float)$lastRoomBooking->room_rate > 0)
+                                    ? (float)$lastRoomBooking->room_rate
+                                    : ($lastRoomBooking?->room?->rate ? (float)$lastRoomBooking->room->rate : '');
+                                $lastPlanId = $lastRoomBooking?->plan_id ?? '';
+                              @endphp
+                              <option value="{{ $rg->id }}"
+                                      data-mobile="{{ $rgMob }}"
+                                      data-name="{{ $rg->guest_name ?? '' }}"
+                                      data-fullname="{{ $rgFullName }}"
+                                      data-last-status="{{ $rgLastStatus }}"
+                                      data-title-id="{{ $rg->title_id ?? '' }}"
+                                      data-address="{{ $rg->guest_address ?? '' }}"
+                                      data-city="{{ $rg->city ?? '' }}"
+                                      data-email="{{ $rg->email ?? '' }}"
+                                      data-nationality-id="{{ $rg->nationality_id ?? '' }}"
+                                      data-id-card-type-id="{{ $rg->id_card_type_id ?? '' }}"
+                                      data-id-card-number="{{ $rg->id_card_number ?? '' }}"
+                                      data-has-privilege="{{ $rgHasPriv ? '1' : '0' }}"
+                                      data-privilege-no="{{ $rgPrivNo }}"
+                                      data-priv-room-type="{{ $rgPrivRoomType }}"
+                                      data-priv-room-val="{{ $rgPrivRoomVal }}"
+                                      data-priv-food-type="{{ $rgPrivFoodType }}"
+                                      data-priv-food-val="{{ $rgPrivFoodVal }}"
+                                      data-has-gst="{{ $rgHasGst ? '1' : '0' }}"
+                                      data-gst-key="{{ $rgGstKey }}"
+                                      data-company-id="{{ $rgCompId }}"
+                                      data-company-name="{{ $rgGstName }}"
+                                      data-company-address="{{ $rgGstAddr }}"
+                                      data-company-gst="{{ $rgGstNo }}"
+                                      data-last-room-id="{{ $lastRoomId }}"
+                                      data-last-room-no="{{ $lastRoomNo }}"
+                                      data-last-category-id="{{ $lastCategoryId }}"
+                                      data-last-floor-id="{{ $lastFloorId }}"
+                                      data-last-room-rate="{{ $lastRoomRate }}"
+                                      data-last-plan-id="{{ $lastPlanId }}">
+                                {{ $rgMob !== '' ? $rgMob : 'No Mobile' }}{{ $rgFullName !== '' ? ' - ' . $rgFullName : '' }}{{ $rgLastStatus !== '' ? ' (' . $rgLastStatus . ')' : '' }}
+                              </option>
+                            @endforeach
+                          </select>
+                        </div>
+
+                        <div>
+                          <label class="block text-[10px] font-black mb-1.5 text-slate-500 uppercase tracking-wider">Filter by Company / GST Business</label>
+                          <select class="regular-company-filter pms-input-field w-full">
+                            <option value="">-- All Companies &amp; Businesses --</option>
+                            @foreach($companies ?? \App\Models\Company::where('status', 'Active')->get() as $cmp)
+                              <option value="comp:{{ $cmp->id }}" data-filter-type="company" data-company-id="{{ $cmp->id }}">
+                                {{ $cmp->name }}{{ !empty($cmp->gstin) ? ' (' . $cmp->gstin . ')' : '' }}
+                              </option>
+                            @endforeach
+                            @foreach($uniqueGuestGstBusinesses as $gstBiz)
+                              <option value="gst:{{ $gstBiz['key'] }}" data-filter-type="gst" data-gst-key="{{ $gstBiz['key'] }}">
+                                {{ $gstBiz['label'] }}
+                              </option>
+                            @endforeach
+                          </select>
+                        </div>
+                      </div>
                     </div>
 
                     <!-- Row 1: Title + Guest Name -->
@@ -1179,6 +1075,154 @@
                     </div>
 
                   </div>
+                </div>
+              </div>
+
+              <!-- Company Specific Fields (below Guest section, above Add Another Guest button) -->
+              <div id="section-company-fields" class="hidden p-4 bg-emerald-50/50 border border-dashed border-emerald-400 rounded-xl mb-4">
+                <div class="mb-3">
+                  <label class="block text-[10px] font-black mb-1.5 text-emerald-700 uppercase tracking-wider"><i class="fa-solid fa-building"></i> Company Name</label>
+                  <select name="company_id" id="company-select" class="pms-input-field w-full border-emerald-400 font-bold" onchange="toggleNewCompany(this)">
+                    <option value="">-- Select Corporate Account --</option>
+                    @foreach($companies ?? \App\Models\Company::where('status', 'Active')->get() as $cmp)
+                      <option value="{{ $cmp->id }}"
+                              data-name="{{ $cmp->name }}"
+                              data-gstin="{{ $cmp->gstin ?? '' }}"
+                              data-phone="{{ $cmp->phone ?? '' }}"
+                              data-address="{{ $cmp->address ?? '' }}"
+                              data-discount-type="{{ $cmp->discount_type ?? 'percentage' }}"
+                              data-discount-value="{{ (float)($cmp->discount_value ?? 0) }}"
+                              data-food-discount="{{ $cmp->food_discount ?? 'percentage' }}"
+                              data-food-value="{{ (float)($cmp->food_value ?? 0) }}"
+                              data-meal-discounts="{{ json_encode($cmp->meal_discounts ?? []) }}">
+                        {{ $cmp->name }}{{ !empty($cmp->gstin) ? ' (' . $cmp->gstin . ')' : '' }}
+                      </option>
+                    @endforeach
+                    <option value="new" class="text-indigo-600 font-black">+ Register New Company</option>
+                  </select>
+                </div>
+                <!-- Selected Company Details Preview -->
+                <div id="selected-company-details-card" class="hidden mb-3 p-3 bg-white border border-emerald-300 rounded-xl text-xs space-y-1.5 shadow-2xs">
+                  <div class="flex items-center justify-between gap-2 border-b border-emerald-100 pb-1.5">
+                    <span class="font-extrabold text-emerald-900 flex items-center gap-1.5">
+                      <i class="fa-solid fa-building text-emerald-600"></i>
+                      <span id="sel-comp-name">-</span>
+                    </span>
+                    <span id="sel-comp-disc-badge" class="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full"></span>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px] text-slate-600">
+                    <div><span class="font-bold text-slate-500">GSTIN:</span> <span id="sel-comp-gstin" class="font-mono font-bold text-slate-800">-</span></div>
+                    <div><span class="font-bold text-slate-500">Phone:</span> <span id="sel-comp-phone" class="font-mono font-semibold text-slate-800">-</span></div>
+                  </div>
+                  <div class="text-[11px] text-slate-600"><span class="font-bold text-slate-500">Address:</span> <span id="sel-comp-address">-</span></div>
+                </div>
+                <div id="new-company-details" class="hidden border-t border-emerald-200 pt-3">
+                  <div class="mb-3">
+                    <label class="block text-[10px] font-black mb-1.5 text-slate-500 uppercase tracking-wider">New Company Name</label>
+                    <input type="text" name="new_company_name" class="pms-input-field w-full" placeholder="Full Corporate Entity Name">
+                  </div>
+                  <div class="mb-3">
+                    <label class="block text-[10px] font-black mb-1.5 text-slate-500 uppercase tracking-wider">Company Address</label>
+                    <input type="text" name="new_company_address" class="pms-input-field w-full" placeholder="Billing Address">
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+                    <div>
+                      <label class="block text-[10px] font-black mb-1.5 text-slate-500 uppercase tracking-wider">GSTIN</label>
+                      <input type="text" name="new_company_gstin" class="pms-input-field w-full font-mono" placeholder="29ABCDE1234F1Z5">
+                    </div>
+                    <div>
+                      <label class="block text-[10px] font-black mb-1.5 text-slate-500 uppercase tracking-wider">Corporate Phone</label>
+                      <input type="text" name="new_company_phone" class="pms-input-field w-full" placeholder="Office / Mobile">
+                    </div>
+                  </div>
+                  <!-- New Company Corporate Discount Configuration -->
+                  <div class="p-3 bg-white border border-emerald-300 rounded-lg">
+                    <label class="block text-[10px] font-black mb-1.5 text-emerald-700 uppercase tracking-wider">Corporate Discount Rate</label>
+                    <div class="flex gap-4 items-center mb-2">
+                      <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer">
+                        <input type="radio" name="new_company_discount_type" value="percentage" checked onchange="toggleNewCompanyDiscountType(this.value)" class="accent-emerald-600">
+                        <span>Percentage (%)</span>
+                      </label>
+                      <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer">
+                        <input type="radio" name="new_company_discount_type" value="amount" onchange="toggleNewCompanyDiscountType(this.value)" class="accent-emerald-600">
+                        <span>Amount (₹)</span>
+                      </label>
+                    </div>
+                    <div id="new-company-disc-pct-wrap">
+                      <input type="number" name="new_company_discount_pct" id="new-comp-disc-pct" oninput="calculateReservationBilling()" min="0" max="100" step="any" class="pms-input-field w-full" placeholder="Discount Percentage % (e.g. 10)">
+                    </div>
+                    <div id="new-company-disc-amt-wrap" class="hidden">
+                      <input type="number" name="new_company_discount_amt" id="new-comp-disc-amt" oninput="calculateReservationBilling()" min="0" step="any" class="pms-input-field w-full" placeholder="Amount in ₹ (e.g. 500)">
+                    </div>
+                  </div>
+
+                  <!-- New Company Restaurant Food Discount Configuration -->
+                  <div class="mt-3 p-3 bg-white border border-emerald-300 rounded-lg">
+                    <label class="block text-[10px] font-black mb-1.5 text-emerald-700 uppercase tracking-wider">Restaurant Food Discount Rate</label>
+                    <div class="grid grid-cols-2 gap-2">
+                      <div>
+                        <select name="new_company_food_discount" id="new-comp-food-disc-type" onchange="toggleNewCompanyFoodDiscountType(this.value)" class="pms-input-field w-full text-xs font-bold">
+                          <option value="percentage">Percentage (%)</option>
+                          <option value="amount">Solid Amount (₹)</option>
+                        </select>
+                      </div>
+                      <div>
+                        <input type="number" name="new_company_food_value" id="new-comp-food-disc-val" oninput="onNewCompanyFoodDiscountChange()" min="0" step="any" class="pms-input-field w-full text-xs font-bold" placeholder="Value (e.g. 10)">
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Company Food Advance / Food Allowance -->
+                <div class="mt-3 p-3 bg-white border border-emerald-300 rounded-lg">
+                  <div class="flex items-center justify-between mb-1.5">
+                    <label class="block text-[10px] font-black text-emerald-800 uppercase tracking-wider">
+                      <i class="fa-solid fa-utensils text-emerald-600 mr-1"></i> Food (Company Food Advance ₹)
+                    </label>
+                    <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 uppercase tracking-wider">Company Only</span>
+                  </div>
+                  <div class="relative">
+                    <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-xs pointer-events-none">₹</span>
+                    <input type="number" name="food_advance_amount" id="company-food-advance-input" min="0" step="any"
+                      oninput="calculateReservationBilling()"
+                      class="pms-input-field w-full pl-6 font-bold text-emerald-700" placeholder="e.g. 500.00">
+                  </div>
+                  <p class="text-[10px] text-slate-500 mt-1.5 leading-tight">
+                    <i class="fa-solid fa-circle-info text-emerald-600 mr-0.5"></i>
+                    Pre-allocated company food budget. When food is ordered in POS, it deducts from this amount. Unspent amount is deducted (-₹) at settlement; food orders exceeding this limit attract GST 5% (CGST 2.5% + SGST 2.5%) on the excess amount.
+                  </p>
+                </div>
+
+                <!-- Company Restaurant Food Discount Section -->
+                <div class="mt-3 p-3 bg-white border border-rose-300 rounded-lg">
+                  <div class="flex items-center justify-between mb-1.5">
+                    <label class="block text-[10px] font-black text-rose-800 uppercase tracking-wider">
+                      <i class="fa-solid fa-utensils text-rose-600 mr-1"></i> Restaurant Food Discount
+                    </label>
+                    <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 uppercase tracking-wider">POS Food Discount</span>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <div>
+                      <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">Discount Type (food_discount)</label>
+                      <select name="food_discount" id="company-food-discount-select" class="pms-input-field w-full text-xs font-bold" onchange="onCompanyFoodDiscountChange()">
+                        <option value="percentage">Percentage (%)</option>
+                        <option value="amount">Solid Amount (₹)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-[9px] font-bold text-slate-500 uppercase mb-1">Discount Value (food_value)</label>
+                      <div class="relative">
+                        <input type="number" name="food_value" id="company-food-value-input" min="0" step="any"
+                          oninput="onCompanyFoodDiscountChange()"
+                          class="pms-input-field w-full font-bold text-rose-700 pr-6" placeholder="0.00">
+                        <span id="checkin-food-val-suffix" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-xs pointer-events-none">%</span>
+                      </div>
+                    </div>
+                  </div>
+                  <p class="text-[10px] text-slate-500 mt-1.5 leading-tight">
+                    <i class="fa-solid fa-circle-info text-rose-600 mr-0.5"></i>
+                    Special food discount granted to this company. Automatically applied to restaurant dining and POS orders.
+                  </p>
                 </div>
               </div>
 

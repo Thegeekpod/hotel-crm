@@ -336,7 +336,7 @@
         <tr>
           <td>${esc(checkinDateShort)}</td>
           <td>Room Tariff${nights > 1 ? ` (${nights} Nights)` : ''}</td>
-          <td class="num">996311</td>
+          ${!isArrivalBill ? '<td class="num">996311</td>' : ''}
           <td class="num">${fmt(roomTot)}</td>
           <td class="num">0</td>
         </tr>`;
@@ -384,7 +384,7 @@
         <tr>
           <td>${esc(invDate)}</td>
           <td>Special Room Discount (${roomDiscLbl})</td>
-          <td class="num">-</td>
+          ${!isArrivalBill ? '<td class="num">-</td>' : ''}
           <td class="num">0</td>
           <td class="num">${fmt(discAmt)}</td>
         </tr>`;
@@ -432,7 +432,6 @@
             <tr>
               <td>${esc(pDate)}</td>
               <td>Advance Part Payment #${idx + 1} — ${esc(pMode)}${esc(pRem)}</td>
-              <td class="num">-</td>
               <td class="num">0</td>
               <td class="num">${fmt(p.amount)}</td>
             </tr>`;
@@ -442,7 +441,6 @@
           <tr>
             <td>${esc(invDate)}</td>
             <td>Advance Payment Received</td>
-            <td class="num">-</td>
             <td class="num">0</td>
             <td class="num">${fmt(advancePaid)}</td>
           </tr>`;
@@ -614,7 +612,7 @@
               <tr>
                 <th style="width:95px;">Date</th>
                 <th>Description</th>
-                <th class="num" style="width:75px;">HSN/SAC</th>
+                ${!isArrivalBill ? '<th class="num" style="width:75px;">HSN/SAC</th>' : ''}
                 <th class="num" style="width:95px;">Charge</th>
                 <th class="num" style="width:85px;">Credit</th>
               </tr>
@@ -689,7 +687,9 @@
       </div>
     `;
 
-    const html = renderA4Copy(origTag) + '<div class="page-break"></div>' + renderA4Copy(dupTag);
+    const html = isArrivalBill
+      ? renderA4Copy('')
+      : (renderA4Copy(origTag) + '<div class="page-break"></div>' + renderA4Copy(dupTag));
 
     const styles = `
       * { box-sizing: border-box; margin: 0; padding: 0; }

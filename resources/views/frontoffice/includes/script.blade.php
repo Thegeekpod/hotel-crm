@@ -3443,6 +3443,55 @@
           fillGuestBlockFromOption(block, opt);
         }
       });
+
+      if (!this._allRegularGuestOptions) {
+        this._allRegularGuestOptions = Array.from(this.options).map(o => o.cloneNode(true));
+      }
+    });
+
+    $(scopeEl).find('.regular-company-filter').each(function() {
+      const $cf = $(this);
+      if ($cf.hasClass('select2-hidden-accessible')) {
+        $cf.next('.select2-container').css('width', '100%');
+        return;
+      }
+
+      $cf.select2({
+        width: '100%',
+        placeholder: '-- All Companies & Businesses --',
+        allowClear: true,
+        dropdownParent: modalParent
+      }).on('change', function() {
+        const block = this.closest('.guest-block') || this.closest('.section-guest-details');
+        if (!block) return;
+        const guestSel = block.querySelector('.regular-guest-select');
+        if (!guestSel) return;
+        if (!guestSel._allRegularGuestOptions) {
+          guestSel._allRegularGuestOptions = Array.from(guestSel.options).map(o => o.cloneNode(true));
+        }
+
+        const val = (this.value || '').trim();
+        const isComp = val.startsWith('comp:');
+        const isGst = val.startsWith('gst:');
+        const targetId = isComp ? val.slice(5) : (isGst ? val.slice(4) : '');
+
+        guestSel.innerHTML = '';
+        guestSel._allRegularGuestOptions.forEach(origOpt => {
+          if (!origOpt.value) {
+            guestSel.appendChild(origOpt.cloneNode(true));
+            return;
+          }
+          if (!val) {
+            guestSel.appendChild(origOpt.cloneNode(true));
+          } else if (isComp && String(origOpt.getAttribute('data-company-id') || '') === targetId) {
+            guestSel.appendChild(origOpt.cloneNode(true));
+          } else if (isGst && String(origOpt.getAttribute('data-gst-key') || '') === targetId) {
+            guestSel.appendChild(origOpt.cloneNode(true));
+          }
+        });
+
+        $(guestSel).val('').trigger('change.select2');
+      });
     });
   }
 
@@ -3538,11 +3587,14 @@
       }
     });
 
+    const compSelEl = document.getElementById('company-select');
+    const keepRegularCompany = (type === 'regular' && compSelEl && String(compSelEl.value || '').trim() !== '');
+
     if (compFields) {
-      compFields.style.display = (type === 'company') ? 'block' : 'none';
+      compFields.style.display = (type === 'company' || keepRegularCompany) ? 'block' : 'none';
     }
 
-    if (type === 'company') {
+    if (type === 'company' || keepRegularCompany) {
       applyCompanyDiscountFromSelect();
     } else {
       const noticeWrap = document.getElementById('company-discount-applied-text');
@@ -3853,17 +3905,16 @@
     if (chkGst) chkGst.checked = false;
     if (gstFields) gstFields.style.display = 'none';
     
-    // Clean up any cloned Select2 DOM artifacts on regular-guest-select
+    // Clean up any cloned Select2 DOM artifacts on regular-guest-select & regular-company-filter
     const regSec = newBlock.querySelector('.section-regular-search');
     if (regSec) {
       regSec.querySelectorAll('.select2-container').forEach(c => c.remove());
-      const regSel = regSec.querySelector('.regular-guest-select');
-      if (regSel) {
-        regSel.classList.remove('select2-hidden-accessible');
-        regSel.removeAttribute('data-select2-id');
-        regSel.querySelectorAll('option').forEach(o => o.removeAttribute('data-select2-id'));
-        regSel.value = '';
-      }
+      regSec.querySelectorAll('.regular-guest-select, .regular-company-filter').forEach(sel => {
+        sel.classList.remove('select2-hidden-accessible');
+        sel.removeAttribute('data-select2-id');
+        sel.querySelectorAll('option').forEach(o => o.removeAttribute('data-select2-id'));
+        sel.value = '';
+      });
     }
 
     container.appendChild(newBlock);

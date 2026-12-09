@@ -89,7 +89,7 @@
       'cgst_percentage' => 2.5,
       'sgst_percentage' => 2.5,
       'cgst_amount' => round((float)($g->gst_amount ?? 0) / 2, 2),
-      'sgst_amount' => round((float)($g->gst_amount ?? 0) - round((float)($g->gst_amount ?? 0) / 2, 2), 2),
+      'sgst_amount' => round((float)($g->gst_amount ?? 0) / 2, 2),
       'total_guests_count' => $totalGuestsCount,
       'extra_guests_count' => $extraGuestsCount,
       'rooms' => $roomsList,
@@ -2158,7 +2158,7 @@
     const balanceDue = Number(g.balance !== undefined ? g.balance : Math.max(0, payableAmount - advancePaid));
     const discountAmt = Number(g.discount_amount || 0);
     const cgstAmt = Number(g.cgst_amount !== undefined ? g.cgst_amount : (g.gst_amount ? (Math.round((g.gst_amount / 2) * 100) / 100) : 0));
-    const sgstAmt = Number(g.sgst_amount !== undefined ? g.sgst_amount : (g.gst_amount ? (Math.round((g.gst_amount - cgstAmt) * 100) / 100) : 0));
+    const sgstAmt = Number(g.sgst_amount !== undefined ? g.sgst_amount : cgstAmt);
 
     if (elRoomRate) elRoomRate.textContent = `₹ ${roomRate.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
     if (elGross) elGross.textContent = `₹ ${grossTotal.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
@@ -2290,7 +2290,7 @@
     const discountAmt = Number(g.discount_amount || 0);
     const taxable = Math.max(0, grossTotal - discountAmt);
     const cgstAmt = Number(g.cgst_amount !== undefined ? g.cgst_amount : (g.gst_amount ? Math.round((g.gst_amount / 2) * 100) / 100 : Math.round((taxable * 0.025) * 100) / 100));
-    const sgstAmt = Number(g.sgst_amount !== undefined ? g.sgst_amount : (g.gst_amount ? Math.round((g.gst_amount - cgstAmt) * 100) / 100 : Math.round((taxable * 0.025) * 100) / 100));
+    const sgstAmt = Number(g.sgst_amount !== undefined ? g.sgst_amount : cgstAmt);
     const totalGst = cgstAmt + sgstAmt;
     const payableAmount = Number(g.payable_amount > 0 ? g.payable_amount : (taxable + totalGst));
     const advancePaid = Number(g.advance_amount || 0);
@@ -3429,8 +3429,8 @@
       totalGst = gstPct > 0 ? Math.round((taxable * gstPct) / 100) : 0;
       payable = Math.round(taxable + totalGst);
     }
-    const cgst = Math.round(totalGst / 2);
-    const sgst = Math.round(totalGst - cgst);
+    const cgst = Math.round((totalGst / 2) * 100) / 100;
+    const sgst = cgst;
 
     const advance = Math.round(parseFloat(document.getElementById('assign-advance-input')?.value || 0));
     const balance = Math.max(0, Math.round(payable - advance));

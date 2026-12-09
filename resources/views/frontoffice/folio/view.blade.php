@@ -326,9 +326,13 @@
             <span class="font-mono font-bold text-slate-800">₹ {{ number_format(round($gstAmt), 0) }}</span>
           </div>
           @if($gstAmt > 0)
+            @php
+              $halfGstAmt = round((float)$gstAmt / 2, 2);
+              $halfGstFmt = fmod($halfGstAmt, 1.0) == 0.0 ? number_format($halfGstAmt, 0) : number_format($halfGstAmt, 2);
+            @endphp
             <div class="flex justify-between text-[10px] text-slate-400 pl-3">
               <span>CGST ({{ number_format($gstPct / 2, 2) }}%) + SGST ({{ number_format($gstPct / 2, 2) }}%)</span>
-              <span class="font-mono">₹ {{ number_format(round($gstAmt / 2), 0) }} + ₹ {{ number_format(round($gstAmt - round($gstAmt / 2)), 0) }}</span>
+              <span class="font-mono">₹ {{ $halfGstFmt }} + ₹ {{ $halfGstFmt }}</span>
             </div>
           @endif
           <div class="flex justify-between pt-1.5 border-t border-dashed border-slate-200 font-bold text-slate-800">

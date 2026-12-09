@@ -1429,8 +1429,8 @@ class NightAuditController extends Controller
                     'discount_percentage' => (float)($eo->discount_percentage ?? 0),
                     'discount_amount' => round((float)($eo->discount_amount ?? 0), 0),
                     'tax_amount' => round((float)$eo->tax_amount, 0),
-                    'cgst_amount' => round((float)$eo->tax_amount / 2, 0),
-                    'sgst_amount' => round((float)$eo->tax_amount - round((float)$eo->tax_amount / 2, 0), 0),
+                    'cgst_amount' => round((float)$eo->tax_amount / 2, 2),
+                    'sgst_amount' => round((float)$eo->tax_amount / 2, 2),
                     'total_amount' => round((float)$eo->total_amount, 0),
                     'date_time' => $eo->created_at ? $eo->created_at->format('d M Y, h:i A') : 'N/A',
                     'date_short' => $eo->created_at ? $eo->created_at->format('d M') : 'N/A',
@@ -1506,7 +1506,7 @@ class NightAuditController extends Controller
             $planPrice = (float)($master->plan_price ?? ($master->plan?->price ?? 0));
             $gstAmount = (float)($master->gst_amount ?? 0);
             $cgstAmount = round($gstAmount / 2, 2);
-            $sgstAmount = round($gstAmount - $cgstAmount, 2);
+            $sgstAmount = $cgstAmount;
 
             $custGstin = $master->company_gst ?: ($master->company?->gstin ?: ($master->guest?->company_gst ?: ($master->guest?->company?->gstin ?: null)));
             $compName = $master->company?->name ?? ($master->new_company_name ?? ($master->company_name ?? null));

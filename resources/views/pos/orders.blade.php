@@ -502,7 +502,7 @@
       const tRate = Number(o.tax_percentage || 5);
       const hRate = (tRate / 2).toFixed(2).replace(/\.00$/, '');
       const cgstAmt = Math.round((Number(o.tax_amount || 0) / 2) * 100) / 100;
-      const sgstAmt = Math.round((Number(o.tax_amount || 0) - cgstAmt) * 100) / 100;
+      const sgstAmt = cgstAmt;
 
       const billingText = isKot
         ? (o.payment_status === 'Settled' ? 'Settled in Bill' : 'Running KOT')
@@ -793,12 +793,13 @@
       const taxAmt = Math.round(Number(order.tax_amount || 0));
       const taxRate = parseFloat(order.tax_percentage || 5);
       const halfRate = taxRate / 2;
-      const cgstAmt = Math.round(taxAmt / 2);
-      const sgstAmt = Math.round(taxAmt - cgstAmt);
+      const cgstAmt = Math.round((taxAmt / 2) * 100) / 100;
+      const sgstAmt = cgstAmt;
       const subtotalRounded = Math.round(Number(order.subtotal || (Number(order.total_amount) - taxAmt)));
       const subtotalFmt = subtotalRounded.toLocaleString('en-IN');
-      const cgstFmt = cgstAmt.toLocaleString('en-IN');
-      const sgstFmt = sgstAmt.toLocaleString('en-IN');
+      const fmtKotHalf = v => Number.isInteger(v) ? v.toLocaleString('en-IN') : v.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const cgstFmt = fmtKotHalf(cgstAmt);
+      const sgstFmt = fmtKotHalf(sgstAmt);
 
       const privRow = document.getElementById('row-kot-guest-privilege');
       const privSpan = document.getElementById('kot-guest-privilege');

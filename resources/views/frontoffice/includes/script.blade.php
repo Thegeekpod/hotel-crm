@@ -2112,7 +2112,7 @@
     if (f.food_advance && f.food_advance.has_food_advance) {
       const fa = f.food_advance;
       const faCgst = Number(fa.excess_cgst !== undefined ? fa.excess_cgst : (fa.excess_gst ? Math.round((fa.excess_gst / 2) * 100) / 100 : 0));
-      const faSgst = Number(fa.excess_sgst !== undefined ? fa.excess_sgst : (fa.excess_gst ? Math.round((fa.excess_gst - faCgst) * 100) / 100 : 0));
+      const faSgst = Number(fa.excess_sgst !== undefined ? fa.excess_sgst : faCgst);
       foodAdvBoxHtml = `
         <div class="food-adv-card">
           <div class="food-adv-header">

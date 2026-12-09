@@ -656,8 +656,8 @@
       totalGst = gstPct > 0 ? Math.round((taxable * gstPct) / 100) : 0;
       payable = Math.round(taxable + totalGst);
     }
-    const cgst = Math.round(totalGst / 2);
-    const sgst = Math.round(totalGst - cgst);
+    const cgst = Math.round((totalGst / 2) * 100) / 100;
+    const sgst = cgst;
 
     const advance = Math.round(parseFloat(document.getElementById('assign-advance-input')?.value || 0));
     const balance = Math.max(0, Math.round(payable - advance));

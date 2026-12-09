@@ -14,7 +14,14 @@
       return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m]));
     };
     const r2 = (n) => Math.round(Number(n || 0));
+    const r2Dec = (n) => Math.round(Number(n || 0) * 100) / 100;
     const fmt = (num) => r2(num).toLocaleString('en-IN');
+    const fmtTax = (num) => {
+      const v = r2Dec(num);
+      return Number.isInteger(v)
+        ? v.toLocaleString('en-IN')
+        : v.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    };
 
     const numberToWordsINR = (num) => {
       const n = Math.round(Number(num || 0));
@@ -78,8 +85,8 @@
           qty += 1;
         }
       });
-      const sgst = r2(tax / 2);
-      const cgst = r2(tax - sgst);
+      const sgst = r2Dec(tax / 2);
+      const cgst = sgst;
       const taxable = Math.max(0, r2(total + uniDisc - tax));
       const fullPct = taxable > 0 ? r2((tax / taxable) * 100) : 0;
       const halfPct = r2(fullPct / 2).toFixed(2);
@@ -219,12 +226,12 @@
             <tr>
               <td>State GST (SGST) &nbsp;&nbsp; ${sepHalfPct}%</td>
               <td></td>
-              <td class="num">${fmt(sepSgst)}</td>
+              <td class="num">${fmtTax(sepSgst)}</td>
             </tr>
             <tr>
               <td>Central GST (CGST) &nbsp; ${sepHalfPct}%</td>
               <td></td>
-              <td class="num">${fmt(sepCgst)}</td>
+              <td class="num">${fmtTax(sepCgst)}</td>
             </tr>
             <tr>
               <td><strong>Bill Total (Incl. GST)</strong></td>
@@ -289,8 +296,8 @@
     const roomGstPct = Number(f.gst_percentage || 0);
     const roomPayable = r2(f.room_payable_amount !== undefined ? f.room_payable_amount : (f.payable_amount || 0));
     const roomTaxable = Math.max(0, r2(roomPayable - roomGstAmt));
-    const roomSgst = r2(roomGstAmt / 2);
-    const roomCgst = r2(roomGstAmt - roomSgst);
+    const roomSgst = r2Dec(roomGstAmt / 2);
+    const roomCgst = roomSgst;
     const roomHalfPct = roomGstPct > 0 ? (roomGstPct / 2).toFixed(2) : '0.00';
 
     const advancePaid = r2(f.advance_amount || 0);
@@ -413,11 +420,11 @@
         </tr>`;
     }
 
-    // Separate Tax Summary rows: Room GST != Food GST != Extra Services GST, each split by /2 into SGST & CGST
+    // Separate Tax Summary rows: Room GST != Food GST != Extra Services GST, each split equally (/2) into SGST & CGST
     const effRoomTaxable = attachFoodToRoom ? r2(roomTaxable + mergedFoodTaxable + attachServiceCharge) : roomTaxable;
     const effRoomGst = attachFoodToRoom ? r2(roomGstAmt + mergedFoodTax) : roomGstAmt;
-    const effRoomSgst = r2(effRoomGst / 2);
-    const effRoomCgst = r2(effRoomGst - effRoomSgst);
+    const effRoomSgst = r2Dec(effRoomGst / 2);
+    const effRoomCgst = effRoomSgst;
     const effRoomHalfPct = attachFoodToRoom
       ? (effRoomTaxable > 0 ? ((effRoomGst / effRoomTaxable) * 100 / 2).toFixed(2) : roomHalfPct)
       : roomHalfPct;
@@ -470,21 +477,21 @@
     });
 
     const totalTaxableSum = r2(taxSlabs.reduce((s, t) => s + t.taxable, 0));
-    const totalSgstSum = r2(taxSlabs.reduce((s, t) => s + t.sgst, 0));
-    const totalCgstSum = r2(taxSlabs.reduce((s, t) => s + t.cgst, 0));
+    const totalSgstSum = r2Dec(taxSlabs.reduce((s, t) => s + t.sgst, 0));
+    const totalCgstSum = totalSgstSum;
 
     let gstSummaryRowsHtml = '';
     if (taxSlabs.length === 1) {
       gstSummaryRowsHtml = `
-        <tr><td>SGST ${taxSlabs[0].sgstPct}%</td><td class="num">${fmt(totalSgstSum)}</td></tr>
-        <tr><td>CGST ${taxSlabs[0].cgstPct}%</td><td class="num">${fmt(totalCgstSum)}</td></tr>
+        <tr><td>SGST ${taxSlabs[0].sgstPct}%</td><td class="num">${fmtTax(totalSgstSum)}</td></tr>
+        <tr><td>CGST ${taxSlabs[0].cgstPct}%</td><td class="num">${fmtTax(totalCgstSum)}</td></tr>
       `;
     } else if (taxSlabs.length > 1) {
       taxSlabs.forEach(t => {
         const inclTag = t.label === 'Food' ? ' (Incl.)' : '';
         gstSummaryRowsHtml += `
-          <tr><td>${t.label} SGST ${t.sgstPct}%${inclTag}</td><td class="num">${fmt(t.sgst)}</td></tr>
-          <tr><td>${t.label} CGST ${t.cgstPct}%${inclTag}</td><td class="num">${fmt(t.cgst)}</td></tr>
+          <tr><td>${t.label} SGST ${t.sgstPct}%${inclTag}</td><td class="num">${fmtTax(t.sgst)}</td></tr>
+          <tr><td>${t.label} CGST ${t.cgstPct}%${inclTag}</td><td class="num">${fmtTax(t.cgst)}</td></tr>
         `;
       });
     } else {

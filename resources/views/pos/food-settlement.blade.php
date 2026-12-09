@@ -620,7 +620,14 @@
       return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m]));
     };
     const r0 = (n) => Math.round(Number(n || 0));
+    const r2d = (n) => Math.round(Number(n || 0) * 100) / 100;
     const fmt = (n) => r0(n).toLocaleString('en-IN');
+    const fmtTax = (n) => {
+      const v = r2d(n);
+      return Number.isInteger(v)
+        ? v.toLocaleString('en-IN')
+        : v.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    };
     const numberToWordsINR = (num) => {
       const n = r0(num);
       if (n <= 0) return 'Rupees Zero Only';
@@ -723,8 +730,8 @@
     const taxAmt = r0(o.tax_amount || 0);
     const taxPct = parseFloat(o.tax_percentage || 5);
     const halfPct = (taxPct / 2).toFixed(2);
-    const sgst = r0(taxAmt / 2);
-    const cgst = r0(taxAmt - sgst);
+    const sgst = r2d(taxAmt / 2);
+    const cgst = sgst;
     const uniDiscAmt = r0(o.universal_discount_amount || 0);
     const uniDiscRateLabel = o.universal_discount_type === 'amount'
       ? `₹${fmt(uniDiscAmt)}`
@@ -823,8 +830,8 @@
               <tr><td>Food Subtotal (${totalItemQty} Items)</td><td class="num">${fmt(subtotal)}</td></tr>
               ${discAmt > 0 ? `<tr><td>Less: Food Discount ${discRateLabel ? '(' + esc(discRateLabel) + ')' : ''}</td><td class="num">- ${fmt(discAmt)}</td></tr>` : ''}
               <tr><td>Taxable Amount</td><td class="num">${fmt(taxable)}</td></tr>
-              <tr><td>SGST (${halfPct}%)</td><td class="num">${fmt(sgst)}</td></tr>
-              <tr><td>CGST (${halfPct}%)</td><td class="num">${fmt(cgst)}</td></tr>
+              <tr><td>SGST (${halfPct}%)</td><td class="num">${fmtTax(sgst)}</td></tr>
+              <tr><td>CGST (${halfPct}%)</td><td class="num">${fmtTax(cgst)}</td></tr>
               ${uniDiscAmt > 0 ? `<tr><td>Less: Special Discount ${uniDiscRateLabel ? '(' + esc(uniDiscRateLabel) + ')' : ''}</td><td class="num">- ${fmt(uniDiscAmt)}</td></tr>` : ''}
               <tr class="bold-row" style="border-top:1px solid #000;"><td>Total Bill Payable</td><td class="num">₹ ${fmt(grandTotal)}</td></tr>
             </table>

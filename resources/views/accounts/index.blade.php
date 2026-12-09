@@ -1092,7 +1092,7 @@
       titleEl.textContent = `POS Order ${item.order_number || ''}`;
       subEl.textContent = `${item.order_type || '-'} • ${item.created_at || '-'}`;
       const cgst = Math.round((Number(item.tax_amount || 0) / 2) * 100) / 100;
-      const sgst = Math.round((Number(item.tax_amount || 0) - cgst) * 100) / 100;
+      const sgst = cgst;
       bodyEl.innerHTML = `
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
           <div><span class="text-slate-400 block text-[10px] uppercase font-bold">Guest</span><strong>${accEsc(item.customer_name)}</strong></div>

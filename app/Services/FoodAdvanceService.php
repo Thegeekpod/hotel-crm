@@ -115,7 +115,7 @@ class FoodAdvanceService
             $excessFood = round($totalFoodSubtotal - $advanceAmount, 2);
             $excessGst = round($excessFood * 0.05, 2); // 5% GST on excess (CGST 2.5% + SGST 2.5%)
             $excessCgst = round($excessGst / 2, 2);
-            $excessSgst = round($excessGst - $excessCgst, 2);
+            $excessSgst = $excessCgst;
             $excessTotal = round($excessFood + $excessGst, 2);
             $netAdjustment = $excessTotal; // Add excess bill with 5% GST (+₹52.50)
             $usedAmount = $advanceAmount;
@@ -193,7 +193,7 @@ class FoodAdvanceService
         // 5% GST specifically on the excess food amount as per company food allowance rules (CGST 2.5% + SGST 2.5%)
         $gstAmount = ($excessAmount > 0) ? round($excessAmount * 0.05, 2) : 0.00;
         $cgstAmount = round($gstAmount / 2, 2);
-        $sgstAmount = round($gstAmount - $cgstAmount, 2);
+        $sgstAmount = $cgstAmount;
         $chargedTotal = round($excessAmount + $gstAmount, 2);
 
         return [

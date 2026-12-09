@@ -1526,7 +1526,7 @@
     const cfd = folio.corporate_food_discount || {};
     const fa = folio.food_advance;
     const faCgst = (fa && fa.has_food_advance) ? Number(fa.excess_cgst !== undefined ? fa.excess_cgst : (fa.excess_gst ? Math.round((fa.excess_gst / 2) * 100) / 100 : 0)) : 0;
-    const faSgst = (fa && fa.has_food_advance) ? Number(fa.excess_sgst !== undefined ? fa.excess_sgst : (fa.excess_gst ? Math.round((fa.excess_gst - faCgst) * 100) / 100 : 0)) : 0;
+    const faSgst = (fa && fa.has_food_advance) ? Number(fa.excess_sgst !== undefined ? fa.excess_sgst : faCgst) : 0;
 
     // Render 4 Distinct Colored Section Boxes
     const container = document.getElementById('fmdl-billing-sections-container');
@@ -2845,10 +2845,10 @@
     let foodAdvBoxHtml = '';
     const fa = f.food_advance;
     const faCgst = (fa && fa.has_food_advance) ? Number(fa.excess_cgst !== undefined ? fa.excess_cgst : (fa.excess_gst ? Math.round((fa.excess_gst / 2) * 100) / 100 : 0)) : 0;
-    const faSgst = (fa && fa.has_food_advance) ? Number(fa.excess_sgst !== undefined ? fa.excess_sgst : (fa.excess_gst ? Math.round((fa.excess_gst - faCgst) * 100) / 100 : 0)) : 0;
+    const faSgst = (fa && fa.has_food_advance) ? Number(fa.excess_sgst !== undefined ? fa.excess_sgst : faCgst) : 0;
     const foodOrdersTax = foodOrders.reduce((sum, ro) => sum + Number(ro.tax_amount || 0), 0);
     const foodOrdersCgst = Math.round((foodOrdersTax / 2) * 100) / 100;
-    const foodOrdersSgst = Math.round((foodOrdersTax - foodOrdersCgst) * 100) / 100;
+    const foodOrdersSgst = foodOrdersCgst;
     const foodOrdersTaxableSubtotal = foodOrders.reduce((sum, ro) => sum + Number(ro.subtotal || (Number(ro.total_amount || 0) - Number(ro.tax_amount || 0))), 0);
     let foodHalfRate = 2.5;
     if (foodOrders.length > 0) {

@@ -2419,8 +2419,9 @@
 
     const taxableSubtotal = Math.max(0, Math.round(subtotalRounded - discountAmount));
     const tax = Math.round((taxableSubtotal * posGstRate) / 100);
-    const cgst = Math.round(tax / 2);
-    const sgst = Math.round(tax - cgst);
+    const cgst = Math.round((tax / 2) * 100) / 100;
+    const sgst = cgst;
+    const fmtHalfGst = v => Number.isInteger(v) ? v.toLocaleString('en-IN') : v.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const halfRate = posGstRate / 2;
     const grossTotal = Math.round(taxableSubtotal + tax);
 
@@ -2446,8 +2447,8 @@
     const posSgstLabelRate = document.getElementById('pos-sgst-label-rate');
 
     if (subVal) subVal.textContent = '₹ ' + subtotalRounded.toLocaleString('en-IN');
-    if (cgstVal) cgstVal.textContent = '₹ ' + cgst.toLocaleString('en-IN');
-    if (sgstVal) sgstVal.textContent = '₹ ' + sgst.toLocaleString('en-IN');
+    if (cgstVal) cgstVal.textContent = '₹ ' + fmtHalfGst(cgst);
+    if (sgstVal) sgstVal.textContent = '₹ ' + fmtHalfGst(sgst);
     if (posCgstLabelRate) posCgstLabelRate.textContent = (halfRate % 1 === 0 ? halfRate.toString() : halfRate.toFixed(1));
     if (posSgstLabelRate) posSgstLabelRate.textContent = (halfRate % 1 === 0 ? halfRate.toString() : halfRate.toFixed(1));
     if (taxVal) taxVal.textContent = '₹ ' + tax.toLocaleString('en-IN');
@@ -3058,8 +3059,9 @@
     const gstRate = parseFloat(sess.gst_rate || 5);
     const halfRate = gstRate / 2;
     const taxAmt = Math.round((taxableSubtotal * gstRate) / 100);
-    const cgstAmt = Math.round(taxAmt / 2);
-    const sgstAmt = Math.round(taxAmt - cgstAmt);
+    const cgstAmt = Math.round((taxAmt / 2) * 100) / 100;
+    const sgstAmt = cgstAmt;
+    const fmtHalfGstModal = v => Number.isInteger(v) ? v.toLocaleString('en-IN') : v.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const grossTotal = Math.round(taxableSubtotal + taxAmt);
 
     const uType = document.getElementById('settle-univ-disc-type')?.value || 'percentage';
@@ -3101,8 +3103,8 @@
 
     if (document.getElementById('settle-cgst-rate-val')) document.getElementById('settle-cgst-rate-val').textContent = (halfRate % 1 === 0 ? halfRate.toString() : halfRate.toFixed(1));
     if (document.getElementById('settle-sgst-rate-val')) document.getElementById('settle-sgst-rate-val').textContent = (halfRate % 1 === 0 ? halfRate.toString() : halfRate.toFixed(1));
-    if (document.getElementById('settle-cgst-val')) document.getElementById('settle-cgst-val').textContent = '₹ ' + cgstAmt.toLocaleString('en-IN');
-    if (document.getElementById('settle-sgst-val')) document.getElementById('settle-sgst-val').textContent = '₹ ' + sgstAmt.toLocaleString('en-IN');
+    if (document.getElementById('settle-cgst-val')) document.getElementById('settle-cgst-val').textContent = '₹ ' + fmtHalfGstModal(cgstAmt);
+    if (document.getElementById('settle-sgst-val')) document.getElementById('settle-sgst-val').textContent = '₹ ' + fmtHalfGstModal(sgstAmt);
     if (document.getElementById('settle-gst-rate-val')) document.getElementById('settle-gst-rate-val').textContent = gstRate;
     if (document.getElementById('settle-tax-val')) document.getElementById('settle-tax-val').textContent = '₹ ' + taxAmt.toLocaleString('en-IN');
     document.getElementById('settle-grand-total-val').textContent = '₹ ' + grandTotal.toLocaleString('en-IN');
@@ -4058,12 +4060,13 @@
       const taxAmt = Math.round(Number(order.tax_amount || 0));
       const taxRate = parseFloat(order.tax_percentage || 5);
       const halfRate = taxRate / 2;
-      const cgstAmt = Math.round(taxAmt / 2);
-      const sgstAmt = Math.round(taxAmt - cgstAmt);
+      const cgstAmt = Math.round((taxAmt / 2) * 100) / 100;
+      const sgstAmt = cgstAmt;
       const subtotalRounded = Math.round(Number(order.subtotal || (Number(order.total_amount) - taxAmt)));
       const subtotalFmt = subtotalRounded.toLocaleString('en-IN');
-      const cgstFmt = cgstAmt.toLocaleString('en-IN');
-      const sgstFmt = sgstAmt.toLocaleString('en-IN');
+      const fmtKotHalf = v => Number.isInteger(v) ? v.toLocaleString('en-IN') : v.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const cgstFmt = fmtKotHalf(cgstAmt);
+      const sgstFmt = fmtKotHalf(sgstAmt);
 
       const privRow = document.getElementById('row-kot-guest-privilege');
       const privSpan = document.getElementById('kot-guest-privilege');

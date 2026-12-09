@@ -5,6 +5,8 @@
 
 @section('content')
 @php
+  $tab = $tab ?? 'all';
+  $activePaginator = $tab === 'company' ? $companyBookings : $guests;
   // Map page guests for instant view modal opening
   $serializedGuests = collect($guests->items())->map(function($g) {
     $advVal = (float)$g->advance_amount;
@@ -117,10 +119,10 @@
       <div class="flex justify-between items-center flex-wrap gap-3">
         <div>
           <h2 class="m-0 text-lg font-extrabold text-slate-800 flex items-center gap-2.5 flex-wrap">
-            <i class="fa-solid fa-address-card text-indigo-600"></i> 
-            Guest Master &amp; CRM Directory
+            <i class="fa-solid {{ $tab === 'company' ? 'fa-building' : 'fa-address-card' }} text-indigo-600"></i> 
+            {{ $tab === 'company' ? 'Company Guests Directory' : 'Guest Master & CRM Directory' }}
             <span class="text-[11px] font-bold bg-indigo-100 text-indigo-700 border border-indigo-200 px-2.5 py-0.5 rounded-full">
-              {{ $guests->total() }} Records
+              {{ $activePaginator->total() }} Records
             </span>
             @if(!empty($fromDate) && !empty($toDate) && $fromDate === $toDate)
               <span class="text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full">
@@ -132,12 +134,14 @@
               </span>
             @else
               <span class="text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200 px-2.5 py-0.5 rounded-full">
-                <i class="fa-regular fa-calendar"></i> All Check-in Dates
+                <i class="fa-regular fa-calendar"></i> {{ $tab === 'company' ? 'All Company Bookings' : 'All Check-in Dates' }}
               </span>
             @endif
           </h2>
           <div class="text-xs text-slate-500 mt-0.5">
-            @if(!empty($fromDate) && !empty($toDate) && $fromDate === $toDate)
+            @if($tab === 'company')
+              Guests &amp; bookings where a Company / Corporate profile is selected.
+            @elseif(!empty($fromDate) && !empty($toDate) && $fromDate === $toDate)
               Showing guest records with check-in on <strong>{{ \Carbon\Carbon::parse($fromDate)->format('D, d F Y') }}</strong> ({{ $fromDate === $today ? 'Today' : 'Selected Date' }}).
             @elseif(!empty($fromDate) || !empty($toDate))
               Showing guest records with check-in between <strong>{{ !empty($fromDate) ? \Carbon\Carbon::parse($fromDate)->format('d M Y') : 'Start' }}</strong> and <strong>{{ !empty($toDate) ? \Carbon\Carbon::parse($toDate)->format('d M Y') : 'End' }}</strong>.
@@ -159,8 +163,26 @@
       </div>
     </div>
 
+    <!-- Directory View Tabs: All Guests | Company Guests -->
+    <div class="flex items-center gap-2 flex-wrap">
+      <a href="{{ route('frontoffice.guest') }}"
+         class="no-underline px-4 py-2 rounded-xl text-xs font-extrabold inline-flex items-center gap-2 border transition-all {{ $tab !== 'company' ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900' }}">
+        <i class="fa-solid fa-users"></i>
+        <span>All Guests</span>
+      </a>
+      <a href="{{ route('frontoffice.guest', ['tab' => 'company']) }}"
+         class="no-underline px-4 py-2 rounded-xl text-xs font-extrabold inline-flex items-center gap-2 border transition-all {{ $tab === 'company' ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900' }}">
+        <i class="fa-solid fa-building"></i>
+        <span>Company Guests</span>
+        <span class="px-2 py-0.5 rounded-full text-[10px] font-black {{ $tab === 'company' ? 'bg-white/20 text-white' : 'bg-indigo-50 text-indigo-700 border border-indigo-200' }}">
+          {{ $companyGuestsCount ?? 0 }}
+        </span>
+      </a>
+    </div>
+
     <!-- Backend Filter Form & Toolbar -->
     <form method="GET" action="{{ route('frontoffice.guest') }}" id="guest-filter-form" class="guest-toolbar">
+      <input type="hidden" name="tab" value="{{ $tab }}">
       <div class="flex justify-between items-center flex-wrap gap-3 w-full">
         <div class="flex gap-3 items-center flex-1 flex-wrap">
           <!-- Search Box -->
@@ -170,7 +192,7 @@
                    name="search" 
                    id="guest-crm-search-input" 
                    value="{{ request('search') }}" 
-                   placeholder="Search by Name, Phone, Email, ID, Folio, City..." 
+                   placeholder="{{ $tab === 'company' ? 'Search Company, GSTIN, Guest, Phone, Folio...' : 'Search by Name, Phone, Email, ID, Folio, City...' }}" 
                    onkeydown="if(event.key==='Enter'){this.form.submit();}">
             @if(request()->filled('search'))
               <a href="{{ route('frontoffice.guest', request()->except('search', 'page')) }}" 
@@ -181,7 +203,7 @@
             @endif
           </div>
 
-          <!-- Check-in From & To Date Filter (Default: Today) -->
+          <!-- Check-in From & To Date Filter -->
           <div class="inline-flex items-center gap-1.5">
             <label for="crm-from-date" class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider whitespace-nowrap">
               <i class="fa-regular fa-calendar-days text-indigo-600"></i> Check-in From:
@@ -223,18 +245,34 @@
             </select>
           </div>
 
-          <!-- Registration Type Filter -->
-          <div class="inline-flex items-center gap-1.5">
-            <label for="crm-regtype-filter" class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider whitespace-nowrap">
-              <i class="fa-solid fa-id-badge text-indigo-600"></i> Reg Type:
-            </label>
-            <select name="registration_type" id="crm-regtype-filter" class="pms-filter-select" onchange="this.form.submit()">
-              <option value="all" {{ request('registration_type') === 'all' || !request()->filled('registration_type') ? 'selected' : '' }}>All Reg Types</option>
-              @foreach($registrationTypes ?? [] as $rt)
-                <option value="{{ $rt->name }}" {{ request('registration_type') === $rt->name ? 'selected' : '' }}>{{ $rt->name }}</option>
-              @endforeach
-            </select>
-          </div>
+          @if($tab === 'company')
+            <!-- Company Filter Dropdown -->
+            <div class="inline-flex items-center gap-1.5">
+              <label for="crm-company-filter" class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider whitespace-nowrap">
+                <i class="fa-solid fa-building text-indigo-600"></i> Company:
+              </label>
+              <select name="company_id" id="crm-company-filter" class="pms-filter-select" onchange="this.form.submit()">
+                <option value="all" {{ request('company_id') === 'all' || !request()->filled('company_id') ? 'selected' : '' }}>All Companies</option>
+                @foreach($companies ?? [] as $comp)
+                  <option value="{{ $comp->id }}" {{ (string)request('company_id') === (string)$comp->id ? 'selected' : '' }}>{{ $comp->name }}</option>
+                @endforeach
+                <option value="custom" {{ request('company_id') === 'custom' ? 'selected' : '' }}>Custom / Manual GST</option>
+              </select>
+            </div>
+          @else
+            <!-- Registration Type Filter -->
+            <div class="inline-flex items-center gap-1.5">
+              <label for="crm-regtype-filter" class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider whitespace-nowrap">
+                <i class="fa-solid fa-id-badge text-indigo-600"></i> Reg Type:
+              </label>
+              <select name="registration_type" id="crm-regtype-filter" class="pms-filter-select" onchange="this.form.submit()">
+                <option value="all" {{ request('registration_type') === 'all' || !request()->filled('registration_type') ? 'selected' : '' }}>All Reg Types</option>
+                @foreach($registrationTypes ?? [] as $rt)
+                  <option value="{{ $rt->name }}" {{ request('registration_type') === $rt->name ? 'selected' : '' }}>{{ $rt->name }}</option>
+                @endforeach
+              </select>
+            </div>
+          @endif
 
           <!-- All Dates Link (if date filter active) -->
           @if(!empty($fromDate) || !empty($toDate))
@@ -245,11 +283,11 @@
             </a>
           @endif
 
-          <!-- Reset Button (defaults back to today) -->
-          <a href="{{ route('frontoffice.guest') }}" 
+          <!-- Reset Button -->
+          <a href="{{ route('frontoffice.guest', $tab === 'company' ? ['tab' => 'company'] : []) }}" 
              class="btn-ui-secondary px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-[11px] font-bold text-slate-600 inline-flex items-center gap-1.5 no-underline hover:bg-slate-50"
-             title="Reset filters to today's check-ins">
-            <i class="fa-solid fa-rotate-left"></i> Today / Reset
+             title="{{ $tab === 'company' ? 'Reset company guest filters' : 'Reset filters to today check-ins' }}">
+            <i class="fa-solid fa-rotate-left"></i> {{ $tab === 'company' ? 'Reset' : 'Today / Reset' }}
           </a>
         </div>
 
@@ -272,6 +310,181 @@
     <!-- Main Guests CRM Table with SL Indexing -->
     <div class="pms-page-content">
       <div class="pms-table-box rounded-xl shadow-xs bg-white overflow-x-auto">
+        @if($tab === 'company')
+        <table class="pms-table" id="company-guests-table">
+          <thead>
+            <tr>
+              <th class="w-11 text-center whitespace-nowrap">SL</th>
+              <th class="min-w-[190px] text-left whitespace-nowrap">Company</th>
+              <th class="min-w-[170px] whitespace-nowrap">Guest &amp; Booking</th>
+              <th class="min-w-[125px] whitespace-nowrap">Phone</th>
+              <th class="min-w-[130px] whitespace-nowrap">Room &amp; Floor</th>
+              <th class="min-w-[135px] whitespace-nowrap">Check-in</th>
+              <th class="min-w-[135px] whitespace-nowrap">Check-out</th>
+              <th class="min-w-[135px] text-right whitespace-nowrap">Bill / Balance</th>
+              <th class="min-w-[110px] text-center whitespace-nowrap">Status</th>
+              <th class="min-w-[140px] text-center whitespace-nowrap">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            @forelse($companyBookings as $b)
+              @php
+                $sl = ($companyBookings->currentPage() - 1) * $companyBookings->perPage() + $loop->iteration;
+                $g = $b->guest;
+                $pb = $b->primaryBooking;
+                $compName = $b->company?->name
+                    ?: ($b->new_company_name
+                    ?: ($b->company_name
+                    ?: ($pb?->company?->name
+                    ?: ($pb?->new_company_name
+                    ?: ($pb?->company_name
+                    ?: ($g?->company?->name
+                    ?: ($g?->new_company_name
+                    ?: ($g?->company_name ?: 'Registered Company'))))))));
+                $compGstin = $b->company?->gstin
+                    ?: ($b->new_company_gstin
+                    ?: ($b->company_gst
+                    ?: ($pb?->company?->gstin
+                    ?: ($g?->company?->gstin
+                    ?: ($g?->new_company_gstin ?: ($g?->company_gst ?: ''))))));
+
+                $statusNormalized = strtolower($b->status ?? 'confirmed');
+                $statusClass = match($statusNormalized) {
+                  'settlement done', 'settled' => 'settled',
+                  'confirmed' => 'confirmed',
+                  'arrived' => 'arrived',
+                  'checked in', 'checked-in', 'checkedin' => 'checkedin',
+                  'stay over', 'stayover' => 'stayover',
+                  'checked out', 'checked-out', 'checkedout' => 'checkedout',
+                  'cancelled' => 'cancelled',
+                  default => 'confirmed'
+                };
+
+                $rawRoom = $b->room?->room_number ?? null;
+                $cleanRoomNum = $rawRoom ? preg_replace('/^r[-_\s]?/i', '', trim($rawRoom)) : null;
+                $rRoomDisplay = $cleanRoomNum ? ('R' . $cleanRoomNum) : null;
+                $floorDisplay = $b->room?->floorRelation?->floor ?? ($b->room?->floor ?? null);
+
+                $advVal = (float) ($b->advance_amount ?? 0);
+                $settleVal = (float) ($b->settlements?->sum('paid_amount') ?: $b->payments?->where('payment_type', 'Settlement')->sum('amount') ?: 0);
+                $paidVal = round($advVal + $settleVal, 2);
+                $payableVal = round((float) ($b->payable_amount ?? 0), 2);
+                $balanceVal = round((float) ($b->balance ?? 0), 2);
+                $folioBid = $b->primary_booking_id ?: $b->id;
+                $guestDisplayName = trim(($g?->title?->name ? $g->title->name . ' ' : '') . ($g?->guest_name ?? 'Guest'));
+              @endphp
+              <tr class="guest-row">
+                <td class="text-center font-mono font-extrabold text-slate-500 text-xs whitespace-nowrap">{{ $sl }}</td>
+                <td class="text-left">
+                  <div class="font-extrabold text-indigo-800 text-xs inline-flex items-center gap-1.5">
+                    <i class="fa-solid fa-building text-[10px] text-indigo-600 shrink-0"></i>
+                    <span>{{ $compName }}</span>
+                  </div>
+                  @if(!empty($compGstin))
+                    <div class="text-[10px] font-mono text-slate-500 mt-0.5">GSTIN: {{ $compGstin }}</div>
+                  @endif
+                </td>
+                <td class="whitespace-nowrap">
+                  <div class="font-extrabold text-slate-900 text-xs">{{ $guestDisplayName }}</div>
+                  <div class="text-[10px] text-slate-500 mt-0.5 flex items-center gap-1.5 font-mono">
+                    <span class="text-indigo-600 font-bold">{{ $b->reserve_id ?: ('RES-' . $b->id) }}</span>
+                    @if($b->settle_number || $b->folio_number)
+                      <span class="text-slate-300">•</span>
+                      <span>{{ $b->settle_number ?: $b->folio_number }}</span>
+                    @endif
+                  </div>
+                </td>
+                <td class="whitespace-nowrap">
+                  <div class="font-mono font-bold text-xs text-slate-800 inline-flex items-center gap-1">
+                    <i class="fa-solid fa-phone text-[10px] text-emerald-500"></i>
+                    <span>{{ $g?->mobile ?: 'N/A' }}</span>
+                  </div>
+                </td>
+                <td class="whitespace-nowrap">
+                  @if($rRoomDisplay)
+                    <span class="bg-indigo-50 text-indigo-700 border border-indigo-200 px-2 py-0.5 rounded-md font-extrabold text-xs font-mono">
+                      <i class="fa-solid fa-door-open text-[10px] mr-1"></i>{{ $rRoomDisplay }}
+                    </span>
+                    <div class="text-[10px] text-slate-500 font-bold mt-1">
+                      {{ $floorDisplay ? 'Floor ' . $floorDisplay : 'Floor 1' }}
+                      @if($b->room?->categoryRelation?->name || $b->room?->category)
+                        • {{ $b->room?->categoryRelation?->name ?? $b->room?->category }}
+                      @endif
+                    </div>
+                  @else
+                    <span class="text-xs text-slate-400 italic"><i class="fa-solid fa-hourglass-half text-[10px]"></i> Unassigned</span>
+                  @endif
+                </td>
+                <td class="whitespace-nowrap">
+                  <div class="font-bold text-slate-800 text-xs inline-flex items-center gap-1">
+                    <i class="fa-regular fa-calendar-check text-indigo-600 text-[11px]"></i>
+                    <span>{{ $b->reserve_date ? \Carbon\Carbon::parse($b->reserve_date)->format('d M Y') : 'N/A' }}</span>
+                  </div>
+                  @if($b->reserve_time)
+                    <div class="text-[10px] text-slate-500 font-mono mt-0.5"><i class="fa-regular fa-clock text-[9px] text-slate-400"></i> {{ date('h:i A', strtotime($b->reserve_time)) }}</div>
+                  @endif
+                </td>
+                <td class="whitespace-nowrap">
+                  <div class="font-bold text-slate-800 text-xs inline-flex items-center gap-1">
+                    <i class="fa-regular fa-calendar-xmark text-rose-600 text-[11px]"></i>
+                    <span>{{ $b->checkout_date ? \Carbon\Carbon::parse($b->checkout_date)->format('d M Y') : 'N/A' }}</span>
+                  </div>
+                  @if($b->checkout_time)
+                    <div class="text-[10px] text-slate-500 font-mono mt-0.5"><i class="fa-regular fa-clock text-[9px] text-slate-400"></i> {{ date('h:i A', strtotime($b->checkout_time)) }}</div>
+                  @endif
+                </td>
+                <td class="text-right whitespace-nowrap">
+                  <div class="font-mono font-extrabold text-xs text-slate-900">₹ {{ number_format($payableVal, 0) }}</div>
+                  @if($balanceVal > 0)
+                    <div class="text-[10px] font-mono font-bold text-rose-600 mt-0.5">Due: ₹ {{ number_format($balanceVal, 0) }}</div>
+                  @else
+                    <div class="text-[10px] font-mono font-bold text-emerald-600 mt-0.5">Paid: ₹ {{ number_format($paidVal, 0) }}</div>
+                  @endif
+                </td>
+                <td class="text-center whitespace-nowrap">
+                  <span class="status-badge {{ $statusClass }}">
+                    @if(in_array($b->status, ['Settlement Done', 'Checked Out']))
+                      <i class="fa-solid fa-lock text-[8px]"></i>
+                    @else
+                      <i class="fa-solid fa-circle text-[6px]"></i>
+                    @endif
+                    <span class="status-text">{{ $b->status ?? 'Confirmed' }}</span>
+                  </span>
+                </td>
+                <td class="text-center whitespace-nowrap">
+                  <div class="action-flex-wrap">
+                    @if($g)
+                      <a href="{{ route('frontoffice.guest.edit', $g->id) }}"
+                         class="btn-action-edit inline-flex items-center justify-center no-underline"
+                         title="Edit Guest Details">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                      </a>
+                      <a href="{{ route('frontoffice.guest.view', $g->id) }}"
+                         class="btn-action-view inline-flex items-center justify-center no-underline"
+                         title="View Complete Guest Dossier">
+                        <i class="fa-solid fa-eye"></i>
+                      </a>
+                    @endif
+                    <a href="{{ route('frontoffice.folio.view', $folioBid) }}"
+                       class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 no-underline text-xs"
+                       title="View Booking Folio">
+                      <i class="fa-solid fa-file-invoice"></i>
+                    </a>
+                  </div>
+                </td>
+              </tr>
+            @empty
+              <tr>
+                <td colspan="10" class="text-center text-slate-400 py-9 px-5">
+                  <div class="text-2xl text-slate-300 mb-2"><i class="fa-solid fa-building"></i></div>
+                  <div class="text-xs font-bold text-slate-500">No company guests found.</div>
+                  <div class="text-[11px] text-slate-400 mt-1">Try modifying your search query or filter options.</div>
+                </td>
+              </tr>
+            @endforelse
+          </tbody>
+        </table>
+        @else
         <table class="pms-table" id="guest-crm-table">
           <thead>
             <tr>
@@ -323,10 +536,24 @@
 
                 <!-- 1. Registration Type -->
                 <td class="text-left whitespace-nowrap">
+                  @php
+                    $compBadgeName = $item->company?->name
+                        ?: ($item->new_company_name
+                        ?: ($item->company_name
+                        ?: ($item->latestBooking?->company?->name
+                        ?: ($item->latestBooking?->new_company_name
+                        ?: $item->latestBooking?->company_name))));
+                  @endphp
                   <span class="text-[10px] py-1 px-2.5 rounded-md bg-slate-100 text-slate-700 font-bold border border-slate-200 inline-flex items-center gap-1 whitespace-nowrap">
                     <i class="fa-solid fa-id-badge text-[9px] text-indigo-600"></i>
                     {{ $item->registrationType?->name ?? 'Regular' }}
                   </span>
+                  @if(!empty($compBadgeName))
+                    <div class="text-[10px] font-bold text-indigo-700 mt-1 inline-flex items-center gap-1 max-w-[140px] truncate" title="{{ $compBadgeName }}">
+                      <i class="fa-solid fa-building text-[9px]"></i>
+                      <span class="truncate">{{ $compBadgeName }}</span>
+                    </div>
+                  @endif
                 </td>
 
                 <!-- 2. Name -->
@@ -467,24 +694,25 @@
             @endforelse
           </tbody>
         </table>
+        @endif
 
         <!-- Backend Table Pagination Footer -->
         <div class="pms-table-pagination flex justify-between items-center py-3 px-4.5 border-t border-slate-200 bg-white flex-wrap gap-2.5">
           <div class="pms-pagination-info text-xs font-semibold text-slate-500">
-            Showing {{ $guests->firstItem() ?? 0 }} to {{ $guests->lastItem() ?? 0 }} of {{ $guests->total() }} records
+            Showing {{ $activePaginator->firstItem() ?? 0 }} to {{ $activePaginator->lastItem() ?? 0 }} of {{ $activePaginator->total() }} records
           </div>
           <div class="pms-page-nav">
-            @if ($guests->hasPages())
+            @if ($activePaginator->hasPages())
               {{-- Previous Page Link --}}
-              @if ($guests->onFirstPage())
+              @if ($activePaginator->onFirstPage())
                 <span class="pms-page-btn opacity-40 cursor-not-allowed"><i class="fa-solid fa-chevron-left"></i></span>
               @else
-                <a href="{{ $guests->previousPageUrl() }}" class="pms-page-btn" title="Previous Page"><i class="fa-solid fa-chevron-left"></i></a>
+                <a href="{{ $activePaginator->previousPageUrl() }}" class="pms-page-btn" title="Previous Page"><i class="fa-solid fa-chevron-left"></i></a>
               @endif
 
               {{-- Pagination Number Elements --}}
-              @foreach ($guests->getUrlRange(max(1, $guests->currentPage() - 2), min($guests->lastPage(), $guests->currentPage() + 2)) as $page => $url)
-                @if ($page == $guests->currentPage())
+              @foreach ($activePaginator->getUrlRange(max(1, $activePaginator->currentPage() - 2), min($activePaginator->lastPage(), $activePaginator->currentPage() + 2)) as $page => $url)
+                @if ($page == $activePaginator->currentPage())
                   <span class="pms-page-btn active">{{ $page }}</span>
                 @else
                   <a href="{{ $url }}" class="pms-page-btn">{{ $page }}</a>
@@ -492,8 +720,8 @@
               @endforeach
 
               {{-- Next Page Link --}}
-              @if ($guests->hasMorePages())
-                <a href="{{ $guests->nextPageUrl() }}" class="pms-page-btn" title="Next Page"><i class="fa-solid fa-chevron-right"></i></a>
+              @if ($activePaginator->hasMorePages())
+                <a href="{{ $activePaginator->nextPageUrl() }}" class="pms-page-btn" title="Next Page"><i class="fa-solid fa-chevron-right"></i></a>
               @else
                 <span class="pms-page-btn opacity-40 cursor-not-allowed"><i class="fa-solid fa-chevron-right"></i></span>
               @endif

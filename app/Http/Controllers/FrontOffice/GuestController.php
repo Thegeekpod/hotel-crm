@@ -61,6 +61,261 @@ class GuestController extends Controller
         ->orderBy('id', 'desc');
 
         $today = now()->toDateString();
+        $tab = $request->query('tab', 'all') === 'company' ? 'company' : 'all';
+
+        $applyCompanyBookingScope = function ($q) {
+            $q->where(function ($cq) {
+                $cq->whereNotNull('company_id')
+                   ->orWhere(function ($sq) {
+                       $sq->whereNotNull('new_company_name')->where('new_company_name', '!=', '');
+                   })
+                   ->orWhere(function ($sq) {
+                       $sq->whereNotNull('company_name')->where('company_name', '!=', '');
+                   })
+                   ->orWhereHas('guest', function ($gq) {
+                       $gq->whereNotNull('company_id')
+                          ->orWhere(function ($sq) {
+                              $sq->whereNotNull('new_company_name')->where('new_company_name', '!=', '');
+                          })
+                          ->orWhere(function ($sq) {
+                              $sq->whereNotNull('company_name')->where('company_name', '!=', '');
+                          });
+                   })
+                   ->orWhereHas('primaryBooking', function ($pq) {
+                       $pq->whereNotNull('company_id')
+                          ->orWhere(function ($sq) {
+                              $sq->whereNotNull('new_company_name')->where('new_company_name', '!=', '');
+                          })
+                          ->orWhere(function ($sq) {
+                              $sq->whereNotNull('company_name')->where('company_name', '!=', '');
+                          });
+                   });
+            });
+        };
+
+        $companyGuestsCount = Booking::where('status', '!=', 'Cancelled')
+            ->where($applyCompanyBookingScope)
+            ->count();
+
+        if ($tab === 'company') {
+            $fromDate = (!$request->has('all_dates') && $request->filled('from_date')) ? $request->query('from_date') : null;
+            $toDate = (!$request->has('all_dates') && $request->filled('to_date')) ? $request->query('to_date') : null;
+
+            $companyQuery = Booking::with([
+                'guest.title',
+                'guest.idCardType',
+                'guest.company',
+                'company',
+                'primaryBooking.company',
+                'room.categoryRelation',
+                'room.floorRelation',
+                'registrationType',
+                'plan',
+                'payments.paymentMode',
+                'settlements',
+            ])
+            ->where($applyCompanyBookingScope)
+            ->orderByDesc('id');
+
+            if (!empty($fromDate)) {
+                $companyQuery->whereDate('reserve_date', '>=', $fromDate);
+            }
+            if (!empty($toDate)) {
+                $companyQuery->whereDate('reserve_date', '<=', $toDate);
+            }
+
+            if ($request->filled('status') && $request->status !== 'all') {
+                $companyQuery->where('status', $request->status);
+            } else {
+                $companyQuery->where('status', '!=', 'Cancelled');
+            }
+
+            if ($request->filled('company_id') && $request->company_id !== 'all') {
+                $cid = $request->query('company_id');
+                if ($cid === 'custom') {
+                    $companyQuery->whereNull('company_id')
+                        ->whereDoesntHave('guest', fn ($gq) => $gq->whereNotNull('company_id'));
+                } elseif (is_numeric($cid)) {
+                    $companyQuery->where(function ($cq) use ($cid) {
+                        $cq->where('company_id', (int) $cid)
+                           ->orWhereHas('guest', fn ($gq) => $gq->where('company_id', (int) $cid))
+                           ->orWhereHas('primaryBooking', fn ($pq) => $pq->where('company_id', (int) $cid));
+                    });
+                }
+            }
+
+            if ($request->filled('search')) {
+                $s = trim($request->search);
+                $cleanRoom = ltrim(ltrim($s, 'Rr'), '-');
+                $companyQuery->where(function ($q) use ($s, $cleanRoom) {
+                    $q->where('reserve_id', 'like', "%{$s}%")
+                      ->orWhere('settle_number', 'like', "%{$s}%")
+                      ->orWhere('folio_number', 'like', "%{$s}%")
+                      ->orWhere('new_company_name', 'like', "%{$s}%")
+                      ->orWhere('company_name', 'like', "%{$s}%")
+                      ->orWhere('new_company_gstin', 'like', "%{$s}%")
+                      ->orWhere('company_gst', 'like', "%{$s}%")
+                      ->orWhereHas('company', function ($cq) use ($s) {
+                          $cq->where('name', 'like', "%{$s}%")
+                             ->orWhere('gstin', 'like', "%{$s}%");
+                      })
+                      ->orWhereHas('guest', function ($gq) use ($s) {
+                          $gq->where('guest_name', 'like', "%{$s}%")
+                             ->orWhere('mobile', 'like', "%{$s}%")
+                             ->orWhere('email', 'like', "%{$s}%")
+                             ->orWhere('city', 'like', "%{$s}%")
+                             ->orWhere('id_card_number', 'like', "%{$s}%");
+                      })
+                      ->orWhereHas('room', function ($rq) use ($s, $cleanRoom) {
+                          $rq->where('room_number', 'like', "%{$s}%")
+                             ->orWhere('room_number', 'like', "%{$cleanRoom}%");
+                      });
+                });
+            }
+
+            if ($request->query('export') === 'excel') {
+                $exportBookings = $companyQuery->get();
+                $filterParts = [];
+                if (!empty($fromDate) || !empty($toDate)) {
+                    $filterParts[] = 'Check-In: ' . ($fromDate ? \Carbon\Carbon::parse($fromDate)->format('d M Y') : 'Start')
+                        . ' to ' . ($toDate ? \Carbon\Carbon::parse($toDate)->format('d M Y') : 'End');
+                } else {
+                    $filterParts[] = 'All Dates';
+                }
+                if ($request->filled('company_id') && $request->company_id !== 'all') {
+                    $compObj = $companies->firstWhere('id', (int) $request->company_id);
+                    $filterParts[] = 'Company: ' . ($compObj?->name ?? ($request->company_id === 'custom' ? 'Custom / GST' : $request->company_id));
+                }
+                if ($request->filled('status') && $request->status !== 'all') {
+                    $filterParts[] = 'Status: ' . $request->status;
+                }
+                if ($request->filled('search')) {
+                    $filterParts[] = 'Search: ' . trim($request->search);
+                }
+                $subtitle = implode(' • ', $filterParts) . ' • Records: ' . $exportBookings->count()
+                    . ' • Generated: ' . now()->format('d M Y, h:i A');
+
+                $rows = [];
+                foreach ($exportBookings as $idx => $b) {
+                    $g = $b->guest;
+                    $pb = $b->primaryBooking;
+                    $compName = $b->company?->name
+                        ?: ($b->new_company_name
+                        ?: ($b->company_name
+                        ?: ($pb?->company?->name
+                        ?: ($pb?->new_company_name
+                        ?: ($pb?->company_name
+                        ?: ($g?->company?->name
+                        ?: ($g?->new_company_name
+                        ?: ($g?->company_name ?: 'Registered Company'))))))));
+                    $compGstin = $b->company?->gstin
+                        ?: ($b->new_company_gstin
+                        ?: ($b->company_gst
+                        ?: ($pb?->company?->gstin
+                        ?: ($g?->company?->gstin
+                        ?: ($g?->new_company_gstin ?: ($g?->company_gst ?: '—'))))));
+                    $roomObj = $b->room;
+                    $rawRoom = $roomObj?->room_number ?? null;
+                    $cleanRoomNum = $rawRoom ? preg_replace('/^r[-_\s]?/i', '', trim($rawRoom)) : null;
+                    $roomLabel = $cleanRoomNum ? ('R' . $cleanRoomNum) : 'Unassigned';
+                    $floorVal = $roomObj?->floorRelation?->floor ?? $roomObj?->floor;
+                    $floorLabel = $cleanRoomNum ? ('Floor ' . ($floorVal ?: '1')) : '—';
+                    $categoryLabel = $roomObj?->categoryRelation?->name ?? $roomObj?->category ?? '—';
+                    $guestName = trim(($g?->title?->name ? $g->title->name . ' ' : '') . ($g?->guest_name ?? 'Guest'));
+                    $checkIn = $b->reserve_date
+                        ? \Carbon\Carbon::parse($b->reserve_date)->format('d M Y') . ($b->reserve_time ? ', ' . date('h:i A', strtotime($b->reserve_time)) : '')
+                        : 'N/A';
+                    $checkOut = $b->checkout_date
+                        ? \Carbon\Carbon::parse($b->checkout_date)->format('d M Y') . ($b->checkout_time ? ', ' . date('h:i A', strtotime($b->checkout_time)) : '')
+                        : 'N/A';
+                    $advVal = (float) ($b->advance_amount ?? 0);
+                    $settleVal = (float) ($b->settlements?->sum('paid_amount') ?: $b->payments?->where('payment_type', 'Settlement')->sum('amount') ?: 0);
+                    $paidVal = round($advVal + $settleVal, 2);
+                    $payableVal = round((float) ($b->payable_amount ?? 0), 2);
+                    $balanceVal = round((float) ($b->balance ?? 0), 2);
+
+                    $rows[] = [
+                        $idx + 1,
+                        $compName,
+                        $compGstin,
+                        $b->reserve_id ?: ('RES-' . $b->id),
+                        $b->settle_number ?: ($b->folio_number ?: '—'),
+                        $guestName,
+                        $g?->mobile ?: 'N/A',
+                        $g?->email ?: '—',
+                        $roomLabel,
+                        $floorLabel,
+                        $categoryLabel,
+                        $checkIn,
+                        $checkOut,
+                        (int) ($b->total_nights ?? 1),
+                        $payableVal,
+                        $paidVal,
+                        $balanceVal,
+                        $b->status ?: 'Confirmed',
+                    ];
+                }
+
+                return \App\Support\ExcelExportHelper::downloadXls(
+                    'company-guests-' . now()->format('Y-m-d') . '.xlsx',
+                    'Company Guests Directory Export',
+                    $subtitle,
+                    [[
+                        'heading' => 'Company Selected Bookings (' . count($rows) . ')',
+                        'headers' => [
+                            'SL', 'Company Name', 'Company GSTIN', 'Booking #', 'Folio #', 'Guest Name',
+                            'Mobile', 'Email', 'Room', 'Floor', 'Category', 'Check-In', 'Check-Out',
+                            'Nights', 'Payable (₹)', 'Paid (₹)', 'Balance Due (₹)', 'Status',
+                        ],
+                        'rows' => $rows,
+                    ]]
+                );
+            }
+
+            $perPage = $request->query('per_page', 10);
+            if ($perPage === 'all') {
+                $companyBookings = $companyQuery->paginate(1000)->withQueryString();
+            } else {
+                $perPage = (int) $perPage > 0 ? (int) $perPage : 10;
+                $companyBookings = $companyQuery->paginate($perPage)->withQueryString();
+            }
+
+            $guests = new \Illuminate\Pagination\LengthAwarePaginator([], 0, 10);
+            $serializedGuests = collect();
+            $stats = [
+                'total' => Guest::count(),
+                'confirmed' => Booking::where('status', 'Confirmed')->count(),
+                'checked_in' => Booking::where('status', 'Checked In')->count(),
+                'arrived' => Booking::where('status', 'Arrived')->count(),
+                'stay_over' => Booking::where('status', 'Stay Over')->count(),
+                'checked_out' => Booking::where('status', 'Checked Out')->count(),
+                'cancelled' => Booking::where('status', 'Cancelled')->count(),
+                'vip' => Guest::where('has_privilege_card', true)->count(),
+                'corporate' => $companyGuestsCount,
+            ];
+
+            return view('frontoffice.guest.index', compact(
+                'tab',
+                'guests',
+                'companyBookings',
+                'companyGuestsCount',
+                'serializedGuests',
+                'stats',
+                'fromDate',
+                'toDate',
+                'today',
+                'categories',
+                'floors',
+                'companies',
+                'idCardTypes',
+                'registrationModes',
+                'registrationTypes',
+                'paymentModes',
+                'titles',
+                'nationalities',
+                'rackRooms'
+            ));
+        }
 
         // From & To Date Filter (based on booking check-in date: reserve_date)
         if ($request->has('all_dates')) {
@@ -232,10 +487,10 @@ class GuestController extends Controller
             'checked_out' => Booking::where('status', 'Checked Out')->count(),
             'cancelled' => Booking::where('status', 'Cancelled')->count(),
             'vip' => Guest::where('has_privilege_card', true)->count(),
-            'corporate' => Guest::where(function($q) {
-                $q->whereNotNull('company_id')->orWhereNotNull('new_company_name');
-            })->count(),
+            'corporate' => $companyGuestsCount,
         ];
+
+        $companyBookings = new \Illuminate\Pagination\LengthAwarePaginator([], 0, 10);
 
         $allGroupBookings = $this->annotateGuestPaxDetails($guests->getCollection());
 
@@ -387,7 +642,10 @@ class GuestController extends Controller
         });
 
         return view('frontoffice.guest.index', compact(
+            'tab',
             'guests',
+            'companyBookings',
+            'companyGuestsCount',
             'serializedGuests',
             'stats',
             'fromDate',

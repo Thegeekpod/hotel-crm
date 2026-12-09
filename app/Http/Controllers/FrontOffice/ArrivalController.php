@@ -987,6 +987,7 @@ class ArrivalController extends Controller
     {
         $validated = $request->validate([
             'amount' => 'required|numeric|min:0.01',
+            'payment_date' => 'nullable|date',
             'payment_mode_id' => 'nullable|exists:payment_modes,id',
             'remarks' => 'nullable|string|max:255',
         ]);
@@ -1032,7 +1033,7 @@ class ArrivalController extends Controller
                 'settle_number' => $folioNo,
                 'folio_number' => $folioNo,
                 'payment_remarks' => $validated['remarks'] ?? 'Advance deposit from Arrivals',
-                'payment_date' => now()->toDateString(),
+                'payment_date' => !empty($validated['payment_date']) ? $validated['payment_date'] : now()->toDateString(),
                 'payment_time' => now()->format('H:i:s'),
                 'payment_type' => 'Advance',
                 'status' => 'Success',

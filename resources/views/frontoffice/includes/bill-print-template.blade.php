@@ -42,6 +42,7 @@
     };
 
     const pg = f.primary_guest || {};
+    const isArrivalBill = Boolean(options && options.arrivalBill);
     const balance = r2(f.balance || 0);
     const statusLower = (f.status || '').toLowerCase().trim();
     const isSettledStatus = ['settlement done', 'settled', 'checked out'].includes(statusLower);
@@ -420,6 +421,34 @@
         </tr>`;
     }
 
+    if (isArrivalBill) {
+      const advList = Array.isArray(f.advance_payments) ? f.advance_payments : [];
+      if (advList.length > 0) {
+        advList.forEach((p, idx) => {
+          const pDate = p.date || invDate;
+          const pMode = p.payment_mode || 'Cash';
+          const pRem = p.remarks && p.remarks !== 'Advance deposit from Arrivals' ? ` (${p.remarks})` : '';
+          ledgerRows += `
+            <tr>
+              <td>${esc(pDate)}</td>
+              <td>Advance Part Payment #${idx + 1} — ${esc(pMode)}${esc(pRem)}</td>
+              <td class="num">-</td>
+              <td class="num">0</td>
+              <td class="num">${fmt(p.amount)}</td>
+            </tr>`;
+        });
+      } else if (advancePaid > 0) {
+        ledgerRows += `
+          <tr>
+            <td>${esc(invDate)}</td>
+            <td>Advance Payment Received</td>
+            <td class="num">-</td>
+            <td class="num">0</td>
+            <td class="num">${fmt(advancePaid)}</td>
+          </tr>`;
+      }
+    }
+
     // Separate Tax Summary rows: Room GST != Food GST != Extra Services GST, each split equally (/2) into SGST & CGST
     const effRoomTaxable = attachFoodToRoom ? r2(roomTaxable + mergedFoodTaxable + attachServiceCharge) : roomTaxable;
     const effRoomGst = attachFoodToRoom ? r2(roomGstAmt + mergedFoodTax) : roomGstAmt;
@@ -501,18 +530,28 @@
       `;
     }
 
-    const invoiceTotal = mode === 'room'
-      ? (attachFoodToRoom ? r2(roomPayable + mergedFoodPayable + attachServiceCharge) : roomPayable)
-      : r2((f.effective_payable !== undefined ? f.effective_payable : (roomPayable + Number(f.total_room_service_charges || 0))) + attachServiceCharge);
-    const displayPaid = mode === 'room' ? Math.min(totalPaid, invoiceTotal) : totalPaid;
-    const displayBalance = mode === 'room'
-      ? (attachFoodToRoom
-          ? Math.max(0, r2(invoiceTotal - displayPaid))
-          : r2(f.room_balance !== undefined ? f.room_balance : Math.max(0, invoiceTotal - advancePaid)))
-      : r2(balance + attachServiceCharge);
+    const invoiceTotal = isArrivalBill
+      ? Math.max(0, r2(grossRoom - discAmt))
+      : (mode === 'room'
+          ? (attachFoodToRoom ? r2(roomPayable + mergedFoodPayable + attachServiceCharge) : roomPayable)
+          : r2((f.effective_payable !== undefined ? f.effective_payable : (roomPayable + Number(f.total_room_service_charges || 0))) + attachServiceCharge));
+    const displayPaid = isArrivalBill
+      ? advancePaid
+      : (mode === 'room' ? Math.min(totalPaid, invoiceTotal) : totalPaid);
+    const displayBalance = isArrivalBill
+      ? Math.max(0, r2(invoiceTotal - displayPaid))
+      : (mode === 'room'
+          ? (attachFoodToRoom
+              ? Math.max(0, r2(invoiceTotal - displayPaid))
+              : r2(f.room_balance !== undefined ? f.room_balance : Math.max(0, invoiceTotal - advancePaid)))
+          : r2(balance + attachServiceCharge));
 
     let settlementText = 'Direct Payment';
-    if (f.settlements_history && f.settlements_history.length > 0) {
+    if (isArrivalBill && Array.isArray(f.advance_payments) && f.advance_payments.length > 0) {
+      settlementText = f.advance_payments.map((p, idx) =>
+        `#${idx + 1} (${esc(p.date || invDate)}): ${esc(p.payment_mode || 'Cash')} — ₹ ${fmt(p.amount)}`
+      ).join('<br>');
+    } else if (f.settlements_history && f.settlements_history.length > 0) {
       settlementText = f.settlements_history.map(s => `${esc(s.payment_mode || 'Cash')} ${fmt(s.amount || s.paid_amount)}`).join(', ');
     } else if (advancePaid > 0) {
       settlementText = `Advance Paid ${fmt(advancePaid)}`;
@@ -562,8 +601,8 @@
             <tr><td class="lbl">Page</td><td>: 1</td></tr>
             <tr><td class="lbl">Date</td><td>: ${invDate}</td></tr>
             <tr><td class="lbl">Pax</td><td>: ${esc(String(f.total_guests_count || 1))}</td></tr>
-            <tr><td class="lbl">Check In</td><td>: ${esc(f.checkin_date_fmt || '')} ${esc(f.checkin_time_fmt || '')}</td></tr>
-            <tr><td class="lbl">Check Out</td><td>: ${esc(f.checkout_date_fmt || '')} ${esc(f.checkout_time_fmt || '')}</td></tr>
+            <tr><td class="lbl">${isArrivalBill ? 'Expected Check In' : 'Check In'}</td><td>: ${esc(f.checkin_date_fmt || '')} ${esc(f.checkin_time_fmt || '')}</td></tr>
+            <tr><td class="lbl">${isArrivalBill ? 'Expected Check Out' : 'Check Out'}</td><td>: ${esc(f.checkout_date_fmt || '')} ${esc(f.checkout_time_fmt || '')}</td></tr>
             <tr><td class="lbl">No. of Day(s)</td><td>: ${nights}</td></tr>
             <tr><td class="lbl">Pay Inst.</td><td>: ${esc(f.reservation_mode || 'Direct Payment')}</td></tr>
           </table>
@@ -588,16 +627,18 @@
 
         <div class="a4-summary-box">
           <div class="a4-sum-left">
-            <table class="a4-tax-tbl">
-              <tr>
-                <th>Type</th>
-                <th>SGST%</th>
-                <th>CGST%</th>
-                <th class="num">Amount</th>
-                <th class="num">Tax Amt.</th>
-              </tr>
-              ${taxRowsHtml}
-            </table>
+            ${!isArrivalBill ? `
+              <table class="a4-tax-tbl">
+                <tr>
+                  <th>Type</th>
+                  <th>SGST%</th>
+                  <th>CGST%</th>
+                  <th class="num">Amount</th>
+                  <th class="num">Tax Amt.</th>
+                </tr>
+                ${taxRowsHtml}
+              </table>
+            ` : ''}
             <div class="a4-settle">
               <strong>Settlement Details:</strong><br>
               ${settlementText}
@@ -605,14 +646,24 @@
           </div>
           <div class="a4-sum-right">
             <table class="a4-tot-tbl">
-              <tr><td>Taxable Amount</td><td class="num">${fmt(totalTaxableSum)}</td></tr>
-              ${gstSummaryRowsHtml}
-              ${mode === 'combined' && !attachFoodToRoom && foodSum.uniDisc > 0 ? `<tr><td>Less: Food Special Discount</td><td class="num">- ${fmt(foodSum.uniDisc)}</td></tr>` : ''}
-              ${mode === 'combined' && !attachFoodToRoom && (allFoodDiscount + foodAdvUsed + foodAdvUnused) > 0 ? `<tr><td>Less Overall Food Disc.${allFoodDiscount > 0 ? ' (' + esc(overallFoodDiscLbl) + ')' : ''}</td><td class="num">- ${fmt(allFoodDiscount + foodAdvUsed + foodAdvUnused)}</td></tr>` : ''}
-              ${Number(f.universal_discount_amount || 0) > 0 ? `<tr><td>Less: Universal Discount${f.universal_discount_type === 'amount' ? '' : (Number(f.universal_discount_value || 0) > 0 ? ' (' + Number(f.universal_discount_value) + '%)' : '')}</td><td class="num">- ${fmt(f.universal_discount_amount)}</td></tr>` : ''}
-              <tr class="bold-row"><td>${isPreSettlement ? 'Proforma Total' : 'Invoice Amount'}</td><td class="num">${fmt(invoiceTotal)}</td></tr>
-              <tr><td>Less Advance / Paid</td><td class="num">${fmt(displayPaid)}</td></tr>
-              <tr class="bold-row"><td>Balance</td><td class="num">${fmt(displayBalance)}</td></tr>
+              ${isArrivalBill ? `
+                <tr><td>Room Tariff</td><td class="num">${fmt(grossRoom)}</td></tr>
+                ${discAmt > 0 ? `<tr><td>Less: Discount</td><td class="num">- ${fmt(discAmt)}</td></tr>` : ''}
+                <tr class="bold-row"><td>Total Amount</td><td class="num">${fmt(invoiceTotal)}</td></tr>
+                ${(Array.isArray(f.advance_payments) && f.advance_payments.length > 0)
+                  ? f.advance_payments.map((p, idx) => `<tr><td>Advance #${idx + 1} (${esc(p.date || invDate)})</td><td class="num">- ${fmt(p.amount)}</td></tr>`).join('')
+                  : `<tr><td>Less Advance Paid</td><td class="num">${fmt(displayPaid)}</td></tr>`}
+                <tr class="bold-row"><td>Balance</td><td class="num">${fmt(displayBalance)}</td></tr>
+              ` : `
+                <tr><td>Taxable Amount</td><td class="num">${fmt(totalTaxableSum)}</td></tr>
+                ${gstSummaryRowsHtml}
+                ${mode === 'combined' && !attachFoodToRoom && foodSum.uniDisc > 0 ? `<tr><td>Less: Food Special Discount</td><td class="num">- ${fmt(foodSum.uniDisc)}</td></tr>` : ''}
+                ${mode === 'combined' && !attachFoodToRoom && (allFoodDiscount + foodAdvUsed + foodAdvUnused) > 0 ? `<tr><td>Less Overall Food Disc.${allFoodDiscount > 0 ? ' (' + esc(overallFoodDiscLbl) + ')' : ''}</td><td class="num">- ${fmt(allFoodDiscount + foodAdvUsed + foodAdvUnused)}</td></tr>` : ''}
+                ${Number(f.universal_discount_amount || 0) > 0 ? `<tr><td>Less: Universal Discount${f.universal_discount_type === 'amount' ? '' : (Number(f.universal_discount_value || 0) > 0 ? ' (' + Number(f.universal_discount_value) + '%)' : '')}</td><td class="num">- ${fmt(f.universal_discount_amount)}</td></tr>` : ''}
+                <tr class="bold-row"><td>${isPreSettlement ? 'Proforma Total' : 'Invoice Amount'}</td><td class="num">${fmt(invoiceTotal)}</td></tr>
+                <tr><td>Less Advance / Paid</td><td class="num">${fmt(displayPaid)}</td></tr>
+                <tr class="bold-row"><td>Balance</td><td class="num">${fmt(displayBalance)}</td></tr>
+              `}
             </table>
           </div>
         </div>

@@ -1394,6 +1394,23 @@ class FolioController extends Controller
         $isAllCheckedOut = ($checkedOutOccupantsCount >= $totalOccupantsCount);
         $effectiveStatus = $isAllCheckedOut ? 'Checked Out' : ($booking->status === 'Checked Out' ? 'Settlement Done' : $booking->status);
 
+        // Advance part-payments history (chronological)
+        $advancePaymentsHistory = ($booking->payments ?? collect())
+            ->filter(fn ($p) => strtolower((string) $p->payment_type) === 'advance' && (float) $p->amount > 0)
+            ->sortBy('id')
+            ->values()
+            ->map(function ($p) {
+                $dt = $p->payment_date ?: ($p->created_at ? $p->created_at->toDateString() : null);
+                return [
+                    'id' => $p->id,
+                    'date' => $dt ? Carbon::parse($dt)->format('d M Y') : 'N/A',
+                    'time' => $p->payment_time ? date('h:i A', strtotime($p->payment_time)) : ($p->created_at ? $p->created_at->format('h:i A') : ''),
+                    'amount' => round((float) $p->amount, 2),
+                    'payment_mode' => $p->paymentMode?->name ?? 'Cash',
+                    'remarks' => $p->payment_remarks ?: 'Advance Deposit',
+                ];
+            })->all();
+
         // Settlements history
         $settlementsHistory = ($booking->settlements ?? collect())->map(function ($s) {
             return [
@@ -1543,6 +1560,7 @@ class FolioController extends Controller
             'checkout_date_fmt' => $checkoutDateFmt,
             'checkout_time_fmt' => $checkoutTimeFmt,
             'settlements_history' => $settlementsHistory,
+            'advance_payments' => $advancePaymentsHistory,
             'room_service_orders' => $serviceOrdersList->values()->all(),
             'total_room_service_charges' => $effectiveExtra,
             'raw_room_service_charges' => $totalRoomServiceCharges,

@@ -1067,9 +1067,15 @@
         </div>
       </div>
 
-      <div>
-        <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Advance Amount (₹) <span class="text-rose-500">*</span></label>
-        <input type="number" step="0.01" min="1" id="adv-modal-amount" placeholder="Enter amount..." class="w-full h-10 px-3 rounded-xl border border-slate-300 font-mono font-bold text-sm text-slate-900 focus:outline-none focus:border-indigo-500">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Advance Amount (₹) <span class="text-rose-500">*</span></label>
+          <input type="number" step="0.01" min="1" id="adv-modal-amount" placeholder="Enter amount..." class="w-full h-10 px-3 rounded-xl border border-slate-300 font-mono font-bold text-sm text-slate-900 focus:outline-none focus:border-indigo-500">
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Payment Date <span class="text-rose-500">*</span></label>
+          <input type="date" id="adv-modal-date" class="w-full h-10 px-3 rounded-xl border border-slate-300 font-mono font-semibold text-xs text-slate-900 focus:outline-none focus:border-indigo-500">
+        </div>
       </div>
 
       <div>
@@ -3600,6 +3606,11 @@
     document.getElementById('adv-modal-balance').textContent = fmtInr(item.balance || 0);
     document.getElementById('adv-modal-amount').value = '';
     document.getElementById('adv-modal-remarks').value = '';
+    const advDateEl = document.getElementById('adv-modal-date');
+    if (advDateEl) {
+      const nowD = new Date();
+      advDateEl.value = `${nowD.getFullYear()}-${String(nowD.getMonth() + 1).padStart(2, '0')}-${String(nowD.getDate()).padStart(2, '0')}`;
+    }
 
     mdl.classList.remove('hidden');
     mdl.classList.add('open');
@@ -3617,6 +3628,7 @@
   async function submitArrivalAdvance() {
     const bookingId = document.getElementById('adv-modal-booking-id').value;
     const amount = parseFloat(document.getElementById('adv-modal-amount').value || 0);
+    const paymentDate = document.getElementById('adv-modal-date')?.value || '';
     const modeId = document.getElementById('adv-modal-mode').value || null;
     const remarks = document.getElementById('adv-modal-remarks').value.trim();
 
@@ -3638,6 +3650,7 @@
         },
         body: JSON.stringify({
           amount: amount,
+          payment_date: paymentDate || null,
           payment_mode_id: modeId,
           remarks: remarks || 'Advance deposit from Arrivals'
         })
@@ -3670,9 +3683,6 @@
   }
 
   async function printArrivalAdvanceBill(bookingId) {
-    if (typeof window.printFolioInvoiceForBooking === 'function') {
-      return await window.printFolioInvoiceForBooking(bookingId);
-    }
     try {
       const res = await fetch(`{{ url('front-office/folio') }}/${bookingId}/details`, {
         headers: { 'Accept': 'application/json' }
@@ -3683,7 +3693,7 @@
         return;
       }
 
-      const { html, styles } = window.buildSagarSonnetBillDocument(data.folio, 'combined');
+      const { html, styles } = window.buildSagarSonnetBillDocument(data.folio, 'combined', { arrivalBill: true });
       let iframe = document.getElementById('folio-print-frame');
       if (iframe) iframe.remove();
       iframe = document.createElement('iframe');

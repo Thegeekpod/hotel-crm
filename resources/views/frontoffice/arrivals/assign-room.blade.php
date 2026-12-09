@@ -34,8 +34,8 @@
       </a>
     </div>
 
-    <!-- 2-Column Responsive Layout -->
-    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(360px, 1fr)); gap:16px; align-items:start;">
+    <!-- Full-Width Stacked Layout (Top: Room Allocation, Bottom: Billing & Actions) -->
+    <div class="flex flex-col gap-4 w-full">
 
       <!-- LEFT COLUMN: Room, Tariff, Meal Plan, Privilege Card, Discount, GST, Advance -->
       <div class="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-xs space-y-4">
@@ -47,6 +47,52 @@
         </div>
 
         <input type="hidden" id="assign-booking-id" value="{{ $d['booking_id'] }}">
+
+        @php
+          $qData = $d['quota'] ?? ['requested_guests' => 1, 'requested_rooms' => 1, 'checked_in_rooms_count' => 0, 'checked_in_guests_count' => 0, 'remaining_rooms' => 1];
+        @endphp
+        <!-- Group Guests & Rooms Quota Adjuster (Expandable: e.g., 10 -> 11 guests, increase rooms) -->
+        <div class="bg-indigo-50/50 border border-indigo-200 rounded-xl p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[11px] font-black text-indigo-900 uppercase tracking-wider flex items-center gap-1.5">
+              <i class="fa-solid fa-users-gear text-indigo-600"></i> Booking Guests &amp; Rooms Quota
+            </span>
+            <span class="text-[10px] font-bold text-indigo-700 bg-white border border-indigo-200 px-2 py-0.5 rounded-full">
+              Checked In: {{ $qData['checked_in_rooms_count'] }}/{{ $qData['requested_rooms'] }} Rooms • {{ $qData['checked_in_guests_count'] }}/{{ $qData['requested_guests'] }} Guests
+            </span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label for="assign-requested-guests" class="block text-[10px] font-black text-slate-600 uppercase tracking-wider mb-1">
+                Total Guests (Can Increase Anytime)
+              </label>
+              <input type="number" id="assign-requested-guests" min="1" value="{{ max(1, (int)$qData['requested_guests']) }}"
+                     class="w-full h-9 px-3 text-xs font-mono font-black rounded-lg border border-indigo-200 bg-white text-slate-900 focus:border-indigo-500 outline-none">
+            </div>
+            <div>
+              <label for="assign-requested-rooms" class="block text-[10px] font-black text-slate-600 uppercase tracking-wider mb-1">
+                Total Rooms Needed (Can Increase If Available)
+              </label>
+              <input type="number" id="assign-requested-rooms" min="1" value="{{ max(1, (int)$qData['requested_rooms']) }}"
+                     oninput="validateAssignRoomsQuota()"
+                     class="w-full h-9 px-3 text-xs font-mono font-black rounded-lg border border-emerald-300 bg-white text-emerald-800 focus:border-emerald-500 outline-none">
+            </div>
+          </div>
+          <div id="assign-quota-warning" class="hidden p-2.5 rounded-lg bg-rose-50 border border-rose-300 text-rose-800 text-[11px] font-bold flex items-center gap-1.5">
+            <i class="fa-solid fa-triangle-exclamation text-rose-600 shrink-0"></i>
+            <span id="assign-quota-warning-text"></span>
+          </div>
+          @if(!empty($d['checked_in_rooms']))
+            <div class="pt-1.5 border-t border-indigo-200/60 flex flex-wrap items-center gap-1.5">
+              <span class="text-[10px] font-black text-emerald-800 uppercase">Already Checked-In:</span>
+              @foreach($d['checked_in_rooms'] as $cir)
+                <span class="text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-300 px-2 py-0.5 rounded-md">
+                  R{{ $cir['room_number'] }}{{ !empty($cir['guest_names']) ? ' (' . $cir['guest_names'] . ')' : '' }}
+                </span>
+              @endforeach
+            </div>
+          @endif
+        </div>
 
         <!-- Guest Type / Registration Type Selector (matching Check-In form) -->
         @php
@@ -79,6 +125,16 @@
               <option value="">-- Current Guest ({{ $d['guest_name'] ?? 'Guest' }}) --</option>
               @foreach($d['regular_guests'] ?? [] as $rg)
                 <option value="{{ $rg['id'] }}"
+                        data-title-id="{{ $rg['title_id'] ?? '' }}"
+                        data-name="{{ $rg['guest_name'] ?? '' }}"
+                        data-mobile="{{ $rg['mobile'] ?? '' }}"
+                        data-email="{{ $rg['email'] ?? '' }}"
+                        data-city="{{ $rg['city'] ?? '' }}"
+                        data-address="{{ $rg['guest_address'] ?? '' }}"
+                        data-has-gst="{{ !empty($rg['has_gst']) ? '1' : '0' }}"
+                        data-comp-name="{{ $rg['company_name'] ?? '' }}"
+                        data-comp-gst="{{ $rg['company_gst'] ?? '' }}"
+                        data-comp-addr="{{ $rg['company_address'] ?? '' }}"
                         data-id-type="{{ $rg['id_card_type_id'] ?? '' }}"
                         data-id-num="{{ $rg['id_card_number'] ?? '' }}"
                         data-has-priv="{{ !empty($rg['has_privilege_card']) ? '1' : '0' }}"
@@ -181,6 +237,49 @@
                   <input type="number" id="assign-company-food-discount-val" min="0" step="any" value="{{ (float)($d['food_value'] ?? 0) }}" class="w-full h-8 px-2.5 text-xs font-mono font-bold rounded-lg border border-slate-300 bg-white" placeholder="0">
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary Guest Details Card (Name, Phone, Email, City, Address) -->
+        <div class="bg-white border border-indigo-200/80 rounded-xl p-3.5 space-y-3" style="box-sizing: border-box;">
+          <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-100">
+            <span class="text-xs font-black text-indigo-900 uppercase tracking-wider flex items-center gap-1.5">
+              <i class="fa-solid fa-user text-indigo-600"></i> Primary Guest Details
+            </span>
+            <span class="text-[10px] font-bold text-slate-400">Editable</span>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;">
+            <div style="min-width: 0;">
+              <label for="assign-guest-title" class="block text-[10px] font-black text-slate-500 uppercase tracking-wider mb-1">Title</label>
+              <select id="assign-guest-title" style="width: 100%; box-sizing: border-box;" class="w-full h-9 px-2.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-900 focus:border-indigo-500 outline-none">
+                <option value="">-- Title --</option>
+                @foreach($d['titles'] ?? [] as $ttl)
+                  <option value="{{ $ttl['id'] }}" {{ (string)($d['title_id'] ?? '') === (string)$ttl['id'] ? 'selected' : '' }}>{{ $ttl['name'] }}</option>
+                @endforeach
+              </select>
+            </div>
+            <div style="min-width: 0;">
+              <label for="assign-guest-name" class="block text-[10px] font-black text-slate-500 uppercase tracking-wider mb-1">Guest Full Name *</label>
+              <input type="text" id="assign-guest-name" value="{{ $d['guest_name'] ?? '' }}" placeholder="Guest Full Name" style="width: 100%; box-sizing: border-box;" class="w-full h-9 px-3 text-xs font-bold rounded-lg border border-slate-300 bg-white text-slate-900 focus:border-indigo-500 outline-none">
+            </div>
+            <div style="min-width: 0;">
+              <label for="assign-guest-mobile" class="block text-[10px] font-black text-slate-500 uppercase tracking-wider mb-1">Phone / Mobile</label>
+              <input type="text" id="assign-guest-mobile" value="{{ $d['mobile'] ?? '' }}" placeholder="10-digit mobile number" style="width: 100%; box-sizing: border-box;" class="w-full h-9 px-3 text-xs font-mono font-bold rounded-lg border border-slate-300 bg-white text-slate-900 focus:border-indigo-500 outline-none">
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+            <div style="min-width: 0;">
+              <label for="assign-guest-email" class="block text-[10px] font-black text-slate-500 uppercase tracking-wider mb-1">Email ID</label>
+              <input type="email" id="assign-guest-email" value="{{ $d['email'] ?? '' }}" placeholder="guest@email.com" style="width: 100%; box-sizing: border-box;" class="w-full h-9 px-3 text-xs font-medium rounded-lg border border-slate-300 bg-white text-slate-900 focus:border-indigo-500 outline-none">
+            </div>
+            <div style="min-width: 0;">
+              <label for="assign-guest-city" class="block text-[10px] font-black text-slate-500 uppercase tracking-wider mb-1">City</label>
+              <input type="text" id="assign-guest-city" value="{{ $d['city'] ?? '' }}" placeholder="e.g. Kolkata" style="width: 100%; box-sizing: border-box;" class="w-full h-9 px-3 text-xs font-medium rounded-lg border border-slate-300 bg-white text-slate-900 focus:border-indigo-500 outline-none">
+            </div>
+            <div style="min-width: 0;">
+              <label for="assign-guest-address" class="block text-[10px] font-black text-slate-500 uppercase tracking-wider mb-1">Full Address</label>
+              <input type="text" id="assign-guest-address" value="{{ $d['guest_address'] ?? '' }}" placeholder="House No, Street, Landmark" style="width: 100%; box-sizing: border-box;" class="w-full h-9 px-3 text-xs font-medium rounded-lg border border-slate-300 bg-white text-slate-900 focus:border-indigo-500 outline-none">
             </div>
           </div>
         </div>
@@ -323,7 +422,7 @@
           </div>
         </div>
 
-        <!-- GST / Business Details (matching Check-In form: shown for all types EXCEPT Corporate/Company) -->
+        <!-- GST / Business Details & Tax Mode (visible directly with Primary Guest details) -->
         <div id="assign-gst-section" class="{{ $isCorporateInit ? 'hidden' : '' }} bg-white border border-slate-200 rounded-xl p-3.5 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <label class="inline-flex items-center gap-2 text-xs font-extrabold text-slate-800 cursor-pointer">
@@ -363,7 +462,7 @@
             </div>
 
             <div>
-              <label class="block text-[11px] font-black text-slate-600 uppercase tracking-wider mb-1.5">GST Mode</label>
+              <label class="block text-[11px] font-black text-slate-600 uppercase tracking-wider mb-1.5">GST Mode (Inc. / Excl.)</label>
               <div class="flex items-center gap-1.5">
                 <label class="flex-1 flex items-center justify-center gap-1.5 h-9.5 px-2 rounded-lg border border-slate-300 bg-white text-xs font-bold cursor-pointer">
                   <input type="radio" name="assign_gst_type" id="assign-gst-inc" value="inclusive" {{ ($d['gst_type'] ?? 'exclusive') === 'inclusive' ? 'checked' : '' }} onchange="calculateAssignBilling()"> Inc. GST
@@ -396,6 +495,50 @@
               <input type="text" id="assign-remarks-input" value="{{ $d['remarks'] ?? '' }}" placeholder="Notes / Txn Ref..." class="w-full h-9.5 px-3 text-xs font-medium rounded-lg border border-slate-300 bg-white">
             </div>
           </div>
+        </div>
+
+        <!-- Multiple Additional Guests & Extra Rooms Entry (Enter multiple guests together, even 11+ guests / extra rooms) -->
+        <div class="bg-white border border-indigo-200/90 rounded-xl p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+            <div>
+              <h3 class="text-xs font-black text-indigo-900 uppercase tracking-wider m-0 flex items-center gap-1.5">
+                <i class="fa-solid fa-users-line text-indigo-600"></i> Additional Guests / Extra Rooms
+              </h3>
+              <p class="text-[10.5px] text-slate-500 m-0 mt-0.5">Add multiple guests together (same room or allot extra vacant rooms)</p>
+            </div>
+            <button type="button" onclick="addAssignExtraGuestRow()"
+                    class="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-extrabold cursor-pointer shadow-2xs transition-colors">
+              <i class="fa-solid fa-user-plus text-[10px]"></i> Add Another Guest
+            </button>
+          </div>
+          <div id="assign-extra-guests-list" class="space-y-2.5"></div>
+          <div id="assign-extra-guests-empty" class="text-[11px] text-slate-400 font-medium text-center py-2">
+            Only primary guest selected right now. Click <strong>"Add Another Guest"</strong> to add more guests or extra rooms at once.
+          </div>
+        </div>
+
+        <!-- Add Extra Services (Searchable Multi-Add, matching Reserve / Check-In form) -->
+        <div id="assign-extra-services-section" class="bg-emerald-50/40 border border-emerald-200/80 rounded-xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="assign-extra-service-select" class="text-[11px] font-black text-emerald-800 uppercase tracking-wider flex items-center gap-1.5 m-0">
+              <i class="fa-solid fa-bell-concierge text-emerald-600"></i> Add Extra Services
+            </label>
+            <span class="text-[10.5px] font-bold text-emerald-700 inline-flex items-center gap-1">
+              <i class="fa-solid fa-magnifying-glass"></i> Searchable
+            </span>
+          </div>
+          <select id="assign-extra-service-select" class="w-full h-10 px-3 text-xs font-semibold rounded-xl border border-slate-300 bg-white text-slate-900">
+            <option value="">-- Search &amp; Add Extra Service --</option>
+            @foreach($d['hotel_services'] ?? [] as $hs)
+              <option value="{{ $hs['id'] }}"
+                      data-name="{{ $hs['name'] }}"
+                      data-code="{{ $hs['code'] ?? '' }}"
+                      data-price="{{ (float)($hs['price'] ?? 0) }}">
+                {{ $hs['name'] }}{{ !empty($hs['code']) ? ' [' . $hs['code'] . ']' : '' }} — ₹{{ number_format((float)($hs['price'] ?? 0), 2) }}
+              </option>
+            @endforeach
+          </select>
+          <div id="assign-extra-services-list" class="space-y-1.5 hidden"></div>
         </div>
       </div>
 
@@ -444,6 +587,11 @@
               <span>Total GST (<span id="assign-calc-gst-pct">0</span>% <span id="assign-calc-gst-mode">Excl.</span>):</span>
               <strong id="assign-calc-gst" class="font-mono text-indigo-900">+ ₹ 0</strong>
             </div>
+          </div>
+
+          <div id="assign-calc-extra-services-row" class="flex justify-between items-center text-xs font-bold text-emerald-800 bg-emerald-50/70 border border-emerald-200 rounded-lg px-2.5 py-1.5 hidden">
+            <span>Extra Services (<span id="assign-calc-extra-services-count">0</span> item(s)):</span>
+            <strong id="assign-calc-extra-services-total" class="font-mono">+ ₹ 0</strong>
           </div>
 
           <div class="flex justify-between items-center pt-2 border-t border-indigo-200 text-sm font-black text-indigo-950">
@@ -541,12 +689,14 @@
     if (!roomSelect || !currentAssignData) return;
 
     roomSelect.innerHTML = '<option value="">-- Choose Vacant Room --</option>';
-    let rooms = currentAssignData.available_rooms || [];
+    const takenByExtras = getAllottedNewRoomIds('primary');
+    const prevSelectedVal = roomSelect.dataset.pendingVal || (currentAssignData.current_room_id ? String(currentAssignData.current_room_id) : '');
+    let rooms = (currentAssignData.available_rooms || []).filter(r => !takenByExtras.has(String(r.id)));
     if (categoryId) {
       rooms = rooms.filter(r => String(r.category_id) === String(categoryId));
     }
 
-    if (currentAssignData.current_room_id && (!categoryId || String(currentAssignData.current_category_id) === String(categoryId))) {
+    if (currentAssignData.current_room_id && !takenByExtras.has(String(currentAssignData.current_room_id)) && (!categoryId || String(currentAssignData.current_category_id) === String(categoryId))) {
       const exists = rooms.some(r => String(r.id) === String(currentAssignData.current_room_id));
       if (!exists && currentAssignData.current_room_number) {
         const curOpt = document.createElement('option');
@@ -573,9 +723,10 @@
       if (countBadge) countBadge.textContent = '0 Available';
     }
 
-    if (currentAssignData.current_room_id) {
-      roomSelect.value = currentAssignData.current_room_id;
+    if (prevSelectedVal && !takenByExtras.has(prevSelectedVal) && Array.from(roomSelect.options).some(o => String(o.value) === prevSelectedVal)) {
+      roomSelect.value = prevSelectedVal;
     }
+    delete roomSelect.dataset.pendingVal;
   }
 
   function onAssignCategorySelectChange() {
@@ -607,6 +758,8 @@
         if (catSelect && !catSelect.value) catSelect.value = opt.dataset.categoryId;
       }
     }
+    refreshAllAssignRoomDropdowns('primary');
+    syncAssignExtraGuestsCounters();
     calculateAssignBilling();
   }
 
@@ -621,9 +774,249 @@
     calculateAssignBilling();
   }
 
+  let assignExtraGuestSeq = 0;
+
+  function getAllottedNewRoomIds(excludeSource = null) {
+    const used = new Set();
+    if (excludeSource !== 'primary') {
+      const pVal = document.getElementById('assign-room-select')?.value;
+      if (pVal) used.add(String(pVal));
+    }
+    document.querySelectorAll('#assign-extra-guests-list .assign-extra-guest-row').forEach(row => {
+      if (excludeSource && row === excludeSource) return;
+      const mode = row.querySelector('.eg-mode-radio:checked')?.value || 'same_room';
+      const val = row.querySelector('.eg-room-select')?.value;
+      if (mode === 'new_room' && val) {
+        used.add(String(val));
+      }
+    });
+    return used;
+  }
+
+  function buildExtraRoomOptionsHtml(takenSet, selectedVal = '') {
+    const rooms = (currentAssignData?.available_rooms || []).filter(r => !takenSet.has(String(r.id)));
+    if (rooms.length === 0) {
+      return '<option value="">No other vacant rooms available</option>';
+    }
+    return '<option value="">-- Choose Extra Vacant Room --</option>' + rooms.map(r => {
+      const sel = String(r.id) === String(selectedVal) ? ' selected' : '';
+      return `<option value="${r.id}" data-rate="${Math.round(Number(r.rate || 0))}"${sel}>Room #${r.room_number} • Floor ${r.floor} • ${r.category} (₹${Math.round(Number(r.rate || 0))})</option>`;
+    }).join('');
+  }
+
+  function refreshAllAssignRoomDropdowns(changedSource = null) {
+    // 1. Rebuild each extra guest's room dropdown excluding Primary & all OTHER extra new_room rows
+    document.querySelectorAll('#assign-extra-guests-list .assign-extra-guest-row').forEach(row => {
+      const sel = row.querySelector('.eg-room-select');
+      if (!sel) return;
+      const prevVal = sel.value ? String(sel.value) : '';
+      const taken = getAllottedNewRoomIds(row);
+      const validVal = (prevVal && !taken.has(prevVal)) ? prevVal : '';
+      sel.innerHTML = buildExtraRoomOptionsHtml(taken, validVal);
+      sel.value = validVal;
+    });
+
+    // 2. Also refresh Primary room dropdown (if change came from an extra guest row) so Primary cannot overlap
+    if (changedSource !== 'primary') {
+      const pSel = document.getElementById('assign-room-select');
+      if (pSel) {
+        pSel.dataset.pendingVal = pSel.value || '';
+        renderAssignRoomOptions(document.getElementById('assign-category-select')?.value || '');
+      }
+    }
+  }
+
+  function validateAssignRoomsQuota() {
+    const reqRooms = Math.max(1, parseInt(document.getElementById('assign-requested-rooms')?.value || '1', 10) || 1);
+    const maxAvail = Number(currentAssignData?.inventory?.available_for_new_booking ?? (currentAssignData?.available_rooms || []).length);
+    const curHeldBySelf = Number(currentAssignData?.quota?.held_unassigned_slots || 0) + Number(currentAssignData?.quota?.assigned_rooms_count || 0);
+    const effectiveMax = Math.max(maxAvail, curHeldBySelf, (currentAssignData?.available_rooms || []).length);
+    const warnBox = document.getElementById('assign-quota-warning');
+    const warnText = document.getElementById('assign-quota-warning-text');
+
+    if (reqRooms > effectiveMax) {
+      if (warnText) warnText.textContent = `Only ${effectiveMax} room(s) available for these dates! You requested ${reqRooms} room(s). Maximum you can take is ${effectiveMax} room(s).`;
+      warnBox?.classList.remove('hidden');
+      return false;
+    }
+    warnBox?.classList.add('hidden');
+    return true;
+  }
+
+  function addAssignExtraGuestRow() {
+    assignExtraGuestSeq++;
+    const idx = assignExtraGuestSeq;
+    const list = document.getElementById('assign-extra-guests-list');
+    const emptyEl = document.getElementById('assign-extra-guests-empty');
+    if (!list) return;
+    if (emptyEl) emptyEl.classList.add('hidden');
+
+    const rooms = currentAssignData?.available_rooms || [];
+    const idTypes = currentAssignData?.id_card_types || [];
+    const primaryRate = Math.round(parseFloat(document.getElementById('assign-room-rate-input')?.value || 0));
+
+    const takenNow = getAllottedNewRoomIds(null);
+    const roomOptsHtml = buildExtraRoomOptionsHtml(takenNow, '');
+
+    const idTypeOptsHtml = '<option value="">-- Select ID Type --</option>' + idTypes.map(it =>
+      `<option value="${it.id}">${it.name}</option>`
+    ).join('');
+
+    const card = document.createElement('div');
+    card.className = 'assign-extra-guest-row bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2.5';
+    card.dataset.rowIdx = idx;
+    card.innerHTML = `
+      <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-200/80">
+        <span class="assign-eg-title text-[11px] font-black text-indigo-700 uppercase tracking-wider">Additional Guest</span>
+        <button type="button" onclick="removeAssignExtraGuestRow(this)" class="text-[11px] font-bold text-rose-600 hover:text-rose-800 bg-transparent border-0 cursor-pointer">
+          <i class="fa-solid fa-trash mr-1"></i> Remove
+        </button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Guest Full Name *</label>
+          <input type="text" class="eg-name w-full h-8.5 px-2.5 text-xs font-bold rounded-lg border border-slate-300 bg-white" placeholder="Guest Name">
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Mobile Number</label>
+          <input type="text" class="eg-mobile w-full h-8.5 px-2.5 text-xs font-mono rounded-lg border border-slate-300 bg-white" placeholder="Mobile (optional)">
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">ID Card Type</label>
+          <select class="eg-id-type w-full h-8.5 px-2 text-xs font-semibold rounded-lg border border-slate-300 bg-white">${idTypeOptsHtml}</select>
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">ID Card Number</label>
+          <input type="text" class="eg-id-number w-full h-8.5 px-2.5 text-xs font-mono rounded-lg border border-slate-300 bg-white" placeholder="ID Number">
+        </div>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-lg p-2.5 space-y-2">
+        <div class="flex flex-wrap items-center gap-3">
+          <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-700 cursor-pointer">
+            <input type="radio" name="eg_room_mode_${idx}" value="same_room" checked onchange="onExtraGuestRoomModeChange(this)" class="eg-mode-radio accent-indigo-600">
+            <span>Share Primary Room (₹0 extra)</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-800 cursor-pointer">
+            <input type="radio" name="eg_room_mode_${idx}" value="new_room" onchange="onExtraGuestRoomModeChange(this)" class="eg-mode-radio accent-emerald-600">
+            <span>Allot Extra Vacant Room (+Room)</span>
+          </label>
+        </div>
+        <div class="eg-extra-room-fields hidden grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1.5 border-t border-slate-100">
+          <div class="sm:col-span-2">
+            <label class="block text-[9.5px] font-bold text-slate-500 uppercase mb-1">Choose Extra Room</label>
+            <select class="eg-room-select w-full h-8.5 px-2 text-xs font-bold rounded-lg border border-emerald-300 bg-white" onchange="onExtraGuestRoomSelectChange(this)">${roomOptsHtml}</select>
+          </div>
+          <div>
+            <label class="block text-[9.5px] font-bold text-emerald-700 uppercase mb-1">Room Rent / Night (₹)</label>
+            <input type="number" min="0" step="1" value="${primaryRate}" oninput="calculateAssignBilling()" class="eg-room-rate w-full h-8.5 px-2.5 text-xs font-mono font-bold rounded-lg border border-emerald-300 bg-white">
+          </div>
+        </div>
+      </div>
+    `;
+    list.appendChild(card);
+    syncAssignExtraGuestsCounters();
+    renumberAssignExtraGuestRows();
+  }
+
+  function removeAssignExtraGuestRow(btn) {
+    btn.closest('.assign-extra-guest-row')?.remove();
+    const list = document.getElementById('assign-extra-guests-list');
+    const emptyEl = document.getElementById('assign-extra-guests-empty');
+    if (list && emptyEl && list.querySelectorAll('.assign-extra-guest-row').length === 0) {
+      emptyEl.classList.remove('hidden');
+    }
+    renumberAssignExtraGuestRows();
+    refreshAllAssignRoomDropdowns(null);
+    syncAssignExtraGuestsCounters();
+    calculateAssignBilling();
+  }
+
+  function renumberAssignExtraGuestRows() {
+    document.querySelectorAll('#assign-extra-guests-list .assign-extra-guest-row').forEach((row, i) => {
+      const lbl = row.querySelector('.assign-eg-title');
+      if (lbl) lbl.textContent = `Guest #${i + 2}`;
+    });
+  }
+
+  function onExtraGuestRoomModeChange(radio) {
+    const row = radio.closest('.assign-extra-guest-row');
+    if (!row) return;
+    const extraFields = row.querySelector('.eg-extra-room-fields');
+    if (extraFields) {
+      extraFields.classList.toggle('hidden', radio.value !== 'new_room');
+    }
+    if (radio.value !== 'new_room') {
+      const sel = row.querySelector('.eg-room-select');
+      if (sel) sel.value = '';
+    }
+    refreshAllAssignRoomDropdowns(row);
+    syncAssignExtraGuestsCounters();
+    calculateAssignBilling();
+  }
+
+  function onExtraGuestRoomSelectChange(sel) {
+    const row = sel.closest('.assign-extra-guest-row');
+    if (!row) return;
+    const opt = sel.options[sel.selectedIndex];
+    const rateInp = row.querySelector('.eg-room-rate');
+    if (opt && opt.dataset.rate && rateInp && (!rateInp.value || Number(rateInp.value) <= 0)) {
+      rateInp.value = opt.dataset.rate;
+    }
+    refreshAllAssignRoomDropdowns(row);
+    syncAssignExtraGuestsCounters();
+    calculateAssignBilling();
+  }
+
+  function syncAssignExtraGuestsCounters() {
+    const extraRows = document.querySelectorAll('#assign-extra-guests-list .assign-extra-guest-row');
+    const reqGInp = document.getElementById('assign-requested-guests');
+    const reqRInp = document.getElementById('assign-requested-rooms');
+    const existingGuests = Number(currentAssignData?.quota?.checked_in_guests_count || 0);
+    const totalNeededGuests = Math.max(1 + extraRows.length, existingGuests + extraRows.length);
+    if (reqGInp && parseInt(reqGInp.value || '1', 10) < totalNeededGuests) {
+      reqGInp.value = totalNeededGuests;
+    }
+
+    const primaryRoomId = document.getElementById('assign-room-select')?.value || '';
+    const extraNewRooms = new Set();
+    if (primaryRoomId) extraNewRooms.add(String(primaryRoomId));
+    extraRows.forEach(row => {
+      const mode = row.querySelector('.eg-mode-radio:checked')?.value || 'same_room';
+      const rId = row.querySelector('.eg-room-select')?.value || '';
+      if (mode === 'new_room' && rId) extraNewRooms.add(String(rId));
+    });
+    if (reqRInp && parseInt(reqRInp.value || '1', 10) < extraNewRooms.size) {
+      reqRInp.value = extraNewRooms.size;
+    }
+    validateAssignRoomsQuota();
+  }
+
   function calculateAssignBilling() {
-    const roomRate = Math.round(parseFloat(document.getElementById('assign-room-rate-input')?.value) || 0);
+    const primaryRoomRate = Math.round(parseFloat(document.getElementById('assign-room-rate-input')?.value) || 0);
+    const primaryRoomId = document.getElementById('assign-room-select')?.value || '';
     const nights = currentAssignData.nights || 1;
+
+    // Include any unique extra rooms added in the multi-guest list
+    const uniqueRoomRates = new Map();
+    if (primaryRoomId || primaryRoomRate > 0) {
+      uniqueRoomRates.set(primaryRoomId ? String(primaryRoomId) : 'primary', primaryRoomRate);
+    }
+    document.querySelectorAll('#assign-extra-guests-list .assign-extra-guest-row').forEach((row, rIdx) => {
+      const mode = row.querySelector('.eg-mode-radio:checked')?.value || 'same_room';
+      if (mode === 'new_room') {
+        const rId = row.querySelector('.eg-room-select')?.value || ('extra_' + rIdx);
+        const rRate = Math.round(parseFloat(row.querySelector('.eg-room-rate')?.value) || 0);
+        if (!uniqueRoomRates.has(String(rId))) {
+          uniqueRoomRates.set(String(rId), rRate);
+        }
+      }
+    });
+
+    let roomRate = 0;
+    uniqueRoomRates.forEach(v => { roomRate += v; });
+    const roomsBillCount = Math.max(1, uniqueRoomRates.size);
     const roomTariff = Math.round(roomRate * nights);
 
     const planSelect = document.getElementById('assign-plan-select');
@@ -633,7 +1026,7 @@
       planPrice = Math.round(parseFloat(opt.dataset.price) || 0);
       planName = opt.text.split('(')[0].trim() || 'Room Only (EP)';
     }
-    const mealPlanTotal = Math.round(planPrice * nights);
+    const mealPlanTotal = Math.round(planPrice * nights * roomsBillCount);
     const subtotal = Math.round(roomTariff + mealPlanTotal);
 
     const discMode = document.getElementById('assign-disc-mode')?.value || 'pct';
@@ -659,8 +1052,21 @@
     const cgst = Math.round((totalGst / 2) * 100) / 100;
     const sgst = cgst;
 
+    const extraSrvTotal = getAssignExtraServicesTotal();
+    const extraSrvRow = document.getElementById('assign-calc-extra-services-row');
+    if (extraSrvRow) {
+      if (extraSrvTotal > 0 || (window.assignExtraServices && window.assignExtraServices.length > 0)) {
+        extraSrvRow.classList.remove('hidden');
+        document.getElementById('assign-calc-extra-services-count').textContent = (window.assignExtraServices || []).length;
+        document.getElementById('assign-calc-extra-services-total').textContent = `+ ₹ ${extraSrvTotal.toLocaleString('en-IN')}`;
+      } else {
+        extraSrvRow.classList.add('hidden');
+      }
+    }
+
+    const combinedPayable = Math.round(payable + extraSrvTotal);
     const advance = Math.round(parseFloat(document.getElementById('assign-advance-input')?.value || 0));
-    const balance = Math.max(0, Math.round(payable - advance));
+    const balance = Math.max(0, Math.round(combinedPayable - advance));
 
     document.getElementById('assign-calc-rate-label').textContent = `₹ ${roomRate.toLocaleString('en-IN')} / night`;
     document.getElementById('assign-calc-nights').textContent = nights;
@@ -699,7 +1105,7 @@
     document.getElementById('assign-calc-cgst').textContent = `+ ₹ ${cgst.toLocaleString('en-IN')}`;
     document.getElementById('assign-calc-sgst').textContent = `+ ₹ ${sgst.toLocaleString('en-IN')}`;
     document.getElementById('assign-calc-gst').textContent = `+ ₹ ${totalGst.toLocaleString('en-IN')}`;
-    document.getElementById('assign-calc-payable').textContent = `₹ ${payable.toLocaleString('en-IN')}`;
+    document.getElementById('assign-calc-payable').textContent = `₹ ${combinedPayable.toLocaleString('en-IN')}`;
     document.getElementById('assign-calc-advance').textContent = `- ₹ ${advance.toLocaleString('en-IN')}`;
     document.getElementById('assign-calc-balance').textContent = `₹ ${balance.toLocaleString('en-IN')}`;
   }
@@ -764,6 +1170,19 @@
   function onAssignRegularGuestChange(sel) {
     const opt = sel && sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex] : null;
     if (!opt || !opt.value) return;
+    if (opt.dataset.titleId) document.getElementById('assign-guest-title').value = opt.dataset.titleId;
+    if (opt.dataset.name) document.getElementById('assign-guest-name').value = opt.dataset.name;
+    if (opt.dataset.mobile !== undefined) document.getElementById('assign-guest-mobile').value = opt.dataset.mobile || '';
+    if (opt.dataset.email !== undefined) document.getElementById('assign-guest-email').value = opt.dataset.email || '';
+    if (opt.dataset.city !== undefined) document.getElementById('assign-guest-city').value = opt.dataset.city || '';
+    if (opt.dataset.address !== undefined) document.getElementById('assign-guest-address').value = opt.dataset.address || '';
+    if (opt.dataset.hasGst === '1') {
+      const gstChk = document.getElementById('assign-has-gst');
+      if (gstChk) { gstChk.checked = true; document.getElementById('assign-gst-fields')?.classList.remove('hidden'); }
+      if (opt.dataset.compName) document.getElementById('assign-gst-company-name').value = opt.dataset.compName;
+      if (opt.dataset.compGst) document.getElementById('assign-gst-number').value = opt.dataset.compGst;
+      if (opt.dataset.compAddr) document.getElementById('assign-gst-address').value = opt.dataset.compAddr;
+    }
     if (opt.dataset.idType) document.getElementById('assign-id-card-type').value = opt.dataset.idType;
     if (opt.dataset.idNum) document.getElementById('assign-id-card-number').value = opt.dataset.idNum;
 
@@ -915,6 +1334,68 @@
       return;
     }
 
+    if (!validateAssignRoomsQuota()) {
+      const msg = document.getElementById('assign-quota-warning-text')?.textContent || 'Requested rooms exceed available rooms.';
+      Swal.fire({ icon: 'error', title: 'Room Availability Exceeded', text: msg });
+      return;
+    }
+
+    const additionalGuests = [];
+    let missingNameError = false;
+    let missingExtraRoomError = null;
+    let duplicateRoomError = null;
+    const usedNewRoomsCheck = new Set();
+    if (roomId) usedNewRoomsCheck.add(String(roomId));
+
+    document.querySelectorAll('#assign-extra-guests-list .assign-extra-guest-row').forEach((row, idx) => {
+      const gName = row.querySelector('.eg-name')?.value?.trim() || '';
+      if (!gName) {
+        missingNameError = true;
+        return;
+      }
+      const rMode = row.querySelector('.eg-mode-radio:checked')?.value || 'same_room';
+      const rId = rMode === 'new_room' ? (row.querySelector('.eg-room-select')?.value || null) : null;
+      const rRate = rMode === 'new_room' ? (parseFloat(row.querySelector('.eg-room-rate')?.value) || 0) : 0;
+
+      if (rMode === 'new_room') {
+        if (!rId) {
+          missingExtraRoomError = gName || `Guest #${idx + 2}`;
+          return;
+        }
+        if (usedNewRoomsCheck.has(String(rId))) {
+          duplicateRoomError = gName || `Guest #${idx + 2}`;
+          return;
+        }
+        usedNewRoomsCheck.add(String(rId));
+      }
+
+      additionalGuests.push({
+        guest_name: gName,
+        mobile: row.querySelector('.eg-mobile')?.value?.trim() || null,
+        id_card_type_id: row.querySelector('.eg-id-type')?.value || null,
+        id_card_number: row.querySelector('.eg-id-number')?.value?.trim() || null,
+        room_mode: rMode,
+        room_id: rId,
+        room_rate: rRate,
+      });
+    });
+
+    if (missingNameError) {
+      Swal.fire({ icon: 'warning', title: 'Guest Name Required', text: 'Please enter the name for every added guest row (or remove empty rows).' });
+      return;
+    }
+    if (missingExtraRoomError) {
+      Swal.fire({ icon: 'warning', title: 'Extra Room Required', text: `Please choose an available room for ${missingExtraRoomError}, or select "Share Primary Room".` });
+      return;
+    }
+    if (duplicateRoomError) {
+      Swal.fire({ icon: 'error', title: 'Duplicate Room Selected', text: `${duplicateRoomError} cannot use a room already allotted to another guest! Choose a different vacant room or "Share Primary Room".` });
+      return;
+    }
+
+    const reqGuestsVal = Math.max(1 + additionalGuests.length, parseInt(document.getElementById('assign-requested-guests')?.value || '1', 10) || 1);
+    const reqRoomsVal = Math.max(1, parseInt(document.getElementById('assign-requested-rooms')?.value || '1', 10) || 1);
+
     const btnOnly = document.getElementById('btn-assign-room-only');
     const btnCheckin = document.getElementById('btn-assign-and-checkin');
     if (btnOnly) btnOnly.disabled = true;
@@ -945,6 +1426,12 @@
           id_card_type_id: idCardTypeId,
           id_card_number: idCardNumber,
           guest_id: selectedGuestId,
+          title_id: document.getElementById('assign-guest-title')?.value || null,
+          guest_name: document.getElementById('assign-guest-name')?.value?.trim() || null,
+          mobile: document.getElementById('assign-guest-mobile')?.value?.trim() || null,
+          email: document.getElementById('assign-guest-email')?.value?.trim() || null,
+          city: document.getElementById('assign-guest-city')?.value?.trim() || null,
+          guest_address: document.getElementById('assign-guest-address')?.value?.trim() || null,
           registration_type_id: regSel?.value || null,
           company_id: companyId,
           new_company_name: companyId === 'new' ? (document.getElementById('assign-new-comp-name')?.value?.trim() || null) : null,
@@ -962,6 +1449,10 @@
           company_name: !isCorporateType ? (document.getElementById('assign-gst-company-name')?.value?.trim() || null) : null,
           company_gst: !isCorporateType ? (document.getElementById('assign-gst-number')?.value?.trim() || null) : null,
           company_address: !isCorporateType ? (document.getElementById('assign-gst-address')?.value?.trim() || null) : null,
+          requested_guests: reqGuestsVal,
+          requested_rooms: reqRoomsVal,
+          additional_guests: additionalGuests,
+          arraival_services: Array.isArray(window.assignExtraServices) ? window.assignExtraServices : [],
           status: status
         })
       });
@@ -1020,10 +1511,114 @@
     }
   }
 
+  window.assignExtraServices = [];
+
+  function initAssignExtraServicesSelect2() {
+    if (typeof $ === 'undefined' || typeof $.fn.select2 === 'undefined') return;
+    const $sel = $('#assign-extra-service-select');
+    if ($sel.length && !$sel.hasClass('select2-hidden-accessible')) {
+      $sel.select2({
+        width: '100%',
+        placeholder: '-- Search & Add Extra Service --',
+        allowClear: true
+      }).on('change', function() {
+        const val = this.value;
+        if (!val) return;
+        const opt = this.options[this.selectedIndex];
+        const name = opt?.getAttribute('data-name') || opt?.text || 'Service';
+        const price = parseFloat(opt?.getAttribute('data-price') || 0) || 0;
+        addAssignExtraServiceItem(val, name, price);
+        $sel.val('').trigger('change.select2');
+      });
+    }
+  }
+
+  function addAssignExtraServiceItem(serviceId, name, price) {
+    const existing = window.assignExtraServices.find(s => String(s.hotel_service_id) === String(serviceId));
+    if (existing) {
+      existing.quantity = (parseInt(existing.quantity, 10) || 1) + 1;
+      existing.total_amount = Math.round(existing.price * existing.quantity * 100) / 100;
+    } else {
+      window.assignExtraServices.push({
+        hotel_service_id: Number(serviceId),
+        service_name: name,
+        price: Number(price) || 0,
+        quantity: 1,
+        total_amount: Number(price) || 0
+      });
+    }
+    renderAssignExtraServicesList();
+    calculateAssignBilling();
+  }
+
+  function updateAssignExtraServiceQty(idx, qty) {
+    const item = window.assignExtraServices[idx];
+    if (!item) return;
+    item.quantity = Math.max(1, parseInt(qty, 10) || 1);
+    item.total_amount = Math.round(item.price * item.quantity * 100) / 100;
+    renderAssignExtraServicesList();
+    calculateAssignBilling();
+  }
+
+  function updateAssignExtraServicePrice(idx, price) {
+    const item = window.assignExtraServices[idx];
+    if (!item) return;
+    item.price = Math.max(0, parseFloat(price) || 0);
+    item.total_amount = Math.round(item.price * item.quantity * 100) / 100;
+    renderAssignExtraServicesList();
+    calculateAssignBilling();
+  }
+
+  function removeAssignExtraService(idx) {
+    window.assignExtraServices.splice(idx, 1);
+    renderAssignExtraServicesList();
+    calculateAssignBilling();
+  }
+
+  function getAssignExtraServicesTotal() {
+    return (window.assignExtraServices || []).reduce((sum, s) => sum + (Number(s.total_amount) || 0), 0);
+  }
+
+  function renderAssignExtraServicesList() {
+    const box = document.getElementById('assign-extra-services-list');
+    if (!box) return;
+    if (!window.assignExtraServices || window.assignExtraServices.length === 0) {
+      box.innerHTML = '';
+      box.classList.add('hidden');
+      return;
+    }
+    box.classList.remove('hidden');
+    const esc = (typeof escapeHtml === 'function')
+      ? escapeHtml
+      : (str => String(str ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])));
+    box.innerHTML = window.assignExtraServices.map((s, idx) => `
+      <div class="flex items-center justify-between gap-2 bg-white border border-emerald-200 rounded-lg px-2.5 py-2 text-xs">
+        <div class="min-w-0 flex-1 font-bold text-slate-800 truncate" title="${esc(s.service_name)}">${esc(s.service_name)}</div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <input type="number" min="1" value="${s.quantity}" onchange="updateAssignExtraServiceQty(${idx}, this.value)" class="w-12 h-7 px-1 text-center font-mono font-bold border border-slate-200 rounded text-xs" title="Qty">
+          <input type="number" min="0" step="any" value="${s.price}" onchange="updateAssignExtraServicePrice(${idx}, this.value)" class="w-20 h-7 px-1.5 text-right font-mono font-bold border border-slate-200 rounded text-xs" title="Price">
+          <span class="font-mono font-extrabold text-emerald-700 w-20 text-right shrink-0">₹${Number(s.total_amount || 0).toLocaleString('en-IN')}</span>
+          <button type="button" onclick="removeAssignExtraService(${idx})" class="text-rose-500 hover:text-rose-700 font-black px-1.5 cursor-pointer bg-transparent border-none text-sm">&times;</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
   document.addEventListener('DOMContentLoaded', function() {
+    window.assignExtraServices = Array.isArray(currentAssignData?.extra_services)
+      ? currentAssignData.extra_services.map(s => ({
+          hotel_service_id: s.hotel_service_id ? Number(s.hotel_service_id) : null,
+          service_name: s.service_name || 'Service',
+          price: Number(s.price || 0),
+          quantity: Math.max(1, parseInt(s.quantity || 1, 10)),
+          total_amount: Number(s.total_amount || 0),
+        }))
+      : [];
+    renderAssignExtraServicesList();
     renderAssignRoomOptions(document.getElementById('assign-category-select')?.value || '');
     onAssignRateOrPlanChange();
     initAssignSearchableSelects();
+    initAssignExtraServicesSelect2();
   });
 </script>
 @endpush

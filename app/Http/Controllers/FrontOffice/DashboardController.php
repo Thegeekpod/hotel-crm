@@ -349,19 +349,24 @@ class DashboardController extends Controller
             }
         }
 
-        // Unassigned confirmed/active arrivals for selectedDate (arrivals holding inventory)
-        $unassignedArrivals = Booking::where(function ($q) use ($selectedDate) {
-            $q->whereDate('reserve_date', '<=', $selectedDate)
-              ->where(function ($co) use ($selectedDate) {
-                  $co->whereDate('checkout_date', '>=', $selectedDate)
-                     ->orWhereNull('checkout_date');
-              });
-        })
-        ->whereNull('room_id')
-        ->whereIn('status', ['Confirmed', 'Arrived', 'Stay Over'])
-        ->get();
+        // Unassigned / partial arrivals for selectedDate (remaining unassigned room holds)
+        $unassignedArrivals = Booking::with('additionalBookings')
+            ->whereNull('primary_booking_id')
+            ->where(function ($q) use ($selectedDate) {
+                $q->whereDate('reserve_date', '<=', $selectedDate)
+                  ->where(function ($co) use ($selectedDate) {
+                      $co->whereDate('checkout_date', '>=', $selectedDate)
+                         ->orWhereNull('checkout_date');
+                  });
+            })
+            ->where(function ($q) {
+                $q->whereNull('room_id')
+                  ->orWhere('requested_rooms', '>', 1);
+            })
+            ->whereIn('status', ['Confirmed', 'Arrived', 'Stay Over', 'Checked In'])
+            ->get();
 
-        $unassignedArrivalsCount = $unassignedArrivals->count();
+        $unassignedArrivalsCount = $unassignedArrivals->sum(fn($ua) => $ua->getRoomQuotaSummary()['held_unassigned_slots']);
 
         $totalRooms = count($rackRooms);
         $physicalOccupiedCount = count(array_filter($rackRooms, fn($rm) => $rm['status'] === 'occupied'));
@@ -1164,17 +1169,8 @@ class DashboardController extends Controller
                 ];
             });
 
-        // Query unassigned confirmed/active arrivals for this stay window
-        $unassignedArrivalsCount = Booking::whereNull('room_id')
-            ->whereIn('status', ['Confirmed', 'Arrived', 'Stay Over'])
-            ->where(function ($q) use ($checkInDate, $checkOutDate) {
-                $q->whereDate('reserve_date', '<', $checkOutDate)
-                  ->where(function ($sub) use ($checkInDate) {
-                      $sub->whereDate('checkout_date', '>', $checkInDate)
-                          ->orWhereNull('checkout_date');
-                  });
-            })
-            ->count();
+        // Query unassigned confirmed/active arrival room holds for this stay window
+        $unassignedArrivalsCount = Booking::getHeldUnassignedSlotsForDates($checkInDate, $checkOutDate);
 
         $freeSaleCount = max(0, $availableRooms->count() - $unassignedArrivalsCount);
 
@@ -1295,6 +1291,16 @@ class DashboardController extends Controller
             $checkoutDate = $request->input('checkout_date', date('Y-m-d', strtotime('+1 day')));
             $checkoutTime = $request->input('checkout_time', '11:00');
 
+            $requestedGuests = max(1, (int)$request->input('requested_guests', 1));
+            $requestedRooms = max(1, (int)$request->input('requested_rooms', 1));
+            $bookingMode = strtolower(trim((string)$request->input('booking_mode', '')));
+            $preSelectedRoomIds = collect($request->input('selected_room_ids', []))
+                ->filter(fn($rid) => !empty($rid) && is_numeric($rid))
+                ->map(fn($rid) => (int)$rid)
+                ->unique()
+                ->values()
+                ->all();
+
             // Check if guests data is passed as array or flat inputs
             $rawGuests = $request->input('guests');
             if (!is_array($rawGuests) || empty($rawGuests)) {
@@ -1309,94 +1315,72 @@ class DashboardController extends Controller
                         'email' => $request->input('email'),
                         'has_privilege_card' => $request->has('has_privilege_card') || $request->has('chk_privilege'),
                         'privilege_card_no' => $request->input('privilege_card_no'),
-                        'room_id' => $request->filled('room_id') ? $request->input('room_id') : null,
+                        'room_id' => $request->filled('room_id') ? $request->input('room_id') : ($preSelectedRoomIds[0] ?? null),
                         'id_card_type_id' => $request->input('id_card_type_id'),
                         'id_card_number' => $request->input('id_card_number'),
                     ]
                 ];
+            } else {
+                // Attach any pre-selected room IDs onto guest rows if not already set on rows
+                $alreadyAssignedCount = collect($rawGuests)->filter(fn($g) => !empty($g['room_id']))->count();
+                if ($alreadyAssignedCount === 0 && !empty($preSelectedRoomIds)) {
+                    $rawGuests[0]['room_id'] = $preSelectedRoomIds[0];
+                    for ($ri = 1; $ri < count($preSelectedRoomIds); $ri++) {
+                        if (isset($rawGuests[$ri])) {
+                            $rawGuests[$ri]['room_id'] = $preSelectedRoomIds[$ri];
+                        } else {
+                            $rRoomObj = Room::find($preSelectedRoomIds[$ri]);
+                            $rawGuests[] = array_merge($rawGuests[0], [
+                                'room_id' => $preSelectedRoomIds[$ri],
+                                'custom_room_rate' => $rRoomObj ? (float)($rRoomObj->rate > 0 ? $rRoomObj->rate : 4500) : null,
+                                '_is_preassigned_room_slot' => true,
+                            ]);
+                        }
+                    }
+                }
             }
 
+            $requestedGuests = max($requestedGuests, count(array_filter($rawGuests, fn($g) => empty($g['_is_preassigned_room_slot']))));
+
             // Date-based automatic status rule:
-            // Today's date checkin => 'Checked In'
+            // Today's date checkin => 'Checked In' (unless explicitly booked from Arrivals tab -> keep 'Confirmed' until guest check-in)
             // Future date checkin => 'Confirmed'
             $todayDate = now()->toDateString();
             $reserveDateOnly = \Carbon\Carbon::parse($reserveDate)->toDateString();
-            $autoStatus = ($reserveDateOnly <= $todayDate) ? 'Checked In' : 'Confirmed';
+            $autoStatus = ($bookingMode === 'arrival')
+                ? 'Confirmed'
+                : (($reserveDateOnly <= $todayDate) ? 'Checked In' : 'Confirmed');
 
             // If no room is assigned, reservation cannot be Checked In; must be Confirmed
-            $hasAnyRoomAssigned = false;
-            foreach ($rawGuests as $gCheck) {
-                if (!empty($gCheck['room_id'])) {
-                    $hasAnyRoomAssigned = true;
-                    break;
-                }
+            $assignedRoomIdsRequested = collect($rawGuests)->pluck('room_id')->filter()->unique()->values()->all();
+            if (empty($assignedRoomIdsRequested) && $request->filled('room_id')) {
+                $assignedRoomIdsRequested = [$request->input('room_id')];
             }
-            if (!$hasAnyRoomAssigned && !$request->filled('room_id')) {
+            $assignedRoomCount = count($assignedRoomIdsRequested);
+            if ($assignedRoomCount === 0) {
                 $autoStatus = 'Confirmed';
             }
 
-            // Inventory Protection Check:
-            // Ensure assigning room(s) does not violate the unassigned arrivals hold quota
-            $assignedRoomCount = 0;
-            foreach ($rawGuests as $gCheck) {
-                if (!empty($gCheck['room_id'])) {
-                    $assignedRoomCount++;
-                }
-            }
-            if ($assignedRoomCount === 0 && $request->filled('room_id')) {
-                $assignedRoomCount = 1;
-            }
+            $requestedRooms = max($requestedRooms, $assignedRoomCount);
 
-            $conflictingRoomIds = Booking::whereNotNull('room_id')
-                ->whereIn('status', ['Confirmed', 'Checked In', 'Arrived', 'Stay Over'])
-                ->where(function ($q) use ($reserveDateOnly, $checkoutDate) {
-                    $q->whereDate('reserve_date', '<', $checkoutDate)
-                      ->where(function ($sub) use ($reserveDateOnly) {
-                          $sub->whereDate('checkout_date', '>', $reserveDateOnly)
-                              ->orWhereNull('checkout_date');
-                      });
-                })
-                ->pluck('room_id')
-                ->unique()
-                ->toArray();
+            // Inventory Protection Check against free-sale available rooms (including held arrival slots)
+            $inv = Booking::getInventoryForDates($reserveDateOnly, $checkoutDate);
+            $freeSaleAvailable = $inv['available_for_new_booking'];
+            $heldArrivalsSlots = $inv['held_unassigned_slots'];
+            $vacantRoomsCount = $inv['physically_vacant_count'];
+            $totalActiveRoomsCount = $inv['total_active_rooms'];
 
-            $totalActiveRoomsCount = Room::where('status', 'Active')->count();
-            $vacantRoomsCount = Room::where('status', 'Active')
-                ->whereNotIn('id', $conflictingRoomIds)
-                ->count();
-
-            $unassignedArrivalsCount = Booking::whereNull('room_id')
-                ->whereIn('status', ['Confirmed', 'Arrived', 'Stay Over'])
-                ->where(function ($q) use ($reserveDateOnly, $checkoutDate) {
-                    $q->whereDate('reserve_date', '<', $checkoutDate)
-                      ->where(function ($sub) use ($reserveDateOnly) {
-                          $sub->whereDate('checkout_date', '>', $reserveDateOnly)
-                              ->orWhereNull('checkout_date');
-                      });
-                })
-                ->count();
-
-            if ($assignedRoomCount > 0) {
-                // Booking specific room(s):
-                // Ensure remaining vacant rooms will not fall below the unassigned arrivals count
-                $freeSaleAvailable = max(0, $vacantRoomsCount - $unassignedArrivalsCount);
-                if ($assignedRoomCount > $freeSaleAvailable) {
-                    DB::rollBack();
-                    return response()->json([
-                        'success' => false,
-                        'message' => "Cannot complete booking: {$unassignedArrivalsCount} room(s) are held for confirmed arrival(s) arriving on these dates. Only {$freeSaleAvailable} room(s) can be booked for new walk-ins.",
-                    ], 422);
-                }
-            } else {
-                // Adding an unassigned arrival without room:
-                // Ensure hotel has at least 1 free room in total inventory capacity to accommodate it
-                if ($vacantRoomsCount <= $unassignedArrivalsCount) {
-                    DB::rollBack();
-                    return response()->json([
-                        'success' => false,
-                        'message' => "Cannot accept new arrival: Hotel has reached 100% capacity for these dates. All {$totalActiveRoomsCount} rooms are either booked or held for pending arrivals.",
-                    ], 422);
-                }
+            if ($requestedRooms > $freeSaleAvailable) {
+                DB::rollBack();
+                $availMsg = $freeSaleAvailable > 0
+                    ? "Only {$freeSaleAvailable} room(s) available for these dates. You requested {$requestedRooms} room(s) — maximum you can take is {$freeSaleAvailable} room(s)."
+                    : "No rooms available for these dates (all {$totalActiveRoomsCount} rooms are booked or held for {$heldArrivalsSlots} confirmed arrival room(s)). Maximum you can take is 0 room(s).";
+                return response()->json([
+                    'success' => false,
+                    'message' => $availMsg,
+                    'error' => $availMsg,
+                    'available_count' => $freeSaleAvailable,
+                ], 422);
             }
 
             // Calculate stay duration (nights)
@@ -1759,6 +1743,8 @@ class DashboardController extends Controller
                     'checkout_date' => $checkoutDate,
                     'checkout_time' => $checkoutTime,
                     'total_nights' => $totalNights,
+                    'requested_guests' => ($idx === 0) ? $requestedGuests : null,
+                    'requested_rooms' => ($idx === 0) ? $requestedRooms : null,
                     'room_rate' => $roomRate,
                     'total_amount' => $totalAmount,
                     'discount_percentage' => ($idx === 0) ? $discountPercentage : 0.0,
@@ -1889,6 +1875,11 @@ class DashboardController extends Controller
                 }
             }
 
+            if ($primaryBooking && $assignedRoomCount > 1) {
+                Booking::recalculateMultiRoomTotals($primaryBooking);
+                $primaryBooking->refresh();
+            }
+
             DB::commit();
 
             return response()->json([
@@ -2014,6 +2005,11 @@ class DashboardController extends Controller
                 $room->status = 'Active';
             }
             $room->save();
+
+            if ($primaryBooking && $assignedRoomCount > 1) {
+                Booking::recalculateMultiRoomTotals($primaryBooking);
+                $primaryBooking->refresh();
+            }
 
             DB::commit();
 
@@ -2236,6 +2232,11 @@ class DashboardController extends Controller
                         $guestNamesLabel ? ('Added Guest: ' . $guestNamesLabel) : 'Added Guest Tariff'
                     );
                 }
+            }
+
+            if ($primaryBooking && $assignedRoomCount > 1) {
+                Booking::recalculateMultiRoomTotals($primaryBooking);
+                $primaryBooking->refresh();
             }
 
             DB::commit();
@@ -2470,8 +2471,9 @@ class DashboardController extends Controller
                 ];
             }
 
-            // 2. Unassigned Arrivals (holding inventory)
-            $unassignedArrivals = Booking::with(['guest.title', 'categoryRelation', 'plan'])
+            // 2. Unassigned / partial Arrivals (holding remaining unassigned room slots)
+            $unassignedArrivals = Booking::with(['guest.title', 'categoryRelation', 'plan', 'additionalBookings'])
+                ->whereNull('primary_booking_id')
                 ->where(function ($q) use ($selectedDate, $endDate) {
                     $q->whereDate('reserve_date', '<=', $endDate)
                       ->where(function ($co) use ($selectedDate) {
@@ -2479,11 +2481,16 @@ class DashboardController extends Controller
                              ->orWhereNull('checkout_date');
                       });
                 })
-                ->whereNull('room_id')
-                ->whereIn('status', ['Confirmed', 'Arrived', 'Stay Over'])
+                ->where(function ($q) {
+                    $q->whereNull('room_id')
+                      ->orWhere('requested_rooms', '>', 1);
+                })
+                ->whereIn('status', ['Confirmed', 'Arrived', 'Stay Over', 'Checked In'])
                 ->get()
+                ->filter(fn($b) => $b->getRoomQuotaSummary()['held_unassigned_slots'] > 0)
                 ->map(function ($b) {
                     $g = $b->guest;
+                    $quota = $b->getRoomQuotaSummary();
                     return [
                         'id' => $b->id,
                         'booking_id' => $b->id,
@@ -2496,12 +2503,15 @@ class DashboardController extends Controller
                         'checkin_date' => $b->checkin_date ? $b->checkin_date->format('d M, Y') : ($b->reserve_date ? $b->reserve_date->format('d M, Y') : '-'),
                         'checkout_date' => $b->checkout_date ? $b->checkout_date->format('d M, Y') : '-',
                         'nights' => (int)($b->total_nights ?? 1),
+                        'requested_rooms' => $quota['requested_rooms'],
+                        'remaining_rooms' => $quota['held_unassigned_slots'],
+                        'requested_guests' => $quota['requested_guests'],
                         'advance' => (float)$b->advance_amount,
                         'balance' => (float)$b->balance,
                         'status' => $b->status,
-                        'room_number' => 'Unassigned (Hold)',
+                        'room_number' => $quota['held_unassigned_slots'] . ' Unassigned Hold(s)',
                     ];
-                });
+                })->values();
 
             // 3. Expected Arrivals today
             $expectedArrivals = Booking::with(['guest.title', 'room.categoryRelation', 'categoryRelation', 'plan'])
@@ -2645,10 +2655,11 @@ class DashboardController extends Controller
             $dirtyRooms = array_values(array_filter($processedRooms, fn($r) => $r['is_dirty'] && !$r['is_blocked'] && !$r['is_occupied']));
             $blockedRooms = array_values(array_filter($processedRooms, fn($r) => $r['is_blocked']));
 
+            $heldArrivalSlotsSum = $unassignedArrivals->sum('remaining_rooms');
             $counts = [
-                'occupied' => count($occupiedRooms) + count($unassignedArrivals),
+                'occupied' => count($occupiedRooms) + $heldArrivalSlotsSum,
                 'physical_occupied' => count($occupiedRooms),
-                'arrival_hold' => count($unassignedArrivals),
+                'arrival_hold' => $heldArrivalSlotsSum,
                 'expected_arrival' => count($expectedArrivals),
                 'checked_in' => count($todaysIn),
                 'checked_out' => count($todaysOut),

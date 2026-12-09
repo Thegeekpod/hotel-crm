@@ -44,6 +44,8 @@ class Booking extends Model
         'checkout_date',
         'checkout_time',
         'total_nights',
+        'requested_guests',
+        'requested_rooms',
         'room_rate',
         'total_amount',
         'discount_percentage',
@@ -86,6 +88,8 @@ class Booking extends Model
         'reserve_date' => 'date',
         'checkout_date' => 'date',
         'total_nights' => 'integer',
+        'requested_guests' => 'integer',
+        'requested_rooms' => 'integer',
         'plan_original_price' => 'decimal:2',
         'plan_price' => 'decimal:2',
         'plan_discount_amount' => 'decimal:2',
@@ -366,6 +370,213 @@ class Booking extends Model
         return $this->hasMany(BookingTariffSegment::class, 'booking_id')
             ->orderBy('start_date')
             ->orderBy('id');
+    }
+
+    /**
+     * Compute room & guest quota progress for this reservation group.
+     */
+    public function getRoomQuotaSummary(): array
+    {
+        $master = $this->primary_booking_id
+            ? (static::with(['additionalBookings'])->find($this->primary_booking_id) ?? $this)
+            : $this;
+
+        $group = collect([$master])->concat(
+            $master->relationLoaded('additionalBookings')
+                ? $master->additionalBookings
+                : $master->additionalBookings()->get()
+        )->unique('id');
+
+        $activeGroup = $group->filter(fn($b) => !in_array((string)$b->status, ['Cancelled', 'No Show'], true));
+
+        $assignedRoomIds = $activeGroup->pluck('room_id')->filter()->unique()->values();
+        $checkedInStatuses = ['Checked In', 'Stay Over', 'Settlement Done', 'Checked Out'];
+        $checkedInGroup = $activeGroup->filter(fn($b) => in_array((string)$b->status, $checkedInStatuses, true));
+        $checkedInRoomIds = $checkedInGroup->pluck('room_id')->filter()->unique()->values();
+
+        $reqRooms = max(
+            1,
+            (int)($master->requested_rooms ?: 0),
+            $assignedRoomIds->count(),
+            $checkedInRoomIds->count()
+        );
+        $reqGuests = max(
+            1,
+            (int)($master->requested_guests ?: 0),
+            $activeGroup->count()
+        );
+
+        $checkedInRoomsCount = $checkedInRoomIds->count();
+        $assignedRoomsCount = $assignedRoomIds->count();
+        $remainingRooms = max(0, $reqRooms - $checkedInRoomsCount);
+        $heldUnassignedSlots = in_array((string)$master->status, ['Cancelled', 'No Show', 'Checked Out'], true)
+            ? 0
+            : max(0, $reqRooms - $assignedRoomsCount);
+
+        $checkedInGuestsCount = $checkedInGroup->count();
+        $remainingGuests = max(0, $reqGuests - $checkedInGuestsCount);
+
+        return [
+            'requested_rooms' => $reqRooms,
+            'requested_guests' => $reqGuests,
+            'assigned_rooms_count' => $assignedRoomsCount,
+            'checked_in_rooms_count' => $checkedInRoomsCount,
+            'remaining_rooms' => $remainingRooms,
+            'held_unassigned_slots' => $heldUnassignedSlots,
+            'checked_in_guests_count' => $checkedInGuestsCount,
+            'remaining_guests' => $remainingGuests,
+            'assigned_room_ids' => $assignedRoomIds->all(),
+            'checked_in_room_ids' => $checkedInRoomIds->all(),
+        ];
+    }
+
+    /**
+     * Count unassigned arrival room slots currently held across active bookings for [startDate, endDate).
+     */
+    public static function getHeldUnassignedSlotsForDates(string $startDate, string $endDate, ?int $excludeMasterId = null): int
+    {
+        $masters = static::with('additionalBookings')
+            ->whereNull('primary_booking_id')
+            ->when($excludeMasterId, fn($q) => $q->where('id', '!=', $excludeMasterId))
+            ->whereIn('status', ['Confirmed', 'Arrived', 'Stay Over', 'Checked In'])
+            ->where(function ($q) use ($startDate, $endDate) {
+                $q->whereDate('reserve_date', '<', $endDate)
+                  ->where(function ($sub) use ($startDate) {
+                      $sub->whereDate('checkout_date', '>', $startDate)
+                          ->orWhereNull('checkout_date');
+                  });
+            })
+            ->where(function ($q) {
+                $q->whereNull('room_id')
+                  ->orWhere('requested_rooms', '>', 1);
+            })
+            ->get();
+
+        $totalHeld = 0;
+        foreach ($masters as $m) {
+            $summary = $m->getRoomQuotaSummary();
+            $totalHeld += $summary['held_unassigned_slots'];
+        }
+        return $totalHeld;
+    }
+
+    /**
+     * Summarize active inventory and free-sale room count for [startDate, endDate).
+     */
+    public static function getInventoryForDates(string $startDate, string $endDate, ?int $excludeMasterId = null): array
+    {
+        $conflictingRoomIds = static::whereNotNull('room_id')
+            ->when($excludeMasterId, function ($q) use ($excludeMasterId) {
+                $q->where('id', '!=', $excludeMasterId)
+                  ->where(function ($sub) use ($excludeMasterId) {
+                      $sub->whereNull('primary_booking_id')
+                          ->orWhere('primary_booking_id', '!=', $excludeMasterId);
+                  });
+            })
+            ->whereIn('status', ['Confirmed', 'Checked In', 'Arrived', 'Stay Over'])
+            ->where(function ($q) use ($startDate, $endDate) {
+                $q->whereDate('reserve_date', '<', $endDate)
+                  ->where(function ($sub) use ($startDate) {
+                      $sub->whereDate('checkout_date', '>', $startDate)
+                          ->orWhereNull('checkout_date');
+                  });
+            })
+            ->pluck('room_id')
+            ->unique()
+            ->values()
+            ->all();
+
+        $totalActiveRooms = Room::where('status', 'Active')->count();
+        $physicallyVacantCount = Room::where('status', 'Active')
+            ->whereNotIn('id', $conflictingRoomIds)
+            ->count();
+
+        $heldUnassignedSlots = static::getHeldUnassignedSlotsForDates($startDate, $endDate, $excludeMasterId);
+        $availableForNewBooking = max(0, $physicallyVacantCount - $heldUnassignedSlots);
+
+        return [
+            'total_active_rooms' => $totalActiveRooms,
+            'conflicting_room_ids' => $conflictingRoomIds,
+            'physically_vacant_count' => $physicallyVacantCount,
+            'held_unassigned_slots' => $heldUnassignedSlots,
+            'available_for_new_booking' => $availableForNewBooking,
+        ];
+    }
+
+    /**
+     * Recalculate master booking totals across all distinct assigned rooms in this reservation group.
+     */
+    public static function recalculateMultiRoomTotals(self $masterBooking): void
+    {
+        $master = $masterBooking->primary_booking_id
+            ? (static::find($masterBooking->primary_booking_id) ?? $masterBooking)
+            : $masterBooking;
+
+        $group = static::where(function ($q) use ($master) {
+            $q->where('id', $master->id)
+              ->orWhere('primary_booking_id', $master->id);
+        })->whereNotIn('status', ['Cancelled', 'No Show'])->orderBy('id')->get();
+
+        $nights = max(1, (int)($master->total_nights ?? 1));
+        $roomRatesByRoom = [];
+        foreach ($group as $b) {
+            if (!$b->room_id) continue;
+            $rId = (int)$b->room_id;
+            $rate = (float)($b->room_rate ?? 0);
+            $plan = (float)($b->plan_price ?? 0);
+            if (!isset($roomRatesByRoom[$rId])) {
+                $roomRatesByRoom[$rId] = ['rate' => $rate, 'plan' => $plan];
+            } elseif ($roomRatesByRoom[$rId]['rate'] <= 0 && $rate > 0) {
+                $roomRatesByRoom[$rId]['rate'] = $rate;
+            }
+        }
+
+        if (empty($roomRatesByRoom)) {
+            $totalAmount = round(((float)$master->room_rate + (float)$master->plan_price) * $nights, 2);
+        } elseif ($master->tariffSegments()->exists() && count($roomRatesByRoom) === 1) {
+            $totalAmount = round((float)$master->tariffSegments()->sum('segment_total'), 2);
+        } else {
+            $totalAmount = 0.0;
+            foreach ($roomRatesByRoom as $rp) {
+                $totalAmount += round(($rp['rate'] + $rp['plan']) * $nights, 2);
+            }
+        }
+
+        $discPct = (float)($master->discount_percentage ?? 0);
+        $discAmt = $discPct > 0
+            ? round(($totalAmount * $discPct) / 100, 0)
+            : min($totalAmount, round((float)($master->discount_amount ?? 0), 0));
+
+        $netAfterDisc = max(0, round($totalAmount - $discAmt, 0));
+        $gstPct = (float)($master->gst_percentage ?? 0);
+        $gstType = $master->gst_type ?: 'exclusive';
+
+        if ($gstPct > 0 && $netAfterDisc > 0) {
+            if ($gstType === 'inclusive') {
+                $payable = $netAfterDisc;
+                $gstAmt = round($payable - ($payable / (1 + ($gstPct / 100))), 2);
+            } else {
+                $gstAmt = round(($netAfterDisc * $gstPct) / 100, 0);
+                $payable = round($netAfterDisc + $gstAmt, 0);
+            }
+        } else {
+            $gstAmt = 0.0;
+            $payable = $netAfterDisc;
+        }
+
+        $advPaid = round((float)($master->advance_amount ?? 0), 0);
+        $settlePaid = round((float)Settlement::where('booking_id', $master->id)->sum('paid_amount'), 0);
+        if ($settlePaid <= 0) {
+            $settlePaid = round((float)Payment::where('booking_id', $master->id)->where('payment_type', 'Settlement')->sum('amount'), 0);
+        }
+        $balance = max(0, round($payable - $advPaid - $settlePaid, 0));
+
+        $master->total_amount = round($totalAmount, 2);
+        $master->discount_amount = $discAmt;
+        $master->gst_amount = $gstAmt;
+        $master->payable_amount = $payable;
+        $master->balance = $balance;
+        $master->save();
     }
 }
 

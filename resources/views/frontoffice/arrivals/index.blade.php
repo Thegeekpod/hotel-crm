@@ -57,7 +57,8 @@
     }
 
     $roomsList = array_values($roomsMap);
-    $totalGuestsCount = $allBookings->count();
+    $quotaSummary = $g->getRoomQuotaSummary();
+    $totalGuestsCount = max($allBookings->count(), $quotaSummary['requested_guests']);
     $extraGuestsCount = max(0, $totalGuestsCount - 1);
 
     return [
@@ -92,6 +93,7 @@
       'sgst_amount' => round((float)($g->gst_amount ?? 0) / 2, 2),
       'total_guests_count' => $totalGuestsCount,
       'extra_guests_count' => $extraGuestsCount,
+      'quota' => $quotaSummary,
       'rooms' => $roomsList,
       'reserve_date' => $g->reserve_date ? $g->reserve_date->format('d M Y') : date('d M Y'),
       'reserve_date_iso' => $g->reserve_date ? $g->reserve_date->format('Y-m-d') : date('Y-m-d'),
@@ -1144,6 +1146,153 @@
   </div>
 </div>
 
+<!-- Individual Guest Check-In Modal (Decrement Room Quota 1-by-1) -->
+<div class="modal-backdrop" id="arrival-checkin-guest-modal" style="display: none;" onclick="if(event.target===this) closeArrivalCheckinGuestModal()">
+  <div class="modal-window max-w-xl w-full rounded-2xl overflow-hidden shadow-2xl border border-slate-200 bg-white">
+    <div class="bg-gradient-to-r from-emerald-600 to-teal-700 text-white px-5 py-3.5 flex items-center justify-between">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center text-sm shrink-0">
+          <i class="fa-solid fa-user-check"></i>
+        </span>
+        <div class="min-w-0">
+          <h3 class="text-sm font-extrabold m-0 truncate">Check-In Guest from Arrival</h3>
+          <p id="acg-subtitle" class="text-[11px] text-emerald-100 m-0 mt-0.5 truncate">Allot room 1-by-1 &amp; track remaining rooms</p>
+        </div>
+      </div>
+      <button type="button" onclick="closeArrivalCheckinGuestModal()" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-base cursor-pointer border-0">&times;</button>
+    </div>
+
+    <form id="arrival-checkin-guest-form" onsubmit="submitArrivalCheckinGuest(event)" class="p-4 sm:p-5 space-y-3.5 text-xs bg-slate-50 max-h-[80vh] overflow-y-auto">
+      <input type="hidden" id="acg-booking-id" value="">
+
+      <!-- Quota Summary Strip -->
+      <div class="grid grid-cols-4 gap-2 text-center">
+        <div class="p-2 rounded-xl bg-white border border-slate-200">
+          <div class="text-[9.5px] font-bold text-slate-400 uppercase">Booked Rooms</div>
+          <div id="acg-q-booked" class="font-mono font-black text-slate-900 text-sm">1</div>
+        </div>
+        <div class="p-2 rounded-xl bg-emerald-50 border border-emerald-200">
+          <div class="text-[9.5px] font-bold text-emerald-700 uppercase">Checked In</div>
+          <div id="acg-q-checkedin" class="font-mono font-black text-emerald-700 text-sm">0</div>
+        </div>
+        <div class="p-2 rounded-xl bg-amber-50 border border-amber-300">
+          <div class="text-[9.5px] font-bold text-amber-800 uppercase">Remaining</div>
+          <div id="acg-q-remaining" class="font-mono font-black text-amber-800 text-sm">1</div>
+        </div>
+        <div class="p-2 rounded-xl bg-indigo-50 border border-indigo-200">
+          <div class="text-[9.5px] font-bold text-indigo-700 uppercase">Vacant Now</div>
+          <div id="acg-q-vacant" class="font-mono font-black text-indigo-700 text-sm">-</div>
+        </div>
+      </div>
+
+      <!-- Available Rooms Error Banner -->
+      <div id="acg-avail-error" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-300 text-rose-800 font-bold flex items-center gap-2">
+        <i class="fa-solid fa-triangle-exclamation text-rose-600 shrink-0"></i>
+        <span id="acg-avail-error-text"></span>
+      </div>
+
+      <!-- Check-in Mode Toggle (shown when >= 1 room already checked in) -->
+      <div id="acg-mode-wrap" class="hidden bg-white border border-slate-200 rounded-xl p-2.5">
+        <div class="text-[10px] font-black text-slate-500 uppercase tracking-wider mb-1.5">Room Allocation Option</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <label class="flex items-center gap-2 p-2 rounded-lg border border-emerald-200 bg-emerald-50/50 cursor-pointer font-bold text-emerald-900">
+            <input type="radio" name="acg_checkin_mode" value="new_room" checked onchange="onCheckinGuestModeChange()" class="accent-emerald-600">
+            <span>Allot New Room (<span id="acg-rem-inline">1</span>)</span>
+          </label>
+          <label class="flex items-center gap-2 p-2 rounded-lg border border-indigo-200 bg-indigo-50/50 cursor-pointer font-bold text-indigo-900">
+            <input type="radio" name="acg_checkin_mode" value="share_room" onchange="onCheckinGuestModeChange()" class="accent-indigo-600">
+            <span>Share Checked-In Room</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Room Selection Card -->
+      <div class="bg-white border border-slate-200 rounded-xl p-3 space-y-2.5">
+        <div id="acg-new-room-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[10px] font-black text-slate-500 uppercase tracking-wider mb-1">Room Category</label>
+            <select id="acg-category-filter" onchange="filterCheckinGuestRooms()" class="w-full h-9 px-2.5 text-xs font-bold rounded-lg border border-slate-300 bg-white">
+              <option value="">-- All Categories --</option>
+              @foreach($categories ?? [] as $cat)
+                <option value="{{ $cat->id }}">{{ $cat->name }}</option>
+              @endforeach
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-black text-slate-500 uppercase tracking-wider mb-1">Select Vacant Room *</label>
+            <select id="acg-room-select" onchange="onCheckinGuestRoomChange()" class="w-full h-9 px-2.5 text-xs font-bold rounded-lg border border-slate-300 bg-white">
+              <option value="">Loading rooms...</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="acg-share-room-fields" class="hidden">
+          <label class="block text-[10px] font-black text-indigo-600 uppercase tracking-wider mb-1">Select Already Checked-In Room *</label>
+          <select id="acg-share-room-select" class="w-full h-9 px-2.5 text-xs font-bold rounded-lg border border-indigo-300 bg-white">
+            <option value="">-- Choose Room --</option>
+          </select>
+        </div>
+
+        <div id="acg-rate-plan-row" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+          <div>
+            <label class="block text-[10px] font-black text-slate-500 uppercase tracking-wider mb-1">Room Tariff / Night (₹)</label>
+            <input type="number" id="acg-room-rate" min="0" step="any" class="w-full h-9 px-2.5 text-xs font-mono font-bold rounded-lg border border-slate-300 bg-white">
+          </div>
+          <div>
+            <label class="block text-[10px] font-black text-slate-500 uppercase tracking-wider mb-1">Meal Plan</label>
+            <select id="acg-plan-id" class="w-full h-9 px-2.5 text-xs font-bold rounded-lg border border-slate-300 bg-white">
+              <option value="">Room Only (EP)</option>
+              @foreach($plans ?? [] as $pl)
+                <option value="{{ $pl->id }}">{{ $pl->plan_name }} (₹{{ number_format((float)$pl->price, 0) }})</option>
+              @endforeach
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Guest Details Card -->
+      <div class="bg-white border border-slate-200 rounded-xl p-3 space-y-2.5">
+        <div class="text-[10px] font-black text-indigo-600 uppercase tracking-wider flex items-center justify-between">
+          <span><i class="fa-solid fa-user mr-1"></i> Arriving Guest Details</span>
+          <span id="acg-guest-progress" class="text-[10px] font-bold text-slate-500"></span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[10px] font-black text-slate-500 uppercase tracking-wider mb-1">Guest Full Name *</label>
+            <input type="text" id="acg-guest-name" required placeholder="e.g. Rahul Sharma" class="w-full h-9 px-2.5 text-xs font-bold rounded-lg border border-slate-300 bg-white">
+          </div>
+          <div>
+            <label class="block text-[10px] font-black text-slate-500 uppercase tracking-wider mb-1">Mobile Number</label>
+            <input type="text" id="acg-guest-mobile" placeholder="10-digit mobile" class="w-full h-9 px-2.5 text-xs font-mono font-semibold rounded-lg border border-slate-300 bg-white">
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[10px] font-black text-slate-500 uppercase tracking-wider mb-1">ID Card Type</label>
+            <select id="acg-id-card-type" class="w-full h-9 px-2.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white">
+              <option value="">-- Select ID Proof --</option>
+              @foreach($idCardTypes ?? [] as $ict)
+                <option value="{{ $ict->id }}">{{ $ict->name }}</option>
+              @endforeach
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-black text-slate-500 uppercase tracking-wider mb-1">ID Card Number</label>
+            <input type="text" id="acg-id-card-number" placeholder="Aadhaar / Passport / DL" class="w-full h-9 px-2.5 text-xs font-mono font-semibold rounded-lg border border-slate-300 bg-white">
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200">
+        <button type="button" onclick="closeArrivalCheckinGuestModal()" class="h-9 px-4 rounded-xl border border-slate-300 bg-white text-slate-700 font-bold text-xs cursor-pointer">Cancel</button>
+        <button type="submit" id="acg-submit-btn" class="h-9 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs inline-flex items-center gap-1.5 cursor-pointer shadow-xs">
+          <i class="fa-solid fa-key"></i> Check In Guest Now
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <!-- Edit Arrival & Stay Dates Modal -->
 <div class="modal-backdrop" id="edit-arrival-dates-modal" style="display: none;" onclick="if(event.target===this) closeEditArrivalDatesModal()">
   <div class="modal-window max-w-md w-full rounded-2xl overflow-hidden shadow-2xl border border-slate-200 bg-white">
@@ -1398,25 +1547,53 @@
             ${sl}
           </td>
 
-          <!-- Allotted Room (Clickable Room Number to Change Status or Choose Room if Unassigned) -->
+          <!-- Allotted Room (Clickable Room Number + Multi-Room Quota & Check-In 1-by-1) -->
           <td>
-            ${isCancelled ? `
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="px-2 py-0.5 rounded-md text-[10.5px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
-                  <i class="fa-solid fa-ban text-[9px] mr-0.5"></i> Cancelled
-                </span>
-                ${(item.rooms && item.rooms.length > 0) ? `
-                  <span class="text-[10px] text-slate-400 font-semibold">${escapeHtml(item.rooms[0].category)}</span>
-                ` : ''}
-              </div>
-            ` : ((item.rooms && item.rooms.length > 0) ? `
-              <div class="flex flex-col gap-1.5">
-                ${item.rooms.map(r => {
+            ${(() => {
+              const q = item.quota || { requested_rooms: 1, checked_in_rooms_count: 0, remaining_rooms: 1, requested_guests: item.total_guests_count || 1, checked_in_guests_count: 0 };
+              const showQuotaMeta = (q.requested_rooms > 1 || q.requested_guests > 1 || q.remaining_rooms > 0);
+              const isTerminal = isCancelled || item.is_locked || ['settlement done', 'checked out'].includes((item.status || '').toLowerCase());
+              const hasUnassignedRoom = Array.isArray(item.rooms) && item.rooms.some(r => !r.room_id || r.room_number === 'Unassigned');
+              const quotaStrip = (!isCancelled && showQuotaMeta) ? `
+                <div class="flex items-center gap-1.5 flex-wrap mt-1">
+                  <span class="px-1.5 py-0.5 rounded text-[9.5px] font-extrabold font-mono ${q.remaining_rooms > 0 ? 'bg-amber-50 text-amber-800 border border-amber-300' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">
+                    Rooms: ${q.checked_in_rooms_count}/${q.requested_rooms}${q.remaining_rooms > 0 ? ` (${q.remaining_rooms} Left)` : ' (All In)'}
+                  </span>
+                  <span class="px-1.5 py-0.5 rounded text-[9.5px] font-bold font-mono bg-indigo-50 text-indigo-700 border border-indigo-200">
+                    Guests: ${q.checked_in_guests_count}/${q.requested_guests}
+                  </span>
+                </div>
+              ` : '';
+              const extraAssignRoomBtn = (!isTerminal && !hasUnassignedRoom && item.rooms && item.rooms.length > 0) ? `
+                <div class="mt-1">
+                  <button type="button"
+                          class="room-tag bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-extrabold cursor-pointer px-2.5 py-0.5 rounded-md inline-flex items-center gap-1.5 shadow-2xs text-[10.5px]"
+                          onclick="openAssignRoomModal(${item.id})"
+                          title="Assign Another Room / Add More Guests">
+                    <i class="fa-solid fa-bed text-amber-600 text-[10px]"></i>
+                    <span>Assign Room</span>
+                    <i class="fa-solid fa-plus text-[8px] text-amber-600 ml-0.5"></i>
+                  </button>
+                </div>
+              ` : '';
+
+              let roomsHtml = '';
+              if (isCancelled) {
+                roomsHtml = `
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="px-2 py-0.5 rounded-md text-[10.5px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                      <i class="fa-solid fa-ban text-[9px] mr-0.5"></i> Cancelled
+                    </span>
+                    ${(item.rooms && item.rooms.length > 0) ? `<span class="text-[10px] text-slate-400 font-semibold">${escapeHtml(item.rooms[0].category)}</span>` : ''}
+                  </div>
+                `;
+              } else if (item.rooms && item.rooms.length > 0) {
+                roomsHtml = `<div class="flex flex-col gap-1.5">` + item.rooms.map(r => {
                   const isUnassigned = !r.room_id || r.room_number === 'Unassigned';
                   if (isUnassigned) {
                     return `
                       <div class="flex items-center gap-1.5 flex-wrap">
-                        <button type="button" 
+                        <button type="button"
                                 class="room-tag bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-extrabold cursor-pointer px-2.5 py-1 rounded-md inline-flex items-center gap-1.5 shadow-2xs"
                                 onclick="openAssignRoomModal(${item.id})"
                                 title="Click to Choose & Assign Room">
@@ -1424,50 +1601,44 @@
                           <span>Assign Room</span>
                           <i class="fa-solid fa-plus text-[8px] text-amber-600 ml-0.5"></i>
                         </button>
-                        <span class="text-[10px] text-slate-500 font-bold">
-                          Floor ${escapeHtml(r.floor)}
-                        </span>
-                        <span class="text-slate-300">•</span>
-                        <span class="text-[10px] text-slate-400 font-semibold">${escapeHtml(r.category)}</span>
-                      </div>
-                    `;
-                  } else {
-                    return `
-                      <div class="flex items-center gap-1.5 flex-wrap">
-                        <button type="button" 
-                                class="room-tag room-tag-clickable status-${badgeColor} ${(item.is_locked || ['settlement done', 'checked out'].includes((item.status || '').toLowerCase())) ? 'disabled' : ''}" 
-                                onclick="openRoomStatusDropdown(event, ${item.id}, '${escapeHtml(item.status)}', ${item.is_locked ? 'true' : 'false'})"
-                                title="${(item.is_locked || ['settlement done', 'checked out'].includes((item.status || '').toLowerCase())) ? 'Reservation is locked' : 'Click to change status (Confirm, Checkin, Cancel)'}">
-                          <i class="fa-solid fa-door-open text-[10px]"></i>
-                          <span>${escapeHtml(r.room_number)}</span>
-                          ${(item.is_locked || ['settlement done', 'checked out'].includes((item.status || '').toLowerCase())) ? `
-                            <i class="fa-solid fa-lock text-[8px] opacity-60 ml-0.5"></i>
-                          ` : `
-                            <i class="fa-solid fa-chevron-down text-[8px] opacity-70 ml-0.5"></i>
-                          `}
-                        </button>
-                        <span class="text-[10px] text-slate-500 font-bold">
-                          Floor ${escapeHtml(r.floor)}
-                        </span>
+                        <span class="text-[10px] text-slate-500 font-bold">Floor ${escapeHtml(r.floor)}</span>
                         <span class="text-slate-300">•</span>
                         <span class="text-[10px] text-slate-400 font-semibold">${escapeHtml(r.category)}</span>
                       </div>
                     `;
                   }
-                }).join('')}
-              </div>
-            ` : `
-              <div class="flex items-center gap-1.5">
-                <button type="button" 
-                        class="room-tag bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-extrabold cursor-pointer px-2.5 py-1 rounded-md inline-flex items-center gap-1.5 shadow-2xs"
-                        onclick="openAssignRoomModal(${item.id})"
-                        title="Click to Choose & Assign Room">
-                  <i class="fa-solid fa-bed text-amber-600 text-[10px]"></i>
-                  <span>Assign Room</span>
-                  <i class="fa-solid fa-plus text-[8px] text-amber-600 ml-0.5"></i>
-                </button>
-              </div>
-            `)}
+                  return `
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <button type="button"
+                              class="room-tag room-tag-clickable status-${badgeColor} ${isTerminal ? 'disabled' : ''}"
+                              onclick="openRoomStatusDropdown(event, ${item.id}, '${escapeHtml(item.status)}', ${item.is_locked ? 'true' : 'false'})"
+                              title="${isTerminal ? 'Reservation is locked' : 'Click to change status (Confirm, Checkin, Cancel)'}">
+                        <i class="fa-solid fa-door-open text-[10px]"></i>
+                        <span>${escapeHtml(r.room_number)}</span>
+                        ${isTerminal ? `<i class="fa-solid fa-lock text-[8px] opacity-60 ml-0.5"></i>` : `<i class="fa-solid fa-chevron-down text-[8px] opacity-70 ml-0.5"></i>`}
+                      </button>
+                      <span class="text-[10px] text-slate-500 font-bold">Floor ${escapeHtml(r.floor)}</span>
+                      <span class="text-slate-300">•</span>
+                      <span class="text-[10px] text-slate-400 font-semibold">${escapeHtml(r.category)}</span>
+                    </div>
+                  `;
+                }).join('') + `</div>`;
+              } else {
+                roomsHtml = `
+                  <div class="flex items-center gap-1.5">
+                    <button type="button"
+                            class="room-tag bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-extrabold cursor-pointer px-2.5 py-1 rounded-md inline-flex items-center gap-1.5 shadow-2xs"
+                            onclick="openAssignRoomModal(${item.id})"
+                            title="Click to Choose & Assign Room">
+                      <i class="fa-solid fa-bed text-amber-600 text-[10px]"></i>
+                      <span>Assign Room</span>
+                      <i class="fa-solid fa-plus text-[8px] text-amber-600 ml-0.5"></i>
+                    </button>
+                  </div>
+                `;
+              }
+              return roomsHtml + extraAssignRoomBtn + quotaStrip;
+            })()}
           </td>
 
           <!-- Booking Ref & Folio (Not in text wrap) -->
@@ -3975,11 +4146,240 @@
   window.submitRoomAssignment = submitRoomAssignment;
   window.goToTodayArrivals = goToTodayArrivals;
   window.printGuestDossier = printGuestDossier;
+  let currentAcgData = null;
+
+  async function openArrivalCheckinGuestModal(bookingId) {
+    const item = (window.allArrivalGuests || []).find(g => String(g.id) === String(bookingId));
+    document.getElementById('acg-booking-id').value = bookingId;
+    document.getElementById('acg-avail-error')?.classList.add('hidden');
+    document.getElementById('acg-subtitle').textContent = item
+      ? `${item.reserve_id} • ${item.company?.name || item.guest_name} (${item.reserve_date} → ${item.checkout_date})`
+      : 'Loading...';
+
+    openModal('arrival-checkin-guest-modal');
+
+    try {
+      const res = await fetch(`{{ url('front-office/arrivals') }}/${bookingId}/available-rooms`, {
+        headers: { 'Accept': 'application/json' }
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        alert(data.message || 'Could not load room availability.');
+        return;
+      }
+      currentAcgData = data;
+      const quota = data.quota || { requested_rooms: 1, checked_in_rooms_count: 0, remaining_rooms: 1, requested_guests: 1, checked_in_guests_count: 0 };
+      const inv = data.inventory || {};
+      const availRooms = data.available_rooms || [];
+      const checkedInRooms = data.checked_in_rooms || [];
+
+      document.getElementById('acg-q-booked').textContent = quota.requested_rooms;
+      document.getElementById('acg-q-checkedin').textContent = quota.checked_in_rooms_count;
+      document.getElementById('acg-q-remaining').textContent = quota.remaining_rooms;
+      document.getElementById('acg-q-vacant').textContent = availRooms.length;
+      document.getElementById('acg-rem-inline').textContent = quota.remaining_rooms > 0 ? `${quota.remaining_rooms} Left` : '+1 Extra';
+      document.getElementById('acg-guest-progress').textContent = `Guests: ${quota.checked_in_guests_count} / ${quota.requested_guests}`;
+
+      // Pre-fill guest details on 1st check-in (when 0 checked in yet), else leave empty for next person
+      const gNameInp = document.getElementById('acg-guest-name');
+      const gMobInp = document.getElementById('acg-guest-mobile');
+      const gIdType = document.getElementById('acg-id-card-type');
+      const gIdNum = document.getElementById('acg-id-card-number');
+      if (quota.checked_in_guests_count === 0) {
+        gNameInp.value = data.guest_name || '';
+        gMobInp.value = data.mobile || '';
+        if (gIdType && data.id_card_type_id) gIdType.value = String(data.id_card_type_id);
+        if (gIdNum) gIdNum.value = data.id_card_number || '';
+      } else {
+        gNameInp.value = '';
+        gMobInp.value = '';
+        if (gIdType) gIdType.value = '';
+        if (gIdNum) gIdNum.value = '';
+      }
+
+      document.getElementById('acg-room-rate').value = Number(data.current_room_rate || 0) > 0 ? Math.round(data.current_room_rate) : '';
+      if (data.plan_id) document.getElementById('acg-plan-id').value = String(data.plan_id);
+
+      // Mode toggle (if already >= 1 checked in room)
+      const modeWrap = document.getElementById('acg-mode-wrap');
+      const newRoomRadio = document.querySelector('input[name="acg_checkin_mode"][value="new_room"]');
+      const shareRadio = document.querySelector('input[name="acg_checkin_mode"][value="share_room"]');
+      if (checkedInRooms.length > 0) {
+        modeWrap.classList.remove('hidden');
+        const shareSel = document.getElementById('acg-share-room-select');
+        shareSel.innerHTML = checkedInRooms.map(cr =>
+          `<option value="${cr.room_id}">Room #${escapeHtml(cr.room_number)} (${escapeHtml(cr.category)}) — ${escapeHtml(cr.guest_names || 'Occupied')}</option>`
+        ).join('');
+        if (newRoomRadio) newRoomRadio.disabled = false;
+        if (quota.remaining_rooms <= 0 && shareRadio) {
+          shareRadio.checked = true;
+        } else if (newRoomRadio) {
+          newRoomRadio.checked = true;
+        }
+      } else {
+        modeWrap.classList.add('hidden');
+        if (newRoomRadio) { newRoomRadio.disabled = false; newRoomRadio.checked = true; }
+      }
+
+      filterCheckinGuestRooms();
+      onCheckinGuestModeChange();
+    } catch (err) {
+      console.error(err);
+      alert('Network error loading arrival check-in details.');
+    }
+  }
+
+  function closeArrivalCheckinGuestModal() {
+    closeModal('arrival-checkin-guest-modal');
+  }
+
+  function onCheckinGuestModeChange() {
+    const mode = document.querySelector('input[name="acg_checkin_mode"]:checked')?.value || 'new_room';
+    const newFields = document.getElementById('acg-new-room-fields');
+    const shareFields = document.getElementById('acg-share-room-fields');
+    const rateRow = document.getElementById('acg-rate-plan-row');
+    const errBox = document.getElementById('acg-avail-error');
+    const errText = document.getElementById('acg-avail-error-text');
+    const submitBtn = document.getElementById('acg-submit-btn');
+
+    if (mode === 'share_room') {
+      newFields?.classList.add('hidden');
+      rateRow?.classList.add('hidden');
+      shareFields?.classList.remove('hidden');
+      errBox?.classList.add('hidden');
+      if (submitBtn) submitBtn.disabled = false;
+    } else {
+      newFields?.classList.remove('hidden');
+      rateRow?.classList.remove('hidden');
+      shareFields?.classList.add('hidden');
+      const availCount = (currentAcgData?.available_rooms || []).length;
+      if (availCount === 0) {
+        if (errText) errText.textContent = `0 vacant room(s) available for these dates! You can take 0 more room(s).`;
+        errBox?.classList.remove('hidden');
+        if (submitBtn) submitBtn.disabled = true;
+      } else {
+        errBox?.classList.add('hidden');
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    }
+  }
+
+  function filterCheckinGuestRooms() {
+    const sel = document.getElementById('acg-room-select');
+    const catId = document.getElementById('acg-category-filter')?.value || '';
+    if (!sel || !currentAcgData) return;
+
+    let rooms = currentAcgData.available_rooms || [];
+    if (catId) {
+      rooms = rooms.filter(r => String(r.category_id) === String(catId));
+    }
+
+    if (rooms.length === 0) {
+      sel.innerHTML = '<option value="">No vacant rooms available</option>';
+      return;
+    }
+
+    sel.innerHTML = '<option value="">-- Choose Room (' + rooms.length + ' available) --</option>' +
+      rooms.map(r => `<option value="${r.id}" data-rate="${r.rate}">Room #${escapeHtml(r.room_number)} • Floor ${escapeHtml(r.floor)} • ${escapeHtml(r.category)} (₹${Math.round(Number(r.rate || 0))})</option>`).join('');
+
+    if (currentAcgData.current_room_id && rooms.some(r => String(r.id) === String(currentAcgData.current_room_id))) {
+      sel.value = String(currentAcgData.current_room_id);
+      onCheckinGuestRoomChange();
+    }
+  }
+
+  function onCheckinGuestRoomChange() {
+    const sel = document.getElementById('acg-room-select');
+    const opt = sel && sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex] : null;
+    const rateInp = document.getElementById('acg-room-rate');
+    if (opt && opt.dataset.rate && rateInp && (!rateInp.value || Number(rateInp.value) <= 0)) {
+      rateInp.value = Math.round(Number(opt.dataset.rate));
+    }
+  }
+
+  async function submitArrivalCheckinGuest(e) {
+    e.preventDefault();
+    const bookingId = document.getElementById('acg-booking-id').value;
+    const mode = document.querySelector('input[name="acg_checkin_mode"]:checked')?.value || 'new_room';
+    const roomId = mode === 'share_room'
+      ? document.getElementById('acg-share-room-select')?.value
+      : document.getElementById('acg-room-select')?.value;
+
+    if (!roomId) {
+      alert('Please select a room.');
+      return;
+    }
+
+    const guestName = document.getElementById('acg-guest-name').value.trim();
+    if (!guestName) {
+      alert('Please enter arriving guest name.');
+      return;
+    }
+
+    const btn = document.getElementById('acg-submit-btn');
+    const origHtml = btn ? btn.innerHTML : '';
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Checking In...';
+    }
+
+    try {
+      const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+      const res = await fetch(`{{ url('front-office/arrivals') }}/${bookingId}/checkin-guest`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'X-CSRF-TOKEN': csrfToken
+        },
+        body: JSON.stringify({
+          checkin_mode: mode,
+          room_id: roomId,
+          guest_name: guestName,
+          mobile: document.getElementById('acg-guest-mobile').value.trim() || null,
+          id_card_type_id: document.getElementById('acg-id-card-type').value || null,
+          id_card_number: document.getElementById('acg-id-card-number').value.trim() || null,
+          room_rate: document.getElementById('acg-room-rate').value || null,
+          plan_id: document.getElementById('acg-plan-id').value || null,
+        })
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        closeArrivalCheckinGuestModal();
+        if (typeof PmsAlert !== 'undefined' && PmsAlert.toast) {
+          PmsAlert.toast(data.message || 'Guest checked in!', 'success');
+        } else {
+          alert(data.message || 'Guest checked in!');
+        }
+        setTimeout(() => window.location.reload(), 700);
+      } else {
+        const errBox = document.getElementById('acg-avail-error');
+        const errText = document.getElementById('acg-avail-error-text');
+        if (errText) errText.textContent = data.message || 'Failed to check in guest.';
+        errBox?.classList.remove('hidden');
+      }
+    } catch (err) {
+      console.error(err);
+      alert('Network error while checking in guest.');
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+      }
+    }
+  }
+
   window.openEditArrivalDatesModal = openEditArrivalDatesModal;
   window.closeEditArrivalDatesModal = closeEditArrivalDatesModal;
   window.onEditArrivalCheckinDateChange = onEditArrivalCheckinDateChange;
   window.updateEditArrivalNightsPreview = updateEditArrivalNightsPreview;
   window.submitEditArrivalDates = submitEditArrivalDates;
+  window.openArrivalCheckinGuestModal = openArrivalCheckinGuestModal;
+  window.closeArrivalCheckinGuestModal = closeArrivalCheckinGuestModal;
+  window.onCheckinGuestModeChange = onCheckinGuestModeChange;
+  window.filterCheckinGuestRooms = filterCheckinGuestRooms;
+  window.onCheckinGuestRoomChange = onCheckinGuestRoomChange;
+  window.submitArrivalCheckinGuest = submitArrivalCheckinGuest;
 </script>
 @endpush
 

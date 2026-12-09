@@ -488,6 +488,7 @@
       <div class="modal-content-area flex-1 overflow-y-auto p-5 sm:p-6 bg-slate-50">
         <form id="reservation-form" onsubmit="handleReserve(event)" class="w-full m-0">
           @csrf
+          <input type="hidden" name="booking_mode" id="reserve-booking-mode" value="">
           <!-- Dynamic Registration Type Pills -->
           <div class="flex flex-wrap gap-2 mb-4 p-2 bg-white border border-slate-200 rounded-xl shadow-2xs items-center">
             <span class="text-[10px] font-black text-slate-500 uppercase tracking-wider mr-1.5">Guest Type:</span>
@@ -595,6 +596,59 @@
                         Dates Conflict
                       </span>
                     </div>
+                  </div>
+
+                  <!-- Group / Multi-Room & Guest Count Quota -->
+                  <div class="mt-3 pt-3 border-t border-slate-200/80 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                    <div class="bg-white border border-slate-200 rounded-lg p-2.5">
+                      <label for="reserve-requested-guests-input" class="flex items-center gap-1.5 text-[10px] font-black text-indigo-600 mb-1 uppercase tracking-wider">
+                        <i class="fa-solid fa-users"></i> Total Guests
+                      </label>
+                      <input type="number" id="reserve-requested-guests-input" name="requested_guests" min="1" value="1"
+                             class="pms-input-field w-full font-mono font-bold text-slate-900">
+                    </div>
+
+                    <div class="bg-white border border-slate-200 rounded-lg p-2.5">
+                      <label for="reserve-requested-rooms-input" class="flex items-center gap-1.5 text-[10px] font-black text-emerald-700 mb-1 uppercase tracking-wider">
+                        <i class="fa-solid fa-bed"></i> Rooms Needed
+                      </label>
+                      <input type="number" id="reserve-requested-rooms-input" name="requested_rooms" min="1" value="1"
+                             oninput="onRequestedRoomsCountChange()"
+                             class="pms-input-field w-full font-mono font-bold text-emerald-800">
+                    </div>
+
+                    <div class="bg-white border border-slate-200 rounded-lg p-2.5 flex flex-col justify-between min-h-[62px]">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-[10px] font-black text-slate-500 uppercase tracking-wider">Available Rooms</span>
+                        <span id="reserve-rooms-availability-pill" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                          Checking...
+                        </span>
+                      </div>
+                      <button type="button" id="btn-toggle-multi-room-picker" onclick="toggleMultiRoomPicker()"
+                              class="mt-1.5 text-[10.5px] font-bold text-indigo-700 hover:text-indigo-900 text-left bg-transparent border-0 p-0 cursor-pointer underline inline-flex items-center gap-1">
+                        <i class="fa-solid fa-layer-group text-[10px]"></i>
+                        <span>Assign Multiple Rooms Now (<span id="preassigned-rooms-count-lbl">0</span> selected)</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Quota Exceeded Error Box -->
+                  <div id="rooms-quota-error-alert" class="hidden mt-2.5 bg-red-50 border border-red-300 rounded-lg p-3 shadow-2xs">
+                    <div class="flex items-center gap-2 text-red-800 text-xs font-bold">
+                      <i class="fa-solid fa-ban text-red-600 shrink-0"></i>
+                      <span id="rooms-quota-error-text"></span>
+                    </div>
+                  </div>
+
+                  <!-- Optional Pre-Assign Multiple Rooms Grid -->
+                  <div id="reserve-multi-rooms-wrap" class="hidden mt-2.5 bg-white border border-indigo-200 rounded-xl p-3">
+                    <div class="flex items-center justify-between gap-2 mb-2 pb-1.5 border-b border-slate-100">
+                      <span class="text-[10.5px] font-black text-indigo-800 uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-door-open text-indigo-600"></i> Pick Up To <span id="multi-room-max-pick-lbl">1</span> Available Room(s)
+                      </span>
+                      <span class="text-[10px] font-semibold text-slate-500">Leave blank if assigning 1-by-1 during Arrival Check-In</span>
+                    </div>
+                    <div id="reserve-multi-rooms-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 max-h-44 overflow-y-auto pr-1"></div>
                   </div>
                 </div>
 

@@ -27,6 +27,7 @@ Route::prefix('front-office')->name('frontoffice.')->middleware('section:frontof
     Route::get('/arrivals/{id}/available-rooms', [ArrivalController::class, 'getAvailableRooms'])->name('arrivals.available-rooms');
     Route::get('/arrivals/{id}/assign-room', [ArrivalController::class, 'assignRoomPage'])->name('arrivals.assign-room.page');
     Route::post('/arrivals/{id}/assign-room', [ArrivalController::class, 'assignRoom'])->name('arrivals.assign-room');
+    Route::post('/arrivals/{id}/checkin-guest', [ArrivalController::class, 'checkInSingleGuest'])->name('arrivals.checkin-guest');
     Route::post('/arrivals/{id}/advance', [ArrivalController::class, 'recordAdvance'])->name('arrivals.advance');
     Route::get('/guest', [GuestController::class, 'index'])->name('guest');
     Route::get('/guest-crm', [GuestController::class, 'index'])->name('guest-crm');

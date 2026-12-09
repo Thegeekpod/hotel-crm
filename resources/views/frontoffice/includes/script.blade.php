@@ -217,10 +217,14 @@
   function openReservationModal(preselectRoomNo = null, preselectCatId = null, preselectFloorId = null) {
     // Immediately open reserve modal so user sees the form without lag
     openModal('reserve-modal');
+    const modeInp = document.getElementById('reserve-booking-mode');
+    if (modeInp) modeInp.value = 'checkin';
+    if (typeof resetMultiRoomBookingUI === 'function') resetMultiRoomBookingUI();
 
     try {
       setInitialDateTime();
       if (typeof updateReservationStatusUI === 'function') updateReservationStatusUI();
+      if (typeof refreshReserveRoomsQuotaAvailability === 'function') refreshReserveRoomsQuotaAvailability();
     } catch (e) {
       console.error('Error in setInitialDateTime:', e);
     }
@@ -365,6 +369,10 @@
   function openAddArrivalModal() {
     // 1. Open the reservation modal
     openReservationModal(null, null, null);
+    const modeInp = document.getElementById('reserve-booking-mode');
+    if (modeInp) modeInp.value = 'arrival';
+    if (typeof resetMultiRoomBookingUI === 'function') resetMultiRoomBookingUI();
+    if (typeof refreshReserveRoomsQuotaAvailability === 'function') refreshReserveRoomsQuotaAvailability();
 
     // 2. Configure modal specifically for Arrival without Room Selection
     const modalTitle = document.getElementById('reserve-modal-title');
@@ -4406,6 +4414,7 @@
     }
     calculateReservationBilling();
     checkSelectedRoomAvailability();
+    if (typeof refreshReserveRoomsQuotaAvailability === 'function') refreshReserveRoomsQuotaAvailability();
     if (typeof updateReservationStatusUI === 'function') updateReservationStatusUI();
   }
 
@@ -4421,6 +4430,173 @@
     }
     calculateReservationBilling();
     checkSelectedRoomAvailability();
+    if (typeof refreshReserveRoomsQuotaAvailability === 'function') refreshReserveRoomsQuotaAvailability();
+  }
+
+  window.reserveAvailableRoomsCache = [];
+  window.reserveMaxBookableRooms = null;
+  window.reservePreSelectedRoomIds = [];
+
+  function resetMultiRoomBookingUI() {
+    window.reservePreSelectedRoomIds = [];
+    const reqG = document.getElementById('reserve-requested-guests-input');
+    const reqR = document.getElementById('reserve-requested-rooms-input');
+    const wrap = document.getElementById('reserve-multi-rooms-wrap');
+    const errBox = document.getElementById('rooms-quota-error-alert');
+    const cntLbl = document.getElementById('preassigned-rooms-count-lbl');
+    const maxPickLbl = document.getElementById('multi-room-max-pick-lbl');
+    if (reqG) reqG.value = '1';
+    if (reqR) reqR.value = '1';
+    if (wrap) wrap.classList.add('hidden');
+    if (errBox) errBox.classList.add('hidden');
+    if (cntLbl) cntLbl.textContent = '0';
+    if (maxPickLbl) maxPickLbl.textContent = '1';
+  }
+
+  function toggleMultiRoomPicker() {
+    const wrap = document.getElementById('reserve-multi-rooms-wrap');
+    if (!wrap) return;
+    wrap.classList.toggle('hidden');
+    renderReserveMultiRoomChips();
+  }
+
+  function onRequestedRoomsCountChange() {
+    const reqR = document.getElementById('reserve-requested-rooms-input');
+    const reqG = document.getElementById('reserve-requested-guests-input');
+    const roomsWanted = Math.max(1, parseInt(reqR?.value || '1', 10) || 1);
+    const maxPickLbl = document.getElementById('multi-room-max-pick-lbl');
+    if (maxPickLbl) maxPickLbl.textContent = String(roomsWanted);
+
+    // Ensure guests count is at least 1
+    if (reqG && (parseInt(reqG.value || '0', 10) < 1)) {
+      reqG.value = '1';
+    }
+
+    // Trim preselected rooms if reduced below current checked count
+    if (Array.isArray(window.reservePreSelectedRoomIds) && window.reservePreSelectedRoomIds.length > roomsWanted) {
+      window.reservePreSelectedRoomIds = window.reservePreSelectedRoomIds.slice(0, roomsWanted);
+      const cntLbl = document.getElementById('preassigned-rooms-count-lbl');
+      if (cntLbl) cntLbl.textContent = String(window.reservePreSelectedRoomIds.length);
+    }
+
+    validateRequestedRoomsQuota();
+    renderReserveMultiRoomChips();
+    calculateReservationBilling();
+  }
+
+  function validateRequestedRoomsQuota() {
+    const reqR = document.getElementById('reserve-requested-rooms-input');
+    const pill = document.getElementById('reserve-rooms-availability-pill');
+    const errBox = document.getElementById('rooms-quota-error-alert');
+    const errText = document.getElementById('rooms-quota-error-text');
+    const roomsWanted = Math.max(1, parseInt(reqR?.value || '1', 10) || 1);
+    const maxAvail = window.reserveMaxBookableRooms;
+
+    if (maxAvail === null || maxAvail === undefined) {
+      if (pill) pill.textContent = 'Checking...';
+      if (errBox) errBox.classList.add('hidden');
+      return true;
+    }
+
+    if (roomsWanted > maxAvail) {
+      if (pill) {
+        pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-50 text-rose-700 border border-rose-300';
+        pill.textContent = `Max ${maxAvail} Available`;
+      }
+      if (errBox && errText) {
+        errText.textContent = maxAvail > 0
+          ? `Only ${maxAvail} room(s) available for these dates! You requested ${roomsWanted} room(s) — maximum you can take is ${maxAvail} room(s).`
+          : `No rooms are available for these dates (0 room(s) available). You cannot book ${roomsWanted} room(s).`;
+        errBox.classList.remove('hidden');
+      }
+      return false;
+    }
+
+    if (pill) {
+      pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200';
+      pill.textContent = `${maxAvail} Room(s) Available`;
+    }
+    if (errBox) errBox.classList.add('hidden');
+    return true;
+  }
+
+  function togglePreAssignedRoomChip(roomId) {
+    const idStr = String(roomId);
+    const reqR = document.getElementById('reserve-requested-rooms-input');
+    let roomsWanted = Math.max(1, parseInt(reqR?.value || '1', 10) || 1);
+    const idx = window.reservePreSelectedRoomIds.findIndex(x => String(x) === idStr);
+
+    if (idx >= 0) {
+      window.reservePreSelectedRoomIds.splice(idx, 1);
+    } else {
+      if (window.reserveMaxBookableRooms !== null && window.reservePreSelectedRoomIds.length >= window.reserveMaxBookableRooms) {
+        const msg = `Only ${window.reserveMaxBookableRooms} room(s) available for these dates.`;
+        if (typeof PmsAlert !== 'undefined') PmsAlert.toast(msg, 'error'); else alert(msg);
+        renderReserveMultiRoomChips();
+        return;
+      }
+      if (window.reservePreSelectedRoomIds.length >= roomsWanted) {
+        const msg = `You specified ${roomsWanted} room(s) needed. Increase "Rooms Needed" first to pick more rooms.`;
+        if (typeof PmsAlert !== 'undefined') PmsAlert.toast(msg, 'warning'); else alert(msg);
+        renderReserveMultiRoomChips();
+        return;
+      }
+      window.reservePreSelectedRoomIds.push(idStr);
+    }
+
+    const cntLbl = document.getElementById('preassigned-rooms-count-lbl');
+    if (cntLbl) cntLbl.textContent = String(window.reservePreSelectedRoomIds.length);
+    renderReserveMultiRoomChips();
+    calculateReservationBilling();
+  }
+
+  function renderReserveMultiRoomChips() {
+    const grid = document.getElementById('reserve-multi-rooms-grid');
+    if (!grid) return;
+    const rooms = Array.isArray(window.reserveAvailableRoomsCache) ? window.reserveAvailableRoomsCache : [];
+    if (rooms.length === 0) {
+      grid.innerHTML = '<div class="col-span-full text-center text-xs font-semibold text-rose-600 py-3">0 vacant rooms available for selected dates.</div>';
+      return;
+    }
+    grid.innerHTML = rooms.map(r => {
+      const checked = window.reservePreSelectedRoomIds.some(x => String(x) === String(r.id));
+      return `
+        <label onclick="event.preventDefault(); togglePreAssignedRoomChip('${r.id}')"
+               class="flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-lg border text-[11px] cursor-pointer transition-all select-none ${checked ? 'bg-indigo-600 text-white border-indigo-700 shadow-xs font-bold' : 'bg-slate-50 hover:bg-indigo-50 text-slate-800 border-slate-200 font-semibold'}">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <input type="checkbox" ${checked ? 'checked' : ''} class="pointer-events-none accent-white m-0">
+            <span class="font-mono font-extrabold truncate">R${escapeHtml(r.room)}</span>
+          </div>
+          <span class="text-[9.5px] font-mono ${checked ? 'text-indigo-100' : 'text-slate-500'}">₹${Math.round(Number(r.rate || 0))}</span>
+        </label>
+      `;
+    }).join('');
+  }
+
+  let _reserveQuotaCheckCtrl = null;
+  function refreshReserveRoomsQuotaAvailability() {
+    const checkInVal = document.getElementById('reserve-date-input')?.value || '';
+    const checkOutVal = document.getElementById('checkout-date-input')?.value || '';
+    if (!checkInVal || !checkOutVal) return;
+
+    if (_reserveQuotaCheckCtrl) _reserveQuotaCheckCtrl.abort();
+    _reserveQuotaCheckCtrl = new AbortController();
+
+    const params = new URLSearchParams({ checkin_date: checkInVal, checkout_date: checkOutVal });
+    fetch(`{{ route('frontoffice.room.check-availability') }}?${params.toString()}`, {
+      signal: _reserveQuotaCheckCtrl.signal,
+      headers: { 'Accept': 'application/json' }
+    })
+      .then(res => res.json())
+      .then(data => {
+        window.reserveAvailableRoomsCache = Array.isArray(data.available_rooms) ? data.available_rooms : [];
+        window.reserveMaxBookableRooms = Number(data.free_sale_count !== undefined ? data.free_sale_count : (data.available_count !== undefined ? data.available_count : window.reserveAvailableRoomsCache.length));
+        validateRequestedRoomsQuota();
+        renderReserveMultiRoomChips();
+      })
+      .catch(err => {
+        if (err.name !== 'AbortError') console.error('Quota availability error:', err);
+      });
   }
 
   function calculateReservationBilling() {
@@ -4465,6 +4641,15 @@
         assignedRooms.set('unassigned_' + idx, rRate);
       }
     });
+
+    if (Array.isArray(window.reservePreSelectedRoomIds) && window.reservePreSelectedRoomIds.length > 0 && Array.isArray(window.reserveAvailableRoomsCache)) {
+      window.reservePreSelectedRoomIds.forEach(selId => {
+        const rmObj = window.reserveAvailableRoomsCache.find(r => String(r.id) === String(selId));
+        if (rmObj && !assignedRooms.has(String(rmObj.room))) {
+          assignedRooms.set(String(rmObj.room), Number(rmObj.rate || 0));
+        }
+      });
+    }
 
     let totalNightlyRate = 0;
     if (assignedRooms.size > 0) {
@@ -5013,6 +5198,17 @@
       return;
     }
 
+    // Guard against requesting more rooms than available
+    if (!validateRequestedRoomsQuota()) {
+      const errText = document.getElementById('rooms-quota-error-text')?.textContent || 'Requested rooms exceed available inventory.';
+      if (typeof PmsAlert !== 'undefined' && PmsAlert.toast) {
+        PmsAlert.toast(errText, 'error');
+      } else {
+        alert(errText);
+      }
+      return;
+    }
+
     // Collect Registration Type ID
     const checkedRadio = form.querySelector('input[name="res_type"]:checked');
     const registrationTypeId = checkedRadio ? (checkedRadio.value || checkedRadio.dataset.registrationId) : null;
@@ -5149,7 +5345,18 @@
       resolvedFoodValue = privFoodValue;
     }
 
+    const requestedGuestsCount = Math.max(guests.length, parseInt(document.getElementById('reserve-requested-guests-input')?.value || '1', 10) || 1);
+    const requestedRoomsCount = Math.max(
+      parseInt(document.getElementById('reserve-requested-rooms-input')?.value || '1', 10) || 1,
+      (Array.isArray(window.reservePreSelectedRoomIds) ? window.reservePreSelectedRoomIds.length : 0)
+    );
+    const bookingModeVal = document.getElementById('reserve-booking-mode')?.value || '';
+
     const payload = {
+      booking_mode: bookingModeVal,
+      requested_guests: requestedGuestsCount,
+      requested_rooms: requestedRoomsCount,
+      selected_room_ids: Array.isArray(window.reservePreSelectedRoomIds) ? window.reservePreSelectedRoomIds : [],
       guest_upload_token: document.getElementById('reserve-guest-upload-token')?.value || null,
       uploaded_documents: parsedUploadedDocs,
       registration_type_id: registrationTypeId,

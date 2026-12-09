@@ -82,29 +82,49 @@ class ArrivalController extends Controller
         ])
         ->whereNull('primary_booking_id');
 
-        // Arrivals Scoping: Exclude any bookings that are already Checked In, Stay Over, Checked Out, or Settled
-        $query->whereNotIn('status', ['Checked In', 'Stay Over', 'Checked Out', 'Settlement Done']);
+        // Arrivals Scoping: Exclude fully Checked Out / Settled / completed Checked In; keep partial multi-room arrivals with remaining rooms
+        $partialOrPendingScope = function ($q) {
+            $q->whereNotIn('status', ['Checked In', 'Stay Over', 'Checked Out', 'Settlement Done'])
+              ->orWhere(function ($sub) {
+                  $sub->whereIn('status', ['Checked In', 'Stay Over'])
+                      ->where('requested_rooms', '>', 1);
+              });
+        };
+        $query->where($partialOrPendingScope);
 
         if ($dateParam === 'all') {
             $selectedDate = 'all';
-            // All upcoming arrivals (checkin/reserve date >= today)
+            // All upcoming arrivals (checkin/reserve date >= today or active partial multi-room holds)
             $arrivalScope = function ($q) use ($today) {
                 $q->where(function ($sub) use ($today) {
                     $sub->whereDate('reserve_date', '>=', $today)
-                        ->orWhereIn('status', ['Confirmed', 'Arrived', 'Pending', 'No Show']);
+                        ->orWhereIn('status', ['Confirmed', 'Arrived', 'Pending', 'No Show'])
+                        ->orWhere(function ($p) use ($today) {
+                            $p->where('requested_rooms', '>', 1)
+                              ->whereDate('checkout_date', '>', $today);
+                        });
                 });
             };
             $query->where($arrivalScope);
             $baseQuery = Booking::whereNull('primary_booking_id')
-                ->whereNotIn('status', ['Checked In', 'Stay Over', 'Checked Out', 'Settlement Done'])
+                ->where($partialOrPendingScope)
                 ->where($arrivalScope);
         } else {
-            // By default, strictly show TODAY's arrivals so tomorrow's arrivals are not seen today
+            // Show arrivals for selectedDate, plus active multi-room bookings spanning selectedDate with pending rooms
             $selectedDate = $dateParam ?: $today;
-            $query->whereDate('reserve_date', $selectedDate);
+            $dateWindowScope = function ($q) use ($selectedDate) {
+                $q->whereDate('reserve_date', $selectedDate)
+                  ->orWhere(function ($sub) use ($selectedDate) {
+                      $sub->where('requested_rooms', '>', 1)
+                          ->whereDate('reserve_date', '<=', $selectedDate)
+                          ->whereDate('checkout_date', '>', $selectedDate)
+                          ->whereNotIn('status', ['Cancelled', 'Checked Out', 'Settlement Done']);
+                  });
+            };
+            $query->where($dateWindowScope);
             $baseQuery = Booking::whereNull('primary_booking_id')
-                ->whereNotIn('status', ['Checked In', 'Stay Over', 'Checked Out', 'Settlement Done'])
-                ->whereDate('reserve_date', $selectedDate);
+                ->where($partialOrPendingScope)
+                ->where($dateWindowScope);
         }
 
         // Order chronologically by arrival date, then by ID
@@ -145,7 +165,12 @@ class ArrivalController extends Controller
             });
         }
 
-        $guests = $query->get();
+        $guests = $query->get()->filter(function ($g) {
+            if (in_array((string)$g->status, ['Checked In', 'Stay Over'], true)) {
+                return $g->getRoomQuotaSummary()['remaining_rooms'] > 0;
+            }
+            return true;
+        })->values();
 
         // Ensure any booking that has a completed settlement reflects 'Settlement Done'
         foreach ($guests as $g) {
@@ -693,14 +718,49 @@ class ArrivalController extends Controller
             $idCardTypesList->push($guestObj->idCardType->only(['id', 'name']));
         }
 
+        $quotaSummary = $masterBooking->getRoomQuotaSummary();
+        $inventoryInfo = Booking::getInventoryForDates(
+            Carbon::parse($checkinDate)->toDateString(),
+            Carbon::parse($checkoutDate)->toDateString(),
+            $masterBooking->id
+        );
+        $checkedInRooms = Booking::with(['room.categoryRelation', 'room.floorRelation', 'guest'])
+            ->where(function ($q) use ($masterBooking) {
+                $q->where('id', $masterBooking->id)
+                  ->orWhere('primary_booking_id', $masterBooking->id);
+            })
+            ->whereNotNull('room_id')
+            ->whereIn('status', ['Checked In', 'Stay Over'])
+            ->get()
+            ->groupBy('room_id')
+            ->map(function ($rows) {
+                $first = $rows->first();
+                return [
+                    'room_id' => $first->room_id,
+                    'room_number' => $first->room?->room_number ?? '-',
+                    'category' => $first->room?->categoryRelation?->name ?? 'Standard',
+                    'floor' => $first->room?->floorRelation?->floor ?? '1',
+                    'guests_count' => $rows->count(),
+                    'guest_names' => $rows->map(fn($x) => $x->guest?->guest_name)->filter()->implode(', '),
+                ];
+            })
+            ->values();
+
         return response()->json([
             'success' => true,
             'booking_id' => $booking->id,
             'reserve_id' => $masterBooking->reserve_id,
             'folio_number' => $masterBooking->settle_number ?: $masterBooking->folio_number,
             'guest_id' => $booking->guest_id ?: $guestObj?->id,
+            'title_id' => $guestObj?->title_id,
+            'titles' => \App\Models\Title::where('status', 'Active')->get(['id', 'name']),
             'guest_name' => $guestObj?->guest_name ?? 'Guest',
             'mobile' => $guestObj?->mobile ?? '',
+            'email' => $guestObj?->email ?? '',
+            'city' => $guestObj?->city ?? '',
+            'guest_address' => $guestObj?->guest_address ?? '',
+            'nationality_id' => $guestObj?->nationality_id,
+            'nationalities' => \App\Models\Nationality::where('status', 'Active')->get(['id', 'name']),
             'registration_type_id' => $booking->registration_type_id,
             'registration_type_name' => $booking->registrationType?->name ?? '',
             'registration_types' => \App\Models\RegistrationType::where('status', 'Active')->get(['id', 'name']),
@@ -713,13 +773,13 @@ class ArrivalController extends Controller
             'food_discount' => $masterBooking->food_discount ?? 'percentage',
             'food_value' => (float)($masterBooking->food_value ?? 0),
             'food_advance' => (float)(\App\Models\FoodAdvance::where('booking_id', $masterBooking->id)->value('advance_amount') ?? 0),
-            'has_gst' => (bool)$masterBooking->has_gst,
-            'company_name' => $masterBooking->company_name ?? '',
-            'company_gst' => $masterBooking->company_gst ?? '',
-            'company_address' => $masterBooking->company_address ?? '',
+            'has_gst' => (bool)($masterBooking->has_gst ?: ($guestObj?->has_gst ?? false)),
+            'company_name' => $masterBooking->company_name ?: ($guestObj?->company_name ?? ''),
+            'company_gst' => $masterBooking->company_gst ?: ($guestObj?->company_gst ?? ''),
+            'company_address' => $masterBooking->company_address ?: ($guestObj?->company_address ?? ''),
             'regular_guests' => \App\Models\Guest::with(['title', 'idCardType'])
                 ->latest('id')
-                ->get(['id', 'title_id', 'guest_name', 'mobile', 'email', 'id_card_type_id', 'id_card_number', 'has_privilege_card', 'privilege_card_no'])
+                ->get(['id', 'title_id', 'guest_name', 'mobile', 'email', 'city', 'guest_address', 'nationality_id', 'id_card_type_id', 'id_card_number', 'has_privilege_card', 'privilege_card_no', 'has_gst', 'company_name', 'company_gst', 'company_address'])
                 ->unique(function ($g) {
                     $mobDigits = preg_replace('/\D+/', '', (string)($g->mobile ?? ''));
                     $nameNorm = mb_strtolower(trim((string)($g->guest_name ?? '')));
@@ -757,7 +817,12 @@ class ArrivalController extends Controller
             'plans' => Plan::where('status', 'Active')->get(['id', 'plan_name', 'price']),
             'gst_percentages' => GstPercentage::where('status', 'Active')->orderBy('gst_percentage')->get(['id', 'gst_percentage']),
             'payment_modes' => PaymentMode::where('status', 'Active')->get(['id', 'name']),
+            'hotel_services' => \App\Models\HotelService::where('status', 'Active')->orderBy('name')->get(['id', 'name', 'code', 'price']),
+            'extra_services' => \App\Models\ArraivalService::where('booking_id', $masterBooking->id)->get(['id', 'hotel_service_id', 'service_name', 'price', 'quantity', 'total_amount']),
             'available_rooms' => $rooms,
+            'quota' => $quotaSummary,
+            'inventory' => $inventoryInfo,
+            'checked_in_rooms' => $checkedInRooms,
         ]);
     }
 
@@ -799,6 +864,12 @@ class ArrivalController extends Controller
             'id_card_type_id' => 'nullable|exists:id_card_types,id',
             'id_card_number' => 'nullable|string|max:100',
             'guest_id' => 'nullable|exists:guests,id',
+            'title_id' => 'nullable|exists:titles,id',
+            'guest_name' => 'nullable|string|max:191',
+            'mobile' => 'nullable|string|max:30',
+            'email' => 'nullable|string|max:191',
+            'city' => 'nullable|string|max:120',
+            'guest_address' => 'nullable|string|max:500',
             'registration_type_id' => 'nullable|exists:registration_types,id',
             'company_id' => 'nullable|string|max:50',
             'new_company_name' => 'nullable|string|max:191',
@@ -812,10 +883,25 @@ class ArrivalController extends Controller
             'food_discount' => 'nullable|string|in:percentage,amount',
             'food_value' => 'nullable|numeric|min:0',
             'food_advance' => 'nullable|numeric|min:0',
+            'requested_guests' => 'nullable|integer|min:1',
+            'requested_rooms' => 'nullable|integer|min:1',
+            'additional_guests' => 'nullable|array',
+            'additional_guests.*.guest_name' => 'required_with:additional_guests|string|max:191',
+            'additional_guests.*.mobile' => 'nullable|string|max:30',
+            'additional_guests.*.id_card_type_id' => 'nullable|exists:id_card_types,id',
+            'additional_guests.*.id_card_number' => 'nullable|string|max:100',
+            'additional_guests.*.room_mode' => 'nullable|in:same_room,new_room',
+            'additional_guests.*.room_id' => 'nullable|exists:rooms,id',
+            'additional_guests.*.room_rate' => 'nullable|numeric|min:0',
             'has_gst' => 'nullable|boolean',
             'company_name' => 'nullable|string|max:191',
             'company_gst' => 'nullable|string|max:50',
             'company_address' => 'nullable|string|max:500',
+            'arraival_services' => 'nullable|array',
+            'arraival_services.*.hotel_service_id' => 'nullable|integer',
+            'arraival_services.*.service_name' => 'nullable|string|max:191',
+            'arraival_services.*.price' => 'nullable|numeric|min:0',
+            'arraival_services.*.quantity' => 'nullable|integer|min:1',
         ]);
 
         $booking = Booking::with(['room', 'guest', 'plan', 'primaryBooking', 'additionalBookings', 'categoryRelation'])->findOrFail($id);
@@ -858,6 +944,88 @@ class ArrivalController extends Controller
                     'error' => "Room #{$room->room_number} is already booked between {$checkinDate} and {$checkoutDate}."
                 ], 422);
             }
+        }
+
+        $extraGuestsInput = is_array($request->input('additional_guests')) ? $request->input('additional_guests') : [];
+
+        // Validate any extra new rooms chosen for additional guests (no duplicates with primary, existing siblings, or other extra rooms)
+        $seenNewRoomIds = [];
+        if ($room) {
+            $seenNewRoomIds[(int)$room->id] = $room->room_number;
+        }
+        $existingSiblingRooms = Booking::with('room')
+            ->where(function ($q) use ($masterBooking) {
+                $q->where('id', $masterBooking->id)
+                  ->orWhere('primary_booking_id', $masterBooking->id);
+            })
+            ->where('id', '!=', $booking->id)
+            ->whereNotIn('status', ['Cancelled', 'No Show'])
+            ->whereNotNull('room_id')
+            ->get();
+        foreach ($existingSiblingRooms as $sibB) {
+            if ($sibB->room_id && $sibB->room) {
+                $seenNewRoomIds[(int)$sibB->room_id] = $sibB->room->room_number;
+            }
+        }
+        $extraNewRoomIds = collect();
+        foreach ($extraGuestsInput as $exRow) {
+            if (($exRow['room_mode'] ?? 'same_room') !== 'new_room') {
+                continue;
+            }
+            $exName = trim((string)($exRow['guest_name'] ?? 'Additional Guest'));
+            if (empty($exRow['room_id'])) {
+                return response()->json([
+                    'success' => false,
+                    'message' => "Please select an available room for {$exName}, or switch to 'Share Primary Room'.",
+                ], 422);
+            }
+            $exRid = (int)$exRow['room_id'];
+            $exRoom = Room::findOrFail($exRid);
+            if (isset($seenNewRoomIds[$exRid])) {
+                return response()->json([
+                    'success' => false,
+                    'message' => "Room #{$exRoom->room_number} is already allotted to another guest! Please choose a different vacant room or select 'Share Primary Room'.",
+                ], 422);
+            }
+            $seenNewRoomIds[$exRid] = $exRoom->room_number;
+            $extraNewRoomIds->push($exRid);
+        }
+
+        foreach ($extraNewRoomIds as $exRid) {
+            $exRoom = Room::findOrFail($exRid);
+            $exConflict = Booking::where('room_id', $exRoom->id)
+                ->where('reserve_id', '!=', $masterBooking->reserve_id)
+                ->whereIn('status', ['Confirmed', 'Checked In', 'Arrived', 'Stay Over', 'Settlement Done'])
+                ->where(function ($q) use ($checkinDate, $checkoutDate) {
+                    $q->whereDate('reserve_date', '<', $checkoutDate)
+                      ->where(function ($sub) use ($checkinDate) {
+                          $sub->whereDate('checkout_date', '>', $checkinDate)
+                              ->orWhereNull('checkout_date');
+                      });
+                })
+                ->exists();
+            if ($exConflict) {
+                return response()->json([
+                    'success' => false,
+                    'message' => "Room #{$exRoom->room_number} is already booked between {$checkinDate} and {$checkoutDate}. Please choose another available room.",
+                ], 422);
+            }
+        }
+
+        // Check overall inventory limit when increasing requested rooms or assigning extra rooms
+        $invCheck = Booking::getInventoryForDates(
+            Carbon::parse($checkinDate)->toDateString(),
+            Carbon::parse($checkoutDate)->toDateString(),
+            $masterBooking->id
+        );
+        $distinctRoomsPlanned = collect([$room?->id])->merge($extraNewRoomIds)->filter()->unique()->count();
+        $requestedRoomsTarget = max(1, (int)($validated['requested_rooms'] ?? $masterBooking->requested_rooms ?? 1), $distinctRoomsPlanned);
+        if ($requestedRoomsTarget > $invCheck['available_for_new_booking']) {
+            return response()->json([
+                'success' => false,
+                'message' => "Only {$invCheck['available_for_new_booking']} room(s) available for these dates. You requested {$requestedRoomsTarget} room(s) — maximum you can take is {$invCheck['available_for_new_booking']} room(s).",
+                'available_count' => $invCheck['available_for_new_booking'],
+            ], 422);
         }
 
         DB::beginTransaction();
@@ -1063,8 +1231,10 @@ class ArrivalController extends Controller
                 }
             }
 
-            // Status transition (e.g. 'Checked In' or keep 'Confirmed')
-            $booking->status = $newStatus;
+            // Status transition (preserve existing 'Checked In' if already checked in)
+            if ($booking->status !== 'Checked In' || $newStatus === 'Checked In') {
+                $booking->status = $newStatus;
+            }
             if ($newStatus === 'Checked In' && $room) {
                 if (empty($booking->checkin_date)) {
                     $booking->checkin_date = now()->toDateString();
@@ -1081,17 +1251,197 @@ class ArrivalController extends Controller
                 }
             }
 
-            if ($booking->guest && ($request->has('id_card_type_id') || $request->has('id_card_number'))) {
-                if ($request->has('id_card_type_id')) {
-                    $booking->guest->id_card_type_id = $validated['id_card_type_id'] ?? null;
+            if ($booking->guest) {
+                $gModel = $booking->guest;
+                if ($request->has('title_id')) $gModel->title_id = $validated['title_id'] ?? null;
+                if ($request->filled('guest_name')) $gModel->guest_name = trim((string)$validated['guest_name']);
+                if ($request->has('mobile')) $gModel->mobile = !empty($validated['mobile']) ? trim((string)$validated['mobile']) : null;
+                if ($request->has('email')) $gModel->email = !empty($validated['email']) ? trim((string)$validated['email']) : null;
+                if ($request->has('city')) $gModel->city = !empty($validated['city']) ? trim((string)$validated['city']) : null;
+                if ($request->has('guest_address')) $gModel->guest_address = !empty($validated['guest_address']) ? trim((string)$validated['guest_address']) : null;
+                if ($request->has('id_card_type_id')) $gModel->id_card_type_id = $validated['id_card_type_id'] ?? null;
+                if ($request->has('id_card_number')) $gModel->id_card_number = $validated['id_card_number'] ?? null;
+                if ($request->has('has_gst')) {
+                    $hasGstVal = $request->boolean('has_gst');
+                    $gModel->has_gst = $hasGstVal;
+                    $gModel->company_name = $hasGstVal ? ($validated['company_name'] ?? null) : null;
+                    $gModel->company_gst = $hasGstVal ? ($validated['company_gst'] ?? null) : null;
+                    $gModel->company_address = $hasGstVal ? ($validated['company_address'] ?? null) : null;
                 }
-                if ($request->has('id_card_number')) {
-                    $booking->guest->id_card_number = $validated['id_card_number'] ?? null;
-                }
-                $booking->guest->save();
+                $gModel->save();
             }
 
             $booking->save();
+
+            // Sync Arrival Extra Services if provided from Assign Room page
+            if ($request->has('arraival_services')) {
+                $arrivalServicesInput = $request->input('arraival_services', []);
+                \App\Models\ArraivalService::where('booking_id', $masterBooking->id)->delete();
+                if (is_array($arrivalServicesInput) && count($arrivalServicesInput) > 0) {
+                    foreach ($arrivalServicesInput as $srvRow) {
+                        $srvId = !empty($srvRow['hotel_service_id']) ? (int)$srvRow['hotel_service_id'] : null;
+                        $srvName = trim((string)($srvRow['service_name'] ?? ''));
+                        $srvPrice = max(0, (float)($srvRow['price'] ?? 0));
+                        $srvQty = max(1, (int)($srvRow['quantity'] ?? 1));
+                        if ($srvId && $srvName === '') {
+                            $hs = \App\Models\HotelService::find($srvId);
+                            if ($hs) {
+                                $srvName = $hs->name;
+                                if ($srvPrice <= 0) $srvPrice = (float)$hs->price;
+                            }
+                        }
+                        if ($srvName !== '') {
+                            \App\Models\ArraivalService::create([
+                                'booking_id' => $masterBooking->id,
+                                'hotel_service_id' => $srvId,
+                                'service_name' => $srvName,
+                                'price' => $srvPrice,
+                                'quantity' => $srvQty,
+                                'total_amount' => round($srvPrice * $srvQty, 2),
+                            ]);
+                        }
+                    }
+                }
+            }
+
+            // Create additional guests (same room or extra new rooms) submitted from Assign Room page
+            $extraRoomObjects = [];
+            $seenNewRoomCharges = [];
+            if ($room) {
+                $seenNewRoomCharges[(int)$room->id] = true;
+            }
+            $folioNoForExtras = $masterBooking->settle_number ?: ($booking->settle_number ?: Booking::generateSettleNumber($room?->room_number ?? '100'));
+
+            foreach ($extraGuestsInput as $exRow) {
+                $exName = trim((string)($exRow['guest_name'] ?? ''));
+                if ($exName === '') continue;
+
+                $exMob = !empty($exRow['mobile']) ? trim((string)$exRow['mobile']) : null;
+                $exIdType = !empty($exRow['id_card_type_id']) ? (int)$exRow['id_card_type_id'] : null;
+                $exIdNum = !empty($exRow['id_card_number']) ? trim((string)$exRow['id_card_number']) : null;
+
+                $exGuestModel = null;
+                if ($exMob) {
+                    $exGuestModel = Guest::where('mobile', $exMob)->where('guest_name', $exName)->first();
+                }
+                if (!$exGuestModel) {
+                    $exGuestModel = Guest::create([
+                        'guest_name' => $exName,
+                        'mobile' => $exMob,
+                        'id_card_type_id' => $exIdType,
+                        'id_card_number' => $exIdNum,
+                        'company_id' => $masterBooking->company_id,
+                        'new_company_name' => $masterBooking->new_company_name,
+                        'new_company_address' => $masterBooking->new_company_address,
+                        'new_company_gstin' => $masterBooking->new_company_gstin,
+                        'new_company_phone' => $masterBooking->new_company_phone,
+                    ]);
+                } else {
+                    if ($exIdType && empty($exGuestModel->id_card_type_id)) $exGuestModel->id_card_type_id = $exIdType;
+                    if ($exIdNum && empty($exGuestModel->id_card_number)) $exGuestModel->id_card_number = $exIdNum;
+                    $exGuestModel->save();
+                }
+
+                $exMode = ($exRow['room_mode'] ?? 'same_room') === 'new_room' ? 'new_room' : 'same_room';
+                $exRoomId = ($exMode === 'new_room' && !empty($exRow['room_id'])) ? (int)$exRow['room_id'] : ($room?->id);
+                $exRoomObj = $exRoomId ? Room::find($exRoomId) : null;
+                $isDistinctNewRoom = ($exMode === 'new_room' && $exRoomObj && empty($seenNewRoomCharges[(int)$exRoomObj->id]));
+                if ($isDistinctNewRoom) {
+                    $seenNewRoomCharges[(int)$exRoomObj->id] = true;
+                    $extraRoomObjects[$exRoomObj->id] = $exRoomObj;
+                }
+
+                $exRate = $isDistinctNewRoom
+                    ? round((float)(isset($exRow['room_rate']) && $exRow['room_rate'] !== '' ? $exRow['room_rate'] : ($exRoomObj->rate ?: $booking->room_rate)), 0)
+                    : 0.0;
+                $exPlanPrice = $isDistinctNewRoom ? $planPrice : 0.0;
+
+                Booking::create([
+                    'reserve_id' => $masterBooking->reserve_id,
+                    'settle_number' => $folioNoForExtras,
+                    'folio_number' => $folioNoForExtras,
+                    'guest_id' => $exGuestModel->id,
+                    'room_id' => $exRoomObj?->id,
+                    'category_id' => $exRoomObj?->category_id ?? $booking->category_id,
+                    'registration_type_id' => $masterBooking->registration_type_id,
+                    'reservation_mode_id' => $masterBooking->reservation_mode_id,
+                    'company_id' => $masterBooking->company_id,
+                    'new_company_name' => $masterBooking->new_company_name,
+                    'new_company_address' => $masterBooking->new_company_address,
+                    'new_company_gstin' => $masterBooking->new_company_gstin,
+                    'new_company_phone' => $masterBooking->new_company_phone,
+                    'plan_id' => $booking->plan_id,
+                    'plan_name' => $booking->plan_name,
+                    'plan_price' => $exPlanPrice,
+                    'checkin_date' => $newStatus === 'Checked In' ? ($booking->checkin_date ?: now()->toDateString()) : $booking->checkin_date,
+                    'checkin_time' => $newStatus === 'Checked In' ? ($booking->checkin_time ?: now()->format('H:i')) : $booking->checkin_time,
+                    'reserve_date' => $masterBooking->reserve_date,
+                    'reserve_time' => $masterBooking->reserve_time,
+                    'checkout_date' => $masterBooking->checkout_date,
+                    'checkout_time' => $masterBooking->checkout_time,
+                    'total_nights' => $nights,
+                    'room_rate' => $exRate,
+                    'total_amount' => 0.00,
+                    'discount_percentage' => 0.0,
+                    'discount_amount' => 0.00,
+                    'gst_type' => 'exclusive',
+                    'gst_percentage' => 0.0,
+                    'gst_amount' => 0.00,
+                    'payable_amount' => 0.00,
+                    'advance_amount' => 0.00,
+                    'balance' => 0.00,
+                    'status' => $newStatus,
+                    'primary_booking_id' => $masterBooking->id,
+                    'remarks' => $exMode === 'new_room' ? 'Extra room guest assigned via Arrivals' : 'Additional guest sharing room via Arrivals',
+                ]);
+            }
+
+            // Expand guest/room quotas smoothly if more guests or rooms were added (e.g., 11 guests instead of 10)
+            $allGroupAfter = Booking::where(function ($q) use ($masterBooking) {
+                $q->where('id', $masterBooking->id)
+                  ->orWhere('primary_booking_id', $masterBooking->id);
+            })->whereNotIn('status', ['Cancelled', 'No Show'])->get();
+
+            $actualGuestCount = $allGroupAfter->count();
+            $actualDistinctRoomsCount = $allGroupAfter->pluck('room_id')->filter()->unique()->count();
+            $masterBooking->requested_guests = max(
+                (int)($validated['requested_guests'] ?? $masterBooking->requested_guests ?? 1),
+                $actualGuestCount
+            );
+            $masterBooking->requested_rooms = max(
+                (int)($validated['requested_rooms'] ?? $masterBooking->requested_rooms ?? 1),
+                $actualDistinctRoomsCount
+            );
+            $masterBooking->save();
+
+            if ($actualDistinctRoomsCount > 1) {
+                Booking::recalculateMultiRoomTotals($masterBooking);
+            }
+
+            // Update operational/housekeeping states if Checked In with rooms
+            if ($newStatus === 'Checked In') {
+                $cleanedState = HousekeepingState::where('name', 'like', '%Cleaned%')->first();
+                $activeOp = OperationalStatus::where('name', 'like', '%Active%')->first();
+                $checkedInRoomIds = $allGroupAfter->pluck('room_id')->filter()->unique();
+                foreach ($checkedInRoomIds as $rId) {
+                    if ($cleanedState) {
+                        RoomHousekeepingHistory::create([
+                            'room_id' => $rId,
+                            'housekeeping_status_id' => $cleanedState->id,
+                            'start_time' => now(),
+                            'completion_time' => now(),
+                            'status' => 'complete',
+                        ]);
+                    }
+                    if ($activeOp) {
+                        RoomOperationalHistory::create([
+                            'room_id' => $rId,
+                            'operational_status_id' => $activeOp->id,
+                        ]);
+                    }
+                }
+            }
+
             DB::commit();
 
             $categoryName = $booking->categoryRelation?->name ?? ($room?->categoryRelation?->name ?? 'Category');
@@ -1150,14 +1500,24 @@ class ArrivalController extends Controller
 
             $booking->advance_amount = $newAdvance;
             $booking->balance = $newBalance;
-            if ($booking->guest && ($request->has('id_card_type_id') || $request->has('id_card_number'))) {
-                if ($request->has('id_card_type_id')) {
-                    $booking->guest->id_card_type_id = $validated['id_card_type_id'] ?? null;
+            if ($booking->guest) {
+                $gModel = $booking->guest;
+                if ($request->has('title_id')) $gModel->title_id = $validated['title_id'] ?? null;
+                if ($request->filled('guest_name')) $gModel->guest_name = trim((string)$validated['guest_name']);
+                if ($request->has('mobile')) $gModel->mobile = !empty($validated['mobile']) ? trim((string)$validated['mobile']) : null;
+                if ($request->has('email')) $gModel->email = !empty($validated['email']) ? trim((string)$validated['email']) : null;
+                if ($request->has('city')) $gModel->city = !empty($validated['city']) ? trim((string)$validated['city']) : null;
+                if ($request->has('guest_address')) $gModel->guest_address = !empty($validated['guest_address']) ? trim((string)$validated['guest_address']) : null;
+                if ($request->has('id_card_type_id')) $gModel->id_card_type_id = $validated['id_card_type_id'] ?? null;
+                if ($request->has('id_card_number')) $gModel->id_card_number = $validated['id_card_number'] ?? null;
+                if ($request->has('has_gst')) {
+                    $hasGstVal = $request->boolean('has_gst');
+                    $gModel->has_gst = $hasGstVal;
+                    $gModel->company_name = $hasGstVal ? ($validated['company_name'] ?? null) : null;
+                    $gModel->company_gst = $hasGstVal ? ($validated['company_gst'] ?? null) : null;
+                    $gModel->company_address = $hasGstVal ? ($validated['company_address'] ?? null) : null;
                 }
-                if ($request->has('id_card_number')) {
-                    $booking->guest->id_card_number = $validated['id_card_number'] ?? null;
-                }
-                $booking->guest->save();
+                $gModel->save();
             }
 
             $booking->save();
@@ -1228,5 +1588,329 @@ class ArrivalController extends Controller
         ])->findOrFail($id);
 
         return view('frontoffice.arrivals.view', compact('booking'));
+    }
+
+    /**
+     * Check in one guest at a time from an Arrival reservation (allotting a new room or sharing an existing checked-in room).
+     */
+    public function checkInSingleGuest(Request $request, $id)
+    {
+        $validated = $request->validate([
+            'checkin_mode' => 'nullable|in:new_room,share_room',
+            'room_id' => 'required|exists:rooms,id',
+            'guest_name' => 'required|string|max:191',
+            'mobile' => 'nullable|string|max:30',
+            'id_card_type_id' => 'nullable|exists:id_card_types,id',
+            'id_card_number' => 'nullable|string|max:100',
+            'room_rate' => 'nullable|numeric|min:0',
+            'plan_id' => 'nullable|exists:plans,id',
+        ]);
+
+        $mode = $validated['checkin_mode'] ?? 'new_room';
+
+        DB::beginTransaction();
+        try {
+            $target = Booking::with(['guest', 'primaryBooking', 'additionalBookings', 'plan'])->lockForUpdate()->findOrFail($id);
+            $masterBooking = $target->primary_booking_id
+                ? Booking::with(['guest', 'additionalBookings', 'plan'])->lockForUpdate()->findOrFail($target->primary_booking_id)
+                : $target;
+
+            if (in_array((string)$masterBooking->status, ['Cancelled', 'Checked Out', 'Settlement Done'], true)) {
+                DB::rollBack();
+                return response()->json([
+                    'success' => false,
+                    'message' => "Cannot check in guest because reservation is '{$masterBooking->status}'.",
+                ], 422);
+            }
+
+            $checkinDate = Carbon::parse($masterBooking->reserve_date ?: ($masterBooking->checkin_date ?: now()))->toDateString();
+            $checkoutDate = Carbon::parse($masterBooking->checkout_date ?: Carbon::parse($checkinDate)->addDay())->toDateString();
+            $nights = max(1, (int) Carbon::parse($checkinDate)->diffInDays(Carbon::parse($checkoutDate), false));
+
+            $room = Room::with(['categoryRelation', 'floorRelation'])->findOrFail($validated['room_id']);
+            $quota = $masterBooking->getRoomQuotaSummary();
+
+            // Check room availability vs conflicting bookings & other reservations' holds
+            $inventory = Booking::getInventoryForDates($checkinDate, $checkoutDate, $masterBooking->id);
+
+            $group = Booking::where(function ($q) use ($masterBooking) {
+                $q->where('id', $masterBooking->id)
+                  ->orWhere('primary_booking_id', $masterBooking->id);
+            })->whereNotIn('status', ['Cancelled', 'No Show'])->orderBy('id')->get();
+
+            if ($mode === 'new_room') {
+                // Allow increasing room count if extra guest/room needed and vacant rooms exist!
+                // Is this room already part of our pre-assigned Confirmed slots in this group?
+                $preAssignedSlot = $group->first(fn($b) => (int)$b->room_id === (int)$room->id && !in_array((string)$b->status, ['Checked In', 'Stay Over'], true));
+
+                $hasOtherConflict = Booking::where('room_id', $room->id)
+                    ->where('reserve_id', '!=', $masterBooking->reserve_id)
+                    ->whereIn('status', ['Confirmed', 'Checked In', 'Arrived', 'Stay Over', 'Settlement Done'])
+                    ->where(function ($q) use ($checkinDate, $checkoutDate) {
+                        $q->whereDate('reserve_date', '<', $checkoutDate)
+                          ->where(function ($sub) use ($checkinDate) {
+                              $sub->whereDate('checkout_date', '>', $checkinDate)
+                                  ->orWhereNull('checkout_date');
+                          });
+                    })
+                    ->exists();
+
+                if ($hasOtherConflict || (!$preAssignedSlot && $inventory['physically_vacant_count'] <= 0)) {
+                    DB::rollBack();
+                    $maxAvail = $inventory['available_for_new_booking'];
+                    return response()->json([
+                        'success' => false,
+                        'message' => "Room #{$room->room_number} is already occupied/booked for these dates. Available rooms right now: {$maxAvail} room(s).",
+                        'available_count' => $maxAvail,
+                    ], 422);
+                }
+
+                // Also guard against already checked-in room in same group when mode is new_room
+                $alreadyCheckedInThisRoom = $group->first(fn($b) => (int)$b->room_id === (int)$room->id && in_array((string)$b->status, ['Checked In', 'Stay Over'], true));
+                if ($alreadyCheckedInThisRoom) {
+                    DB::rollBack();
+                    return response()->json([
+                        'success' => false,
+                        'message' => "Room #{$room->room_number} is already checked in under this booking! Please select a different vacant room or switch to 'Share Already Checked-In Room'.",
+                    ], 422);
+                }
+            } else {
+                // Share already checked-in room in this group
+                $checkedInTargetRoom = $group->first(fn($b) => (int)$b->room_id === (int)$room->id && in_array((string)$b->status, ['Checked In', 'Stay Over'], true));
+                if (!$checkedInTargetRoom) {
+                    DB::rollBack();
+                    return response()->json([
+                        'success' => false,
+                        'message' => "Room #{$room->room_number} is not checked in yet under this booking.",
+                    ], 422);
+                }
+            }
+
+            $gName = trim($validated['guest_name']);
+            $gMobile = !empty($validated['mobile']) ? trim($validated['mobile']) : null;
+            $idCardTypeId = $validated['id_card_type_id'] ?? null;
+            $idCardNumber = !empty($validated['id_card_number']) ? trim($validated['id_card_number']) : null;
+
+            $guestModel = null;
+            if ($gMobile) {
+                $guestModel = Guest::where('mobile', $gMobile)->where('guest_name', $gName)->first();
+            }
+            if (!$guestModel) {
+                // If checking in primary booking with initial guest name unchanged, update primary guest profile
+                if ($masterBooking->room_id === null && $masterBooking->guest && mb_strtolower(trim($masterBooking->guest->guest_name)) === mb_strtolower($gName)) {
+                    $guestModel = $masterBooking->guest;
+                    if ($gMobile) $guestModel->mobile = $gMobile;
+                    if ($idCardTypeId) $guestModel->id_card_type_id = $idCardTypeId;
+                    if ($idCardNumber) $guestModel->id_card_number = $idCardNumber;
+                    $guestModel->save();
+                } else {
+                    $guestModel = Guest::create([
+                        'guest_name' => $gName,
+                        'mobile' => $gMobile,
+                        'id_card_type_id' => $idCardTypeId,
+                        'id_card_number' => $idCardNumber,
+                        'company_id' => $masterBooking->company_id,
+                        'new_company_name' => $masterBooking->new_company_name,
+                        'new_company_address' => $masterBooking->new_company_address,
+                        'new_company_gstin' => $masterBooking->new_company_gstin,
+                        'new_company_phone' => $masterBooking->new_company_phone,
+                    ]);
+                }
+            } else {
+                if ($idCardTypeId && empty($guestModel->id_card_type_id)) $guestModel->id_card_type_id = $idCardTypeId;
+                if ($idCardNumber && empty($guestModel->id_card_number)) $guestModel->id_card_number = $idCardNumber;
+                $guestModel->save();
+            }
+
+            $planModel = !empty($validated['plan_id']) ? Plan::find($validated['plan_id']) : $masterBooking->plan;
+            $planId = $planModel?->id ?? $masterBooking->plan_id;
+            $planName = $planModel?->plan_name ?? $masterBooking->plan_name ?? 'None';
+            $planPrice = $mode === 'new_room' ? (float)($planModel?->price ?? $masterBooking->plan_price ?? 0) : 0.0;
+            $roomRate = $mode === 'new_room'
+                ? round((float)($request->filled('room_rate') ? $validated['room_rate'] : ($room->rate > 0 ? $room->rate : ($masterBooking->room_rate ?: 0))), 2)
+                : 0.0;
+
+            $checkedInBooking = null;
+            if ($mode === 'new_room') {
+                $preAssignedSlot = $group->first(fn($b) => (int)$b->room_id === (int)$room->id && !in_array((string)$b->status, ['Checked In', 'Stay Over'], true));
+                $unassignedChild = $group->first(fn($b) => $b->id !== $masterBooking->id && $b->room_id === null && !in_array((string)$b->status, ['Checked In', 'Stay Over'], true));
+
+                if ($preAssignedSlot) {
+                    $preAssignedSlot->guest_id = $guestModel->id;
+                    $preAssignedSlot->room_id = $room->id;
+                    $preAssignedSlot->category_id = $room->category_id;
+                    $preAssignedSlot->room_rate = $roomRate;
+                    $preAssignedSlot->plan_id = $planId;
+                    $preAssignedSlot->plan_name = $planName;
+                    $preAssignedSlot->plan_price = $planPrice;
+                    $preAssignedSlot->checkin_date = $checkinDate;
+                    $preAssignedSlot->checkin_time = now()->format('H:i');
+                    $preAssignedSlot->status = 'Checked In';
+                    $preAssignedSlot->save();
+                    $checkedInBooking = $preAssignedSlot;
+                } elseif ($masterBooking->room_id === null) {
+                    $masterBooking->guest_id = $guestModel->id;
+                    $masterBooking->room_id = $room->id;
+                    $masterBooking->category_id = $room->category_id;
+                    $masterBooking->room_rate = $roomRate;
+                    $masterBooking->plan_id = $planId;
+                    $masterBooking->plan_name = $planName;
+                    $masterBooking->plan_price = $planPrice;
+                    $masterBooking->checkin_date = $checkinDate;
+                    $masterBooking->checkin_time = now()->format('H:i');
+                    $masterBooking->status = 'Checked In';
+                    $masterBooking->save();
+                    $checkedInBooking = $masterBooking;
+                } elseif ($unassignedChild) {
+                    $unassignedChild->guest_id = $guestModel->id;
+                    $unassignedChild->room_id = $room->id;
+                    $unassignedChild->category_id = $room->category_id;
+                    $unassignedChild->room_rate = $roomRate;
+                    $unassignedChild->plan_id = $planId;
+                    $unassignedChild->plan_name = $planName;
+                    $unassignedChild->plan_price = $planPrice;
+                    $unassignedChild->checkin_date = $checkinDate;
+                    $unassignedChild->checkin_time = now()->format('H:i');
+                    $unassignedChild->status = 'Checked In';
+                    $unassignedChild->save();
+                    $checkedInBooking = $unassignedChild;
+                } else {
+                    $folioNo = $masterBooking->settle_number ?: Booking::generateSettleNumber($room->room_number);
+                    $checkedInBooking = Booking::create([
+                        'reserve_id' => $masterBooking->reserve_id,
+                        'settle_number' => $folioNo,
+                        'folio_number' => $folioNo,
+                        'guest_id' => $guestModel->id,
+                        'room_id' => $room->id,
+                        'category_id' => $room->category_id,
+                        'registration_type_id' => $masterBooking->registration_type_id,
+                        'reservation_mode_id' => $masterBooking->reservation_mode_id,
+                        'company_id' => $masterBooking->company_id,
+                        'new_company_name' => $masterBooking->new_company_name,
+                        'new_company_address' => $masterBooking->new_company_address,
+                        'new_company_gstin' => $masterBooking->new_company_gstin,
+                        'new_company_phone' => $masterBooking->new_company_phone,
+                        'plan_id' => $planId,
+                        'plan_name' => $planName,
+                        'plan_price' => $planPrice,
+                        'checkin_date' => $checkinDate,
+                        'checkin_time' => now()->format('H:i'),
+                        'reserve_date' => $masterBooking->reserve_date,
+                        'reserve_time' => $masterBooking->reserve_time,
+                        'checkout_date' => $checkoutDate,
+                        'checkout_time' => $masterBooking->checkout_time ?: '11:00',
+                        'total_nights' => $nights,
+                        'room_rate' => $roomRate,
+                        'total_amount' => 0.00,
+                        'discount_percentage' => 0.0,
+                        'discount_amount' => 0.00,
+                        'gst_type' => 'exclusive',
+                        'gst_percentage' => 0.0,
+                        'gst_amount' => 0.00,
+                        'payable_amount' => 0.00,
+                        'advance_amount' => 0.00,
+                        'balance' => 0.00,
+                        'status' => 'Checked In',
+                        'primary_booking_id' => $masterBooking->id,
+                        'remarks' => 'Checked in from Arrival reservation #' . $masterBooking->reserve_id,
+                    ]);
+                }
+
+                // Mark room Active & Cleaned
+                $cleanedState = HousekeepingState::where('name', 'like', '%Cleaned%')->first();
+                $activeOp = OperationalStatus::where('name', 'like', '%Active%')->first();
+                if ($cleanedState) {
+                    RoomHousekeepingHistory::create([
+                        'room_id' => $room->id,
+                        'housekeeping_status_id' => $cleanedState->id,
+                        'start_time' => now(),
+                        'completion_time' => now(),
+                        'status' => 'complete',
+                    ]);
+                }
+                if ($activeOp) {
+                    RoomOperationalHistory::create([
+                        'room_id' => $room->id,
+                        'operational_status_id' => $activeOp->id,
+                    ]);
+                }
+            } else {
+                // Share existing checked-in room
+                $folioNo = $masterBooking->settle_number ?: Booking::generateSettleNumber($room->room_number);
+                $checkedInBooking = Booking::create([
+                    'reserve_id' => $masterBooking->reserve_id,
+                    'settle_number' => $folioNo,
+                    'folio_number' => $folioNo,
+                    'guest_id' => $guestModel->id,
+                    'room_id' => $room->id,
+                    'category_id' => $room->category_id,
+                    'registration_type_id' => $masterBooking->registration_type_id,
+                    'reservation_mode_id' => $masterBooking->reservation_mode_id,
+                    'company_id' => $masterBooking->company_id,
+                    'new_company_name' => $masterBooking->new_company_name,
+                    'new_company_address' => $masterBooking->new_company_address,
+                    'new_company_gstin' => $masterBooking->new_company_gstin,
+                    'new_company_phone' => $masterBooking->new_company_phone,
+                    'plan_id' => $planId,
+                    'plan_name' => $planName,
+                    'plan_price' => 0.00,
+                    'checkin_date' => $checkinDate,
+                    'checkin_time' => now()->format('H:i'),
+                    'reserve_date' => $masterBooking->reserve_date,
+                    'reserve_time' => $masterBooking->reserve_time,
+                    'checkout_date' => $checkoutDate,
+                    'checkout_time' => $masterBooking->checkout_time ?: '11:00',
+                    'total_nights' => $nights,
+                    'room_rate' => 0.00,
+                    'total_amount' => 0.00,
+                    'discount_percentage' => 0.0,
+                    'discount_amount' => 0.00,
+                    'gst_type' => 'exclusive',
+                    'gst_percentage' => 0.0,
+                    'gst_amount' => 0.00,
+                    'payable_amount' => 0.00,
+                    'advance_amount' => 0.00,
+                    'balance' => 0.00,
+                    'status' => 'Checked In',
+                    'primary_booking_id' => $masterBooking->id,
+                    'remarks' => 'Additional guest checked into Room #' . $room->room_number,
+                ]);
+            }
+
+            if ((string)$masterBooking->status === 'No Show') {
+                $masterBooking->status = 'Confirmed';
+                $masterBooking->save();
+            }
+
+            // Auto-expand requested_rooms & requested_guests if staff checked in an extra guest (e.g. 11th of 10) or extra room
+            $groupAfter = Booking::where(function ($q) use ($masterBooking) {
+                $q->where('id', $masterBooking->id)
+                  ->orWhere('primary_booking_id', $masterBooking->id);
+            })->whereNotIn('status', ['Cancelled', 'No Show'])->get();
+            $distinctRoomsAfter = $groupAfter->pluck('room_id')->filter()->unique()->count();
+            $masterBooking->requested_guests = max((int)($masterBooking->requested_guests ?? 1), $groupAfter->count());
+            $masterBooking->requested_rooms = max((int)($masterBooking->requested_rooms ?? 1), $distinctRoomsAfter);
+            $masterBooking->save();
+
+            Booking::recalculateMultiRoomTotals($masterBooking);
+            $masterBooking->load('additionalBookings');
+            $newQuota = $masterBooking->getRoomQuotaSummary();
+
+            DB::commit();
+
+            return response()->json([
+                'success' => true,
+                'message' => "{$guestModel->guest_name} checked into Room #{$room->room_number}! ({$newQuota['checked_in_rooms_count']}/{$newQuota['requested_rooms']} rooms checked in • {$newQuota['remaining_rooms']} room(s) remaining)",
+                'quota' => $newQuota,
+                'booking_id' => $checkedInBooking?->id,
+                'master_booking_id' => $masterBooking->id,
+            ]);
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to check in guest: ' . $e->getMessage(),
+            ], 500);
+        }
     }
 }

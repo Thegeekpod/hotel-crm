@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use App\Models\Booking;
+use App\Models\Company;
 use App\Models\Payment;
 use App\Models\PaymentMode;
 use App\Models\PosOrder;
@@ -34,6 +35,7 @@ class AccountsController extends Controller
     {
         $filterType = $request->input('date_filter', 'today');
         $search = trim($request->input('search', ''));
+        $companyFilter = trim($request->input('company', ''));
         $today = Carbon::today();
 
         // 1. Determine Start and End timestamps
@@ -102,7 +104,12 @@ class AccountsController extends Controller
                 })
                 ->orWhereHas('booking', function ($b) use ($search) {
                     $b->where('reserve_id', 'like', "%{$search}%")
-                      ->orWhere('primary_booking_id', 'like', "%{$search}%");
+                      ->orWhere('primary_booking_id', 'like', "%{$search}%")
+                      ->orWhere('new_company_name', 'like', "%{$search}%")
+                      ->orWhere('company_name', 'like', "%{$search}%")
+                      ->orWhereHas('company', function ($c) use ($search) {
+                          $c->where('name', 'like', "%{$search}%");
+                      });
                 });
             });
         }
@@ -159,6 +166,11 @@ class AccountsController extends Controller
                   })
                   ->orWhereHas('room', function ($r) use ($search) {
                       $r->where('room_number', 'like', "%{$search}%");
+                  })
+                  ->orWhere('new_company_name', 'like', "%{$search}%")
+                  ->orWhere('company_name', 'like', "%{$search}%")
+                  ->orWhereHas('company', function ($c) use ($search) {
+                      $c->where('name', 'like', "%{$search}%");
                   });
             });
         }
@@ -239,6 +251,24 @@ class AccountsController extends Controller
             $regTypeName = strtolower((string)($b->registrationType?->name ?? ''));
             $isCompanyBooking = !empty($b->company_id) || !empty($b->new_company_name) || str_contains($regTypeName, 'company') || str_contains($regTypeName, 'corporate');
 
+            $foModes = collect($b->settlements ?? [])->pluck('paymentMode.name')
+                ->concat(collect($b->payments ?? [])->pluck('paymentMode.name'))
+                ->filter()
+                ->unique()
+                ->values()
+                ->all();
+            if (empty($foModes) && $paid > 0) {
+                $foModes = Payment::whereIn('booking_id', $allResBookingIds)
+                    ->with('paymentMode')
+                    ->get()
+                    ->pluck('paymentMode.name')
+                    ->filter()
+                    ->unique()
+                    ->values()
+                    ->all();
+            }
+            $foPaymentMode = !empty($foModes) ? implode(', ', $foModes) : ($rem <= 0.01 ? 'Paid' : 'Pending');
+
             $foBookingsLedger[] = [
                 'id' => $b->id,
                 'booking_number' => $b->reserve_id ?: ('RES-' . $b->id),
@@ -252,6 +282,7 @@ class AccountsController extends Controller
                 'checkin_date' => $b->reserve_date ? Carbon::parse($b->reserve_date)->format('d M Y') : '-',
                 'checkout_date' => $b->checkout_date ? Carbon::parse($b->checkout_date)->format('d M Y') : '-',
                 'status' => $b->status ?: 'Confirmed',
+                'payment_mode' => $foPaymentMode,
                 'room_charges' => $roomBill,
                 'extra_charged' => $effectiveExtra,
                 'unused_food_advance_credit' => $unusedAdvanceCredit,
@@ -270,7 +301,7 @@ class AccountsController extends Controller
         // ==========================================
         // 3. POS & RESTAURANT SALES FINANCIAL DATA
         // ==========================================
-        $posQuery = PosOrder::with(['items', 'room', 'booking.guest', 'roomServiceOrder'])
+        $posQuery = PosOrder::with(['items', 'room', 'booking.guest', 'booking.payments.paymentMode', 'booking.settlements.paymentMode', 'roomServiceOrder'])
             ->whereBetween('created_at', [$startDate, $endDate])
             ->where('is_kot', false)
             ->where('status', '!=', 'Cancelled');
@@ -325,9 +356,40 @@ class AccountsController extends Controller
                 $effectivePayStatus = 'Settled in Folio';
             }
 
+            $isRmfOrder = str_ends_with(strtoupper((string)$po->order_number), '/RMF')
+                || strtolower((string)($po->order_type ?? '')) === 'room dining';
+            $posCategory = $isRmfOrder ? 'RMF' : 'RF';
+
+            if ($btLower === 'cash paid') {
+                $posPaymentMode = 'Cash';
+            } elseif ($btLower === 'digital upi / card paid') {
+                $posPaymentMode = 'UPI / Card';
+            } elseif ($btLower === 'upi / online') {
+                $posPaymentMode = 'UPI / Online';
+            } elseif ($btLower === 'card paid') {
+                $posPaymentMode = 'Card';
+            } elseif (in_array($psLower, ['charged to room folio', 'transferred to room', 'transferred to rf']) || $btLower === 'charged to room folio') {
+                $folioModes = collect($po->booking?->settlements ?? [])->pluck('paymentMode.name')
+                    ->concat(collect($po->booking?->payments ?? [])->pluck('paymentMode.name'))
+                    ->filter()
+                    ->unique()
+                    ->values()
+                    ->all();
+                if (!empty($folioModes) && $isPosSettled) {
+                    $posPaymentMode = 'Room Folio (' . implode(', ', $folioModes) . ')';
+                } elseif ($isPosSettled) {
+                    $posPaymentMode = 'Room Folio (Settled)';
+                } else {
+                    $posPaymentMode = 'Room Folio (Pending)';
+                }
+            } else {
+                $posPaymentMode = $po->billing_type ?: ($effectivePayStatus ?: '-');
+            }
+
             return [
                 'id' => $po->id,
                 'order_number' => $po->order_number,
+                'pos_category' => $posCategory,
                 'order_type' => $po->order_type,
                 'table_number' => $po->table_number ?: '-',
                 'room_number' => $po->room_number ? ('R' . preg_replace('/^r[-_\s]?/i', '', trim($po->room_number))) : '-',
@@ -337,6 +399,7 @@ class AccountsController extends Controller
                 'tax_amount' => (float)$po->tax_amount,
                 'total_amount' => (float)$po->total_amount,
                 'billing_type' => $po->billing_type,
+                'payment_mode' => $posPaymentMode,
                 'payment_status' => $effectivePayStatus,
                 'is_settled' => $isPosSettled,
                 'status' => $po->status,
@@ -480,8 +543,38 @@ class AccountsController extends Controller
         $posSettledList = array_values(array_filter($posOrdersList, fn($o) => !empty($o['is_settled'])));
         $posUnsettledList = array_values(array_filter($posOrdersList, fn($o) => empty($o['is_settled'])));
 
+        $posRfOrdersList = array_values(array_filter($posOrdersList, fn($o) => ($o['pos_category'] ?? 'RF') === 'RF'));
+        $posRmfOrdersList = array_values(array_filter($posOrdersList, fn($o) => ($o['pos_category'] ?? 'RF') === 'RMF'));
+
+        $posRfGrossSales = round((float)collect($posRfOrdersList)->sum('total_amount'), 2);
+        $posRfDirectSales = round((float)collect($posRfOrdersList)->whereIn('billing_type', ['Cash Paid', 'Digital UPI / Card Paid', 'UPI / Online', 'Card Paid'])->sum('total_amount'), 2);
+        $posRfFolioCharged = round((float)collect($posRfOrdersList)->where('billing_type', 'Charged to Room Folio')->sum('total_amount'), 2);
+
+        $posRmfGrossSales = round((float)collect($posRmfOrdersList)->sum('total_amount'), 2);
+        $posRmfDirectSales = round((float)collect($posRmfOrdersList)->whereIn('billing_type', ['Cash Paid', 'Digital UPI / Card Paid', 'UPI / Online', 'Card Paid'])->sum('total_amount'), 2);
+        $posRmfFolioCharged = round((float)collect($posRmfOrdersList)->where('billing_type', 'Charged to Room Folio')->sum('total_amount'), 2);
+
         $companySettledList = array_values(array_filter($foSettledList, fn($r) => !empty($r['is_company'])));
         $companyUnsettledList = array_values(array_filter($foUnsettledList, fn($r) => !empty($r['is_company'])));
+
+        $companyFilterOptions = collect($companySettledList)
+            ->concat($companyUnsettledList)
+            ->pluck('company_name')
+            ->concat(Company::orderBy('name')->pluck('name'))
+            ->filter(fn($c) => !empty($c) && $c !== '-')
+            ->unique()
+            ->sort()
+            ->values()
+            ->all();
+
+        if ($companyFilter !== '') {
+            $cfLower = mb_strtolower($companyFilter);
+            $matchComp = fn($r) => str_contains(mb_strtolower((string)($r['company_name'] ?? '')), $cfLower)
+                || str_contains(mb_strtolower((string)($r['guest_name'] ?? '')), $cfLower)
+                || str_contains(mb_strtolower((string)($r['booking_number'] ?? '')), $cfLower);
+            $companySettledList = array_values(array_filter($companySettledList, $matchComp));
+            $companyUnsettledList = array_values(array_filter($companyUnsettledList, $matchComp));
+        }
 
         $settledFoTotalAmt = round((float)collect($foSettledList)->sum('paid_amount'), 2);
         $settledPosTotalAmt = round((float)collect($posSettledList)->sum('total_amount'), 2);
@@ -505,6 +598,8 @@ class AccountsController extends Controller
             'startDate',
             'endDate',
             'search',
+            'companyFilter',
+            'companyFilterOptions',
             // Front Office Metrics & Lists
             'foTotalPayments',
             'foAdvance',
@@ -534,6 +629,14 @@ class AccountsController extends Controller
             'posTableDineInSales',
             'posTakeawaySales',
             'posOrdersList',
+            'posRfOrdersList',
+            'posRmfOrdersList',
+            'posRfGrossSales',
+            'posRfDirectSales',
+            'posRfFolioCharged',
+            'posRmfGrossSales',
+            'posRmfDirectSales',
+            'posRmfFolioCharged',
             // Stores Metrics & Lists
             'storeTotalPurchases',
             'storeTotalPlatesInward',
@@ -612,11 +715,13 @@ class AccountsController extends Controller
                 (float)($r['total_bill'] ?? 0),
                 (float)($r['paid_amount'] ?? 0),
                 (float)($r['remaining_amount'] ?? 0),
+                $r['payment_mode'] ?? '-',
             ];
         }, $list);
 
         $mapPosRows = fn(array $list) => array_map(fn($o) => [
             $o['order_number'] ?? '-',
+            $o['pos_category'] ?? 'RF',
             $o['created_at'] ?? '-',
             $o['order_type'] ?? '-',
             ($o['table_number'] ?? '') !== '-' ? $o['table_number'] : ($o['room_number'] ?? '-'),
@@ -626,7 +731,7 @@ class AccountsController extends Controller
             (float)($o['subtotal'] ?? 0),
             (float)($o['tax_amount'] ?? 0),
             (float)($o['total_amount'] ?? 0),
-            $o['billing_type'] ?? '-',
+            $o['payment_mode'] ?? ($o['billing_type'] ?? '-'),
             $o['payment_status'] ?? '-',
         ], $list);
 
@@ -643,8 +748,8 @@ class AccountsController extends Controller
             $m['remarks'],
         ], $list);
 
-        $foHeaders = ['Booking #', 'Folio #', 'Guest', 'Mobile', 'Room', 'Check-In', 'Check-Out', 'Status', 'Room Charges', 'Extra/Food Folio', 'Grand Bill', 'Paid', 'Due Balance'];
-        $posHeaders = ['Order / Bill #', 'Date & Time', 'Type', 'Table / Room', 'Guest', 'Items', 'Qty', 'Subtotal', 'GST', 'Total', 'Billing Mode', 'Payment Status'];
+        $foHeaders = ['Booking #', 'Folio #', 'Guest', 'Mobile', 'Room', 'Check-In', 'Check-Out', 'Status', 'Room Charges', 'Extra/Food Folio', 'Grand Bill', 'Paid', 'Due Balance', 'Payment Mode'];
+        $posHeaders = ['Order / Bill #', 'Group (RF/RMF)', 'Date & Time', 'Type', 'Table / Room', 'Guest', 'Items', 'Qty', 'Subtotal', 'GST', 'Total', 'Payment Mode', 'Payment Status'];
         $storeHeaders = ['Date & Time', 'Type', 'Item', 'Category', 'Qty', 'Unit Cost', 'Total Cost', 'Ref #', 'Department', 'Remarks'];
         $companyHeaders = ['Company Name', 'Booking #', 'Folio #', 'Guest', 'Room', 'Check-In', 'Check-Out', 'Grand Bill', 'Paid', 'Balance Due', 'Status'];
 
@@ -663,11 +768,36 @@ class AccountsController extends Controller
             ],
             'pos' => [
                 "pos_sales_{$slug}.xlsx",
-                'HOTEL SAGAR SONNET — POS SALES LEDGER',
+                'HOTEL SAGAR SONNET — POS SALES LEDGER (RF & RMF)',
+                [
+                    [
+                        'heading' => '1. POS — Restaurant & Takeaway (/RF) (' . count($d['posRfOrdersList']) . ' records)',
+                        'headers' => $posHeaders,
+                        'rows' => $mapPosRows($d['posRfOrdersList']),
+                    ],
+                    [
+                        'heading' => '2. POS — Room Service / Dining (/RMF) (' . count($d['posRmfOrdersList']) . ' records)',
+                        'headers' => $posHeaders,
+                        'rows' => $mapPosRows($d['posRmfOrdersList']),
+                    ],
+                ],
+            ],
+            'pos_rf' => [
+                "pos_rf_restaurant_{$slug}.xlsx",
+                'HOTEL SAGAR SONNET — POS RF (RESTAURANT / TAKEAWAY)',
                 [[
-                    'heading' => 'POS Sales Ledger (' . count($d['posOrdersList']) . ' records)',
+                    'heading' => 'POS — RF Restaurant & Takeaway (' . count($d['posRfOrdersList']) . ' records)',
                     'headers' => $posHeaders,
-                    'rows' => $mapPosRows($d['posOrdersList']),
+                    'rows' => $mapPosRows($d['posRfOrdersList']),
+                ]],
+            ],
+            'pos_rmf' => [
+                "pos_rmf_room_dining_{$slug}.xlsx",
+                'HOTEL SAGAR SONNET — POS RMF (ROOM DINING / SERVICE)',
+                [[
+                    'heading' => 'POS — RMF Room Service / Dining (' . count($d['posRmfOrdersList']) . ' records)',
+                    'headers' => $posHeaders,
+                    'rows' => $mapPosRows($d['posRmfOrdersList']),
                 ]],
             ],
             'stores' => [

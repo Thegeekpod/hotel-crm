@@ -801,6 +801,15 @@
                           </select>
                         </div>
                       </div>
+                      <div class="regular-history-bar hidden mt-2.5 pt-2.5 border-t border-indigo-200/70 flex flex-wrap items-center justify-between gap-2">
+                        <div class="regular-history-summary text-[11px] font-bold text-indigo-900 flex items-center gap-1.5">
+                          <i class="fa-solid fa-clock-rotate-left text-indigo-600"></i>
+                          <span>Loading previous stay history...</span>
+                        </div>
+                        <button type="button" onclick="openRegularGuestHistoryFromBlock(this)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold shadow-xs transition-all cursor-pointer">
+                          <i class="fa-solid fa-history"></i> View Previous Stays
+                        </button>
+                      </div>
                     </div>
 
                     <!-- Row 1: Title + Guest Name -->
@@ -1585,6 +1594,77 @@
     </div>
   </div>
 
+  <!-- Regular Guest Previous Stay History Popup Modal -->
+  <div id="pms-regular-history-modal" class="fixed inset-0 z-[99999] hidden items-center justify-center bg-slate-900/60 backdrop-blur-[2px] p-4" onclick="if (event.target === this) closeRegularGuestHistoryPopup();">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-4xl max-h-[86vh] flex flex-col overflow-hidden" onclick="event.stopPropagation()">
+      <div class="px-5 py-3.5 bg-gradient-to-r from-indigo-600 to-violet-600 text-white flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-clock-rotate-left text-base"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 id="reg-hist-modal-title" class="text-sm font-black tracking-tight truncate">Previous Stay History</h3>
+            <p id="reg-hist-modal-subtitle" class="text-[11px] text-indigo-100 font-medium truncate">Past check-ins, room rates &amp; stay duration</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeRegularGuestHistoryPopup()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+
+      <div id="reg-hist-summary-strip" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 px-5 py-3 bg-slate-50 border-b border-slate-200 shrink-0">
+        <div class="bg-white border border-slate-200 rounded-xl px-3 py-2">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Visits</div>
+          <div id="reg-hist-stat-visits" class="text-sm font-black text-slate-900 mt-0.5">0</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl px-3 py-2">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Nights</div>
+          <div id="reg-hist-stat-nights" class="text-sm font-black text-indigo-700 mt-0.5">0 Nights</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl px-3 py-2">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Last Room Rate</div>
+          <div id="reg-hist-stat-lastrate" class="text-sm font-black text-emerald-700 mt-0.5">₹ 0</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl px-3 py-2">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Last Visit Date</div>
+          <div id="reg-hist-stat-lastdate" class="text-xs font-black text-slate-800 mt-1">-</div>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto flex-1">
+        <div id="reg-hist-loading" class="hidden py-10 text-center text-xs font-bold text-slate-500">
+          <i class="fa-solid fa-spinner fa-spin mr-1.5 text-indigo-600"></i> Loading previous stay records...
+        </div>
+        <div id="reg-hist-empty" class="hidden py-10 text-center text-xs font-bold text-slate-500">
+          No previous stays found for this guest.
+        </div>
+        <div id="reg-hist-table-wrap" class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100/80 border-b border-slate-200 text-[10px] font-black uppercase tracking-wider text-slate-600">
+                <th class="px-3 py-2.5">#</th>
+                <th class="px-3 py-2.5">Check-In</th>
+                <th class="px-3 py-2.5">Check-Out</th>
+                <th class="px-3 py-2.5 text-center">Nights</th>
+                <th class="px-3 py-2.5">Room &amp; Plan</th>
+                <th class="px-3 py-2.5 text-right">Rate / Night</th>
+                <th class="px-3 py-2.5 text-right">Bill Total</th>
+                <th class="px-3 py-2.5 text-center">Status</th>
+              </tr>
+            </thead>
+            <tbody id="reg-hist-tbody" class="divide-y divide-slate-100 text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-end shrink-0">
+        <button type="button" onclick="closeRegularGuestHistoryPopup()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
   <div id="print-area" class="hidden"></div>
 
   <!-- SweetAlert2 and Scripts -->
@@ -1611,6 +1691,7 @@
     window.pmsNationalities = @json(\App\Models\Nationality::where('status', 'Active')->select('id', 'name')->get());
     window.pmsIdCardTypes = @json(\App\Models\IdCardType::where('status', 'Active')->select('id', 'name')->get());
     window.pmsAddGuestRoute = "{{ route('frontoffice.room.add-guest') }}";
+    window.pmsGuestHistoryRoute = "{{ route('frontoffice.guest.history', ['id' => '__ID__']) }}";
   </script>
 
   @include('frontoffice.includes.bill-print-template')

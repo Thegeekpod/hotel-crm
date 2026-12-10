@@ -34,6 +34,7 @@ Route::prefix('front-office')->name('frontoffice.')->middleware('section:frontof
     Route::get('/guest/{id}/view', [GuestController::class, 'viewPage'])->name('guest.view');
     Route::get('/guest/{id}/edit', [GuestController::class, 'editPage'])->name('guest.edit');
     Route::get('/guest/{id}/details', [GuestController::class, 'getDetails'])->name('guest.details');
+    Route::get('/guest/{id}/history', [GuestController::class, 'stayHistory'])->name('guest.history');
     Route::post('/guest/{id}/update', [GuestController::class, 'update'])->name('guest.update');
     Route::put('/guest/{id}', [GuestController::class, 'update'])->name('guest.update-put');
     Route::post('/guest/{id}/status', [GuestController::class, 'updateStatus'])->name('guest.update-status');

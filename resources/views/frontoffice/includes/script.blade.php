@@ -3308,6 +3308,12 @@
 
   function clearGuestBlockFields(block) {
     if (!block) return;
+    const histBar = block.querySelector('.regular-history-bar');
+    if (histBar) {
+      histBar.classList.add('hidden');
+      delete histBar.dataset.guestId;
+      delete histBar.dataset.guestName;
+    }
     const setVal = (sel, val = '') => {
       const el = block.querySelector(sel);
       if (el) el.value = val;
@@ -3453,9 +3459,230 @@
     }
 
     const displayName = d.fullname || d.name || d.mobile || 'Guest';
-    if (typeof PmsAlert !== 'undefined') {
-      PmsAlert.toast('Regular guest profile loaded for ' + displayName, 'success');
+    loadRegularGuestHistoryForScope(opt.value, displayName, block, true);
+  }
+
+  window.pmsGuestHistoryCache = window.pmsGuestHistoryCache || {};
+
+  function escapeHistHtml(str) {
+    return String(str ?? '').replace(/[&<>"']/g, function(m) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+    });
+  }
+
+  function renderRegularHistoryModalContent(data, fallbackName) {
+    const titleEl = document.getElementById('reg-hist-modal-title');
+    const subEl = document.getElementById('reg-hist-modal-subtitle');
+    const visitsEl = document.getElementById('reg-hist-stat-visits');
+    const nightsEl = document.getElementById('reg-hist-stat-nights');
+    const lastRateEl = document.getElementById('reg-hist-stat-lastrate');
+    const lastDateEl = document.getElementById('reg-hist-stat-lastdate');
+    const emptyEl = document.getElementById('reg-hist-empty');
+    const wrapEl = document.getElementById('reg-hist-table-wrap');
+    const tbody = document.getElementById('reg-hist-tbody');
+
+    const stays = Array.isArray(data?.stays) ? data.stays : [];
+    const gName = data?.guest?.name || fallbackName || 'Regular Guest';
+    const gMob = data?.guest?.mobile || '';
+
+    if (titleEl) titleEl.textContent = `Previous Stay History — ${gName}`;
+    if (subEl) subEl.textContent = gMob ? `Mobile: ${gMob} • Past stays, nightly tariff & duration` : 'Past check-ins, room rates & stay duration';
+    if (visitsEl) visitsEl.textContent = String(data?.total_stays ?? stays.length);
+    if (nightsEl) {
+      const tn = Number(data?.total_nights ?? stays.reduce((acc, s) => acc + (Number(s.total_nights) || 0), 0));
+      nightsEl.textContent = `${tn} Night${tn === 1 ? '' : 's'}`;
     }
+
+    const latest = stays[0] || null;
+    if (lastRateEl) {
+      lastRateEl.textContent = latest ? `₹ ${Number(latest.room_rate || 0).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}` : '₹ 0';
+    }
+    if (lastDateEl) {
+      lastDateEl.textContent = latest ? (latest.checkin_date || '-') : '-';
+    }
+
+    if (!stays.length) {
+      if (emptyEl) emptyEl.classList.remove('hidden');
+      if (wrapEl) wrapEl.classList.add('hidden');
+      if (tbody) tbody.innerHTML = '';
+      return;
+    }
+
+    if (emptyEl) emptyEl.classList.add('hidden');
+    if (wrapEl) wrapEl.classList.remove('hidden');
+
+    const statusBadgeClass = (st) => {
+      const s = String(st || '').toLowerCase();
+      if (s.includes('out') || s.includes('settle')) return 'bg-slate-100 text-slate-700 border-slate-300';
+      if (s.includes('in')) return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+      if (s.includes('cancel') || s.includes('no show')) return 'bg-rose-50 text-rose-700 border-rose-200';
+      return 'bg-indigo-50 text-indigo-700 border-indigo-200';
+    };
+
+    if (tbody) {
+      tbody.innerHTML = stays.map((st, idx) => {
+        const nightsNum = Number(st.total_nights || 1);
+        const rateNum = Number(st.room_rate || 0);
+        const payableNum = Number(st.payable_amount || st.total_amount || 0);
+        const tariffHtml = st.tariff_note
+          ? `<div class="text-[10px] text-amber-700 font-semibold mt-0.5">${escapeHistHtml(st.tariff_note)}</div>`
+          : '';
+        const catPlan = [st.category_name, st.plan_name].filter(Boolean).join(' • ');
+        const compLine = st.company_name
+          ? `<div class="text-[10px] text-emerald-700 font-semibold mt-0.5"><i class="fa-solid fa-building mr-0.5"></i> ${escapeHistHtml(st.company_name)}</div>`
+          : '';
+        return `
+          <tr class="hover:bg-indigo-50/30 transition-colors">
+            <td class="px-3 py-2.5 align-top">
+              <div class="font-bold text-slate-800">${idx + 1}</div>
+              <div class="text-[10px] font-mono text-slate-400">${escapeHistHtml(st.reserve_id || '')}</div>
+            </td>
+            <td class="px-3 py-2.5 align-top">
+              <div class="font-bold text-slate-900">${escapeHistHtml(st.checkin_date || '-')}</div>
+              ${st.checkin_time ? `<div class="text-[10px] text-slate-500">${escapeHistHtml(st.checkin_time)}</div>` : ''}
+            </td>
+            <td class="px-3 py-2.5 align-top">
+              <div class="font-bold text-slate-900">${escapeHistHtml(st.checkout_date || '-')}</div>
+              ${st.checkout_time ? `<div class="text-[10px] text-slate-500">${escapeHistHtml(st.checkout_time)}</div>` : ''}
+            </td>
+            <td class="px-3 py-2.5 text-center align-top">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                ${nightsNum} Night${nightsNum === 1 ? '' : 's'}
+              </span>
+            </td>
+            <td class="px-3 py-2.5 align-top">
+              <div class="font-bold text-slate-900">${escapeHistHtml(st.room_number || 'Unassigned')}</div>
+              ${catPlan ? `<div class="text-[10px] text-slate-500">${escapeHistHtml(catPlan)}</div>` : ''}
+              ${compLine}
+            </td>
+            <td class="px-3 py-2.5 text-right align-top font-mono">
+              <div class="font-bold text-emerald-700">₹ ${rateNum.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+              ${tariffHtml}
+            </td>
+            <td class="px-3 py-2.5 text-right align-top font-mono font-bold text-slate-900">
+              ₹ ${payableNum.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            </td>
+            <td class="px-3 py-2.5 text-center align-top">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${statusBadgeClass(st.status)}">
+                ${escapeHistHtml(st.status || 'Confirmed')}
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+  }
+
+  function showRegularGuestHistoryModalSkeleton(guestName) {
+    const modal = document.getElementById('pms-regular-history-modal');
+    if (!modal) return;
+    const titleEl = document.getElementById('reg-hist-modal-title');
+    if (titleEl) titleEl.textContent = `Previous Stay History — ${guestName || 'Guest'}`;
+    document.getElementById('reg-hist-loading')?.classList.remove('hidden');
+    document.getElementById('reg-hist-empty')?.classList.add('hidden');
+    document.getElementById('reg-hist-table-wrap')?.classList.add('hidden');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+
+  function openRegularGuestHistoryPopupWithData(data, fallbackName) {
+    const modal = document.getElementById('pms-regular-history-modal');
+    if (!modal) return;
+    document.getElementById('reg-hist-loading')?.classList.add('hidden');
+    renderRegularHistoryModalContent(data, fallbackName);
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+
+  function closeRegularGuestHistoryPopup() {
+    const modal = document.getElementById('pms-regular-history-modal');
+    if (!modal) return;
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      const modal = document.getElementById('pms-regular-history-modal');
+      if (modal && !modal.classList.contains('hidden')) {
+        closeRegularGuestHistoryPopup();
+      }
+    }
+  });
+
+  function updateRegularHistoryBar(scopeEl, guestId, guestName, data) {
+    if (!scopeEl) return;
+    const bar = scopeEl.querySelector('.regular-history-bar');
+    if (!bar) return;
+    bar.dataset.guestId = String(guestId || '');
+    bar.dataset.guestName = String(guestName || '');
+    bar.classList.remove('hidden');
+    const summaryEl = bar.querySelector('.regular-history-summary span');
+    const stays = Array.isArray(data?.stays) ? data.stays : [];
+    if (!stays.length) {
+      if (summaryEl) summaryEl.textContent = 'No previous stays found in history.';
+      return;
+    }
+    const latest = stays[0];
+    const lastRate = `₹${Number(latest.room_rate || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })}/nt`;
+    const nightsStr = `${latest.total_nights}N`;
+    if (summaryEl) {
+      summaryEl.textContent = `Previous Stays: ${stays.length} • Last: ${latest.checkin_date} (${nightsStr} @ ${lastRate})`;
+    }
+  }
+
+  function openRegularGuestHistoryFromBlock(btnEl) {
+    const bar = btnEl?.closest('.regular-history-bar');
+    const scopeEl = btnEl?.closest('.section-regular-search') || btnEl?.closest('#assign-regular-box') || btnEl?.closest('.guest-block');
+    const guestId = bar?.dataset?.guestId || scopeEl?.querySelector('.regular-guest-select, #assign-regular-guest-select')?.value;
+    const guestName = bar?.dataset?.guestName || 'Regular Guest';
+    if (!guestId) return;
+    loadRegularGuestHistoryForScope(guestId, guestName, scopeEl, true, true);
+  }
+
+  function loadRegularGuestHistoryForScope(guestId, guestName, scopeEl, autoOpenIfFound = true, forceOpenEmpty = false) {
+    if (!guestId || !window.pmsGuestHistoryRoute) return;
+    const cacheKey = String(guestId);
+    const bar = scopeEl ? scopeEl.querySelector('.regular-history-bar') : null;
+    if (bar) {
+      bar.dataset.guestId = cacheKey;
+      bar.dataset.guestName = guestName || 'Regular Guest';
+      bar.classList.remove('hidden');
+      const summaryEl = bar.querySelector('.regular-history-summary span');
+      if (summaryEl) summaryEl.textContent = 'Loading previous stay history...';
+    }
+
+    if (window.pmsGuestHistoryCache[cacheKey]) {
+      const cached = window.pmsGuestHistoryCache[cacheKey];
+      updateRegularHistoryBar(scopeEl, guestId, guestName, cached);
+      if ((autoOpenIfFound && (cached.stays?.length || 0) > 0) || forceOpenEmpty) {
+        openRegularGuestHistoryPopupWithData(cached, guestName);
+      }
+      return;
+    }
+
+    if (forceOpenEmpty) {
+      showRegularGuestHistoryModalSkeleton(guestName);
+    }
+
+    const url = window.pmsGuestHistoryRoute.replace('__ID__', encodeURIComponent(cacheKey));
+    fetch(url, { headers: { 'Accept': 'application/json' } })
+      .then(r => r.json())
+      .then(data => {
+        if (!data || !data.success) return;
+        window.pmsGuestHistoryCache[cacheKey] = data;
+        updateRegularHistoryBar(scopeEl, guestId, guestName, data);
+        if ((autoOpenIfFound && (data.stays?.length || 0) > 0) || forceOpenEmpty) {
+          openRegularGuestHistoryPopupWithData(data, guestName);
+        }
+      })
+      .catch(err => {
+        console.error('Guest history load failed:', err);
+        if (bar) {
+          const summaryEl = bar.querySelector('.regular-history-summary span');
+          if (summaryEl) summaryEl.textContent = 'Unable to load previous stay history.';
+        }
+      });
   }
 
   function pmsGuestOptionMatcher(params, data) {
@@ -3992,6 +4219,12 @@
     // Clean up any cloned Select2 DOM artifacts on regular-guest-select & regular-company-filter
     const regSec = newBlock.querySelector('.section-regular-search');
     if (regSec) {
+      const histBar = regSec.querySelector('.regular-history-bar');
+      if (histBar) {
+        histBar.classList.add('hidden');
+        delete histBar.dataset.guestId;
+        delete histBar.dataset.guestName;
+      }
       regSec.querySelectorAll('.select2-container').forEach(c => c.remove());
       regSec.querySelectorAll('.regular-guest-select, .regular-company-filter').forEach(sel => {
         sel.classList.remove('select2-hidden-accessible');

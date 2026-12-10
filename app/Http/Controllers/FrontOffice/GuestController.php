@@ -1525,4 +1525,151 @@ class GuestController extends Controller
             return response()->json(['success' => false, 'error' => 'Checkout failed: ' . $e->getMessage()], 500);
         }
     }
+
+    /**
+     * Fetch previous stay history (dates, nights stayed, room & rate) for a Regular Guest
+     */
+    public function stayHistory($id)
+    {
+        $guest = Guest::with('title')->find($id);
+        if (!$guest) {
+            return response()->json(['success' => false, 'message' => 'Guest not found'], 404);
+        }
+
+        $mobDigits = preg_replace('/\D+/', '', (string) ($guest->mobile ?? ''));
+        $nameNorm = mb_strtolower(trim((string) ($guest->guest_name ?? '')));
+
+        // Gather all Guest IDs representing this same person across past visits
+        $matchingGuestIds = Guest::query()
+            ->select(['id', 'guest_name', 'mobile'])
+            ->where(function ($q) use ($guest, $mobDigits, $nameNorm) {
+                $q->where('id', $guest->id);
+                if ($mobDigits !== '') {
+                    $tail = strlen($mobDigits) > 10 ? substr($mobDigits, -10) : $mobDigits;
+                    $q->orWhere('mobile', 'like', '%' . $tail . '%');
+                } elseif ($nameNorm !== '') {
+                    $q->orWhereRaw('LOWER(TRIM(guest_name)) = ?', [$nameNorm]);
+                }
+            })
+            ->get()
+            ->filter(function ($cand) use ($guest, $mobDigits, $nameNorm) {
+                if ((int) $cand->id === (int) $guest->id) {
+                    return true;
+                }
+                $cMob = preg_replace('/\D+/', '', (string) ($cand->mobile ?? ''));
+                $cName = mb_strtolower(trim((string) ($cand->guest_name ?? '')));
+                if ($mobDigits !== '') {
+                    $t1 = strlen($mobDigits) > 10 ? substr($mobDigits, -10) : $mobDigits;
+                    $t2 = strlen($cMob) > 10 ? substr($cMob, -10) : $cMob;
+                    return $t2 !== '' && $t1 === $t2 && ($nameNorm === '' || $cName === $nameNorm);
+                }
+                return $cMob === '' && $cName !== '' && $cName === $nameNorm;
+            })
+            ->pluck('id')
+            ->unique()
+            ->values()
+            ->all();
+
+        $bookings = Booking::with([
+            'room.categoryRelation',
+            'categoryRelation',
+            'plan',
+            'company',
+            'tariffSegments',
+        ])
+            ->whereIn('guest_id', $matchingGuestIds)
+            ->orderByRaw('COALESCE(checkin_date, reserve_date, DATE(created_at)) DESC')
+            ->orderByDesc('id')
+            ->get();
+
+        $stays = $bookings->map(function ($b) {
+            $inRaw = $b->checkin_date ?: ($b->reserve_date ?: $b->created_at);
+            $outRaw = $b->checkout_date;
+            $inDate = $inRaw ? \Carbon\Carbon::parse($inRaw)->format('d M Y') : '-';
+            $inTime = $b->checkin_time ? date('h:i A', strtotime($b->checkin_time)) : ($b->reserve_time ? date('h:i A', strtotime($b->reserve_time)) : '');
+            $outDate = $outRaw ? \Carbon\Carbon::parse($outRaw)->format('d M Y') : '-';
+            $outTime = $b->checkout_time ? date('h:i A', strtotime($b->checkout_time)) : '';
+
+            $nights = (int) ($b->total_nights ?: 0);
+            if ($nights <= 0 && $inRaw && $outRaw) {
+                $diff = \Carbon\Carbon::parse($inRaw)->startOfDay()->diffInDays(\Carbon\Carbon::parse($outRaw)->startOfDay());
+                $nights = max(1, (int) $diff);
+            }
+            if ($nights <= 0) {
+                $nights = 1;
+            }
+
+            $rate = (float) ($b->room_rate ?: 0);
+            if ($rate <= 0 && $b->room && (float) $b->room->rate > 0) {
+                $rate = (float) $b->room->rate;
+            }
+
+            $tariffNote = '';
+            if ($b->tariffSegments && $b->tariffSegments->count() > 1) {
+                $tariffNote = $b->tariffSegments->map(function ($seg) {
+                    $sDate = $seg->start_date ? \Carbon\Carbon::parse($seg->start_date)->format('d M') : '';
+                    $sRate = number_format((float) $seg->room_rate, 0);
+                    return trim(($sDate ? $sDate . ': ' : '') . '₹' . $sRate);
+                })->implode(' → ');
+            }
+
+            return [
+                'booking_id' => $b->id,
+                'reserve_id' => $b->reserve_id ?: ('RES-' . $b->id),
+                'settle_number' => $b->settle_number ?: '-',
+                'checkin_date' => $inDate,
+                'checkin_time' => $inTime,
+                'checkout_date' => $outDate,
+                'checkout_time' => $outTime,
+                'total_nights' => $nights,
+                'room_number' => $b->room?->room_number ? ('Room ' . $b->room->room_number) : 'Unassigned',
+                'category_name' => $b->room?->categoryRelation?->name ?? ($b->categoryRelation?->name ?? ''),
+                'plan_name' => $b->plan?->name ?? ($b->plan_name ?? 'EP'),
+                'room_rate' => round($rate, 2),
+                'tariff_note' => $tariffNote,
+                'total_amount' => round((float) ($b->total_amount ?: ($rate * $nights)), 2),
+                'payable_amount' => round((float) ($b->payable_amount ?: $b->total_amount), 2),
+                'company_name' => $b->company?->name ?: ($b->company_name ?: ''),
+                'status' => $b->status ?: 'Confirmed',
+            ];
+        })->values();
+
+        // Fallback if guest has no Booking records yet but Guest table itself holds stay dates/rate
+        if ($stays->isEmpty() && ($guest->reserve_date || $guest->room_id || (float) $guest->room_rate > 0)) {
+            $roomObj = $guest->room_id ? Room::with('categoryRelation')->find($guest->room_id) : null;
+            $stays = collect([[
+                'booking_id' => null,
+                'reserve_id' => $guest->reserve_id ?: ('GST-' . $guest->id),
+                'settle_number' => $guest->settle_number ?: '-',
+                'checkin_date' => $guest->reserve_date ? \Carbon\Carbon::parse($guest->reserve_date)->format('d M Y') : '-',
+                'checkin_time' => $guest->reserve_time ? date('h:i A', strtotime($guest->reserve_time)) : '',
+                'checkout_date' => $guest->checkout_date ? \Carbon\Carbon::parse($guest->checkout_date)->format('d M Y') : '-',
+                'checkout_time' => $guest->checkout_time ? date('h:i A', strtotime($guest->checkout_time)) : '',
+                'total_nights' => max(1, (int) ($guest->total_nights ?: 1)),
+                'room_number' => $roomObj ? ('Room ' . $roomObj->room_number) : 'Unassigned',
+                'category_name' => $roomObj?->categoryRelation?->name ?? '',
+                'plan_name' => 'EP',
+                'room_rate' => round((float) ($guest->room_rate ?: 0), 2),
+                'tariff_note' => '',
+                'total_amount' => round((float) ($guest->total_amount ?: 0), 2),
+                'payable_amount' => round((float) ($guest->payable_amount ?: $guest->total_amount), 2),
+                'company_name' => $guest->company?->name ?: ($guest->company_name ?: ''),
+                'status' => $guest->status ?: 'Confirmed',
+            ]]);
+        }
+
+        $displayName = trim(($guest->title?->name ? $guest->title->name . ' ' : '') . ($guest->guest_name ?? 'Guest'));
+
+        return response()->json([
+            'success' => true,
+            'guest' => [
+                'id' => $guest->id,
+                'name' => $displayName,
+                'mobile' => $guest->mobile ?: '',
+            ],
+            'total_stays' => $stays->count(),
+            'total_nights' => $stays->sum('total_nights'),
+            'stays' => $stays->all(),
+        ]);
+    }
 }

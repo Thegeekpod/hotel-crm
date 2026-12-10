@@ -147,6 +147,15 @@
                 </option>
               @endforeach
             </select>
+            <div class="regular-history-bar hidden mt-2 pt-2 border-t border-indigo-200/70 flex flex-wrap items-center justify-between gap-2">
+              <div class="regular-history-summary text-[11px] font-bold text-indigo-900 flex items-center gap-1.5">
+                <i class="fa-solid fa-clock-rotate-left text-indigo-600"></i>
+                <span>Loading previous stay history...</span>
+              </div>
+              <button type="button" onclick="openRegularGuestHistoryFromBlock(this)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold shadow-xs transition-all cursor-pointer">
+                <i class="fa-solid fa-history"></i> View Previous Stays
+              </button>
+            </div>
           </div>
 
           <!-- Corporate Company Picker (when Guest Type = Corporate / Company) -->
@@ -1161,7 +1170,11 @@
 
   function onAssignRegularGuestChange(sel) {
     const opt = sel && sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex] : null;
-    if (!opt || !opt.value) return;
+    const regBox = document.getElementById('assign-regular-box');
+    if (!opt || !opt.value) {
+      if (regBox) regBox.querySelector('.regular-history-bar')?.classList.add('hidden');
+      return;
+    }
     if (opt.dataset.titleId) document.getElementById('assign-guest-title').value = opt.dataset.titleId;
     if (opt.dataset.name) document.getElementById('assign-guest-name').value = opt.dataset.name;
     if (opt.dataset.mobile !== undefined) document.getElementById('assign-guest-mobile').value = opt.dataset.mobile || '';
@@ -1218,6 +1231,10 @@
         privChk.checked = false;
         toggleAssignPrivilegeBox();
       }
+    }
+
+    if (typeof loadRegularGuestHistoryForScope === 'function') {
+      loadRegularGuestHistoryForScope(opt.value, opt.dataset.name || opt.textContent?.trim() || 'Regular Guest', regBox, true);
     }
   }
 

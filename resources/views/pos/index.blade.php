@@ -897,6 +897,7 @@
                     data-guest="{{ $rm->guest_name }}"
                     data-company-id="{{ $rm->company_id }}"
                     data-company-name="{{ $rm->company_name }}"
+                    data-company-address="{{ $rm->company_address ?? '' }}"
                     data-gstin="{{ $rm->customer_gstin ?? '' }}"
                     data-has-food-discount="{{ $rm->has_food_discount ? '1' : '0' }}"
                     data-food-discount="{{ $rm->food_discount }}"
@@ -1063,12 +1064,54 @@
         </div>
       </div>
 
-      <!-- Optional Customer GSTIN field for Tax Invoice -->
-      <div id="settle-gstin-box" class="pt-1">
-        <label class="block text-xs font-bold text-slate-700 mb-1">
-          Guest / Company GSTIN (Optional for Tax Invoice):
-        </label>
-        <input type="text" id="settle-customer-gstin" class="w-full h-8.5 px-3 text-xs font-medium uppercase rounded-lg border border-slate-300 bg-white focus:outline-none focus:border-indigo-500" placeholder="e.g. 19ABCDE1234F1Z5">
+      <!-- Company / GST Invoice Section (Search or Create New; Locked when Data Exists) -->
+      <div id="settle-gstin-box" class="pt-2 border-t border-slate-200 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <label for="settle-company-search" class="text-[11px] font-bold uppercase tracking-wide text-slate-600">
+            Search Company / GSTIN (Optional)
+          </label>
+          <div class="flex items-center gap-2">
+            <span id="settle-company-locked-badge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+              <i class="fa-solid fa-lock mr-1"></i> Locked (Existing Data)
+            </span>
+            <button type="button" id="settle-company-clear-btn" onclick="clearSettleCompanySearch()" class="hidden text-[11px] font-bold text-indigo-600 hover:text-indigo-800 underline">
+              Clear
+            </button>
+          </div>
+        </div>
+        <select id="settle-company-search" class="w-full h-9 px-3 text-xs font-medium rounded-lg border border-slate-300 bg-white focus:outline-none focus:border-indigo-500">
+          <option value="">-- Search existing company or enter new details below --</option>
+          @foreach($companies as $comp)
+            <option value="{{ $comp->id }}"
+                    data-name="{{ $comp->name }}"
+                    data-gstin="{{ $comp->gstin ?? '' }}"
+                    data-address="{{ $comp->address ?? '' }}">
+              {{ $comp->name }}@if(!empty($comp->gstin)) ({{ $comp->gstin }})@endif
+            </option>
+          @endforeach
+        </select>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="settle-company-name" class="block text-[11px] font-bold uppercase tracking-wide text-slate-700 mb-1">
+              Company / Entity Name <span class="text-rose-500">*</span>
+            </label>
+            <input type="text" id="settle-company-name" class="w-full h-9 px-3 text-xs font-medium rounded-lg border border-slate-300 bg-white focus:outline-none focus:border-indigo-500" placeholder="e.g. ABC Enterprises">
+          </div>
+          <div>
+            <label for="settle-customer-gstin" class="block text-[11px] font-bold uppercase tracking-wide text-slate-700 mb-1">
+              Company GSTIN <span class="text-rose-500">*</span>
+            </label>
+            <input type="text" id="settle-customer-gstin" class="w-full h-9 px-3 text-xs font-medium uppercase rounded-lg border border-slate-300 bg-white focus:outline-none focus:border-indigo-500" placeholder="E.G. 19ABCDE1234F1Z5">
+          </div>
+        </div>
+
+        <div>
+          <label for="settle-company-address" class="block text-[11px] font-bold uppercase tracking-wide text-slate-700 mb-1">
+            Company / Billing Address
+          </label>
+          <input type="text" id="settle-company-address" class="w-full h-9 px-3 text-xs font-medium rounded-lg border border-slate-300 bg-white focus:outline-none focus:border-indigo-500" placeholder="Full registered company address">
+        </div>
       </div>
     </div>
 
@@ -3315,6 +3358,9 @@
       sess._origRoomNumber = sess.room_number || null;
       sess._origCustomerName = sess.customer_name || '';
       sess._origCustomerGstin = sess.customer_gstin || '';
+      sess._origCompanyId = sess.company_id ? String(sess.company_id) : '';
+      sess._origCompanyName = sess.company_name || '';
+      sess._origCompanyAddress = sess.company_address || '';
       sess._origDiscountType = sess.discount_type || null;
       sess._origDiscountPct = Number(sess.discount_percentage || 0);
       sess._origDiscountAmt = Number(sess.discount_amount || 0);
@@ -3324,6 +3370,9 @@
       sess.room_number = sess._origRoomNumber;
       sess.customer_name = sess._origCustomerName;
       sess.customer_gstin = sess._origCustomerGstin;
+      sess.company_id = sess._origCompanyId || null;
+      sess.company_name = sess._origCompanyName || '';
+      sess.company_address = sess._origCompanyAddress || '';
       sess.discount_type = sess._origDiscountType;
       sess.discount_percentage = sess._origDiscountPct;
       sess.discount_amount = sess._origDiscountAmt;
@@ -3355,10 +3404,22 @@
       syncSettleModeUi(false, null, true);
     }
 
-    const gstinInput = document.getElementById('settle-customer-gstin');
-    if (gstinInput) {
-      gstinInput.value = sess.customer_gstin || '';
+    initSettleCompanySelect2();
+    const initCompId = sess.company_id ? String(sess.company_id) : '';
+    const initCompName = sess.company_name || '';
+    const initGstin = sess.customer_gstin || '';
+    let initAddr = sess.company_address || '';
+    if (!initAddr && initCompId) {
+      const matchOpt = document.querySelector(`#settle-company-search option[value="${initCompId}"]`);
+      if (matchOpt) initAddr = matchOpt.getAttribute('data-address') || '';
     }
+    const hasExistingCompData = Boolean(initCompId || initCompName || initGstin || initAddr);
+    applySettleCompanyFields({
+      companyId: initCompId,
+      name: initCompName,
+      gstin: initGstin,
+      address: initAddr
+    }, hasExistingCompData, hasExistingCompData);
 
     // Seed Universal Discount inputs in modal from session or cart input
     const sUnivType = document.getElementById('settle-univ-disc-type');
@@ -3394,6 +3455,130 @@
 
     onSettleUniversalDiscountChange();
     document.getElementById('table-settle-modal').style.display = 'flex';
+  }
+
+  let settleCompanySelect2Ready = false;
+
+  function initSettleCompanySelect2() {
+    const $el = window.jQuery ? window.jQuery('#settle-company-search') : null;
+    if (!$el || !$el.length || typeof $el.select2 !== 'function') return;
+    if (settleCompanySelect2Ready && $el.hasClass('select2-hidden-accessible')) return;
+
+    $el.select2({
+      dropdownParent: window.jQuery('#table-settle-modal'),
+      placeholder: '-- Search existing company or enter new details below --',
+      allowClear: true,
+      width: '100%'
+    });
+    $el.off('change.settleComp').on('change.settleComp', function () {
+      onSettleCompanySearchChange(this.value);
+    });
+    settleCompanySelect2Ready = true;
+  }
+
+  function applySettleCompanyFields(data, lockInputs, lockSearch) {
+    const nameInput = document.getElementById('settle-company-name');
+    const gstinInput = document.getElementById('settle-customer-gstin');
+    const addrInput = document.getElementById('settle-company-address');
+    const searchSel = document.getElementById('settle-company-search');
+    const lockBadge = document.getElementById('settle-company-locked-badge');
+    const clearBtn = document.getElementById('settle-company-clear-btn');
+
+    const compId = data && data.companyId ? String(data.companyId) : '';
+    const compName = (data && data.name) ? String(data.name) : '';
+    const compGstin = (data && data.gstin) ? String(data.gstin) : '';
+    const compAddr = (data && data.address) ? String(data.address) : '';
+
+    if (searchSel) {
+      searchSel.value = compId;
+      searchSel.disabled = Boolean(lockSearch);
+      if (window.jQuery && window.jQuery(searchSel).hasClass('select2-hidden-accessible')) {
+        window.jQuery(searchSel).val(compId).trigger('change.select2');
+        window.jQuery(searchSel).prop('disabled', Boolean(lockSearch));
+      }
+    }
+
+    const baseEditableCls = 'w-full h-9 px-3 text-xs font-medium rounded-lg border border-slate-300 bg-white focus:outline-none focus:border-indigo-500';
+    const lockedCls = 'w-full h-9 px-3 text-xs font-medium rounded-lg border border-slate-200 bg-slate-100 text-slate-600 cursor-not-allowed focus:outline-none';
+
+    if (nameInput) {
+      nameInput.value = compName;
+      nameInput.readOnly = Boolean(lockInputs);
+      nameInput.className = lockInputs ? lockedCls : baseEditableCls;
+    }
+    if (gstinInput) {
+      gstinInput.value = compGstin;
+      gstinInput.readOnly = Boolean(lockInputs);
+      gstinInput.className = (lockInputs ? lockedCls : baseEditableCls) + ' uppercase';
+    }
+    if (addrInput) {
+      addrInput.value = compAddr;
+      addrInput.readOnly = Boolean(lockInputs);
+      addrInput.className = lockInputs ? lockedCls : baseEditableCls;
+    }
+
+    if (lockBadge) {
+      lockBadge.classList.toggle('hidden', !lockInputs);
+    }
+    if (clearBtn) {
+      clearBtn.classList.toggle('hidden', !(lockInputs && !lockSearch));
+    }
+  }
+
+  function onSettleCompanySearchChange(companyId) {
+    const searchSel = document.getElementById('settle-company-search');
+    if (!searchSel) return;
+    if (!companyId) {
+      applySettleCompanyFields({ companyId: '', name: '', gstin: '', address: '' }, false, false);
+      return;
+    }
+    const opt = Array.from(searchSel.options).find(o => String(o.value) === String(companyId));
+    if (!opt) return;
+    applySettleCompanyFields({
+      companyId: String(companyId),
+      name: opt.getAttribute('data-name') || '',
+      gstin: opt.getAttribute('data-gstin') || '',
+      address: opt.getAttribute('data-address') || ''
+    }, true, false);
+  }
+
+  function clearSettleCompanySearch() {
+    applySettleCompanyFields({ companyId: '', name: '', gstin: '', address: '' }, false, false);
+  }
+
+  function refreshSettleCompanyDropdownOptions(companies) {
+    if (!Array.isArray(companies)) return;
+    const searchSel = document.getElementById('settle-company-search');
+    if (searchSel) {
+      searchSel.innerHTML = '<option value="">-- Search existing company or enter new details below --</option>';
+      companies.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = String(c.id);
+        opt.setAttribute('data-name', c.name || '');
+        opt.setAttribute('data-gstin', c.gstin || '');
+        opt.setAttribute('data-address', c.address || '');
+        opt.textContent = c.gstin ? `${c.name} (${c.gstin})` : (c.name || '');
+        searchSel.appendChild(opt);
+      });
+      if (window.jQuery && window.jQuery(searchSel).hasClass('select2-hidden-accessible')) {
+        window.jQuery(searchSel).trigger('change.select2');
+      }
+    }
+    const posCompSel = document.getElementById('pos-company-select');
+    if (posCompSel) {
+      const prevVal = posCompSel.value;
+      const firstOpt = posCompSel.querySelector('option[value=""]')?.outerHTML || '<option value="">-- No Company / Walk-In --</option>';
+      posCompSel.innerHTML = firstOpt;
+      companies.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = String(c.id);
+        opt.setAttribute('data-food-discount', c.food_discount || 'percentage');
+        opt.setAttribute('data-food-value', String(c.food_value || 0));
+        opt.textContent = c.name || '';
+        posCompSel.appendChild(opt);
+      });
+      if (prevVal) posCompSel.value = prevVal;
+    }
   }
 
   function onSettleModeRadioChange() {
@@ -3444,13 +3629,13 @@
     const opt = (sel && sel.selectedIndex >= 0 && roomId) ? sel.options[sel.selectedIndex] : null;
     const roomBlock = document.getElementById('settle-room-block');
     const guestLabel = document.getElementById('settle-guest-label');
-    const gstinInput = document.getElementById('settle-customer-gstin');
 
     if (opt && roomId) {
       const roomNo = opt.getAttribute('data-room') || '';
       const guestName = opt.getAttribute('data-guest') || 'Guest';
       const compId = opt.getAttribute('data-company-id') || '';
       const compName = opt.getAttribute('data-company-name') || '';
+      const compAddress = opt.getAttribute('data-company-address') || '';
       const roomGstin = opt.getAttribute('data-gstin') || '';
       const hasPriv = opt.getAttribute('data-has-privilege') === '1';
       const privNo = opt.getAttribute('data-priv-no') || '';
@@ -3487,7 +3672,13 @@
 
       if (roomBlock) roomBlock.style.display = 'block';
       if (guestLabel) guestLabel.textContent = `Room ${roomNo} - ${guestName}${compName ? ' (' + compName + ')' : ''}`;
-      if (gstinInput) gstinInput.value = roomGstin;
+      const hasRoomCompData = Boolean(compId || compName || roomGstin || compAddress);
+      applySettleCompanyFields({
+        companyId: compId,
+        name: compName,
+        gstin: roomGstin,
+        address: compAddress
+      }, hasRoomCompData, hasRoomCompData);
       syncSettleModeUi(true, roomNo, true);
     } else {
       sess.room_id = null;
@@ -3504,7 +3695,17 @@
       sess._overrideFoodDiscVal = 0;
 
       if (roomBlock) roomBlock.style.display = 'none';
-      if (gstinInput) gstinInput.value = sess._origRoomId ? '' : (sess._origCustomerGstin || '');
+      if (sess._origRoomId) {
+        applySettleCompanyFields({ companyId: '', name: '', gstin: '', address: '' }, false, false);
+      } else {
+        const hasOrigCompData = Boolean(sess._origCompanyId || sess._origCompanyName || sess._origCustomerGstin || sess._origCompanyAddress);
+        applySettleCompanyFields({
+          companyId: sess._origCompanyId || '',
+          name: sess._origCompanyName || '',
+          gstin: sess._origCustomerGstin || '',
+          address: sess._origCompanyAddress || ''
+        }, hasOrigCompData, hasOrigCompData);
+      }
       syncSettleModeUi(false, null, false);
     }
 
@@ -3691,20 +3892,28 @@
         btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Processing Settlement...';
       }
 
-      const gstinVal = document.getElementById('settle-customer-gstin')?.value?.trim();
+      const compNameVal = document.getElementById('settle-company-name')?.value?.trim() || '';
+      const gstinVal = document.getElementById('settle-customer-gstin')?.value?.trim()?.toUpperCase() || '';
+      const compAddrVal = document.getElementById('settle-company-address')?.value?.trim() || '';
+      const searchCompIdVal = document.getElementById('settle-company-search')?.value || '';
       const targetEndpoint = (activeSettleMode === 'room')
         ? `{{ url('pos/rooms') }}/${selectedRoomId}/settle`
         : `{{ url('pos/tables') }}/${selectedTableId}/settle`;
 
       const settleRoomEl = document.getElementById('settle-room-select');
       const useOverride = (activeSettleMode === 'table' && activeSettleSession?._settleRoomTouched);
+      const resolvedCompId = useOverride
+        ? (activeSettleSession._overrideCompanyId || searchCompIdVal || null)
+        : (searchCompIdVal || activeSettleSession?.company_id || document.getElementById('pos-company-select')?.value || null);
       const settlePayload = {
         action: 'settle',
         billing_type: selectedMode,
         customer_gstin: gstinVal || null,
+        company_name: compNameVal || null,
+        company_address: compAddrVal || null,
         has_privilege_card: useOverride ? (activeSettleSession._overrideHasPriv ? 1 : 0) : (document.getElementById('pos-has-privilege')?.checked ? 1 : 0),
         privilege_card_no: useOverride ? (activeSettleSession._overridePrivNo || null) : (document.getElementById('pos-priv-no')?.value?.trim() || null),
-        company_id: useOverride ? (activeSettleSession._overrideCompanyId || null) : (document.getElementById('pos-company-select')?.value || null),
+        company_id: resolvedCompId,
         food_discount_type: useOverride ? (activeSettleSession._overrideFoodDiscType || 'percentage') : (document.getElementById('pos-priv-food-type')?.value || 'percentage'),
         food_discount_value: useOverride ? Number(activeSettleSession._overrideFoodDiscVal || 0) : parseFloat(document.getElementById('pos-priv-food-val')?.value || 0),
         universal_discount_type: document.getElementById('settle-univ-disc-type')?.value || 'percentage',
@@ -3731,6 +3940,9 @@
       }
 
       if (data.success) {
+        if (Array.isArray(data.companies)) {
+          refreshSettleCompanyDropdownOptions(data.companies);
+        }
         closeTableSettleModal();
 
         // Instantly print Single Consolidated Final Guest Bill without preview modal

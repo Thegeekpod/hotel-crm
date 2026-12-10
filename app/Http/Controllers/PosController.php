@@ -134,6 +134,7 @@ class PosController extends Controller
                 'privilege_food_discount_value' => $privFoodVal,
                 'company_id' => $companyId ?: '',
                 'company_name' => $companyObj?->name ?? '',
+                'company_address' => $companyObj?->address ?? ($effectiveBooking?->company_address ?? ($effectiveBooking?->primaryBooking?->company_address ?? '')),
                 'customer_gstin' => $this->resolvePosGstin(null, $companyObj, $effectiveBooking),
             ]);
         }
@@ -1228,7 +1229,9 @@ class PosController extends Controller
             'action' => 'nullable|in:generate_bill,settle',
             'billing_type' => ['nullable', Rule::in($this->allowedBillingTypes())],
             'room_id' => 'nullable|integer|exists:rooms,id',
-            'room_id' => 'nullable|integer|exists:rooms,id',
+            'company_id' => 'nullable|integer|exists:companies,id',
+            'company_name' => 'nullable|string|max:191',
+            'company_address' => 'nullable|string|max:500',
             'customer_gstin' => 'nullable|string|max:30',
             'special_instructions' => 'nullable|string|max:500',
         ]);
@@ -1365,15 +1368,13 @@ class PosController extends Controller
             $reqCompanyId = $request->has('company_id')
                 ? ($request->filled('company_id') ? (int)$request->input('company_id') : null)
                 : ($roomOverridden ? null : ($existingGenBill?->company_id ?: ($allKots->first(fn($k) => !empty($k->company_id))?->company_id)));
-            $companyObj = $reqCompanyId ? \App\Models\Company::find($reqCompanyId) : ($booking?->company ?? $booking?->primaryBooking?->company);
-            $companyId = $companyObj?->id ?? $reqCompanyId;
-            $companyName = $companyObj?->name ?? ($roomOverridden ? null : ($existingGenBill?->company_name ?: ($allKots->first(fn($k) => !empty($k->company_name))?->company_name)));
-
-            $customerGstin = $this->resolvePosGstin(
-                $validated['customer_gstin'] ?? $request->input('customer_gstin'),
-                $companyObj,
+            [$companyObj, $companyId, $companyName, $customerGstin] = $this->resolveOrCreateSettlementCompany(
+                $request,
+                $reqCompanyId,
                 $booking,
-                $roomOverridden ? null : ($existingGenBill ?? $firstKot)
+                $roomOverridden ? null : ($existingGenBill ?? $firstKot),
+                !$roomOverridden ? ($existingGenBill?->company_name ?: ($allKots->first(fn($k) => !empty($k->company_name))?->company_name)) : null,
+                $isGenerateOnly
             );
 
             $subtotal = round($subtotal);
@@ -1650,8 +1651,57 @@ class PosController extends Controller
                 'kots_count' => $allKots->count(),
                 'tableSessions' => $this->buildTableSessionsMap(),
                 'roomSessions' => $this->buildRoomSessionsMap(),
+                'companies' => \App\Models\Company::where('status', 'Active')->orderBy('name')->get(['id', 'name', 'gstin', 'address', 'food_discount', 'food_value']),
             ]);
         });
+    }
+
+    /**
+     * Resolve an existing Company/GST record or auto-create a new Company during settlement when new details are entered.
+     */
+    private function resolveOrCreateSettlementCompany(
+        Request $request,
+        ?int $reqCompanyId,
+        ?Booking $booking,
+        ?PosOrder $fallbackOrder = null,
+        ?string $fallbackCompanyName = null,
+        bool $isGenerateOnly = false
+    ): array {
+        $companyObj = $reqCompanyId
+            ? \App\Models\Company::find($reqCompanyId)
+            : ($booking?->company ?? $booking?->primaryBooking?->company);
+
+        $inpName = trim((string) $request->input('company_name', ''));
+        $inpGstin = strtoupper(trim((string) $request->input('customer_gstin', '')));
+        $inpAddress = trim((string) $request->input('company_address', ''));
+
+        if (!$companyObj && ($inpName !== '' || $inpGstin !== '')) {
+            if ($inpGstin !== '') {
+                $companyObj = \App\Models\Company::whereRaw('UPPER(gstin) = ?', [$inpGstin])->first();
+            }
+            if (!$companyObj && $inpName !== '') {
+                $companyObj = \App\Models\Company::whereRaw('LOWER(name) = ?', [strtolower($inpName)])->first();
+            }
+            if (!$companyObj && $inpName !== '' && !$isGenerateOnly) {
+                $companyObj = \App\Models\Company::create([
+                    'name' => $inpName,
+                    'gstin' => $inpGstin !== '' ? $inpGstin : null,
+                    'address' => $inpAddress !== '' ? $inpAddress : null,
+                    'status' => 'Active',
+                ]);
+            }
+        }
+
+        $companyId = $companyObj?->id ?? $reqCompanyId;
+        $companyName = $companyObj?->name ?? ($inpName !== '' ? $inpName : ($fallbackCompanyName ?: ($booking?->company_name ?: $booking?->primaryBooking?->company_name)));
+        $customerGstin = $this->resolvePosGstin(
+            $inpGstin !== '' ? $inpGstin : null,
+            $companyObj,
+            $booking,
+            $fallbackOrder
+        );
+
+        return [$companyObj, $companyId, $companyName, $customerGstin];
     }
 
     /**
@@ -2007,7 +2057,8 @@ class PosController extends Controller
                     'room_number' => $firstKot->room_number,
                     'booking_id' => $firstKot->booking_id,
                     'company_id' => $compObj?->id ?? $compId,
-                    'company_name' => $compObj?->name ?? ($genBill?->company_name ?: null),
+                    'company_name' => $compObj?->name ?? ($genBill?->company_name ?: ($booking?->company_name ?: $booking?->primaryBooking?->company_name)),
+                    'company_address' => $compObj?->address ?? ($booking?->company_address ?? $booking?->primaryBooking?->company_address ?? ''),
                     'customer_name' => $firstKot->customer_name,
                     'customer_phone' => $firstKot->customer_phone,
                     'customer_gstin' => $resolvedGstin,
@@ -2170,7 +2221,8 @@ class PosController extends Controller
                 'room_number' => $firstKot->room_number ?: ($firstKot->room?->room_number ?? ''),
                 'booking_id' => $firstKot->booking_id,
                 'company_id' => $compObj?->id ?? $compId,
-                'company_name' => $compObj?->name ?? ($genBill?->company_name ?: null),
+                'company_name' => $compObj?->name ?? ($genBill?->company_name ?: ($booking?->company_name ?: $booking?->primaryBooking?->company_name)),
+                'company_address' => $compObj?->address ?? ($booking?->company_address ?? $booking?->primaryBooking?->company_address ?? ''),
                 'customer_name' => $firstKot->customer_name,
                 'customer_phone' => $firstKot->customer_phone,
                 'customer_gstin' => $resolvedGstin,
@@ -2237,7 +2289,9 @@ class PosController extends Controller
             'action' => 'nullable|in:generate_bill,settle',
             'billing_type' => ['nullable', Rule::in($this->allowedBillingTypes())],
             'room_id' => 'nullable|integer|exists:rooms,id',
-            'room_id' => 'nullable|integer|exists:rooms,id',
+            'company_id' => 'nullable|integer|exists:companies,id',
+            'company_name' => 'nullable|string|max:191',
+            'company_address' => 'nullable|string|max:500',
             'customer_gstin' => 'nullable|string|max:30',
             'special_instructions' => 'nullable|string|max:500',
         ]);
@@ -2290,15 +2344,13 @@ class PosController extends Controller
             $reqCompanyId = $request->input('company_id')
                 ? (int)$request->input('company_id')
                 : ($existingGenBill?->company_id ?: ($allKots->first(fn($k) => !empty($k->company_id))?->company_id));
-            $companyObj = $reqCompanyId ? \App\Models\Company::find($reqCompanyId) : ($booking?->company ?? $booking?->primaryBooking?->company);
-            $companyId = $companyObj?->id ?? $reqCompanyId;
-            $companyName = $companyObj?->name ?? ($existingGenBill?->company_name ?: ($allKots->first(fn($k) => !empty($k->company_name))?->company_name));
-
-            $customerGstin = $this->resolvePosGstin(
-                $validated['customer_gstin'] ?? $request->input('customer_gstin'),
-                $companyObj,
+            [$companyObj, $companyId, $companyName, $customerGstin] = $this->resolveOrCreateSettlementCompany(
+                $request,
+                $reqCompanyId,
                 $booking,
-                $existingGenBill ?? $firstKot
+                $existingGenBill ?? $firstKot,
+                $existingGenBill?->company_name ?: ($allKots->first(fn($k) => !empty($k->company_name))?->company_name),
+                $isGenerateOnly
             );
 
             $consolidatedMap = [];
@@ -2588,6 +2640,7 @@ class PosController extends Controller
                 'kots_count' => $allKots->count(),
                 'roomSessions' => $this->buildRoomSessionsMap(),
                 'tableSessions' => $this->buildTableSessionsMap(),
+                'companies' => \App\Models\Company::where('status', 'Active')->orderBy('name')->get(['id', 'name', 'gstin', 'address', 'food_discount', 'food_value']),
             ]);
         });
     }

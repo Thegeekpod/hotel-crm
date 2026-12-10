@@ -1055,7 +1055,7 @@
     if (mode === 'guest') {
       printHtml = `${tGuest.outerHTML}${pageBreak}${tGuest.outerHTML}`;
     } else if (mode === 'kitchen') {
-      printHtml = `${tKitchen.outerHTML}${pageBreak}${tKitchen.outerHTML}`;
+      printHtml = tKitchen.outerHTML;
     } else {
       printHtml = `
         ${tGuest.outerHTML}
@@ -1081,9 +1081,9 @@
     doc.write('<!DOCTYPE html><html><' + 'head><title>Kitchen Order Ticket</title><style>');
     doc.write(`
       @page { size: 80mm auto; margin: 2mm; }
-      body { font-family: Arial, Helvetica, sans-serif; padding: 2mm; font-size: 11px; color: #000; margin: 0; background: #fff; }
+      body { font-family: Arial, Helvetica, sans-serif; padding: 2mm 0; font-size: 11px; color: #000; margin: 0; background: #fff; }
       * { color: #000 !important; background: transparent !important; border-color: #000 !important; box-sizing: border-box; }
-      .kot-ticket-slip { width: 100%; max-width: 310px; margin: 0 auto; page-break-inside: avoid; border: none !important; padding: 0 !important; }
+      .kot-ticket-slip { width: 100%; max-width: 310px; margin: 0 auto; page-break-inside: avoid; border: none !important; padding: 0 8px !important; }
       h3 { text-align: center; margin: 0 0 2px; font-size: 13.5px; font-weight: 700; text-transform: uppercase; }
       .divider-line { border-bottom: 1px dashed #000; margin: 5px 0; }
       table { width: 100%; border-collapse: collapse; margin: 4px 0; font-size: 11px; }

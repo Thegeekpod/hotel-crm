@@ -689,14 +689,13 @@
     if (!roomSelect || !currentAssignData) return;
 
     roomSelect.innerHTML = '<option value="">-- Choose Vacant Room --</option>';
-    const takenByExtras = getAllottedNewRoomIds('primary');
     const prevSelectedVal = roomSelect.dataset.pendingVal || (currentAssignData.current_room_id ? String(currentAssignData.current_room_id) : '');
-    let rooms = (currentAssignData.available_rooms || []).filter(r => !takenByExtras.has(String(r.id)));
+    let rooms = (currentAssignData.available_rooms || []).slice();
     if (categoryId) {
       rooms = rooms.filter(r => String(r.category_id) === String(categoryId));
     }
 
-    if (currentAssignData.current_room_id && !takenByExtras.has(String(currentAssignData.current_room_id)) && (!categoryId || String(currentAssignData.current_category_id) === String(categoryId))) {
+    if (currentAssignData.current_room_id && (!categoryId || String(currentAssignData.current_category_id) === String(categoryId))) {
       const exists = rooms.some(r => String(r.id) === String(currentAssignData.current_room_id));
       if (!exists && currentAssignData.current_room_number) {
         const curOpt = document.createElement('option');
@@ -723,7 +722,7 @@
       if (countBadge) countBadge.textContent = '0 Available';
     }
 
-    if (prevSelectedVal && !takenByExtras.has(prevSelectedVal) && Array.from(roomSelect.options).some(o => String(o.value) === prevSelectedVal)) {
+    if (prevSelectedVal && Array.from(roomSelect.options).some(o => String(o.value) === prevSelectedVal)) {
       roomSelect.value = prevSelectedVal;
     }
     delete roomSelect.dataset.pendingVal;
@@ -794,9 +793,10 @@
   }
 
   function buildExtraRoomOptionsHtml(takenSet, selectedVal = '') {
-    const rooms = (currentAssignData?.available_rooms || []).filter(r => !takenSet.has(String(r.id)));
+    // Show all vacant/group-available rooms so multiple guests can also share any selected room
+    const rooms = currentAssignData?.available_rooms || [];
     if (rooms.length === 0) {
-      return '<option value="">No other vacant rooms available</option>';
+      return '<option value="">No vacant rooms available</option>';
     }
     return '<option value="">-- Choose Extra Vacant Room --</option>' + rooms.map(r => {
       const sel = String(r.id) === String(selectedVal) ? ' selected' : '';
@@ -805,25 +805,13 @@
   }
 
   function refreshAllAssignRoomDropdowns(changedSource = null) {
-    // 1. Rebuild each extra guest's room dropdown excluding Primary & all OTHER extra new_room rows
     document.querySelectorAll('#assign-extra-guests-list .assign-extra-guest-row').forEach(row => {
       const sel = row.querySelector('.eg-room-select');
       if (!sel) return;
       const prevVal = sel.value ? String(sel.value) : '';
-      const taken = getAllottedNewRoomIds(row);
-      const validVal = (prevVal && !taken.has(prevVal)) ? prevVal : '';
-      sel.innerHTML = buildExtraRoomOptionsHtml(taken, validVal);
-      sel.value = validVal;
+      sel.innerHTML = buildExtraRoomOptionsHtml(new Set(), prevVal);
+      sel.value = prevVal;
     });
-
-    // 2. Also refresh Primary room dropdown (if change came from an extra guest row) so Primary cannot overlap
-    if (changedSource !== 'primary') {
-      const pSel = document.getElementById('assign-room-select');
-      if (pSel) {
-        pSel.dataset.pendingVal = pSel.value || '';
-        renderAssignRoomOptions(document.getElementById('assign-category-select')?.value || '');
-      }
-    }
   }
 
   function validateAssignRoomsQuota() {
@@ -1343,9 +1331,6 @@
     const additionalGuests = [];
     let missingNameError = false;
     let missingExtraRoomError = null;
-    let duplicateRoomError = null;
-    const usedNewRoomsCheck = new Set();
-    if (roomId) usedNewRoomsCheck.add(String(roomId));
 
     document.querySelectorAll('#assign-extra-guests-list .assign-extra-guest-row').forEach((row, idx) => {
       const gName = row.querySelector('.eg-name')?.value?.trim() || '';
@@ -1357,16 +1342,9 @@
       const rId = rMode === 'new_room' ? (row.querySelector('.eg-room-select')?.value || null) : null;
       const rRate = rMode === 'new_room' ? (parseFloat(row.querySelector('.eg-room-rate')?.value) || 0) : 0;
 
-      if (rMode === 'new_room') {
-        if (!rId) {
-          missingExtraRoomError = gName || `Guest #${idx + 2}`;
-          return;
-        }
-        if (usedNewRoomsCheck.has(String(rId))) {
-          duplicateRoomError = gName || `Guest #${idx + 2}`;
-          return;
-        }
-        usedNewRoomsCheck.add(String(rId));
+      if (rMode === 'new_room' && !rId) {
+        missingExtraRoomError = gName || `Guest #${idx + 2}`;
+        return;
       }
 
       additionalGuests.push({
@@ -1386,10 +1364,6 @@
     }
     if (missingExtraRoomError) {
       Swal.fire({ icon: 'warning', title: 'Extra Room Required', text: `Please choose an available room for ${missingExtraRoomError}, or select "Share Primary Room".` });
-      return;
-    }
-    if (duplicateRoomError) {
-      Swal.fire({ icon: 'error', title: 'Duplicate Room Selected', text: `${duplicateRoomError} cannot use a room already allotted to another guest! Choose a different vacant room or "Share Primary Room".` });
       return;
     }
 

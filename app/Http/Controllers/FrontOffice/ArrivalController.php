@@ -670,23 +670,9 @@ class ArrivalController extends Controller
             ->unique()
             ->all();
 
-        // Also exclude other rooms already taken under the same reservation
-        $sameResRooms = Booking::where(function ($q) use ($masterBooking) {
-                $q->where('id', $masterBooking->id)
-                  ->orWhere('primary_booking_id', $masterBooking->id)
-                  ->orWhere('reserve_id', $masterBooking->reserve_id);
-            })
-            ->where('id', '!=', $booking->id)
-            ->whereNotNull('room_id')
-            ->pluck('room_id')
-            ->filter()
-            ->all();
-
-        $excludedRoomIds = array_unique(array_merge($conflictingRoomIds, $sameResRooms));
-
         $rooms = Room::with(['categoryRelation', 'floorRelation', 'beddingConfigRelation'])
             ->where('status', 'Active')
-            ->whereNotIn('id', $excludedRoomIds)
+            ->whereNotIn('id', $conflictingRoomIds)
             ->orderByRaw('CAST(room_number AS UNSIGNED) ASC, room_number ASC')
             ->get()
             ->map(function ($r) {
@@ -948,11 +934,7 @@ class ArrivalController extends Controller
 
         $extraGuestsInput = is_array($request->input('additional_guests')) ? $request->input('additional_guests') : [];
 
-        // Validate any extra new rooms chosen for additional guests (no duplicates with primary, existing siblings, or other extra rooms)
-        $seenNewRoomIds = [];
-        if ($room) {
-            $seenNewRoomIds[(int)$room->id] = $room->room_number;
-        }
+        // Collect existing sibling bookings in the same reservation (to avoid double room-rate billing when sharing)
         $existingSiblingRooms = Booking::with('room')
             ->where(function ($q) use ($masterBooking) {
                 $q->where('id', $masterBooking->id)
@@ -962,11 +944,7 @@ class ArrivalController extends Controller
             ->whereNotIn('status', ['Cancelled', 'No Show'])
             ->whereNotNull('room_id')
             ->get();
-        foreach ($existingSiblingRooms as $sibB) {
-            if ($sibB->room_id && $sibB->room) {
-                $seenNewRoomIds[(int)$sibB->room_id] = $sibB->room->room_number;
-            }
-        }
+
         $extraNewRoomIds = collect();
         foreach ($extraGuestsInput as $exRow) {
             if (($exRow['room_mode'] ?? 'same_room') !== 'new_room') {
@@ -980,16 +958,10 @@ class ArrivalController extends Controller
                 ], 422);
             }
             $exRid = (int)$exRow['room_id'];
-            $exRoom = Room::findOrFail($exRid);
-            if (isset($seenNewRoomIds[$exRid])) {
-                return response()->json([
-                    'success' => false,
-                    'message' => "Room #{$exRoom->room_number} is already allotted to another guest! Please choose a different vacant room or select 'Share Primary Room'.",
-                ], 422);
-            }
-            $seenNewRoomIds[$exRid] = $exRoom->room_number;
+            Room::findOrFail($exRid);
             $extraNewRoomIds->push($exRid);
         }
+        $extraNewRoomIds = $extraNewRoomIds->unique()->values();
 
         foreach ($extraNewRoomIds as $exRid) {
             $exRoom = Room::findOrFail($exRid);
@@ -1304,11 +1276,16 @@ class ArrivalController extends Controller
                 }
             }
 
-            // Create additional guests (same room or extra new rooms) submitted from Assign Room page
+            // Create additional guests (same room or shared/extra rooms) submitted from Assign Room page
             $extraRoomObjects = [];
             $seenNewRoomCharges = [];
             if ($room) {
                 $seenNewRoomCharges[(int)$room->id] = true;
+            }
+            foreach ($existingSiblingRooms as $sibB) {
+                if ($sibB->room_id && (float)$sibB->room_rate > 0) {
+                    $seenNewRoomCharges[(int)$sibB->room_id] = true;
+                }
             }
             $folioNoForExtras = $masterBooking->settle_number ?: ($booking->settle_number ?: Booking::generateSettleNumber($room?->room_number ?? '100'));
 

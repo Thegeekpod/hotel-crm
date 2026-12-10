@@ -20,7 +20,7 @@
         <span id="kot-guest-order-num"><strong>Bill No. : --</strong></span>
         <span id="kot-guest-time">Date: --</span>
       </div>
-      <div><strong>Table \ Room :</strong> <span id="kot-guest-dest">--</span></div>
+      <div><strong id="kot-guest-dest-label">Table \ Room :</strong> <span id="kot-guest-dest">--</span></div>
       <div><strong>Guest Name :</strong> <span id="kot-guest-name">Guest</span></div>
       <div id="row-kot-guest-privilege" style="display:none;"><strong>Privilege Card :</strong> <span id="kot-guest-privilege" class="font-mono font-bold">--</span></div>
       <div id="row-kot-guest-company" style="display:none;"><strong>Company :</strong> <span id="kot-guest-company" class="font-bold">--</span></div>
@@ -132,7 +132,7 @@
         <span id="kot-kitchen-order-num"><strong>KOT: --</strong></span>
         <span id="kot-kitchen-time">Time: --:--</span>
       </div>
-      <div><strong>Table \ Room :</strong> <span id="kot-kitchen-dest" class="font-bold">--</span></div>
+      <div><strong id="kot-kitchen-dest-label">Table \ Room :</strong> <span id="kot-kitchen-dest" class="font-bold">--</span></div>
       <div><strong>Guest :</strong> <span id="kot-kitchen-name">--</span></div>
     </div>
 

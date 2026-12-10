@@ -5115,12 +5115,19 @@
     const pad2 = n => String(n).padStart(2, '0');
     const dateTimeStr = `${pad2(createdAt.getDate())}-${pad2(createdAt.getMonth() + 1)}-${createdAt.getFullYear()} ${createdAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
 
+    let destLabel = 'Table \\ Room :';
     let dest = order.order_type;
     if (order.order_type === 'Takeaway' && !order.table_id && !order.room_id && !order.room_number) {
       const rawTbl = String(order.table_number || '').trim();
       const rawNote = String(order.takeaway_note || '').trim()
         || (/^Takeaway:\s*/i.test(rawTbl) ? rawTbl.replace(/^Takeaway:\s*/i, '').trim() : '');
-      dest = rawNote ? `Takeaway (${rawNote})` : 'Takeaway / Walk-in Note';
+      if (rawNote) {
+        destLabel = 'Note :';
+        dest = rawNote;
+      } else {
+        destLabel = 'Takeaway / Walk-in Note';
+        dest = '';
+      }
     } else if (order.table_number) {
       dest = order.table_number;
       if (order.room_number) {
@@ -5129,7 +5136,8 @@
     } else if (order.room_number) {
       dest = `Room ${order.room_number}`;
     } else if (order.takeaway_note) {
-      dest = `Takeaway (${order.takeaway_note})`;
+      destLabel = 'Note :';
+      dest = order.takeaway_note;
     }
 
     const guestName = order.customer_name || 'Guest';
@@ -5185,6 +5193,8 @@
     // Populate Guest Ticket
     document.getElementById('kot-guest-order-num').innerHTML = `<strong>${isKot ? 'KOT' : 'BILL'}: ${order.order_number}</strong>`;
     document.getElementById('kot-guest-time').textContent = `Date: ${dateTimeStr}`;
+    const guestDestLblEl = document.getElementById('kot-guest-dest-label');
+    if (guestDestLblEl) guestDestLblEl.textContent = destLabel;
     document.getElementById('kot-guest-dest').textContent = dest;
     document.getElementById('kot-guest-name').textContent = guestName;
     const guestBillingEl = document.getElementById('kot-guest-billing');
@@ -5345,6 +5355,8 @@
     // Populate Kitchen Ticket (Only quantities, no amount)
     document.getElementById('kot-kitchen-order-num').innerHTML = `<strong>${isKot ? 'KOT' : 'BILL'}: ${order.order_number}</strong>`;
     document.getElementById('kot-kitchen-time').textContent = `Date: ${dateTimeStr}`;
+    const kitchenDestLblEl = document.getElementById('kot-kitchen-dest-label');
+    if (kitchenDestLblEl) kitchenDestLblEl.textContent = destLabel;
     document.getElementById('kot-kitchen-dest').textContent = dest;
     document.getElementById('kot-kitchen-name').textContent = guestName;
     const kbBillingEl = document.getElementById('kot-kitchen-billing');

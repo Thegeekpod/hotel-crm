@@ -47,11 +47,16 @@
       </label>
 
       <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-[11px] text-amber-900 leading-relaxed">
-        <strong>Windows Counter Setup (One Time):</strong>
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <strong>Remove QZ Popup Permanently:</strong>
+          <a href="{{ route('pos.qz.certificate', ['download' => 1]) }}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[10.5px] no-underline">
+            <i class="fa-solid fa-certificate text-[9px]"></i> Download .crt
+          </a>
+        </div>
         <ol class="list-decimal pl-4 mt-1 space-y-0.5 mb-0">
-          <li>Install &amp; keep <strong>QZ Tray</strong> running in Windows system tray (<a href="https://qz.io/download/" target="_blank" rel="noopener" class="text-indigo-700 font-bold underline">qz.io/download</a>).</li>
-          <li>On the first popup, tick <strong>Remember this decision</strong> &rarr; click <strong>Allow</strong>.</li>
-          <li>If disconnected, POS automatically falls back to normal browser print.</li>
+          <li>This site now signs requests with <strong>Hotel Sagar Sonnet POS</strong> certificate.</li>
+          <li><strong>Quickest:</strong> Tick <strong>Remember this decision</strong> &rarr; click <strong>Allow</strong> once (never repeats).</li>
+          <li><strong>Zero-Popup Whitelist:</strong> Click <strong>Download .crt</strong> above, then open Windows tray <strong>QZ Tray &rarr; Advanced &rarr; Site Manager &rarr; +</strong> and add that <code>.crt</code> file.</li>
         </ol>
       </div>
     </div>
@@ -72,5 +77,12 @@
   </div>
 </div>
 
+<script>
+  window.POS_QZ_CONFIG = {
+    certificateUrl: @json(route('pos.qz.certificate')),
+    signUrl: @json(route('pos.qz.sign')),
+    csrfToken: @json(csrf_token())
+  };
+</script>
 <script src="{{ asset('js/qz-tray.js') }}"></script>
 <script src="{{ asset('js/pos-qz-printer.js') }}"></script>

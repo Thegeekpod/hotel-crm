@@ -4384,4 +4384,101 @@ class PosController extends Controller
             ]);
         });
     }
+
+    /**
+     * Ensure a 2048-bit RSA keypair and self-signed X.509 certificate exist for QZ Tray signing.
+     *
+     * @return array{cert: string, key: string}
+     */
+    private function ensureQzKeyPair(): array
+    {
+        $dir = storage_path('app/qz');
+        $certPath = $dir . DIRECTORY_SEPARATOR . 'qz-public.crt';
+        $keyPath = $dir . DIRECTORY_SEPARATOR . 'qz-private.key';
+
+        if (is_file($certPath) && is_file($keyPath)) {
+            $cert = @file_get_contents($certPath);
+            $key = @file_get_contents($keyPath);
+            if ($cert && $key) {
+                return ['cert' => $cert, 'key' => $key];
+            }
+        }
+
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0755, true);
+        }
+
+        $privKey = @openssl_pkey_new([
+            'private_key_bits' => 2048,
+            'private_key_type' => OPENSSL_KEYTYPE_RSA,
+        ]);
+        if (!$privKey) {
+            throw new \RuntimeException('Failed to generate QZ RSA private key.');
+        }
+
+        $dn = [
+            'countryName' => 'IN',
+            'stateOrProvinceName' => 'West Bengal',
+            'localityName' => 'Haldia',
+            'organizationName' => 'Hotel Sagar Sonnet',
+            'organizationalUnitName' => 'POS Terminal',
+            'commonName' => 'Hotel Sagar Sonnet POS',
+        ];
+        $csr = @openssl_csr_new($dn, $privKey, ['digest_alg' => 'sha512']);
+        $x509 = $csr ? @openssl_csr_sign($csr, null, $privKey, 3650, ['digest_alg' => 'sha512'], random_int(100000, 999999999)) : false;
+        if (!$x509) {
+            throw new \RuntimeException('Failed to sign QZ X.509 certificate.');
+        }
+
+        $certOut = '';
+        $keyOut = '';
+        @openssl_x509_export($x509, $certOut);
+        @openssl_pkey_export($privKey, $keyOut);
+
+        file_put_contents($certPath, $certOut);
+        file_put_contents($keyPath, $keyOut);
+        @chmod($keyPath, 0600);
+
+        return ['cert' => $certOut, 'key' => $keyOut];
+    }
+
+    /**
+     * Serve the public X.509 certificate for QZ Tray (or download for Site Manager whitelist).
+     */
+    public function qzCertificate(Request $request)
+    {
+        $pair = $this->ensureQzKeyPair();
+        $headers = ['Content-Type' => 'text/plain; charset=UTF-8'];
+        if ($request->boolean('download')) {
+            $headers['Content-Disposition'] = 'attachment; filename="hotel-crm-qz-certificate.crt"';
+        }
+        return response($pair['cert'], 200, $headers);
+    }
+
+    /**
+     * Sign QZ Tray request payload using RSA-SHA512 so QZ Tray recognizes the site as signed & rememberable.
+     */
+    public function qzSign(Request $request)
+    {
+        $toSign = $request->input('request');
+        if ($toSign === null || $toSign === '') {
+            $toSign = $request->getContent();
+        }
+        if (!is_string($toSign) || $toSign === '') {
+            return response('Missing sign payload', 422)->header('Content-Type', 'text/plain');
+        }
+
+        $pair = $this->ensureQzKeyPair();
+        $privateKey = @openssl_pkey_get_private($pair['key']);
+        if (!$privateKey) {
+            return response('Invalid QZ private key', 500)->header('Content-Type', 'text/plain');
+        }
+
+        $signature = '';
+        if (!@openssl_sign($toSign, $signature, $privateKey, OPENSSL_ALGO_SHA512)) {
+            return response('Failed to sign QZ request', 500)->header('Content-Type', 'text/plain');
+        }
+
+        return response(base64_encode($signature), 200)->header('Content-Type', 'text/plain');
+    }
 }

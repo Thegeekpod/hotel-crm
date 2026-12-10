@@ -10,6 +10,7 @@
   const STORAGE_ENABLED_KEY = 'pos_qz_direct_enabled';
 
   let securityConfigured = false;
+  let cachedCertPem = null;
   let connectPromise = null;
   let lastPrinters = [];
   let lastStatus = 'idle'; // idle | connecting | connected | disconnected | error
@@ -17,18 +18,68 @@
 
   function configureSecurity() {
     if (securityConfigured || typeof qz === 'undefined') return;
+    const cfg = window.POS_QZ_CONFIG || {};
     try {
-      qz.security.setCertificatePromise(function (resolve) {
-        resolve();
+      qz.security.setCertificatePromise(function (resolve, reject) {
+        if (cachedCertPem) {
+          resolve(cachedCertPem);
+          return;
+        }
+        if (!cfg.certificateUrl) {
+          resolve();
+          return;
+        }
+        fetch(cfg.certificateUrl, {
+          credentials: 'same-origin',
+          cache: 'no-store',
+          headers: { 'Accept': 'text/plain' }
+        })
+          .then((res) => {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.text();
+          })
+          .then((pem) => {
+            cachedCertPem = pem;
+            resolve(pem);
+          })
+          .catch((err) => {
+            console.warn('QZ certificate fetch failed:', err);
+            reject(err);
+          });
       });
+
       if (typeof qz.security.setSignatureAlgorithm === 'function') {
         qz.security.setSignatureAlgorithm('SHA512');
       }
-      qz.security.setSignaturePromise(function () {
-        return function (resolve) {
-          resolve();
+
+      qz.security.setSignaturePromise(function (toSign) {
+        return function (resolve, reject) {
+          if (!cfg.signUrl) {
+            resolve();
+            return;
+          }
+          fetch(cfg.signUrl, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRF-TOKEN': cfg.csrfToken || '',
+              'Accept': 'text/plain'
+            },
+            body: JSON.stringify({ request: toSign })
+          })
+            .then((res) => {
+              if (!res.ok) throw new Error('Sign HTTP ' + res.status);
+              return res.text();
+            })
+            .then(resolve)
+            .catch((err) => {
+              console.warn('QZ signature failed:', err);
+              reject(err);
+            });
         };
       });
+
       securityConfigured = true;
     } catch (e) {
       console.warn('QZ security setup note:', e);
@@ -174,6 +225,11 @@
 
   async function resolvePrinter(forceRefreshList = false) {
     await ensureConnected();
+
+    const savedBefore = getSavedPrinter();
+    if (!forceRefreshList && savedBefore) {
+      return savedBefore;
+    }
 
     let printers = lastPrinters;
     if (forceRefreshList || !Array.isArray(printers) || printers.length === 0) {
@@ -424,7 +480,11 @@
       return;
     }
     try {
-      await resolvePrinter(true);
+      if (getSavedPrinter()) {
+        await ensureConnected();
+      } else {
+        await resolvePrinter(true);
+      }
     } catch (_) {
       // Quietly stay in disconnected state if QZ Tray isn't running on current device
     }

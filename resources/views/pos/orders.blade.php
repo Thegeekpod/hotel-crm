@@ -27,13 +27,7 @@
         </div>
 
         <div class="flex items-center gap-2 flex-wrap">
-          <button type="button" data-pos-qz-badge onclick="PosQzPrinter.openSetupModal()" title="QZ Tray Direct Printer Settings"
-                  data-class-on="inline-flex items-center gap-1.5 h-9 px-3 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 rounded-xl transition-all shadow-xs cursor-pointer"
-                  data-class-warn="inline-flex items-center gap-1.5 h-9 px-3 text-xs font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200/80 rounded-xl transition-all shadow-xs cursor-pointer"
-                  data-class-off="inline-flex items-center gap-1.5 h-9 px-3 text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-xl transition-all shadow-xs cursor-pointer"
-                  class="inline-flex items-center gap-1.5 h-9 px-3 text-xs font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200/80 rounded-xl transition-all shadow-xs cursor-pointer">
-            <i class="fa-solid fa-print"></i> QZ Setup
-          </button>
+          
           <button type="button" class="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 rounded-xl transition-all shadow-xs cursor-pointer" onclick="exportKotHistoryExcel()">
             <i class="fa-solid fa-file-excel text-emerald-600"></i> Export Excel
           </button>
@@ -501,7 +495,6 @@
     </form>
   </div>
 </div>
-@include('pos.includes.qz-printer-modal')
 @endsection
 
 @push('scripts')
@@ -1075,6 +1068,12 @@
     const tKitchen = document.getElementById('kot-ticket-kitchen');
     if (!tGuest || !tKitchen) return;
 
+    if (window.__posPrintTimer) {
+      clearTimeout(window.__posPrintTimer);
+      window.__posPrintTimer = null;
+    }
+    document.querySelectorAll('iframe.pos-kot-print-frame, #kot-print-frame').forEach(el => el.remove());
+
     const isKotOrder = activeKotOrder && (activeKotOrder.is_kot === true || activeKotOrder.is_kot === 1);
     let jobs = [];
     if (mode === 'kitchen' || isKotOrder) {
@@ -1107,8 +1106,53 @@
       .page-break { display: block; page-break-after: always !important; break-after: page !important; height: 0; margin: 0; padding: 0; border: none; }
     `;
 
-    const orderNum = activeKotOrder?.order_number || activeKotOrder?.kot_number || 'POS';
-    window.PosQzPrinter.printThermalJobs(jobs, thermalCss, `POS ${isKotOrder ? 'KOT' : 'Bill'} #${orderNum}`);
+    const printRunId = Date.now();
+    const runJob = (idx) => {
+      if (idx >= jobs.length) return;
+
+      const iframe = document.createElement('iframe');
+      iframe.id = `kot-print-frame-${printRunId}-${idx}`;
+      iframe.className = 'pos-kot-print-frame';
+      iframe.style.position = 'fixed';
+      iframe.style.right = '0';
+      iframe.style.bottom = '0';
+      iframe.style.width = '0';
+      iframe.style.height = '0';
+      iframe.style.border = '0';
+      document.body.appendChild(iframe);
+
+      const doc = iframe.contentWindow.document;
+      doc.open();
+      doc.write('<!DOCTYPE html><html><' + 'head><title>Thermal Ticket Copy ' + (idx + 1) + '</title><style>');
+      doc.write(thermalCss);
+      doc.write('</' + 'style></' + 'head><' + 'body>');
+      doc.write(jobs[idx]);
+      doc.write('<div style="height:6mm;"></div></' + 'body></' + 'html>');
+      doc.close();
+
+      let advanced = false;
+      const triggerNext = () => {
+        if (advanced) return;
+        advanced = true;
+        try { if (iframe.contentWindow) iframe.contentWindow.onafterprint = null; } catch (_) {}
+        setTimeout(() => { try { iframe.remove(); } catch (_) {} }, 300);
+        if (idx + 1 < jobs.length) {
+          // Wait 2.2s between separate single-copy jobs so thermal printer finishes & cuts Copy 1 before Copy 2 starts
+          window.__posPrintTimer = setTimeout(() => runJob(idx + 1), 2200);
+        }
+      };
+      try {
+        iframe.contentWindow.onafterprint = triggerNext;
+      } catch (_) {}
+
+      setTimeout(() => {
+        if (!iframe.contentWindow) return;
+        iframe.contentWindow.focus();
+        iframe.contentWindow.print();
+      }, 280);
+    };
+
+    runJob(0);
   }
 
   // 3. Switch KOT / RMF-RF Tab while keeping all upper filters

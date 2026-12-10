@@ -39,8 +39,4 @@ Route::prefix('pos')->name('pos.')->middleware('section:pos')->group(function ()
     Route::post('/items', [PosController::class, 'storeItem'])->name('items.store');
     Route::put('/items/{item}', [PosController::class, 'updateItem'])->name('items.update');
     Route::delete('/items/{item}', [PosController::class, 'deleteItem'])->name('items.destroy');
-
-    // QZ Tray X.509 Certificate & RSA-SHA512 Signing (eliminates recurring untrusted/anonymous popups)
-    Route::get('/qz/certificate', [PosController::class, 'qzCertificate'])->name('qz.certificate');
-    Route::post('/qz/sign', [PosController::class, 'qzSign'])->name('qz.sign');
 });

@@ -127,10 +127,6 @@
         <a href="{{ route('pos.orders.index') }}" class="bg-indigo-600 hover:bg-indigo-500 text-white font-sans font-bold px-2.5 py-1 rounded-md text-[10.5px] inline-flex items-center gap-1 transition-colors no-underline">
           <i class="fa-solid fa-clock-rotate-left text-[10px]"></i> Bills / KOTs
         </a>
-        <button type="button" data-pos-qz-badge onclick="PosQzPrinter.openSetupModal()" title="QZ Tray Direct Printer Settings"
-                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10.5px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30 cursor-pointer transition-colors font-sans">
-          <i class="fa-solid fa-print text-[10px]"></i> QZ Setup
-        </button>
       </div>
     </div>
 
@@ -1445,7 +1441,6 @@
   </div>
 </div>
 
-@include('pos.includes.qz-printer-modal')
 @endsection
 
 @push('scripts')
@@ -3367,7 +3362,7 @@
   }
 
   function isAnyPosModalOpen() {
-    const ids = ['kot-modal', 'table-settle-modal', 'running-kots-modal', 'shift-table-modal', 'edit-kot-modal', 'table-manage-modal', 'pos-qz-setup-modal'];
+    const ids = ['kot-modal', 'table-settle-modal', 'running-kots-modal', 'shift-table-modal', 'edit-kot-modal', 'table-manage-modal'];
     return ids.some(id => {
       const el = document.getElementById(id);
       if (!el) return false;
@@ -3377,8 +3372,6 @@
 
   document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
-      const qzModal = document.getElementById('pos-qz-setup-modal');
-      if (qzModal && qzModal.style.display === 'flex' && typeof PosQzPrinter !== 'undefined') { PosQzPrinter.closeSetupModal(); return; }
       const kotModal = document.getElementById('kot-modal');
       if (kotModal && !kotModal.classList.contains('hidden')) { closeKotModal(); return; }
       const settleModal = document.getElementById('table-settle-modal');
@@ -5440,6 +5433,12 @@
     const tKitchen = document.getElementById('kot-ticket-kitchen');
     if (!tGuest || !tKitchen) return;
 
+    if (window.__posPrintTimer) {
+      clearTimeout(window.__posPrintTimer);
+      window.__posPrintTimer = null;
+    }
+    document.querySelectorAll('iframe.pos-kot-print-frame, #kot-print-frame').forEach(el => el.remove());
+
     const isKotOrder = activeKotOrder && (activeKotOrder.is_kot === true || activeKotOrder.is_kot === 1);
 
     let jobs = [];
@@ -5477,8 +5476,53 @@
       .page-break { display: block; page-break-after: always !important; break-after: page !important; height: 0; margin: 0; padding: 0; border: none; }
     `;
 
-    const orderNum = activeKotOrder?.order_number || activeKotOrder?.kot_number || 'POS';
-    window.PosQzPrinter.printThermalJobs(jobs, thermalCss, `POS ${isKotOrder ? 'KOT' : 'Bill'} #${orderNum}`);
+    const printRunId = Date.now();
+    const runJob = (idx) => {
+      if (idx >= jobs.length) return;
+
+      const iframe = document.createElement('iframe');
+      iframe.id = `kot-print-frame-${printRunId}-${idx}`;
+      iframe.className = 'pos-kot-print-frame';
+      iframe.style.position = 'fixed';
+      iframe.style.right = '0';
+      iframe.style.bottom = '0';
+      iframe.style.width = '0';
+      iframe.style.height = '0';
+      iframe.style.border = '0';
+      document.body.appendChild(iframe);
+
+      const doc = iframe.contentWindow.document;
+      doc.open();
+      doc.write('<!DOCTYPE html><html><' + 'head><' + 'title>Thermal Ticket Copy ' + (idx + 1) + '</' + 'title><' + 'style>');
+      doc.write(thermalCss);
+      doc.write('</' + 'style></' + 'head><' + 'body>');
+      doc.write(jobs[idx]);
+      doc.write('<div style="height:6mm;"></div></' + 'body></' + 'html>');
+      doc.close();
+
+      let advanced = false;
+      const triggerNext = () => {
+        if (advanced) return;
+        advanced = true;
+        try { if (iframe.contentWindow) iframe.contentWindow.onafterprint = null; } catch (_) {}
+        setTimeout(() => { try { iframe.remove(); } catch (_) {} }, 300);
+        if (idx + 1 < jobs.length) {
+          // Wait 2.2s between separate single-copy jobs so the thermal printer finishes & cuts Copy 1 before Copy 2 starts
+          window.__posPrintTimer = setTimeout(() => runJob(idx + 1), 2200);
+        }
+      };
+      try {
+        iframe.contentWindow.onafterprint = triggerNext;
+      } catch (_) {}
+
+      setTimeout(() => {
+        if (!iframe.contentWindow) return;
+        iframe.contentWindow.focus();
+        iframe.contentWindow.print();
+      }, 280);
+    };
+
+    runJob(0);
   }
 
   // 10. Table Manage Modal functions

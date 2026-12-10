@@ -751,7 +751,7 @@ class ArrivalController extends Controller
             'registration_type_name' => $booking->registrationType?->name ?? '',
             'registration_types' => \App\Models\RegistrationType::where('status', 'Active')->get(['id', 'name']),
             'company_id' => $masterBooking->company_id,
-            'companies' => \App\Models\Company::where('status', 'Active')->get(['id', 'name', 'gstin', 'discount_type', 'discount_value', 'food_discount', 'food_value']),
+            'companies' => \App\Models\Company::where('status', 'Active')->get(['id', 'name', 'gstin', 'address', 'discount_type', 'discount_value', 'food_discount', 'food_value']),
             'new_company_name' => $masterBooking->new_company_name ?? '',
             'new_company_address' => $masterBooking->new_company_address ?? '',
             'new_company_gstin' => $masterBooking->new_company_gstin ?? '',
@@ -759,10 +759,10 @@ class ArrivalController extends Controller
             'food_discount' => $masterBooking->food_discount ?? 'percentage',
             'food_value' => (float)($masterBooking->food_value ?? 0),
             'food_advance' => (float)(\App\Models\FoodAdvance::where('booking_id', $masterBooking->id)->value('advance_amount') ?? 0),
-            'has_gst' => (bool)($masterBooking->has_gst ?: ($guestObj?->has_gst ?? false)),
-            'company_name' => $masterBooking->company_name ?: ($guestObj?->company_name ?? ''),
-            'company_gst' => $masterBooking->company_gst ?: ($guestObj?->company_gst ?? ''),
-            'company_address' => $masterBooking->company_address ?: ($guestObj?->company_address ?? ''),
+            'has_gst' => (bool)($masterBooking->has_gst ?: ($guestObj?->has_gst ?: !empty($masterBooking->company_id))),
+            'company_name' => $masterBooking->company_name ?: ($masterBooking->company?->name ?: ($guestObj?->company_name ?? '')),
+            'company_gst' => $masterBooking->company_gst ?: ($masterBooking->company?->gstin ?: ($guestObj?->company_gst ?? '')),
+            'company_address' => $masterBooking->company_address ?: ($masterBooking->company?->address ?: ($guestObj?->company_address ?? '')),
             'regular_guests' => \App\Models\Guest::with(['title', 'idCardType'])
                 ->latest('id')
                 ->get(['id', 'title_id', 'guest_name', 'mobile', 'email', 'city', 'guest_address', 'nationality_id', 'id_card_type_id', 'id_card_number', 'has_privilege_card', 'privilege_card_no', 'has_gst', 'company_name', 'company_gst', 'company_address'])

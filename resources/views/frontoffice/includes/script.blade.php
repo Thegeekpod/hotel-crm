@@ -1424,12 +1424,14 @@
     const isOccupied = (card.getAttribute('data-status') === 'occupied') || (roomData && roomData.status === 'occupied');
     const guestObj = roomData ? roomData.guest : null;
     const bookingId = (guestObj && guestObj.id) || (roomData && roomData.booking_id) || '';
+    const guestId = (guestObj && guestObj.guest_id) || '';
     const guestName = (guestObj && guestObj.name) || card.getAttribute('data-guest') || '';
     const balance = parseFloat((guestObj && guestObj.balance) || 0);
 
     popover.dataset.roomNo = roomNo;
     popover.dataset.roomId = roomId;
     popover.dataset.bookingId = bookingId;
+    popover.dataset.guestId = guestId;
     popover.dataset.guestName = guestName;
     popover.dataset.balance = balance;
 
@@ -1719,12 +1721,17 @@
     handleShareOccupiedRoomDetails();
   }
 
-  // Action 7: Full Guest Details Modal
+  // Action 7: Direct Guest Edit Page
   function handlePopoverViewDetails(event) {
     if (event) event.stopPropagation();
     const popover = document.getElementById('room-card-status-popover');
     const roomNo = popover?.dataset.roomNo;
+    const guestId = popover?.dataset.guestId;
     closeRoomStatusPopover();
+    if (guestId) {
+      window.location.href = `{{ url('front-office/guest') }}/${guestId}/edit?back=${encodeURIComponent(window.location.href)}`;
+      return;
+    }
     const card = document.querySelector(`.rack-card[data-room="${roomNo}"]`);
     if (card) {
       openRoomDetailsModal(card);

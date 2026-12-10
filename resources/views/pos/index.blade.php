@@ -4467,7 +4467,8 @@
     document.getElementById('kot-guest-time').textContent = `Date: ${dateTimeStr}`;
     document.getElementById('kot-guest-dest').textContent = dest;
     document.getElementById('kot-guest-name').textContent = guestName;
-    document.getElementById('kot-guest-billing').textContent = billingType;
+    const guestBillingEl = document.getElementById('kot-guest-billing');
+    if (guestBillingEl) guestBillingEl.textContent = billingType;
 
     // Show / hide GSTIN on guest bill (auto-fallback to company GSTIN if present)
     const gstinRow = document.getElementById('row-kot-guest-gstin');

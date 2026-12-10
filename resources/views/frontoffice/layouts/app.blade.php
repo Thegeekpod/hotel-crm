@@ -398,9 +398,9 @@
             Share
           </button>
 
-          <!-- Guest Dossier -->
-          <button type="button" class="w-full h-8 px-2.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 active:bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center transition-all cursor-pointer text-center" onclick="handlePopoverViewDetails(event)" title="View Residing Guest Details">
-            Guest Dossier
+          <!-- Guest Edit -->
+          <button type="button" class="w-full h-8 px-2.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 active:bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center transition-all cursor-pointer text-center" onclick="handlePopoverViewDetails(event)" title="Edit Residing Guest Details">
+            Guest Edit
           </button>
 
           <!-- Extend Stay -->

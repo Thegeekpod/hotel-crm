@@ -102,7 +102,10 @@
           $isRegularInit = str_contains($curRegTypeName, 'regular');
           $isPrivilegeInit = str_contains($curRegTypeName, 'privilege');
           $isNewCompInit = !empty($d['new_company_name']) && empty($d['company_id']);
-          $hasGstInit = !empty($d['has_gst']) || !empty($d['company_name']) || !empty($d['company_gst']);
+          $gstCompNameInit = $d['company_name'] ?: ($d['new_company_name'] ?? '');
+          $gstNumInit = $d['company_gst'] ?: ($d['new_company_gstin'] ?? '');
+          $gstAddrInit = $d['company_address'] ?: ($d['new_company_address'] ?? '');
+          $hasGstInit = !empty($d['has_gst']) || !empty($gstCompNameInit) || !empty($gstNumInit) || !empty($gstAddrInit);
         @endphp
         <div class="bg-slate-50/90 border border-slate-200/90 rounded-xl p-3.5 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -161,6 +164,7 @@
                   <option value="{{ $comp['id'] }}"
                           data-name="{{ $comp['name'] }}"
                           data-gstin="{{ $comp['gstin'] ?? '' }}"
+                          data-address="{{ $comp['address'] ?? '' }}"
                           data-disc-type="{{ $comp['discount_type'] ?? 'percentage' }}"
                           data-disc-val="{{ (float)($comp['discount_value'] ?? 0) }}"
                           data-food-type="{{ $comp['food_discount'] ?? 'percentage' }}"
@@ -442,27 +446,27 @@
           </div>
         </div>
 
-        <!-- GST / Business Details & Tax Mode (visible directly with Primary Guest details) -->
-        <div id="assign-gst-section" class="{{ $isCorporateInit ? 'hidden' : '' }} bg-white border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+        <!-- GST / Business Details & Tax Mode (always visible & auto-filled when data exists) -->
+        <div id="assign-gst-section" class="bg-white border border-slate-200 rounded-xl p-3.5 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <label class="inline-flex items-center gap-2 text-xs font-extrabold text-slate-800 cursor-pointer">
               <input type="checkbox" id="assign-has-gst" class="w-4 h-4 accent-indigo-600 cursor-pointer" {{ $hasGstInit ? 'checked' : '' }} onchange="document.getElementById('assign-gst-fields').classList.toggle('hidden', !this.checked)">
               <span>Has GST / Business Details</span>
             </label>
-            <span class="px-2 py-0.5 rounded bg-indigo-50 border border-indigo-200 text-indigo-700 text-[9.5px] font-extrabold uppercase">GST Invoice</span>
+            <span class="px-2 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-[9.5px] font-extrabold uppercase">GST INVOICE</span>
           </div>
           <div id="assign-gst-fields" class="{{ $hasGstInit ? '' : 'hidden' }} grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-slate-100">
             <div>
-              <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Company / Business Name</label>
-              <input type="text" id="assign-gst-company-name" value="{{ $d['company_name'] ?? '' }}" class="w-full h-9 px-3 text-xs rounded-lg border border-slate-300 bg-white">
+              <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Company / Entity Name <span class="text-rose-500">*</span></label>
+              <input type="text" id="assign-gst-company-name" value="{{ $gstCompNameInit }}" placeholder="e.g. ABC Enterprises" class="w-full h-9 px-3 text-xs rounded-lg border border-slate-300 bg-white">
             </div>
             <div>
-              <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">GSTIN</label>
-              <input type="text" id="assign-gst-number" value="{{ $d['company_gst'] ?? '' }}" class="w-full h-9 px-3 text-xs font-mono rounded-lg border border-slate-300 bg-white">
+              <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Company GSTIN <span class="text-rose-500">*</span></label>
+              <input type="text" id="assign-gst-number" value="{{ $gstNumInit }}" placeholder="E.G. 19ABCDE1234F1Z5" class="w-full h-9 px-3 text-xs font-mono uppercase rounded-lg border border-slate-300 bg-white">
             </div>
             <div class="sm:col-span-2">
-              <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Business Address</label>
-              <input type="text" id="assign-gst-address" value="{{ $d['company_address'] ?? '' }}" class="w-full h-9 px-3 text-xs rounded-lg border border-slate-300 bg-white">
+              <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Company / Billing Address</label>
+              <input type="text" id="assign-gst-address" value="{{ $gstAddrInit }}" placeholder="Full registered company address" class="w-full h-9 px-3 text-xs rounded-lg border border-slate-300 bg-white">
             </div>
           </div>
         </div>
@@ -1119,7 +1123,7 @@
 
     if (regBox) regBox.classList.toggle('hidden', !isRegular);
     if (corpBox) corpBox.classList.toggle('hidden', !isCorporate);
-    if (gstSec) gstSec.classList.toggle('hidden', isCorporate);
+    if (gstSec) gstSec.classList.remove('hidden');
 
     initAssignSearchableSelects();
 
@@ -1243,6 +1247,20 @@
     const fValInp = document.getElementById('assign-company-food-discount-val');
     if (fTypeSel) fTypeSel.value = fType;
     if (fValInp) fValInp.value = fVal;
+
+    // Also mirror company entity / GSTIN / address into Has GST / Business Details box
+    const gstChk = document.getElementById('assign-has-gst');
+    const gstFields = document.getElementById('assign-gst-fields');
+    const gstCompInp = document.getElementById('assign-gst-company-name');
+    const gstNumInp = document.getElementById('assign-gst-number');
+    const gstAddrInp = document.getElementById('assign-gst-address');
+    if (opt.dataset.name && gstCompInp && !gstCompInp.value.trim()) gstCompInp.value = opt.dataset.name;
+    if (opt.dataset.gstin && gstNumInp && !gstNumInp.value.trim()) gstNumInp.value = opt.dataset.gstin;
+    if (opt.dataset.address && gstAddrInp && !gstAddrInp.value.trim()) gstAddrInp.value = opt.dataset.address;
+    if ((opt.dataset.name || opt.dataset.gstin) && gstChk && gstFields) {
+      gstChk.checked = true;
+      gstFields.classList.remove('hidden');
+    }
   }
 
   function onAssignCompanyChange(sel) {
@@ -1283,6 +1301,20 @@
     const fValInp = document.getElementById('assign-company-food-discount-val');
     if (fTypeSel) fTypeSel.value = fType;
     if (fValInp) fValInp.value = fVal;
+
+    // Also mirror company entity / GSTIN / address into Has GST / Business Details box
+    const gstChk = document.getElementById('assign-has-gst');
+    const gstFields = document.getElementById('assign-gst-fields');
+    const gstCompInp = document.getElementById('assign-gst-company-name');
+    const gstNumInp = document.getElementById('assign-gst-number');
+    const gstAddrInp = document.getElementById('assign-gst-address');
+    if (opt.dataset.name && gstCompInp && !gstCompInp.value.trim()) gstCompInp.value = opt.dataset.name;
+    if (opt.dataset.gstin && gstNumInp && !gstNumInp.value.trim()) gstNumInp.value = opt.dataset.gstin;
+    if (opt.dataset.address && gstAddrInp && !gstAddrInp.value.trim()) gstAddrInp.value = opt.dataset.address;
+    if ((opt.dataset.name || opt.dataset.gstin) && gstChk && gstFields) {
+      gstChk.checked = true;
+      gstFields.classList.remove('hidden');
+    }
   }
 
   async function submitRoomAssignmentPage(status = 'Confirmed') {
@@ -1419,10 +1451,10 @@
           food_discount: isCorporateType ? (document.getElementById('assign-company-food-discount-type')?.value || 'percentage') : privFoodType,
           food_value: isCorporateType ? (parseFloat(document.getElementById('assign-company-food-discount-val')?.value || 0)) : privFoodVal,
           food_advance: isCorporateType ? (parseFloat(document.getElementById('assign-company-food-advance')?.value || 0)) : 0,
-          has_gst: (!isCorporateType && document.getElementById('assign-has-gst')?.checked) ? 1 : 0,
-          company_name: !isCorporateType ? (document.getElementById('assign-gst-company-name')?.value?.trim() || null) : null,
-          company_gst: !isCorporateType ? (document.getElementById('assign-gst-number')?.value?.trim() || null) : null,
-          company_address: !isCorporateType ? (document.getElementById('assign-gst-address')?.value?.trim() || null) : null,
+          has_gst: document.getElementById('assign-has-gst')?.checked ? 1 : 0,
+          company_name: document.getElementById('assign-has-gst')?.checked ? (document.getElementById('assign-gst-company-name')?.value?.trim() || null) : null,
+          company_gst: document.getElementById('assign-has-gst')?.checked ? (document.getElementById('assign-gst-number')?.value?.trim() || null) : null,
+          company_address: document.getElementById('assign-has-gst')?.checked ? (document.getElementById('assign-gst-address')?.value?.trim() || null) : null,
           requested_guests: reqGuestsVal,
           requested_rooms: reqRoomsVal,
           additional_guests: additionalGuests,

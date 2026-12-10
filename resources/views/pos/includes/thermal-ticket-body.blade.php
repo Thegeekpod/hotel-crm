@@ -25,7 +25,6 @@
       <div id="row-kot-guest-privilege" style="display:none;"><strong>Privilege Card :</strong> <span id="kot-guest-privilege" class="font-mono font-bold">--</span></div>
       <div id="row-kot-guest-company" style="display:none;"><strong>Company :</strong> <span id="kot-guest-company" class="font-bold">--</span></div>
       <div id="row-kot-guest-gstin" style="display:none;"><strong>GSTIN :</strong> <span id="kot-guest-gstin" class="font-mono">--</span></div>
-      <div><strong>Pay Mode :</strong> <span id="kot-guest-billing">--</span></div>
     </div>
 
     <div class="text-center font-bold text-xs mt-2 mb-1" id="kot-guest-badge-header">Tax Invoice</div>

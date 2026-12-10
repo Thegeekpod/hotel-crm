@@ -219,6 +219,7 @@ class DashboardController extends Controller
 
                     $guestsList[] = [
                         'id' => $gModel->id,
+                        'guest_id' => $gModel->guest_id,
                         'name' => $fullName,
                         'raw_name' => $gModel->guest_name,
                         'title' => $gModel->title?->name ?? '',
@@ -716,6 +717,7 @@ class DashboardController extends Controller
 
                     $guestsList[] = [
                         'id' => $gModel->id,
+                        'guest_id' => $gModel->guest_id,
                         'name' => $fullName,
                         'raw_name' => $gModel->guest_name,
                         'title' => $gModel->title?->name ?? '',

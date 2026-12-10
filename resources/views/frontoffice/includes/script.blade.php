@@ -3076,9 +3076,9 @@
     if (kidsEl) kidsEl.textContent = maxChildren;
     if (rateEl) rateEl.textContent = '₹ ' + Number(rate).toLocaleString() + '/night';
 
-    // Auto-populate editable custom room rate input
+    // Auto-populate editable custom room rate input unless user picked up a tariff from history
     const customRateInp = block.querySelector('.custom-room-rate-input');
-    if (customRateInp) {
+    if (customRateInp && !(customRateInp.dataset.pickedFromHistory === '1' && customRateInp.value !== '')) {
       customRateInp.value = rate;
     }
 
@@ -3128,6 +3128,9 @@
   }
 
   function onCustomRoomRateChange(inputEl) {
+    if (inputEl && inputEl.value === '') {
+      delete inputEl.dataset.pickedFromHistory;
+    }
     const block = inputEl.closest('.guest-block') || inputEl.closest('.section-guest-details');
     const banner = block?.querySelector('.room-capacity-banner');
     const rateEl = banner?.querySelector('.room-rate-text');
@@ -3352,7 +3355,10 @@
       if (catSel) catSel.value = '';
       if (flSel) flSel.value = '';
       rmSel.value = '';
-      if (customRateInp) customRateInp.value = '';
+      if (customRateInp) {
+        customRateInp.value = '';
+        delete customRateInp.dataset.pickedFromHistory;
+      }
       if (banner) banner.style.display = 'none';
     }
     if (typeof calculateReservationBilling === 'function') calculateReservationBilling();
@@ -3567,6 +3573,14 @@
                 ${escapeHistHtml(st.status || 'Confirmed')}
               </span>
             </td>
+            <td class="px-3 py-2.5 text-center align-middle">
+              <button type="button"
+                      onclick="pickUpTariffFromHistory(${idx})"
+                      title="Pick up room tariff ₹ ${rateNum.toLocaleString('en-IN')}"
+                      style="display:inline-flex; align-items:center; gap:5px; padding:5px 10px; border-radius:8px; border:1px solid #4f46e5; background:#eef2ff; color:#4338ca; font-size:11px; font-weight:800; cursor:pointer; white-space:nowrap;">
+                <i class="fa-solid fa-hand-pointer"></i> Pick Up
+              </button>
+            </td>
           </tr>
         `;
       }).join('');
@@ -3586,14 +3600,53 @@
     modal.style.display = 'flex';
   }
 
-  function openRegularGuestHistoryPopupWithData(data, fallbackName) {
+  function openRegularGuestHistoryPopupWithData(data, fallbackName, scopeEl = null) {
     const modal = document.getElementById('pms-regular-history-modal');
     if (!modal) return;
     if (modal.parentNode !== document.body) document.body.appendChild(modal);
+    window.pmsCurrentHistoryData = data;
+    if (scopeEl) window.pmsActiveHistoryScopeEl = scopeEl;
     document.getElementById('reg-hist-loading')?.classList.add('hidden');
     renderRegularHistoryModalContent(data, fallbackName);
     modal.classList.add('is-open');
     modal.style.display = 'flex';
+  }
+
+  function pickUpTariffFromHistory(stayIdx) {
+    const stays = window.pmsCurrentHistoryData?.stays;
+    if (!Array.isArray(stays) || !stays[stayIdx]) return;
+    const stay = stays[stayIdx];
+    const rateVal = Number(stay.room_rate || 0);
+
+    // Case 1: Arrivals Assign Room page (#assign-room-rate-input)
+    const assignRateInp = document.getElementById('assign-room-rate-input');
+    if (assignRateInp) {
+      assignRateInp.value = Math.round(rateVal);
+      assignRateInp.dataset.pickedFromHistory = '1';
+      if (typeof onAssignRateOrPlanChange === 'function') onAssignRateOrPlanChange();
+      closeRegularGuestHistoryPopup();
+      if (typeof PmsAlert !== 'undefined') {
+        PmsAlert.toast('Room tariff set to ₹' + Math.round(rateVal).toLocaleString('en-IN'), 'success');
+      }
+      return;
+    }
+
+    // Case 2: Front Office Guest Check-In / Reservation modal (.guest-block .custom-room-rate-input)
+    const scopeEl = window.pmsActiveHistoryScopeEl;
+    const guestBlock = (scopeEl && scopeEl.closest)
+      ? (scopeEl.closest('.guest-block') || document.querySelector('#reserve-modal .guest-block'))
+      : document.querySelector('#reserve-modal .guest-block');
+    const customRateInp = guestBlock ? guestBlock.querySelector('.custom-room-rate-input') : null;
+    if (customRateInp) {
+      customRateInp.value = rateVal;
+      customRateInp.dataset.pickedFromHistory = '1';
+      onCustomRoomRateChange(customRateInp);
+    }
+
+    closeRegularGuestHistoryPopup();
+    if (typeof PmsAlert !== 'undefined') {
+      PmsAlert.toast('Room tariff set to ₹' + rateVal.toLocaleString('en-IN'), 'success');
+    }
   }
 
   function closeRegularGuestHistoryPopup() {
@@ -3644,6 +3697,7 @@
 
   function loadRegularGuestHistoryForScope(guestId, guestName, scopeEl, autoOpenIfFound = true, forceOpenEmpty = false) {
     if (!guestId || !window.pmsGuestHistoryRoute) return;
+    if (scopeEl) window.pmsActiveHistoryScopeEl = scopeEl;
     const cacheKey = String(guestId);
     const bar = scopeEl ? scopeEl.querySelector('.regular-history-bar') : null;
     if (bar) {
@@ -3658,7 +3712,7 @@
       const cached = window.pmsGuestHistoryCache[cacheKey];
       updateRegularHistoryBar(scopeEl, guestId, guestName, cached);
       if ((autoOpenIfFound && (cached.stays?.length || 0) > 0) || forceOpenEmpty) {
-        openRegularGuestHistoryPopupWithData(cached, guestName);
+        openRegularGuestHistoryPopupWithData(cached, guestName, scopeEl);
       }
       return;
     }
@@ -3675,7 +3729,7 @@
         window.pmsGuestHistoryCache[cacheKey] = data;
         updateRegularHistoryBar(scopeEl, guestId, guestName, data);
         if ((autoOpenIfFound && (data.stays?.length || 0) > 0) || forceOpenEmpty) {
-          openRegularGuestHistoryPopupWithData(data, guestName);
+          openRegularGuestHistoryPopupWithData(data, guestName, scopeEl);
         }
       })
       .catch(err => {

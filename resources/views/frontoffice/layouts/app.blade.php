@@ -1771,6 +1771,7 @@
                 <th style="text-align:right;">Rate / Night</th>
                 <th style="text-align:right;">Bill Total</th>
                 <th style="text-align:center;">Status</th>
+                <th style="text-align:center;">Pick Up</th>
               </tr>
             </thead>
             <tbody id="reg-hist-tbody"></tbody>

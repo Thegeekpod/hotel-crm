@@ -762,7 +762,7 @@
     const opt = roomSelect?.options[roomSelect.selectedIndex];
     if (opt && opt.value) {
       const rateInput = document.getElementById('assign-room-rate-input');
-      if (rateInput && opt.dataset.rate && !(Number(currentAssignData.current_room_rate) > 0) && !(Number(rateInput.value) > 0)) {
+      if (rateInput && opt.dataset.rate && rateInput.dataset.pickedFromHistory !== '1' && !(Number(currentAssignData.current_room_rate) > 0) && !(Number(rateInput.value) > 0)) {
         rateInput.value = Math.round(opt.dataset.rate);
       }
       if (opt.dataset.categoryId) {

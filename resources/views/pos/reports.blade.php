@@ -52,7 +52,9 @@
         </div>
 
         <div class="flex items-center gap-2 flex-wrap">
-         
+          <button type="button" id="btn-pos-qz-status" onclick="openPosQzModal()" class="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-xl transition-all shadow-xs cursor-pointer" title="Setup QZ Tray Direct Print">
+            <i class="fa-solid fa-print text-[11px]"></i> QZ: Off
+          </button>
           <a href="{{ request()->fullUrlWithQuery(['export' => 'excel']) }}" class="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition-all shadow-xs cursor-pointer" title="Export current view to Excel">
             <i class="fa-solid fa-file-excel text-emerald-600"></i> Export Excel
           </a>
@@ -842,6 +844,8 @@
   </div>
 </div>
 
+@include('pos.includes.qz-printer-modal')
+
 @endsection
 
 @push('styles')
@@ -1020,18 +1024,26 @@
     document.getElementById('pos-report-order-modal').classList.add('hidden');
   }
 
-  function printOrderThermal() {
+  async function printOrderThermal() {
     const slip = document.getElementById('printable-thermal-slip');
     if (!slip) return;
-    const printWin = window.open('', '', 'width=420,height=620');
     const slipHtml = slip.innerHTML;
+    const headerHtml = '<div style="text-align:center;line-height:1.35;margin-bottom:8px;"><strong>HOTEL SAGAR SONNET</strong><br><span style="font-size:10.5px;">A unit of Narshima Infrastructure Inn Pvt.Ltd<br>H.P.L.Link Road, Manjushree, Basudevpur, Haldia<br>Purba Medinipur, West Bengal - 721602<br>RESTAURANT<br>GST NO. 19AAHCN4907F1ZD<br>Phone - 9564900677 / 377 / 277</span></div><div style="border-bottom:1px dashed #000;margin-bottom:6px;"></div>';
+    const thermalCss = '@page { size: 80mm auto; margin: 2mm 0 4mm 0; } body { font-family: Arial, Helvetica, sans-serif; padding: 4px 12px !important; margin: 0 auto; max-width: 80mm; box-sizing: border-box; font-size: 11.5px; color: #000; background: #fff; } .border-b { border-bottom: 1px dashed #000; padding-bottom: 6px; margin-bottom: 6px; } .flex { display: flex; justify-content: space-between; } .font-bold { font-weight: bold; } * { color: #000 !important; background: transparent !important; box-sizing: border-box; }';
+
+    if (typeof window.posQzPrintJobs === 'function') {
+      const qzOk = await window.posQzPrintJobs([{ html: headerHtml + slipHtml, kind: 'guest' }], thermalCss);
+      if (qzOk) return;
+    }
+
+    const printWin = window.open('', '', 'width=420,height=620');
     printWin.document.open();
     printWin.document.write('<!DOCTYPE html><' + 'html><' + 'head><title>POS Order Slip</title>');
-    printWin.document.write('<' + 'style>@page { size: 80mm auto; margin: 2mm 0; } body { font-family: Arial, Helvetica, sans-serif; padding: 4px 12px !important; margin: 0 auto; max-width: 80mm; box-sizing: border-box; font-size: 11.5px; color: #000; background: #fff; } .border-b { border-bottom: 1px dashed #000; padding-bottom: 6px; margin-bottom: 6px; } .flex { display: flex; justify-content: space-between; } .font-bold { font-weight: bold; } * { color: #000 !important; background: transparent !important; box-sizing: border-box; }<' + '/style>');
+    printWin.document.write('<' + 'style>' + thermalCss + '<' + '/style>');
     printWin.document.write('<' + '/head><' + 'body>');
-    printWin.document.write('<div style="text-align:center;line-height:1.35;margin-bottom:8px;"><strong>HOTEL SAGAR SONNET</strong><br><span style="font-size:10.5px;">A unit of Narshima Infrastructure Inn Pvt.Ltd<br>H.P.L.Link Road, Manjushree, Basudevpur, Haldia<br>Purba Medinipur, West Bengal - 721602<br>RESTAURANT<br>GST NO. 19AAHCN4907F1ZD<br>Phone - 9564900677 / 377 / 277</span></div><div style="border-bottom:1px dashed #000;margin-bottom:6px;"></div>');
+    printWin.document.write(headerHtml);
     printWin.document.write(slipHtml);
-    printWin.document.write('<' + '/body><' + '/html>');
+    printWin.document.write('<div style="height:6mm;"></div><' + '/body><' + '/html>');
     printWin.document.close();
     setTimeout(() => {
       printWin.focus();

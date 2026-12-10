@@ -211,11 +211,11 @@
 
         <!-- 3. Corporate / Company & GST Details (if any) -->
         @php
-          $hasGstOrComp = $company || !empty($guest['has_gst']) || !empty($guest['company_name']) || !empty($guest['company_gst']) || !empty($guest['new_company_name']);
-          $dispCompName = $company['name'] ?? ($guest['new_company_name'] ?: ($guest['company_name'] ?? '-'));
-          $dispCompGstin = $company['gstin'] ?? ($guest['new_company_gstin'] ?: ($guest['company_gst'] ?? 'N/A'));
-          $dispCompAddr = $guest['new_company_address'] ?: ($guest['company_address'] ?? '');
-          $dispCompPhone = $guest['new_company_phone'] ?? '';
+          $hasGstOrComp = $company || !empty($guest['has_gst']) || !empty($guest['company_name']) || !empty($guest['company_gst']) || !empty($guest['new_company_name']) || !empty($guest['new_company_gstin']);
+          $dispCompName = !empty($company['name']) ? $company['name'] : (!empty($guest['new_company_name']) ? $guest['new_company_name'] : (!empty($guest['company_name']) ? $guest['company_name'] : '-'));
+          $dispCompGstin = !empty($company['gstin']) ? $company['gstin'] : (!empty($guest['new_company_gstin']) ? $guest['new_company_gstin'] : (!empty($guest['company_gst']) ? $guest['company_gst'] : 'N/A'));
+          $dispCompAddr = !empty($guest['new_company_address']) ? $guest['new_company_address'] : (!empty($guest['company_address']) ? $guest['company_address'] : ($company['address'] ?? ''));
+          $dispCompPhone = !empty($guest['new_company_phone']) ? $guest['new_company_phone'] : ($company['phone'] ?? '');
         @endphp
         @if($hasGstOrComp)
           <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5">

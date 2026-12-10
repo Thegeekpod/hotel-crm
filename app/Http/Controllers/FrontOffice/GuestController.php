@@ -739,6 +739,8 @@ class GuestController extends Controller
             'nationality',
             'idCardType',
             'company',
+            'latestBooking.company',
+            'latestBooking.primaryBooking.company',
             'latestBooking.room.categoryRelation',
             'latestBooking.room.floorRelation',
             'latestBooking.room.beddingConfigRelation',
@@ -757,6 +759,8 @@ class GuestController extends Controller
         }
 
         $lb = $guest->latestBooking;
+        $primaryB = $lb?->primaryBooking ?? $lb;
+        $resolvedCompany = $lb?->company ?? $primaryB?->company ?? $guest->company;
         $room = $lb?->room;
         $advanceAmount = (float)$guest->advance_amount;
         $settlePayments = (float)($guest->settlements?->sum('paid_amount') ?: $lb?->payments?->where('payment_type', 'Settlement')->sum('amount'));
@@ -861,14 +865,14 @@ class GuestController extends Controller
             'privilege_card_no' => $guest->privilege_card_no ?: '',
             'food_discount' => $lb?->food_discount ?: ($guest->food_discount ?: 'percentage'),
             'food_value' => (float)($lb?->food_value ?: ($guest->food_value ?? 0)),
-            'has_gst' => (bool)($lb?->has_gst ?: $guest->has_gst),
-            'company_name' => $lb?->company_name ?: ($guest->company_name ?: ''),
-            'company_gst' => $lb?->company_gst ?: ($guest->company_gst ?: ''),
-            'company_address' => $lb?->company_address ?: ($guest->company_address ?: ''),
-            'new_company_name' => $lb?->new_company_name ?: ($guest->new_company_name ?: ''),
-            'new_company_gstin' => $lb?->new_company_gstin ?: ($guest->new_company_gstin ?: ''),
-            'new_company_phone' => $lb?->new_company_phone ?: ($guest->new_company_phone ?: ''),
-            'new_company_address' => $lb?->new_company_address ?: ($guest->new_company_address ?: ''),
+            'has_gst' => (bool)($lb?->has_gst ?: ($primaryB?->has_gst ?: $guest->has_gst)),
+            'company_name' => $lb?->company_name ?: ($primaryB?->company_name ?: ($guest->company_name ?: ($resolvedCompany?->name ?? ''))),
+            'company_gst' => $lb?->company_gst ?: ($primaryB?->company_gst ?: ($guest->company_gst ?: ($resolvedCompany?->gstin ?? ''))),
+            'company_address' => $lb?->company_address ?: ($primaryB?->company_address ?: ($guest->company_address ?: ($resolvedCompany?->address ?? ''))),
+            'new_company_name' => $lb?->new_company_name ?: ($primaryB?->new_company_name ?: ($guest->new_company_name ?: '')),
+            'new_company_gstin' => $lb?->new_company_gstin ?: ($primaryB?->new_company_gstin ?: ($guest->new_company_gstin ?: '')),
+            'new_company_phone' => $lb?->new_company_phone ?: ($primaryB?->new_company_phone ?: ($guest->new_company_phone ?: '')),
+            'new_company_address' => $lb?->new_company_address ?: ($primaryB?->new_company_address ?: ($guest->new_company_address ?: '')),
             'reserve_date' => $guest->reserve_date ? \Carbon\Carbon::parse($guest->reserve_date)->format('d M Y') : 'N/A',
             'reserve_time' => $guest->reserve_time ? date('h:i A', strtotime($guest->reserve_time)) : '12:00 PM',
             'checkout_date' => $guest->checkout_date ? \Carbon\Carbon::parse($guest->checkout_date)->format('d M Y') : 'N/A',
@@ -879,11 +883,13 @@ class GuestController extends Controller
             'plan_price' => (float)($lb?->plan_price ?? ($planObj?->price ?? 0)),
             'plan_original_price' => (float)($lb?->plan_original_price ?? ($planObj?->price ?? 0)),
             'plan_discount_amount' => (float)($lb?->plan_discount_amount ?? 0),
-            'company' => $guest->company ? [
-                'name' => $guest->company->name,
-                'gstin' => $guest->company->gstin,
-                'discount_type' => $guest->company->discount_type,
-                'discount_value' => $guest->company->discount_value,
+            'company' => $resolvedCompany ? [
+                'name' => $resolvedCompany->name,
+                'gstin' => $resolvedCompany->gstin,
+                'address' => $resolvedCompany->address,
+                'phone' => $resolvedCompany->phone,
+                'discount_type' => $resolvedCompany->discount_type,
+                'discount_value' => $resolvedCompany->discount_value,
             ] : null,
             'room_rate' => (float)$guest->room_rate,
             'total_amount' => (float)$guest->total_amount,

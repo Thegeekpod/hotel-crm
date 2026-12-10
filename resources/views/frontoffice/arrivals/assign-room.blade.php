@@ -337,6 +337,26 @@
           </div>
         </div>
 
+        <!-- Multiple Additional Guests & Extra Rooms Entry (Enter multiple guests together, even 11+ guests / extra rooms) -->
+        <div class="bg-white border border-indigo-200/90 rounded-xl p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+            <div>
+              <h3 class="text-xs font-black text-indigo-900 uppercase tracking-wider m-0 flex items-center gap-1.5">
+                <i class="fa-solid fa-users-line text-indigo-600"></i> Additional Guests / Extra Rooms
+              </h3>
+              <p class="text-[10.5px] text-slate-500 m-0 mt-0.5">Add multiple guests together (same room or allot extra vacant rooms)</p>
+            </div>
+            <button type="button" onclick="addAssignExtraGuestRow()"
+                    class="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-extrabold cursor-pointer shadow-2xs transition-colors">
+              <i class="fa-solid fa-user-plus text-[10px]"></i> Add Another Guest
+            </button>
+          </div>
+          <div id="assign-extra-guests-list" class="space-y-2.5"></div>
+          <div id="assign-extra-guests-empty" class="text-[11px] text-slate-400 font-medium text-center py-2">
+            Only primary guest selected right now. Click <strong>"Add Another Guest"</strong> to add more guests or extra rooms at once.
+          </div>
+        </div>
+
         <!-- Privilege Card Section (matches Check-In form: Make Privilege vs Has Privilege Card) -->
         <div class="bg-emerald-50/60 border border-emerald-200 rounded-xl p-3.5 space-y-3">
           <div class="flex items-center justify-between gap-2">
@@ -494,26 +514,6 @@
               <label class="block text-[11px] font-black text-slate-600 uppercase tracking-wider mb-1">Remarks</label>
               <input type="text" id="assign-remarks-input" value="{{ $d['remarks'] ?? '' }}" placeholder="Notes / Txn Ref..." class="w-full h-9.5 px-3 text-xs font-medium rounded-lg border border-slate-300 bg-white">
             </div>
-          </div>
-        </div>
-
-        <!-- Multiple Additional Guests & Extra Rooms Entry (Enter multiple guests together, even 11+ guests / extra rooms) -->
-        <div class="bg-white border border-indigo-200/90 rounded-xl p-3.5 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
-            <div>
-              <h3 class="text-xs font-black text-indigo-900 uppercase tracking-wider m-0 flex items-center gap-1.5">
-                <i class="fa-solid fa-users-line text-indigo-600"></i> Additional Guests / Extra Rooms
-              </h3>
-              <p class="text-[10.5px] text-slate-500 m-0 mt-0.5">Add multiple guests together (same room or allot extra vacant rooms)</p>
-            </div>
-            <button type="button" onclick="addAssignExtraGuestRow()"
-                    class="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-extrabold cursor-pointer shadow-2xs transition-colors">
-              <i class="fa-solid fa-user-plus text-[10px]"></i> Add Another Guest
-            </button>
-          </div>
-          <div id="assign-extra-guests-list" class="space-y-2.5"></div>
-          <div id="assign-extra-guests-empty" class="text-[11px] text-slate-400 font-medium text-center py-2">
-            Only primary guest selected right now. Click <strong>"Add Another Guest"</strong> to add more guests or extra rooms at once.
           </div>
         </div>
 

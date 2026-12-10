@@ -757,7 +757,14 @@
     } else if (order.order_type === 'Table Dine-in') {
       dest = (order.table_number || 'Table') + (order.room_number ? ' (Room ' + order.room_number + ')' : '');
     } else if (order.order_type === 'Takeaway') {
-      dest = 'Takeaway Counter' + (order.table_number ? ' (' + order.table_number + ')' : '');
+      if (order.table_id && order.table_number) {
+        dest = order.table_number;
+      } else {
+        const rawTbl = String(order.table_number || '').trim();
+        const rawNote = String(order.takeaway_note || '').trim()
+          || (/^Takeaway:\s*/i.test(rawTbl) ? rawTbl.replace(/^Takeaway:\s*/i, '').trim() : '');
+        dest = rawNote ? `Takeaway (${rawNote})` : 'Takeaway / Walk-in Note';
+      }
     }
 
     const guestName = order.customer_name || 'Guest';

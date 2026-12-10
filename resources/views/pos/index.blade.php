@@ -5116,7 +5116,12 @@
     const dateTimeStr = `${pad2(createdAt.getDate())}-${pad2(createdAt.getMonth() + 1)}-${createdAt.getFullYear()} ${createdAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
 
     let dest = order.order_type;
-    if (order.table_number) {
+    if (order.order_type === 'Takeaway' && !order.table_id && !order.room_id && !order.room_number) {
+      const rawTbl = String(order.table_number || '').trim();
+      const rawNote = String(order.takeaway_note || '').trim()
+        || (/^Takeaway:\s*/i.test(rawTbl) ? rawTbl.replace(/^Takeaway:\s*/i, '').trim() : '');
+      dest = rawNote ? `Takeaway (${rawNote})` : 'Takeaway / Walk-in Note';
+    } else if (order.table_number) {
       dest = order.table_number;
       if (order.room_number) {
         dest += ` (Folio: Room ${order.room_number})`;

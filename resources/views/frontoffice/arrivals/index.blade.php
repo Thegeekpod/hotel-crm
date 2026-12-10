@@ -887,13 +887,14 @@
             <span class="text-[9.5px] text-emerald-700 font-bold bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">Manual Edit</span>
           </label>
           <div class="relative">
-            <span class="absolute left-3 top-2.5 text-xs font-bold text-slate-400">₹</span>
+            <span class="absolute top-2.5 text-xs font-bold text-slate-400 pointer-events-none" style="left: 11px;">₹</span>
             <input type="number" 
                    id="assign-room-rate-input" 
                    step="0.01" 
                    min="0" 
                    placeholder="0.00" 
-                   class="w-full h-10 pl-7 pr-3 text-xs font-mono font-black rounded-xl border border-slate-300 bg-white text-slate-900 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none transition" 
+                   style="padding-left: 28px;"
+                   class="w-full h-10 pr-3 text-xs font-mono font-black rounded-xl border border-slate-300 bg-white text-slate-900 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none transition" 
                    oninput="onAssignRateOrPlanChange()">
           </div>
           <div class="text-[9.5px] text-slate-500 mt-1">

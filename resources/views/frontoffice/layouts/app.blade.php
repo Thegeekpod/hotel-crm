@@ -1024,8 +1024,8 @@
                             <span class="text-[8.5px] font-bold text-slate-400 lowercase">(editable)</span>
                           </label>
                           <div class="relative">
-                            <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-xs pointer-events-none">₹</span>
-                            <input type="number" name="custom_room_rate" class="custom-room-rate-input pms-input-field w-full pl-6 font-mono font-bold text-emerald-700 border-emerald-300 focus:border-emerald-500" min="0" step="any" placeholder="0.00" oninput="onCustomRoomRateChange(this)">
+                            <span class="absolute top-1/2 -translate-y-1/2 text-slate-400 font-bold text-xs pointer-events-none" style="left: 11px;">₹</span>
+                            <input type="number" name="custom_room_rate" class="custom-room-rate-input pms-input-field w-full font-mono font-bold text-emerald-700 border-emerald-300 focus:border-emerald-500" style="padding-left: 28px;" min="0" step="any" placeholder="0.00" oninput="onCustomRoomRateChange(this)">
                           </div>
                         </div>
                       </div>
@@ -1217,10 +1217,10 @@
                     <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 uppercase tracking-wider">Company Only</span>
                   </div>
                   <div class="relative">
-                    <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-xs pointer-events-none">₹</span>
+                    <span class="absolute top-1/2 -translate-y-1/2 text-slate-400 font-bold text-xs pointer-events-none" style="left: 11px;">₹</span>
                     <input type="number" name="food_advance_amount" id="company-food-advance-input" min="0" step="any"
                       oninput="calculateReservationBilling()"
-                      class="pms-input-field w-full pl-6 font-bold text-emerald-700" placeholder="e.g. 500.00">
+                      class="pms-input-field w-full font-bold text-emerald-700" style="padding-left: 28px;" placeholder="e.g. 500.00">
                   </div>
                   <p class="text-[10px] text-slate-500 mt-1.5 leading-tight">
                     <i class="fa-solid fa-circle-info text-emerald-600 mr-0.5"></i>
@@ -1459,8 +1459,8 @@
                     <!-- Amount Input Box -->
                     <div id="disc-amount-input-wrapper" class="hidden">
                       <div class="relative">
-                        <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-black text-slate-400 pointer-events-none">₹</span>
-                        <input type="number" name="discount_amount" id="calc-discount-amount" oninput="calculateReservationBilling()" min="0" step="any" value="0" class="pms-input-field w-full font-mono pl-6" placeholder="Amount in ₹ (e.g. 500)">
+                        <span class="absolute top-1/2 -translate-y-1/2 text-xs font-black text-slate-400 pointer-events-none" style="left: 11px;">₹</span>
+                        <input type="number" name="discount_amount" id="calc-discount-amount" oninput="calculateReservationBilling()" min="0" step="any" value="0" class="pms-input-field w-full font-mono" style="padding-left: 28px;" placeholder="Amount in ₹ (e.g. 500)">
                       </div>
                     </div>
 

@@ -2006,11 +2006,6 @@ class DashboardController extends Controller
             }
             $room->save();
 
-            if ($primaryBooking && $assignedRoomCount > 1) {
-                Booking::recalculateMultiRoomTotals($primaryBooking);
-                $primaryBooking->refresh();
-            }
-
             DB::commit();
 
             $currentHkId = !empty($validated['housekeeping_status_id']) ? $validated['housekeeping_status_id'] : ($latestHk?->housekeeping_status_id ?? null);
@@ -2234,9 +2229,23 @@ class DashboardController extends Controller
                 }
             }
 
-            if ($primaryBooking && $assignedRoomCount > 1) {
-                Booking::recalculateMultiRoomTotals($primaryBooking);
-                $primaryBooking->refresh();
+            if ($primaryBooking) {
+                $groupBookingsAfterAdd = Booking::where(function ($q) use ($primaryBooking) {
+                    $q->where('id', $primaryBooking->id)
+                      ->orWhere('primary_booking_id', $primaryBooking->id);
+                })->whereNotIn('status', ['Cancelled', 'No Show'])->get();
+
+                $actualGuestsAfterAdd = $groupBookingsAfterAdd->count();
+                if ($actualGuestsAfterAdd > (int) ($primaryBooking->requested_guests ?? 1)) {
+                    $primaryBooking->requested_guests = $actualGuestsAfterAdd;
+                    $primaryBooking->save();
+                }
+
+                $assignedRoomCount = $groupBookingsAfterAdd->pluck('room_id')->filter()->unique()->count();
+                if ($assignedRoomCount > 1) {
+                    Booking::recalculateMultiRoomTotals($primaryBooking);
+                    $primaryBooking->refresh();
+                }
             }
 
             DB::commit();

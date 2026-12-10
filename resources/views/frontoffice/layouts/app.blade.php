@@ -1595,70 +1595,191 @@
   </div>
 
   <!-- Regular Guest Previous Stay History Popup Modal -->
-  <div id="pms-regular-history-modal" class="fixed inset-0 z-[99999] hidden items-center justify-center bg-slate-900/60 backdrop-blur-[2px] p-4" onclick="if (event.target === this) closeRegularGuestHistoryPopup();">
-    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-4xl max-h-[86vh] flex flex-col overflow-hidden" onclick="event.stopPropagation()">
-      <div class="px-5 py-3.5 bg-gradient-to-r from-indigo-600 to-violet-600 text-white flex items-center justify-between gap-3 shrink-0">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
-            <i class="fa-solid fa-clock-rotate-left text-base"></i>
+  <style>
+    #pms-regular-history-modal {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 200000 !important;
+      display: none;
+      align-items: center !important;
+      justify-content: center !important;
+      padding: 16px !important;
+      background: rgba(15, 23, 42, 0.65) !important;
+      backdrop-filter: blur(4px) !important;
+      -webkit-backdrop-filter: blur(4px) !important;
+    }
+    #pms-regular-history-modal.is-open {
+      display: flex !important;
+    }
+    #pms-regular-history-modal .reg-hist-dialog {
+      background: #ffffff;
+      border-radius: 16px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 25px 60px -12px rgba(15, 23, 42, 0.4);
+      width: 100%;
+      max-width: 920px;
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+      z-index: 200001;
+    }
+    #pms-regular-history-modal .reg-hist-header {
+      padding: 14px 20px;
+      background: linear-gradient(135deg, #4f46e5 0%, #6d28d9 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    #pms-regular-history-modal .reg-hist-close-x {
+      width: 32px;
+      height: 32px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      border: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s ease;
+    }
+    #pms-regular-history-modal .reg-hist-close-x:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+    #pms-regular-history-modal .reg-hist-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      padding: 12px 20px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      flex-shrink: 0;
+    }
+    @media (max-width: 640px) {
+      #pms-regular-history-modal .reg-hist-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    #pms-regular-history-modal .reg-hist-stat-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px 12px;
+    }
+    #pms-regular-history-modal .reg-hist-body {
+      padding: 16px 20px;
+      overflow-y: auto;
+      flex: 1 1 auto;
+    }
+    #pms-regular-history-modal .reg-hist-table-wrap {
+      overflow-x: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      background: #ffffff;
+    }
+    #pms-regular-history-modal table.reg-hist-table {
+      width: 100%;
+      min-width: 700px;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    #pms-regular-history-modal table.reg-hist-table thead th {
+      background: #f1f5f9;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 10px 12px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #475569;
+      white-space: nowrap;
+    }
+    #pms-regular-history-modal table.reg-hist-table tbody td {
+      padding: 10px 12px;
+      font-size: 12px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: top;
+    }
+    #pms-regular-history-modal .reg-hist-footer {
+      padding: 12px 20px;
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-shrink: 0;
+    }
+  </style>
+  <div id="pms-regular-history-modal" onclick="if (event.target === this) closeRegularGuestHistoryPopup();">
+    <div class="reg-hist-dialog" onclick="event.stopPropagation()">
+      <div class="reg-hist-header">
+        <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+          <div style="width:36px; height:36px; border-radius:10px; background:rgba(255,255,255,0.16); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+            <i class="fa-solid fa-clock-rotate-left" style="font-size:15px;"></i>
           </div>
-          <div class="min-w-0">
-            <h3 id="reg-hist-modal-title" class="text-sm font-black tracking-tight truncate">Previous Stay History</h3>
-            <p id="reg-hist-modal-subtitle" class="text-[11px] text-indigo-100 font-medium truncate">Past check-ins, room rates &amp; stay duration</p>
+          <div style="min-width:0;">
+            <h3 id="reg-hist-modal-title" style="margin:0; font-size:14px; font-weight:800; color:#ffffff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Previous Stay History</h3>
+            <p id="reg-hist-modal-subtitle" style="margin:2px 0 0; font-size:11px; color:#e0e7ff; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Past check-ins, room rates &amp; stay duration</p>
           </div>
         </div>
-        <button type="button" onclick="closeRegularGuestHistoryPopup()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0">
-          <i class="fa-solid fa-xmark text-sm"></i>
+        <button type="button" onclick="closeRegularGuestHistoryPopup()" class="reg-hist-close-x" title="Close">
+          <i class="fa-solid fa-xmark" style="font-size:14px;"></i>
         </button>
       </div>
 
-      <div id="reg-hist-summary-strip" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 px-5 py-3 bg-slate-50 border-b border-slate-200 shrink-0">
-        <div class="bg-white border border-slate-200 rounded-xl px-3 py-2">
-          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Visits</div>
-          <div id="reg-hist-stat-visits" class="text-sm font-black text-slate-900 mt-0.5">0</div>
+      <div id="reg-hist-summary-strip" class="reg-hist-stats">
+        <div class="reg-hist-stat-card">
+          <div style="font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; color:#94a3b8;">Total Visits</div>
+          <div id="reg-hist-stat-visits" style="font-size:15px; font-weight:900; color:#0f172a; margin-top:2px;">0</div>
         </div>
-        <div class="bg-white border border-slate-200 rounded-xl px-3 py-2">
-          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Nights</div>
-          <div id="reg-hist-stat-nights" class="text-sm font-black text-indigo-700 mt-0.5">0 Nights</div>
+        <div class="reg-hist-stat-card">
+          <div style="font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; color:#94a3b8;">Total Nights</div>
+          <div id="reg-hist-stat-nights" style="font-size:15px; font-weight:900; color:#4338ca; margin-top:2px;">0 Nights</div>
         </div>
-        <div class="bg-white border border-slate-200 rounded-xl px-3 py-2">
-          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Last Room Rate</div>
-          <div id="reg-hist-stat-lastrate" class="text-sm font-black text-emerald-700 mt-0.5">₹ 0</div>
+        <div class="reg-hist-stat-card">
+          <div style="font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; color:#94a3b8;">Last Room Rate</div>
+          <div id="reg-hist-stat-lastrate" style="font-size:15px; font-weight:900; color:#047857; margin-top:2px;">₹ 0</div>
         </div>
-        <div class="bg-white border border-slate-200 rounded-xl px-3 py-2">
-          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Last Visit Date</div>
-          <div id="reg-hist-stat-lastdate" class="text-xs font-black text-slate-800 mt-1">-</div>
+        <div class="reg-hist-stat-card">
+          <div style="font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; color:#94a3b8;">Last Visit Date</div>
+          <div id="reg-hist-stat-lastdate" style="font-size:13px; font-weight:800; color:#1e293b; margin-top:4px;">-</div>
         </div>
       </div>
 
-      <div class="p-4 sm:p-5 overflow-y-auto flex-1">
-        <div id="reg-hist-loading" class="hidden py-10 text-center text-xs font-bold text-slate-500">
-          <i class="fa-solid fa-spinner fa-spin mr-1.5 text-indigo-600"></i> Loading previous stay records...
+      <div class="reg-hist-body">
+        <div id="reg-hist-loading" class="hidden" style="padding:36px 0; text-align:center; font-size:12px; font-weight:700; color:#64748b;">
+          <i class="fa-solid fa-spinner fa-spin" style="color:#4f46e5; margin-right:6px;"></i> Loading previous stay records...
         </div>
-        <div id="reg-hist-empty" class="hidden py-10 text-center text-xs font-bold text-slate-500">
+        <div id="reg-hist-empty" class="hidden" style="padding:36px 0; text-align:center; font-size:12px; font-weight:700; color:#64748b;">
           No previous stays found for this guest.
         </div>
-        <div id="reg-hist-table-wrap" class="overflow-x-auto border border-slate-200 rounded-xl">
-          <table class="w-full text-left border-collapse">
+        <div id="reg-hist-table-wrap" class="reg-hist-table-wrap">
+          <table class="reg-hist-table">
             <thead>
-              <tr class="bg-slate-100/80 border-b border-slate-200 text-[10px] font-black uppercase tracking-wider text-slate-600">
-                <th class="px-3 py-2.5">#</th>
-                <th class="px-3 py-2.5">Check-In</th>
-                <th class="px-3 py-2.5">Check-Out</th>
-                <th class="px-3 py-2.5 text-center">Nights</th>
-                <th class="px-3 py-2.5">Room &amp; Plan</th>
-                <th class="px-3 py-2.5 text-right">Rate / Night</th>
-                <th class="px-3 py-2.5 text-right">Bill Total</th>
-                <th class="px-3 py-2.5 text-center">Status</th>
+              <tr>
+                <th>#</th>
+                <th>Check-In</th>
+                <th>Check-Out</th>
+                <th style="text-align:center;">Nights</th>
+                <th>Room &amp; Plan</th>
+                <th style="text-align:right;">Rate / Night</th>
+                <th style="text-align:right;">Bill Total</th>
+                <th style="text-align:center;">Status</th>
               </tr>
             </thead>
-            <tbody id="reg-hist-tbody" class="divide-y divide-slate-100 text-xs"></tbody>
+            <tbody id="reg-hist-tbody"></tbody>
           </table>
         </div>
       </div>
 
-      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-end shrink-0">
-        <button type="button" onclick="closeRegularGuestHistoryPopup()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer">
+      <div class="reg-hist-footer">
+        <button type="button" onclick="closeRegularGuestHistoryPopup()" style="padding:8px 18px; border-radius:10px; background:#0f172a; color:#ffffff; border:0; font-size:12px; font-weight:700; cursor:pointer;">
           Close
         </button>
       </div>

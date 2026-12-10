@@ -3576,35 +3576,37 @@
   function showRegularGuestHistoryModalSkeleton(guestName) {
     const modal = document.getElementById('pms-regular-history-modal');
     if (!modal) return;
+    if (modal.parentNode !== document.body) document.body.appendChild(modal);
     const titleEl = document.getElementById('reg-hist-modal-title');
     if (titleEl) titleEl.textContent = `Previous Stay History — ${guestName || 'Guest'}`;
     document.getElementById('reg-hist-loading')?.classList.remove('hidden');
     document.getElementById('reg-hist-empty')?.classList.add('hidden');
     document.getElementById('reg-hist-table-wrap')?.classList.add('hidden');
-    modal.classList.remove('hidden');
-    modal.classList.add('flex');
+    modal.classList.add('is-open');
+    modal.style.display = 'flex';
   }
 
   function openRegularGuestHistoryPopupWithData(data, fallbackName) {
     const modal = document.getElementById('pms-regular-history-modal');
     if (!modal) return;
+    if (modal.parentNode !== document.body) document.body.appendChild(modal);
     document.getElementById('reg-hist-loading')?.classList.add('hidden');
     renderRegularHistoryModalContent(data, fallbackName);
-    modal.classList.remove('hidden');
-    modal.classList.add('flex');
+    modal.classList.add('is-open');
+    modal.style.display = 'flex';
   }
 
   function closeRegularGuestHistoryPopup() {
     const modal = document.getElementById('pms-regular-history-modal');
     if (!modal) return;
-    modal.classList.add('hidden');
-    modal.classList.remove('flex');
+    modal.classList.remove('is-open');
+    modal.style.display = 'none';
   }
 
   document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
       const modal = document.getElementById('pms-regular-history-modal');
-      if (modal && !modal.classList.contains('hidden')) {
+      if (modal && modal.classList.contains('is-open')) {
         closeRegularGuestHistoryPopup();
       }
     }

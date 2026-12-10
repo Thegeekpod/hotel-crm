@@ -1027,7 +1027,7 @@
     const slipHtml = slip.innerHTML;
     printWin.document.open();
     printWin.document.write('<!DOCTYPE html><' + 'html><' + 'head><title>POS Order Slip</title>');
-    printWin.document.write('<' + 'style>body { font-family: Arial, Helvetica, sans-serif; padding: 10px; font-size: 11.5px; color: #000; background: #fff; } .border-b { border-bottom: 1px dashed #000; padding-bottom: 6px; margin-bottom: 6px; } .flex { display: flex; justify-content: space-between; } .font-bold { font-weight: bold; } * { color: #000 !important; background: transparent !important; }<' + '/style>');
+    printWin.document.write('<' + 'style>@page { size: 80mm auto; margin: 2mm 0; } body { font-family: Arial, Helvetica, sans-serif; padding: 4px 12px !important; margin: 0 auto; max-width: 80mm; box-sizing: border-box; font-size: 11.5px; color: #000; background: #fff; } .border-b { border-bottom: 1px dashed #000; padding-bottom: 6px; margin-bottom: 6px; } .flex { display: flex; justify-content: space-between; } .font-bold { font-weight: bold; } * { color: #000 !important; background: transparent !important; box-sizing: border-box; }<' + '/style>');
     printWin.document.write('<' + '/head><' + 'body>');
     printWin.document.write('<div style="text-align:center;line-height:1.35;margin-bottom:8px;"><strong>HOTEL SAGAR SONNET</strong><br><span style="font-size:10.5px;">A unit of Narshima Infrastructure Inn Pvt.Ltd<br>H.P.L.Link Road, Manjushree, Basudevpur, Haldia<br>Purba Medinipur, West Bengal - 721602<br>RESTAURANT<br>GST NO. 19AAHCN4907F1ZD<br>Phone - 9564900677 / 377 / 277</span></div><div style="border-bottom:1px dashed #000;margin-bottom:6px;"></div>');
     printWin.document.write(slipHtml);

@@ -1069,36 +1069,20 @@
     if (!tGuest || !tKitchen) return;
 
     const isKotOrder = activeKotOrder && (activeKotOrder.is_kot === true || activeKotOrder.is_kot === 1);
-    const pageBreak = '<div class="page-break"></div>';
-    let printHtml = '';
+    let jobs = [];
     if (mode === 'kitchen' || isKotOrder) {
-      printHtml = tKitchen.outerHTML;
-    } else if (mode === 'guest') {
-      printHtml = `${tGuest.outerHTML}${pageBreak}${tGuest.outerHTML}`;
+      // KOT prints 1 copy
+      jobs = [tKitchen.outerHTML];
     } else {
-      printHtml = `${tGuest.outerHTML}${pageBreak}${tGuest.outerHTML}`;
+      // Bill prints 2 separate print jobs so thermal auto-cutter cuts each copy separately
+      jobs = [tGuest.outerHTML, tGuest.outerHTML];
     }
 
-    let iframe = document.getElementById('kot-print-frame');
-    if (!iframe) {
-      iframe = document.createElement('iframe');
-      iframe.id = 'kot-print-frame';
-      iframe.style.position = 'fixed';
-      iframe.style.right = '0';
-      iframe.style.bottom = '0';
-      iframe.style.width = '0';
-      iframe.style.height = '0';
-      iframe.style.border = '0';
-      document.body.appendChild(iframe);
-    }
-    const doc = iframe.contentWindow.document;
-    doc.open();
-    doc.write('<!DOCTYPE html><html><' + 'head><title>Kitchen Order Ticket</title><style>');
-    doc.write(`
+    const thermalCss = `
       @page { size: 80mm auto; margin: 2mm 0; }
-      body { font-family: Arial, Helvetica, sans-serif; padding: 4px 0; font-size: 11px; color: #000; margin: 0; background: #fff; }
+      body { font-family: Arial, Helvetica, sans-serif; padding: 4px 12px !important; font-size: 11px; color: #000; margin: 0 auto !important; width: 100%; max-width: 80mm; box-sizing: border-box; background: #fff; }
       * { color: #000 !important; background: transparent !important; border-color: #000 !important; box-sizing: border-box; }
-      .kot-ticket-slip { width: 100% !important; max-width: 76mm !important; margin: 0 auto !important; page-break-inside: avoid; border: none !important; padding: 0 12px !important; overflow-wrap: break-word; word-break: break-word; }
+      .kot-ticket-slip { width: 100% !important; max-width: 100% !important; margin: 0 auto !important; page-break-inside: avoid; border: none !important; padding: 0 !important; overflow-wrap: break-word; word-break: break-word; }
       h3 { text-align: center; margin: 0 0 2px; font-size: 13.5px; font-weight: 700; text-transform: uppercase; }
       .divider-line { border-bottom: 1px dashed #000; margin: 5px 0; }
       table { width: 100%; border-collapse: collapse; margin: 4px 0; font-size: 11px; }
@@ -1114,16 +1098,51 @@
       .leading-tight { line-height: 1.3; }
       .print-cut-line { text-align: center; font-size: 9.5px; margin: 10px 0; page-break-after: always; padding: 6px 0; border-top: 1px dashed #000; border-bottom: 1px dashed #000; }
       .page-break { display: block; page-break-after: always !important; break-after: page !important; height: 0; margin: 0; padding: 0; border: none; }
-    `);
-    doc.write('</' + 'style></' + 'head><' + 'body>');
-    doc.write(printHtml);
-    doc.write('</' + 'body></' + 'html>');
-    doc.close();
+    `;
 
-    setTimeout(() => {
-      iframe.contentWindow.focus();
-      iframe.contentWindow.print();
-    }, 250);
+    const runJob = (idx) => {
+      if (idx >= jobs.length) return;
+      let iframe = document.getElementById('kot-print-frame');
+      if (!iframe) {
+        iframe = document.createElement('iframe');
+        iframe.id = 'kot-print-frame';
+        iframe.style.position = 'fixed';
+        iframe.style.right = '0';
+        iframe.style.bottom = '0';
+        iframe.style.width = '0';
+        iframe.style.height = '0';
+        iframe.style.border = '0';
+        document.body.appendChild(iframe);
+      }
+      const doc = iframe.contentWindow.document;
+      doc.open();
+      doc.write('<!DOCTYPE html><html><' + 'head><title>Kitchen Order Ticket</title><style>');
+      doc.write(thermalCss);
+      doc.write('</' + 'style></' + 'head><' + 'body>');
+      doc.write(jobs[idx]);
+      doc.write('</' + 'body></' + 'html>');
+      doc.close();
+
+      let advanced = false;
+      const triggerNext = () => {
+        if (advanced) return;
+        advanced = true;
+        try { if (iframe.contentWindow) iframe.contentWindow.onafterprint = null; } catch (_) {}
+        if (idx + 1 < jobs.length) {
+          setTimeout(() => runJob(idx + 1), 350);
+        }
+      };
+      try {
+        iframe.contentWindow.onafterprint = triggerNext;
+      } catch (_) {}
+
+      setTimeout(() => {
+        iframe.contentWindow.focus();
+        iframe.contentWindow.print();
+      }, 280);
+    };
+
+    runJob(0);
   }
 
   // 3. Switch KOT / RMF-RF Tab while keeping all upper filters

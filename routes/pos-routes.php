@@ -31,6 +31,10 @@ Route::prefix('pos')->name('pos.')->middleware('section:pos')->group(function ()
     Route::get('/rooms/{room}/session', [PosController::class, 'getRoomSession'])->name('rooms.session');
     Route::post('/rooms/{room}/settle', [PosController::class, 'settleRoomBill'])->name('rooms.settle');
 
+    // Takeaway / Walk-in KOT sessions & Bill generation / Settlement
+    Route::get('/takeaway/{sessionKey}/session', [PosController::class, 'getTakeawaySession'])->name('takeaway.session');
+    Route::post('/takeaway/{sessionKey}/settle', [PosController::class, 'settleTakeawayBill'])->name('takeaway.settle');
+
     // Menu catalog management
     Route::post('/items', [PosController::class, 'storeItem'])->name('items.store');
     Route::put('/items/{item}', [PosController::class, 'updateItem'])->name('items.update');

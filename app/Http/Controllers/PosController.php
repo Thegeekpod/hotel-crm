@@ -178,9 +178,11 @@ class PosController extends Controller
 
         $availableTables = $allTables->where('status', 'available')->values();
 
-        // 6. Build structured table & room active sessions maps for the frontend
+        // 6. Build structured table, room & takeaway active sessions maps + unsettled bills list for the frontend
         $tableSessions = $this->buildTableSessionsMap($allTables, $defaultGstPos);
         $roomSessions = $this->buildRoomSessionsMap($defaultGstPos);
+        $takeawaySessions = $this->buildTakeawaySessionsMap($defaultGstPos);
+        $unsettledBills = $this->buildUnsettledBillsList($tableSessions, $roomSessions, $takeawaySessions);
 
         return view('pos.index', compact(
             'menuItems',
@@ -197,7 +199,9 @@ class PosController extends Controller
             'allTables',
             'defaultGstPos',
             'tableSessions',
-            'roomSessions'
+            'roomSessions',
+            'takeawaySessions',
+            'unsettledBills'
         ));
     }
 
@@ -728,6 +732,8 @@ class PosController extends Controller
             'room_id' => 'nullable|exists:rooms,id',
             'table_number' => 'nullable|string|max:150',
             'table_id' => 'nullable|integer',
+            'takeaway_session_key' => 'nullable|string|max:64',
+            'takeaway_note' => 'nullable|string|max:255',
             'customer_name' => 'nullable|string|max:150',
             'customer_phone' => 'nullable|string|max:30',
             'customer_gstin' => 'nullable|string|max:30',
@@ -770,7 +776,34 @@ class PosController extends Controller
             $room = null;
             $booking = null;
             $roomNumber = null;
-            $customerName = $validated['customer_name'] ?? ($isRoomDining ? 'Room Guest' : 'Walk-in Guest');
+            $takeawayNote = trim((string)($validated['takeaway_note'] ?? '')) ?: null;
+            $takeawaySessionKey = trim((string)($validated['takeaway_session_key'] ?? '')) ?: null;
+            $customerName = $validated['customer_name'] ?? ($isRoomDining ? 'Room Guest' : ($takeawayNote ?: 'Walk-in Guest'));
+
+            if ($validated['order_type'] === 'Takeaway' && empty($validated['table_id']) && empty($validated['table_number'])) {
+                if ($takeawaySessionKey) {
+                    $existingTw = PosOrder::where('takeaway_session_key', $takeawaySessionKey)
+                        ->where('status', '!=', 'Cancelled')
+                        ->orderBy('id', 'asc')
+                        ->first();
+                    if ($existingTw) {
+                        if ($takeawayNote === null && !empty($existingTw->takeaway_note)) {
+                            $takeawayNote = $existingTw->takeaway_note;
+                        }
+                        if ($customerName === 'Walk-in Guest' && !empty($existingTw->customer_name)) {
+                            $customerName = $existingTw->customer_name;
+                        }
+                    }
+                } else {
+                    $takeawaySessionKey = $this->generateUniqueTakeawaySessionKey();
+                }
+
+                if ($takeawayNote && ($customerName === 'Walk-in Guest' || $customerName === 'Takeaway Guest')) {
+                    $customerName = $takeawayNote;
+                }
+            } else {
+                $takeawaySessionKey = null;
+            }
 
             // Manage table record & string
             $tableRecord = null;
@@ -911,24 +944,30 @@ class PosController extends Controller
 
             $totalAmount = max(0, round($grossTotal - $uniDiscAmount));
 
-            // Determine KOT sequence for this table or room
+            // Determine KOT sequence for this table, room, or takeaway session
             $kotSequence = 1;
             if ($tableRecord) {
                 $prevKotsCount = PosOrder::where('table_id', $tableRecord->id)
                     ->where('is_kot', true)
-                    ->whereNull('parent_order_id')
                     ->where('status', '!=', 'Cancelled')
+                    ->whereIn('payment_status', ['Pending', 'Billed'])
                     ->count();
                 $kotSequence = $prevKotsCount + 1;
             } elseif ($isRoomDining && $room) {
                 $prevRoomKotsCount = PosOrder::where('room_id', $room->id)
                     ->where('order_type', 'Room Dining')
                     ->where('is_kot', true)
-                    ->whereNull('parent_order_id')
                     ->where('status', '!=', 'Cancelled')
-                    ->where('payment_status', 'Pending')
+                    ->whereIn('payment_status', ['Pending', 'Billed'])
                     ->count();
                 $kotSequence = $prevRoomKotsCount + 1;
+            } elseif ($validated['order_type'] === 'Takeaway' && $takeawaySessionKey) {
+                $prevTwKotsCount = PosOrder::where('takeaway_session_key', $takeawaySessionKey)
+                    ->where('is_kot', true)
+                    ->where('status', '!=', 'Cancelled')
+                    ->whereIn('payment_status', ['Pending', 'Billed'])
+                    ->count();
+                $kotSequence = $prevTwKotsCount + 1;
             }
 
             // Reference numbers
@@ -1050,8 +1089,10 @@ class PosController extends Controller
                 'is_kot' => $isKot,
                 'kot_number' => $kotNumber,
                 'kot_sequence' => $kotSequence,
-                'table_number' => $finalTableString,
+                'table_number' => $finalTableString ?: ($takeawayNote ? ('Takeaway: ' . $takeawayNote) : null),
                 'table_id' => $tableRecord?->id,
+                'takeaway_session_key' => $takeawaySessionKey,
+                'takeaway_note' => $takeawayNote,
                 'room_id' => $room?->id,
                 'booking_id' => $booking?->id,
                 'company_id' => $companyId,
@@ -1110,7 +1151,7 @@ class PosController extends Controller
 
             $successMsg = '';
             if ($isKot) {
-                $destName = $finalTableString ?: ($roomNumber ? "Room {$roomNumber}" : 'Kitchen');
+                $destName = $finalTableString ?: ($roomNumber ? "Room {$roomNumber}" : ($takeawayNote ? "Takeaway ({$takeawayNote})" : 'Takeaway'));
                 $successMsg = "KOT #{$kotSequence} ({$orderNumber}) successfully sent to Kitchen for {$destName}!";
             } elseif ($billingType === 'Charged to Room Folio') {
                 $successMsg = "Charge of ₹" . number_format($totalAmount, 2) . " successfully posted to Room {$roomNumber} Folio! Outstanding balance updated.";
@@ -1122,6 +1163,11 @@ class PosController extends Controller
                     : "Order {$orderNumber} successfully placed and settled via {$billingType}!";
             }
 
+            $tSessions = $this->buildTableSessionsMap();
+            $rSessions = $this->buildRoomSessionsMap();
+            $twSessions = $this->buildTakeawaySessionsMap();
+            $unsettledList = $this->buildUnsettledBillsList($tSessions, $rSessions, $twSessions);
+
             return response()->json([
                 'success' => true,
                 'message' => $successMsg,
@@ -1130,8 +1176,11 @@ class PosController extends Controller
                 'kot_sequence' => $kotSequence,
                 'table_id' => $tableRecord?->id,
                 'room_id' => $room?->id,
-                'tableSessions' => $this->buildTableSessionsMap(),
-                'roomSessions' => $this->buildRoomSessionsMap(),
+                'takeaway_session_key' => $takeawaySessionKey,
+                'tableSessions' => $tSessions,
+                'roomSessions' => $rSessions,
+                'takeawaySessions' => $twSessions,
+                'unsettledBills' => $unsettledList,
             ]);
         });
     }
@@ -1642,6 +1691,10 @@ class PosController extends Controller
                     : "Table {$table->table_number} Bill ({$billNumber}) of ₹" . number_format($totalAmount, 2) . " successfully settled via {$billingType}! Table is now Available.";
             }
 
+            $tSessions = $this->buildTableSessionsMap();
+            $rSessions = $this->buildRoomSessionsMap();
+            $twSessions = $this->buildTakeawaySessionsMap();
+
             return response()->json([
                 'success' => true,
                 'is_billed_only' => $isGenerateOnly,
@@ -1649,8 +1702,10 @@ class PosController extends Controller
                 'bill' => $masterBill,
                 'table' => $table->fresh(),
                 'kots_count' => $allKots->count(),
-                'tableSessions' => $this->buildTableSessionsMap(),
-                'roomSessions' => $this->buildRoomSessionsMap(),
+                'tableSessions' => $tSessions,
+                'roomSessions' => $rSessions,
+                'takeawaySessions' => $twSessions,
+                'unsettledBills' => $this->buildUnsettledBillsList($tSessions, $rSessions, $twSessions),
                 'companies' => \App\Models\Company::where('status', 'Active')->orderBy('name')->get(['id', 'name', 'gstin', 'address', 'food_discount', 'food_value']),
             ]);
         });
@@ -2631,6 +2686,10 @@ class PosController extends Controller
                     : "Room {$roomNumber} RMF Bill ({$billNumber}) of ₹" . number_format($totalAmount, 2) . " settled via {$billingType}!";
             }
 
+            $tSessions = $this->buildTableSessionsMap();
+            $rSessions = $this->buildRoomSessionsMap();
+            $twSessions = $this->buildTakeawaySessionsMap();
+
             return response()->json([
                 'success' => true,
                 'is_billed_only' => $isGenerateOnly,
@@ -2638,8 +2697,587 @@ class PosController extends Controller
                 'bill' => $masterBill,
                 'room' => $room,
                 'kots_count' => $allKots->count(),
-                'roomSessions' => $this->buildRoomSessionsMap(),
-                'tableSessions' => $this->buildTableSessionsMap(),
+                'roomSessions' => $rSessions,
+                'tableSessions' => $tSessions,
+                'takeawaySessions' => $twSessions,
+                'unsettledBills' => $this->buildUnsettledBillsList($tSessions, $rSessions, $twSessions),
+                'companies' => \App\Models\Company::where('status', 'Active')->orderBy('name')->get(['id', 'name', 'gstin', 'address', 'food_discount', 'food_value']),
+            ]);
+        });
+    }
+
+    /**
+     * Generate a short unique URL-safe key for a Takeaway / Walk-in running session.
+     */
+    private function generateUniqueTakeawaySessionKey(): string
+    {
+        $prefix = 'TW-' . date('ymd') . '-';
+        $latest = PosOrder::where('takeaway_session_key', 'like', $prefix . '%')
+            ->orderBy('id', 'desc')
+            ->value('takeaway_session_key');
+        $seq = 1;
+        if ($latest && preg_match('/-(\d+)$/', $latest, $m)) {
+            $seq = ((int) $m[1]) + 1;
+        }
+        $candidate = $prefix . str_pad((string) $seq, 3, '0', STR_PAD_LEFT);
+        while (PosOrder::where('takeaway_session_key', $candidate)->exists()) {
+            $seq++;
+            $candidate = $prefix . str_pad((string) $seq, 3, '0', STR_PAD_LEFT);
+        }
+        return $candidate;
+    }
+
+    /**
+     * Build active running Takeaway / Walk-in KOT sessions & Unsettled Takeaway Bills map keyed by session_key.
+     */
+    public function buildTakeawaySessionsMap($defaultGstPos = null): array
+    {
+        if ($defaultGstPos === null) {
+            $defaultGstPos = (float) AppSetting::get('default_gst_pos', 5.00);
+        }
+
+        $activeKots = PosOrder::where('order_type', 'Takeaway')
+            ->whereNull('table_id')
+            ->where('is_kot', true)
+            ->whereNull('parent_order_id')
+            ->where('status', '!=', 'Cancelled')
+            ->where('payment_status', 'Pending')
+            ->with(['items', 'booking.guest', 'booking.company'])
+            ->orderBy('id', 'asc')
+            ->get()
+            ->groupBy(fn ($o) => $o->takeaway_session_key ?: ('LEGACY-' . $o->id));
+
+        $genBills = PosOrder::where('order_type', 'Takeaway')
+            ->whereNull('table_id')
+            ->where('is_kot', false)
+            ->where('payment_status', 'Pending')
+            ->where('status', '!=', 'Cancelled')
+            ->with(['items', 'booking.guest', 'booking.company', 'kotOrders.items'])
+            ->latest('id')
+            ->get()
+            ->groupBy(fn ($o) => $o->takeaway_session_key ?: ('LEGACY-' . $o->id));
+
+        $allKeys = $activeKots->keys()->merge($genBills->keys())->unique();
+        $takeawaySessions = [];
+
+        foreach ($allKeys as $sKey) {
+            $kots = $activeKots[$sKey] ?? collect();
+            $genBill = ($genBills[$sKey] ?? collect())->first();
+            if ($kots->isEmpty() && $genBill === null) {
+                continue;
+            }
+
+            $displayKots = $genBill
+                ? $genBill->kotOrders->concat($kots)->unique('id')->values()
+                : $kots;
+            if ($displayKots->isEmpty() && $genBill) {
+                $displayKots = collect([$genBill]);
+            }
+            $firstKot = $displayKots->first() ?? $genBill;
+
+            $allItems = collect();
+            $consolidatedMap = [];
+            $subtotal = 0.0;
+
+            $itemSources = collect();
+            if ($genBill) {
+                $itemSources->push($genBill);
+            }
+            foreach ($kots as $k) {
+                $itemSources->push($k);
+            }
+
+            foreach ($itemSources as $src) {
+                foreach ($src->items as $it) {
+                    $lineTotal = (float) $it->line_total;
+                    $subtotal += $lineTotal;
+
+                    $allItems->push([
+                        'id' => $it->id,
+                        'pos_item_id' => $it->pos_item_id,
+                        'kot_id' => $src->id,
+                        'kot_number' => $src->order_number,
+                        'item_name' => $it->item_name,
+                        'unit_price' => (float) $it->unit_price,
+                        'quantity' => (int) $it->quantity,
+                        'line_total' => $lineTotal,
+                        'instructions' => $it->instructions,
+                    ]);
+
+                    $key = $it->item_name . '_' . (float) $it->unit_price;
+                    if (!isset($consolidatedMap[$key])) {
+                        $consolidatedMap[$key] = [
+                            'pos_item_id' => $it->pos_item_id,
+                            'item_name' => $it->item_name,
+                            'unit_price' => (float) $it->unit_price,
+                            'quantity' => 0,
+                            'line_total' => 0.0,
+                            'instructions' => $it->instructions,
+                        ];
+                    }
+                    $consolidatedMap[$key]['quantity'] += (int) $it->quantity;
+                    $consolidatedMap[$key]['line_total'] += $lineTotal;
+                }
+            }
+
+            $subtotal = round($subtotal);
+            $kotPriv = $genBill && ((float) $genBill->discount_amount > 0 || !empty($genBill->privilege_card_no))
+                ? $genBill
+                : $displayKots->first(fn ($k) => !empty($k->privilege_card_no) || (float) $k->discount_amount > 0);
+
+            $foodDiscType = null;
+            $foodDiscVal = 0.0;
+            $discountAmount = 0.0;
+            if ($kotPriv && (float) $kotPriv->discount_amount > 0) {
+                $foodDiscType = $kotPriv->discount_type ?: 'percentage';
+                $foodDiscVal = $foodDiscType === 'amount' ? (float) $kotPriv->discount_amount : (float) $kotPriv->discount_percentage;
+                $discountAmount = $foodDiscType === 'amount' ? min($subtotal, round($foodDiscVal)) : round($subtotal * ($foodDiscVal / 100));
+            }
+
+            $taxable = max(0, round($subtotal - $discountAmount));
+            $taxAmount = round($taxable * ($defaultGstPos / 100));
+            $totalAmount = round($taxable + $taxAmount);
+
+            $compId = $genBill?->company_id ?: ($displayKots->first(fn ($k) => !empty($k->company_id))?->company_id);
+            $compObj = $compId ? \App\Models\Company::find($compId) : null;
+            $resolvedGstin = $this->resolvePosGstin($genBill?->customer_gstin, $compObj, null, $firstKot);
+
+            $note = trim((string) ($genBill?->takeaway_note ?: ($displayKots->first(fn ($k) => !empty($k->takeaway_note))?->takeaway_note ?? '')));
+            $firstCreated = $firstKot->created_at;
+            $elapsedMins = $firstCreated ? max(0, (int) $firstCreated->diffInMinutes(now())) : 0;
+            $elapsedHm = sprintf('%d:%02d', intdiv($elapsedMins, 60), $elapsedMins % 60);
+            $shortCode = str_contains($sKey, '-') ? last(explode('-', $sKey)) : $sKey;
+            $displayLabel = $note !== '' ? "Takeaway ({$note})" : "Takeaway #{$shortCode}";
+
+            $takeawaySessions[$sKey] = [
+                'session_key' => $sKey,
+                'display_label' => $displayLabel,
+                'short_code' => $shortCode,
+                'takeaway_note' => $note,
+                'order_type' => 'Takeaway',
+                'room_id' => null,
+                'room_number' => null,
+                'booking_id' => null,
+                'company_id' => $compObj?->id ?? $compId,
+                'company_name' => $compObj?->name ?? ($genBill?->company_name ?: $firstKot->company_name),
+                'company_address' => $compObj?->address ?? '',
+                'customer_name' => $firstKot->customer_name ?: ($note !== '' ? $note : 'Takeaway Guest'),
+                'customer_phone' => $firstKot->customer_phone,
+                'customer_gstin' => $resolvedGstin,
+                'privilege_card_no' => $kotPriv?->privilege_card_no,
+                'is_billed' => $genBill !== null,
+                'generated_bill_id' => $genBill?->id,
+                'generated_bill_number' => $genBill?->order_number,
+                'first_kot_at' => $firstCreated?->toIso8601String(),
+                'elapsed_hm' => $elapsedHm,
+                'kots_count' => $displayKots->count(),
+                'kots' => $displayKots->map(function ($k) {
+                    return [
+                        'id' => $k->id,
+                        'order_number' => $k->order_number,
+                        'time' => $k->created_at?->format('h:i A') ?? '',
+                        'items_count' => $k->items->sum('quantity'),
+                        'subtotal' => (float) $k->subtotal,
+                        'special_instructions' => $k->special_instructions,
+                        'items' => $k->items->map(function ($it) {
+                            return [
+                                'id' => $it->id,
+                                'pos_item_id' => $it->pos_item_id,
+                                'item_name' => $it->item_name,
+                                'unit_price' => (float) $it->unit_price,
+                                'quantity' => (int) $it->quantity,
+                                'line_total' => (float) $it->line_total,
+                                'instructions' => $it->instructions,
+                            ];
+                        })->values(),
+                    ];
+                })->values(),
+                'raw_items' => $allItems,
+                'consolidated_items' => array_values($consolidatedMap),
+                'subtotal' => $subtotal,
+                'discount_amount' => $discountAmount,
+                'discount_type' => $foodDiscType,
+                'discount_percentage' => $foodDiscVal,
+                'gst_rate' => $defaultGstPos,
+                'tax_amount' => $taxAmount,
+                'total_amount' => $totalAmount,
+            ];
+        }
+
+        return $takeawaySessions;
+    }
+
+    /**
+     * Combine all unsettled POS sessions (Table, Room, Takeaway) into a unified list for the Unsettled Bills tab.
+     */
+    public function buildUnsettledBillsList(?array $tableSessions = null, ?array $roomSessions = null, ?array $takeawaySessions = null): array
+    {
+        $tableSessions = $tableSessions ?? $this->buildTableSessionsMap();
+        $roomSessions = $roomSessions ?? $this->buildRoomSessionsMap();
+        $takeawaySessions = $takeawaySessions ?? $this->buildTakeawaySessionsMap();
+
+        $list = [];
+
+        foreach ($tableSessions as $tid => $s) {
+            $qty = collect($s['raw_items'] ?? [])->sum(fn ($it) => (int) ($it['quantity'] ?? 1));
+            $list[] = [
+                'mode' => 'table',
+                'target_id' => (string) $tid,
+                'title' => trim(($s['table_number'] ?? 'Table') . (!empty($s['table_name']) ? ' (' . $s['table_name'] . ')' : '')),
+                'subtitle' => !empty($s['room_number'])
+                    ? ('Room ' . $s['room_number'] . ' • ' . ($s['customer_name'] ?? 'Guest'))
+                    : ($s['customer_name'] ?? 'Walk-in Guest'),
+                'is_billed' => (bool) ($s['is_billed'] ?? false),
+                'bill_number' => $s['generated_bill_number'] ?? null,
+                'kots_count' => (int) ($s['kots_count'] ?? 0),
+                'items_count' => $qty,
+                'total_amount' => (float) ($s['total_amount'] ?? 0),
+                'elapsed_hm' => $s['elapsed_hm'] ?? '0:00',
+                'first_kot_at' => $s['first_kot_at'] ?? null,
+            ];
+        }
+
+        foreach ($roomSessions as $rid => $s) {
+            $qty = collect($s['raw_items'] ?? [])->sum(fn ($it) => (int) ($it['quantity'] ?? 1));
+            $list[] = [
+                'mode' => 'room',
+                'target_id' => (string) $rid,
+                'title' => 'Room ' . ($s['room_number'] ?? $rid),
+                'subtitle' => $s['customer_name'] ?? 'In-House Guest',
+                'is_billed' => (bool) ($s['is_billed'] ?? false),
+                'bill_number' => $s['generated_bill_number'] ?? null,
+                'kots_count' => (int) ($s['kots_count'] ?? 0),
+                'items_count' => $qty,
+                'total_amount' => (float) ($s['total_amount'] ?? 0),
+                'elapsed_hm' => $s['elapsed_hm'] ?? '',
+                'first_kot_at' => $s['first_kot_at'] ?? null,
+            ];
+        }
+
+        foreach ($takeawaySessions as $sKey => $s) {
+            $qty = collect($s['raw_items'] ?? [])->sum(fn ($it) => (int) ($it['quantity'] ?? 1));
+            $list[] = [
+                'mode' => 'takeaway',
+                'target_id' => (string) $sKey,
+                'title' => $s['display_label'] ?? ('Takeaway #' . $sKey),
+                'subtitle' => !empty($s['takeaway_note'])
+                    ? ('Note: ' . $s['takeaway_note'])
+                    : ($s['customer_name'] ?? 'Takeaway Guest'),
+                'is_billed' => (bool) ($s['is_billed'] ?? false),
+                'bill_number' => $s['generated_bill_number'] ?? null,
+                'kots_count' => (int) ($s['kots_count'] ?? 0),
+                'items_count' => $qty,
+                'total_amount' => (float) ($s['total_amount'] ?? 0),
+                'elapsed_hm' => $s['elapsed_hm'] ?? '0:00',
+                'first_kot_at' => $s['first_kot_at'] ?? null,
+            ];
+        }
+
+        usort($list, function ($a, $b) {
+            if ($a['is_billed'] !== $b['is_billed']) {
+                return $a['is_billed'] ? -1 : 1;
+            }
+            return strcmp((string) ($b['first_kot_at'] ?? ''), (string) ($a['first_kot_at'] ?? ''));
+        });
+
+        return $list;
+    }
+
+    /**
+     * Get active Takeaway / Walk-in KOT session details.
+     */
+    public function getTakeawaySession(string $sessionKey)
+    {
+        $sessions = $this->buildTakeawaySessionsMap();
+        $sess = $sessions[$sessionKey] ?? null;
+
+        return response()->json([
+            'success' => true,
+            'has_active_session' => $sess !== null,
+            'session_key' => $sessionKey,
+            'session' => $sess,
+        ]);
+    }
+
+    /**
+     * Generate OR Settle a single consolidated RF Bill for all running KOTs in a Takeaway session.
+     */
+    public function settleTakeawayBill(Request $request, string $sessionKey)
+    {
+        $validated = $request->validate([
+            'action' => 'nullable|in:generate_bill,settle',
+            'billing_type' => ['nullable', Rule::in($this->allowedBillingTypes())],
+            'company_id' => 'nullable|integer|exists:companies,id',
+            'company_name' => 'nullable|string|max:191',
+            'company_address' => 'nullable|string|max:500',
+            'customer_gstin' => 'nullable|string|max:30',
+            'special_instructions' => 'nullable|string|max:500',
+            'takeaway_note' => 'nullable|string|max:255',
+        ]);
+
+        $action = $validated['action'] ?? 'settle';
+        $isGenerateOnly = ($action === 'generate_bill');
+        $billingType = $validated['billing_type'] ?? ($isGenerateOnly ? 'Pending Settlement' : 'Cash Paid');
+        if (!$isGenerateOnly && ($billingType === 'Pending Settlement' || $billingType === 'Charged to Room Folio')) {
+            $billingType = 'Cash Paid';
+        }
+
+        return DB::transaction(function () use ($validated, $billingType, $isGenerateOnly, $sessionKey, $request) {
+            $isLegacy = str_starts_with($sessionKey, 'LEGACY-');
+            $legacyId = $isLegacy ? (int) substr($sessionKey, 7) : null;
+
+            $existingGenBillQuery = PosOrder::where('order_type', 'Takeaway')
+                ->whereNull('table_id')
+                ->where('is_kot', false)
+                ->where('payment_status', 'Pending')
+                ->where('status', '!=', 'Cancelled');
+
+            if ($isLegacy && $legacyId) {
+                $existingGenBillQuery->where('id', $legacyId);
+            } else {
+                $existingGenBillQuery->where('takeaway_session_key', $sessionKey);
+            }
+
+            $existingGenBill = $existingGenBillQuery
+                ->with(['items', 'kotOrders.items'])
+                ->latest('id')
+                ->first();
+
+            $activeKotsQuery = PosOrder::where('order_type', 'Takeaway')
+                ->whereNull('table_id')
+                ->where('is_kot', true)
+                ->whereNull('parent_order_id')
+                ->where('status', '!=', 'Cancelled')
+                ->where('payment_status', 'Pending');
+
+            if ($isLegacy && $legacyId) {
+                $activeKotsQuery->where('id', $legacyId);
+            } else {
+                $activeKotsQuery->where('takeaway_session_key', $sessionKey);
+            }
+
+            $activeKots = $activeKotsQuery->with(['items'])->orderBy('id', 'asc')->get();
+
+            if ($activeKots->isEmpty() && !$existingGenBill) {
+                return response()->json([
+                    'success' => false,
+                    'message' => "No active Takeaway KOTs or pending bill found for session {$sessionKey}.",
+                ], 422);
+            }
+
+            $allKots = $existingGenBill
+                ? $existingGenBill->kotOrders->concat($activeKots)->unique('id')->values()
+                : $activeKots;
+            $firstKot = $allKots->first() ?? $existingGenBill;
+
+            $note = trim((string) ($validated['takeaway_note'] ?? ($existingGenBill?->takeaway_note ?: ($firstKot->takeaway_note ?? '')))) ?: null;
+            $customerName = $note ?: ($firstKot->customer_name ?: 'Takeaway Guest');
+            $customerPhone = $firstKot->customer_phone;
+
+            $consolidatedMap = [];
+            $subtotal = 0.0;
+            $sources = collect();
+            if ($existingGenBill) {
+                $sources->push($existingGenBill);
+            }
+            foreach ($activeKots as $ak) {
+                $sources->push($ak);
+            }
+
+            foreach ($sources as $srcOrder) {
+                foreach ($srcOrder->items as $it) {
+                    $lineTotal = (float) $it->line_total;
+                    $subtotal += $lineTotal;
+
+                    $key = $it->item_name . '_' . (float) $it->unit_price;
+                    if (!isset($consolidatedMap[$key])) {
+                        $consolidatedMap[$key] = [
+                            'pos_item_id' => $it->pos_item_id,
+                            'name' => $it->item_name,
+                            'price' => (float) $it->unit_price,
+                            'quantity' => 0,
+                            'line_total' => 0.0,
+                            'instructions' => $it->instructions,
+                        ];
+                    }
+                    $consolidatedMap[$key]['quantity'] += (int) $it->quantity;
+                    $consolidatedMap[$key]['line_total'] += $lineTotal;
+                }
+            }
+
+            $consolidatedItems = array_values($consolidatedMap);
+
+            $reqCompanyId = $request->has('company_id')
+                ? ($request->filled('company_id') ? (int) $request->input('company_id') : null)
+                : ($existingGenBill?->company_id ?: ($allKots->first(fn ($k) => !empty($k->company_id))?->company_id));
+
+            [$companyObj, $companyId, $companyName, $customerGstin] = $this->resolveOrCreateSettlementCompany(
+                $request,
+                $reqCompanyId,
+                null,
+                $existingGenBill ?? $firstKot,
+                $existingGenBill?->company_name ?: ($allKots->first(fn ($k) => !empty($k->company_name))?->company_name),
+                $isGenerateOnly
+            );
+
+            $subtotal = round($subtotal);
+            $foodDiscType = null;
+            $foodDiscVal = 0.0;
+            $discountAmount = 0.0;
+            $hasPosPrivilege = filter_var($request->input('has_privilege_card'), FILTER_VALIDATE_BOOLEAN);
+            $privCardNo = $hasPosPrivilege ? (trim((string) $request->input('privilege_card_no', '')) ?: null) : null;
+            $posFoodDiscVal = (float) $request->input('food_discount_value', 0);
+
+            $kotWithPriv = $existingGenBill && ((float) $existingGenBill->discount_amount > 0 || !empty($existingGenBill->privilege_card_no))
+                ? $existingGenBill
+                : $allKots->first(fn ($k) => !empty($k->privilege_card_no) || (float) $k->discount_amount > 0);
+            if (!$privCardNo && $kotWithPriv?->privilege_card_no) {
+                $privCardNo = $kotWithPriv->privilege_card_no;
+            }
+
+            if ($posFoodDiscVal > 0) {
+                $foodDiscType = $request->input('food_discount_type', 'percentage') === 'amount' ? 'amount' : 'percentage';
+                $foodDiscVal = $posFoodDiscVal;
+                $discountAmount = ($foodDiscType === 'amount') ? min($subtotal, round($foodDiscVal)) : round($subtotal * ($foodDiscVal / 100));
+            } elseif ($kotWithPriv && (float) $kotWithPriv->discount_amount > 0) {
+                $foodDiscType = $kotWithPriv->discount_type ?: 'percentage';
+                if ($foodDiscType === 'amount') {
+                    $foodDiscVal = (float) $kotWithPriv->discount_amount;
+                    $discountAmount = min($subtotal, round($foodDiscVal));
+                } else {
+                    $foodDiscVal = (float) $kotWithPriv->discount_percentage;
+                    $discountAmount = round($subtotal * ($foodDiscVal / 100));
+                }
+            }
+
+            $discountAmount = round($discountAmount);
+            $taxableSubtotal = max(0, round($subtotal - $discountAmount));
+            $taxRate = (float) AppSetting::get('default_gst_pos', 5.00);
+            $taxAmount = round($taxableSubtotal * ($taxRate / 100));
+            $grossTotal = round($taxableSubtotal + $taxAmount);
+
+            $uniDiscType = null;
+            $uniDiscVal = (float) $request->input('universal_discount_value', 0);
+            if ($uniDiscVal <= 0 && $existingGenBill && (float) $existingGenBill->universal_discount_amount > 0) {
+                $uniDiscType = $existingGenBill->universal_discount_type ?: 'percentage';
+                $uniDiscVal = (float) $existingGenBill->universal_discount_value;
+            }
+            $uniDiscAmount = 0.0;
+            if ($uniDiscVal > 0 && $grossTotal > 0) {
+                $uniDiscType = ($uniDiscType ?: ($request->input('universal_discount_type', 'percentage') === 'amount' ? 'amount' : 'percentage'));
+                $uniDiscAmount = ($uniDiscType === 'amount') ? min($grossTotal, round($uniDiscVal)) : min($grossTotal, round($grossTotal * ($uniDiscVal / 100)));
+            }
+
+            $totalAmount = max(0, round($grossTotal - $uniDiscAmount));
+            $billNumber = $existingGenBill ? $existingGenBill->order_number : $this->generateUniqueBillNumber('RF');
+            $paymentStatus = $isGenerateOnly ? 'Pending' : 'Paid';
+            $orderStatus = $isGenerateOnly ? 'Bill Generated' : 'Completed';
+
+            $billAttributes = [
+                'order_number' => $billNumber,
+                'order_type' => 'Takeaway',
+                'is_kot' => false,
+                'kot_number' => null,
+                'kot_sequence' => 1,
+                'table_number' => $note ? ('Takeaway: ' . $note) : 'Takeaway',
+                'table_id' => null,
+                'takeaway_session_key' => $isLegacy ? $existingGenBill?->takeaway_session_key : $sessionKey,
+                'takeaway_note' => $note,
+                'room_id' => null,
+                'booking_id' => null,
+                'company_id' => $companyId,
+                'company_name' => $companyName,
+                'customer_name' => $customerName,
+                'customer_phone' => $customerPhone,
+                'customer_gstin' => $customerGstin,
+                'privilege_card_no' => $privCardNo,
+                'room_number' => null,
+                'subtotal' => $subtotal,
+                'discount_type' => $discountAmount > 0 ? $foodDiscType : null,
+                'discount_percentage' => ($foodDiscType === 'percentage' && $discountAmount > 0) ? $foodDiscVal : 0.00,
+                'discount_amount' => $discountAmount,
+                'universal_discount_type' => $uniDiscAmount > 0 ? $uniDiscType : null,
+                'universal_discount_value' => $uniDiscAmount > 0 ? $uniDiscVal : 0.00,
+                'universal_discount_amount' => $uniDiscAmount,
+                'tax_percentage' => $taxRate,
+                'tax_amount' => $taxAmount,
+                'total_amount' => $totalAmount,
+                'billing_type' => $billingType,
+                'payment_status' => $paymentStatus,
+                'status' => $orderStatus,
+                'server_name' => 'Debashis Roy (Cashier)',
+                'special_instructions' => $validated['special_instructions'] ?? ($note ?: ("Consolidated Takeaway bill for {$allKots->count()} KOTs")),
+                'room_service_order_id' => null,
+            ];
+
+            if ($existingGenBill) {
+                $existingGenBill->update($billAttributes);
+                if ($activeKots->isNotEmpty()) {
+                    $existingGenBill->items()->delete();
+                    foreach ($consolidatedItems as $ci) {
+                        PosOrderItem::create([
+                            'pos_order_id' => $existingGenBill->id,
+                            'pos_item_id' => $ci['pos_item_id'] ?? null,
+                            'item_name' => $ci['name'],
+                            'unit_price' => $ci['price'],
+                            'quantity' => $ci['quantity'],
+                            'line_total' => $ci['line_total'],
+                            'instructions' => $ci['instructions'] ?? null,
+                        ]);
+                    }
+                }
+                $masterBill = $existingGenBill->fresh();
+            } else {
+                $masterBill = PosOrder::create($billAttributes);
+                foreach ($consolidatedItems as $ci) {
+                    PosOrderItem::create([
+                        'pos_order_id' => $masterBill->id,
+                        'pos_item_id' => $ci['pos_item_id'] ?? null,
+                        'item_name' => $ci['name'],
+                        'unit_price' => $ci['price'],
+                        'quantity' => $ci['quantity'],
+                        'line_total' => $ci['line_total'],
+                        'instructions' => $ci['instructions'] ?? null,
+                    ]);
+                }
+            }
+
+            foreach ($activeKots as $kot) {
+                $kot->update([
+                    'parent_order_id' => $masterBill->id,
+                    'payment_status' => $isGenerateOnly ? 'Billed' : 'Settled',
+                    'status' => 'Completed',
+                ]);
+            }
+            if (!$isGenerateOnly && $existingGenBill) {
+                PosOrder::where('parent_order_id', $masterBill->id)->update([
+                    'payment_status' => 'Settled',
+                    'status' => 'Completed',
+                ]);
+            }
+
+            $masterBill->load(['items', 'kotOrders']);
+            $masterBill->company_gstin = $customerGstin;
+
+            $tSessions = $this->buildTableSessionsMap();
+            $rSessions = $this->buildRoomSessionsMap();
+            $twSessions = $this->buildTakeawaySessionsMap();
+
+            $successMsg = $isGenerateOnly
+                ? "Takeaway Bill {$billNumber} (₹" . number_format($totalAmount, 2) . ") generated! Pending Settlement."
+                : "Takeaway Bill {$billNumber} (₹" . number_format($totalAmount, 2) . ") settled via {$billingType}!";
+
+            return response()->json([
+                'success' => true,
+                'is_billed_only' => $isGenerateOnly,
+                'message' => $successMsg,
+                'bill' => $masterBill,
+                'session_key' => $sessionKey,
+                'kots_count' => $allKots->count(),
+                'tableSessions' => $tSessions,
+                'roomSessions' => $rSessions,
+                'takeawaySessions' => $twSessions,
+                'unsettledBills' => $this->buildUnsettledBillsList($tSessions, $rSessions, $twSessions),
                 'companies' => \App\Models\Company::where('status', 'Active')->orderBy('name')->get(['id', 'name', 'gstin', 'address', 'food_discount', 'food_value']),
             ]);
         });
@@ -2710,11 +3348,16 @@ class PosController extends Controller
 
             $availableTables = $allTables->where('status', 'available')->values();
             $tableSessions = $this->buildTableSessionsMap($allTables);
+            $roomSessions = $this->buildRoomSessionsMap();
+            $takeawaySessions = $this->buildTakeawaySessionsMap();
 
             return response()->json([
                 'success' => true,
                 'message' => "Table shifted successfully from Table {$table->table_number} ({$table->table_name}) to Table {$targetTable->table_number} ({$targetTable->table_name})!",
                 'tableSessions' => $tableSessions,
+                'roomSessions' => $roomSessions,
+                'takeawaySessions' => $takeawaySessions,
+                'unsettledBills' => $this->buildUnsettledBillsList($tableSessions, $roomSessions, $takeawaySessions),
                 'allTables' => $allTables,
                 'availableTables' => $availableTables,
                 'from_table_id' => $table->id,
@@ -2861,12 +3504,16 @@ class PosController extends Controller
 
             $availableTables = $allTables->where('status', 'available')->values();
             $tableSessions = $this->buildTableSessionsMap($allTables);
+            $roomSessions = $this->buildRoomSessionsMap();
+            $takeawaySessions = $this->buildTakeawaySessionsMap();
 
             return response()->json([
                 'success' => true,
                 'message' => "Item '{$itemName}' cancelled from KOT #{$order->order_number}." . ($remainingItems->isEmpty() ? ' (KOT cancelled as no items remain)' : ''),
                 'tableSessions' => $tableSessions,
-                'roomSessions' => $this->buildRoomSessionsMap(),
+                'roomSessions' => $roomSessions,
+                'takeawaySessions' => $takeawaySessions,
+                'unsettledBills' => $this->buildUnsettledBillsList($tableSessions, $roomSessions, $takeawaySessions),
                 'allTables' => $allTables,
                 'availableTables' => $availableTables,
                 'order_cancelled' => $remainingItems->isEmpty(),
@@ -2973,12 +3620,16 @@ class PosController extends Controller
 
             $availableTables = $allTables->where('status', 'available')->values();
             $tableSessions = $this->buildTableSessionsMap($allTables);
+            $roomSessions = $this->buildRoomSessionsMap();
+            $takeawaySessions = $this->buildTakeawaySessionsMap();
 
             return response()->json([
                 'success' => true,
                 'message' => "KOT #{$order->order_number} deleted. Stock restored.",
                 'tableSessions' => $tableSessions,
-                'roomSessions' => $this->buildRoomSessionsMap(),
+                'roomSessions' => $roomSessions,
+                'takeawaySessions' => $takeawaySessions,
+                'unsettledBills' => $this->buildUnsettledBillsList($tableSessions, $roomSessions, $takeawaySessions),
                 'allTables' => $allTables,
                 'availableTables' => $availableTables,
                 'table_released' => $tableReleased,
@@ -3093,6 +3744,8 @@ class PosController extends Controller
 
             $availableTables = $allTables->where('status', 'available')->values();
             $tableSessions = $this->buildTableSessionsMap($allTables);
+            $roomSessions = $this->buildRoomSessionsMap();
+            $takeawaySessions = $this->buildTakeawaySessionsMap();
 
             $order->load(['items', 'room', 'booking.guest', 'tableManage']);
 
@@ -3101,7 +3754,9 @@ class PosController extends Controller
                 'message' => "KOT #{$order->order_number} items successfully updated!",
                 'order' => $order,
                 'tableSessions' => $tableSessions,
-                'roomSessions' => $this->buildRoomSessionsMap(),
+                'roomSessions' => $roomSessions,
+                'takeawaySessions' => $takeawaySessions,
+                'unsettledBills' => $this->buildUnsettledBillsList($tableSessions, $roomSessions, $takeawaySessions),
                 'allTables' => $allTables,
                 'availableTables' => $availableTables,
             ]);

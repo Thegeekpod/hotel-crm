@@ -17,6 +17,8 @@ class PosOrder extends Model
         'kot_sequence',
         'table_number',
         'table_id',
+        'takeaway_session_key',
+        'takeaway_note',
         'room_id',
         'booking_id',
         'company_id',

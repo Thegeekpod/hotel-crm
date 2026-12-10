@@ -170,8 +170,8 @@
 
           <!-- A. Compact Header Meta Bar (Order / Table / Date / Room / Privilege) -->
           <div class="bg-white rounded-lg border border-slate-300 p-2.5 space-y-2 shadow-2xs">
-            <!-- Row 1: Table | Pending KOTs | Bill Date & Time -->
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; align-items: end;">
+            <!-- Row 1: Table | Bill Date & Time -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; align-items: end;">
               <div style="min-width: 0;">
                 <label for="pos-kb-table-select" class="block text-[9.5px] font-black uppercase tracking-wider text-slate-500 mb-0.5">Table / Counter</label>
                 <select id="pos-kb-table-select" tabindex="1" onchange="onKbTableSelectChange(this.value)"
@@ -188,20 +188,27 @@
                 </select>
               </div>
               <div style="min-width: 0;">
-                <label class="block text-[9.5px] font-black uppercase tracking-wider text-slate-500 mb-0.5">Running Orders</label>
-                <button type="button" onclick="openRunningKotsModal()" tabindex="-1"
-                        class="w-full h-8 px-2 rounded border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-[11px] font-extrabold flex items-center justify-center gap-1.5 cursor-pointer transition-colors" title="View Pending KOTs">
-                  <i class="fa-solid fa-clock text-amber-600 text-[10px]"></i>
-                  <span>Pending KOTs</span>
-                </button>
-              </div>
-              <div style="min-width: 0;">
                 <label class="block text-[9.5px] font-black uppercase tracking-wider text-slate-500 mb-0.5">Bill Date &amp; Time</label>
                 <div id="pos-live-clock" class="w-full h-8 px-2 rounded border border-slate-200 bg-slate-100 text-slate-800 text-[11px] font-mono font-bold flex items-center justify-between gap-1">
                   <span class="truncate">{{ now()->format('d-m-Y H:i:s') }}</span>
                   <span class="text-[9px] text-emerald-700 font-sans font-extrabold shrink-0">POS-01</span>
                 </div>
               </div>
+            </div>
+
+            <!-- Row 1B: Takeaway / Walk-in Note (Optional - shown only when Takeaway / Walk-in is selected) -->
+            <div id="pos-takeaway-note-box" class="pt-1.5 border-t border-slate-100">
+              <label for="pos-takeaway-note" class="flex items-center justify-between gap-2 text-[9.5px] font-black uppercase tracking-wider text-amber-800 mb-0.5">
+                <span class="truncate"><i class="fa-solid fa-note-sticky text-amber-600 mr-1"></i> Takeaway / Walk-in Note (Optional)</span>
+                <button type="button" id="btn-new-takeaway-session" onclick="startNewTakeawayOrder()" class="hidden text-[9.5px] font-extrabold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-1.5 py-0.5 rounded cursor-pointer shrink-0">
+                  + New Takeaway
+                </button>
+              </label>
+              <input type="text" id="pos-takeaway-note" tabindex="2" maxlength="255"
+                     placeholder="Customer name, token or pickup note (optional)..."
+                     oninput="onTakeawayNoteInput(this.value)"
+                     style="box-sizing: border-box;"
+                     class="w-full h-8 px-2 text-xs font-semibold rounded border border-amber-300 bg-amber-50/40 focus:bg-white text-slate-900 focus:border-amber-500 outline-none">
             </div>
 
             <!-- Row 2: Residing Guest Room (Full Width Clean Bar) -->
@@ -350,21 +357,12 @@
               <span id="sess-room-line" class="font-bold text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded border border-indigo-200">Room --</span>
             </div>
 
-            <div id="sess-actions-grid" class="grid grid-cols-4 gap-1.5">
+            <div id="sess-actions-grid" class="grid grid-cols-2 gap-1.5">
               <button type="button" onclick="openRunningKotsModal()" class="h-7.5 text-[10.5px] font-bold text-amber-900 bg-white hover:bg-amber-100 border border-amber-300 rounded flex items-center justify-center gap-1 cursor-pointer">
                 <i class="fa-solid fa-list-check text-amber-600"></i> KOTs
               </button>
               <button type="button" id="btn-sess-shift" onclick="openShiftTableModal()" class="h-7.5 text-[10.5px] font-bold text-blue-900 bg-blue-50 hover:bg-blue-100 border border-blue-300 rounded flex items-center justify-center gap-1 cursor-pointer">
                 <i class="fa-solid fa-arrows-split-up-and-left text-blue-600"></i> Shift
-              </button>
-              <button type="button" id="btn-sess-bill-print" onclick="printRunningSessionBill()" class="hidden h-7.5 text-[10.5px] font-bold text-indigo-900 bg-indigo-50 hover:bg-indigo-100 border border-indigo-300 rounded items-center justify-center gap-1 cursor-pointer">
-                <i class="fa-solid fa-print text-indigo-600"></i> Bill
-              </button>
-              <button type="button" id="btn-sess-settle" onclick="openTableSettleModal()" class="h-7.5 text-[10.5px] font-black text-white bg-emerald-600 hover:bg-emerald-700 rounded flex items-center justify-center gap-1 cursor-pointer">
-                <i class="fa-solid fa-receipt"></i> Settle
-              </button>
-              <button type="button" id="btn-sess-generate-bill" onclick="openRoomSettleModal()" class="hidden h-7.5 text-[10.5px] font-black text-white bg-emerald-600 hover:bg-emerald-700 rounded items-center justify-center gap-1 cursor-pointer">
-                <i class="fa-solid fa-file-invoice-dollar"></i> Gen Bill
               </button>
             </div>
 
@@ -570,6 +568,16 @@
               <span>Menu [F3]</span>
               <span class="bg-slate-200 text-slate-700 text-[10px] font-black px-1.5 rounded">{{ count($menuItems) }}</span>
             </button>
+            <button type="button" id="pos-tab-takeaway" onclick="switchRightView('takeaway')" class="px-3 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all cursor-pointer flex items-center gap-1.5">
+              <i class="fa-solid fa-bag-shopping text-orange-600"></i>
+              <span>Takeaway</span>
+              <span class="bg-orange-100 text-orange-800 text-[10px] font-black px-1.5 rounded" id="right-tab-takeaway-count">{{ count($takeawaySessions ?? []) }}</span>
+            </button>
+            <button type="button" id="pos-tab-unsettled" onclick="switchRightView('unsettled')" class="px-3 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all cursor-pointer flex items-center gap-1.5">
+              <i class="fa-solid fa-clock-rotate-left text-rose-600"></i>
+              <span>Unsettled Bills</span>
+              <span class="bg-rose-100 text-rose-800 text-[10px] font-black px-1.5 rounded" id="right-tab-unsettled-count">{{ count($unsettledBills ?? []) }}</span>
+            </button>
           </div>
 
           <div class="flex items-center gap-1.5 flex-wrap">
@@ -586,6 +594,19 @@
               </button>
               <button type="button" onclick="openTableManageModal()" class="px-2 py-1 rounded text-[10.5px] font-bold text-purple-800 bg-purple-100 hover:bg-purple-200 border border-purple-300 cursor-pointer" title="Manage Table Status">
                 <i class="fa-solid fa-sliders"></i>
+              </button>
+            </div>
+
+            <!-- Filter Pills for Unsettled Bills View -->
+            <div id="unsettled-filter-pills" class="items-center gap-1 flex-wrap hidden">
+              <button type="button" onclick="filterUnsettledBills('all', this)" class="unsettled-filter-btn px-2 py-1 rounded text-[10.5px] font-bold bg-slate-800 text-white cursor-pointer">
+                All
+              </button>
+              <button type="button" onclick="filterUnsettledBills('billed', this)" class="unsettled-filter-btn px-2 py-1 rounded text-[10.5px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 cursor-pointer">
+                Bill Generated
+              </button>
+              <button type="button" onclick="filterUnsettledBills('kot', this)" class="unsettled-filter-btn px-2 py-1 rounded text-[10.5px] font-bold bg-amber-100 text-amber-800 border border-amber-300 cursor-pointer">
+                Running KOTs
               </button>
             </div>
 
@@ -778,6 +799,50 @@
                 No dishes found in menu catalog.
               </div>
             @endforelse
+          </div>
+        </div>
+
+        <!-- VIEW 4: TAKEAWAY / WALK-IN ORDERS (#pos-right-takeaway-view) -->
+        <div id="pos-right-takeaway-view" class="space-y-3 hidden">
+          <div class="bg-white rounded-xl border border-slate-300 p-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2 border-b border-slate-200">
+              <div>
+                <h3 class="text-xs font-black text-slate-800 uppercase tracking-wider m-0">
+                  <i class="fa-solid fa-bag-shopping text-orange-600 mr-1"></i> Takeaway / Walk-in Orders (KOT &rarr; Bill &rarr; Settle)
+                </h3>
+                <p class="text-[11px] font-semibold text-slate-500 m-0 mt-0.5">
+                  Click a running Takeaway order to add more KOTs, print Bill, or Settle &mdash; or start a new one.
+                </p>
+              </div>
+              <button type="button" onclick="startNewTakeawayOrder()" class="px-3 py-1.5 rounded-lg text-xs font-extrabold text-white bg-orange-600 hover:bg-orange-700 shadow-xs cursor-pointer flex items-center gap-1.5">
+                <i class="fa-solid fa-plus"></i> New Takeaway Order
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5" id="takeaway-sessions-grid">
+              <!-- Rendered dynamically by renderTakeawaySessionsGrid() -->
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 5: UNSETTLED BILLS & RUNNING ORDERS (#pos-right-unsettled-view) -->
+        <div id="pos-right-unsettled-view" class="space-y-3 hidden">
+          <div class="bg-white rounded-xl border border-slate-300 p-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2 border-b border-slate-200">
+              <div>
+                <h3 class="text-xs font-black text-slate-800 uppercase tracking-wider m-0">
+                  <i class="fa-solid fa-clock-rotate-left text-rose-600 mr-1"></i> Unsettled Bills &amp; Active Orders
+                </h3>
+                <p class="text-[11px] font-semibold text-slate-500 m-0 mt-0.5">
+                  Select any unsettled bill/order to punch more KOTs, generate Bill, or click Settle directly.
+                </p>
+              </div>
+              <span class="text-[11px] font-extrabold text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-lg" id="unsettled-summary-badge">0 Pending</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="unsettled-bills-grid">
+              <!-- Rendered dynamically by renderUnsettledBillsGrid() -->
+            </div>
           </div>
         </div>
 
@@ -1387,11 +1452,15 @@
   let currentBillingType = 'Charged to Room Folio';
   let selectedTableId = null;
   let selectedRoomId = null;
+  let selectedTakeawayKey = null;
   let activeSessionMode = 'table';
 
-  // Active table & room sessions data provided from backend
+  // Active table, room & takeaway sessions data provided from backend
   let tableSessions = @json($tableSessions ?? []);
   let roomSessions = @json($roomSessions ?? []);
+  let takeawaySessions = @json($takeawaySessions ?? []);
+  let unsettledBills = @json($unsettledBills ?? []);
+  let activeUnsettledFilter = 'all';
   let allTablesData = @json($allTables ?? []);
   let isSyncingRooms = false;
 
@@ -1425,6 +1494,9 @@
   }
 
   function onCartRoomChange(val) {
+    if (val) {
+      selectedTakeawayKey = null;
+    }
     const privChk = document.getElementById('pos-has-privilege');
     const compSel = document.getElementById('pos-company-select');
     if (compSel) {
@@ -1461,6 +1533,7 @@
     const billDigital = document.getElementById('bill-digital');
     const tableKotNote = document.getElementById('table-kot-mode-note');
     const folioBox = document.getElementById('room-folio-picker-box');
+    const takeawayNoteBox = document.getElementById('pos-takeaway-note-box');
 
     if (folioBox) folioBox.style.display = 'block';
 
@@ -1469,19 +1542,22 @@
       currentOrderType = 'Table Dine-in';
       if (billingOpts) billingOpts.style.display = 'none';
       if (tableKotNote) tableKotNote.style.display = 'block';
+      if (takeawayNoteBox) takeawayNoteBox.style.display = 'none';
     } else if (roomId) {
       // Case 2: Room Guest selected (no Table) -> Room Dining (Room Attach ONLY)
       currentOrderType = 'Room Dining';
       if (tableKotNote) tableKotNote.style.display = 'none';
+      if (takeawayNoteBox) takeawayNoteBox.style.display = 'none';
       if (billingOpts) billingOpts.style.display = 'block';
       if (billFolio) billFolio.style.display = 'block';
       if (billCash) billCash.style.display = 'none';
       if (billDigital) billDigital.style.display = 'none';
       setBillingType('Charged to Room Folio');
     } else {
-      // Case 1: No Room & No Table -> Takeaway (All settlement options EXCEPT Room Attach)
+      // Case 1: No Room & No Table -> Takeaway (KOT -> Bill -> Settle workflow)
       currentOrderType = 'Takeaway';
       if (tableKotNote) tableKotNote.style.display = 'none';
+      if (takeawayNoteBox) takeawayNoteBox.style.display = 'block';
       if (billingOpts) billingOpts.style.display = 'block';
       if (billFolio) billFolio.style.display = 'none';
       if (billCash) billCash.style.display = 'block';
@@ -1702,16 +1778,28 @@
     }
 
     if (currentOrderType === 'Takeaway') {
-      if (btnIcon) btnIcon.className = 'fa-solid fa-bag-shopping';
-      if (btnLabel) btnLabel.textContent = `Place Takeaway Order (${grandFmt})`;
+      const twSess = selectedTakeawayKey ? takeawaySessions[selectedTakeawayKey] : null;
+      const twKotSeq = twSess ? (twSess.kots_count + 1) : 1;
+
+      if (cart.length > 0) {
+        if (btnIcon) btnIcon.className = 'fa-solid fa-kitchen-set';
+        if (btnLabel) btnLabel.textContent = `Send KOT #${twKotSeq} to Kitchen (${cart.length} item${cart.length > 1 ? 's' : ''})`;
+      } else if (twSess) {
+        if (btnIcon) btnIcon.className = 'fa-solid fa-receipt';
+        if (btnLabel) btnLabel.textContent = `Settle Takeaway Bill (${twSess.kots_count} KOT${twSess.kots_count > 1 ? 's' : ''} • ₹${Math.round(Number(twSess.total_amount || 0)).toLocaleString('en-IN')})`;
+      } else {
+        if (btnIcon) btnIcon.className = 'fa-solid fa-kitchen-set';
+        if (btnLabel) btnLabel.textContent = `Send KOT #1 to Kitchen`;
+      }
+
       if (box) box.style.display = 'block';
       if (title) title.innerHTML = '<span class="flex items-center gap-1.5 whitespace-nowrap"><i class="fa-solid fa-bed text-indigo-600"></i> Guest Room (Optional)</span>';
       if (badge) {
-        badge.textContent = 'Optional';
+        badge.textContent = twSess ? `${twSess.kots_count} KOTs Active` : 'Optional';
         badge.className = 'text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold';
       }
       if (note) {
-        note.innerHTML = `<span class="text-amber-700 font-semibold text-xs flex items-center gap-1.5"><i class="fa-solid fa-bag-shopping text-amber-600"></i> Takeaway Mode: Settle via Cash or UPI/Card (No Room Attach).</span>`;
+        note.innerHTML = `<span class="text-amber-700 font-semibold text-xs flex items-center gap-1.5"><i class="fa-solid fa-bag-shopping text-amber-600"></i> Takeaway Flow: Send KOT &rarr; Generate Bill &rarr; Settle via Cash or UPI/Card.</span>`;
       }
       return;
     }
@@ -1816,10 +1904,12 @@
       setTimeout(() => {
         syncRoomSelectors(targetRoomVal);
         switchRightView('menu');
+        syncRightTabsAndGrids();
       }, 50);
     } else {
       syncIndirectOrderMode();
       switchRightView('tables');
+      syncRightTabsAndGrids();
     }
   });
 
@@ -1924,6 +2014,7 @@
 
   // 3. Table Pill / Card / Dropdown Interaction
   function onTablePillClick(tableId, autoSwitch = false) {
+    selectedTakeawayKey = null;
     if (currentOrderType === 'Room Dining') {
       selectOrderType('Table Dine-in');
     }
@@ -1985,11 +2076,16 @@
     const tablesView = document.getElementById('pos-right-tables-view');
     const roomsView = document.getElementById('pos-right-rooms-view');
     const menuView = document.getElementById('pos-right-menu-view');
+    const takeawayView = document.getElementById('pos-right-takeaway-view');
+    const unsettledView = document.getElementById('pos-right-unsettled-view');
     const tabTables = document.getElementById('pos-tab-tables');
     const tabRooms = document.getElementById('pos-tab-rooms');
     const tabMenu = document.getElementById('pos-tab-menu');
+    const tabTakeaway = document.getElementById('pos-tab-takeaway');
+    const tabUnsettled = document.getElementById('pos-tab-unsettled');
     const searchWrapper = document.getElementById('menu-search-wrapper');
     const tableFilterPills = document.getElementById('table-filter-pills');
+    const unsettledFilterPills = document.getElementById('unsettled-filter-pills');
 
     const inactiveTabClass = 'px-3 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all cursor-pointer flex items-center gap-1.5';
     const activeTabClass = 'px-3 py-1.5 rounded-md text-xs font-extrabold transition-all cursor-pointer flex items-center gap-1.5 bg-white text-emerald-700 shadow-xs';
@@ -1997,13 +2093,24 @@
     if (tablesView) tablesView.style.display = (view === 'tables') ? 'flex' : 'none';
     if (roomsView) roomsView.style.display = (view === 'rooms') ? 'block' : 'none';
     if (menuView) menuView.style.display = (view === 'menu') ? 'block' : 'none';
+    if (takeawayView) takeawayView.style.display = (view === 'takeaway') ? 'block' : 'none';
+    if (unsettledView) unsettledView.style.display = (view === 'unsettled') ? 'block' : 'none';
 
     if (tabTables) tabTables.className = (view === 'tables') ? activeTabClass : inactiveTabClass;
     if (tabRooms) tabRooms.className = (view === 'rooms') ? activeTabClass : inactiveTabClass;
     if (tabMenu) tabMenu.className = (view === 'menu') ? activeTabClass : inactiveTabClass;
+    if (tabTakeaway) tabTakeaway.className = (view === 'takeaway') ? activeTabClass : inactiveTabClass;
+    if (tabUnsettled) tabUnsettled.className = (view === 'unsettled') ? activeTabClass : inactiveTabClass;
 
     if (searchWrapper) searchWrapper.style.display = (view === 'menu') ? 'block' : 'none';
     if (tableFilterPills) tableFilterPills.style.display = (view === 'tables') ? 'flex' : 'none';
+    if (unsettledFilterPills) {
+      unsettledFilterPills.style.display = (view === 'unsettled') ? 'flex' : 'none';
+    }
+
+    if (view === 'takeaway') renderTakeawaySessionsGrid();
+    if (view === 'unsettled') renderUnsettledBillsGrid();
+
     updateActiveTableIndicator();
 
     if (focusFirst) {
@@ -2022,10 +2129,275 @@
     }
   }
 
+  function startNewTakeawayOrder() {
+    selectedTableId = null;
+    selectedTakeawayKey = null;
+    const kbTblSel = document.getElementById('pos-kb-table-select');
+    if (kbTblSel) kbTblSel.value = '';
+    const hiddenTblSel = document.getElementById('pos-table-select');
+    if (hiddenTblSel) hiddenTblSel.value = '';
+    if (typeof syncRoomSelectors === 'function') syncRoomSelectors('');
+    const noteInp = document.getElementById('pos-takeaway-note');
+    if (noteInp) noteInp.value = '';
+    highlightSelectedTablePill();
+    syncIndirectOrderMode();
+    syncRightTabsAndGrids();
+    setTimeout(() => {
+      if (noteInp) noteInp.focus();
+      else document.getElementById('pos-kb-code')?.focus();
+    }, 40);
+  }
+
+  function onTakeawayNoteInput(val) {
+    if (selectedTakeawayKey && takeawaySessions[selectedTakeawayKey]) {
+      takeawaySessions[selectedTakeawayKey].takeaway_note = val.trim();
+    }
+  }
+
+  function onTakeawayCardClick(sessionKey, openMenu = true) {
+    const sess = takeawaySessions[sessionKey];
+    if (!sess) return;
+    selectedTableId = null;
+    selectedTakeawayKey = sessionKey;
+    const kbTblSel = document.getElementById('pos-kb-table-select');
+    if (kbTblSel) kbTblSel.value = '';
+    const hiddenTblSel = document.getElementById('pos-table-select');
+    if (hiddenTblSel) hiddenTblSel.value = '';
+    if (typeof syncRoomSelectors === 'function') syncRoomSelectors('');
+    const noteInp = document.getElementById('pos-takeaway-note');
+    if (noteInp) noteInp.value = sess.takeaway_note || '';
+
+    highlightSelectedTablePill();
+    syncIndirectOrderMode();
+    syncRightTabsAndGrids();
+    if (openMenu) {
+      switchRightView('menu');
+      setTimeout(() => document.getElementById('pos-kb-code')?.focus(), 40);
+    }
+  }
+
+  function onUnsettledBillClick(mode, targetId, openSettleDirectly = false) {
+    if (mode === 'table') {
+      onTablePillClick(parseInt(targetId, 10), !openSettleDirectly);
+      if (openSettleDirectly) {
+        setTimeout(() => openTableSettleModal(), 50);
+      }
+    } else if (mode === 'room') {
+      onRoomCardClick(targetId);
+      if (openSettleDirectly) {
+        setTimeout(() => openRoomSettleModal(), 50);
+      }
+    } else if (mode === 'takeaway') {
+      onTakeawayCardClick(targetId, !openSettleDirectly);
+      if (openSettleDirectly) {
+        setTimeout(() => openTakeawaySettleModal(), 50);
+      }
+    }
+  }
+
+  function filterUnsettledBills(filter, btn) {
+    activeUnsettledFilter = filter || 'all';
+    document.querySelectorAll('.unsettled-filter-btn').forEach(b => {
+      b.className = 'unsettled-filter-btn px-2 py-1 rounded text-[10.5px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer';
+    });
+    if (btn) {
+      btn.className = 'unsettled-filter-btn px-2 py-1 rounded text-[10.5px] font-bold bg-slate-800 text-white cursor-pointer';
+    }
+    renderUnsettledBillsGrid();
+  }
+
+  function computeLocalUnsettledList() {
+    if (Array.isArray(unsettledBills) && unsettledBills.length > 0) {
+      return unsettledBills;
+    }
+    const list = [];
+    Object.values(tableSessions || {}).forEach(s => {
+      const qty = (s.raw_items || []).reduce((acc, it) => acc + (parseInt(it.quantity, 10) || 1), 0);
+      list.push({
+        mode: 'table',
+        target_id: String(s.table_id),
+        title: `${s.table_number || 'Table'}${s.table_name ? ' (' + s.table_name + ')' : ''}`,
+        subtitle: s.room_number ? `Room ${s.room_number} • ${s.customer_name || 'Guest'}` : (s.customer_name || 'Walk-in Guest'),
+        is_billed: !!s.is_billed,
+        bill_number: s.generated_bill_number || null,
+        kots_count: Number(s.kots_count || 0),
+        items_count: qty,
+        total_amount: Number(s.total_amount || 0),
+        elapsed_hm: s.elapsed_hm || '0:00',
+        first_kot_at: s.first_kot_at || '',
+      });
+    });
+    Object.values(roomSessions || {}).forEach(s => {
+      const qty = (s.raw_items || []).reduce((acc, it) => acc + (parseInt(it.quantity, 10) || 1), 0);
+      list.push({
+        mode: 'room',
+        target_id: String(s.room_id),
+        title: `Room ${s.room_number || s.room_id}`,
+        subtitle: s.customer_name || 'In-House Guest',
+        is_billed: !!s.is_billed,
+        bill_number: s.generated_bill_number || null,
+        kots_count: Number(s.kots_count || 0),
+        items_count: qty,
+        total_amount: Number(s.total_amount || 0),
+        elapsed_hm: s.elapsed_hm || '',
+        first_kot_at: s.first_kot_at || '',
+      });
+    });
+    Object.values(takeawaySessions || {}).forEach(s => {
+      const qty = (s.raw_items || []).reduce((acc, it) => acc + (parseInt(it.quantity, 10) || 1), 0);
+      list.push({
+        mode: 'takeaway',
+        target_id: String(s.session_key),
+        title: s.display_label || `Takeaway #${s.session_key}`,
+        subtitle: s.takeaway_note ? `Note: ${s.takeaway_note}` : (s.customer_name || 'Takeaway Guest'),
+        is_billed: !!s.is_billed,
+        bill_number: s.generated_bill_number || null,
+        kots_count: Number(s.kots_count || 0),
+        items_count: qty,
+        total_amount: Number(s.total_amount || 0),
+        elapsed_hm: s.elapsed_hm || '0:00',
+        first_kot_at: s.first_kot_at || '',
+      });
+    });
+    return list;
+  }
+
+  function renderTakeawaySessionsGrid() {
+    const grid = document.getElementById('takeaway-sessions-grid');
+    const countBadge = document.getElementById('right-tab-takeaway-count');
+    const sessionsArr = Object.values(takeawaySessions || {});
+    if (countBadge) countBadge.textContent = sessionsArr.length;
+    if (!grid) return;
+
+    if (sessionsArr.length === 0) {
+      grid.innerHTML = `
+        <div class="col-span-full py-10 text-center text-slate-500 bg-orange-50/40 rounded-xl border border-dashed border-orange-300">
+          <i class="fa-solid fa-bag-shopping text-3xl mb-2 block text-orange-400"></i>
+          <div class="text-xs font-bold text-slate-700">No active Takeaway / Walk-in KOT sessions right now.</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">Select Takeaway / Walk-in on the left, add items, and send KOT #1 to Kitchen.</div>
+        </div>
+      `;
+      return;
+    }
+
+    grid.innerHTML = sessionsArr.map(s => {
+      const isSelected = (selectedTakeawayKey && String(selectedTakeawayKey) === String(s.session_key));
+      const amt = Math.round(Number(s.total_amount || 0)).toLocaleString('en-IN');
+      const statusText = (s.is_billed && s.generated_bill_number)
+        ? `BILL ${escapeHtml(s.generated_bill_number)}`
+        : `${s.kots_count} KOT${s.kots_count > 1 ? 's' : ''}`;
+      const badgeCls = s.is_billed ? 'bg-rose-600 text-white' : 'bg-orange-600 text-white';
+      const ringCls = isSelected ? 'ring-2 ring-indigo-600 border-indigo-600 bg-indigo-50/60' : 'border-orange-300 bg-orange-50/50 hover:border-orange-500';
+      return `
+        <div onclick="onTakeawayCardClick('${escapeHtml(s.session_key)}')"
+             class="p-3 rounded-xl border-2 text-left transition-all cursor-pointer shadow-2xs hover:shadow-md flex flex-col justify-between gap-2 ${ringCls}">
+          <div>
+            <div class="flex items-center justify-between gap-1.5">
+              <span class="text-xs font-black text-slate-900 truncate">${escapeHtml(s.display_label || 'Takeaway')}</span>
+              <span class="px-1.5 py-0.5 rounded text-[9.5px] font-extrabold shrink-0 ${badgeCls}">${statusText}</span>
+            </div>
+            ${s.takeaway_note ? `<div class="text-[11px] font-bold text-amber-800 mt-1 truncate"><i class="fa-solid fa-note-sticky mr-1"></i>${escapeHtml(s.takeaway_note)}</div>` : ''}
+            <div class="text-[10.5px] text-slate-500 mt-1">${s.elapsed_hm ? `Time: ${escapeHtml(s.elapsed_hm)}` : ''}</div>
+          </div>
+          <div class="pt-2 border-t border-orange-200/80 flex items-center justify-between gap-2">
+            <span class="font-mono text-sm font-black text-slate-900">₹${amt}</span>
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="event.stopPropagation(); onTakeawayCardClick('${escapeHtml(s.session_key)}', true)" class="px-2 py-1 rounded text-[10px] font-bold bg-white hover:bg-orange-100 text-orange-800 border border-orange-300 cursor-pointer">
+                + Add KOT
+              </button>
+              <button type="button" onclick="event.stopPropagation(); onUnsettledBillClick('takeaway', '${escapeHtml(s.session_key)}', true)" class="px-2 py-1 rounded text-[10px] font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">
+                Settle
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderUnsettledBillsGrid() {
+    const grid = document.getElementById('unsettled-bills-grid');
+    const countBadge = document.getElementById('right-tab-unsettled-count');
+    const summaryBadge = document.getElementById('unsettled-summary-badge');
+    const allItems = computeLocalUnsettledList();
+    if (countBadge) countBadge.textContent = allItems.length;
+
+    const filtered = allItems.filter(it => {
+      if (activeUnsettledFilter === 'billed') return it.is_billed;
+      if (activeUnsettledFilter === 'kot') return !it.is_billed;
+      return true;
+    });
+
+    if (summaryBadge) {
+      summaryBadge.textContent = `${filtered.length} Unsettled${activeUnsettledFilter === 'all' ? '' : ' (Filtered)'}`;
+    }
+    if (!grid) return;
+
+    if (filtered.length === 0) {
+      grid.innerHTML = `
+        <div class="col-span-full py-10 text-center text-slate-500 bg-slate-50 rounded-xl border border-dashed border-slate-300">
+          <i class="fa-solid fa-circle-check text-3xl mb-2 block text-emerald-500"></i>
+          <div class="text-xs font-bold text-slate-700">No unsettled bills or pending KOTs found.</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">All Table, Room &amp; Takeaway orders are settled.</div>
+        </div>
+      `;
+      return;
+    }
+
+    grid.innerHTML = filtered.map(it => {
+      const amt = Math.round(Number(it.total_amount || 0)).toLocaleString('en-IN');
+      const modeBadge = it.mode === 'table'
+        ? '<span class="px-1.5 py-0.5 rounded text-[9.5px] font-black bg-blue-100 text-blue-800 border border-blue-200"><i class="fa-solid fa-chair mr-0.5"></i> Table</span>'
+        : (it.mode === 'room'
+          ? '<span class="px-1.5 py-0.5 rounded text-[9.5px] font-black bg-indigo-100 text-indigo-800 border border-indigo-200"><i class="fa-solid fa-bed mr-0.5"></i> Room</span>'
+          : '<span class="px-1.5 py-0.5 rounded text-[9.5px] font-black bg-orange-100 text-orange-800 border border-orange-200"><i class="fa-solid fa-bag-shopping mr-0.5"></i> Takeaway</span>');
+
+      const billBadge = it.is_billed && it.bill_number
+        ? `<span class="px-1.5 py-0.5 rounded text-[9.5px] font-black bg-rose-600 text-white">BILL ${escapeHtml(it.bill_number)} • Unsettled</span>`
+        : `<span class="px-1.5 py-0.5 rounded text-[9.5px] font-black bg-amber-100 text-amber-900 border border-amber-300">${it.kots_count} KOT${it.kots_count > 1 ? 's' : ''} Running</span>`;
+
+      const borderCls = it.is_billed ? 'border-rose-300 bg-rose-50/40 hover:border-rose-500' : 'border-amber-300 bg-amber-50/40 hover:border-amber-500';
+
+      return `
+        <div onclick="onUnsettledBillClick('${escapeHtml(it.mode)}', '${escapeHtml(it.target_id)}', false)"
+             class="p-3 rounded-xl border-2 text-left transition-all cursor-pointer shadow-2xs hover:shadow-md flex flex-col justify-between gap-2 ${borderCls}">
+          <div>
+            <div class="flex items-center justify-between gap-1.5 flex-wrap">
+              ${modeBadge}
+              ${billBadge}
+            </div>
+            <div class="text-xs font-black text-slate-900 mt-1.5 truncate">${escapeHtml(it.title)}</div>
+            <div class="text-[11px] font-semibold text-slate-600 truncate mt-0.5">${escapeHtml(it.subtitle || '')}</div>
+          </div>
+          <div class="pt-2 border-t border-slate-200/80 flex items-center justify-between gap-2">
+            <div>
+              <span class="font-mono text-sm font-black text-slate-900">₹${amt}</span>
+              <span class="text-[10px] font-bold text-slate-500 ml-1">(${it.items_count} items)</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="event.stopPropagation(); onUnsettledBillClick('${escapeHtml(it.mode)}', '${escapeHtml(it.target_id)}', false)" class="px-2 py-1 rounded text-[10px] font-bold bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-300 cursor-pointer">
+                + Add KOT
+              </button>
+              <button type="button" onclick="event.stopPropagation(); onUnsettledBillClick('${escapeHtml(it.mode)}', '${escapeHtml(it.target_id)}', true)" class="px-2.5 py-1 rounded text-[10px] font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">
+                Settle
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function syncRightTabsAndGrids() {
+    renderTakeawaySessionsGrid();
+    renderUnsettledBillsGrid();
+  }
+
   function onRoomCardClick(roomId) {
     const rid = String(roomId);
     selectedRoomId = rid;
     selectedTableId = null;
+    selectedTakeawayKey = null;
 
     if (currentOrderType !== 'Room Dining') {
       currentOrderType = 'Room Dining';
@@ -2123,27 +2495,32 @@
     }
 
     if (currentOrderType === 'Takeaway') {
-      const tblObj = selectedTableId ? allTablesData.find(t => t.id == selectedTableId) : null;
+      const twSess = selectedTakeawayKey ? takeawaySessions[selectedTakeawayKey] : null;
+      const newTwBtn = document.getElementById('btn-new-takeaway-session');
+      if (newTwBtn) {
+        if (twSess) newTwBtn.classList.remove('hidden');
+        else newTwBtn.classList.add('hidden');
+      }
       if (leftInd) {
         leftInd.innerHTML = `
-          <div class="flex items-center justify-between p-2.5 rounded-xl border border-amber-200 bg-amber-50/70 cursor-pointer" onclick="switchRightView('tables')">
-            <div class="flex items-center gap-2">
+          <div class="flex items-center justify-between p-2.5 rounded-xl border border-amber-200 bg-amber-50/70 cursor-pointer" onclick="switchRightView('takeaway')">
+            <div class="flex items-center gap-2 min-w-0">
               <div class="w-8 h-8 rounded-lg bg-amber-500 text-white flex items-center justify-center text-sm shrink-0">
                 <i class="fa-solid fa-bag-shopping"></i>
               </div>
-              <div>
-                <div class="text-xs font-black text-slate-900">Takeaway / Counter Pickup</div>
-                <div class="text-[10px] text-amber-800 font-semibold">${tblObj ? `Linked: ${escapeHtml(tblObj.table_number)}` : 'Walk-in Guest • Counter Billing'}</div>
+              <div class="truncate">
+                <div class="text-xs font-black text-slate-900 truncate">${twSess ? escapeHtml(twSess.display_label || 'Takeaway Order') : 'New Takeaway / Walk-in'}</div>
+                <div class="text-[10px] text-amber-800 font-semibold truncate">${twSess ? `${twSess.kots_count} KOT${twSess.kots_count > 1 ? 's' : ''} • ₹${Math.round(Number(twSess.total_amount || 0)).toLocaleString('en-IN')}` : 'KOT &rarr; Bill &rarr; Settle • Counter Pickup'}</div>
               </div>
             </div>
             <button type="button" class="shrink-0 px-2 py-1 text-[10px] font-bold text-amber-800 bg-white rounded-lg border border-amber-300">
-              ${tblObj ? 'Change' : 'Assign Table'}
+              All Takeaway
             </button>
           </div>
         `;
       }
-      if (breadcrumbName) breadcrumbName.textContent = `Takeaway Order ${tblObj ? `(Host Table: ${tblObj.table_number})` : ''}`;
-      if (breadcrumbStatus) breadcrumbStatus.textContent = 'Select dishes below for takeaway packaging';
+      if (breadcrumbName) breadcrumbName.textContent = twSess ? `${twSess.display_label} (${twSess.kots_count} KOTs)` : 'New Takeaway / Walk-in Order';
+      if (breadcrumbStatus) breadcrumbStatus.textContent = 'Add dishes below & send KOT to kitchen';
       return;
     }
 
@@ -2251,9 +2628,6 @@
 
     const actionsGrid = document.getElementById('sess-actions-grid');
     const btnShift = document.getElementById('btn-sess-shift');
-    const btnSettle = document.getElementById('btn-sess-settle');
-    const btnBillPrint = document.getElementById('btn-sess-bill-print');
-    const btnGenBill = document.getElementById('btn-sess-generate-bill');
 
     if (currentOrderType === 'Room Dining' && selectedRoomId && roomSessions[selectedRoomId] && roomSessions[selectedRoomId].kots_count > 0) {
       activeSessionMode = 'room';
@@ -2265,11 +2639,8 @@
         : `${sess.kots_count} KOT${sess.kots_count > 1 ? 's' : ''} Active`;
       document.getElementById('sess-running-subtotal').textContent = '₹ ' + Math.round(Number(sess.net_total || sess.total_amount || 0)).toLocaleString('en-IN');
 
-      if (actionsGrid) actionsGrid.className = 'grid grid-cols-3 gap-2 pt-1';
+      if (actionsGrid) actionsGrid.className = 'grid grid-cols-1 gap-2 pt-1';
       if (btnShift) btnShift.classList.add('hidden');
-      if (btnSettle) btnSettle.classList.add('hidden');
-      if (btnBillPrint) { btnBillPrint.classList.remove('hidden'); btnBillPrint.classList.add('flex'); }
-      if (btnGenBill) { btnGenBill.classList.remove('hidden'); btnGenBill.classList.add('flex'); }
 
       const inlineKotsSec = document.getElementById('inline-running-kots-section');
       if (inlineKotsSec && inlineKotsSec.style.display === 'block') {
@@ -2282,7 +2653,31 @@
       return;
     }
 
-    if (!selectedTableId || (currentOrderType !== 'Table Dine-in' && currentOrderType !== 'Takeaway')) {
+    if (currentOrderType === 'Takeaway' && selectedTakeawayKey && takeawaySessions[selectedTakeawayKey] && takeawaySessions[selectedTakeawayKey].kots_count > 0) {
+      activeSessionMode = 'takeaway';
+      const sess = takeawaySessions[selectedTakeawayKey];
+      box.style.display = 'block';
+      document.getElementById('sess-table-title').textContent = sess.display_label || 'Takeaway Session';
+      document.getElementById('sess-kot-count-badge').textContent = sess.is_billed
+        ? `BILL ${sess.generated_bill_number} • Unsettled`
+        : `${sess.kots_count} KOT${sess.kots_count > 1 ? 's' : ''} Active`;
+      document.getElementById('sess-running-subtotal').textContent = '₹ ' + Math.round(Number(sess.total_amount || 0)).toLocaleString('en-IN');
+
+      if (actionsGrid) actionsGrid.className = 'grid grid-cols-1 gap-2 pt-1';
+      if (btnShift) btnShift.classList.add('hidden');
+
+      const inlineKotsSec = document.getElementById('inline-running-kots-section');
+      if (inlineKotsSec && inlineKotsSec.style.display === 'block') {
+        renderInlineRunningKots();
+      }
+
+      const noteText = sess.takeaway_note ? sess.takeaway_note : (sess.customer_name || 'Walk-in Guest');
+      document.getElementById('sess-guest-line').innerHTML = `<i class="fa-solid fa-bag-shopping text-amber-600 mr-1"></i> Note: <strong>${escapeHtml(noteText)}</strong>`;
+      document.getElementById('sess-room-line').style.display = 'none';
+      return;
+    }
+
+    if (!selectedTableId || currentOrderType !== 'Table Dine-in') {
       box.style.display = 'none';
       return;
     }
@@ -2294,11 +2689,8 @@
     }
 
     activeSessionMode = 'table';
-    if (actionsGrid) actionsGrid.className = 'grid grid-cols-4 gap-2 pt-1';
+    if (actionsGrid) actionsGrid.className = 'grid grid-cols-2 gap-2 pt-1';
     if (btnShift) btnShift.classList.remove('hidden');
-    if (btnSettle) btnSettle.classList.remove('hidden');
-    if (btnBillPrint) { btnBillPrint.classList.remove('hidden'); btnBillPrint.classList.add('flex'); }
-    if (btnGenBill) { btnGenBill.classList.add('hidden'); btnGenBill.classList.remove('flex'); }
 
     box.style.display = 'block';
     document.getElementById('sess-table-title').textContent = `${sess.table_number} (${sess.table_name})`;
@@ -2428,6 +2820,7 @@
   function clearWholePosPage() {
     cart = [];
     selectedTableId = null;
+    selectedTakeawayKey = null;
     renderCart();
 
     if (typeof syncRoomSelectors === 'function') {
@@ -2444,7 +2837,7 @@
     const instr = document.getElementById('order-instructions');
     if (instr) instr.value = '';
 
-    ['takeaway-customer-name', 'takeaway-customer-phone', 'takeaway-customer-gstin'].forEach(id => {
+    ['takeaway-customer-name', 'takeaway-customer-phone', 'takeaway-customer-gstin', 'pos-takeaway-note'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.value = '';
     });
@@ -2460,6 +2853,7 @@
     if (hiddenTblSel) hiddenTblSel.value = '';
 
     syncIndirectOrderMode();
+    syncRightTabsAndGrids();
     switchRightView('tables');
 
     if (window.location.search) {
@@ -2934,10 +3328,12 @@
       openRoomSettleModal();
     } else if (selectedTableId && tableSessions[selectedTableId]) {
       openTableSettleModal();
+    } else if (currentOrderType === 'Takeaway' && selectedTakeawayKey && takeawaySessions[selectedTakeawayKey]) {
+      openTakeawaySettleModal();
     } else if (cart.length > 0) {
       postOrder();
     } else if (typeof PmsAlert !== 'undefined') {
-      PmsAlert.toast('Select an occupied table or room to settle, or add items first.', 'info');
+      PmsAlert.toast('Select an occupied table, room, or takeaway order to settle, or add items first.', 'info');
     }
   }
 
@@ -2945,16 +3341,18 @@
     if (cart.length > 0) {
       postOrder();
     } else if ((currentOrderType === 'Room Dining' && selectedRoomId && roomSessions[selectedRoomId])
-        || (selectedTableId && tableSessions[selectedTableId])) {
+        || (selectedTableId && tableSessions[selectedTableId])
+        || (currentOrderType === 'Takeaway' && selectedTakeawayKey && takeawaySessions[selectedTakeawayKey])) {
       printRunningSessionBill();
     } else if (typeof PmsAlert !== 'undefined') {
-      PmsAlert.toast('Add items or select a running table/room to generate bill.', 'info');
+      PmsAlert.toast('Add items or select a running table/room/takeaway to generate bill.', 'info');
     }
   }
 
   function triggerPosPrintAction() {
     if ((currentOrderType === 'Room Dining' && selectedRoomId && roomSessions[selectedRoomId])
-        || (selectedTableId && tableSessions[selectedTableId])) {
+        || (selectedTableId && tableSessions[selectedTableId])
+        || (currentOrderType === 'Takeaway' && selectedTakeawayKey && takeawaySessions[selectedTakeawayKey])) {
       printRunningSessionBill();
     } else if (typeof activeKotOrder !== 'undefined' && activeKotOrder) {
       showKotModal(activeKotOrder);
@@ -3038,14 +3436,18 @@
 
   // 6. Post Order or KOT Ticket
   async function postOrder() {
-    // If cart is empty and table/room has active session, clicking button settles it
+    // If cart is empty and table/room/takeaway has active session, clicking button settles it
     if (cart.length === 0) {
       if (currentOrderType === 'Room Dining' && selectedRoomId && roomSessions[selectedRoomId]) {
         openRoomSettleModal();
         return;
       }
-      if ((currentOrderType === 'Table Dine-in' || currentOrderType === 'Takeaway') && selectedTableId && tableSessions[selectedTableId]) {
+      if (currentOrderType === 'Table Dine-in' && selectedTableId && tableSessions[selectedTableId]) {
         openTableSettleModal();
+        return;
+      }
+      if (currentOrderType === 'Takeaway' && selectedTakeawayKey && takeawaySessions[selectedTakeawayKey]) {
+        openTakeawaySettleModal();
         return;
       }
       if (typeof Swal !== 'undefined') {
@@ -3123,11 +3525,14 @@
       }
 
     } else if (currentOrderType === 'Takeaway') {
-      // Scenario 3: No Room & No Table -> Direct Takeaway Settlement (no name/phone required, no Room Attach)
-      payload.action = 'bill';
-      payload.is_kot = false;
-      payload.billing_type = (currentBillingType === 'Charged to Room Folio') ? 'Cash Paid' : currentBillingType;
-      payload.customer_name = 'Takeaway Guest';
+      // Scenario 3: Takeaway / Walk-in -> Same KOT -> Bill -> Settle workflow (supports multiple KOTs!)
+      const twNoteVal = document.getElementById('pos-takeaway-note')?.value?.trim() || '';
+      payload.action = 'kot';
+      payload.is_kot = true;
+      payload.billing_type = 'Pending Settlement';
+      payload.takeaway_session_key = selectedTakeawayKey || null;
+      payload.takeaway_note = twNoteVal || null;
+      payload.customer_name = twNoteVal || 'Takeaway Guest';
     }
 
     try {
@@ -3154,6 +3559,15 @@
         if (data.roomSessions) {
           roomSessions = data.roomSessions;
         }
+        if (data.takeawaySessions) {
+          takeawaySessions = data.takeawaySessions;
+        }
+        if (Array.isArray(data.unsettledBills)) {
+          unsettledBills = data.unsettledBills;
+        }
+        if (data.takeaway_session_key && currentOrderType === 'Takeaway') {
+          selectedTakeawayKey = data.takeaway_session_key;
+        }
 
         // Direct thermal POS print without blocking modal or Swal alert
         try {
@@ -3176,6 +3590,8 @@
           if (typeof updateRoomCardsDom === 'function') updateRoomCardsDom();
           if (typeof renderActiveTableSessionBox === 'function') renderActiveTableSessionBox();
           if (typeof updateRoomPickerNote === 'function') updateRoomPickerNote();
+          if (typeof updateActiveTableIndicator === 'function') updateActiveTableIndicator();
+          if (typeof syncRightTabsAndGrids === 'function') syncRightTabsAndGrids();
         } catch (uiErr) {
           console.error('Post-order UI update warning:', uiErr);
         }
@@ -3350,6 +3766,21 @@
     activeSettleMode = 'room';
     activeSettleSession = sess;
     populateSettleModal(sess, `Room ${sess.room_number} (RMF)`, true);
+  }
+
+  function openTakeawaySettleModal() {
+    if (!selectedTakeawayKey) {
+      alert('Please select a Takeaway order to settle.');
+      return;
+    }
+    const sess = takeawaySessions[selectedTakeawayKey];
+    if (!sess || sess.kots_count === 0) {
+      alert('No active Takeaway KOTs or unsettled bill found.');
+      return;
+    }
+    activeSettleMode = 'takeaway';
+    activeSettleSession = sess;
+    populateSettleModal(sess, sess.display_label || 'Takeaway / Walk-in', false);
   }
 
   function populateSettleModal(sess, destLabel, hasRoom) {
@@ -3777,7 +4208,20 @@
     if (activeSessionMode === 'room') {
       return printRunningRoomBill();
     }
+    if (activeSessionMode === 'takeaway') {
+      return printRunningTakeawayBill();
+    }
     return printRunningTableBill();
+  }
+
+  async function printRunningTakeawayBill() {
+    if (!selectedTakeawayKey || !takeawaySessions[selectedTakeawayKey]) {
+      alert('No active KOTs found for this Takeaway order.');
+      return;
+    }
+    const sess = takeawaySessions[selectedTakeawayKey];
+    const billingMode = (currentBillingType === 'Digital UPI / Card Paid') ? 'Digital UPI / Card Paid' : 'Cash Paid';
+    await executeDirectSessionSettlement('takeaway', selectedTakeawayKey, billingMode, sess);
   }
 
   async function printRunningTableBill() {
@@ -3813,7 +4257,9 @@
   async function executeDirectSessionSettlement(mode, targetId, billingMode, sess) {
     const endpoint = mode === 'room'
       ? `{{ url('pos/rooms') }}/${targetId}/settle`
-      : `{{ url('pos/tables') }}/${targetId}/settle`;
+      : (mode === 'takeaway'
+        ? `{{ url('pos/takeaway') }}/${encodeURIComponent(targetId)}/settle`
+        : `{{ url('pos/tables') }}/${targetId}/settle`);
 
     const cUnivType = document.getElementById('pos-univ-disc-type')?.value || 'percentage';
     const cUnivVal = parseFloat(document.getElementById('pos-univ-disc-val')?.value || 0);
@@ -3853,14 +4299,18 @@
 
         if (data.roomSessions) roomSessions = data.roomSessions;
         if (data.tableSessions) tableSessions = data.tableSessions;
+        if (data.takeawaySessions) takeawaySessions = data.takeawaySessions;
+        if (Array.isArray(data.unsettledBills)) unsettledBills = data.unsettledBills;
         if (mode === 'room') {
           updateRoomCardsDom();
-        } else {
+        } else if (mode === 'table') {
           updateTablePillsDom();
         }
+        syncRightTabsAndGrids();
         renderActiveTableSessionBox();
         renderCart();
         updateRoomPickerNote();
+        updateActiveTableIndicator();
       } else {
         alert(data.message || 'Could not generate bill.');
       }
@@ -3879,6 +4329,7 @@
   async function confirmTableSettlement() {
     if (activeSettleMode === 'room' && !selectedRoomId) return;
     if (activeSettleMode === 'table' && !selectedTableId) return;
+    if (activeSettleMode === 'takeaway' && !selectedTakeawayKey) return;
     const selectedMode = document.querySelector('input[name="settle_billing_type"]:checked')?.value;
     if (!selectedMode) {
       alert('Please choose a settlement mode.');
@@ -3898,7 +4349,9 @@
       const searchCompIdVal = document.getElementById('settle-company-search')?.value || '';
       const targetEndpoint = (activeSettleMode === 'room')
         ? `{{ url('pos/rooms') }}/${selectedRoomId}/settle`
-        : `{{ url('pos/tables') }}/${selectedTableId}/settle`;
+        : (activeSettleMode === 'takeaway'
+          ? `{{ url('pos/takeaway') }}/${encodeURIComponent(selectedTakeawayKey)}/settle`
+          : `{{ url('pos/tables') }}/${selectedTableId}/settle`);
 
       const settleRoomEl = document.getElementById('settle-room-select');
       const useOverride = (activeSettleMode === 'table' && activeSettleSession?._settleRoomTouched);
@@ -3957,21 +4410,39 @@
           } else {
             delete roomSessions[selectedRoomId];
           }
+          if (data.takeawaySessions) takeawaySessions = data.takeawaySessions;
+          if (Array.isArray(data.unsettledBills)) unsettledBills = data.unsettledBills;
           updateRoomCardsDom();
+        } else if (activeSettleMode === 'takeaway') {
+          if (data.takeawaySessions) {
+            takeawaySessions = data.takeawaySessions;
+          } else {
+            delete takeawaySessions[selectedTakeawayKey];
+          }
+          if (data.tableSessions) tableSessions = data.tableSessions;
+          if (data.roomSessions) roomSessions = data.roomSessions;
+          if (Array.isArray(data.unsettledBills)) unsettledBills = data.unsettledBills;
+          selectedTakeawayKey = null;
+          const twNoteEl = document.getElementById('pos-takeaway-note');
+          if (twNoteEl) twNoteEl.value = '';
         } else {
           if (data.tableSessions) {
             tableSessions = data.tableSessions;
           } else {
             delete tableSessions[selectedTableId];
           }
+          if (data.takeawaySessions) takeawaySessions = data.takeawaySessions;
+          if (Array.isArray(data.unsettledBills)) unsettledBills = data.unsettledBills;
           selectedTableId = null;
           const kbTblSel = document.getElementById('pos-kb-table-select');
           if (kbTblSel) kbTblSel.value = '';
           updateTablePillsDom();
         }
+        syncRightTabsAndGrids();
         renderActiveTableSessionBox();
         renderCart();
         updateRoomPickerNote();
+        updateActiveTableIndicator();
 
       } else {
         alert(data.message || 'Settlement failed.');
@@ -4000,7 +4471,9 @@
   function renderInlineRunningKots() {
     const sess = (activeSessionMode === 'room' && selectedRoomId)
       ? roomSessions[selectedRoomId]
-      : (selectedTableId ? tableSessions[selectedTableId] : null);
+      : (activeSessionMode === 'takeaway' && selectedTakeawayKey
+        ? takeawaySessions[selectedTakeawayKey]
+        : (selectedTableId ? tableSessions[selectedTableId] : null));
     if (!sess) return;
     const totalQty = (sess.raw_items || []).reduce((acc, ri) => acc + (parseInt(ri.quantity) || 1), 0);
 
@@ -4221,6 +4694,8 @@
 
       tableSessions = data.tableSessions || {};
       if (data.roomSessions) roomSessions = data.roomSessions;
+      if (data.takeawaySessions) takeawaySessions = data.takeawaySessions;
+      if (Array.isArray(data.unsettledBills)) unsettledBills = data.unsettledBills;
       if (Array.isArray(data.allTables)) {
         allTablesData = data.allTables;
       }
@@ -4230,6 +4705,12 @@
           closeRunningKotsModal();
           toggleInlineKotsSection(false);
         }
+      } else if (activeSessionMode === 'takeaway') {
+        if (!takeawaySessions[selectedTakeawayKey]) {
+          closeRunningKotsModal();
+          toggleInlineKotsSection(false);
+          selectedTakeawayKey = null;
+        }
       } else if (data.table_released || !tableSessions[selectedTableId]) {
         closeRunningKotsModal();
         toggleInlineKotsSection(false);
@@ -4238,10 +4719,13 @@
 
       try { updateTablePillsDom(); } catch (err) { console.error('updateTablePillsDom:', err); }
       try { updateRoomCardsDom(); } catch (err) { console.error('updateRoomCardsDom:', err); }
+      try { syncRightTabsAndGrids(); } catch (err) { console.error('syncRightTabsAndGrids:', err); }
       try { renderActiveTableSessionBox(); } catch (err) { console.error('renderActiveTableSessionBox:', err); }
       try { renderCart(); } catch (err) { console.error('renderCart:', err); }
 
-      if ((activeSessionMode === 'room' && selectedRoomId && roomSessions[selectedRoomId]) || (selectedTableId && tableSessions[selectedTableId])) {
+      if ((activeSessionMode === 'room' && selectedRoomId && roomSessions[selectedRoomId])
+          || (activeSessionMode === 'takeaway' && selectedTakeawayKey && takeawaySessions[selectedTakeawayKey])
+          || (selectedTableId && tableSessions[selectedTableId])) {
         toggleInlineKotsSection(true);
       }
     } catch (e) {
@@ -4297,6 +4781,8 @@
       if (data.success) {
         tableSessions = data.tableSessions || {};
         if (data.roomSessions) roomSessions = data.roomSessions;
+        if (data.takeawaySessions) takeawaySessions = data.takeawaySessions;
+        if (Array.isArray(data.unsettledBills)) unsettledBills = data.unsettledBills;
         if (Array.isArray(data.allTables)) {
           allTablesData = data.allTables;
         }
@@ -4306,6 +4792,12 @@
             closeRunningKotsModal();
             toggleInlineKotsSection(false);
           }
+        } else if (activeSessionMode === 'takeaway') {
+          if (!takeawaySessions[selectedTakeawayKey]) {
+            closeRunningKotsModal();
+            toggleInlineKotsSection(false);
+            selectedTakeawayKey = null;
+          }
         } else if (data.table_released || !tableSessions[selectedTableId]) {
           closeRunningKotsModal();
           toggleInlineKotsSection(false);
@@ -4314,10 +4806,13 @@
 
         try { updateTablePillsDom(); } catch (err) { console.error('updateTablePillsDom:', err); }
         try { updateRoomCardsDom(); } catch (err) { console.error('updateRoomCardsDom:', err); }
+        try { syncRightTabsAndGrids(); } catch (err) { console.error('syncRightTabsAndGrids:', err); }
         try { renderActiveTableSessionBox(); } catch (err) { console.error('renderActiveTableSessionBox:', err); }
         try { renderCart(); } catch (err) { console.error('renderCart:', err); }
 
-        if ((activeSessionMode === 'room' && selectedRoomId && roomSessions[selectedRoomId]) || (selectedTableId && tableSessions[selectedTableId])) {
+        if ((activeSessionMode === 'room' && selectedRoomId && roomSessions[selectedRoomId])
+            || (activeSessionMode === 'takeaway' && selectedTakeawayKey && takeawaySessions[selectedTakeawayKey])
+            || (selectedTableId && tableSessions[selectedTableId])) {
           toggleInlineKotsSection(true);
         }
       } else {
@@ -4339,9 +4834,12 @@
       return;
     }
     const isRoomMode = (activeSessionMode === 'room' && selectedRoomId && roomSessions[selectedRoomId]);
+    const isTakeawayMode = (activeSessionMode === 'takeaway' && selectedTakeawayKey && takeawaySessions[selectedTakeawayKey]);
     const sess = isRoomMode
       ? roomSessions[selectedRoomId]
-      : (selectedTableId ? tableSessions[selectedTableId] : null);
+      : (isTakeawayMode
+        ? takeawaySessions[selectedTakeawayKey]
+        : (selectedTableId ? tableSessions[selectedTableId] : null));
     if (!sess) return;
     const kot = (sess.kots || []).find(k => k.id == orderId);
     if (!kot) return;
@@ -4487,12 +4985,15 @@
       if (data.success) {
         tableSessions = data.tableSessions;
         if (data.roomSessions) roomSessions = data.roomSessions;
+        if (data.takeawaySessions) takeawaySessions = data.takeawaySessions;
+        if (Array.isArray(data.unsettledBills)) unsettledBills = data.unsettledBills;
         if (data.allTables) allTablesData = data.allTables;
 
         closeEditKotModal();
         closeRunningKotsModal();
         updateTablePillsDom();
         updateRoomCardsDom();
+        syncRightTabsAndGrids();
         renderActiveTableSessionBox();
         renderCart();
 
@@ -4622,6 +5123,8 @@
       }
     } else if (order.room_number) {
       dest = `Room ${order.room_number}`;
+    } else if (order.takeaway_note) {
+      dest = `Takeaway (${order.takeaway_note})`;
     }
 
     const guestName = order.customer_name || 'Guest';

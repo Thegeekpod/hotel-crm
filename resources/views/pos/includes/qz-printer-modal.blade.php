@@ -48,15 +48,15 @@
 
       <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-[11px] text-amber-900 leading-relaxed">
         <div class="flex items-center justify-between gap-2 mb-1">
-          <strong>Remove QZ Popup Permanently:</strong>
+          <strong>Remove QZ Popup Permanently (Windows):</strong>
           <a href="{{ route('pos.qz.certificate', ['download' => 1]) }}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[10.5px] no-underline">
-            <i class="fa-solid fa-certificate text-[9px]"></i> Download .crt
+            <i class="fa-solid fa-certificate text-[9px]"></i> Download override.crt
           </a>
         </div>
         <ol class="list-decimal pl-4 mt-1 space-y-0.5 mb-0">
-          <li>This site now signs requests with <strong>Hotel Sagar Sonnet POS</strong> certificate.</li>
-          <li><strong>Quickest:</strong> Tick <strong>Remember this decision</strong> &rarr; click <strong>Allow</strong> once (never repeats).</li>
-          <li><strong>Zero-Popup Whitelist:</strong> Click <strong>Download .crt</strong> above, then open Windows tray <strong>QZ Tray &rarr; Advanced &rarr; Site Manager &rarr; +</strong> and add that <code>.crt</code> file.</li>
+          <li>Click <strong>Download override.crt</strong> above.</li>
+          <li>Copy that <code>override.crt</code> file into <code>C:\Program Files\QZ Tray\override.crt</code> on Windows (allow Admin if asked).</li>
+          <li>Right-click Windows tray <strong>QZ Tray &rarr; Exit</strong>, then open QZ Tray again &mdash; popup will NEVER appear again.</li>
         </ol>
       </div>
     </div>

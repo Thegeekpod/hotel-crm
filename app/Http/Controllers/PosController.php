@@ -4450,7 +4450,7 @@ class PosController extends Controller
         $pair = $this->ensureQzKeyPair();
         $headers = ['Content-Type' => 'text/plain; charset=UTF-8'];
         if ($request->boolean('download')) {
-            $headers['Content-Disposition'] = 'attachment; filename="hotel-crm-qz-certificate.crt"';
+            $headers['Content-Disposition'] = 'attachment; filename="override.crt"';
         }
         return response($pair['cert'], 200, $headers);
     }

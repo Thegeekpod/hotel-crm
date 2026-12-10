@@ -1068,18 +1068,24 @@
     const tKitchen = document.getElementById('kot-ticket-kitchen');
     if (!tGuest || !tKitchen) return;
 
+    if (window.__posPrintTimer) {
+      clearTimeout(window.__posPrintTimer);
+      window.__posPrintTimer = null;
+    }
+    document.querySelectorAll('iframe.pos-kot-print-frame, #kot-print-frame').forEach(el => el.remove());
+
     const isKotOrder = activeKotOrder && (activeKotOrder.is_kot === true || activeKotOrder.is_kot === 1);
     let jobs = [];
     if (mode === 'kitchen' || isKotOrder) {
       // KOT prints 1 copy
       jobs = [tKitchen.outerHTML];
     } else {
-      // Bill prints 2 separate print jobs so thermal auto-cutter cuts each copy separately
+      // Bill prints as 2 completely separate single-copy jobs so thermal printer cuts each copy cleanly
       jobs = [tGuest.outerHTML, tGuest.outerHTML];
     }
 
     const thermalCss = `
-      @page { size: 80mm auto; margin: 2mm 0; }
+      @page { size: 80mm auto; margin: 2mm 0 4mm 0; }
       body { font-family: Arial, Helvetica, sans-serif; padding: 4px 12px !important; font-size: 11px; color: #000; margin: 0 auto !important; width: 100%; max-width: 80mm; box-sizing: border-box; background: #fff; }
       * { color: #000 !important; background: transparent !important; border-color: #000 !important; box-sizing: border-box; }
       .kot-ticket-slip { width: 100% !important; max-width: 100% !important; margin: 0 auto !important; page-break-inside: avoid; border: none !important; padding: 0 !important; overflow-wrap: break-word; word-break: break-word; }
@@ -1100,27 +1106,28 @@
       .page-break { display: block; page-break-after: always !important; break-after: page !important; height: 0; margin: 0; padding: 0; border: none; }
     `;
 
+    const printRunId = Date.now();
     const runJob = (idx) => {
       if (idx >= jobs.length) return;
-      let iframe = document.getElementById('kot-print-frame');
-      if (!iframe) {
-        iframe = document.createElement('iframe');
-        iframe.id = 'kot-print-frame';
-        iframe.style.position = 'fixed';
-        iframe.style.right = '0';
-        iframe.style.bottom = '0';
-        iframe.style.width = '0';
-        iframe.style.height = '0';
-        iframe.style.border = '0';
-        document.body.appendChild(iframe);
-      }
+
+      const iframe = document.createElement('iframe');
+      iframe.id = `kot-print-frame-${printRunId}-${idx}`;
+      iframe.className = 'pos-kot-print-frame';
+      iframe.style.position = 'fixed';
+      iframe.style.right = '0';
+      iframe.style.bottom = '0';
+      iframe.style.width = '0';
+      iframe.style.height = '0';
+      iframe.style.border = '0';
+      document.body.appendChild(iframe);
+
       const doc = iframe.contentWindow.document;
       doc.open();
-      doc.write('<!DOCTYPE html><html><' + 'head><title>Kitchen Order Ticket</title><style>');
+      doc.write('<!DOCTYPE html><html><' + 'head><title>Thermal Ticket Copy ' + (idx + 1) + '</title><style>');
       doc.write(thermalCss);
       doc.write('</' + 'style></' + 'head><' + 'body>');
       doc.write(jobs[idx]);
-      doc.write('</' + 'body></' + 'html>');
+      doc.write('<div style="height:6mm;"></div></' + 'body></' + 'html>');
       doc.close();
 
       let advanced = false;
@@ -1128,8 +1135,10 @@
         if (advanced) return;
         advanced = true;
         try { if (iframe.contentWindow) iframe.contentWindow.onafterprint = null; } catch (_) {}
+        setTimeout(() => { try { iframe.remove(); } catch (_) {} }, 300);
         if (idx + 1 < jobs.length) {
-          setTimeout(() => runJob(idx + 1), 350);
+          // Wait 2.2s between separate single-copy jobs so thermal printer finishes & cuts Copy 1 before Copy 2 starts
+          window.__posPrintTimer = setTimeout(() => runJob(idx + 1), 2200);
         }
       };
       try {
@@ -1137,6 +1146,7 @@
       } catch (_) {}
 
       setTimeout(() => {
+        if (!iframe.contentWindow) return;
         iframe.contentWindow.focus();
         iframe.contentWindow.print();
       }, 280);

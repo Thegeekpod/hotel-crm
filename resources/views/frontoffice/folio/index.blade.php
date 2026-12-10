@@ -41,6 +41,12 @@
             @endif
           </div>
         </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a href="{{ route('frontoffice.bills') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-xs no-underline transition-all">
+            <i class="fa-solid fa-file-invoice"></i>
+            <span>All Bills</span>
+          </a>
+        </div>
       </div>
     </div>
 
@@ -377,12 +383,6 @@
                 <!-- 10. Action: View Details Page, Swipe Page & Extend Stay Page -->
                 <td class="text-center whitespace-nowrap">
                   <div class="inline-flex items-center gap-1.5">
-                    <button type="button" 
-                            class="w-7 h-7 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 flex items-center justify-center text-xs transition cursor-pointer shadow-2xs" 
-                            onclick="promptPrintBillModal({{ $item->id }})" 
-                            title="Print Customer Bill (Combined / Room / Food)">
-                      <i class="fa-solid fa-print pointer-events-none"></i>
-                    </button>
                     <a href="{{ route('frontoffice.folio.view', $item->id) }}"
                        class="btn-action-view inline-flex items-center justify-center no-underline"
                        data-booking-id="{{ $item->id }}"
@@ -689,6 +689,12 @@
             </div>
           </div>
           <div class="flex items-center gap-1.5 flex-wrap">
+            <button type="button" 
+                    onclick="if (activeFolioData && typeof window.openPreSettlementBillGeneratorModal === 'function') window.openPreSettlementBillGeneratorModal(activeFolioData, null, (m, f) => printFolioInvoice(m, f))" 
+                    class="py-1.5 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs inline-flex items-center gap-1.5 shadow-xs transition cursor-pointer border-none"
+                    title="Generate Pre-Settlement Bill (5 Options) & Issue Sequential Invoice Number">
+              <i class="fa-solid fa-file-invoice text-emerald-100"></i> Generate Bill
+            </button>
             <button type="button" 
                     onclick="printFolioInvoice('combined')" 
                     class="py-1.5 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs inline-flex items-center gap-1.5 shadow-xs transition cursor-pointer border-none"
@@ -2831,7 +2837,9 @@
     if (!f) return;
     if (typeof window.buildSagarSonnetBillDocument === 'function') {
       const built = window.buildSagarSonnetBillDocument(f, mode, {
-        attachFoodToRoomTariff: Boolean(options?.attachFoodToRoomTariff !== undefined ? options.attachFoodToRoomTariff : window.attachFoodToRoomTariffFlag)
+        attachFoodToRoomTariff: Boolean(options?.attachFoodToRoomTariff !== undefined ? options.attachFoodToRoomTariff : (f.food_bill_attach_flag || window.attachFoodToRoomTariffFlag)),
+        food_bill_atatch_service_charge: options?.food_bill_atatch_service_charge ?? f.food_bill_atatch_service_charge ?? 0,
+        billing_option: options?.billing_option || f.bill_generation_mode || null
       });
       let iframe = document.getElementById('folio-print-frame');
       if (iframe) iframe.remove();
@@ -3483,21 +3491,38 @@
       window.attachFoodToRoomTariffFlag = Boolean(f.food_bill_attach_flag);
       const attachFlagInit = Boolean(f.food_bill_attach_flag);
       const initRoomDispTotal = attachFlagInit ? (roomTotal + foodTotal) : roomTotal;
+      const splitInvMap = f.split_invoices || {};
+      const invBadge = (m) => splitInvMap[m]
+        ? ` <span class="ml-1 px-1.5 py-0.5 rounded bg-white/80 border border-slate-300 font-mono text-[10px] font-black text-indigo-700">${escapeHtml(splitInvMap[m])}</span>`
+        : '';
 
       Swal.fire({
-        title: 'Choose Bill Format to Print',
+        title: 'Generate / Print Customer Bill',
         html: `
-          <div class="text-left text-xs text-slate-600 mb-4">
+          <div class="text-left text-xs text-slate-600 mb-3">
             Guest: <strong>${escapeHtml(f.primary_guest?.name || 'Guest')}</strong> &bull; Booking: <strong>#${escapeHtml(f.reserve_id)}</strong>
-            <div class="mt-1 text-slate-500">Choose which bill format you would like to generate &amp; print:</div>
+            ${f.bill_generation_mode && window.BILL_GENERATION_OPTION_META?.[f.bill_generation_mode]
+              ? `<div class="mt-1 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10.5px] font-bold"><i class="fa-solid fa-circle-check"></i> Generated Option: ${escapeHtml(window.BILL_GENERATION_OPTION_META[f.bill_generation_mode].label)}</div>`
+              : `<div class="mt-1 text-slate-500">Generate bill &amp; sequential invoice number (5 options) OR choose a print format:</div>`}
           </div>
+
+          <button type="button" id="swal-btn-open-5opt-generator" class="w-full mb-3 p-3 rounded-xl border-2 border-indigo-400 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white flex items-center justify-between cursor-pointer transition shadow-sm">
+            <div class="flex items-center gap-2.5 text-left">
+              <div class="w-8 h-8 rounded-lg bg-white/20 text-white flex items-center justify-center font-bold text-xs"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+              <div>
+                <div class="font-extrabold text-xs">Generate Bill (5 Options &amp; Issue Invoice No.)</div>
+                <div class="text-[10.5px] text-indigo-100">Split • Combined • Food Merge • Extra Merge • All Merge</div>
+              </div>
+            </div>
+            <i class="fa-solid fa-arrow-right text-xs"></i>
+          </button>
 
           <div class="flex flex-col gap-2.5 text-left">
             <button type="button" id="swal-btn-print-combined" class="p-3 rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 flex items-center justify-between cursor-pointer transition text-indigo-950">
               <div class="flex items-center gap-2.5">
                 <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-xs shadow-xs"><i class="fa-solid fa-receipt"></i></div>
                 <div>
-                  <div class="font-extrabold text-xs">Combined Bill (All-in-One)</div>
+                  <div class="font-extrabold text-xs">Combined Bill (All-in-One)${invBadge('combined')}</div>
                   <div id="swal-combined-bill-desc" class="text-[10.5px] text-indigo-700">${attachFlagInit ? 'Food merged into Room Tariff • KOTs hidden' : 'Consolidated Room + Food &amp; Dining + Extra Services in single bill'}</div>
                 </div>
               </div>
@@ -3511,7 +3536,7 @@
               <div class="flex items-center gap-2.5">
                 <div class="w-8 h-8 rounded-lg text-white flex items-center justify-center font-bold text-xs shadow-xs" style="background-color: #0284c7 !important;"><i class="fa-solid fa-bed"></i></div>
                 <div>
-                  <div class="font-extrabold text-xs">Room Bill Only</div>
+                  <div class="font-extrabold text-xs">Room Bill Only${invBadge('room')}</div>
                   <div id="swal-room-bill-desc" class="text-[10.5px] text-sky-700">${attachFlagInit ? 'Room Stay Tariff + Merged Food Bill (KOTs hidden)' : 'Room Stay Tariff, GST, Advance &amp; Room charges'}</div>
                 </div>
               </div>
@@ -3525,7 +3550,7 @@
               <div class="flex items-center gap-2.5">
                 <div class="w-8 h-8 rounded-lg bg-amber-600 text-white flex items-center justify-center font-bold text-xs shadow-xs"><i class="fa-solid fa-utensils"></i></div>
                 <div>
-                  <div class="font-extrabold text-xs">Food Bill Only (${foodCount} Orders)</div>
+                  <div class="font-extrabold text-xs">Food Bill Only (${foodCount} Orders)${invBadge('food')}</div>
                   <div class="text-[10.5px] text-amber-700">Restaurant POS &amp; In-Room Dining items and food total</div>
                 </div>
               </div>
@@ -3539,7 +3564,7 @@
               <div class="flex items-center gap-2.5">
                 <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold text-xs shadow-xs"><i class="fa-solid fa-bell-concierge"></i></div>
                 <div>
-                  <div class="font-extrabold text-xs">Extra Services Bill Only (${extraCount} Services)</div>
+                  <div class="font-extrabold text-xs">Extra Services Bill Only (${extraCount} Services)${invBadge('extra')}</div>
                   <div class="text-[10.5px] text-emerald-700">Laundry, Spa, Paid Amenities &amp; Services separate bill</div>
                 </div>
               </div>
@@ -3557,31 +3582,6 @@
         cancelButtonColor: '#4f46e5',
         didOpen: () => {
           const statusDiv = document.getElementById('swal-print-status');
-          const actionsEl = Swal.getActions();
-          if (actionsEl && !document.getElementById('swal-btn-attach-food-to-room')) {
-            const attachBtn = document.createElement('button');
-            attachBtn.type = 'button';
-            attachBtn.id = 'swal-btn-attach-food-to-room';
-            const syncAttachBtnUI = (on) => {
-              attachBtn.style.cssText = on
-                ? 'background:#059669;color:#fff;border:none;border-radius:6px;padding:9px 14px;font-size:12px;font-weight:700;cursor:pointer;margin-right:8px;display:inline-flex;align-items:center;gap:6px;'
-                : 'background:#d97706;color:#fff;border:none;border-radius:6px;padding:9px 14px;font-size:12px;font-weight:700;cursor:pointer;margin-right:8px;display:inline-flex;align-items:center;gap:6px;';
-              attachBtn.innerHTML = on
-                ? '<i class="fa-solid fa-check-circle"></i> Food Attached to Room Tariff (Detach)'
-                : '<i class="fa-solid fa-link"></i> Food Bill Attach to Room Tariff';
-            };
-            syncAttachBtnUI(Boolean(f.food_bill_attach_flag));
-
-            attachBtn.addEventListener('click', () => {
-              if (typeof window.openAttachFoodBillModal === 'function') {
-                window.openAttachFoodBillModal(f, () => {
-                  openPrintBillModal(bookingId, onDone);
-                });
-              }
-            });
-
-            actionsEl.insertBefore(attachBtn, actionsEl.firstChild);
-          }
 
           const doPrint = (mode, label) => {
             const flagOn = Boolean(f.food_bill_attach_flag || window.attachFoodToRoomTariffFlag);
@@ -3595,6 +3595,15 @@
             }
           };
 
+          document.getElementById('swal-btn-open-5opt-generator')?.addEventListener('click', () => {
+            if (typeof window.openPreSettlementBillGeneratorModal === 'function') {
+              window.openPreSettlementBillGeneratorModal(f, () => {
+                if (typeof onDone === 'function') onDone();
+              }, (m, updatedFolio) => {
+                printFolioInvoice(m, updatedFolio);
+              });
+            }
+          });
           document.getElementById('swal-btn-print-combined')?.addEventListener('click', () => {
             doPrint('combined', 'Combined Bill');
           });

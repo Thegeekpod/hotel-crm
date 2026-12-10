@@ -58,7 +58,7 @@
           <span class="text-xs font-bold tracking-tight truncate">Front Office</span>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <span class="text-[9.5px] font-extrabold px-1.5 py-0.5 rounded-md bg-white border border-slate-200/80 text-slate-500 group-hover:border-indigo-200 group-hover:text-indigo-600 transition-colors">10</span>
+          <span class="text-[9.5px] font-extrabold px-1.5 py-0.5 rounded-md bg-white border border-slate-200/80 text-slate-500 group-hover:border-indigo-200 group-hover:text-indigo-600 transition-colors">12</span>
           <i class="fa-solid fa-chevron-right text-[10px] text-slate-400 transition-transform duration-200 {{ $isFoActive ? 'rotate-90 text-indigo-600' : '' }}"></i>
         </div>
       </div>
@@ -103,6 +103,12 @@
           <a href="{{ route('admin.utilities.frontoffice.gst-percentage.index') }}" class="flex items-center gap-2.5 px-3 py-2 text-xs font-semibold rounded-lg transition-all admin-sub-item {{ request()->routeIs('admin.utilities.frontoffice.gst-percentage.*') ? 'active' : 'text-slate-600 hover:bg-indigo-50 hover:text-indigo-700' }}">
             <i class="fa-solid fa-percent text-xs w-4 text-center {{ request()->routeIs('admin.utilities.frontoffice.gst-percentage.*') ? 'text-indigo-600' : 'text-slate-400 group-hover:text-indigo-600' }}"></i>
             <span class="truncate">GST Percentage</span>
+          </a>
+        </li>
+        <li>
+          <a href="{{ route('admin.utilities.frontoffice.invoice-config.index') }}" class="flex items-center gap-2.5 px-3 py-2 text-xs font-semibold rounded-lg transition-all admin-sub-item {{ request()->routeIs('admin.utilities.frontoffice.invoice-config.*') ? 'active' : 'text-slate-600 hover:bg-indigo-50 hover:text-indigo-700' }}">
+            <i class="fa-solid fa-file-invoice text-xs w-4 text-center {{ request()->routeIs('admin.utilities.frontoffice.invoice-config.*') ? 'text-indigo-600' : 'text-slate-400 group-hover:text-indigo-600' }}"></i>
+            <span class="truncate">Invoice Number Config</span>
           </a>
         </li>
         <li>

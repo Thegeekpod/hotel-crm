@@ -834,7 +834,9 @@ class GuestController extends Controller
             ?? ($lb?->settlements ?? collect())->where('status', 'Settled')->sortByDesc('id')->first()
             ?? ($guest->settlements ?? collect())->sortByDesc('id')->first();
         $gSplitInvoices = $lb ? \App\Models\FolioInvoice::getMapForBooking($lb, $isLocked) : [];
-        $gInvNo = $gSplitInvoices['combined'] ?? ($gSettledRow ? (string) $gSettledRow->id : ($isLocked ? (string) ($lb?->id ?: $guest->id) : null));
+        $gGeneratedInvoices = $lb ? \App\Models\FolioInvoice::getListForBooking($lb) : [];
+        $gFirstInv = !empty($gGeneratedInvoices) ? $gGeneratedInvoices[0]['invoice_number'] : null;
+        $gInvNo = $gSplitInvoices['combined'] ?? $gSplitInvoices['room'] ?? $gFirstInv ?? ($gSettledRow ? (string) $gSettledRow->id : ($isLocked ? (string) ($lb?->id ?: $guest->id) : null));
 
         $serialized = [
             'id' => $guest->id,

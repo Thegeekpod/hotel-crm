@@ -42,12 +42,14 @@ Route::prefix('front-office')->name('frontoffice.')->middleware('section:frontof
     Route::post('/guest/{id}/checkout', [GuestController::class, 'checkout'])->name('guest.checkout');
 
     // Folio Management (Booking table, dossier details, settlement & checkout)
+    Route::get('/bills', [FolioController::class, 'allBills'])->name('bills');
     Route::get('/folio', [FolioController::class, 'index'])->name('folio');
     Route::get('/folio/{id}/view', [FolioController::class, 'viewPage'])->name('folio.view');
     Route::get('/folio/{id}/settle', [FolioController::class, 'viewPage'])->name('folio.settle-page');
     Route::get('/folio/{id}/swipe', [FolioController::class, 'swipePage'])->name('folio.swipe');
     Route::get('/folio/{id}/extend-stay', [FolioController::class, 'extendStayPage'])->name('folio.extend-stay');
     Route::get('/folio/{id}/details', [FolioController::class, 'getDetails'])->name('folio.details');
+    Route::post('/folio/{id}/generate-bill', [FolioController::class, 'generateBill'])->name('folio.generate-bill');
     Route::post('/folio/{id}/settle', [FolioController::class, 'settle'])->name('folio.settle');
     Route::post('/folio/{id}/attach-food-bill', [FolioController::class, 'attachFoodBill'])->name('folio.attach-food-bill');
     Route::post('/folio/{id}/checkout', [FolioController::class, 'checkout'])->name('folio.checkout');

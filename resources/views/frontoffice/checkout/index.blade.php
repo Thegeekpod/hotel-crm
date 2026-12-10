@@ -2690,7 +2690,9 @@
     if (!f) return;
     if (typeof window.buildSagarSonnetBillDocument === 'function') {
       const built = window.buildSagarSonnetBillDocument(f, mode, {
-        attachFoodToRoomTariff: Boolean(options?.attachFoodToRoomTariff !== undefined ? options.attachFoodToRoomTariff : window.attachFoodToRoomTariffFlag)
+        attachFoodToRoomTariff: Boolean(options?.attachFoodToRoomTariff !== undefined ? options.attachFoodToRoomTariff : (f.food_bill_attach_flag || window.attachFoodToRoomTariffFlag)),
+        food_bill_atatch_service_charge: options?.food_bill_atatch_service_charge ?? f.food_bill_atatch_service_charge ?? 0,
+        billing_option: options?.billing_option || f.bill_generation_mode || null
       });
       let iframe = document.getElementById('folio-print-frame');
       if (iframe) iframe.remove();
@@ -3416,31 +3418,6 @@
         cancelButtonColor: '#4f46e5',
         didOpen: () => {
           const statusDiv = document.getElementById('swal-print-status');
-          const actionsEl = Swal.getActions();
-          if (actionsEl && !document.getElementById('swal-btn-attach-food-to-room')) {
-            const attachBtn = document.createElement('button');
-            attachBtn.type = 'button';
-            attachBtn.id = 'swal-btn-attach-food-to-room';
-            const syncAttachBtnUI = (on) => {
-              attachBtn.style.cssText = on
-                ? 'background:#059669;color:#fff;border:none;border-radius:6px;padding:9px 14px;font-size:12px;font-weight:700;cursor:pointer;margin-right:8px;display:inline-flex;align-items:center;gap:6px;'
-                : 'background:#d97706;color:#fff;border:none;border-radius:6px;padding:9px 14px;font-size:12px;font-weight:700;cursor:pointer;margin-right:8px;display:inline-flex;align-items:center;gap:6px;';
-              attachBtn.innerHTML = on
-                ? '<i class="fa-solid fa-check-circle"></i> Food Attached to Room Tariff (Detach)'
-                : '<i class="fa-solid fa-link"></i> Food Bill Attach to Room Tariff';
-            };
-            syncAttachBtnUI(Boolean(f.food_bill_attach_flag));
-
-            attachBtn.addEventListener('click', () => {
-              if (typeof window.openAttachFoodBillModal === 'function') {
-                window.openAttachFoodBillModal(f, () => {
-                  openPrintBillModal(bookingId, onDone);
-                });
-              }
-            });
-
-            actionsEl.insertBefore(attachBtn, actionsEl.firstChild);
-          }
 
           const doPrint = (mode, label) => {
             const flagOn = Boolean(f.food_bill_attach_flag || window.attachFoodToRoomTariffFlag);

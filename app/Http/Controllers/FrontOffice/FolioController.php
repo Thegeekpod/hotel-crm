@@ -366,8 +366,9 @@ class FolioController extends Controller
         $effectiveFoodCharges = $corpFoodDiscount['net_food_charges'];
         $effectiveExtra = round($totalExtraServicesAmount + $effectiveFoodCharges, 2);
         $unusedAdvanceCredit = $faSummary['has_food_advance'] ? $faSummary['unused_advance'] : 0.00;
+        $mergeCharge = $wasCheckedOut ? 0.0 : round((float) ($booking->merge_charge_amount ?? 0), 2);
 
-        $currentBalance = max(0, round((float)$booking->balance + $effectiveExtra - $unusedAdvanceCredit, 0));
+        $currentBalance = max(0, round((float)$booking->balance + $mergeCharge + $effectiveExtra - $unusedAdvanceCredit, 0));
 
         if ($currentBalance <= 0) {
             return response()->json(['success' => false, 'error' => 'This booking balance has already been fully settled.'], 400);
@@ -496,7 +497,7 @@ class FolioController extends Controller
                 'total_extra_charges' => $effectiveExtra,
                 'discount_amount' => $booking->discount_amount,
                 'tax_amount' => $booking->gst_amount,
-                'payable_amount' => max(0, round((float)$booking->payable_amount + $effectiveExtra - $unusedAdvanceCredit - $uniDiscAmount, 2)),
+                'payable_amount' => max(0, round((float)$booking->payable_amount + $mergeCharge + $effectiveExtra - $unusedAdvanceCredit - $uniDiscAmount, 2)),
                 'advance_adjusted' => (float)$booking->advance_amount,
                 'paid_amount' => $settleAmount,
                 'balance_amount' => $newBalance,
@@ -1309,19 +1310,24 @@ class FolioController extends Controller
         $effectiveFoodCharges = $corpFoodDiscount['net_food_charges'];
         $effectiveExtra = round($totalExtraServicesAmount + $effectiveFoodCharges, 2);
 
+        $mergeChargeAmt = round((float)($booking->merge_charge_amount ?? 0), 2);
+        $mergeRoomShare = round((float)($booking->merge_room_share ?? 0), 2);
+        $mergeFoodShare = round((float)($booking->merge_food_share ?? 0), 2);
+        $mergeExtraShare = round((float)($booking->merge_extra_share ?? 0), 2);
+        $isBookingSettled = in_array($booking->status, ['Settlement Done', 'Checked Out']);
+
         $folioUniDisc = (float)($booking->universal_discount_amount ?? 0);
         if ($faSummary['has_food_advance']) {
             $unusedAdvanceCredit = $faSummary['unused_advance'];
-            $effectivePayable = max(0, round((float)$booking->payable_amount + $effectiveExtra - $unusedAdvanceCredit - $folioUniDisc, 2));
-            $effectiveGross = max(0, round((float)$booking->total_amount + $effectiveExtra - $unusedAdvanceCredit, 2));
+            $effectivePayable = max(0, round((float)$booking->payable_amount + $effectiveExtra + $mergeChargeAmt - $unusedAdvanceCredit - $folioUniDisc, 2));
+            $effectiveGross = max(0, round((float)$booking->total_amount + $effectiveExtra + $mergeChargeAmt - $unusedAdvanceCredit, 2));
         } else {
             $unusedAdvanceCredit = 0.00;
-            $effectivePayable = max(0, round((float)$booking->payable_amount + $effectiveExtra - $folioUniDisc, 2));
-            $effectiveGross = max(0, round((float)$booking->total_amount + $effectiveExtra, 2));
+            $effectivePayable = max(0, round((float)$booking->payable_amount + $effectiveExtra + $mergeChargeAmt - $folioUniDisc, 2));
+            $effectiveGross = max(0, round((float)$booking->total_amount + $effectiveExtra + $mergeChargeAmt, 2));
         }
 
         // Remaining unpaid balances exclude orders already marked 'Settled in Folio'
-        $isBookingSettled = in_array($booking->status, ['Settlement Done', 'Checked Out']);
         $unpaidExtraServicesAmount = (float)$extraServiceOrders
             ->where('payment_status', 'Charged to Room Folio')
             ->where('order_status', '!=', 'Cancelled')
@@ -1344,7 +1350,7 @@ class FolioController extends Controller
 
         $hasUnpaidFolioOrders = ($unpaidExtraServicesAmount > 0.01 || $unpaidFoodChargesOnly > 0.01);
         $applyUnusedAdvanceToBalance = ($faSummary['has_food_advance'] && ($booking->status !== 'Settlement Done' || $hasUnpaidFolioOrders));
-        $effectiveBalance = max(0, round($balance + $unpaidExtra - ($applyUnusedAdvanceToBalance ? $unusedAdvanceCredit : 0.0), 2));
+        $effectiveBalance = max(0, round($balance + $unpaidExtra + ($isBookingSettled ? 0.0 : $mergeChargeAmt) - ($applyUnusedAdvanceToBalance ? $unusedAdvanceCredit : 0.0), 2));
 
         // Group rooms and their occupants
         $roomsMap = [];
@@ -1491,9 +1497,14 @@ class FolioController extends Controller
             ?? ($booking->settlements ?? collect())->sortByDesc('id')->first();
         $isSettledOrOut = in_array(strtolower((string)$effectiveStatus), ['settlement done', 'settled', 'checked out'], true);
         $splitInvoices = \App\Models\FolioInvoice::getMapForBooking($booking, $isSettledOrOut);
-        $invoiceNumber = $splitInvoices['combined'] ?? ($settledRow
-            ? \App\Models\FolioInvoice::formatNumber($settledRow->id, $settledRow->created_at?->format('Y'))
-            : ($isSettledOrOut ? \App\Models\FolioInvoice::formatNumber($booking->id) : null));
+        $generatedInvoicesList = \App\Models\FolioInvoice::getListForBooking($booking);
+        $firstGeneratedInv = !empty($generatedInvoicesList) ? $generatedInvoicesList[0]['invoice_number'] : null;
+        $invoiceNumber = $splitInvoices['combined']
+            ?? $splitInvoices['room']
+            ?? $firstGeneratedInv
+            ?? ($settledRow
+                ? \App\Models\FolioInvoice::formatNumber($settledRow->id, $settledRow->created_at?->format('Y'))
+                : ($isSettledOrOut ? \App\Models\FolioInvoice::formatNumber($booking->id) : null));
 
         return [
             'id' => $booking->id,
@@ -1503,6 +1514,9 @@ class FolioController extends Controller
             'latest_settlement_id' => $settledRow?->id,
             'invoice_number' => $invoiceNumber,
             'split_invoices' => $splitInvoices,
+            'generated_invoices' => $generatedInvoicesList,
+            'bill_generation_mode' => $booking->bill_generation_mode,
+            'bill_generated_at_fmt' => $booking->bill_generated_at ? $booking->bill_generated_at->format('d M Y, h:i A') : null,
             'status' => $effectiveStatus ?: 'Confirmed',
             'is_all_checked_out' => $isAllCheckedOut,
             'active_occupants_count' => max(0, $totalOccupantsCount - $checkedOutOccupantsCount),
@@ -1571,21 +1585,33 @@ class FolioController extends Controller
             'gst_percentage' => (float)$booking->gst_percentage,
             'gst_amount' => (float)$booking->gst_amount,
             'payable_amount' => (float)$booking->payable_amount,
-            'room_payable_amount' => (float)$booking->payable_amount,
+            'base_room_payable_amount' => (float)$booking->payable_amount,
+            'room_payable_amount' => round((float)$booking->payable_amount + $mergeRoomShare, 2),
             'effective_payable' => round($effectivePayable, 0),
             'advance_amount' => round($advAmount, 0),
             'settlement_paid' => round($settleAmount, 0),
             'total_paid' => round($totalPaid, 0),
             'balance' => round($effectiveBalance, 0),
-            'room_balance' => max(0, round((float)$booking->balance, 0)),
-            'food_balance' => max(0, round((float)$unpaidFoodCharges + min(0.0, (float)$booking->balance), 0)),
+            'room_balance' => $isBookingSettled ? 0 : max(0, round((float)$booking->balance + $mergeRoomShare, 0)),
+            'food_balance' => $isBookingSettled
+                ? max(0, round((float)$unpaidFoodCharges, 0))
+                : max(0, round((float)$unpaidFoodCharges + $mergeFoodShare + min(0.0, (float)$booking->balance), 0)),
             'raw_food_balance' => round((float)$unpaidFoodChargesOnly, 0),
             'corporate_food_discount' => $corpFoodDiscount,
-            'extra_services_balance' => round((float)$unpaidExtraServicesAmount, 0),
+            'extra_services_balance' => $isBookingSettled
+                ? max(0, round((float)$unpaidExtraServicesAmount, 0))
+                : round((float)$unpaidExtraServicesAmount + $mergeExtraShare, 0),
             'total_extra_services_amount' => (float)$extraServiceOrders->where('order_status', '!=', 'Cancelled')->sum('total_amount'),
             'total_food_amount' => (float)$foodOrders->where('order_status', '!=', 'Cancelled')->sum('total_amount'),
-            'folio_food_amount' => round((float)$effectiveFoodCharges, 0),
-            'folio_extra_services_amount' => round((float)$totalExtraServicesAmount, 0),
+            'base_food_amount' => round((float)$effectiveFoodCharges, 0),
+            'base_extra_services_amount' => round((float)$totalExtraServicesAmount, 0),
+            'folio_food_amount' => round((float)$effectiveFoodCharges + $mergeFoodShare, 0),
+            'folio_extra_services_amount' => round((float)$totalExtraServicesAmount + $mergeExtraShare, 0),
+            'merge_charge_amount' => $mergeChargeAmt,
+            'merge_room_share' => $mergeRoomShare,
+            'merge_food_share' => $mergeFoodShare,
+            'merge_extra_share' => $mergeExtraShare,
+            'merge_remarks' => $booking->merge_remarks,
             'food_paid_direct' => (float)$foodOrders->whereNotIn('payment_status', ['Charged to Room Folio', 'Settled in Folio'])->where('order_status', '!=', 'Cancelled')->sum('total_amount'),
             'extra_paid_direct' => (float)$extraServiceOrders->whereNotIn('payment_status', ['Charged to Room Folio', 'Settled in Folio'])->where('order_status', '!=', 'Cancelled')->sum('total_amount'),
             'payment_mode' => $booking->payments?->first()?->paymentMode?->name ?? 'Cash / Direct',
@@ -2354,5 +2380,240 @@ class FolioController extends Controller
                 ? 'Food bill attached to room tariff successfully!'
                 : 'Food bill detached from room tariff.',
         ]);
+    }
+
+    /**
+     * Pre-Settlement Bill Generation with 5 options & sequential configurable Invoice Numbers.
+     * Once invoices are generated here, Settlement will NOT generate duplicate/new invoice numbers.
+     */
+    public function generateBill(Request $request, $id)
+    {
+        $validated = $request->validate([
+            'billing_option' => 'required|in:split,combined,food_merge,extra_merge,all_merge',
+            'replace' => 'nullable|boolean',
+            'merge_charge_amount' => 'nullable|numeric|min:0|max:9999999',
+            'merge_remarks' => 'nullable|string|max:500',
+        ]);
+
+        $booking = Booking::findOrFail($id);
+        $option = $validated['billing_option'];
+        $replace = false;
+
+        if (\Illuminate\Support\Facades\Schema::hasTable('folio_invoices') && \App\Models\FolioInvoice::where('booking_id', $booking->id)->exists()) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Bill has already been generated once for this folio and cannot be regenerated.',
+            ], 400);
+        }
+
+        $isSettledOrOut = in_array(strtolower(trim((string) ($booking->status ?? ''))), ['settlement done', 'settled', 'checked out'], true);
+
+        $folioBefore = $this->getDetails($id)->getData(true)['folio'] ?? [];
+        $roomBase = (float) ($folioBefore['base_room_payable_amount'] ?? ($booking->payable_amount ?? 0));
+        $foodBase = (float) ($folioBefore['base_food_amount'] ?? 0);
+        $extraBase = (float) ($folioBefore['base_extra_services_amount'] ?? 0);
+
+        $mergeCharge = round((float) ($validated['merge_charge_amount'] ?? 0), 2);
+        $mergeRemarks = trim((string) ($validated['merge_remarks'] ?? ''));
+
+        $shares = ['room' => 0.0, 'food' => 0.0, 'extra' => 0.0];
+        if (!$isSettledOrOut) {
+            if ($mergeCharge > 0) {
+                $activeCats = [];
+                if ($roomBase > 0.01) $activeCats[] = 'room';
+                if ($foodBase > 0.01) $activeCats[] = 'food';
+                if ($extraBase > 0.01) $activeCats[] = 'extra';
+                if (empty($activeCats)) {
+                    $activeCats = ['room'];
+                }
+
+                $cnt = count($activeCats);
+                if (fmod($mergeCharge, 1.0) == 0.0) {
+                    $each = (float) floor($mergeCharge / $cnt);
+                    $rem = (float) ($mergeCharge - ($each * $cnt));
+                } else {
+                    $each = round($mergeCharge / $cnt, 2);
+                    $rem = round($mergeCharge - ($each * $cnt), 2);
+                }
+
+                foreach ($activeCats as $idx => $cat) {
+                    $shares[$cat] = round($each + ($idx === 0 ? $rem : 0.0), 2);
+                }
+            }
+
+            $booking->merge_charge_amount = $mergeCharge;
+            $booking->merge_room_share = $shares['room'];
+            $booking->merge_food_share = $shares['food'];
+            $booking->merge_extra_share = $shares['extra'];
+            $booking->merge_remarks = $mergeRemarks !== '' ? $mergeRemarks : null;
+            $booking->save();
+        } else {
+            $shares = [
+                'room' => round((float) ($booking->merge_room_share ?? 0), 2),
+                'food' => round((float) ($booking->merge_food_share ?? 0), 2),
+                'extra' => round((float) ($booking->merge_extra_share ?? 0), 2),
+            ];
+        }
+
+        $roomPayable = round($roomBase + $shares['room'], 2);
+        $foodNet = round($foodBase + $shares['food'], 2);
+        $extraAmt = round($extraBase + $shares['extra'], 2);
+        $combinedAmt = max(0, round(
+            $roomPayable + $foodNet + $extraAmt
+            - (float) ($folioBefore['universal_discount_amount'] ?? 0)
+            - (float) ($folioBefore['unused_food_advance_credit'] ?? 0),
+            2
+        ));
+
+        $amountsByMode = match ($option) {
+            'split' => [
+                'room' => $roomPayable,
+                'food' => $foodNet,
+                'extra' => $extraAmt,
+            ],
+            'combined' => [
+                'combined' => $combinedAmt,
+            ],
+            'food_merge' => [
+                'room' => round($roomPayable + $foodNet, 2),
+                'extra' => $extraAmt,
+            ],
+            'extra_merge' => [
+                'room' => round($roomPayable + $extraAmt, 2),
+                'food' => $foodNet,
+            ],
+            'all_merge' => [
+                'room' => $combinedAmt,
+            ],
+            default => ['combined' => $combinedAmt],
+        };
+
+        $invoices = \App\Models\FolioInvoice::generateForBooking(
+            $booking,
+            $option,
+            $amountsByMode,
+            auth()->id(),
+            $replace
+        );
+
+        // Keep existing invoice amounts aligned if pre-settlement optional merge charge was updated
+        if (!$isSettledOrOut) {
+            foreach ($amountsByMode as $bMode => $bAmt) {
+                \App\Models\FolioInvoice::where('booking_id', $booking->id)
+                    ->where('bill_mode', $bMode)
+                    ->update(['amount' => round((float) $bAmt, 2)]);
+            }
+        }
+
+        $freshFolio = $this->getDetails($id)->getData(true)['folio'] ?? null;
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Bill generated successfully with sequential Invoice Number(s)!',
+            'billing_option' => $freshFolio['bill_generation_mode'] ?? $option,
+            'invoices' => $invoices,
+            'split_invoices' => $freshFolio['split_invoices'] ?? [],
+            'folio' => $freshFolio,
+        ]);
+    }
+
+    /**
+     * All Generated Bills / Invoices Directory
+     */
+    public function allBills(Request $request)
+    {
+        $query = \App\Models\FolioInvoice::with([
+            'booking.guest.title',
+            'booking.room.categoryRelation',
+            'booking.company',
+            'generatedByUser',
+        ]);
+
+        if ($request->filled('search')) {
+            $s = trim((string) $request->input('search'));
+            $query->where(function ($q) use ($s) {
+                $q->where('invoice_number', 'like', "%{$s}%")
+                  ->orWhere('category_label', 'like', "%{$s}%")
+                  ->orWhereHas('booking', function ($bq) use ($s) {
+                      $bq->where('reserve_id', 'like', "%{$s}%")
+                         ->orWhere('settle_number', 'like', "%{$s}%")
+                         ->orWhere('merge_remarks', 'like', "%{$s}%")
+                         ->orWhereHas('guest', function ($gq) use ($s) {
+                             $gq->where('guest_name', 'like', "%{$s}%")
+                                ->orWhere('mobile', 'like', "%{$s}%");
+                         })
+                         ->orWhereHas('room', function ($rq) use ($s) {
+                             $rq->where('room_number', 'like', "%{$s}%");
+                         });
+                  });
+            });
+        }
+
+        if ($request->filled('bill_mode') && $request->input('bill_mode') !== 'all') {
+            $query->where('bill_mode', $request->input('bill_mode'));
+        }
+
+        if ($request->filled('billing_option') && $request->input('billing_option') !== 'all') {
+            $query->where('billing_option', $request->input('billing_option'));
+        }
+
+        if ($request->filled('from_date')) {
+            $query->whereDate(DB::raw('COALESCE(generated_at, created_at)'), '>=', $request->input('from_date'));
+        }
+
+        if ($request->filled('to_date')) {
+            $query->whereDate(DB::raw('COALESCE(generated_at, created_at)'), '<=', $request->input('to_date'));
+        }
+
+        $statsQuery = clone $query;
+        $allMatching = $statsQuery->get(['id', 'bill_mode', 'amount']);
+        $stats = [
+            'total_bills' => $allMatching->count(),
+            'total_amount' => round((float) $allMatching->sum('amount'), 2),
+            'room_count' => $allMatching->where('bill_mode', 'room')->count(),
+            'combined_count' => $allMatching->where('bill_mode', 'combined')->count(),
+            'food_count' => $allMatching->where('bill_mode', 'food')->count(),
+            'extra_count' => $allMatching->where('bill_mode', 'extra')->count(),
+        ];
+
+        $bills = $query
+            ->orderByDesc('sequence_number')
+            ->orderByDesc('id')
+            ->paginate(25)
+            ->withQueryString();
+
+        // Pre-serialize full folios for the bookings present on this page so 1-click Print works inline
+        $bookingIds = $bills->getCollection()->pluck('booking_id')->filter()->unique()->values()->all();
+        $bookingFolios = [];
+        if (!empty($bookingIds)) {
+            $bookingsLoaded = Booking::with([
+                'guest.title',
+                'guest.nationality',
+                'guest.idCardType',
+                'guest.company',
+                'company',
+                'room.floorRelation',
+                'room.categoryRelation',
+                'room.beddingConfigRelation',
+                'registrationType',
+                'reservationMode',
+                'plan',
+                'payments.paymentMode',
+                'settlements.paymentMode',
+                'additionalBookings.guest.title',
+                'additionalBookings.guest.nationality',
+                'additionalBookings.guest.idCardType',
+                'additionalBookings.room.floorRelation',
+                'additionalBookings.room.categoryRelation',
+                'additionalBookings.room.beddingConfigRelation',
+                'roomServiceOrders.items',
+            ])->whereIn('id', $bookingIds)->get();
+
+            foreach ($bookingsLoaded as $bkItem) {
+                $bookingFolios[$bkItem->id] = $this->formatFolioData($bkItem);
+            }
+        }
+
+        return view('frontoffice.folio.bills', compact('bills', 'stats', 'bookingFolios'));
     }
 }

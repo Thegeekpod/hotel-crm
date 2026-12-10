@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\Utilities\NationalityController;
 use App\Http\Controllers\Admin\Utilities\IdCardTypeController;
 use App\Http\Controllers\Admin\Utilities\PaymentModeController;
 use App\Http\Controllers\Admin\Utilities\GstPercentageController;
+use App\Http\Controllers\Admin\Utilities\InvoiceConfigController;
 use App\Http\Controllers\Admin\Utilities\CompanyController;
 use App\Http\Controllers\Admin\Utilities\PrivilegeController;
 use App\Http\Controllers\Admin\Utilities\PlanController;
@@ -105,6 +106,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::post('gst-percentage/default-settings', [GstPercentageController::class, 'updateDefaultSettings'])->name('gst-percentage.update-default-settings');
             Route::post('gst-percentage/bulk-delete', [GstPercentageController::class, 'bulkDestroy'])->name('gst-percentage.bulk-destroy');
             Route::resource('gst-percentage', GstPercentageController::class)->except(['create', 'edit', 'show']);
+
+            Route::get('invoice-config', [InvoiceConfigController::class, 'index'])->name('invoice-config.index');
+            Route::post('invoice-config', [InvoiceConfigController::class, 'update'])->name('invoice-config.update');
 
             Route::post('company/bulk-delete', [CompanyController::class, 'bulkDestroy'])->name('company.bulk-delete');
             Route::resource('company', CompanyController::class)->except(['create', 'edit', 'show']);

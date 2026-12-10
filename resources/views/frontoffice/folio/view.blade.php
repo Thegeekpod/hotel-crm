@@ -50,27 +50,37 @@
         </div>
 
         <div class="flex items-center gap-1.5 flex-wrap shrink-0">
-          @php $fvAttachOn = !empty($folio['food_bill_attach_flag']); @endphp
-          <button type="button" id="fv-attach-food-btn" onclick="confirmToggleFvAttachFood()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg {{ $fvAttachOn ? 'bg-emerald-600 hover:bg-emerald-700 border-emerald-700 text-white' : 'bg-amber-50 hover:bg-amber-100 border-amber-300 text-amber-900' }} border text-xs font-bold transition-colors cursor-pointer" title="Merge Food Bill into Room Tariff & hide KOTs on Room/Combined Bill">
-            <i class="fa-solid fa-link {{ $fvAttachOn ? 'text-white' : 'text-amber-600' }}"></i>
-            <span id="fv-attach-food-label">{{ $fvAttachOn ? 'Food Attached to Room Tariff (Edit / Detach)' : 'Food Bill Attach to Room Tariff' }}</span>
+          <button type="button" id="fv-generate-bill-btn" onclick="openFvBillGeneratorModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 border border-indigo-700 text-white text-xs font-extrabold shadow-xs transition-colors cursor-pointer" title="Generate Pre-Settlement Bill & Issue Sequential Invoice Numbers">
+            <i class="fa-solid fa-file-invoice"></i>
+            <span>{{ !empty($folio['generated_invoices']) ? 'Generated Invoices (' . count($folio['generated_invoices']) . ')' : 'Generate Bill' }}</span>
           </button>
-          <button type="button" onclick="printViewPageBill('combined')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold transition-colors cursor-pointer">
-            <i class="fa-solid fa-receipt text-slate-400"></i>
-            <span>Combined Bill</span>
-          </button>
-          <button type="button" onclick="printViewPageBill('room')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold transition-colors cursor-pointer">
-            <i class="fa-solid fa-bed text-slate-400"></i>
-            <span>Room Bill</span>
-          </button>
-          <button type="button" onclick="printViewPageBill('food')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold transition-colors cursor-pointer">
-            <i class="fa-solid fa-utensils text-slate-400"></i>
-            <span>Food Bill</span>
-          </button>
-          <button type="button" onclick="printViewPageBill('extra')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold transition-colors cursor-pointer">
-            <i class="fa-solid fa-bell-concierge text-slate-400"></i>
-            <span>Extra Services</span>
-          </button>
+
+          <!-- Print Bill Dropdown (Combined / Room / Food / Extra Services) -->
+          <div id="fv-print-bill-dropdown-wrap" style="position:relative; display:inline-block;">
+            <button type="button" id="fv-print-bill-btn" onclick="toggleFvPrintBillMenu(event)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-xs font-bold shadow-2xs transition-colors cursor-pointer">
+              <i class="fa-solid fa-print text-indigo-600"></i>
+              <span>Print Bill</span>
+              <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
+            </button>
+            <div id="fv-print-bill-menu" class="hidden" style="position:absolute; right:0; top:calc(100% + 6px); min-width:190px; background:#ffffff; border:1px solid #cbd5e1; border-radius:12px; box-shadow:0 12px 28px -6px rgba(15,23,42,0.18); padding:6px; z-index:90;">
+              <button type="button" onclick="closeFvPrintBillMenu(); printViewPageBill('combined');" style="width:100%; display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:8px; border:0; background:transparent; text-align:left; font-size:12px; font-weight:700; color:#1e293b; cursor:pointer;" onmouseover="this.style.background='#eef2ff'" onmouseout="this.style.background='transparent'">
+                <i class="fa-solid fa-receipt text-indigo-600 w-4 text-center"></i>
+                <span>Combined Bill</span>
+              </button>
+              <button type="button" onclick="closeFvPrintBillMenu(); printViewPageBill('room');" style="width:100%; display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:8px; border:0; background:transparent; text-align:left; font-size:12px; font-weight:700; color:#1e293b; cursor:pointer;" onmouseover="this.style.background='#e0f2fe'" onmouseout="this.style.background='transparent'">
+                <i class="fa-solid fa-bed text-sky-600 w-4 text-center"></i>
+                <span>Room Bill</span>
+              </button>
+              <button type="button" onclick="closeFvPrintBillMenu(); printViewPageBill('food');" style="width:100%; display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:8px; border:0; background:transparent; text-align:left; font-size:12px; font-weight:700; color:#1e293b; cursor:pointer;" onmouseover="this.style.background='#fef3c7'" onmouseout="this.style.background='transparent'">
+                <i class="fa-solid fa-utensils text-amber-600 w-4 text-center"></i>
+                <span>Food Bill</span>
+              </button>
+              <button type="button" onclick="closeFvPrintBillMenu(); printViewPageBill('extra');" style="width:100%; display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:8px; border:0; background:transparent; text-align:left; font-size:12px; font-weight:700; color:#1e293b; cursor:pointer;" onmouseover="this.style.background='#ecfdf5'" onmouseout="this.style.background='transparent'">
+                <i class="fa-solid fa-bell-concierge text-emerald-600 w-4 text-center"></i>
+                <span>Extra Services</span>
+              </button>
+            </div>
+          </div>
           @if(!empty($pg['id']))
             <a href="{{ route('frontoffice.guest.edit', ['id' => $pg['id'], 'back' => url()->full()]) }}" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-xs font-semibold transition-colors">
               <i class="fa-solid fa-user-pen text-blue-600"></i>
@@ -298,8 +308,80 @@
 
       </div>
 
-      <!-- RIGHT COLUMN (5 Cols): Costing & GST Breakdown + Settlement Form -->
+      <!-- RIGHT COLUMN (5 Cols): Generated Invoices + Costing & GST Breakdown + Settlement Form -->
       <div class="lg:col-span-5 space-y-4 lg:sticky lg:top-18">
+
+        <!-- Generated Invoices Card (Pre-Settlement / Settled) -->
+        @php
+          $genInvs = $folio['generated_invoices'] ?? [];
+          $genMode = $folio['bill_generation_mode'] ?? null;
+          $genModeLabel = $genMode && isset(\App\Models\FolioInvoice::BILLING_OPTIONS[$genMode])
+            ? \App\Models\FolioInvoice::BILLING_OPTIONS[$genMode]['label']
+            : null;
+        @endphp
+        <div id="fv-generated-invoices-card" class="bg-white border {{ !empty($genInvs) ? 'border-indigo-200' : 'border-slate-200/80' }} rounded-2xl p-4 shadow-xs space-y-2.5">
+          <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+            <div class="flex items-center gap-2 min-w-0">
+              <i class="fa-solid fa-file-invoice text-indigo-600"></i>
+              <h2 class="text-xs font-black text-slate-800 uppercase tracking-wider m-0 truncate">Bill &amp; Invoice Numbers</h2>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              @if($genModeLabel)
+                <span id="fv-gen-mode-badge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200">{{ $genModeLabel }}</span>
+              @else
+                <span id="fv-gen-mode-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Not Generated Yet</span>
+              @endif
+              <button type="button" onclick="openFvBillGeneratorModal()" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold cursor-pointer">
+                {{ !empty($genInvs) ? 'Manage' : 'Generate Bill' }}
+              </button>
+            </div>
+          </div>
+
+          <div id="fv-generated-invoices-body">
+            @if(!empty($genInvs))
+              <div class="space-y-1.5">
+                @foreach($genInvs as $gInv)
+                  <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                    <div class="min-w-0">
+                      <div class="font-mono font-black text-indigo-700">{{ $gInv['invoice_number'] }}</div>
+                      <div class="text-[10.5px] font-bold text-slate-600 truncate">{{ $gInv['category_label'] }}</div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <span class="font-mono font-bold text-slate-800">₹ {{ number_format(round((float)($gInv['amount'] ?? 0)), 0) }}</span>
+                      <button type="button" onclick="printViewPageBill('{{ $gInv['bill_mode'] }}')" class="px-2 py-1 rounded-md bg-white hover:bg-indigo-50 border border-indigo-200 text-indigo-700 text-[10.5px] font-bold cursor-pointer" title="Print Tax Invoice">
+                        <i class="fa-solid fa-print"></i>
+                      </button>
+                    </div>
+                  </div>
+                @endforeach
+              </div>
+              @if(((float)($folio['merge_charge_amount'] ?? 0) > 0) || !empty($folio['merge_remarks']))
+                <div class="mt-2.5 p-2.5 rounded-xl bg-amber-50/90 border border-amber-200 text-[11px] text-amber-950 space-y-1">
+                  <div class="flex items-center justify-between font-extrabold">
+                    <span><i class="fa-solid fa-note-sticky text-amber-600 mr-1"></i> Internal Charge Record (Hidden on Bill)</span>
+                    @if((float)($folio['merge_charge_amount'] ?? 0) > 0)
+                      <span class="font-mono text-amber-800">+ ₹ {{ number_format((float)$folio['merge_charge_amount'], 0) }}</span>
+                    @endif
+                  </div>
+                  @if((float)($folio['merge_charge_amount'] ?? 0) > 0)
+                    <div class="text-[10px] font-mono text-amber-800">
+                      Divided: Room +₹{{ number_format((float)($folio['merge_room_share'] ?? 0), 0) }} &bull; Food +₹{{ number_format((float)($folio['merge_food_share'] ?? 0), 0) }} &bull; Extra +₹{{ number_format((float)($folio['merge_extra_share'] ?? 0), 0) }}
+                    </div>
+                  @endif
+                  @if(!empty($folio['merge_remarks']))
+                    <div class="text-[11px] font-semibold text-slate-800">
+                      <strong>Remarks:</strong> {{ $folio['merge_remarks'] }}
+                    </div>
+                  @endif
+                </div>
+              @endif
+            @else
+              <div class="text-xs text-slate-500 py-1">
+                Click <strong>Generate Bill</strong> to choose Split / Combined / Merge format and issue sequential Invoice Number(s) before settlement.
+              </div>
+            @endif
+          </div>
+        </div>
 
         <!-- Costing & GST Breakdown -->
         <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs space-y-2 text-xs">
@@ -541,27 +623,109 @@
     }, 200);
   }
 
-  function confirmToggleFvAttachFood() {
-    if (!viewFolioData || typeof window.openAttachFoodBillModal !== 'function') return;
-    window.openAttachFoodBillModal(viewFolioData, () => {
-      const btn = document.getElementById('fv-attach-food-btn');
-      const lbl = document.getElementById('fv-attach-food-label');
-      const on = Boolean(viewFolioData.food_bill_attach_flag);
-      if (btn) {
-        btn.className = on
-          ? 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 border border-emerald-700 text-white text-xs font-bold transition-colors cursor-pointer'
-          : 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold transition-colors cursor-pointer';
+  function toggleFvPrintBillMenu(ev) {
+    if (ev) ev.stopPropagation();
+    const menu = document.getElementById('fv-print-bill-menu');
+    if (!menu) return;
+    menu.classList.toggle('hidden');
+  }
+
+  function closeFvPrintBillMenu() {
+    document.getElementById('fv-print-bill-menu')?.classList.add('hidden');
+  }
+
+  document.addEventListener('click', function(ev) {
+    const wrap = document.getElementById('fv-print-bill-dropdown-wrap');
+    if (wrap && !wrap.contains(ev.target)) {
+      closeFvPrintBillMenu();
+    }
+  });
+
+  function openFvBillGeneratorModal() {
+    if (!viewFolioData || typeof window.openPreSettlementBillGeneratorModal !== 'function') return;
+    const prevBal = Number(viewFolioData.balance || 0);
+    window.openPreSettlementBillGeneratorModal(
+      viewFolioData,
+      (updatedFolio) => {
+        Object.assign(viewFolioData, updatedFolio);
+        const newBal = Number(updatedFolio.balance || 0);
+        if (Math.abs(newBal - prevBal) > 0.01) {
+          fvBaseBalance = Math.round(newBal * 100) / 100;
+          onFvUniversalDiscountChange();
+        }
+        renderFvGeneratedInvoicesCard();
+      },
+      (mode) => {
+        printViewPageBill(mode);
       }
-      if (lbl) lbl.textContent = on ? 'Food Attached to Room Tariff (Edit / Detach)' : 'Food Bill Attach to Room Tariff';
-    });
+    );
+  }
+
+  function renderFvGeneratedInvoicesCard() {
+    const body = document.getElementById('fv-generated-invoices-body');
+    const badge = document.getElementById('fv-gen-mode-badge');
+    const topBtn = document.getElementById('fv-generate-bill-btn');
+    const list = Array.isArray(viewFolioData?.generated_invoices) ? viewFolioData.generated_invoices : [];
+    const optKey = viewFolioData?.bill_generation_mode;
+    const optMeta = optKey && window.BILL_GENERATION_OPTION_META ? window.BILL_GENERATION_OPTION_META[optKey] : null;
+
+    if (badge) {
+      if (optMeta) {
+        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200';
+        badge.textContent = optMeta.label;
+      } else {
+        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200';
+        badge.textContent = 'Not Generated Yet';
+      }
+    }
+    if (topBtn) {
+      topBtn.querySelector('span').textContent = list.length > 0 ? `Generated Invoices (${list.length})` : 'Generate Bill';
+    }
+    if (!body) return;
+    if (!list.length) {
+      body.innerHTML = '<div class="text-xs text-slate-500 py-1">Click <strong>Generate Bill</strong> to choose Split / Combined / Merge format and issue sequential Invoice Number(s) before settlement.</div>';
+      return;
+    }
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m]));
+    const mAmt = Number(viewFolioData?.merge_charge_amount || 0);
+    const mRem = String(viewFolioData?.merge_remarks || '').trim();
+    const internalRecHtml = (mAmt > 0 || mRem) ? `
+      <div class="mt-2.5 p-2.5 rounded-xl bg-amber-50/90 border border-amber-200 text-[11px] text-amber-950 space-y-1">
+        <div class="flex items-center justify-between font-extrabold">
+          <span><i class="fa-solid fa-note-sticky text-amber-600 mr-1"></i> Internal Charge Record (Hidden on Bill)</span>
+          ${mAmt > 0 ? `<span class="font-mono text-amber-800">+ ₹ ${Math.round(mAmt).toLocaleString('en-IN')}</span>` : ''}
+        </div>
+        ${mAmt > 0 ? `<div class="text-[10px] font-mono text-amber-800">Divided: Room +₹${Math.round(Number(viewFolioData.merge_room_share || 0)).toLocaleString('en-IN')} &bull; Food +₹${Math.round(Number(viewFolioData.merge_food_share || 0)).toLocaleString('en-IN')} &bull; Extra +₹${Math.round(Number(viewFolioData.merge_extra_share || 0)).toLocaleString('en-IN')}</div>` : ''}
+        ${mRem ? `<div class="text-[11px] font-semibold text-slate-800"><strong>Remarks:</strong> ${esc(mRem)}</div>` : ''}
+      </div>
+    ` : '';
+    body.innerHTML = `<div class="space-y-1.5">` + list.map(gInv => `
+      <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+        <div class="min-w-0">
+          <div class="font-mono font-black text-indigo-700">${esc(gInv.invoice_number)}</div>
+          <div class="text-[10.5px] font-bold text-slate-600 truncate">${esc(gInv.category_label)}</div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="font-mono font-bold text-slate-800">₹ ${Math.round(Number(gInv.amount || 0)).toLocaleString('en-IN')}</span>
+          <button type="button" onclick="printViewPageBill('${esc(gInv.bill_mode)}')" class="px-2 py-1 rounded-md bg-white hover:bg-indigo-50 border border-indigo-200 text-indigo-700 text-[10.5px] font-bold cursor-pointer" title="Print Tax Invoice">
+            <i class="fa-solid fa-print"></i>
+          </button>
+        </div>
+      </div>
+    `).join('') + `</div>` + internalRecHtml;
   }
 
   function printViewPageBill(mode = 'combined') {
     if (!viewFolioData || typeof window.buildSagarSonnetBillDocument !== 'function') return;
+    const genOpt = viewFolioData.bill_generation_mode || null;
+    if (mode === 'combined' && ['all_merge', 'food_merge', 'extra_merge'].includes(genOpt) && !(viewFolioData.split_invoices && viewFolioData.split_invoices.combined)) {
+      mode = 'room';
+    }
     const attachFlag = Boolean(viewFolioData.food_bill_attach_flag || window.attachFoodToRoomTariffFlag);
     const built = window.buildSagarSonnetBillDocument(viewFolioData, mode, {
       attachFoodToRoomTariff: attachFlag,
       food_bill_atatch_service_charge: viewFolioData.food_bill_atatch_service_charge || 0,
+      billing_option: viewFolioData.bill_generation_mode || null,
     });
     let iframe = document.getElementById('folio-print-frame');
     if (iframe) iframe.remove();
@@ -571,7 +735,8 @@
     document.body.appendChild(iframe);
     const isSettledDoc = ['settlement done', 'settled', 'checked out'].includes((viewFolioData.status || '').toLowerCase().trim());
     const splitInvLabel = (viewFolioData.split_invoices && viewFolioData.split_invoices[mode]) ? viewFolioData.split_invoices[mode] : (viewFolioData.invoice_number || viewFolioData.latest_settlement_id || viewFolioData.id);
-    const docLabel = isSettledDoc ? 'Tax Invoice - ' + splitInvLabel : 'Proforma Invoice (PI)';
+    const hasGen = Boolean(viewFolioData.split_invoices && viewFolioData.split_invoices[mode]);
+    const docLabel = (hasGen || isSettledDoc) ? 'Tax Invoice - ' + splitInvLabel : 'Proforma Invoice (PI)';
     const doc = iframe.contentWindow.document;
     doc.open();
     doc.write('<!DOCTYPE html><html><' + 'head><title>' + docLabel + '</title><style>' + built.styles + '</style></' + 'head><' + 'body>' + built.html + '</' + 'body></html>');
@@ -593,7 +758,7 @@
     @endif
   });
 
-  const fvBaseBalance = {{ round((float)$netBalance, 2) }};
+  let fvBaseBalance = {{ round((float)$netBalance, 2) }};
 
   function getFvUniversalDiscount() {
     const type = document.getElementById('fv-univ-disc-type')?.value || 'percentage';

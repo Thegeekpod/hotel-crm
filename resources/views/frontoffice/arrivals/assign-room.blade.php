@@ -29,9 +29,16 @@
         </div>
       </div>
 
-      <a href="{{ route('frontoffice.arrivals') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-bold transition-all">
-        <i class="fa-solid fa-arrow-left"></i> Back to Arrivals
-      </a>
+      <div class="flex items-center gap-2">
+        @if(!empty($d['booking_id']))
+          <a href="{{ route('frontoffice.folio.view', $d['booking_id']) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold shadow-xs transition-all">
+            <i class="fa-solid fa-file-invoice"></i> View Folio / Generate Bill
+          </a>
+        @endif
+        <a href="{{ route('frontoffice.arrivals') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-bold transition-all">
+          <i class="fa-solid fa-arrow-left"></i> Back to Arrivals
+        </a>
+      </div>
     </div>
 
     <!-- Full-Width Stacked Layout (Top: Room Allocation, Bottom: Billing & Actions) -->

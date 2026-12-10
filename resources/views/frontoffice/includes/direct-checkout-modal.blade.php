@@ -767,13 +767,6 @@
     const isAttachOn = Boolean(f.food_bill_attach_flag || window.attachFoodToRoomTariffFlag);
     const dcmBillOptionsCard = `
       <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2 text-left">
-        <button type="button" id="dcm-btn-attach-food" onclick="confirmToggleDcmAttachFood()" class="w-full py-2 px-3 rounded-xl border ${isAttachOn ? 'bg-emerald-600 hover:bg-emerald-700 border-emerald-700 text-white' : 'bg-amber-50 hover:bg-amber-100 border-amber-300 text-amber-950'} text-xs font-extrabold cursor-pointer flex items-center justify-between transition-colors">
-          <span class="flex items-center gap-1.5">
-            <i class="fa-solid ${isAttachOn ? 'fa-check-circle' : 'fa-link'}"></i>
-            <span id="dcm-attach-food-label">${isAttachOn ? 'Food Attached to Room Tariff (Detach)' : 'Food Bill Attach to Room Tariff'}</span>
-          </span>
-          <span class="text-[10px] font-bold opacity-80">${isAttachOn ? 'ON' : 'OFF'}</span>
-        </button>
         <div class="flex flex-wrap sm:grid sm:grid-cols-3 gap-1.5">
           <button type="button" onclick="printDirectCheckoutInvoice('combined')" class="flex-1 min-w-[90px] py-1.5 px-2 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-[11px] font-bold cursor-pointer">
             <i class="fa-solid fa-receipt mr-1"></i>Combined

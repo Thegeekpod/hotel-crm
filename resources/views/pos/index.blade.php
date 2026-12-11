@@ -124,9 +124,6 @@
         <span class="bg-slate-800 border border-slate-700 px-2 py-1 rounded-md text-slate-200">
           Room Bills: <strong class="text-indigo-300" id="metric-room-bills">{{ $chargedToRoomCount }}</strong>
         </span>
-        <button type="button" id="btn-pos-qz-status" onclick="openPosQzModal()" class="bg-slate-700 hover:bg-slate-600 text-slate-200 font-sans font-bold px-2.5 py-1 rounded-md text-[10.5px] inline-flex items-center gap-1.5 transition-colors border border-slate-500/50 cursor-pointer" title="Setup QZ Tray Direct Print">
-          <i class="fa-solid fa-print text-[10px]"></i> QZ: Off
-        </button>
         <a href="{{ route('pos.orders.index') }}" class="bg-indigo-600 hover:bg-indigo-500 text-white font-sans font-bold px-2.5 py-1 rounded-md text-[10.5px] inline-flex items-center gap-1 transition-colors no-underline">
           <i class="fa-solid fa-clock-rotate-left text-[10px]"></i> Bills / KOTs
         </a>
@@ -915,8 +912,6 @@
     </div>
   </div>
 </div>
-
-@include('pos.includes.qz-printer-modal')
 
 <!-- MODAL 2: Single Final Bill Settlement Modal for Table Dine-In & Takeaway -->
 <div class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden" id="table-settle-modal">
@@ -3367,7 +3362,7 @@
   }
 
   function isAnyPosModalOpen() {
-    const ids = ['kot-modal', 'table-settle-modal', 'running-kots-modal', 'shift-table-modal', 'edit-kot-modal', 'table-manage-modal', 'pos-qz-printer-modal'];
+    const ids = ['kot-modal', 'table-settle-modal', 'running-kots-modal', 'shift-table-modal', 'edit-kot-modal', 'table-manage-modal'];
     return ids.some(id => {
       const el = document.getElementById(id);
       if (!el) return false;
@@ -3377,8 +3372,6 @@
 
   document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
-      const qzModal = document.getElementById('pos-qz-printer-modal');
-      if (qzModal && qzModal.style.display === 'flex') { if (typeof closePosQzModal === 'function') closePosQzModal(); return; }
       const kotModal = document.getElementById('kot-modal');
       if (kotModal && !kotModal.classList.contains('hidden')) { closeKotModal(); return; }
       const settleModal = document.getElementById('table-settle-modal');
@@ -5435,7 +5428,7 @@
     document.getElementById('kot-modal').style.display = 'none';
   }
 
-  async function printThermalTicket(mode = 'both') {
+  function printThermalTicket(mode = 'both') {
     const tGuest = document.getElementById('kot-ticket-guest');
     const tKitchen = document.getElementById('kot-ticket-kitchen');
     if (!tGuest || !tKitchen) return;
@@ -5451,14 +5444,14 @@
     let jobs = [];
     if (mode === 'kitchen' || (isKotOrder && mode !== 'kot_and_guest')) {
       // KOT always prints strictly 1 copy everywhere
-      jobs = [{ html: tKitchen.outerHTML, kind: 'kitchen' }];
+      jobs = [tKitchen.outerHTML];
     } else if (mode === 'guest') {
       // Bill prints as 2 completely separate single-copy jobs so thermal printer cuts each copy cleanly
-      jobs = [{ html: tGuest.outerHTML, kind: 'guest' }, { html: tGuest.outerHTML, kind: 'guest' }];
+      jobs = [tGuest.outerHTML, tGuest.outerHTML];
     } else if (mode === 'kot_and_guest') {
-      jobs = [{ html: tKitchen.outerHTML, kind: 'kitchen' }, { html: tGuest.outerHTML, kind: 'guest' }];
+      jobs = [tKitchen.outerHTML, tGuest.outerHTML];
     } else {
-      jobs = [{ html: tGuest.outerHTML, kind: 'guest' }, { html: tGuest.outerHTML, kind: 'guest' }];
+      jobs = [tGuest.outerHTML, tGuest.outerHTML];
     }
 
     const thermalCss = `
@@ -5483,13 +5476,6 @@
       .page-break { display: block; page-break-after: always !important; break-after: page !important; height: 0; margin: 0; padding: 0; border: none; }
     `;
 
-    // 1. Try silent QZ Tray direct thermal print first (no print dialog box)
-    if (typeof window.posQzPrintJobs === 'function') {
-      const qzOk = await window.posQzPrintJobs(jobs, thermalCss);
-      if (qzOk) return;
-    }
-
-    // 2. Fallback to browser isolated-iframe print
     const printRunId = Date.now();
     const runJob = (idx) => {
       if (idx >= jobs.length) return;
@@ -5510,7 +5496,7 @@
       doc.write('<!DOCTYPE html><html><' + 'head><' + 'title>Thermal Ticket Copy ' + (idx + 1) + '</' + 'title><' + 'style>');
       doc.write(thermalCss);
       doc.write('</' + 'style></' + 'head><' + 'body>');
-      doc.write(jobs[idx].html);
+      doc.write(jobs[idx]);
       doc.write('<div style="height:6mm;"></div></' + 'body></' + 'html>');
       doc.close();
 

@@ -27,9 +27,6 @@
         </div>
 
         <div class="flex items-center gap-2 flex-wrap">
-          <button type="button" id="btn-pos-qz-status" onclick="openPosQzModal()" class="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-xl transition-all shadow-xs cursor-pointer" title="Setup QZ Tray Direct Print">
-            <i class="fa-solid fa-print text-[11px]"></i> QZ: Off
-          </button>
           <button type="button" class="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 rounded-xl transition-all shadow-xs cursor-pointer" onclick="exportKotHistoryExcel()">
             <i class="fa-solid fa-file-excel text-emerald-600"></i> Export Excel
           </button>
@@ -410,8 +407,6 @@
     </div>
   </div>
 </div>
-
-@include('pos.includes.qz-printer-modal')
 
 <!-- Order Full Details Modal -->
 <div class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 hidden" id="order-details-modal" onclick="if(event.target===this) closeOrderDetailsModal()">
@@ -1067,7 +1062,7 @@
     }
   }
 
-  async function printThermalTicket(mode = 'both') {
+  function printThermalTicket(mode = 'both') {
     const tGuest = document.getElementById('kot-ticket-guest');
     const tKitchen = document.getElementById('kot-ticket-kitchen');
     if (!tGuest || !tKitchen) return;
@@ -1082,10 +1077,10 @@
     let jobs = [];
     if (mode === 'kitchen' || isKotOrder) {
       // KOT prints 1 copy
-      jobs = [{ html: tKitchen.outerHTML, kind: 'kitchen' }];
+      jobs = [tKitchen.outerHTML];
     } else {
       // Bill prints as 2 completely separate single-copy jobs so thermal printer cuts each copy cleanly
-      jobs = [{ html: tGuest.outerHTML, kind: 'guest' }, { html: tGuest.outerHTML, kind: 'guest' }];
+      jobs = [tGuest.outerHTML, tGuest.outerHTML];
     }
 
     const thermalCss = `
@@ -1110,13 +1105,6 @@
       .page-break { display: block; page-break-after: always !important; break-after: page !important; height: 0; margin: 0; padding: 0; border: none; }
     `;
 
-    // 1. Try silent QZ Tray direct thermal print first (no print dialog box)
-    if (typeof window.posQzPrintJobs === 'function') {
-      const qzOk = await window.posQzPrintJobs(jobs, thermalCss);
-      if (qzOk) return;
-    }
-
-    // 2. Fallback to browser isolated-iframe print
     const printRunId = Date.now();
     const runJob = (idx) => {
       if (idx >= jobs.length) return;
@@ -1137,7 +1125,7 @@
       doc.write('<!DOCTYPE html><html><' + 'head><title>Thermal Ticket Copy ' + (idx + 1) + '</title><style>');
       doc.write(thermalCss);
       doc.write('</' + 'style></' + 'head><' + 'body>');
-      doc.write(jobs[idx].html);
+      doc.write(jobs[idx]);
       doc.write('<div style="height:6mm;"></div></' + 'body></' + 'html>');
       doc.close();
 

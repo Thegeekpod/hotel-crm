@@ -5501,24 +5501,40 @@
       doc.close();
 
       let advanced = false;
-      const triggerNext = () => {
+      let sawBeforePrint = false;
+      const triggerNext = (viaFallback = false) => {
         if (advanced) return;
         advanced = true;
-        try { if (iframe.contentWindow) iframe.contentWindow.onafterprint = null; } catch (_) {}
+        try {
+          if (iframe.contentWindow) {
+            iframe.contentWindow.onbeforeprint = null;
+            iframe.contentWindow.onafterprint = null;
+          }
+        } catch (_) {}
         setTimeout(() => { try { iframe.remove(); } catch (_) {} }, 300);
         if (idx + 1 < jobs.length) {
-          // Wait 2.2s between separate single-copy jobs so the thermal printer finishes & cuts Copy 1 before Copy 2 starts
-          window.__posPrintTimer = setTimeout(() => runJob(idx + 1), 2200);
+          // Wait between separate single-copy jobs so the thermal printer finishes & cuts Copy 1 before Copy 2 starts
+          const nextDelay = viaFallback ? 400 : 2200;
+          window.__posPrintTimer = setTimeout(() => runJob(idx + 1), nextDelay);
         }
       };
       try {
-        iframe.contentWindow.onafterprint = triggerNext;
+        iframe.contentWindow.onbeforeprint = () => { sawBeforePrint = true; };
+        iframe.contentWindow.onafterprint = () => triggerNext(false);
       } catch (_) {}
 
       setTimeout(() => {
         if (!iframe.contentWindow) return;
         iframe.contentWindow.focus();
         iframe.contentWindow.print();
+        // Firefox with print.always_print_silent=true often skips iframe afterprint/beforeprint
+        if (/Firefox/i.test(navigator.userAgent)) {
+          setTimeout(() => {
+            if (!advanced && !sawBeforePrint) {
+              triggerNext(true);
+            }
+          }, 2400);
+        }
       }, 280);
     };
 

@@ -583,6 +583,14 @@ class FolioController extends Controller
 
             $freshFolio = $this->getDetails($booking->id)->getData(true)['folio'] ?? null;
 
+            \App\Services\StaffLogService::record($isCheckedOut ? 'checkout' : 'settlement', $isCheckedOut ? 'Settled & Checked Out' : 'Folio Settlement', [
+                'reference_no' => $booking->reserve_id ?? ($booking->folio_number ?: ('BK-' . $booking->id)),
+                'room_number'  => $booking->room?->room_number,
+                'guest_name'   => $booking->guest?->guest_name,
+                'amount'       => $settleAmount,
+                'details'      => $msg,
+            ]);
+
             return response()->json([
                 'success' => true,
                 'message' => $msg,
@@ -685,6 +693,14 @@ class FolioController extends Controller
             DB::commit();
 
             $freshFolio = $this->getDetails($booking->id)->getData(true)['folio'] ?? null;
+
+            \App\Services\StaffLogService::record('checkout', 'Checked Out Reservation', [
+                'reference_no' => $booking->reserve_id ?? ($booking->folio_number ?: ('BK-' . $booking->id)),
+                'room_number'  => $booking->room?->room_number,
+                'guest_name'   => $booking->guest?->guest_name,
+                'amount'       => $totalPaid ?: $booking->payable_amount,
+                'details'      => "Checked out on {$checkoutDate} {$checkoutTime}",
+            ]);
 
             return response()->json([
                 'success' => true,
@@ -2135,6 +2151,14 @@ class FolioController extends Controller
             $masterBooking->save();
 
             DB::commit();
+
+            \App\Services\StaffLogService::record('extended_date', "Extended Stay (+{$additionalNights}N)", [
+                'reference_no' => $masterBooking->reserve_id ?? ('BK-' . $masterBooking->id),
+                'room_number'  => $masterBooking->room?->room_number,
+                'guest_name'   => $masterBooking->guest?->guest_name,
+                'amount'       => $additionalTariff,
+                'details'      => "New Checkout: {$newCheckout->format('d M Y')} (+{$additionalNights}N)",
+            ]);
 
             return response()->json([
                 'success' => true,

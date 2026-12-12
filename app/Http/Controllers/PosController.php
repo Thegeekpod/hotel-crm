@@ -1168,6 +1168,14 @@ class PosController extends Controller
             $twSessions = $this->buildTakeawaySessionsMap();
             $unsettledList = $this->buildUnsettledBillsList($tSessions, $rSessions, $twSessions);
 
+            \App\Services\StaffLogService::record('pos', $isKot ? "Generated KOT #{$kotSequence} ({$orderNumber})" : "Placed POS Order {$orderNumber}", [
+                'reference_no' => $orderNumber,
+                'room_number'  => $roomNumber ?? ($tableRecord?->table_number ?? null),
+                'guest_name'   => $customerName ?? null,
+                'amount'       => $totalAmount,
+                'details'      => $successMsg,
+            ]);
+
             return response()->json([
                 'success' => true,
                 'message' => $successMsg,
@@ -1694,6 +1702,14 @@ class PosController extends Controller
             $tSessions = $this->buildTableSessionsMap();
             $rSessions = $this->buildRoomSessionsMap();
             $twSessions = $this->buildTakeawaySessionsMap();
+
+            \App\Services\StaffLogService::record('pos', ($isGenerateOnly ? 'Generated' : 'Settled') . " Table Bill {$billNumber}", [
+                'reference_no' => $billNumber,
+                'room_number'  => $roomNumber ?? $table->table_number,
+                'guest_name'   => $customerName ?? null,
+                'amount'       => $totalAmount,
+                'details'      => $successMsg,
+            ]);
 
             return response()->json([
                 'success' => true,
@@ -2690,6 +2706,14 @@ class PosController extends Controller
             $rSessions = $this->buildRoomSessionsMap();
             $twSessions = $this->buildTakeawaySessionsMap();
 
+            \App\Services\StaffLogService::record('pos', ($isGenerateOnly ? 'Generated' : 'Settled') . " Room RMF Bill {$billNumber}", [
+                'reference_no' => $billNumber,
+                'room_number'  => $roomNumber ?? $room->room_number,
+                'guest_name'   => $customerName ?? null,
+                'amount'       => $totalAmount,
+                'details'      => $successMsg,
+            ]);
+
             return response()->json([
                 'success' => true,
                 'is_billed_only' => $isGenerateOnly,
@@ -3267,6 +3291,13 @@ class PosController extends Controller
                 ? "Takeaway Bill {$billNumber} (₹" . number_format($totalAmount, 2) . ") generated! Pending Settlement."
                 : "Takeaway Bill {$billNumber} (₹" . number_format($totalAmount, 2) . ") settled via {$billingType}!";
 
+            \App\Services\StaffLogService::record('pos', ($isGenerateOnly ? 'Generated' : 'Settled') . " Takeaway Bill {$billNumber}", [
+                'reference_no' => $billNumber,
+                'guest_name'   => $customerName ?? null,
+                'amount'       => $totalAmount,
+                'details'      => $successMsg,
+            ]);
+
             return response()->json([
                 'success' => true,
                 'is_billed_only' => $isGenerateOnly,
@@ -3748,6 +3779,14 @@ class PosController extends Controller
             $takeawaySessions = $this->buildTakeawaySessionsMap();
 
             $order->load(['items', 'room', 'booking.guest', 'tableManage']);
+
+            \App\Services\StaffLogService::record('pos', "Updated KOT #{$order->order_number}", [
+                'reference_no' => $order->order_number,
+                'room_number'  => $order->room?->room_number ?? ($order->tableManage?->table_number ?? null),
+                'guest_name'   => $order->booking?->guest?->guest_name ?? $order->customer_name,
+                'amount'       => $order->total_amount,
+                'details'      => "Updated KOT #{$order->order_number} items",
+            ]);
 
             return response()->json([
                 'success' => true,

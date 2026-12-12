@@ -1121,6 +1121,12 @@ class GuestController extends Controller
 
         $guest->load(['title', 'nationality', 'idCardType', 'company']);
 
+        \App\Services\StaffLogService::record('guest_edit', 'Updated Guest Details', [
+            'reference_no' => 'GST-' . $guest->id,
+            'guest_name'   => $guest->guest_name,
+            'details'      => "Updated guest profile ({$guest->mobile})",
+        ]);
+
         return response()->json([
             'success' => true,
             'message' => 'Guest profile details updated successfully!',
@@ -1420,6 +1426,14 @@ class GuestController extends Controller
             $totalSettled = (float)Payment::where('booking_id', $booking->id)->where('payment_type', 'Settlement')->sum('amount');
             $totalPaid = round((float)$booking->advance_amount + $totalSettled, 2);
 
+            \App\Services\StaffLogService::record('settlement', 'Settled Guest Folio', [
+                'reference_no' => $booking->reserve_id ?? $settlementNumber,
+                'room_number'  => $booking->room?->room_number,
+                'guest_name'   => $booking->guest?->guest_name,
+                'amount'       => $settleAmount,
+                'details'      => "Settlement #{$settlementNumber} | Balance ₹" . number_format($newBalance, 2),
+            ]);
+
             return response()->json([
                 'success' => true,
                 'message' => 'Settlement of ₹ ' . number_format($settleAmount, 2) . ' processed successfully! Status is now Settlement Done (Locked).',
@@ -1514,6 +1528,13 @@ class GuestController extends Controller
             }
 
             DB::commit();
+
+            \App\Services\StaffLogService::record('checkout', 'Checked Out Guest', [
+                'reference_no' => $booking->reserve_id ?? ('BK-' . $booking->id),
+                'room_number'  => $booking->room?->room_number,
+                'guest_name'   => $booking->guest?->guest_name,
+                'details'      => "Checked out on {$checkoutDate} {$checkoutTime}",
+            ]);
 
             return response()->json([
                 'success' => true,

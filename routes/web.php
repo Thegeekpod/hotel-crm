@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\FrontOffice\GuestUploadController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\StaffLogsController;
 
 Route::get('/', function () {
     if (Auth::check()) {
@@ -23,6 +24,11 @@ Route::post('/guest-scan-upload/{token}', [GuestUploadController::class, 'submit
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::view('dashboard', 'dashboard')->name('dashboard');
+});
+
+Route::middleware(['section:logs'])->group(function () {
+    Route::get('/staff-logs', [StaffLogsController::class, 'index'])->name('logs.index');
+    Route::get('/staff-logs/export', [StaffLogsController::class, 'exportExcel'])->name('logs.export');
 });
 
 require __DIR__.'/settings.php';

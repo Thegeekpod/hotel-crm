@@ -129,6 +129,7 @@
               <option value="stores" {{ request('section') === 'stores' ? 'selected' : '' }}>Stores</option>
               <option value="banquet" {{ request('section') === 'banquet' ? 'selected' : '' }}>Banquet</option>
               <option value="accounts" {{ request('section') === 'accounts' ? 'selected' : '' }}>Accounts</option>
+              <option value="logs" {{ request('section') === 'logs' ? 'selected' : '' }}>Staff Logs</option>
             </select>
 
             <!-- Status Filter -->
@@ -231,6 +232,7 @@
                                 'stores'      => 'bg-amber-50 text-amber-800 border-amber-200',
                                 'banquet'     => 'bg-purple-50 text-purple-700 border-purple-200',
                                 'accounts'    => 'bg-violet-50 text-violet-700 border-violet-200',
+                                'logs'        => 'bg-sky-50 text-sky-700 border-sky-200',
                                 default       => 'bg-slate-100 text-slate-700 border-slate-200',
                               };
                               $secLabel = match($secKey) {
@@ -239,6 +241,7 @@
                                 'stores'      => 'Stores',
                                 'banquet'     => 'Banquet',
                                 'accounts'    => 'Accounts',
+                                'logs'        => 'Staff Logs',
                                 default       => ucfirst($sec),
                               };
                               $secIco = match($secKey) {
@@ -247,6 +250,7 @@
                                 'stores'      => 'fa-boxes-stacked',
                                 'banquet'     => 'fa-champagne-glasses',
                                 'accounts'    => 'fa-file-invoice-dollar',
+                                'logs'        => 'fa-clipboard-list',
                                 default       => 'fa-circle-check',
                               };
                             @endphp

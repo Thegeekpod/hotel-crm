@@ -817,7 +817,7 @@
             ${settleNo ? `<tr><td class="lbl">Settlement ID</td><td>: <strong>${esc(settleNo)}</strong></td></tr>` : ''}
             <tr><td class="lbl">${isArrivalBill ? 'Booking ID' : 'Check-in ID'}</td><td>: ${esc(f.reserve_id || ('RES-' + f.id))}</td></tr>
             <tr><td class="lbl">Date</td><td>: ${invDate}</td></tr>
-            <tr><td class="lbl">Pax</td><td>: ${esc(String(f.total_guests_count || 1))}</td></tr>
+            <tr><td class="lbl">Pax</td><td>: ${esc(String(f.total_guests_count || 1))}${Number(f.total_children_count || 0) > 0 ? ' + ' + esc(String(f.total_children_count)) + ' Child' : ''}</td></tr>
             <tr><td class="lbl">No. of Day(s)</td><td>: ${nights}</td></tr>
             <tr><td class="lbl">Pay Inst.</td><td>: ${esc(f.reservation_mode || '-')}</td></tr>
           </table>

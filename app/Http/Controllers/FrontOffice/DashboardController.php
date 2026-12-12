@@ -187,11 +187,15 @@ class DashboardController extends Controller
                         ->latest()
                         ->get();
 
+                    $billingOwner = $gModel->primary_booking_id
+                        ? (Booking::find($gModel->primary_booking_id) ?? $gModel)
+                        : $gModel;
+
                     $extraServiceCharges = (float) $roomServiceOrders->where('payment_status', 'Charged to Room Folio')->sum('total_amount');
-                    $faSummary = FoodAdvanceService::calculateSummary($gModel, $resBookingIds->all(), $roomServiceOrders);
+                    $faSummary = FoodAdvanceService::calculateSummary($billingOwner, $resBookingIds->all(), $roomServiceOrders);
                     $effectiveExtra = $faSummary['has_food_advance'] ? $faSummary['excess_total'] : $extraServiceCharges;
                     $unusedFoodAdvanceCredit = $faSummary['has_food_advance'] ? $faSummary['unused_advance'] : 0.00;
-                    $effectiveBalance = max(0, round((float)$gModel->balance + $effectiveExtra - $unusedFoodAdvanceCredit, 2));
+                    $effectiveBalance = max(0, round((float)$billingOwner->balance + $effectiveExtra - $unusedFoodAdvanceCredit, 2));
 
                     $serviceOrdersList = $roomServiceOrders->map(function ($ro) {
                         return [
@@ -226,7 +230,7 @@ class DashboardController extends Controller
                         'state' => $gModel->status ?: 'Confirmed',
                         'folio' => $gModel->settle_number ?: $gModel->folio_number ?: ('SET-' . $roomNum . '-100'),
                         'settle_number' => $gModel->settle_number ?: $gModel->folio_number ?: ('SET-' . $roomNum . '-100'),
-                        'balance' => (float)$gModel->balance,
+                        'balance' => (float)$billingOwner->balance,
                         'mobile' => $gModel->mobile,
                         'email' => $gModel->email,
                         'city' => $gModel->city,
@@ -236,15 +240,15 @@ class DashboardController extends Controller
                         'has_privilege_card' => (bool)$gModel->has_privilege_card,
                         'privilege_card_no' => $gModel->privilege_card_no,
                         'reserve_id' => $gModel->reserve_id,
-                        'advance' => (float)$gModel->advance_amount,
+                        'advance' => (float)$billingOwner->advance_amount,
                         'room_rate' => (float)($gModel->room_rate ?? 0),
-                        'total_amount' => (float)$gModel->total_amount,
-                        'discount_percentage' => (float)$gModel->discount_percentage,
-                        'discount_amount' => (float)$gModel->discount_amount,
-                        'gst_type' => $gModel->gst_type ?: 'exclusive',
-                        'gst_percentage' => (float)$gModel->gst_percentage,
-                        'gst_amount' => (float)$gModel->gst_amount,
-                        'payable_amount' => (float)$gModel->payable_amount,
+                        'total_amount' => (float)$billingOwner->total_amount,
+                        'discount_percentage' => (float)$billingOwner->discount_percentage,
+                        'discount_amount' => (float)$billingOwner->discount_amount,
+                        'gst_type' => $billingOwner->gst_type ?: 'exclusive',
+                        'gst_percentage' => (float)$billingOwner->gst_percentage,
+                        'gst_amount' => (float)$billingOwner->gst_amount,
+                        'payable_amount' => (float)$billingOwner->payable_amount,
                         'is_primary' => empty($gModel->primary_guest_id) || $idx === 0,
                         'registration_type_id' => $gModel->registration_type_id,
                         'registration_type' => $regName,
@@ -564,6 +568,11 @@ class DashboardController extends Controller
     /**
      * Dedicated Reserve Page: View only booked / checked-in rooms with From & To date filter
      */
+    public function checkinPage(Request $request)
+    {
+        return app(ArrivalController::class)->createPage($request, 'checkin');
+    }
+
     public function reserve(Request $request)
     {
         $today = now()->toDateString();
@@ -715,6 +724,10 @@ class DashboardController extends Controller
                     $checkinDisplay = $resDateStr ? ($resDateStr . ($resTimeStr ? ' • ' . $resTimeStr : '')) : null;
                     $checkoutDisplay = $outDateStr ? ($outDateStr . ($outTimeStr ? ' • ' . $outTimeStr : '')) : null;
 
+                    $billingOwner2 = $gModel->primary_booking_id
+                        ? (Booking::find($gModel->primary_booking_id) ?? $gModel)
+                        : $gModel;
+
                     $guestsList[] = [
                         'id' => $gModel->id,
                         'guest_id' => $gModel->guest_id,
@@ -724,7 +737,7 @@ class DashboardController extends Controller
                         'state' => $gModel->status ?: 'Confirmed',
                         'folio' => $gModel->settle_number ?: $gModel->folio_number ?: ('SET-' . $roomNum . '-100'),
                         'settle_number' => $gModel->settle_number ?: $gModel->folio_number ?: ('SET-' . $roomNum . '-100'),
-                        'balance' => (float)$gModel->balance,
+                        'balance' => (float)$billingOwner2->balance,
                         'mobile' => $gModel->mobile,
                         'email' => $gModel->email,
                         'city' => $gModel->city,
@@ -734,15 +747,15 @@ class DashboardController extends Controller
                         'has_privilege_card' => (bool)$gModel->has_privilege_card,
                         'privilege_card_no' => $gModel->privilege_card_no,
                         'reserve_id' => $gModel->reserve_id,
-                        'advance' => (float)$gModel->advance_amount,
+                        'advance' => (float)$billingOwner2->advance_amount,
                         'room_rate' => (float)($gModel->room_rate ?? 0),
-                        'total_amount' => (float)$gModel->total_amount,
-                        'discount_percentage' => (float)$gModel->discount_percentage,
-                        'discount_amount' => (float)$gModel->discount_amount,
-                        'gst_type' => $gModel->gst_type ?: 'exclusive',
-                        'gst_percentage' => (float)$gModel->gst_percentage,
-                        'gst_amount' => (float)$gModel->gst_amount,
-                        'payable_amount' => (float)$gModel->payable_amount,
+                        'total_amount' => (float)$billingOwner2->total_amount,
+                        'discount_percentage' => (float)$billingOwner2->discount_percentage,
+                        'discount_amount' => (float)$billingOwner2->discount_amount,
+                        'gst_type' => $billingOwner2->gst_type ?: 'exclusive',
+                        'gst_percentage' => (float)$billingOwner2->gst_percentage,
+                        'gst_amount' => (float)$billingOwner2->gst_amount,
+                        'payable_amount' => (float)$billingOwner2->payable_amount,
                         'is_primary' => empty($gModel->primary_guest_id) || $idx === 0,
                         'registration_type_id' => $gModel->registration_type_id,
                         'registration_type' => $regName,
@@ -1294,6 +1307,7 @@ class DashboardController extends Controller
             $checkoutTime = $request->input('checkout_time', '11:00');
 
             $requestedGuests = max(1, (int)$request->input('requested_guests', 1));
+            $requestedChildren = max(0, (int)$request->input('requested_children', 0));
             $requestedRooms = max(1, (int)$request->input('requested_rooms', 1));
             $bookingMode = strtolower(trim((string)$request->input('booking_mode', '')));
             $preSelectedRoomIds = collect($request->input('selected_room_ids', []))
@@ -1746,6 +1760,7 @@ class DashboardController extends Controller
                     'checkout_time' => $checkoutTime,
                     'total_nights' => $totalNights,
                     'requested_guests' => ($idx === 0) ? $requestedGuests : null,
+                    'requested_children' => ($idx === 0) ? $requestedChildren : 0,
                     'requested_rooms' => ($idx === 0) ? $requestedRooms : null,
                     'room_rate' => $roomRate,
                     'total_amount' => $totalAmount,
@@ -2525,6 +2540,7 @@ class DashboardController extends Controller
                         'requested_rooms' => $quota['requested_rooms'],
                         'remaining_rooms' => $quota['held_unassigned_slots'],
                         'requested_guests' => $quota['requested_guests'],
+                        'requested_children' => $quota['requested_children'] ?? (int)($b->requested_children ?? 0),
                         'advance' => (float)$b->advance_amount,
                         'balance' => (float)$b->balance,
                         'status' => $b->status,

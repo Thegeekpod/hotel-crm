@@ -514,7 +514,7 @@
           <h5 class="text-xs font-black text-slate-700 uppercase tracking-wider m-0 flex items-center gap-1.5">
             <i class="fa-solid fa-bed text-indigo-500"></i> Room Details (${rooms.length})
           </h5>
-          <span class="text-[11px] font-bold text-slate-500">${f.total_guests_count || 1} Guest(s)</span>
+          <span class="text-[11px] font-bold text-slate-500">${f.total_guests_count || 1} Guest(s)${Number(f.total_children_count || 0) > 0 ? ` + ${f.total_children_count} Child` : ''}</span>
         </div>
         <div class="space-y-2">${roomsListHtml}</div>
       </div>

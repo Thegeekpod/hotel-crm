@@ -20,6 +20,8 @@ Route::prefix('front-office')->name('frontoffice.')->middleware('section:frontof
     Route::get('/directory', [DashboardController::class, 'directoryPage'])->name('directory');
 
     Route::get('/arrivals', [ArrivalController::class, 'index'])->name('arrivals');
+    Route::get('/arrivals/create', [ArrivalController::class, 'createPage'])->name('arrivals.create');
+    Route::get('/checkin', [DashboardController::class, 'checkinPage'])->name('checkin.create');
     Route::get('/arrivals/{id}/view', [ArrivalController::class, 'viewPage'])->name('arrivals.view');
     Route::post('/arrivals/{id}/status', [ArrivalController::class, 'updateStatus'])->name('arrivals.update-status');
     Route::post('/arrivals/{id}/dates', [ArrivalController::class, 'updateArrivalDates'])->name('arrivals.update-dates');

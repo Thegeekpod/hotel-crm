@@ -1366,7 +1366,7 @@
         hlRooms.textContent = roomsList || 'Unassigned';
       }
       const elGuests = document.getElementById('fmdl-total-guests-count');
-      if (elGuests) elGuests.textContent = `${folio.total_guests_count || 1} Person(s) (${(folio.rooms || []).length} Room(s))`;
+      if (elGuests) elGuests.textContent = `${folio.total_guests_count || 1} Person(s)${Number(folio.total_children_count || 0) > 0 ? ` + ${folio.total_children_count} Child` : ''} (${(folio.rooms || []).length} Room(s))`;
 
       const formatFolioMealPlanHtml = (name, price, origPrice) => {
         if (!name) return 'EP';
@@ -3346,7 +3346,7 @@
         Check-Out: <strong>${escapeHtml(f.checkout_date_fmt || '')} ${escapeHtml(f.checkout_time_fmt || '')}</strong><br>
         Duration: <strong>${escapeHtml(String(f.total_nights || 1))} Night(s)</strong><br>
         Meal Plan: <strong>${escapeHtml(f.plan_name || 'Room Only (EP)')}</strong><br>
-        Total Occupants: <strong>${escapeHtml(String(f.total_guests_count || 1))} Guest(s)</strong><br>
+        Total Occupants: <strong>${escapeHtml(String(f.total_guests_count || 1))} Guest(s)${Number(f.total_children_count || 0) > 0 ? ' + ' + escapeHtml(String(f.total_children_count)) + ' Child' : ''}</strong><br>
         Booking Mode: <strong>${escapeHtml(f.reservation_mode || 'Front Desk')}</strong>
       </div>
     </div>

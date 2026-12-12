@@ -93,9 +93,9 @@
           @endif
         </form>
 
-        <button type="button" class="inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm transition-all cursor-pointer ml-auto" onclick="if(typeof openReservationModal === 'function') openReservationModal(); else openModal('reserve-modal');">
+        <a href="{{ route('frontoffice.checkin.create') }}" class="inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm transition-all cursor-pointer ml-auto no-underline">
           <i class="fa-solid fa-calendar-plus"></i> New Reservation
-        </button>
+        </a>
       </div>
     </div>
 
@@ -170,9 +170,9 @@
               <button type="button" class="px-3.5 py-2 text-xs font-bold text-slate-600 bg-white border border-slate-300 hover:bg-slate-50 rounded-xl transition-all cursor-pointer" onclick="setReserveDatesToday()">
                 <i class="fa-solid fa-rotate-left"></i> Reset to Today
               </button>
-              <button type="button" class="px-3.5 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm transition-all cursor-pointer" onclick="if(typeof openReservationModal === 'function') openReservationModal(); else openModal('reserve-modal');">
+              <a href="{{ route('frontoffice.checkin.create') }}" class="px-3.5 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm transition-all cursor-pointer no-underline inline-flex items-center gap-1.5">
                 <i class="fa-solid fa-calendar-plus"></i> New Reservation
-              </button>
+              </a>
             </div>
           </div>
         @endforelse

@@ -215,8 +215,15 @@
   }
 
   function openReservationModal(preselectRoomNo = null, preselectCatId = null, preselectFloorId = null) {
-    // Immediately open reserve modal so user sees the form without lag
-    openModal('reserve-modal');
+    const pageContainer = document.getElementById('reserve-page-container');
+    if (!pageContainer) {
+      const url = new URL(`{{ route('frontoffice.checkin.create') }}`, window.location.origin);
+      if (preselectRoomNo) url.searchParams.set('room', preselectRoomNo);
+      if (preselectCatId) url.searchParams.set('category_id', preselectCatId);
+      if (preselectFloorId) url.searchParams.set('floor_id', preselectFloorId);
+      window.location.href = url.toString();
+      return;
+    }
     const modeInp = document.getElementById('reserve-booking-mode');
     if (modeInp) modeInp.value = 'checkin';
     if (typeof resetMultiRoomBookingUI === 'function') resetMultiRoomBookingUI();
@@ -365,9 +372,14 @@
     }, 60);
   }
 
-  // Open Add Arrival Modal (Without Room Selection)
+  // Open Add Arrival Page / Form (Without Room Selection)
   function openAddArrivalModal() {
-    // 1. Open the reservation modal
+    const pageContainer = document.getElementById('reserve-page-container');
+    if (!pageContainer) {
+      window.location.href = `{{ route('frontoffice.arrivals.create') }}`;
+      return;
+    }
+    // 1. Initialize the reservation form
     openReservationModal(null, null, null);
     const modeInp = document.getElementById('reserve-booking-mode');
     if (modeInp) modeInp.value = 'arrival';
@@ -395,7 +407,7 @@
       submitBtn.innerHTML = '<i class="fa-solid fa-plane-arrival"></i> Save Confirmed Arrival';
     }
 
-    // 3. Hide room assignment inputs and show the unassigned notice
+    // 3. Keep room assignment dropdowns visible (defaulting to Unassigned / empty)
     document.querySelectorAll('.guest-block, .section-guest-details').forEach(block => {
       const notice = block.querySelector('.unassigned-room-notice');
       const grid = block.querySelector('.room-assignment-grid');
@@ -405,8 +417,8 @@
       const flSel = block.querySelector('.select-room-floor');
       const banner = block.querySelector('.room-capacity-banner');
 
-      if (notice) notice.classList.remove('hidden');
-      if (grid) grid.classList.add('hidden');
+      if (notice) notice.classList.add('hidden');
+      if (grid) grid.classList.remove('hidden');
       if (lockInd) lockInd.classList.add('hidden');
       if (banner) banner.style.display = 'none';
       if (catSel) catSel.value = '';
@@ -2304,7 +2316,7 @@
         Check-Out: <strong>${esc(f.checkout_date_fmt || '')} ${esc(f.checkout_time_fmt || '')}</strong><br>
         Duration: <strong>${esc(String(f.total_nights || 1))} Night(s)</strong><br>
         Meal Plan: <strong>${esc(f.plan_name || 'Room Only (EP)')}</strong><br>
-        Total Occupants: <strong>${esc(String(f.total_guests_count || 1))} Guest(s)</strong><br>
+        Total Occupants: <strong>${esc(String(f.total_guests_count || 1))} Guest(s)${Number(f.total_children_count || 0) > 0 ? ' + ' + esc(String(f.total_children_count)) + ' Child' : ''}</strong><br>
         Booking Mode: <strong>${esc(f.reservation_mode || 'Front Desk')}</strong>
       </div>
     </div>
@@ -3141,6 +3153,110 @@
     calculateReservationBilling();
   }
 
+  function applyUniversalRoomTariff() {
+    const inp = document.getElementById('universal-room-tariff-input');
+    const raw = inp ? String(inp.value).trim() : '';
+    const val = parseFloat(raw);
+    if (raw === '' || isNaN(val) || val < 0) {
+      if (typeof PmsAlert !== 'undefined' && PmsAlert.toast) {
+        PmsAlert.toast('Please enter a valid room tariff amount.', 'warning');
+      } else {
+        alert('Please enter a valid room tariff amount.');
+      }
+      return;
+    }
+
+    const roomsNeeded = Math.max(1, parseInt(document.getElementById('reserve-requested-rooms-input')?.value || '1', 10) || 1);
+    const blocks = document.querySelectorAll('#guests-container .guest-block');
+    let appliedRoomsCount = 0;
+    const seenRoomIds = new Set();
+
+    blocks.forEach((block) => {
+      const sameRoomChk = block.querySelector('.chk-same-room');
+      const rateInp = block.querySelector('.custom-room-rate-input');
+      const banner = block.querySelector('.room-capacity-banner');
+      const rateEl = banner?.querySelector('.room-rate-text');
+
+      if (sameRoomChk && sameRoomChk.checked) {
+        if (rateInp) rateInp.value = '0';
+        if (rateEl) rateEl.textContent = '₹ 0/night';
+        return;
+      }
+
+      const rmSel = block.querySelector('.select-room-no');
+      const rmId = rmSel && rmSel.value ? String(rmSel.value) : '';
+      let shouldApply = false;
+
+      if (rmId) {
+        if (!seenRoomIds.has(rmId) && appliedRoomsCount < roomsNeeded) {
+          seenRoomIds.add(rmId);
+          shouldApply = true;
+        }
+      } else if (appliedRoomsCount < roomsNeeded) {
+        shouldApply = true;
+      }
+
+      if (shouldApply) {
+        if (rateInp) rateInp.value = val;
+        if (rateEl) rateEl.textContent = '₹ ' + Number(val).toLocaleString() + '/night';
+        appliedRoomsCount++;
+      } else {
+        if (rateInp) rateInp.value = '0';
+        if (rateEl) rateEl.textContent = '₹ 0/night';
+      }
+    });
+
+    if (typeof calculateReservationBilling === 'function') calculateReservationBilling();
+
+    if (typeof PmsAlert !== 'undefined' && PmsAlert.toast) {
+      const totalPerNight = val * appliedRoomsCount;
+      PmsAlert.toast(`Universal Tariff ₹${Number(val).toLocaleString('en-IN')} applied to ${appliedRoomsCount} room(s) (₹${Number(totalPerNight).toLocaleString('en-IN')}/night).`, 'success');
+    }
+  }
+
+  function clearGuestTableData() {
+    if (!confirm('Clear all guest details in the table?')) return;
+    const univInp = document.getElementById('universal-room-tariff-input');
+    if (univInp) univInp.value = '';
+
+    document.querySelectorAll('#guests-container .guest-block').forEach((block) => {
+      block.querySelectorAll('input:not([type="radio"]):not([type="checkbox"])').forEach(inp => {
+        inp.value = '';
+      });
+      block.querySelectorAll('input[type="checkbox"]').forEach(chk => {
+        chk.checked = false;
+      });
+      const privBox = block.querySelector('.privilege-input-container');
+      if (privBox) privBox.style.display = 'none';
+      const privMsg = block.querySelector('.privilege-status-msg');
+      if (privMsg) {
+        privMsg.textContent = '';
+        privMsg.className = 'privilege-status-msg text-[10px] font-bold mt-1 hidden';
+      }
+      const gstBox = block.querySelector('.gst-fields-container');
+      if (gstBox) gstBox.style.display = 'none';
+
+      const catSel = block.querySelector('.select-room-category');
+      const flSel = block.querySelector('.select-room-floor');
+      const rmSel = block.querySelector('.select-room-no');
+      const idTypeSel = block.querySelector('.pms-select-idtype');
+      if (catSel) catSel.value = '';
+      if (flSel) flSel.innerHTML = '<option value="">Select Floor</option>';
+      if (rmSel) rmSel.innerHTML = '<option value="">Select Room No.</option>';
+      if (idTypeSel) idTypeSel.value = '';
+      setRoomFieldsLocked(block, false);
+
+      if (typeof $ !== 'undefined' && $.fn.select2) {
+        $(block).find('select.pms-table-searchable').trigger('change.select2');
+      }
+    });
+
+    if (typeof calculateReservationBilling === 'function') calculateReservationBilling();
+    if (typeof PmsAlert !== 'undefined' && PmsAlert.toast) {
+      PmsAlert.toast('Guest table data cleared.', 'info');
+    }
+  }
+
   function toggleSameRoom(checkboxElem) {
     const block = checkboxElem.closest('.guest-block') || checkboxElem.closest('.section-guest-details');
     if (!block) return;
@@ -3808,6 +3924,27 @@
         const opt = this.options[this.selectedIndex];
         if (block) {
           fillGuestBlockFromOption(block, opt);
+          return;
+        }
+        // Top 50% Regular Guest Search Card: update history preview bar
+        const card = this.closest('#section-regular-search-card');
+        if (card) {
+          const histBar = card.querySelector('.regular-history-bar');
+          const histSummary = card.querySelector('.regular-history-summary');
+          if (histBar && histSummary && opt && opt.value) {
+            const stays = Number(opt.getAttribute('data-stays-count') || 0);
+            const lastRoom = opt.getAttribute('data-last-room') || '';
+            const lastDate = opt.getAttribute('data-last-date') || '';
+            const fullName = opt.getAttribute('data-fullname') || 'Guest';
+            histBar.dataset.guestId = opt.value;
+            histBar.dataset.guestName = fullName;
+            histSummary.textContent = stays > 0
+              ? `${stays} previous stay(s)${lastRoom ? ' • Last: ' + lastRoom : ''}${lastDate ? ' (' + lastDate + ')' : ''}`
+              : 'No previous stay history yet';
+            histBar.classList.remove('hidden');
+          } else if (histBar) {
+            histBar.classList.add('hidden');
+          }
         }
       });
 
@@ -3829,7 +3966,7 @@
         allowClear: true,
         dropdownParent: modalParent
       }).on('change', function() {
-        const block = this.closest('.guest-block') || this.closest('.section-guest-details');
+        const block = this.closest('.section-regular-search') || this.closest('.guest-block') || this.closest('.section-guest-details');
         if (!block) return;
         const guestSel = block.querySelector('.regular-guest-select');
         if (!guestSel) return;
@@ -3958,22 +4095,44 @@
     const keepRegularCompany = (type === 'regular' && compSelEl && String(compSelEl.value || '').trim() !== '');
 
     if (compFields) {
-      compFields.style.display = (type === 'company' || keepRegularCompany) ? 'block' : 'none';
+      if (type === 'company' || keepRegularCompany) {
+        compFields.classList.remove('hidden');
+        compFields.style.display = 'block';
+      } else {
+        compFields.classList.add('hidden');
+        compFields.style.display = 'none';
+      }
     }
 
-    if (type === 'company' || keepRegularCompany) {
-      applyCompanyDiscountFromSelect();
-    } else {
-      const noticeWrap = document.getElementById('company-discount-applied-text');
-      if (noticeWrap) noticeWrap.style.display = 'none';
-      const foodAdvInp = document.getElementById('company-food-advance-input');
-      if (foodAdvInp) foodAdvInp.value = '';
-      const faCard = document.getElementById('calc-food-advance-card');
-      if (faCard) faCard.style.display = 'none';
-      const foodDiscCard = document.getElementById('company-food-discount-card');
-      if (foodDiscCard) foodDiscCard.classList.add('hidden');
-      if (typeof refreshPlanSelectDisplay === 'function') refreshPlanSelectDisplay();
-      calculateReservationBilling();
+    const regSearchCard = document.getElementById('section-regular-search-card');
+    if (regSearchCard) {
+      if (type === 'regular') {
+        regSearchCard.classList.remove('hidden');
+        regSearchCard.style.display = 'flex';
+        try { initRegularGuestSelect2(regSearchCard); } catch (e) { console.error(e); }
+      } else {
+        regSearchCard.classList.add('hidden');
+        regSearchCard.style.display = 'none';
+      }
+    }
+
+    try {
+      if (type === 'company' || keepRegularCompany) {
+        applyCompanyDiscountFromSelect();
+      } else {
+        const noticeWrap = document.getElementById('company-discount-applied-text');
+        if (noticeWrap) noticeWrap.style.display = 'none';
+        const foodAdvInp = document.getElementById('company-food-advance-input');
+        if (foodAdvInp) foodAdvInp.value = '';
+        const faCard = document.getElementById('calc-food-advance-card');
+        if (faCard) faCard.style.display = 'none';
+        const foodDiscCard = document.getElementById('company-food-discount-card');
+        if (foodDiscCard) foodDiscCard.classList.add('hidden');
+        if (typeof refreshPlanSelectDisplay === 'function') refreshPlanSelectDisplay();
+        calculateReservationBilling();
+      }
+    } catch (e) {
+      console.error('toggleResType billing sync error:', e);
     }
 
     const guestBlocks = document.querySelectorAll('.guest-block');
@@ -4058,6 +4217,7 @@
     const privInput = block.querySelector('.privilege-input-container');
     
     if (privInput) {
+      privInput.classList.remove('hidden');
       if (type === 'privilege') {
         privInput.style.display = 'block';
       } else {
@@ -4079,12 +4239,15 @@
     if (!block) return;
     const gstFields = block.querySelector('.gst-fields-container');
     if (gstFields) {
-      gstFields.style.display = checkboxElem.checked ? 'flex' : 'none';
+      gstFields.classList.remove('hidden');
+      gstFields.style.display = checkboxElem.checked ? 'block' : 'none';
       if (!checkboxElem.checked) {
         gstFields.querySelectorAll('input').forEach(i => i.value = '');
       }
     }
   }
+  window.toggleHasGstInput = toggleHasGstInput;
+  window.toggleGuestGstFields = toggleHasGstInput;
 
   let privLookupTimer = null;
   function handlePrivilegeCodeInput(inputEl) {
@@ -4120,7 +4283,7 @@
       statusMsg.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Checking Privilege Card...';
     }
 
-    fetch(`{{ route('frontoffice.reserve.lookup-privilege') }}?code=${encodeURIComponent(code)}&mobile=${encodeURIComponent(mobile)}`, {
+    fetch(`{{ route('frontoffice.reserve.lookup-privilege', [], false) }}?code=${encodeURIComponent(code)}&mobile=${encodeURIComponent(mobile)}`, {
       headers: { 'Accept': 'application/json' }
     })
     .then(res => res.json())
@@ -4147,23 +4310,45 @@
         if (fTypeSel) fTypeSel.value = d.food_discount_type || 'percentage';
         if (fValInp) fValInp.value = d.food_discount_value || 0;
 
-        applyPrivilegeRoomDiscountToBilling(d.room_discount_type, d.room_discount_value, d.privilege_number);
+        try {
+          applyPrivilegeRoomDiscountToBilling(d.room_discount_type, d.room_discount_value, d.privilege_number);
+        } catch (billErr) {
+          console.error('Privilege billing apply warning:', billErr);
+        }
+
+        const rDiscLabel = `${d.room_discount_type === 'amount' ? '₹' : ''}${d.room_discount_value || 0}${d.room_discount_type === 'percentage' ? '%' : ''}`;
+        const fDiscLabel = `${d.food_discount_type === 'amount' ? '₹' : ''}${d.food_discount_value || 0}${d.food_discount_type === 'percentage' ? '%' : ''}`;
 
         if (statusMsg) {
           statusMsg.className = 'privilege-status-msg text-[10px] font-bold mt-1 text-emerald-700 block';
-          statusMsg.innerHTML = `<i class="fa-solid fa-circle-check"></i> Verified Member: <strong>${escapeHtml(d.guest_name)}</strong> (${escapeHtml(d.privilege_number)}) • Room Disc: <strong>${d.room_discount_type === 'amount' ? '₹' : ''}${d.room_discount_value}${d.room_discount_type === 'percentage' ? '%' : ''}</strong> &bull; Food Disc: <strong>${d.food_discount_type === 'amount' ? '₹' : ''}${d.food_discount_value}${d.food_discount_type === 'percentage' ? '%' : ''}</strong>`;
+          statusMsg.innerHTML = `<i class="fa-solid fa-circle-check"></i> Verified: <strong>${escapeHtml(d.guest_name || '')}</strong> • Room: <strong>${rDiscLabel}</strong> &bull; Food: <strong>${fDiscLabel}</strong>`;
+        }
+
+        const appliedMsg = `Privilege Card (${d.privilege_number}) applied! Room Discount: ${rDiscLabel}, Food Discount: ${fDiscLabel}`;
+        if (typeof PmsAlert !== 'undefined' && PmsAlert.toast) {
+          PmsAlert.toast(appliedMsg, 'success');
+        } else {
+          alert(appliedMsg);
         }
       } else {
+        const errText = res.message || 'Privilege Card not found or inactive.';
         if (statusMsg) {
           statusMsg.className = 'privilege-status-msg text-[10px] font-bold mt-1 text-rose-600 block';
-          statusMsg.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> ${res.message || 'Privilege Card not found or inactive.'}`;
+          statusMsg.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> ${errText}`;
+        }
+        if (typeof PmsAlert !== 'undefined' && PmsAlert.toast) {
+          PmsAlert.toast(errText, 'error');
         }
       }
     })
-    .catch(() => {
+    .catch((err) => {
+      console.error('Privilege lookup error:', err);
       if (statusMsg) {
         statusMsg.className = 'privilege-status-msg text-[10px] font-bold mt-1 text-rose-600 block';
         statusMsg.textContent = 'Could not verify privilege card.';
+      }
+      if (typeof PmsAlert !== 'undefined' && PmsAlert.toast) {
+        PmsAlert.toast('Could not verify privilege card.', 'error');
       }
     });
   }
@@ -4206,18 +4391,101 @@
     applyPrivilegeRoomDiscountToBilling(rType, rVal, privNo);
   }
 
-  function addAnotherGuest() {
+  function addSearchedRegularGuestToTable() {
+    const card = document.getElementById('section-regular-search-card');
+    const sel = card ? card.querySelector('.regular-guest-select') : null;
+    if (!sel || !sel.value) {
+      if (typeof PmsAlert !== 'undefined') {
+        PmsAlert.toast('Please search and select a regular guest first!', 'warning');
+      } else {
+        alert('Please search and select a regular guest first!');
+      }
+      return;
+    }
+    const opt = sel.options[sel.selectedIndex];
+    if (!opt) return;
+
+    // Find first empty guest row or append a new one
+    let targetBlock = Array.from(document.querySelectorAll('#guests-container .guest-block')).find(b => {
+      const n = b.querySelector('input[name="guest_name"]');
+      return n && !n.value.trim();
+    });
+    if (!targetBlock) {
+      const allBlocks = document.querySelectorAll('#guests-container .guest-block');
+      const maxGuests = Math.max(1, parseInt(document.getElementById('reserve-requested-guests-input')?.value || '1', 10) || 1);
+      if (allBlocks.length >= maxGuests) {
+        if (typeof PmsAlert !== 'undefined' && PmsAlert.toast) {
+          PmsAlert.toast(`Total Guests limit (${maxGuests}) reached. Increase Total Guests to add more.`, 'warning');
+        } else {
+          alert(`Total Guests limit (${maxGuests}) reached.`);
+        }
+        return;
+      }
+      addAnotherGuest();
+      const all = document.querySelectorAll('#guests-container .guest-block');
+      targetBlock = all[all.length - 1];
+    }
+    if (!targetBlock) return;
+
+    fillGuestBlockFromOption(targetBlock, opt);
+    if (typeof $ !== 'undefined' && $.fn.select2) {
+      $(targetBlock).find('select.pms-table-searchable').trigger('change.select2');
+    }
+    if (typeof calculateReservationBilling === 'function') calculateReservationBilling();
+
+    // Clear picker for quick next guest search
+    if (typeof $ !== 'undefined' && $(sel).hasClass('select2-hidden-accessible')) {
+      $(sel).val('').trigger('change.select2');
+    } else {
+      sel.value = '';
+    }
+    const histBar = card?.querySelector('.regular-history-bar');
+    if (histBar) histBar.classList.add('hidden');
+  }
+
+  function clearRegularGuestPicker() {
+    const card = document.getElementById('section-regular-search-card');
+    if (!card) return;
+    const sel = card.querySelector('.regular-guest-select');
+    const cf = card.querySelector('.regular-company-filter');
+    const histBar = card.querySelector('.regular-history-bar');
+    if (cf) {
+      if (typeof $ !== 'undefined' && $(cf).hasClass('select2-hidden-accessible')) $(cf).val('').trigger('change');
+      else cf.value = '';
+    }
+    if (sel) {
+      if (typeof $ !== 'undefined' && $(sel).hasClass('select2-hidden-accessible')) $(sel).val('').trigger('change.select2');
+      else sel.value = '';
+    }
+    if (histBar) histBar.classList.add('hidden');
+  }
+
+  window.addSearchedRegularGuestToTable = addSearchedRegularGuestToTable;
+  window.clearRegularGuestPicker = clearRegularGuestPicker;
+
+  function addAnotherGuest(opts) {
+    const skipSync = !!(opts && opts.skipSync);
     const container = document.getElementById('guests-container');
     if (!container) return;
     const blocks = container.querySelectorAll('.guest-block');
     if (!blocks.length) return;
+    const maxGuests = Math.max(1, parseInt(document.getElementById('reserve-requested-guests-input')?.value || '1', 10) || 1);
+    if (blocks.length >= maxGuests) {
+      updateAddGuestButtonState();
+      return;
+    }
     const newBlock = blocks[0].cloneNode(true);
     
     const guestNum = blocks.length + 1;
+    const slCell = newBlock.querySelector('.guest-sl-cell');
+    if (slCell) slCell.innerText = String(guestNum);
     const heading = newBlock.querySelector('h4.guest-heading');
     if (heading) heading.innerText = 'Guest #' + guestNum;
     
-    newBlock.querySelectorAll('input:not([type="radio"]):not([type="checkbox"])').forEach(inp => inp.value = '');
+    newBlock.querySelectorAll('input:not([type="radio"]):not([type="checkbox"])').forEach(inp => {
+      inp.value = '';
+      inp.removeAttribute('required');
+    });
     const clonedIdTypeSel = newBlock.querySelector('.pms-select-idtype');
     if (clonedIdTypeSel) clonedIdTypeSel.value = '';
     
@@ -4242,13 +4510,15 @@
     if (banner) banner.style.display = 'none';
     setRoomFieldsLocked(newBlock, false);
 
-    const headerDiv = newBlock.querySelector('.guest-heading')?.parentElement;
+    const actionCell = newBlock.querySelector('.guest-action-cell');
+    const headerDiv = actionCell || newBlock.querySelector('.guest-heading')?.parentElement;
     if (headerDiv && !newBlock.querySelector('.btn-remove-guest')) {
+      if (actionCell) actionCell.innerHTML = '';
       let removeBtn = document.createElement('button');
       removeBtn.type = 'button';
-      removeBtn.className = 'btn-remove-guest';
-      removeBtn.innerHTML = '<i class="fa-solid fa-trash"></i> Remove';
-      removeBtn.style = 'color: #ef4444; background: none; border: none; font-size: 12px; font-weight: 800; cursor: pointer; text-transform: uppercase; letter-spacing: 1px;';
+      removeBtn.className = 'btn-remove-guest px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 text-[10px] font-bold cursor-pointer inline-flex items-center gap-1';
+      removeBtn.innerHTML = '<i class="fa-solid fa-trash"></i>';
+      removeBtn.title = 'Remove Guest';
       removeBtn.onclick = function() { newBlock.remove(); updateGuestHeadings(); calculateReservationBilling(); };
       headerDiv.appendChild(removeBtn);
     }
@@ -4272,7 +4542,15 @@
     if (chkGst) chkGst.checked = false;
     if (gstFields) gstFields.style.display = 'none';
     
-    // Clean up any cloned Select2 DOM artifacts on regular-guest-select & regular-company-filter
+    // Clean up any cloned Select2 DOM artifacts on searchable table selects & regular-guest-select
+    newBlock.querySelectorAll('.select2-container').forEach(c => c.remove());
+    newBlock.querySelectorAll('.pms-table-searchable').forEach(sel => {
+      sel.classList.remove('select2-hidden-accessible');
+      sel.removeAttribute('data-select2-id');
+      sel.removeAttribute('tabindex');
+      sel.removeAttribute('aria-hidden');
+      sel.querySelectorAll('option').forEach(o => o.removeAttribute('data-select2-id'));
+    });
     const regSec = newBlock.querySelector('.section-regular-search');
     if (regSec) {
       const histBar = regSec.querySelector('.regular-history-bar');
@@ -4285,27 +4563,118 @@
       regSec.querySelectorAll('.regular-guest-select, .regular-company-filter').forEach(sel => {
         sel.classList.remove('select2-hidden-accessible');
         sel.removeAttribute('data-select2-id');
+        sel.removeAttribute('tabindex');
+        sel.removeAttribute('aria-hidden');
         sel.querySelectorAll('option').forEach(o => o.removeAttribute('data-select2-id'));
         sel.value = '';
       });
     }
 
     container.appendChild(newBlock);
-    toggleResType();
-    initRegularGuestSelect2(newBlock);
+    if (!skipSync) {
+      try { if (typeof toggleResType === 'function') toggleResType(); } catch (e) { console.error(e); }
+    }
+    try { if (typeof initRegularGuestSelect2 === 'function') initRegularGuestSelect2(newBlock); } catch (e) { console.error(e); }
+    try { if (typeof initGuestTableSelect2 === 'function') initGuestTableSelect2(newBlock); } catch (e) { console.error(e); }
+    updateAddGuestButtonState();
+    if (!skipSync) {
+      try { if (typeof calculateReservationBilling === 'function') calculateReservationBilling(); } catch (e) { console.error(e); }
+    }
+  }
+
+  function updateAddGuestButtonState() {
+    const addBtn = document.getElementById('btn-add-guest');
+    if (!addBtn) return;
+    const reqG = document.getElementById('reserve-requested-guests-input');
+    const maxGuests = Math.max(1, parseInt(reqG?.value || '1', 10) || 1);
+    const currentCount = document.querySelectorAll('#guests-container .guest-block').length;
+    addBtn.disabled = currentCount >= maxGuests;
+  }
+
+  function onRequestedGuestsCountChange(evt) {
+    const reqG = document.getElementById('reserve-requested-guests-input');
+    const container = document.getElementById('guests-container');
+    if (!reqG || !container) return;
+
+    let targetCount = parseInt(reqG.value, 10);
+    if (isNaN(targetCount) || targetCount < 1) {
+      if (evt && evt.type === 'change') {
+        reqG.value = '1';
+        targetCount = 1;
+      } else {
+        updateAddGuestButtonState();
+        return;
+      }
+    }
+    if (targetCount > 100) targetCount = 100;
+
+    let currentBlocks = container.querySelectorAll('.guest-block');
+    const needed = targetCount - currentBlocks.length;
+    for (let i = 0; i < needed; i++) {
+      addAnotherGuest({ skipSync: true });
+    }
+    currentBlocks = container.querySelectorAll('.guest-block');
+    while (currentBlocks.length > targetCount && currentBlocks.length > 1) {
+      currentBlocks[currentBlocks.length - 1].remove();
+      currentBlocks = container.querySelectorAll('.guest-block');
+    }
+
+    try { if (typeof toggleResType === 'function') toggleResType(); } catch (e) { console.error(e); }
+    updateGuestHeadings();
+    updateAddGuestButtonState();
+    try { if (typeof calculateReservationBilling === 'function') calculateReservationBilling(); } catch (e) { console.error(e); }
+  }
+
+  function focusGuestQrPass(btnEl) {
+    const row = btnEl?.closest('.guest-block');
+    const allRows = Array.from(document.querySelectorAll('.guest-block'));
+    const idx = row ? allRows.indexOf(row) + 1 : 1;
+    const badge = document.getElementById('pass-guest-badge');
+    const nameEl = document.getElementById('pass-guest-name-text');
+    const mobEl = document.getElementById('pass-guest-mobile-text');
+    if (badge) badge.textContent = `Guest #${idx}`;
+    if (row && nameEl) {
+      const gName = row.querySelector('.guest-name-input')?.value?.trim();
+      nameEl.textContent = gName || `Guest #${idx}`;
+    }
+    if (row && mobEl) {
+      const gMob = row.querySelector('.guest-mobile-input')?.value?.trim();
+      mobEl.textContent = gMob || '-';
+    }
+    const qrModal = document.getElementById('guest-qr-modal');
+    if (qrModal) {
+      qrModal.classList.remove('hidden');
+      qrModal.classList.add('flex');
+    }
+  }
+
+  function closeGuestQrModal() {
+    const qrModal = document.getElementById('guest-qr-modal');
+    if (qrModal) {
+      qrModal.classList.add('hidden');
+      qrModal.classList.remove('flex');
+    }
   }
 
   function updateGuestHeadings() {
     const blocks = document.querySelectorAll('.guest-block');
     blocks.forEach((block, index) => {
+      const slCell = block.querySelector('.guest-sl-cell');
+      if (slCell) slCell.innerText = String(index + 1);
       const heading = block.querySelector('h4.guest-heading');
       if (heading) heading.innerText = 'Guest #' + (index + 1);
       
+      const nameInp = block.querySelector('input[name="guest_name"]');
+      if (nameInp) {
+        if (index === 0) nameInp.setAttribute('required', 'required');
+        else nameInp.removeAttribute('required');
+      }
       const sameRoomWrap = block.querySelector('.same-room-checkbox-wrapper');
       if (sameRoomWrap) {
         sameRoomWrap.style.display = (index === 0) ? 'none' : 'inline-flex';
       }
     });
+    updateAddGuestButtonState();
   }
 
   function onDiscountTypeChange(type) {
@@ -4736,13 +5105,16 @@
   function resetMultiRoomBookingUI() {
     window.reservePreSelectedRoomIds = [];
     const reqG = document.getElementById('reserve-requested-guests-input');
+    const reqC = document.getElementById('reserve-requested-children-input');
     const reqR = document.getElementById('reserve-requested-rooms-input');
     const wrap = document.getElementById('reserve-multi-rooms-wrap');
     const errBox = document.getElementById('rooms-quota-error-alert');
     const cntLbl = document.getElementById('preassigned-rooms-count-lbl');
     const maxPickLbl = document.getElementById('multi-room-max-pick-lbl');
     if (reqG) reqG.value = '1';
+    if (reqC) reqC.value = '0';
     if (reqR) reqR.value = '1';
+    if (typeof updateAddGuestButtonState === 'function') updateAddGuestButtonState();
     if (wrap) wrap.classList.add('hidden');
     if (errBox) errBox.classList.add('hidden');
     if (cntLbl) cntLbl.textContent = '0';
@@ -4913,11 +5285,14 @@
       nightsBadge.textContent = nights + (nights === 1 ? ' Night' : ' Nights');
     }
 
-    // Calculate total room rate across distinct assigned rooms (or 0 if no room assigned)
+    // Calculate total room rate across distinct assigned rooms (or custom tariffs)
     const guestBlocks = document.querySelectorAll('.guest-block');
     const assignedRooms = new Map();
 
     guestBlocks.forEach((block, idx) => {
+      const sameRoomChk = block.querySelector('.chk-same-room');
+      if (sameRoomChk && sameRoomChk.checked) return;
+
       const rmSel = block.querySelector('.select-room-no');
       const customRateInp = block.querySelector('.custom-room-rate-input');
       if (rmSel && rmSel.selectedIndex >= 0 && rmSel.value) {
@@ -5539,7 +5914,7 @@
     const guestBlocks = form.querySelectorAll('.guest-block');
     const guests = [];
 
-    guestBlocks.forEach(block => {
+    guestBlocks.forEach((block, idx) => {
       const titleId = block.querySelector('select[name="title_id"]')?.value;
       const guestName = block.querySelector('input[name="guest_name"]')?.value?.trim();
       const guestAddress = block.querySelector('input[name="guest_address"]')?.value?.trim();
@@ -5560,11 +5935,12 @@
       const compName = block.querySelector('.guest-company-name')?.value?.trim() || '';
       const compAddress = block.querySelector('.guest-company-address')?.value?.trim() || '';
       const compGst = block.querySelector('.guest-company-gst')?.value?.trim() || '';
+      const hasRoomOrTariffData = idx > 0 && !!(categoryId || roomId || (customRoomRate !== null && customRoomRate > 0));
 
-      if (guestName) {
+      if (guestName || hasRoomOrTariffData) {
         guests.push({
           title_id: titleId,
-          guest_name: guestName,
+          guest_name: guestName || (`Guest #${idx + 1}`),
           guest_address: guestAddress,
           nationality_id: nationalityId,
           city: city,
@@ -5642,6 +6018,7 @@
     }
 
     const requestedGuestsCount = Math.max(guests.length, parseInt(document.getElementById('reserve-requested-guests-input')?.value || '1', 10) || 1);
+    const requestedChildrenCount = Math.max(0, parseInt(document.getElementById('reserve-requested-children-input')?.value || '0', 10) || 0);
     const requestedRoomsCount = Math.max(
       parseInt(document.getElementById('reserve-requested-rooms-input')?.value || '1', 10) || 1,
       (Array.isArray(window.reservePreSelectedRoomIds) ? window.reservePreSelectedRoomIds.length : 0)
@@ -5651,6 +6028,7 @@
     const payload = {
       booking_mode: bookingModeVal,
       requested_guests: requestedGuestsCount,
+      requested_children: requestedChildrenCount,
       requested_rooms: requestedRoomsCount,
       selected_room_ids: Array.isArray(window.reservePreSelectedRoomIds) ? window.reservePreSelectedRoomIds : [],
       guest_upload_token: document.getElementById('reserve-guest-upload-token')?.value || null,
@@ -5734,7 +6112,13 @@
           const nextId = data.next_reserve_id;
           const primaryBookingId = data.booking_id || (data.guests && data.guests[0] && data.guests[0].id);
 
-          closeModal('reserve-modal');
+          const onPageContainer = document.getElementById('reserve-page-container');
+          const afterSaveRedirectUrl = onPageContainer
+            ? ((onPageContainer.dataset.mode === 'checkin') ? `{{ route('frontoffice.reserve') }}` : `{{ route('frontoffice.arrivals') }}`)
+            : null;
+          if (!onPageContainer) {
+            closeModal('reserve-modal');
+          }
 
           if (typeof Swal !== 'undefined') {
             const isCheckInSuccess = data.status === 'Checked In';
@@ -5755,13 +6139,18 @@
               if (result.isDenied && primaryBookingId) {
                 window._reloadAfterShareModalClose = true;
                 handleShareOccupiedRoomDetails(primaryBookingId);
+              } else if (afterSaveRedirectUrl) {
+                window.location.href = afterSaveRedirectUrl;
               } else {
                 window.location.reload();
               }
             });
           } else if (typeof PmsAlert !== 'undefined') {
             PmsAlert.toast(`Reservation #${resId} confirmed successfully!`, 'success');
-            setTimeout(() => window.location.reload(), 800);
+            setTimeout(() => {
+              if (afterSaveRedirectUrl) window.location.href = afterSaveRedirectUrl;
+              else window.location.reload();
+            }, 800);
           } else {
             alert(`Reservation #${resId} confirmed successfully!`);
             window.location.reload();
@@ -6201,6 +6590,9 @@
 
       const qrImg = document.getElementById('guest-qr-image');
       if (qrImg) qrImg.src = data.qr_image_url;
+      document.querySelectorAll('.guest-row-qr-thumb').forEach(img => {
+        if (data.qr_image_url) img.src = data.qr_image_url;
+      });
 
       // Start 5-Minute Countdown
       let secondsLeft = parseInt(data.expires_in_seconds) || 300;
@@ -6444,4 +6836,49 @@
   window.stopGuestUploadSession = stopGuestUploadSession;
   window.regenerateGuestQrSession = regenerateGuestQrSession;
   window.copyGuestUploadLink = copyGuestUploadLink;
+  window.focusGuestQrPass = focusGuestQrPass;
+  window.closeGuestQrModal = closeGuestQrModal;
+
+  function initGuestTableSelect2(scopeEl) {
+    if (typeof $ === 'undefined' || !$.fn.select2) return;
+    const $root = scopeEl ? $(scopeEl) : $('#guests-container');
+    $root.find('select.pms-table-searchable').each(function() {
+      const $sel = $(this);
+      if ($sel.hasClass('select2-hidden-accessible')) {
+        $sel.select2('destroy');
+      }
+      $sel.select2({
+        width: '100%',
+        dropdownParent: $('body')
+      });
+    });
+  }
+  window.initGuestTableSelect2 = initGuestTableSelect2;
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const pageContainer = document.getElementById('reserve-page-container');
+    if (document.getElementById('guests-container')) {
+      initGuestTableSelect2(document.getElementById('guests-container'));
+    }
+    if (!pageContainer) return;
+    const mode = pageContainer.dataset.mode || 'arrival';
+    if (mode === 'checkin') {
+      const rm = pageContainer.dataset.room || null;
+      const cat = pageContainer.dataset.categoryId || null;
+      const fl = pageContainer.dataset.floorId || null;
+      if (typeof openReservationModal === 'function') {
+        openReservationModal(rm, cat, fl);
+      }
+    } else {
+      if (typeof openAddArrivalModal === 'function') {
+        openAddArrivalModal();
+      }
+    }
+    if (typeof toggleResType === 'function') {
+      toggleResType();
+    }
+    if (typeof updateAddGuestButtonState === 'function') {
+      updateAddGuestButtonState();
+    }
+  });
 </script>

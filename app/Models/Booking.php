@@ -45,6 +45,7 @@ class Booking extends Model
         'checkout_time',
         'total_nights',
         'requested_guests',
+        'requested_children',
         'requested_rooms',
         'room_rate',
         'total_amount',
@@ -96,6 +97,7 @@ class Booking extends Model
         'checkout_date' => 'date',
         'total_nights' => 'integer',
         'requested_guests' => 'integer',
+        'requested_children' => 'integer',
         'requested_rooms' => 'integer',
         'plan_original_price' => 'decimal:2',
         'plan_price' => 'decimal:2',
@@ -431,6 +433,7 @@ class Booking extends Model
         return [
             'requested_rooms' => $reqRooms,
             'requested_guests' => $reqGuests,
+            'requested_children' => (int)($master->requested_children ?? 0),
             'assigned_rooms_count' => $assignedRoomsCount,
             'checked_in_rooms_count' => $checkedInRoomsCount,
             'remaining_rooms' => $remainingRooms,

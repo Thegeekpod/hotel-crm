@@ -1,6 +1,6 @@
 @extends('frontoffice.layouts.app')
 
-@section('title', 'Extra Services & In-Room Dining - Hotel Sagar Sonnet')
+@section('title', 'Room Service & Extra Services - Hotel Sagar Sonnet')
 
 
 @section('content')
@@ -57,8 +57,8 @@
         <i class="fa-solid fa-bell-concierge"></i>
       </div>
       <div>
-        <h2 class="m-0 text-lg font-extrabold text-slate-800">Extra Services &amp; In-Room Dining</h2>
-        <p class="text-xs text-slate-500 mt-0.5 m-0">Manage guest room service orders, food dishes, laundry tariffs, and room amenities.</p>
+        <h2 class="m-0 text-lg font-extrabold text-slate-800">Room Service &amp; Extra Services</h2>
+        <p class="text-xs text-slate-500 mt-0.5 m-0">Manage guest room service orders, laundry tariffs, and extra room amenities.</p>
       </div>
     </div>
   </div>
@@ -86,10 +86,10 @@
 
         <select id="filter-order-status" class="py-1.5 px-3 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-700 focus:bg-white focus:border-indigo-500 focus:outline-hidden" onchange="filterOrdersTable()">
           <option value="all">All Order Statuses</option>
-          <option value="Received">Received / New</option>
-          <option value="Preparing">Preparing in Kitchen</option>
+          <option value="Received">Received / Pending</option>
+          <option value="Preparing">In Progress</option>
           <option value="Out for Delivery">Out for Delivery</option>
-          <option value="Delivered">Delivered</option>
+          <option value="Delivered">Completed</option>
           <option value="Cancelled">Cancelled</option>
         </select>
       </div>
@@ -174,17 +174,9 @@
                   <button type="button" class="btn-ui-secondary py-1 px-2.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 text-xs font-bold inline-flex items-center gap-1 cursor-pointer" onclick="viewOrderDossier({{ $ord->id }})">
                     <i class="fa-solid fa-eye text-slate-400"></i> Details
                   </button>
-                  @if($ord->order_status === 'Received')
-                    <button type="button" class="py-1 px-2.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold cursor-pointer border-none transition-colors" onclick="updateOrderStatusAjax({{ $ord->id }}, 'Preparing')">
-                      Prep
-                    </button>
-                  @elseif($ord->order_status === 'Preparing')
-                    <button type="button" class="py-1 px-2.5 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-700 text-white text-xs font-bold cursor-pointer border-none transition-colors" onclick="updateOrderStatusAjax({{ $ord->id }}, 'Out for Delivery')">
-                      Dispatch
-                    </button>
-                  @elseif($ord->order_status === 'Out for Delivery')
-                    <button type="button" class="py-1 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer border-none transition-colors" onclick="updateOrderStatusAjax({{ $ord->id }}, 'Delivered')">
-                      Delivered
+                  @if(!in_array($ord->order_status, ['Delivered', 'Cancelled']))
+                    <button type="button" class="py-1 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer border-none transition-colors inline-flex items-center gap-1" onclick="updateOrderStatusAjax({{ $ord->id }}, 'Delivered')">
+                      <i class="fa-solid fa-check text-[10px]"></i> Complete
                     </button>
                   @endif
                 </div>
@@ -207,7 +199,7 @@
   <div id="srv-tab-menu" class="srv-tab-pane hidden">
     <div class="srv-filter-toolbar bg-white border border-slate-200/80 rounded-2xl p-3 sm:p-4 shadow-xs flex flex-wrap items-center justify-between gap-3 mb-4">
       <div class="font-extrabold text-slate-900 text-xs flex items-center gap-2">
-        <i class="fa-solid fa-book-open text-cyan-600"></i> Available Room Dining Dishes &amp; Guest Amenities
+        <i class="fa-solid fa-book-open text-cyan-600"></i> Available Room Services &amp; Guest Amenities
       </div>
       <div class="flex items-center gap-2.5 flex-wrap">
         <select id="filter-catalog-category" onchange="filterCatalogByCategory(this.value)" class="py-1.5 px-3 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-700 focus:bg-white focus:border-indigo-500 focus:outline-hidden cursor-pointer">
@@ -227,7 +219,7 @@
         <thead>
           <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">
             <th class="w-20 py-3 px-3">Code</th>
-            <th class="py-3 px-3">Service / Dish Name</th>
+            <th class="py-3 px-3">Service Name</th>
             <th class="py-3 px-3">Category</th>
             <th class="py-3 px-3">Unit / Serving</th>
             <th class="py-3 px-3 text-right">Tariff / Price</th>
@@ -264,7 +256,7 @@
 <div class="srv-modal-overlay modal-backdrop fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4" id="modal-new-room-order">
   <div class="srv-modal-window modal-window w-[720px] max-w-[95vw] max-h-[90vh] flex flex-col rounded-2xl overflow-hidden shadow-2xl border border-slate-200/80 bg-white">
     <div class="srv-modal-header bg-gradient-to-r from-emerald-600 to-teal-600 p-4 sm:p-5 flex justify-between items-center text-white shrink-0">
-      <h3 class="m-0 text-base font-extrabold text-white flex items-center gap-2"><i class="fa-solid fa-utensils"></i> In-Room Dining &amp; Service Order</h3>
+      <h3 class="m-0 text-base font-extrabold text-white flex items-center gap-2"><i class="fa-solid fa-bell-concierge"></i> Room Service Order</h3>
       <button type="button" class="srv-modal-close bg-white/20 hover:bg-white/30 text-white w-7.5 h-7.5 rounded-full text-lg cursor-pointer flex items-center justify-center transition-colors border-none" onclick="closeSrvModal('modal-new-room-order')">&times;</button>
     </div>
     <form id="form-room-order" onsubmit="submitRoomOrder(event)" class="flex flex-col flex-1 overflow-hidden m-0">
@@ -324,14 +316,14 @@
         </div>
 
         <div class="space-y-1.5 mt-4">
-          <label class="block text-xs font-bold text-slate-700">Kitchen / Delivery Instructions</label>
-          <textarea name="special_instructions" rows="2" placeholder="e.g. Less spicy, send extra napkins & cutlery, deliver at 8:30 PM" class="w-full text-xs font-medium p-2.5 border border-slate-200 rounded-lg focus:outline-hidden focus:border-emerald-500"></textarea>
+          <label class="block text-xs font-bold text-slate-700">Service / Delivery Instructions</label>
+          <textarea name="special_instructions" rows="2" placeholder="e.g. Send extra towels, laundry pickup at 8:30 PM" class="w-full text-xs font-medium p-2.5 border border-slate-200 rounded-lg focus:outline-hidden focus:border-emerald-500"></textarea>
         </div>
 
         <!-- Order Total Summary -->
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex justify-between items-center mt-4">
           <div>
-            <div class="text-[11px] text-slate-500">Subtotal + <span id="label-extra-service-gst">{{ rtrim(rtrim(number_format($defaultGstExtraServices ?? 5, 2), '0'), '.') }}</span>% F&amp;B Tax:</div>
+            <div class="text-[11px] text-slate-500">Subtotal + <span id="label-extra-service-gst">{{ rtrim(rtrim(number_format($defaultGstExtraServices ?? 5, 2), '0'), '.') }}</span>% Service Tax:</div>
             <div class="text-base font-extrabold font-mono text-slate-900 mt-0.5" id="ro-total-display">₹ 0.00</div>
           </div>
           <div class="text-xs font-extrabold text-emerald-600 inline-flex items-center gap-1.5">
@@ -717,6 +709,9 @@
     const qRoomNo = urlParams.get('room');
     const qAction = urlParams.get('action');
     if (qAction === 'new-order' || qRoomId || qRoomNo) {
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
       setTimeout(() => {
         openNewRoomOrderModal();
         let targetId = null;

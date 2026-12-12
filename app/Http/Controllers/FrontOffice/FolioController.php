@@ -1563,6 +1563,7 @@ class FolioController extends Controller
                 'address' => $booking->company_address ?: ($primaryGuest?->company_address ?: 'N/A'),
             ] : null)),
             'total_guests_count' => $allBookings->count(),
+            'total_children_count' => (int)($booking->requested_children ?? 0),
             'additional_guests_count' => max(0, $allBookings->count() - 1),
             'rooms' => array_values($roomsMap),
             'tariff_segments' => $tariffSegmentsFormatted,

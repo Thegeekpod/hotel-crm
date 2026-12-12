@@ -64,7 +64,7 @@
   </div>
   <div class="hidden sm:inline-flex items-center gap-2 text-xs font-bold text-emerald-600 bg-emerald-50/80 px-2.5 py-1 rounded-full border border-emerald-200/80 shrink-0">
     <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-    In-Room Dining &amp; Extra Services Live
+    Room Service &amp; Extra Services Live
   </div>
 </div>
 @elseif(request()->routeIs('pos.*'))

@@ -57,24 +57,41 @@
 
         @php
           $qData = $d['quota'] ?? ['requested_guests' => 1, 'requested_rooms' => 1, 'checked_in_rooms_count' => 0, 'checked_in_guests_count' => 0, 'remaining_rooms' => 1];
+          $curRegTypeId = (string)($d['registration_type_id'] ?? '');
+          $curRegTypeName = strtolower((string)($d['registration_type_name'] ?? ''));
+          $isCorporateInit = str_contains($curRegTypeName, 'corporate') || str_contains($curRegTypeName, 'company') || !empty($d['company_id']) || !empty($d['new_company_name']);
+          $isRegularInit = str_contains($curRegTypeName, 'regular');
+          $isPrivilegeInit = str_contains($curRegTypeName, 'privilege');
+          $isNewCompInit = !empty($d['new_company_name']) && empty($d['company_id']);
         @endphp
+
+        <!-- TOP 50% / 50% GRID: Quota (Left 50%) + Guest Type & Meal Plan (Right 50%) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
         <!-- Group Guests & Rooms Quota Adjuster (Expandable: e.g., 10 -> 11 guests, increase rooms) -->
-        <div class="bg-indigo-50/50 border border-indigo-200 rounded-xl p-3.5 space-y-2.5">
+        <div class="bg-indigo-50/50 border border-indigo-200 rounded-xl p-3.5 space-y-2.5 flex flex-col justify-between">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-[11px] font-black text-indigo-900 uppercase tracking-wider flex items-center gap-1.5">
               <i class="fa-solid fa-users-gear text-indigo-600"></i> Booking Guests &amp; Rooms Quota
             </span>
             <span class="text-[10px] font-bold text-indigo-700 bg-white border border-indigo-200 px-2 py-0.5 rounded-full">
-              Checked In: {{ $qData['checked_in_rooms_count'] }}/{{ $qData['requested_rooms'] }} Rooms • {{ $qData['checked_in_guests_count'] }}/{{ $qData['requested_guests'] }} Guests
+              Checked In: {{ $qData['checked_in_rooms_count'] }}/{{ $qData['requested_rooms'] }} Rooms • {{ $qData['checked_in_guests_count'] }}/{{ $qData['requested_guests'] }} Guests{{ ($qData['requested_children'] ?? 0) > 0 ? ' + ' . $qData['requested_children'] . ' Child' : '' }}
             </span>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <div>
               <label for="assign-requested-guests" class="block text-[10px] font-black text-slate-600 uppercase tracking-wider mb-1">
-                Total Guests (Can Increase Anytime)
+                Total Guests (Auto-syncs Table)
               </label>
               <input type="number" id="assign-requested-guests" min="1" value="{{ max(1, (int)$qData['requested_guests']) }}"
+                     oninput="onAssignGuestsCountChange(event)" onchange="onAssignGuestsCountChange(event)" onkeyup="onAssignGuestsCountChange(event)"
                      class="w-full h-9 px-3 text-xs font-mono font-black rounded-lg border border-indigo-200 bg-white text-slate-900 focus:border-indigo-500 outline-none">
+            </div>
+            <div>
+              <label for="assign-requested-children" class="block text-[10px] font-black text-amber-700 uppercase tracking-wider mb-1">
+                Total Child
+              </label>
+              <input type="number" id="assign-requested-children" min="0" value="{{ max(0, (int)($d['requested_children'] ?? ($qData['requested_children'] ?? 0))) }}"
+                     class="w-full h-9 px-3 text-xs font-mono font-black rounded-lg border border-amber-200 bg-white text-amber-800 focus:border-amber-500 outline-none">
             </div>
             <div>
               <label for="assign-requested-rooms" class="block text-[10px] font-black text-slate-600 uppercase tracking-wider mb-1">
@@ -101,19 +118,8 @@
           @endif
         </div>
 
-        <!-- Guest Type / Registration Type Selector (matching Check-In form) -->
-        @php
-          $curRegTypeId = (string)($d['registration_type_id'] ?? '');
-          $curRegTypeName = strtolower((string)($d['registration_type_name'] ?? ''));
-          $isCorporateInit = str_contains($curRegTypeName, 'corporate') || str_contains($curRegTypeName, 'company') || !empty($d['company_id']) || !empty($d['new_company_name']);
-          $isRegularInit = str_contains($curRegTypeName, 'regular');
-          $isPrivilegeInit = str_contains($curRegTypeName, 'privilege');
-          $isNewCompInit = !empty($d['new_company_name']) && empty($d['company_id']);
-          $gstCompNameInit = $d['company_name'] ?: ($d['new_company_name'] ?? '');
-          $gstNumInit = $d['company_gst'] ?: ($d['new_company_gstin'] ?? '');
-          $gstAddrInit = $d['company_address'] ?: ($d['new_company_address'] ?? '');
-          $hasGstInit = !empty($d['has_gst']) || !empty($gstCompNameInit) || !empty($gstNumInit) || !empty($gstAddrInit);
-        @endphp
+        <!-- Right 50%: Guest Type + Meal Plan -->
+        <div class="flex flex-col gap-3">
         <div class="bg-slate-50/90 border border-slate-200/90 rounded-xl p-3.5 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <label for="assign-reg-type-select" class="text-[11px] font-black text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
@@ -261,228 +267,114 @@
           </div>
         </div>
 
-        <!-- Primary Guest Details Card (Name, Phone, Email, City, Address) -->
-        <div class="bg-white border border-indigo-200/80 rounded-xl p-3.5 space-y-3" style="box-sizing: border-box;">
-          <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-100">
-            <span class="text-xs font-black text-indigo-900 uppercase tracking-wider flex items-center gap-1.5">
-              <i class="fa-solid fa-user text-indigo-600"></i> Primary Guest Details
-            </span>
-            <span class="text-[10px] font-bold text-slate-400">Editable</span>
-          </div>
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;">
-            <div style="min-width: 0;">
-              <label for="assign-guest-title" class="block text-[10px] font-black text-slate-500 uppercase tracking-wider mb-1">Title</label>
-              <select id="assign-guest-title" style="width: 100%; box-sizing: border-box;" class="w-full h-9 px-2.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-900 focus:border-indigo-500 outline-none">
-                <option value="">-- Title --</option>
-                @foreach($d['titles'] ?? [] as $ttl)
-                  <option value="{{ $ttl['id'] }}" {{ (string)($d['title_id'] ?? '') === (string)$ttl['id'] ? 'selected' : '' }}>{{ $ttl['name'] }}</option>
-                @endforeach
-              </select>
-            </div>
-            <div style="min-width: 0;">
-              <label for="assign-guest-name" class="block text-[10px] font-black text-slate-500 uppercase tracking-wider mb-1">Guest Full Name *</label>
-              <input type="text" id="assign-guest-name" value="{{ $d['guest_name'] ?? '' }}" placeholder="Guest Full Name" style="width: 100%; box-sizing: border-box;" class="w-full h-9 px-3 text-xs font-bold rounded-lg border border-slate-300 bg-white text-slate-900 focus:border-indigo-500 outline-none">
-            </div>
-            <div style="min-width: 0;">
-              <label for="assign-guest-mobile" class="block text-[10px] font-black text-slate-500 uppercase tracking-wider mb-1">Phone / Mobile</label>
-              <input type="text" id="assign-guest-mobile" value="{{ $d['mobile'] ?? '' }}" placeholder="10-digit mobile number" style="width: 100%; box-sizing: border-box;" class="w-full h-9 px-3 text-xs font-mono font-bold rounded-lg border border-slate-300 bg-white text-slate-900 focus:border-indigo-500 outline-none">
-            </div>
-          </div>
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
-            <div style="min-width: 0;">
-              <label for="assign-guest-email" class="block text-[10px] font-black text-slate-500 uppercase tracking-wider mb-1">Email ID</label>
-              <input type="email" id="assign-guest-email" value="{{ $d['email'] ?? '' }}" placeholder="guest@email.com" style="width: 100%; box-sizing: border-box;" class="w-full h-9 px-3 text-xs font-medium rounded-lg border border-slate-300 bg-white text-slate-900 focus:border-indigo-500 outline-none">
-            </div>
-            <div style="min-width: 0;">
-              <label for="assign-guest-city" class="block text-[10px] font-black text-slate-500 uppercase tracking-wider mb-1">City</label>
-              <input type="text" id="assign-guest-city" value="{{ $d['city'] ?? '' }}" placeholder="e.g. Kolkata" style="width: 100%; box-sizing: border-box;" class="w-full h-9 px-3 text-xs font-medium rounded-lg border border-slate-300 bg-white text-slate-900 focus:border-indigo-500 outline-none">
-            </div>
-            <div style="min-width: 0;">
-              <label for="assign-guest-address" class="block text-[10px] font-black text-slate-500 uppercase tracking-wider mb-1">Full Address</label>
-              <input type="text" id="assign-guest-address" value="{{ $d['guest_address'] ?? '' }}" placeholder="House No, Street, Landmark" style="width: 100%; box-sizing: border-box;" class="w-full h-9 px-3 text-xs font-medium rounded-lg border border-slate-300 bg-white text-slate-900 focus:border-indigo-500 outline-none">
-            </div>
-          </div>
+        <!-- Meal Plan Selection -->
+        <div class="bg-white border border-slate-200/80 rounded-xl p-3.5">
+          <label for="assign-plan-select" class="block text-[11px] font-black text-slate-600 uppercase tracking-wider mb-1.5 flex items-center justify-between">
+            <span><i class="fa-solid fa-utensils text-orange-500 mr-1"></i> Meal Plan</span>
+            <span id="assign-plan-rate-label" class="text-[10px] font-bold font-mono text-orange-700">+₹ 0 / night</span>
+          </label>
+          <select id="assign-plan-select" class="w-full h-10 px-3 text-xs font-bold rounded-xl border border-slate-300 bg-white text-slate-900 focus:border-orange-500 outline-none cursor-pointer" onchange="onAssignRateOrPlanChange()">
+            <option value="" data-price="0">None / Room Only (EP) - ₹ 0</option>
+            @foreach($d['plans'] ?? [] as $pl)
+              <option value="{{ $pl['id'] }}" data-price="{{ (float)$pl['price'] }}" {{ (string)($d['plan_id'] ?? '') === (string)$pl['id'] ? 'selected' : '' }}>
+                {{ $pl['plan_name'] }} (₹ {{ number_format(round((float)$pl['price'])) }}/night)
+              </option>
+            @endforeach
+          </select>
+        </div>
+        </div>
         </div>
 
-        <!-- Row 1: Room Category & Vacant Room -->
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px;">
-          <div>
-            <label for="assign-category-select" class="block text-[11px] font-black text-slate-600 uppercase tracking-wider mb-1.5">
-              Room Category
-            </label>
-            <select id="assign-category-select" class="w-full h-10 px-3 text-xs font-bold rounded-xl border border-slate-300 bg-white text-slate-900 focus:border-indigo-500 outline-none cursor-pointer" onchange="onAssignCategorySelectChange()">
-              <option value="">-- All Categories --</option>
-              @foreach($d['categories'] ?? [] as $cat)
-                <option value="{{ $cat['id'] }}" {{ (string)($d['current_category_id'] ?? '') === (string)$cat['id'] ? 'selected' : '' }}>{{ $cat['name'] }}</option>
-              @endforeach
-            </select>
-          </div>
-
-          <div>
-            <label for="assign-room-select" class="block text-[11px] font-black text-slate-600 uppercase tracking-wider mb-1.5">
-              Choose Vacant Room
-            </label>
-            <select id="assign-room-select" class="w-full h-10 px-3 text-xs font-bold rounded-xl border border-slate-300 bg-white text-slate-900 focus:border-indigo-500 outline-none cursor-pointer" onchange="onAssignRoomSelectChange()">
-              <option value="">-- Choose Vacant Room --</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Row 2: Per-Night Room Rent & Meal Plan -->
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px;">
-          <div>
-            <label for="assign-room-rate-input" class="block text-[11px] font-black text-slate-600 uppercase tracking-wider mb-1.5 flex items-center justify-between">
-              <span>Per-Night Room Rent (₹)</span>
-              <span class="text-[9.5px] text-emerald-700 font-bold bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">Editable</span>
-            </label>
-            <div style="position:relative;">
-              <span style="position:absolute; left:12px; top:50%; transform:translateY(-50%); font-size:12px; font-weight:700; color:#64748b; pointer-events:none;">₹</span>
-              <input type="number" id="assign-room-rate-input" step="1" min="0" value="{{ round((float)($d['current_room_rate'] ?? 0)) }}" style="padding-left:28px;" class="w-full h-10 pr-3 text-xs font-mono font-black rounded-xl border border-slate-300 bg-white text-slate-900 focus:border-emerald-500 outline-none" oninput="onAssignRateOrPlanChange()">
-            </div>
-          </div>
-
-          <div>
-            <label for="assign-plan-select" class="block text-[11px] font-black text-slate-600 uppercase tracking-wider mb-1.5 flex items-center justify-between">
-              <span>Meal Plan</span>
-              <span id="assign-plan-rate-label" class="text-[10px] font-bold font-mono text-orange-700">+₹ 0 / night</span>
-            </label>
-            <select id="assign-plan-select" class="w-full h-10 px-3 text-xs font-bold rounded-xl border border-slate-300 bg-white text-slate-900 focus:border-orange-500 outline-none cursor-pointer" onchange="onAssignRateOrPlanChange()">
-              <option value="" data-price="0">None / Room Only (EP) - ₹ 0</option>
-              @foreach($d['plans'] ?? [] as $pl)
-                <option value="{{ $pl['id'] }}" data-price="{{ (float)$pl['price'] }}" {{ (string)($d['plan_id'] ?? '') === (string)$pl['id'] ? 'selected' : '' }}>
-                  {{ $pl['plan_name'] }} (₹ {{ number_format(round((float)$pl['price'])) }}/night)
-                </option>
-              @endforeach
-            </select>
-          </div>
-        </div>
-
-        <!-- Multiple Additional Guests & Extra Rooms Entry (Enter multiple guests together, even 11+ guests / extra rooms) -->
-        <div class="bg-white border border-indigo-200/90 rounded-xl p-3.5 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
-            <div>
-              <h3 class="text-xs font-black text-indigo-900 uppercase tracking-wider m-0 flex items-center gap-1.5">
-                <i class="fa-solid fa-users-line text-indigo-600"></i> Additional Guests / Extra Rooms
-              </h3>
-              <p class="text-[10.5px] text-slate-500 m-0 mt-0.5">Add multiple guests together (same room or allot extra vacant rooms)</p>
-            </div>
-            <button type="button" onclick="addAssignExtraGuestRow()"
-                    class="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-extrabold cursor-pointer shadow-2xs transition-colors">
-              <i class="fa-solid fa-user-plus text-[10px]"></i> Add Another Guest
-            </button>
-          </div>
-          <div id="assign-extra-guests-list" class="space-y-2.5"></div>
-          <div id="assign-extra-guests-empty" class="text-[11px] text-slate-400 font-medium text-center py-2">
-            Only primary guest selected right now. Click <strong>"Add Another Guest"</strong> to add more guests or extra rooms at once.
-          </div>
-        </div>
-
-        <!-- Privilege Card Section (matches Check-In form: Make Privilege vs Has Privilege Card) -->
-        <div class="bg-emerald-50/60 border border-emerald-200 rounded-xl p-3.5 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <label class="inline-flex items-center gap-2 text-xs font-extrabold text-emerald-900 cursor-pointer">
-              <input type="checkbox" id="assign-has-privilege" class="w-4 h-4 accent-emerald-600 cursor-pointer" {{ ($hasPriv || $isPrivilegeInit) ? 'checked' : '' }} onchange="toggleAssignPrivilegeBox()">
-              <span id="assign-priv-title"><i class="fa-solid fa-crown text-amber-500 mr-1"></i> {{ ($hasPriv || $isPrivilegeInit) ? 'Has Privilege Card (Room & Food Discount)' : 'Make Privilege' }}</span>
-            </label>
-            <span id="assign-priv-badge" class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded uppercase">{{ ($hasPriv || $isPrivilegeInit) ? 'Privilege Member' : 'New Membership' }}</span>
-          </div>
-
-          <div id="assign-privilege-box" class="{{ ($hasPriv || $isPrivilegeInit) ? '' : 'hidden' }} space-y-2.5 pt-2 border-t border-emerald-200/70">
-            <div>
-              <label id="assign-priv-card-label" class="block text-[10px] font-bold text-emerald-800 uppercase mb-1">
-                {!! ($hasPriv || $isPrivilegeInit) ? 'Privilege Card Number <span class="text-rose-500">*</span>' : 'Privilege Card Number <span class="text-slate-400 font-normal">(Auto if blank)</span>' !!}
-              </label>
-              <div class="flex items-center gap-2">
-                <input type="text" id="assign-priv-no" value="{{ $d['privilege_card_no'] ?? '' }}" placeholder="{{ ($hasPriv || $isPrivilegeInit) ? 'e.g. PRV-1001' : 'AUTO-GENERATED (E.G. PRV-1001) OR ENTER CUSTOM' }}" class="flex-1 h-9 px-3 text-xs font-mono font-bold rounded-lg border border-emerald-300 bg-white focus:outline-none focus:border-emerald-600">
-                <button type="button" id="assign-priv-lookup-btn" onclick="lookupAssignPrivilege()" class="{{ ($hasPriv || $isPrivilegeInit) ? 'inline-flex' : 'hidden' }} items-center h-9 px-3.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer shrink-0">
-                  <i class="fa-solid fa-magnifying-glass mr-1"></i> Lookup
+        <!-- Excel-Style Multi-Guest & Room Allocation Table (Same as Check-In / Arrival Form) -->
+        <style>
+          .assign-guest-excel-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+          .assign-guest-excel-table thead th {
+            background: #eef4ff; color: #0f172a; font-weight: 800; font-size: 11px;
+            padding: 8px 8px; border: 1px solid #cbd5e1; text-align: left; white-space: nowrap;
+          }
+          .assign-guest-excel-table tbody td {
+            padding: 6px 6px; border: 1px solid #e2e8f0; vertical-align: middle; background: #ffffff;
+          }
+          .assign-guest-excel-table .pms-input-field { height: 34px; font-size: 12px; }
+        </style>
+        <div class="bg-white border border-slate-200 rounded-xl shadow-2xs overflow-hidden">
+          <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-xs font-black text-slate-900 uppercase tracking-wider m-0 flex items-center gap-2">
+              <i class="fa-solid fa-users text-indigo-600"></i> Guest Details &amp; Room Allocation
+            </h3>
+            <div class="flex items-center gap-2 flex-wrap">
+              <div class="inline-flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg p-1">
+                <input type="number" id="assign-universal-tariff-input" min="0" step="any" placeholder="Room Tariff (₹)"
+                       class="w-32 h-7 px-2 text-xs font-mono font-bold text-emerald-700 bg-slate-50 border border-slate-200 rounded focus:outline-none focus:border-emerald-500">
+                <button type="button" id="btn-assign-universal-tariff" onclick="applyAssignUniversalTariff()"
+                        class="px-2.5 h-7 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold inline-flex items-center gap-1 cursor-pointer transition-colors border-0">
+                  <i class="fa-solid fa-indian-rupee-sign text-[10px]"></i> Universal Tariff
                 </button>
               </div>
+              <button type="button" id="btn-assign-add-guest" onclick="addAssignGuestRow()"
+                      class="px-3 py-1.5 rounded-lg bg-amber-300 hover:bg-amber-400 border border-amber-500 text-slate-900 text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-45 disabled:cursor-not-allowed">
+                <i class="fa-solid fa-user-plus text-[11px]"></i> Add Guest
+              </button>
             </div>
+          </div>
 
-            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px;">
-              <div>
-                <label class="block text-[10px] font-bold text-emerald-800 uppercase mb-1">Room Discount</label>
-                <div class="flex items-center gap-1.5">
-                  <select id="assign-priv-room-type" class="h-9 px-2 text-xs font-bold rounded-lg border border-emerald-300 bg-white" onchange="syncPrivilegeRoomDiscount()">
-                    <option value="percentage" {{ ($d['privilege_room_discount_type'] ?? 'percentage') === 'percentage' ? 'selected' : '' }}>%</option>
-                    <option value="amount" {{ ($d['privilege_room_discount_type'] ?? '') === 'amount' ? 'selected' : '' }}>₹</option>
-                  </select>
-                  <input type="number" id="assign-priv-room-val" min="0" step="any" value="{{ $d['privilege_room_discount_value'] ?? 0 }}" class="w-full h-9 px-2.5 text-xs font-mono font-bold rounded-lg border border-emerald-300 bg-white" oninput="syncPrivilegeRoomDiscount()">
-                </div>
-              </div>
-              <div>
-                <label class="block text-[10px] font-bold text-emerald-800 uppercase mb-1">Food Discount</label>
-                <div class="flex items-center gap-1.5">
-                  <select id="assign-priv-food-type" class="h-9 px-2 text-xs font-bold rounded-lg border border-emerald-300 bg-white" onchange="calculateAssignBilling()">
-                    <option value="percentage" {{ ($d['privilege_food_discount_type'] ?? 'percentage') === 'percentage' ? 'selected' : '' }}>%</option>
-                    <option value="amount" {{ ($d['privilege_food_discount_type'] ?? '') === 'amount' ? 'selected' : '' }}>₹</option>
-                  </select>
-                  <input type="number" id="assign-priv-food-val" min="0" step="any" value="{{ $d['privilege_food_discount_value'] ?? 0 }}" class="w-full h-9 px-2.5 text-xs font-mono font-bold rounded-lg border border-emerald-300 bg-white" oninput="calculateAssignBilling()">
-                </div>
-              </div>
-            </div>
+          <div class="overflow-x-auto">
+            <table id="assign-guests-table" class="assign-guest-excel-table">
+              <thead>
+                <tr>
+                  <th class="text-center w-10">SL</th>
+                  <th class="min-w-[195px]">Name <span class="text-rose-600">*</span></th>
+                  <th class="min-w-[120px]">Mobile</th>
+                  <th class="min-w-[140px]">Email</th>
+                  <th class="min-w-[140px]">Address</th>
+                  <th class="min-w-[115px]">Nationality</th>
+                  <th class="min-w-[100px]">City</th>
+                  <th class="min-w-[180px]">Make / Has Priv.</th>
+                  <th class="min-w-[160px]">Has GST</th>
+                  <th class="min-w-[170px]">Room Category / Floor</th>
+                  <th class="min-w-[170px]">Room No.</th>
+                  <th class="min-w-[110px]">Tariff (₹)</th>
+                  <th class="min-w-[135px]">ID Type</th>
+                  <th class="min-w-[125px]">Card Number</th>
+                  <th class="text-center w-14">Action</th>
+                </tr>
+              </thead>
+              <tbody id="assign-guests-container"></tbody>
+            </table>
           </div>
         </div>
 
-        <!-- Guest Identity / ID Proof Section -->
-        @php
-          $hasGuestId = !empty($d['id_card_number']);
-        @endphp
-        <div class="bg-indigo-50/50 border border-indigo-200 rounded-xl p-3.5 space-y-2.5">
+        <!-- BOTTOM 50% / 50% GRID: Discounts/GST/Advance/Services (Left 50%) + Billing Summary & Actions (Right 50%) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+        <div class="space-y-4">
+        <!-- Privilege Club Discount Override (for Room & Food Discount calculation) -->
+        <div id="assign-privilege-box" class="{{ ($hasPriv || $isPrivilegeInit) ? '' : 'hidden' }} bg-emerald-50/60 border border-emerald-200 rounded-xl p-3.5 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-extrabold text-indigo-950 inline-flex items-center gap-1.5">
-              <i class="fa-solid fa-id-card text-indigo-600"></i> Guest Identity / ID Proof
+            <span class="text-xs font-extrabold text-emerald-900 inline-flex items-center gap-1.5">
+              <i class="fa-solid fa-crown text-amber-500"></i> Privilege Club Discount Applied
             </span>
-            @if($hasGuestId)
-              <span class="text-[10px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
-                <i class="fa-solid fa-circle-check mr-1"></i> ID On File{{ !empty($d['id_card_type_name']) ? ': ' . $d['id_card_type_name'] : '' }}
-              </span>
-            @else
-              <span class="text-[10px] font-extrabold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
-                <i class="fa-solid fa-triangle-exclamation mr-1"></i> Not Provided (Add Below)
-              </span>
-            @endif
+            <span id="assign-priv-card-badge" class="text-[10px] font-mono font-bold text-emerald-800 bg-white border border-emerald-200 px-2 py-0.5 rounded">{{ $d['privilege_card_no'] ?: 'Privilege' }}</span>
           </div>
-
-          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:10px;">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
-              <label for="assign-id-card-type" class="block text-[10px] font-bold text-indigo-900 uppercase mb-1">ID Card Type</label>
-              <select id="assign-id-card-type" class="w-full h-9 px-2.5 text-xs font-bold rounded-lg border border-indigo-200 bg-white text-slate-900 focus:border-indigo-500 outline-none cursor-pointer">
-                <option value="">-- Select ID Type --</option>
-                @foreach(($d['id_card_types'] ?? []) as $idType)
-                  <option value="{{ $idType['id'] }}" {{ (string)($d['id_card_type_id'] ?? '') === (string)$idType['id'] ? 'selected' : '' }}>{{ $idType['name'] }}</option>
-                @endforeach
-              </select>
+              <label class="block text-[10px] font-bold text-emerald-800 uppercase mb-1">Room Discount</label>
+              <div class="flex items-center gap-1.5">
+                <select id="assign-priv-room-type" class="h-9 px-2 text-xs font-bold rounded-lg border border-emerald-300 bg-white" onchange="syncPrivilegeRoomDiscount()">
+                  <option value="percentage" {{ ($d['privilege_room_discount_type'] ?? 'percentage') === 'percentage' ? 'selected' : '' }}>%</option>
+                  <option value="amount" {{ ($d['privilege_room_discount_type'] ?? '') === 'amount' ? 'selected' : '' }}>₹</option>
+                </select>
+                <input type="number" id="assign-priv-room-val" min="0" step="any" value="{{ $d['privilege_room_discount_value'] ?? 0 }}" class="w-full h-9 px-2.5 text-xs font-mono font-bold rounded-lg border border-emerald-300 bg-white" oninput="syncPrivilegeRoomDiscount()">
+              </div>
             </div>
             <div>
-              <label for="assign-id-card-number" class="block text-[10px] font-bold text-indigo-900 uppercase mb-1">ID Card Number</label>
-              <input type="text" id="assign-id-card-number" value="{{ $d['id_card_number'] ?? '' }}" placeholder="Enter ID Number (e.g. Aadhaar / Passport)..." class="w-full h-9 px-3 text-xs font-mono font-bold rounded-lg border border-indigo-200 bg-white text-slate-900 focus:border-indigo-500 outline-none">
-            </div>
-          </div>
-        </div>
-
-        <!-- GST / Business Details & Tax Mode (always visible & auto-filled when data exists) -->
-        <div id="assign-gst-section" class="bg-white border border-slate-200 rounded-xl p-3.5 space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <label class="inline-flex items-center gap-2 text-xs font-extrabold text-slate-800 cursor-pointer">
-              <input type="checkbox" id="assign-has-gst" class="w-4 h-4 accent-indigo-600 cursor-pointer" {{ $hasGstInit ? 'checked' : '' }} onchange="document.getElementById('assign-gst-fields').classList.toggle('hidden', !this.checked)">
-              <span>Has GST / Business Details</span>
-            </label>
-            <span class="px-2 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-[9.5px] font-extrabold uppercase">GST INVOICE</span>
-          </div>
-          <div id="assign-gst-fields" class="{{ $hasGstInit ? '' : 'hidden' }} grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-slate-100">
-            <div>
-              <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Company / Entity Name <span class="text-rose-500">*</span></label>
-              <input type="text" id="assign-gst-company-name" value="{{ $gstCompNameInit }}" placeholder="e.g. ABC Enterprises" class="w-full h-9 px-3 text-xs rounded-lg border border-slate-300 bg-white">
-            </div>
-            <div>
-              <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Company GSTIN <span class="text-rose-500">*</span></label>
-              <input type="text" id="assign-gst-number" value="{{ $gstNumInit }}" placeholder="E.G. 19ABCDE1234F1Z5" class="w-full h-9 px-3 text-xs font-mono uppercase rounded-lg border border-slate-300 bg-white">
-            </div>
-            <div class="sm:col-span-2">
-              <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Company / Billing Address</label>
-              <input type="text" id="assign-gst-address" value="{{ $gstAddrInit }}" placeholder="Full registered company address" class="w-full h-9 px-3 text-xs rounded-lg border border-slate-300 bg-white">
+              <label class="block text-[10px] font-bold text-emerald-800 uppercase mb-1">Food Discount</label>
+              <div class="flex items-center gap-1.5">
+                <select id="assign-priv-food-type" class="h-9 px-2 text-xs font-bold rounded-lg border border-emerald-300 bg-white" onchange="calculateAssignBilling()">
+                  <option value="percentage" {{ ($d['privilege_food_discount_type'] ?? 'percentage') === 'percentage' ? 'selected' : '' }}>%</option>
+                  <option value="amount" {{ ($d['privilege_food_discount_type'] ?? '') === 'amount' ? 'selected' : '' }}>₹</option>
+                </select>
+                <input type="number" id="assign-priv-food-val" min="0" step="any" value="{{ $d['privilege_food_discount_value'] ?? 0 }}" class="w-full h-9 px-2.5 text-xs font-mono font-bold rounded-lg border border-emerald-300 bg-white" oninput="calculateAssignBilling()">
+              </div>
             </div>
           </div>
         </div>
@@ -560,10 +452,10 @@
           </select>
           <div id="assign-extra-services-list" class="space-y-1.5 hidden"></div>
         </div>
-      </div>
+        </div>
 
-      <!-- RIGHT COLUMN: Billing Breakdown & Actions -->
-      <div class="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-xs space-y-4">
+      <!-- RIGHT 50% COLUMN: Billing Breakdown & Actions -->
+      <div class="bg-slate-50/70 border border-slate-200/80 rounded-xl p-4 space-y-4">
         <div class="pb-3 border-b border-slate-100 flex items-center justify-between">
           <h2 class="text-xs font-black text-indigo-900 uppercase tracking-wider m-0 flex items-center gap-2">
             <i class="fa-solid fa-receipt text-indigo-600"></i> Arrival Billing &amp; Tax Breakdown
@@ -643,6 +535,7 @@
           </button>
         </div>
       </div>
+      </div>
 
     </div>
   </div>
@@ -703,82 +596,464 @@
     calculateAssignBilling();
   }
 
-  function renderAssignRoomOptions(categoryId = '') {
-    const roomSelect = document.getElementById('assign-room-select');
-    const countBadge = document.getElementById('assign-room-count-badge');
-    if (!roomSelect || !currentAssignData) return;
+  function escAssignHtml(str) {
+    return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+  }
 
-    roomSelect.innerHTML = '<option value="">-- Choose Vacant Room --</option>';
-    const prevSelectedVal = roomSelect.dataset.pendingVal || (currentAssignData.current_room_id ? String(currentAssignData.current_room_id) : '');
-    let rooms = (currentAssignData.available_rooms || []).slice();
-    if (categoryId) {
-      rooms = rooms.filter(r => String(r.category_id) === String(categoryId));
-    }
+  function buildAssignOptionsHtml(items, valueKey, labelKey, selectedVal, placeholder) {
+    let html = placeholder ? `<option value="">${escAssignHtml(placeholder)}</option>` : '';
+    (items || []).forEach(it => {
+      const v = String(it[valueKey] ?? '');
+      const sel = (selectedVal !== null && selectedVal !== undefined && String(selectedVal) === v) ? ' selected' : '';
+      html += `<option value="${escAssignHtml(v)}"${sel}>${escAssignHtml(it[labelKey] ?? '')}</option>`;
+    });
+    return html;
+  }
 
-    if (currentAssignData.current_room_id && (!categoryId || String(currentAssignData.current_category_id) === String(categoryId))) {
-      const exists = rooms.some(r => String(r.id) === String(currentAssignData.current_room_id));
-      if (!exists && currentAssignData.current_room_number) {
-        const curOpt = document.createElement('option');
-        curOpt.value = currentAssignData.current_room_id;
-        curOpt.dataset.rate = currentAssignData.current_room_rate;
-        curOpt.dataset.categoryId = currentAssignData.current_category_id;
-        curOpt.textContent = `Room #${currentAssignData.current_room_number} (Assigned) • ₹ ${Math.round(Number(currentAssignData.current_room_rate || 0)).toLocaleString('en-IN')}/night`;
-        roomSelect.appendChild(curOpt);
+  function buildAssignFloorSelectHtml(catId, selectedFloorId) {
+    const rooms = currentAssignData?.available_rooms || [];
+    let floors = (currentAssignData?.floors || []).slice();
+    if (catId) {
+      const validFloorIds = new Set(
+        rooms.filter(r => String(r.category_id) === String(catId) && r.floor_id).map(r => String(r.floor_id))
+      );
+      if (validFloorIds.size > 0) {
+        floors = floors.filter(f => validFloorIds.has(String(f.id)));
       }
     }
+    let html = '<option value="">Floor</option>';
+    floors.forEach(f => {
+      const sel = (selectedFloorId !== null && selectedFloorId !== undefined && String(selectedFloorId) === String(f.id)) ? ' selected' : '';
+      html += `<option value="${escAssignHtml(f.id)}"${sel}>Floor ${escAssignHtml(f.floor ?? '')}</option>`;
+    });
+    return html;
+  }
 
-    if (rooms.length > 0) {
-      rooms.forEach(r => {
-        const opt = document.createElement('option');
-        opt.value = r.id;
-        opt.dataset.rate = r.rate;
-        opt.dataset.categoryId = r.category_id;
-        opt.textContent = `Room #${r.room_number} • Floor ${r.floor} • ${r.category} (₹ ${Math.round(Number(r.rate)).toLocaleString('en-IN')}/night)`;
-        roomSelect.appendChild(opt);
+  function buildAssignRoomSelectHtml(catId, floorId, selectedRoomId, rowBookingRoomData = null) {
+    let rooms = (currentAssignData?.available_rooms || []).slice();
+    if (rowBookingRoomData && rowBookingRoomData.room_id && !rooms.some(r => String(r.id) === String(rowBookingRoomData.room_id))) {
+      rooms.unshift({
+        id: rowBookingRoomData.room_id,
+        room_number: rowBookingRoomData.room_number || ('#' + rowBookingRoomData.room_id),
+        category_id: rowBookingRoomData.category_id,
+        category: rowBookingRoomData.category || 'Room',
+        floor_id: rowBookingRoomData.floor_id,
+        floor: rowBookingRoomData.floor || '1',
+        rate: rowBookingRoomData.room_rate || 0,
       });
-      if (countBadge) countBadge.textContent = `${rooms.length} Rooms Available`;
-    } else {
-      roomSelect.innerHTML = '<option value="">No vacant rooms available</option>';
-      if (countBadge) countBadge.textContent = '0 Available';
     }
-
-    if (prevSelectedVal && Array.from(roomSelect.options).some(o => String(o.value) === prevSelectedVal)) {
-      roomSelect.value = prevSelectedVal;
-    }
-    delete roomSelect.dataset.pendingVal;
+    const filtered = rooms.filter(r => {
+      if (catId && String(r.category_id) !== String(catId)) return false;
+      if (floorId && String(r.floor_id) !== String(floorId)) return false;
+      return true;
+    });
+    const listToShow = filtered.length > 0 ? filtered : (catId || floorId ? [] : rooms);
+    let html = '<option value="">-- Select Room --</option>';
+    listToShow.forEach(r => {
+      const sel = (selectedRoomId && String(r.id) === String(selectedRoomId)) ? ' selected' : '';
+      html += `<option value="${r.id}" data-rate="${Math.round(Number(r.rate || 0))}" data-category-id="${r.category_id || ''}" data-floor-id="${r.floor_id || ''}"${sel}>Room #${escAssignHtml(r.room_number)} • Fl ${escAssignHtml(r.floor)} • ${escAssignHtml(r.category)} (₹${Math.round(Number(r.rate || 0))})</option>`;
+    });
+    return html;
   }
 
-  function onAssignCategorySelectChange() {
-    const catId = document.getElementById('assign-category-select')?.value || '';
-    renderAssignRoomOptions(catId);
-    const roomSelect = document.getElementById('assign-room-select');
-    if (roomSelect && roomSelect.value) {
-      onAssignRoomSelectChange();
-    } else {
-      const rateInput = document.getElementById('assign-room-rate-input');
-      if (rateInput && !(Number(currentAssignData.current_room_rate) > 0)) {
-        const firstRoom = (currentAssignData.available_rooms || []).find(r => !catId || String(r.category_id) === String(catId));
-        if (firstRoom) rateInput.value = Math.round(firstRoom.rate);
+  function updateAssignAvailableCountBadge() {
+    const countBadge = document.getElementById('assign-room-count-badge');
+    const avail = (currentAssignData?.available_rooms || []).length;
+    if (countBadge) countBadge.textContent = `${avail} Rooms Available`;
+  }
+
+  function createAssignGuestRowElement(guestData = {}, index = 0) {
+    const tr = document.createElement('tr');
+    tr.className = 'assign-guest-row hover:bg-slate-50/70';
+    tr.dataset.bookingId = guestData.booking_id ? String(guestData.booking_id) : '';
+    tr.dataset.guestId = guestData.guest_id ? String(guestData.guest_id) : '';
+
+    const isPrimary = index === 0;
+    const isSameRoom = !isPrimary && !!guestData.same_room;
+    const hasPriv = !!guestData.has_privilege_card || !!guestData.privilege_card_no;
+    const hasGst = !!guestData.has_gst || !!guestData.company_name || !!guestData.company_gst;
+
+    const titleOpts = buildAssignOptionsHtml(currentAssignData?.titles, 'id', 'name', guestData.title_id || '', 'Title');
+    const natOpts = buildAssignOptionsHtml(currentAssignData?.nationalities, 'id', 'name', guestData.nationality_id || (currentAssignData?.nationalities?.[0]?.id || ''), 'Nationality');
+    const catOpts = buildAssignOptionsHtml(currentAssignData?.categories, 'id', 'name', guestData.category_id || '', 'Category');
+    const floorOpts = buildAssignFloorSelectHtml(guestData.category_id || '', guestData.floor_id || '');
+    const idTypeOpts = buildAssignOptionsHtml(currentAssignData?.id_card_types, 'id', 'name', guestData.id_card_type_id || '', 'ID Type');
+    const roomOpts = buildAssignRoomSelectHtml(guestData.category_id || '', guestData.floor_id || '', guestData.room_id || '', guestData.room_id ? {
+      room_id: guestData.room_id,
+      room_number: currentAssignData?.current_room_number,
+      category_id: guestData.category_id,
+      floor_id: guestData.floor_id,
+      room_rate: guestData.room_rate,
+    } : null);
+
+    tr.innerHTML = `
+      <td class="assign-sl-cell text-center font-mono font-bold text-slate-700">${index + 1}</td>
+      <td>
+        <div class="flex gap-1 items-center">
+          <select class="assign-g-title pms-input-field w-16 shrink-0 px-1.5 rounded-lg border border-slate-300 bg-white font-semibold">${titleOpts}</select>
+          <input type="text" class="assign-g-name pms-input-field w-full min-w-[120px] px-2.5 rounded-lg border border-slate-300 bg-white font-bold" placeholder="Guest Name" value="${escAssignHtml(guestData.guest_name || '')}">
+        </div>
+      </td>
+      <td><input type="text" class="assign-g-mobile pms-input-field w-full px-2 rounded-lg border border-slate-300 bg-white font-mono" placeholder="+91 9876543210" value="${escAssignHtml(guestData.mobile || '')}"></td>
+      <td><input type="email" class="assign-g-email pms-input-field w-full px-2 rounded-lg border border-slate-300 bg-white" placeholder="guest@email.com" value="${escAssignHtml(guestData.email || '')}"></td>
+      <td><input type="text" class="assign-g-address pms-input-field w-full px-2 rounded-lg border border-slate-300 bg-white" placeholder="Address" value="${escAssignHtml(guestData.guest_address || '')}"></td>
+      <td><select class="assign-g-nationality pms-input-field w-full px-2 rounded-lg border border-slate-300 bg-white font-semibold">${natOpts}</select></td>
+      <td><input type="text" class="assign-g-city pms-input-field w-full px-2 rounded-lg border border-slate-300 bg-white" placeholder="City" value="${escAssignHtml(guestData.city || '')}"></td>
+      <td>
+        <div class="space-y-1">
+          <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 cursor-pointer whitespace-nowrap">
+            <input type="checkbox" class="assign-g-priv-chk accent-emerald-600" ${hasPriv ? 'checked' : ''} onchange="toggleAssignRowPrivilege(this)">
+            <span>${hasPriv ? 'Has Priv.' : 'Make Privilege'}</span>
+          </label>
+          <div class="assign-g-priv-box ${hasPriv ? 'flex' : 'hidden'} items-center gap-1">
+            <input type="text" class="assign-g-priv-no pms-input-field w-28 px-2 rounded-lg border border-emerald-300 bg-white font-mono text-[11px]" placeholder="PRV-..." value="${escAssignHtml(guestData.privilege_card_no || '')}">
+            <button type="button" onclick="lookupAssignRowPrivilege(this)" class="h-8 px-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-bold border-0 cursor-pointer shrink-0">Go</button>
+          </div>
+          <div class="assign-g-priv-msg text-[10px] font-bold hidden"></div>
+        </div>
+      </td>
+      <td>
+        <div class="space-y-1">
+          <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-indigo-700 cursor-pointer whitespace-nowrap">
+            <input type="checkbox" class="assign-g-gst-chk accent-indigo-600" ${hasGst ? 'checked' : ''} onchange="toggleAssignRowGst(this)">
+            <span>GST</span>
+          </label>
+          <div class="assign-g-gst-box ${hasGst ? 'space-y-1' : 'hidden'}">
+            <input type="text" class="assign-g-gstin pms-input-field w-full px-2 rounded-lg border border-slate-300 bg-white font-mono uppercase text-[11px]" placeholder="GSTIN" value="${escAssignHtml(guestData.company_gst || '')}">
+            <input type="text" class="assign-g-comp-name pms-input-field w-full px-2 rounded-lg border border-slate-300 bg-white text-[11px]" placeholder="Company Name" value="${escAssignHtml(guestData.company_name || '')}">
+            <input type="text" class="assign-g-comp-addr pms-input-field w-full px-2 rounded-lg border border-slate-300 bg-white text-[11px]" placeholder="Company Address" value="${escAssignHtml(guestData.company_address || '')}">
+          </div>
+        </div>
+      </td>
+      <td>
+        <div class="space-y-1">
+          <select class="assign-g-cat pms-input-field w-full px-2 rounded-lg border border-slate-300 bg-white font-semibold" onchange="onAssignRowCatFloorChange(this)">${catOpts}</select>
+          <select class="assign-g-floor pms-input-field w-full px-2 rounded-lg border border-slate-300 bg-white font-semibold" onchange="onAssignRowCatFloorChange(this)">${floorOpts}</select>
+          <label class="assign-same-room-wrap ${isPrimary ? 'hidden' : 'inline-flex'} items-center gap-1 text-[10.5px] font-bold text-indigo-700 cursor-pointer">
+            <input type="checkbox" class="assign-g-same-room accent-indigo-600" ${isSameRoom ? 'checked' : ''} onchange="toggleAssignRowSameRoom(this)">
+            <span>Same Room</span>
+          </label>
+        </div>
+      </td>
+      <td>
+        <select class="assign-g-room pms-input-field w-full px-2 rounded-lg border border-slate-300 bg-white font-bold" onchange="onAssignRowRoomChange(this)">${roomOpts}</select>
+      </td>
+      <td>
+        <input type="number" class="assign-rate-inp pms-input-field w-full px-2 rounded-lg border border-slate-300 bg-white font-mono font-bold text-emerald-700" min="0" step="1" placeholder="0" value="${guestData.room_rate ? Math.round(Number(guestData.room_rate)) : 0}" oninput="calculateAssignBilling()">
+      </td>
+      <td><select class="assign-g-id-type pms-input-field w-full px-2 rounded-lg border border-slate-300 bg-white font-semibold">${idTypeOpts}</select></td>
+      <td><input type="text" class="assign-g-id-num pms-input-field w-full px-2 rounded-lg border border-slate-300 bg-white font-mono" placeholder="Card #" value="${escAssignHtml(guestData.id_card_number || '')}"></td>
+      <td class="assign-action-cell text-center">
+        ${isPrimary ? '<span class="text-slate-300 text-xs">-</span>' : '<button type="button" onclick="removeAssignGuestRow(this)" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 text-[10px] font-bold cursor-pointer" title="Remove Guest"><i class="fa-solid fa-trash"></i></button>'}
+      </td>
+    `;
+
+    if (isSameRoom) {
+      applySameRoomLockToRow(tr, true);
+    }
+    return tr;
+  }
+
+  function applySameRoomLockToRow(row, locked) {
+    const catSel = row.querySelector('.assign-g-cat');
+    const flSel = row.querySelector('.assign-g-floor');
+    const rmSel = row.querySelector('.assign-g-room');
+    const rateInp = row.querySelector('.assign-rate-inp');
+    if (locked) {
+      const primaryRoom = document.querySelector('#assign-guests-container .assign-guest-row .assign-g-room')?.value || '';
+      if (rmSel && primaryRoom) rmSel.value = primaryRoom;
+      if (rateInp) rateInp.value = '0';
+    }
+    [catSel, flSel, rmSel, rateInp].forEach(el => {
+      if (el) el.disabled = locked;
+    });
+  }
+
+  function toggleAssignRowSameRoom(chk) {
+    const row = chk.closest('.assign-guest-row');
+    if (!row) return;
+    applySameRoomLockToRow(row, chk.checked);
+    calculateAssignBilling();
+  }
+
+  function toggleAssignRowPrivilege(chk) {
+    const row = chk.closest('.assign-guest-row');
+    if (!row) return;
+    const box = row.querySelector('.assign-g-priv-box');
+    if (box) {
+      box.classList.toggle('hidden', !chk.checked);
+      box.classList.toggle('flex', chk.checked);
+    }
+  }
+
+  function toggleAssignRowGst(chk) {
+    const row = chk.closest('.assign-guest-row');
+    if (!row) return;
+    const box = row.querySelector('.assign-g-gst-box');
+    if (box) {
+      box.classList.toggle('hidden', !chk.checked);
+    }
+  }
+
+  async function lookupAssignRowPrivilege(btn) {
+    const row = btn.closest('.assign-guest-row');
+    if (!row) return;
+    const code = row.querySelector('.assign-g-priv-no')?.value?.trim() || '';
+    const mobile = row.querySelector('.assign-g-mobile')?.value?.trim() || '';
+    const msgEl = row.querySelector('.assign-g-priv-msg');
+    if (!code && !mobile) {
+      Swal.fire({ icon: 'warning', title: 'Card # Required', text: 'Please enter Privilege Card number or mobile.' });
+      return;
+    }
+    try {
+      const res = await fetch(`{{ route('frontoffice.reserve.lookup-privilege', [], false) }}?code=${encodeURIComponent(code)}&mobile=${encodeURIComponent(mobile)}`, {
+        headers: { 'Accept': 'application/json' }
+      });
+      const data = await res.json();
+      const m = data.data || data.member;
+      if (data.success && m) {
+        if (row.querySelector('.assign-g-priv-no')) row.querySelector('.assign-g-priv-no').value = m.privilege_number || code;
+        const nameInp = row.querySelector('.assign-g-name');
+        if (nameInp && !nameInp.value.trim() && m.guest_name) nameInp.value = m.guest_name;
+        const mobInp = row.querySelector('.assign-g-mobile');
+        if (mobInp && !mobInp.value.trim() && m.guest_phone) mobInp.value = m.guest_phone;
+
+        document.getElementById('assign-privilege-box')?.classList.remove('hidden');
+        const badge = document.getElementById('assign-priv-card-badge');
+        if (badge) badge.textContent = m.privilege_number || code;
+        document.getElementById('assign-priv-room-type').value = m.room_discount_type || 'percentage';
+        document.getElementById('assign-priv-room-val').value = m.room_discount_value || 0;
+        document.getElementById('assign-priv-food-type').value = m.food_discount_type || 'percentage';
+        document.getElementById('assign-priv-food-val').value = m.food_discount_value || 0;
+
+        const rType = m.room_discount_type || 'percentage';
+        const rVal = parseFloat(m.room_discount_value || 0);
+        if (rVal > 0) {
+          document.getElementById('assign-disc-mode').value = rType === 'amount' ? 'amt' : 'pct';
+          document.getElementById('assign-discount-input').value = rVal;
+        }
+        if (msgEl) {
+          msgEl.className = 'assign-g-priv-msg text-[10px] font-bold text-emerald-700 block';
+          msgEl.textContent = `Applied: Room ${rVal}${rType === 'percentage' ? '%' : '₹'}`;
+        }
+        calculateAssignBilling();
+        Swal.fire({ icon: 'success', title: 'Privilege Card Applied!', text: `Card ${m.privilege_number} verified & applied.`, timer: 1400, showConfirmButton: false });
+      } else {
+        if (msgEl) {
+          msgEl.className = 'assign-g-priv-msg text-[10px] font-bold text-rose-600 block';
+          msgEl.textContent = data.message || 'Not found';
+        }
+        Swal.fire({ icon: 'info', title: 'Not Found', text: data.message || 'Privilege card not found or inactive.' });
       }
-      calculateAssignBilling();
+    } catch (e) {
+      Swal.fire({ icon: 'error', title: 'Error', text: 'Could not verify privilege card.' });
     }
   }
 
-  function onAssignRoomSelectChange() {
-    const roomSelect = document.getElementById('assign-room-select');
-    const opt = roomSelect?.options[roomSelect.selectedIndex];
+  function onAssignRowCatFloorChange(el) {
+    const row = el.closest('.assign-guest-row');
+    if (!row) return;
+    const catSel = row.querySelector('.assign-g-cat');
+    const flSel = row.querySelector('.assign-g-floor');
+    const rmSel = row.querySelector('.assign-g-room');
+    const catId = catSel?.value || '';
+    if (el.classList.contains('assign-g-cat') && flSel) {
+      const prevFl = flSel.value;
+      flSel.innerHTML = buildAssignFloorSelectHtml(catId, prevFl);
+    }
+    const flId = flSel?.value || '';
+    if (!rmSel) return;
+    const prevVal = rmSel.value;
+    rmSel.innerHTML = buildAssignRoomSelectHtml(catId, flId, prevVal);
+    calculateAssignBilling();
+  }
+
+  function onAssignRowRoomChange(sel) {
+    const row = sel.closest('.assign-guest-row');
+    if (!row) return;
+    const opt = sel.options[sel.selectedIndex];
+    const rateInp = row.querySelector('.assign-rate-inp');
+    if (opt && opt.value && opt.dataset.rate && rateInp && (!(Number(rateInp.value) > 0))) {
+      rateInp.value = Math.round(Number(opt.dataset.rate));
+    }
     if (opt && opt.value) {
-      const rateInput = document.getElementById('assign-room-rate-input');
-      if (rateInput && opt.dataset.rate && rateInput.dataset.pickedFromHistory !== '1' && !(Number(currentAssignData.current_room_rate) > 0) && !(Number(rateInput.value) > 0)) {
-        rateInput.value = Math.round(opt.dataset.rate);
+      const catSel = row.querySelector('.assign-g-cat');
+      const flSel = row.querySelector('.assign-g-floor');
+      if (catSel && opt.dataset.categoryId && !catSel.value) catSel.value = opt.dataset.categoryId;
+      if (flSel && opt.dataset.floorId && !flSel.value) flSel.value = opt.dataset.floorId;
+    }
+    // Sync Same Room rows to primary room
+    const rows = document.querySelectorAll('#assign-guests-container .assign-guest-row');
+    if (rows[0] === row) {
+      rows.forEach((r, idx) => {
+        if (idx > 0 && r.querySelector('.assign-g-same-room')?.checked) {
+          applySameRoomLockToRow(r, true);
+        }
+      });
+    }
+    calculateAssignBilling();
+  }
+
+  function applyAssignUniversalTariff() {
+    const inp = document.getElementById('assign-universal-tariff-input');
+    const raw = inp ? String(inp.value).trim() : '';
+    const val = parseFloat(raw);
+    if (raw === '' || isNaN(val) || val < 0) {
+      Swal.fire({ icon: 'warning', title: 'Invalid Tariff', text: 'Please enter a valid room tariff amount.' });
+      return;
+    }
+    const roomsNeeded = Math.max(1, parseInt(document.getElementById('assign-requested-rooms')?.value || '1', 10) || 1);
+    let appliedRoomsCount = 0;
+    const seenRoomIds = new Set();
+
+    document.querySelectorAll('#assign-guests-container .assign-guest-row').forEach(row => {
+      const rateInp = row.querySelector('.assign-rate-inp');
+      if (row.querySelector('.assign-g-same-room')?.checked) {
+        if (rateInp) rateInp.value = '0';
+        return;
       }
-      if (opt.dataset.categoryId) {
-        const catSelect = document.getElementById('assign-category-select');
-        if (catSelect && !catSelect.value) catSelect.value = opt.dataset.categoryId;
+      const rmId = row.querySelector('.assign-g-room')?.value || '';
+      let shouldApply = false;
+      if (rmId) {
+        if (!seenRoomIds.has(String(rmId)) && appliedRoomsCount < roomsNeeded) {
+          seenRoomIds.add(String(rmId));
+          shouldApply = true;
+        }
+      } else if (appliedRoomsCount < roomsNeeded) {
+        shouldApply = true;
+      }
+
+      if (shouldApply) {
+        if (rateInp) rateInp.value = Math.round(val);
+        appliedRoomsCount++;
+      } else {
+        if (rateInp) rateInp.value = '0';
+      }
+    });
+    calculateAssignBilling();
+  }
+
+  function updateAssignAddGuestButtonState() {
+    const btn = document.getElementById('btn-assign-add-guest');
+    if (!btn) return;
+    const maxG = Math.max(1, parseInt(document.getElementById('assign-requested-guests')?.value || '1', 10) || 1);
+    const curG = document.querySelectorAll('#assign-guests-container .assign-guest-row').length;
+    btn.disabled = curG >= maxG;
+  }
+
+  function renumberAssignGuestRows() {
+    document.querySelectorAll('#assign-guests-container .assign-guest-row').forEach((row, idx) => {
+      const sl = row.querySelector('.assign-sl-cell');
+      if (sl) sl.textContent = String(idx + 1);
+      const sameWrap = row.querySelector('.assign-same-room-wrap');
+      if (sameWrap) {
+        sameWrap.classList.toggle('hidden', idx === 0);
+        sameWrap.classList.toggle('inline-flex', idx > 0);
+      }
+    });
+    updateAssignAddGuestButtonState();
+  }
+
+  function addAssignGuestRow(guestData = {}, skipBilling = false) {
+    const container = document.getElementById('assign-guests-container');
+    if (!container) return;
+    const curRows = container.querySelectorAll('.assign-guest-row').length;
+    const maxG = Math.max(1, parseInt(document.getElementById('assign-requested-guests')?.value || '1', 10) || 1);
+    if (!guestData.__force && curRows >= maxG) {
+      updateAssignAddGuestButtonState();
+      return;
+    }
+    const tr = createAssignGuestRowElement(guestData, curRows);
+    container.appendChild(tr);
+    renumberAssignGuestRows();
+    if (!skipBilling) calculateAssignBilling();
+  }
+
+  function removeAssignGuestRow(btn) {
+    const row = btn.closest('.assign-guest-row');
+    if (!row) return;
+    row.remove();
+    renumberAssignGuestRows();
+    calculateAssignBilling();
+  }
+
+  function onAssignGuestsCountChange(evt) {
+    const reqG = document.getElementById('assign-requested-guests');
+    const container = document.getElementById('assign-guests-container');
+    if (!reqG || !container) return;
+    let targetCount = parseInt(reqG.value, 10);
+    if (isNaN(targetCount) || targetCount < 1) {
+      if (evt && evt.type === 'change') {
+        reqG.value = '1';
+        targetCount = 1;
+      } else {
+        updateAssignAddGuestButtonState();
+        return;
       }
     }
-    refreshAllAssignRoomDropdowns('primary');
-    syncAssignExtraGuestsCounters();
+    if (targetCount > 100) targetCount = 100;
+    let rows = container.querySelectorAll('.assign-guest-row');
+    const needed = targetCount - rows.length;
+    for (let i = 0; i < needed; i++) {
+      addAssignGuestRow({}, true);
+    }
+    rows = container.querySelectorAll('.assign-guest-row');
+    while (rows.length > targetCount && rows.length > 1) {
+      rows[rows.length - 1].remove();
+      rows = container.querySelectorAll('.assign-guest-row');
+    }
+    renumberAssignGuestRows();
+    calculateAssignBilling();
+  }
+
+  function renderAssignGuestsInitial() {
+    const container = document.getElementById('assign-guests-container');
+    if (!container) return;
+    container.innerHTML = '';
+    const existing = Array.isArray(currentAssignData?.existing_guests) && currentAssignData.existing_guests.length > 0
+      ? currentAssignData.existing_guests
+      : [{
+          booking_id: currentAssignData?.booking_id,
+          guest_id: currentAssignData?.guest_id,
+          title_id: currentAssignData?.title_id,
+          guest_name: currentAssignData?.guest_name,
+          mobile: currentAssignData?.mobile,
+          email: currentAssignData?.email,
+          guest_address: currentAssignData?.guest_address,
+          nationality_id: currentAssignData?.nationality_id,
+          city: currentAssignData?.city,
+          has_privilege_card: currentAssignData?.has_privilege_card,
+          privilege_card_no: currentAssignData?.privilege_card_no,
+          has_gst: currentAssignData?.has_gst,
+          company_name: currentAssignData?.company_name,
+          company_gst: currentAssignData?.company_gst,
+          company_address: currentAssignData?.company_address,
+          category_id: currentAssignData?.current_category_id,
+          room_id: currentAssignData?.current_room_id,
+          room_rate: currentAssignData?.current_room_rate,
+          id_card_type_id: currentAssignData?.id_card_type_id,
+          id_card_number: currentAssignData?.id_card_number,
+        }];
+
+    existing.forEach((g, idx) => {
+      g.__force = true;
+      addAssignGuestRow(g, true);
+    });
+
+    const reqG = Math.max(existing.length, parseInt(document.getElementById('assign-requested-guests')?.value || '1', 10) || 1);
+    const totalNightlyFromBooking = (Number(currentAssignData?.total_amount || 0)) / Math.max(1, Number(currentAssignData?.nights || 1));
+    const existingRateSum = existing.reduce((s, g) => s + (Number(g.room_rate) || 0), 0);
+    const remainingSlots = Math.max(1, reqG - existing.length);
+    const perSlotRate = totalNightlyFromBooking > existingRateSum ? Math.round((totalNightlyFromBooking - existingRateSum) / remainingSlots) : 0;
+
+    for (let i = existing.length; i < reqG; i++) {
+      addAssignGuestRow({
+        room_rate: perSlotRate,
+        __force: true
+      }, true);
+    }
+    updateAssignAvailableCountBadge();
+    renumberAssignGuestRows();
     calculateAssignBilling();
   }
 
@@ -791,47 +1066,6 @@
       planRateLabel.textContent = `+₹ ${p.toLocaleString('en-IN')} / night`;
     }
     calculateAssignBilling();
-  }
-
-  let assignExtraGuestSeq = 0;
-
-  function getAllottedNewRoomIds(excludeSource = null) {
-    const used = new Set();
-    if (excludeSource !== 'primary') {
-      const pVal = document.getElementById('assign-room-select')?.value;
-      if (pVal) used.add(String(pVal));
-    }
-    document.querySelectorAll('#assign-extra-guests-list .assign-extra-guest-row').forEach(row => {
-      if (excludeSource && row === excludeSource) return;
-      const mode = row.querySelector('.eg-mode-radio:checked')?.value || 'same_room';
-      const val = row.querySelector('.eg-room-select')?.value;
-      if (mode === 'new_room' && val) {
-        used.add(String(val));
-      }
-    });
-    return used;
-  }
-
-  function buildExtraRoomOptionsHtml(takenSet, selectedVal = '') {
-    // Show all vacant/group-available rooms so multiple guests can also share any selected room
-    const rooms = currentAssignData?.available_rooms || [];
-    if (rooms.length === 0) {
-      return '<option value="">No vacant rooms available</option>';
-    }
-    return '<option value="">-- Choose Extra Vacant Room --</option>' + rooms.map(r => {
-      const sel = String(r.id) === String(selectedVal) ? ' selected' : '';
-      return `<option value="${r.id}" data-rate="${Math.round(Number(r.rate || 0))}"${sel}>Room #${r.room_number} • Floor ${r.floor} • ${r.category} (₹${Math.round(Number(r.rate || 0))})</option>`;
-    }).join('');
-  }
-
-  function refreshAllAssignRoomDropdowns(changedSource = null) {
-    document.querySelectorAll('#assign-extra-guests-list .assign-extra-guest-row').forEach(row => {
-      const sel = row.querySelector('.eg-room-select');
-      if (!sel) return;
-      const prevVal = sel.value ? String(sel.value) : '';
-      sel.innerHTML = buildExtraRoomOptionsHtml(new Set(), prevVal);
-      sel.value = prevVal;
-    });
   }
 
   function validateAssignRoomsQuota() {
@@ -851,174 +1085,17 @@
     return true;
   }
 
-  function addAssignExtraGuestRow() {
-    assignExtraGuestSeq++;
-    const idx = assignExtraGuestSeq;
-    const list = document.getElementById('assign-extra-guests-list');
-    const emptyEl = document.getElementById('assign-extra-guests-empty');
-    if (!list) return;
-    if (emptyEl) emptyEl.classList.add('hidden');
-
-    const rooms = currentAssignData?.available_rooms || [];
-    const idTypes = currentAssignData?.id_card_types || [];
-    const primaryRate = Math.round(parseFloat(document.getElementById('assign-room-rate-input')?.value || 0));
-
-    const takenNow = getAllottedNewRoomIds(null);
-    const roomOptsHtml = buildExtraRoomOptionsHtml(takenNow, '');
-
-    const idTypeOptsHtml = '<option value="">-- Select ID Type --</option>' + idTypes.map(it =>
-      `<option value="${it.id}">${it.name}</option>`
-    ).join('');
-
-    const card = document.createElement('div');
-    card.className = 'assign-extra-guest-row bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2.5';
-    card.dataset.rowIdx = idx;
-    card.innerHTML = `
-      <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-200/80">
-        <span class="assign-eg-title text-[11px] font-black text-indigo-700 uppercase tracking-wider">Additional Guest</span>
-        <button type="button" onclick="removeAssignExtraGuestRow(this)" class="text-[11px] font-bold text-rose-600 hover:text-rose-800 bg-transparent border-0 cursor-pointer">
-          <i class="fa-solid fa-trash mr-1"></i> Remove
-        </button>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        <div>
-          <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Guest Full Name *</label>
-          <input type="text" class="eg-name w-full h-8.5 px-2.5 text-xs font-bold rounded-lg border border-slate-300 bg-white" placeholder="Guest Name">
-        </div>
-        <div>
-          <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">Mobile Number</label>
-          <input type="text" class="eg-mobile w-full h-8.5 px-2.5 text-xs font-mono rounded-lg border border-slate-300 bg-white" placeholder="Mobile (optional)">
-        </div>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        <div>
-          <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">ID Card Type</label>
-          <select class="eg-id-type w-full h-8.5 px-2 text-xs font-semibold rounded-lg border border-slate-300 bg-white">${idTypeOptsHtml}</select>
-        </div>
-        <div>
-          <label class="block text-[10px] font-bold text-slate-600 uppercase mb-1">ID Card Number</label>
-          <input type="text" class="eg-id-number w-full h-8.5 px-2.5 text-xs font-mono rounded-lg border border-slate-300 bg-white" placeholder="ID Number">
-        </div>
-      </div>
-      <div class="bg-white border border-slate-200 rounded-lg p-2.5 space-y-2">
-        <div class="flex flex-wrap items-center gap-3">
-          <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-700 cursor-pointer">
-            <input type="radio" name="eg_room_mode_${idx}" value="same_room" checked onchange="onExtraGuestRoomModeChange(this)" class="eg-mode-radio accent-indigo-600">
-            <span>Share Primary Room (₹0 extra)</span>
-          </label>
-          <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-800 cursor-pointer">
-            <input type="radio" name="eg_room_mode_${idx}" value="new_room" onchange="onExtraGuestRoomModeChange(this)" class="eg-mode-radio accent-emerald-600">
-            <span>Allot Extra Vacant Room (+Room)</span>
-          </label>
-        </div>
-        <div class="eg-extra-room-fields hidden grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1.5 border-t border-slate-100">
-          <div class="sm:col-span-2">
-            <label class="block text-[9.5px] font-bold text-slate-500 uppercase mb-1">Choose Extra Room</label>
-            <select class="eg-room-select w-full h-8.5 px-2 text-xs font-bold rounded-lg border border-emerald-300 bg-white" onchange="onExtraGuestRoomSelectChange(this)">${roomOptsHtml}</select>
-          </div>
-          <div>
-            <label class="block text-[9.5px] font-bold text-emerald-700 uppercase mb-1">Room Rent / Night (₹)</label>
-            <input type="number" min="0" step="1" value="${primaryRate}" oninput="calculateAssignBilling()" class="eg-room-rate w-full h-8.5 px-2.5 text-xs font-mono font-bold rounded-lg border border-emerald-300 bg-white">
-          </div>
-        </div>
-      </div>
-    `;
-    list.appendChild(card);
-    syncAssignExtraGuestsCounters();
-    renumberAssignExtraGuestRows();
-  }
-
-  function removeAssignExtraGuestRow(btn) {
-    btn.closest('.assign-extra-guest-row')?.remove();
-    const list = document.getElementById('assign-extra-guests-list');
-    const emptyEl = document.getElementById('assign-extra-guests-empty');
-    if (list && emptyEl && list.querySelectorAll('.assign-extra-guest-row').length === 0) {
-      emptyEl.classList.remove('hidden');
-    }
-    renumberAssignExtraGuestRows();
-    refreshAllAssignRoomDropdowns(null);
-    syncAssignExtraGuestsCounters();
-    calculateAssignBilling();
-  }
-
-  function renumberAssignExtraGuestRows() {
-    document.querySelectorAll('#assign-extra-guests-list .assign-extra-guest-row').forEach((row, i) => {
-      const lbl = row.querySelector('.assign-eg-title');
-      if (lbl) lbl.textContent = `Guest #${i + 2}`;
-    });
-  }
-
-  function onExtraGuestRoomModeChange(radio) {
-    const row = radio.closest('.assign-extra-guest-row');
-    if (!row) return;
-    const extraFields = row.querySelector('.eg-extra-room-fields');
-    if (extraFields) {
-      extraFields.classList.toggle('hidden', radio.value !== 'new_room');
-    }
-    if (radio.value !== 'new_room') {
-      const sel = row.querySelector('.eg-room-select');
-      if (sel) sel.value = '';
-    }
-    refreshAllAssignRoomDropdowns(row);
-    syncAssignExtraGuestsCounters();
-    calculateAssignBilling();
-  }
-
-  function onExtraGuestRoomSelectChange(sel) {
-    const row = sel.closest('.assign-extra-guest-row');
-    if (!row) return;
-    const opt = sel.options[sel.selectedIndex];
-    const rateInp = row.querySelector('.eg-room-rate');
-    if (opt && opt.dataset.rate && rateInp && (!rateInp.value || Number(rateInp.value) <= 0)) {
-      rateInp.value = opt.dataset.rate;
-    }
-    refreshAllAssignRoomDropdowns(row);
-    syncAssignExtraGuestsCounters();
-    calculateAssignBilling();
-  }
-
-  function syncAssignExtraGuestsCounters() {
-    const extraRows = document.querySelectorAll('#assign-extra-guests-list .assign-extra-guest-row');
-    const reqGInp = document.getElementById('assign-requested-guests');
-    const reqRInp = document.getElementById('assign-requested-rooms');
-    const existingGuests = Number(currentAssignData?.quota?.checked_in_guests_count || 0);
-    const totalNeededGuests = Math.max(1 + extraRows.length, existingGuests + extraRows.length);
-    if (reqGInp && parseInt(reqGInp.value || '1', 10) < totalNeededGuests) {
-      reqGInp.value = totalNeededGuests;
-    }
-
-    const primaryRoomId = document.getElementById('assign-room-select')?.value || '';
-    const extraNewRooms = new Set();
-    if (primaryRoomId) extraNewRooms.add(String(primaryRoomId));
-    extraRows.forEach(row => {
-      const mode = row.querySelector('.eg-mode-radio:checked')?.value || 'same_room';
-      const rId = row.querySelector('.eg-room-select')?.value || '';
-      if (mode === 'new_room' && rId) extraNewRooms.add(String(rId));
-    });
-    if (reqRInp && parseInt(reqRInp.value || '1', 10) < extraNewRooms.size) {
-      reqRInp.value = extraNewRooms.size;
-    }
-    validateAssignRoomsQuota();
-  }
-
   function calculateAssignBilling() {
-    const primaryRoomRate = Math.round(parseFloat(document.getElementById('assign-room-rate-input')?.value) || 0);
-    const primaryRoomId = document.getElementById('assign-room-select')?.value || '';
     const nights = currentAssignData.nights || 1;
-
-    // Include any unique extra rooms added in the multi-guest list
     const uniqueRoomRates = new Map();
-    if (primaryRoomId || primaryRoomRate > 0) {
-      uniqueRoomRates.set(primaryRoomId ? String(primaryRoomId) : 'primary', primaryRoomRate);
-    }
-    document.querySelectorAll('#assign-extra-guests-list .assign-extra-guest-row').forEach((row, rIdx) => {
-      const mode = row.querySelector('.eg-mode-radio:checked')?.value || 'same_room';
-      if (mode === 'new_room') {
-        const rId = row.querySelector('.eg-room-select')?.value || ('extra_' + rIdx);
-        const rRate = Math.round(parseFloat(row.querySelector('.eg-room-rate')?.value) || 0);
-        if (!uniqueRoomRates.has(String(rId))) {
-          uniqueRoomRates.set(String(rId), rRate);
-        }
+    document.querySelectorAll('#assign-guests-container .assign-guest-row').forEach((row, rIdx) => {
+      if (row.querySelector('.assign-g-same-room')?.checked) return;
+      const rmId = row.querySelector('.assign-g-room')?.value || '';
+      const rRate = Math.round(parseFloat(row.querySelector('.assign-rate-inp')?.value) || 0);
+      if (!rmId && rRate <= 0) return;
+      const rId = rmId || ('slot_' + rIdx);
+      if (!uniqueRoomRates.has(String(rId))) {
+        uniqueRoomRates.set(String(rId), rRate);
       }
     });
 
@@ -1178,65 +1255,36 @@
   function onAssignRegularGuestChange(sel) {
     const opt = sel && sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex] : null;
     const regBox = document.getElementById('assign-regular-box');
-    if (!opt || !opt.value) {
+    const row1 = document.querySelector('#assign-guests-container .assign-guest-row');
+    if (!opt || !opt.value || !row1) {
       if (regBox) regBox.querySelector('.regular-history-bar')?.classList.add('hidden');
       return;
     }
-    if (opt.dataset.titleId) document.getElementById('assign-guest-title').value = opt.dataset.titleId;
-    if (opt.dataset.name) document.getElementById('assign-guest-name').value = opt.dataset.name;
-    if (opt.dataset.mobile !== undefined) document.getElementById('assign-guest-mobile').value = opt.dataset.mobile || '';
-    if (opt.dataset.email !== undefined) document.getElementById('assign-guest-email').value = opt.dataset.email || '';
-    if (opt.dataset.city !== undefined) document.getElementById('assign-guest-city').value = opt.dataset.city || '';
-    if (opt.dataset.address !== undefined) document.getElementById('assign-guest-address').value = opt.dataset.address || '';
+    if (opt.dataset.titleId && row1.querySelector('.assign-g-title')) row1.querySelector('.assign-g-title').value = opt.dataset.titleId;
+    if (opt.dataset.name && row1.querySelector('.assign-g-name')) row1.querySelector('.assign-g-name').value = opt.dataset.name;
+    if (opt.dataset.mobile !== undefined && row1.querySelector('.assign-g-mobile')) row1.querySelector('.assign-g-mobile').value = opt.dataset.mobile || '';
+    if (opt.dataset.email !== undefined && row1.querySelector('.assign-g-email')) row1.querySelector('.assign-g-email').value = opt.dataset.email || '';
+    if (opt.dataset.city !== undefined && row1.querySelector('.assign-g-city')) row1.querySelector('.assign-g-city').value = opt.dataset.city || '';
+    if (opt.dataset.address !== undefined && row1.querySelector('.assign-g-address')) row1.querySelector('.assign-g-address').value = opt.dataset.address || '';
+    if (opt.dataset.idType && row1.querySelector('.assign-g-id-type')) row1.querySelector('.assign-g-id-type').value = opt.dataset.idType;
+    if (opt.dataset.idNum && row1.querySelector('.assign-g-id-num')) row1.querySelector('.assign-g-id-num').value = opt.dataset.idNum;
+
     if (opt.dataset.hasGst === '1') {
-      const gstChk = document.getElementById('assign-has-gst');
-      if (gstChk) { gstChk.checked = true; document.getElementById('assign-gst-fields')?.classList.remove('hidden'); }
-      if (opt.dataset.compName) document.getElementById('assign-gst-company-name').value = opt.dataset.compName;
-      if (opt.dataset.compGst) document.getElementById('assign-gst-number').value = opt.dataset.compGst;
-      if (opt.dataset.compAddr) document.getElementById('assign-gst-address').value = opt.dataset.compAddr;
+      const gstChk = row1.querySelector('.assign-g-gst-chk');
+      if (gstChk) { gstChk.checked = true; toggleAssignRowGst(gstChk); }
+      if (opt.dataset.compName && row1.querySelector('.assign-g-comp-name')) row1.querySelector('.assign-g-comp-name').value = opt.dataset.compName;
+      if (opt.dataset.compGst && row1.querySelector('.assign-g-gstin')) row1.querySelector('.assign-g-gstin').value = opt.dataset.compGst;
+      if (opt.dataset.compAddr && row1.querySelector('.assign-g-comp-addr')) row1.querySelector('.assign-g-comp-addr').value = opt.dataset.compAddr;
     }
-    if (opt.dataset.idType) document.getElementById('assign-id-card-type').value = opt.dataset.idType;
-    if (opt.dataset.idNum) document.getElementById('assign-id-card-number').value = opt.dataset.idNum;
 
-    const privChk = document.getElementById('assign-has-privilege');
-    const privTitle = document.getElementById('assign-priv-title');
-    const privBadge = document.getElementById('assign-priv-badge');
-    const privCardLabel = document.getElementById('assign-priv-card-label');
-    const privNoInp = document.getElementById('assign-priv-no');
-    const privLookupBtn = document.getElementById('assign-priv-lookup-btn');
-
+    const privChk = row1.querySelector('.assign-g-priv-chk');
+    const privNoInp = row1.querySelector('.assign-g-priv-no');
     if (opt.dataset.hasPriv === '1') {
-      if (privTitle) privTitle.innerHTML = '<i class="fa-solid fa-crown text-amber-500 mr-1"></i> Has Privilege Card (Room &amp; Food Discount)';
-      if (privBadge) privBadge.textContent = 'Privilege Member';
-      if (privCardLabel) privCardLabel.innerHTML = 'Privilege Card Number <span class="text-rose-500">*</span>';
-      if (privNoInp) privNoInp.placeholder = 'e.g. PRV-1001';
-      if (privLookupBtn) {
-        privLookupBtn.classList.remove('hidden');
-        privLookupBtn.classList.add('inline-flex');
-      }
-      if (privChk) {
-        privChk.checked = true;
-        toggleAssignPrivilegeBox();
-      }
-      if (opt.dataset.privNo) {
-        if (privNoInp) privNoInp.value = opt.dataset.privNo;
-        lookupAssignPrivilege();
-      }
-    } else {
-      if (privTitle) privTitle.innerHTML = '<i class="fa-solid fa-crown text-amber-500 mr-1"></i> Make Privilege';
-      if (privBadge) privBadge.textContent = 'New Membership';
-      if (privCardLabel) privCardLabel.innerHTML = 'Privilege Card Number <span class="text-slate-400 font-normal">(Auto if blank)</span>';
-      if (privNoInp) {
-        privNoInp.value = '';
-        privNoInp.placeholder = 'AUTO-GENERATED (E.G. PRV-1001) OR ENTER CUSTOM';
-      }
-      if (privLookupBtn) {
-        privLookupBtn.classList.add('hidden');
-        privLookupBtn.classList.remove('inline-flex');
-      }
-      if (privChk) {
-        privChk.checked = false;
-        toggleAssignPrivilegeBox();
+      if (privChk) { privChk.checked = true; toggleAssignRowPrivilege(privChk); }
+      if (opt.dataset.privNo && privNoInp) {
+        privNoInp.value = opt.dataset.privNo;
+        const goBtn = row1.querySelector('.assign-g-priv-box button');
+        if (goBtn) lookupAssignRowPrivilege(goBtn);
       }
     }
 
@@ -1343,9 +1391,19 @@
 
   async function submitRoomAssignmentPage(status = 'Confirmed') {
     const bookingId = document.getElementById('assign-booking-id').value;
-    const roomId = document.getElementById('assign-room-select')?.value || null;
-    const categoryId = document.getElementById('assign-category-select')?.value || null;
-    const roomRate = Math.round(parseFloat(document.getElementById('assign-room-rate-input')?.value) || 0);
+    const rows = Array.from(document.querySelectorAll('#assign-guests-container .assign-guest-row'));
+    const row1 = rows[0];
+    if (!row1) return;
+
+    const primaryName = row1.querySelector('.assign-g-name')?.value?.trim() || '';
+    if (!primaryName) {
+      Swal.fire({ icon: 'warning', title: 'Guest Name Required', text: 'Please enter the primary guest name in Row #1.' });
+      return;
+    }
+
+    const roomId = row1.querySelector('.assign-g-room')?.value || null;
+    const categoryId = row1.querySelector('.assign-g-cat')?.value || null;
+    const roomRate = Math.round(parseFloat(row1.querySelector('.assign-rate-inp')?.value) || 0);
     const planId = document.getElementById('assign-plan-select')?.value || null;
     const discMode = document.getElementById('assign-disc-mode')?.value || 'pct';
     const discVal = parseFloat(document.getElementById('assign-discount-input')?.value || 0);
@@ -1356,14 +1414,14 @@
     const advanceAmt = Math.round(parseFloat(document.getElementById('assign-advance-input')?.value || 0));
     const remarks = document.getElementById('assign-remarks-input')?.value?.trim() || '';
 
-    const hasPriv = document.getElementById('assign-has-privilege')?.checked ? 1 : 0;
-    const privNo = document.getElementById('assign-priv-no')?.value?.trim() || '';
+    const hasPriv = row1.querySelector('.assign-g-priv-chk')?.checked ? 1 : 0;
+    const privNo = row1.querySelector('.assign-g-priv-no')?.value?.trim() || '';
     const privRoomType = document.getElementById('assign-priv-room-type')?.value || 'percentage';
     const privRoomVal = parseFloat(document.getElementById('assign-priv-room-val')?.value || 0);
     const privFoodType = document.getElementById('assign-priv-food-type')?.value || 'percentage';
     const privFoodVal = parseFloat(document.getElementById('assign-priv-food-val')?.value || 0);
-    const idCardTypeId = document.getElementById('assign-id-card-type')?.value || null;
-    const idCardNumber = document.getElementById('assign-id-card-number')?.value?.trim() || '';
+    const idCardTypeId = row1.querySelector('.assign-g-id-type')?.value || null;
+    const idCardNumber = row1.querySelector('.assign-g-id-num')?.value?.trim() || '';
 
     const regSel = document.getElementById('assign-reg-type-select');
     const regOpt = regSel && regSel.selectedIndex >= 0 ? regSel.options[regSel.selectedIndex] : null;
@@ -1374,7 +1432,7 @@
     const companyId = isCorporateType ? (document.getElementById('assign-company-select')?.value || null) : null;
 
     if (status === 'Checked In' && !roomId) {
-      Swal.fire({ icon: 'warning', title: 'Room Required', text: 'Please choose a vacant room to check in the guest!' });
+      Swal.fire({ icon: 'warning', title: 'Room Required', text: 'Please choose a vacant room in Row #1 to check in!' });
       return;
     }
 
@@ -1384,46 +1442,64 @@
       return;
     }
 
+    // Validate all rows uniformly (GST, Check-In Room, Extra Guests)
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      const gName = r.querySelector('.assign-g-name')?.value?.trim() || '';
+      const gstChecked = r.querySelector('.assign-g-gst-chk')?.checked || false;
+      if (gstChecked && gName) {
+        const cName = r.querySelector('.assign-g-comp-name')?.value?.trim() || '';
+        const cGstin = r.querySelector('.assign-g-gstin')?.value?.trim() || '';
+        if (!cName && !cGstin) {
+          Swal.fire({ icon: 'warning', title: 'GST Details Required', text: `Please enter Company Name or GSTIN for Guest #${i + 1}.` });
+          return;
+        }
+      }
+      if (i > 0 && status === 'Checked In' && gName) {
+        const sameRm = r.querySelector('.assign-g-same-room')?.checked || false;
+        const rRoomId = r.querySelector('.assign-g-room')?.value || '';
+        if (!sameRm && !rRoomId) {
+          Swal.fire({ icon: 'warning', title: 'Room Required', text: `Please select a Room No. for Guest #${i + 1} (${gName}), or check "Same Room".` });
+          return;
+        }
+      }
+    }
+
     const additionalGuests = [];
-    let missingNameError = false;
-    let missingExtraRoomError = null;
-
-    document.querySelectorAll('#assign-extra-guests-list .assign-extra-guest-row').forEach((row, idx) => {
-      const gName = row.querySelector('.eg-name')?.value?.trim() || '';
-      if (!gName) {
-        missingNameError = true;
-        return;
-      }
-      const rMode = row.querySelector('.eg-mode-radio:checked')?.value || 'same_room';
-      const rId = rMode === 'new_room' ? (row.querySelector('.eg-room-select')?.value || null) : null;
-      const rRate = rMode === 'new_room' ? (parseFloat(row.querySelector('.eg-room-rate')?.value) || 0) : 0;
-
-      if (rMode === 'new_room' && !rId) {
-        missingExtraRoomError = gName || `Guest #${idx + 2}`;
-        return;
-      }
+    rows.slice(1).forEach(r => {
+      const gName = r.querySelector('.assign-g-name')?.value?.trim() || '';
+      const sameRm = r.querySelector('.assign-g-same-room')?.checked || false;
+      const rRoomId = sameRm ? null : (r.querySelector('.assign-g-room')?.value || null);
+      const rRate = sameRm ? 0 : (parseFloat(r.querySelector('.assign-rate-inp')?.value) || 0);
+      if (!gName && !rRoomId) return;
 
       additionalGuests.push({
-        guest_name: gName,
-        mobile: row.querySelector('.eg-mobile')?.value?.trim() || null,
-        id_card_type_id: row.querySelector('.eg-id-type')?.value || null,
-        id_card_number: row.querySelector('.eg-id-number')?.value?.trim() || null,
-        room_mode: rMode,
-        room_id: rId,
+        booking_id: r.dataset.bookingId || null,
+        guest_id: r.dataset.guestId || null,
+        title_id: r.querySelector('.assign-g-title')?.value || null,
+        guest_name: gName || 'Guest',
+        mobile: r.querySelector('.assign-g-mobile')?.value?.trim() || null,
+        email: r.querySelector('.assign-g-email')?.value?.trim() || null,
+        guest_address: r.querySelector('.assign-g-address')?.value?.trim() || null,
+        nationality_id: r.querySelector('.assign-g-nationality')?.value || null,
+        city: r.querySelector('.assign-g-city')?.value?.trim() || null,
+        has_privilege_card: r.querySelector('.assign-g-priv-chk')?.checked ? 1 : 0,
+        privilege_card_no: r.querySelector('.assign-g-priv-no')?.value?.trim() || null,
+        has_gst: r.querySelector('.assign-g-gst-chk')?.checked ? 1 : 0,
+        company_name: r.querySelector('.assign-g-comp-name')?.value?.trim() || null,
+        company_gst: r.querySelector('.assign-g-gstin')?.value?.trim() || null,
+        company_address: r.querySelector('.assign-g-comp-addr')?.value?.trim() || null,
+        id_card_type_id: r.querySelector('.assign-g-id-type')?.value || null,
+        id_card_number: r.querySelector('.assign-g-id-num')?.value?.trim() || null,
+        category_id: r.querySelector('.assign-g-cat')?.value || null,
+        room_mode: sameRm ? 'same_room' : 'new_room',
+        room_id: rRoomId,
         room_rate: rRate,
       });
     });
 
-    if (missingNameError) {
-      Swal.fire({ icon: 'warning', title: 'Guest Name Required', text: 'Please enter the name for every added guest row (or remove empty rows).' });
-      return;
-    }
-    if (missingExtraRoomError) {
-      Swal.fire({ icon: 'warning', title: 'Extra Room Required', text: `Please choose an available room for ${missingExtraRoomError}, or select "Share Primary Room".` });
-      return;
-    }
-
     const reqGuestsVal = Math.max(1 + additionalGuests.length, parseInt(document.getElementById('assign-requested-guests')?.value || '1', 10) || 1);
+    const reqChildrenVal = Math.max(0, parseInt(document.getElementById('assign-requested-children')?.value || '0', 10) || 0);
     const reqRoomsVal = Math.max(1, parseInt(document.getElementById('assign-requested-rooms')?.value || '1', 10) || 1);
 
     const btnOnly = document.getElementById('btn-assign-room-only');
@@ -1456,12 +1532,13 @@
           id_card_type_id: idCardTypeId,
           id_card_number: idCardNumber,
           guest_id: selectedGuestId,
-          title_id: document.getElementById('assign-guest-title')?.value || null,
-          guest_name: document.getElementById('assign-guest-name')?.value?.trim() || null,
-          mobile: document.getElementById('assign-guest-mobile')?.value?.trim() || null,
-          email: document.getElementById('assign-guest-email')?.value?.trim() || null,
-          city: document.getElementById('assign-guest-city')?.value?.trim() || null,
-          guest_address: document.getElementById('assign-guest-address')?.value?.trim() || null,
+          title_id: row1.querySelector('.assign-g-title')?.value || null,
+          guest_name: primaryName,
+          mobile: row1.querySelector('.assign-g-mobile')?.value?.trim() || null,
+          email: row1.querySelector('.assign-g-email')?.value?.trim() || null,
+          city: row1.querySelector('.assign-g-city')?.value?.trim() || null,
+          guest_address: row1.querySelector('.assign-g-address')?.value?.trim() || null,
+          nationality_id: row1.querySelector('.assign-g-nationality')?.value || null,
           registration_type_id: regSel?.value || null,
           company_id: companyId,
           new_company_name: companyId === 'new' ? (document.getElementById('assign-new-comp-name')?.value?.trim() || null) : null,
@@ -1475,11 +1552,12 @@
           food_discount: isCorporateType ? (document.getElementById('assign-company-food-discount-type')?.value || 'percentage') : privFoodType,
           food_value: isCorporateType ? (parseFloat(document.getElementById('assign-company-food-discount-val')?.value || 0)) : privFoodVal,
           food_advance: isCorporateType ? (parseFloat(document.getElementById('assign-company-food-advance')?.value || 0)) : 0,
-          has_gst: document.getElementById('assign-has-gst')?.checked ? 1 : 0,
-          company_name: document.getElementById('assign-has-gst')?.checked ? (document.getElementById('assign-gst-company-name')?.value?.trim() || null) : null,
-          company_gst: document.getElementById('assign-has-gst')?.checked ? (document.getElementById('assign-gst-number')?.value?.trim() || null) : null,
-          company_address: document.getElementById('assign-has-gst')?.checked ? (document.getElementById('assign-gst-address')?.value?.trim() || null) : null,
+          has_gst: row1.querySelector('.assign-g-gst-chk')?.checked ? 1 : 0,
+          company_name: row1.querySelector('.assign-g-gst-chk')?.checked ? (row1.querySelector('.assign-g-comp-name')?.value?.trim() || null) : null,
+          company_gst: row1.querySelector('.assign-g-gst-chk')?.checked ? (row1.querySelector('.assign-g-gstin')?.value?.trim() || null) : null,
+          company_address: row1.querySelector('.assign-g-gst-chk')?.checked ? (row1.querySelector('.assign-g-comp-addr')?.value?.trim() || null) : null,
           requested_guests: reqGuestsVal,
+          requested_children: reqChildrenVal,
           requested_rooms: reqRoomsVal,
           additional_guests: additionalGuests,
           arraival_services: Array.isArray(window.assignExtraServices) ? window.assignExtraServices : [],
@@ -1645,7 +1723,7 @@
         }))
       : [];
     renderAssignExtraServicesList();
-    renderAssignRoomOptions(document.getElementById('assign-category-select')?.value || '');
+    renderAssignGuestsInitial();
     onAssignRateOrPlanChange();
     initAssignSearchableSelects();
     initAssignExtraServicesSelect2();

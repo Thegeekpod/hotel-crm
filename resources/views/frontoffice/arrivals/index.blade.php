@@ -92,6 +92,7 @@
       'cgst_amount' => round((float)($g->gst_amount ?? 0) / 2, 2),
       'sgst_amount' => round((float)($g->gst_amount ?? 0) / 2, 2),
       'total_guests_count' => $totalGuestsCount,
+      'total_children_count' => (int)($g->requested_children ?? 0),
       'extra_guests_count' => $extraGuestsCount,
       'quota' => $quotaSummary,
       'rooms' => $roomsList,
@@ -179,12 +180,11 @@
 
         <!-- Add Arrival Quick Action Button -->
         <div class="flex items-center gap-2.5">
-          <button type="button" 
-                  class="btn-ui-primary px-4 py-2.5 text-xs font-black rounded-xl shadow-md inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer active:scale-98 transition-all" 
-                  onclick="openAddArrivalModal()">
+          <a href="{{ route('frontoffice.arrivals.create') }}"
+             class="btn-ui-primary px-4 py-2.5 text-xs font-black rounded-xl shadow-md inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer active:scale-98 transition-all no-underline">
             <i class="fa-solid fa-plus text-amber-300 text-sm"></i> 
             <span>Add Arrival</span>
-          </button>
+          </a>
         </div>
       </div>
     </div>
@@ -1551,8 +1551,8 @@
           <!-- Allotted Room (Clickable Room Number + Multi-Room Quota & Check-In 1-by-1) -->
           <td>
             ${(() => {
-              const q = item.quota || { requested_rooms: 1, checked_in_rooms_count: 0, remaining_rooms: 1, requested_guests: item.total_guests_count || 1, checked_in_guests_count: 0 };
-              const showQuotaMeta = (q.requested_rooms > 1 || q.requested_guests > 1 || q.remaining_rooms > 0);
+              const q = item.quota || { requested_rooms: 1, checked_in_rooms_count: 0, remaining_rooms: 1, requested_guests: item.total_guests_count || 1, requested_children: item.total_children_count || 0, checked_in_guests_count: 0 };
+              const showQuotaMeta = (q.requested_rooms > 1 || q.requested_guests > 1 || (q.requested_children || 0) > 0 || q.remaining_rooms > 0);
               const isTerminal = isCancelled || item.is_locked || ['settlement done', 'checked out'].includes((item.status || '').toLowerCase());
               const hasUnassignedRoom = Array.isArray(item.rooms) && item.rooms.some(r => !r.room_id || r.room_number === 'Unassigned');
               const quotaStrip = (!isCancelled && showQuotaMeta) ? `
@@ -1561,7 +1561,7 @@
                     Rooms: ${q.checked_in_rooms_count}/${q.requested_rooms}${q.remaining_rooms > 0 ? ` (${q.remaining_rooms} Left)` : ' (All In)'}
                   </span>
                   <span class="px-1.5 py-0.5 rounded text-[9.5px] font-bold font-mono bg-indigo-50 text-indigo-700 border border-indigo-200">
-                    Guests: ${q.checked_in_guests_count}/${q.requested_guests}
+                    Guests: ${q.checked_in_guests_count}/${q.requested_guests}${(q.requested_children || 0) > 0 ? ` + ${q.requested_children} Child` : ''}
                   </span>
                 </div>
               ` : '';
@@ -1589,19 +1589,26 @@
                   </div>
                 `;
               } else if (item.rooms && item.rooms.length > 0) {
+                let shownAssignBtn = false;
                 roomsHtml = `<div class="flex flex-col gap-1.5">` + item.rooms.map(r => {
                   const isUnassigned = !r.room_id || r.room_number === 'Unassigned';
                   if (isUnassigned) {
+                    const showBtnHere = !shownAssignBtn;
+                    shownAssignBtn = true;
                     return `
                       <div class="flex items-center gap-1.5 flex-wrap">
-                        <button type="button"
-                                class="room-tag bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-extrabold cursor-pointer px-2.5 py-1 rounded-md inline-flex items-center gap-1.5 shadow-2xs"
-                                onclick="openAssignRoomModal(${item.id})"
-                                title="Click to Choose & Assign Room">
-                          <i class="fa-solid fa-bed text-amber-600 text-[10px]"></i>
-                          <span>Assign Room</span>
-                          <i class="fa-solid fa-plus text-[8px] text-amber-600 ml-0.5"></i>
-                        </button>
+                        ${showBtnHere ? `
+                          <button type="button"
+                                  class="room-tag bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-extrabold cursor-pointer px-2.5 py-1 rounded-md inline-flex items-center gap-1.5 shadow-2xs"
+                                  onclick="openAssignRoomModal(${item.id})"
+                                  title="Click to Choose & Assign Room">
+                            <i class="fa-solid fa-bed text-amber-600 text-[10px]"></i>
+                            <span>Assign Room</span>
+                            <i class="fa-solid fa-plus text-[8px] text-amber-600 ml-0.5"></i>
+                          </button>
+                        ` : `
+                          <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-50/70 text-amber-800 border border-amber-200">Unassigned</span>
+                        `}
                         <span class="text-[10px] text-slate-500 font-bold">Floor ${escapeHtml(r.floor)}</span>
                         <span class="text-slate-300">•</span>
                         <span class="text-[10px] text-slate-400 font-semibold">${escapeHtml(r.category)}</span>
@@ -2453,7 +2460,8 @@
     const elTotalGuests = document.getElementById('mdl-total-guests');
     if (elTotalGuests) {
       const roomCnt = (g.rooms || []).length;
-      elTotalGuests.textContent = `${g.total_guests_count || 1} Person(s) (${roomCnt} Room(s))`;
+      const childStr = Number(g.total_children_count || 0) > 0 ? ` + ${g.total_children_count} Child` : '';
+      elTotalGuests.textContent = `${g.total_guests_count || 1} Person(s)${childStr} (${roomCnt} Room(s))`;
     }
 
     const elPlan = document.getElementById('mdl-plan-name');
@@ -2779,7 +2787,7 @@
               <tr><td class="data-label">Stay Duration:</td><td class="data-val"><strong>${nights} Night(s) Stay</strong></td></tr>
               <tr><td class="data-label">Meal Plan:</td><td class="data-val font-bold" style="color: #c2410c;">${escapeHtml(g.plan_name || 'Room Only (EP)')}</td></tr>
               <tr><td class="data-label">Reservation Mode:</td><td class="data-val">${escapeHtml(g.reservation_mode || 'Front Desk')}</td></tr>
-              <tr><td class="data-label">Total Occupants:</td><td class="data-val">${escapeHtml(g.total_guests_count || 1)} Person(s)</td></tr>
+              <tr><td class="data-label">Total Occupants:</td><td class="data-val">${escapeHtml(g.total_guests_count || 1)} Person(s)${Number(g.total_children_count || 0) > 0 ? ` + ${escapeHtml(g.total_children_count)} Child` : ''}</td></tr>
               <tr><td class="data-label">Payment Mode:</td><td class="data-val">${escapeHtml(g.payment_mode || 'Cash / Direct')}</td></tr>
             </table>
           </div>
@@ -4179,7 +4187,7 @@
       document.getElementById('acg-q-remaining').textContent = quota.remaining_rooms;
       document.getElementById('acg-q-vacant').textContent = availRooms.length;
       document.getElementById('acg-rem-inline').textContent = quota.remaining_rooms > 0 ? `${quota.remaining_rooms} Left` : '+1 Extra';
-      document.getElementById('acg-guest-progress').textContent = `Guests: ${quota.checked_in_guests_count} / ${quota.requested_guests}`;
+      document.getElementById('acg-guest-progress').textContent = `Guests: ${quota.checked_in_guests_count} / ${quota.requested_guests}${(quota.requested_children || 0) > 0 ? ` + ${quota.requested_children} Child` : ''}`;
 
       // Pre-fill guest details on 1st check-in (when 0 checked in yet), else leave empty for next person
       const gNameInp = document.getElementById('acg-guest-name');

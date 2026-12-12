@@ -273,7 +273,25 @@
 
     <!-- Main Guests Arrivals Table with SL Indexing -->
     <div class="pms-page-content">
-      <div class="pms-table-box rounded-xl shadow-xs bg-white">
+      <style>
+        #arrivals-guest-table {
+          width: 100%;
+          border-collapse: collapse;
+        }
+        #arrivals-guest-table th,
+        #arrivals-guest-table td {
+          border: 1px solid #cbd5e1 !important;
+          padding: 8px 10px !important;
+          vertical-align: middle !important;
+        }
+        #arrivals-guest-table thead th {
+          background: #f8fafc;
+        }
+        #arrivals-guest-table tbody tr:hover td {
+          background: #f8fafc;
+        }
+      </style>
+      <div class="pms-table-box rounded-xl shadow-xs bg-white border border-slate-300 overflow-x-auto">
         <table class="pms-table" id="arrivals-guest-table">
           <thead>
             <tr>
@@ -1589,48 +1607,58 @@
                   </div>
                 `;
               } else if (item.rooms && item.rooms.length > 0) {
-                let shownAssignBtn = false;
-                roomsHtml = `<div class="flex flex-col gap-1.5">` + item.rooms.map(r => {
+                const assignedRoomsMap = new Map();
+                const unassignedCatsMap = new Map();
+                item.rooms.forEach(r => {
                   const isUnassigned = !r.room_id || r.room_number === 'Unassigned';
                   if (isUnassigned) {
-                    const showBtnHere = !shownAssignBtn;
-                    shownAssignBtn = true;
-                    return `
-                      <div class="flex items-center gap-1.5 flex-wrap">
-                        ${showBtnHere ? `
-                          <button type="button"
-                                  class="room-tag bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-extrabold cursor-pointer px-2.5 py-1 rounded-md inline-flex items-center gap-1.5 shadow-2xs"
-                                  onclick="openAssignRoomModal(${item.id})"
-                                  title="Click to Choose & Assign Room">
-                            <i class="fa-solid fa-bed text-amber-600 text-[10px]"></i>
-                            <span>Assign Room</span>
-                            <i class="fa-solid fa-plus text-[8px] text-amber-600 ml-0.5"></i>
-                          </button>
-                        ` : `
-                          <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-50/70 text-amber-800 border border-amber-200">Unassigned</span>
-                        `}
-                        <span class="text-[10px] text-slate-500 font-bold">Floor ${escapeHtml(r.floor)}</span>
-                        <span class="text-slate-300">•</span>
-                        <span class="text-[10px] text-slate-400 font-semibold">${escapeHtml(r.category)}</span>
-                      </div>
-                    `;
+                    const key = `${r.floor || '1'}|${r.category || 'Standard'}`;
+                    const prev = unassignedCatsMap.get(key) || { floor: r.floor || '1', category: r.category || 'Standard', count: 0 };
+                    prev.count += 1;
+                    unassignedCatsMap.set(key, prev);
+                  } else {
+                    const rKey = String(r.room_id || r.room_number);
+                    if (!assignedRoomsMap.has(rKey)) {
+                      assignedRoomsMap.set(rKey, r);
+                    }
                   }
-                  return `
+                });
+
+                const parts = [];
+                if (unassignedCatsMap.size > 0) {
+                  const catPills = Array.from(unassignedCatsMap.values()).map(u =>
+                    `<span class="px-1.5 py-0.5 rounded text-[9.5px] font-semibold bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">Fl ${escapeHtml(u.floor)} • ${escapeHtml(u.category)}${u.count > 1 ? ' ×' + u.count : ''}</span>`
+                  ).join('');
+                  parts.push(`
                     <div class="flex items-center gap-1.5 flex-wrap">
                       <button type="button"
-                              class="room-tag room-tag-clickable status-${badgeColor} ${isTerminal ? 'disabled' : ''}"
-                              onclick="openRoomStatusDropdown(event, ${item.id}, '${escapeHtml(item.status)}', ${item.is_locked ? 'true' : 'false'})"
-                              title="${isTerminal ? 'Reservation is locked' : 'Click to change status (Confirm, Checkin, Cancel)'}">
-                        <i class="fa-solid fa-door-open text-[10px]"></i>
-                        <span>${escapeHtml(r.room_number)}</span>
-                        ${isTerminal ? `<i class="fa-solid fa-lock text-[8px] opacity-60 ml-0.5"></i>` : `<i class="fa-solid fa-chevron-down text-[8px] opacity-70 ml-0.5"></i>`}
+                              class="room-tag bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-extrabold cursor-pointer px-2 py-0.5 rounded-md inline-flex items-center gap-1 shadow-2xs text-[10.5px]"
+                              onclick="openAssignRoomModal(${item.id})"
+                              title="Click to Choose & Assign Room">
+                        <i class="fa-solid fa-bed text-amber-600 text-[10px]"></i>
+                        <span>Assign Room</span>
+                        <i class="fa-solid fa-plus text-[8px] text-amber-600"></i>
                       </button>
-                      <span class="text-[10px] text-slate-500 font-bold">Floor ${escapeHtml(r.floor)}</span>
-                      <span class="text-slate-300">•</span>
-                      <span class="text-[10px] text-slate-400 font-semibold">${escapeHtml(r.category)}</span>
+                      ${catPills}
                     </div>
-                  `;
-                }).join('') + `</div>`;
+                  `);
+                }
+
+                if (assignedRoomsMap.size > 0) {
+                  const assignedPills = Array.from(assignedRoomsMap.values()).map(r => `
+                    <button type="button"
+                            class="room-tag room-tag-clickable status-${badgeColor} ${isTerminal ? 'disabled' : ''}"
+                            onclick="openRoomStatusDropdown(event, ${item.id}, '${escapeHtml(item.status)}', ${item.is_locked ? 'true' : 'false'})"
+                            title="Fl ${escapeHtml(r.floor)} • ${escapeHtml(r.category)} — ${isTerminal ? 'Reservation is locked' : 'Click to change status'}">
+                      <i class="fa-solid fa-door-open text-[10px]"></i>
+                      <span>${escapeHtml(r.room_number)}</span>
+                      ${isTerminal ? `<i class="fa-solid fa-lock text-[8px] opacity-60 ml-0.5"></i>` : `<i class="fa-solid fa-chevron-down text-[8px] opacity-70 ml-0.5"></i>`}
+                    </button>
+                  `).join('');
+                  parts.push(`<div class="flex items-center gap-1.5 flex-wrap">${assignedPills}</div>`);
+                }
+
+                roomsHtml = `<div class="flex flex-col gap-1">${parts.join('')}</div>`;
               } else {
                 roomsHtml = `
                   <div class="flex items-center gap-1.5">

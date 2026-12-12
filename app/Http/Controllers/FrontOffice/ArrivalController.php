@@ -173,7 +173,7 @@ class ArrivalController extends Controller
         }
 
         // Order chronologically by arrival date, then by ID
-        $query->orderBy('reserve_date', 'asc')->orderBy('id', 'asc');
+        $query->orderByDesc('id');
 
         if ($request->filled('status') && strtolower((string)$request->status) !== 'all') {
             $query->where('status', $request->status);
@@ -814,6 +814,7 @@ class ArrivalController extends Controller
                     'room_rate' => (float)($gb->room_rate ?: ($gb->room?->rate ?: 0)),
                     'id_card_type_id' => $gg?->id_card_type_id,
                     'id_card_number' => $gg?->id_card_number ?? '',
+                    'documents' => is_array($gg?->documents) ? $gg->documents : [],
                     'status' => $gb->status,
                 ];
             })->values();
@@ -861,6 +862,7 @@ class ArrivalController extends Controller
             'id_card_type_id' => $guestIdCardTypeId,
             'id_card_type_name' => $guestIdCardTypeName,
             'id_card_number' => $guestObj?->id_card_number ?? '',
+            'documents' => is_array($guestObj?->documents) ? $guestObj->documents : [],
             'id_card_types' => $idCardTypesList,
             'has_privilege_card' => (bool)($guestObj?->has_privilege_card ?? false),
             'privilege_card_no' => $guestObj?->privilege_card_no ?? '',
@@ -962,7 +964,9 @@ class ArrivalController extends Controller
             'requested_guests' => 'nullable|integer|min:1',
             'requested_children' => 'nullable|integer|min:0',
             'requested_rooms' => 'nullable|integer|min:1',
+            'documents' => 'nullable|array',
             'additional_guests' => 'nullable|array',
+            'additional_guests.*.documents' => 'nullable|array',
             'additional_guests.*.booking_id' => 'nullable|integer',
             'additional_guests.*.guest_id' => 'nullable|integer',
             'additional_guests.*.title_id' => 'nullable|exists:titles,id',
@@ -1345,6 +1349,9 @@ class ArrivalController extends Controller
                     $gModel->company_gst = $hasGstVal ? ($validated['company_gst'] ?? null) : null;
                     $gModel->company_address = $hasGstVal ? ($validated['company_address'] ?? null) : null;
                 }
+                if ($request->has('documents') && is_array($request->input('documents'))) {
+                    $gModel->documents = $request->input('documents');
+                }
                 $gModel->save();
             }
 
@@ -1430,6 +1437,7 @@ class ArrivalController extends Controller
                     'company_address' => !empty($exRow['company_address']) ? trim((string)$exRow['company_address']) : null,
                     'id_card_type_id' => $exIdType,
                     'id_card_number' => $exIdNum,
+                    'documents' => (!empty($exRow['documents']) && is_array($exRow['documents'])) ? $exRow['documents'] : null,
                 ];
 
                 if (!$exGuestModel) {
@@ -1650,6 +1658,9 @@ class ArrivalController extends Controller
                     $gModel->company_name = $hasGstVal ? ($validated['company_name'] ?? null) : null;
                     $gModel->company_gst = $hasGstVal ? ($validated['company_gst'] ?? null) : null;
                     $gModel->company_address = $hasGstVal ? ($validated['company_address'] ?? null) : null;
+                }
+                if ($request->has('documents') && is_array($request->input('documents'))) {
+                    $gModel->documents = $request->input('documents');
                 }
                 $gModel->save();
             }

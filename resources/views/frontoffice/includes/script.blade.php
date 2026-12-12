@@ -3088,10 +3088,22 @@
     if (kidsEl) kidsEl.textContent = maxChildren;
     if (rateEl) rateEl.textContent = '₹ ' + Number(rate).toLocaleString() + '/night';
 
-    // Auto-populate editable custom room rate input unless user picked up a tariff from history
+    // Auto-populate editable custom room rate input (Universal Tariff takes priority, else room rate unless picked from history)
     const customRateInp = block.querySelector('.custom-room-rate-input');
-    if (customRateInp && !(customRateInp.dataset.pickedFromHistory === '1' && customRateInp.value !== '')) {
-      customRateInp.value = rate;
+    const univRaw = document.getElementById('universal-room-tariff-input')?.value?.trim() || '';
+    const univVal = parseFloat(univRaw);
+    const hasUnivTariff = univRaw !== '' && !isNaN(univVal) && univVal >= 0;
+    const isSameRm = Boolean(block.querySelector('.chk-same-room')?.checked);
+    if (customRateInp) {
+      if (isSameRm) {
+        customRateInp.value = '0';
+        if (rateEl) rateEl.textContent = '₹ 0/night';
+      } else if (hasUnivTariff) {
+        customRateInp.value = univVal;
+        if (rateEl) rateEl.textContent = '₹ ' + Number(univVal).toLocaleString() + '/night';
+      } else if (!(customRateInp.dataset.pickedFromHistory === '1' && customRateInp.value !== '')) {
+        customRateInp.value = rate;
+      }
     }
 
     if (banner) banner.style.display = 'block';
@@ -3122,11 +3134,10 @@
       }
     }
 
-    // If primary guest room changed, propagate to additional guests who have 'Same Room' checked
-    const allGuestBlocks = document.querySelectorAll('.guest-block');
-    if (allGuestBlocks.length > 0 && (allGuestBlocks[0] === block || allGuestBlocks[0].contains(roomSelect))) {
-      allGuestBlocks.forEach((b, idx) => {
-        if (idx > 0) {
+    // Refresh any 'Same Room' rows so their dropdown lists the latest chosen rooms
+    if (!block.querySelector('.chk-same-room')?.checked) {
+      document.querySelectorAll('.guest-block').forEach((b) => {
+        if (b !== block) {
           const sameChk = b.querySelector('.chk-same-room');
           if (sameChk && sameChk.checked) {
             syncSameRoomForBlock(b);
@@ -3135,6 +3146,7 @@
       });
     }
 
+    if (typeof enforceRoomSelectionQuota === 'function') enforceRoomSelectionQuota();
     calculateReservationBilling();
     checkSelectedRoomAvailability(roomSelect);
   }
@@ -3153,15 +3165,98 @@
     calculateReservationBilling();
   }
 
-  function applyUniversalRoomTariff() {
+  function onUniversalCategoryChange(catId) {
+    const univCatSel = document.getElementById('universal-room-category-select');
+    const univFloorSel = document.getElementById('universal-room-floor-select');
+    const selectedCatName = univCatSel && univCatSel.selectedIndex >= 0
+      ? (univCatSel.options[univCatSel.selectedIndex]?.dataset?.categoryName || univCatSel.options[univCatSel.selectedIndex]?.text || '')
+      : '';
+
+    if (univFloorSel) {
+      univFloorSel.innerHTML = '<option value="">All Floors</option>';
+      if (!catId && Array.isArray(window.allPmsFloors)) {
+        window.allPmsFloors.forEach(fl => {
+          const opt = document.createElement('option');
+          opt.value = fl.id;
+          opt.dataset.floorNo = fl.floor;
+          opt.textContent = fl.name?.toLowerCase().includes('floor') ? fl.name : `Floor ${fl.floor}`;
+          univFloorSel.appendChild(opt);
+        });
+      } else {
+        const matchingRooms = (window.allPmsRooms || []).filter(r =>
+          String(r.category_id) === String(catId) ||
+          (r.category && String(r.category).toLowerCase() === String(selectedCatName).toLowerCase()) ||
+          (r.type && String(r.type).toLowerCase() === String(selectedCatName).toLowerCase())
+        );
+        const fMap = new Map();
+        matchingRooms.forEach(r => {
+          const flId = r.floor_id || r.floor;
+          if (flId && !fMap.has(String(flId))) {
+            fMap.set(String(flId), 'Floor ' + r.floor);
+          }
+        });
+        fMap.forEach((label, id) => {
+          const opt = document.createElement('option');
+          opt.value = id;
+          opt.textContent = label;
+          univFloorSel.appendChild(opt);
+        });
+      }
+    }
+
+    document.querySelectorAll('#guests-container .guest-block').forEach(block => {
+      if (block.querySelector('.chk-same-room')?.checked) return;
+      const catSel = block.querySelector('.select-room-category');
+      if (catSel) {
+        catSel.value = catId || '';
+        onCategoryChange(catSel);
+        if (typeof $ !== 'undefined' && $(catSel).hasClass('select2-hidden-accessible')) {
+          $(catSel).trigger('change.select2');
+        }
+      }
+    });
+  }
+
+  function onUniversalFloorChange(floorId) {
+    document.querySelectorAll('#guests-container .guest-block').forEach(block => {
+      if (block.querySelector('.chk-same-room')?.checked) return;
+      const flSel = block.querySelector('.select-room-floor');
+      if (flSel) {
+        flSel.value = floorId || '';
+        onFloorChange(flSel);
+        if (typeof $ !== 'undefined' && $(flSel).hasClass('select2-hidden-accessible')) {
+          $(flSel).trigger('change.select2');
+        }
+      }
+    });
+  }
+
+  function applyUniversalRoomTariff(silent = false) {
+    const univCatVal = document.getElementById('universal-room-category-select')?.value || '';
+    const univFloorVal = document.getElementById('universal-room-floor-select')?.value || '';
     const inp = document.getElementById('universal-room-tariff-input');
     const raw = inp ? String(inp.value).trim() : '';
     const val = parseFloat(raw);
-    if (raw === '' || isNaN(val) || val < 0) {
-      if (typeof PmsAlert !== 'undefined' && PmsAlert.toast) {
-        PmsAlert.toast('Please enter a valid room tariff amount.', 'warning');
-      } else {
-        alert('Please enter a valid room tariff amount.');
+    const hasTariff = raw !== '' && !isNaN(val) && val >= 0;
+
+    if (!hasTariff && !univCatVal && !univFloorVal) {
+      if (!silent) {
+        if (typeof PmsAlert !== 'undefined' && PmsAlert.toast) {
+          PmsAlert.toast('Please choose Category, Floor or enter Tariff.', 'warning');
+        } else {
+          alert('Please choose Category, Floor or enter Tariff.');
+        }
+      }
+      return;
+    }
+
+    if (!silent && univCatVal) onUniversalCategoryChange(univCatVal);
+    if (!silent && univFloorVal) onUniversalFloorChange(univFloorVal);
+
+    if (!hasTariff) {
+      if (typeof calculateReservationBilling === 'function') calculateReservationBilling();
+      if (!silent && typeof PmsAlert !== 'undefined' && PmsAlert.toast) {
+        PmsAlert.toast('Universal Category / Floor applied to guest rows.', 'success');
       }
       return;
     }
@@ -3208,7 +3303,7 @@
 
     if (typeof calculateReservationBilling === 'function') calculateReservationBilling();
 
-    if (typeof PmsAlert !== 'undefined' && PmsAlert.toast) {
+    if (!silent && typeof PmsAlert !== 'undefined' && PmsAlert.toast) {
       const totalPerNight = val * appliedRoomsCount;
       PmsAlert.toast(`Universal Tariff ₹${Number(val).toLocaleString('en-IN')} applied to ${appliedRoomsCount} room(s) (₹${Number(totalPerNight).toLocaleString('en-IN')}/night).`, 'success');
     }
@@ -3218,6 +3313,10 @@
     if (!confirm('Clear all guest details in the table?')) return;
     const univInp = document.getElementById('universal-room-tariff-input');
     if (univInp) univInp.value = '';
+    const univCat = document.getElementById('universal-room-category-select');
+    if (univCat) univCat.value = '';
+    const univFl = document.getElementById('universal-room-floor-select');
+    if (univFl) univFl.value = '';
 
     document.querySelectorAll('#guests-container .guest-block').forEach((block) => {
       block.querySelectorAll('input:not([type="radio"]):not([type="checkbox"])').forEach(inp => {
@@ -3257,6 +3356,96 @@
     }
   }
 
+  function getChosenRoomsForSameRoom(excludeBlock) {
+    const chosen = new Map();
+    document.querySelectorAll('.guest-block').forEach(b => {
+      if (b === excludeBlock) return;
+      if (b.querySelector('.chk-same-room')?.checked) return;
+      const rmSel = b.querySelector('.select-room-no');
+      if (!rmSel || !rmSel.value) return;
+      const val = String(rmSel.value);
+      if (chosen.has(val)) return;
+      const opt = rmSel.options[rmSel.selectedIndex];
+      const catSel = b.querySelector('.select-room-category');
+      const flSel = b.querySelector('.select-room-floor');
+      chosen.set(val, {
+        value: val,
+        text: opt ? opt.text : ('Room ' + val),
+        roomNo: opt?.dataset?.roomNo || val,
+        rate: opt?.dataset?.rate || '0',
+        bedding: opt?.dataset?.bedding || '',
+        maxAdults: opt?.dataset?.maxAdults || '2',
+        maxChildren: opt?.dataset?.maxChildren || '1',
+        maxPax: opt?.dataset?.maxPax || '3',
+        categoryId: catSel?.value || '',
+        floorId: flSel?.value || ''
+      });
+    });
+    return Array.from(chosen.values());
+  }
+
+  function restoreFullRoomOptionsForBlock(block) {
+    const rmSel = block.querySelector('.select-room-no');
+    const catSel = block.querySelector('.select-room-category');
+    const flSel = block.querySelector('.select-room-floor');
+    const rateInp = block.querySelector('.custom-room-rate-input');
+    if (catSel) {
+      catSel.disabled = false;
+      catSel.value = '';
+    }
+    if (flSel) {
+      flSel.disabled = false;
+      flSel.innerHTML = '<option value="">Select Floor</option>';
+    }
+    if (rmSel) {
+      rmSel.disabled = false;
+      if (rmSel._allRoomOptionsHtml) {
+        rmSel.innerHTML = rmSel._allRoomOptionsHtml;
+      } else {
+        rmSel.innerHTML = '<option value="" data-rate="0">Select Room No.</option>';
+      }
+      rmSel.value = '';
+      if (typeof $ !== 'undefined' && $(rmSel).hasClass('select2-hidden-accessible')) {
+        $(rmSel).trigger('change.select2');
+      }
+    }
+    if (rateInp) {
+      rateInp.disabled = false;
+      rateInp.value = '';
+    }
+  }
+
+  function countSelectedIndependentRooms(excludeBlock = null) {
+    const ids = new Set();
+    document.querySelectorAll('#guests-container .guest-block').forEach(b => {
+      if (excludeBlock && b === excludeBlock) return;
+      if (b.querySelector('.chk-same-room')?.checked) return;
+      const rmSel = b.querySelector('.select-room-no');
+      if (rmSel && rmSel.value) ids.add(String(rmSel.value));
+    });
+    return ids.size;
+  }
+
+  function enforceRoomSelectionQuota() {
+    const roomsNeeded = Math.max(1, parseInt(document.getElementById('reserve-requested-rooms-input')?.value || '1', 10) || 1);
+    const selectedCount = countSelectedIndependentRooms();
+    if (selectedCount >= roomsNeeded) {
+      document.querySelectorAll('#guests-container .guest-block').forEach((b, idx) => {
+        if (idx === 0) return;
+        const sameChk = b.querySelector('.chk-same-room');
+        const rmSel = b.querySelector('.select-room-no');
+        if (sameChk && !sameChk.checked && (!rmSel || !rmSel.value)) {
+          sameChk.checked = true;
+          syncSameRoomForBlock(b);
+        }
+      });
+    }
+    const univRaw = document.getElementById('universal-room-tariff-input')?.value?.trim() || '';
+    if (univRaw !== '' && !isNaN(parseFloat(univRaw))) {
+      applyUniversalRoomTariff(true);
+    }
+  }
+
   function toggleSameRoom(checkboxElem) {
     const block = checkboxElem.closest('.guest-block') || checkboxElem.closest('.section-guest-details');
     if (!block) return;
@@ -3264,42 +3453,85 @@
     if (checkboxElem.checked) {
       syncSameRoomForBlock(block);
     } else {
-      const catSel = block.querySelector('.select-room-category');
-      const flSel = block.querySelector('.select-room-floor');
-      const rmSel = block.querySelector('.select-room-no');
+      const roomsNeeded = Math.max(1, parseInt(document.getElementById('reserve-requested-rooms-input')?.value || '1', 10) || 1);
+      if (countSelectedIndependentRooms(block) >= roomsNeeded) {
+        checkboxElem.checked = true;
+        if (typeof PmsAlert !== 'undefined' && PmsAlert.toast) {
+          PmsAlert.toast(`Maximum ${roomsNeeded} room(s) allowed. Additional guests must share one of the selected rooms.`, 'warning');
+        } else {
+          alert(`Maximum ${roomsNeeded} room(s) allowed. Additional guests must share one of the selected rooms.`);
+        }
+        return;
+      }
+      restoreFullRoomOptionsForBlock(block);
       const banner = block.querySelector('.room-capacity-banner');
-      if (catSel) catSel.value = '';
-      if (flSel) flSel.innerHTML = '<option value="">Select Floor</option>';
-      if (rmSel) rmSel.innerHTML = '<option value="">Select Room No.</option>';
       if (banner) banner.style.display = 'none';
-      calculateReservationBilling();
+      const univRaw = document.getElementById('universal-room-tariff-input')?.value?.trim() || '';
+      if (univRaw !== '' && !isNaN(parseFloat(univRaw))) {
+        applyUniversalRoomTariff(true);
+      } else {
+        calculateReservationBilling();
+      }
     }
   }
 
   function syncSameRoomForBlock(targetBlock) {
-    const primaryBlock = document.querySelector('.guest-block');
-    if (!primaryBlock || primaryBlock === targetBlock) return;
-
-    const pCatSel = primaryBlock.querySelector('.select-room-category');
-    const pFlSel = primaryBlock.querySelector('.select-room-floor');
-    const pRmSel = primaryBlock.querySelector('.select-room-no');
-
+    if (!targetBlock) return;
     const catSel = targetBlock.querySelector('.select-room-category');
     const flSel = targetBlock.querySelector('.select-room-floor');
     const rmSel = targetBlock.querySelector('.select-room-no');
+    const rateInp = targetBlock.querySelector('.custom-room-rate-input');
+    if (!rmSel) return;
 
-    if (pCatSel && catSel && pCatSel.value) {
-      catSel.value = pCatSel.value;
-      onCategoryChange(catSel);
+    if (!rmSel._allRoomOptionsHtml) {
+      rmSel._allRoomOptionsHtml = rmSel.innerHTML;
     }
-    if (pFlSel && flSel && pFlSel.value) {
-      flSel.value = pFlSel.value;
-      onFloorChange(flSel);
+
+    const prevVal = rmSel.value ? String(rmSel.value) : '';
+    const chosenRooms = getChosenRoomsForSameRoom(targetBlock);
+
+    rmSel.innerHTML = '<option value="" data-rate="0">-- Choose Shared Room --</option>';
+    chosenRooms.forEach(r => {
+      const opt = document.createElement('option');
+      opt.value = r.value;
+      opt.textContent = r.text;
+      opt.dataset.roomNo = r.roomNo;
+      opt.dataset.rate = '0';
+      opt.dataset.bedding = r.bedding;
+      opt.dataset.maxAdults = r.maxAdults;
+      opt.dataset.maxChildren = r.maxChildren;
+      opt.dataset.maxPax = r.maxPax;
+      opt.dataset.categoryId = r.categoryId;
+      opt.dataset.floorId = r.floorId;
+      rmSel.appendChild(opt);
+    });
+
+    rmSel.disabled = false;
+    if (catSel) catSel.disabled = true;
+    if (flSel) flSel.disabled = true;
+    if (rateInp) {
+      rateInp.value = '0';
+      rateInp.disabled = true;
     }
-    if (pRmSel && rmSel && pRmSel.value) {
-      rmSel.value = pRmSel.value;
-      onRoomChange(rmSel);
+
+    if (prevVal && chosenRooms.some(r => r.value === prevVal)) {
+      rmSel.value = prevVal;
+    } else if (chosenRooms.length === 1) {
+      rmSel.value = chosenRooms[0].value;
+    } else {
+      rmSel.value = '';
     }
+
+    const selOpt = rmSel.selectedIndex >= 0 ? rmSel.options[rmSel.selectedIndex] : null;
+    if (selOpt && selOpt.value) {
+      if (catSel && selOpt.dataset.categoryId) catSel.value = selOpt.dataset.categoryId;
+      if (flSel && selOpt.dataset.floorId) flSel.value = selOpt.dataset.floorId;
+    }
+
+    if (typeof $ !== 'undefined' && $(rmSel).hasClass('select2-hidden-accessible')) {
+      $(rmSel).trigger('change.select2');
+    }
+    calculateReservationBilling();
   }
 
   function setPrivilegeBlockState(block, opts = {}) {
@@ -4469,11 +4701,6 @@
     if (!container) return;
     const blocks = container.querySelectorAll('.guest-block');
     if (!blocks.length) return;
-    const maxGuests = Math.max(1, parseInt(document.getElementById('reserve-requested-guests-input')?.value || '1', 10) || 1);
-    if (blocks.length >= maxGuests) {
-      updateAddGuestButtonState();
-      return;
-    }
     const newBlock = blocks[0].cloneNode(true);
     
     const guestNum = blocks.length + 1;
@@ -4505,8 +4732,14 @@
     const rmSel = newBlock.querySelector('.select-room-no');
     const banner = newBlock.querySelector('.room-capacity-banner');
     if (catSel) catSel.value = '';
-    if (flSel) flSel.innerHTML = '<option value="">Select Floor</option>';
-    if (rmSel) rmSel.innerHTML = '<option value="">Select Room No.</option>';
+    if (flSel) flSel.value = '';
+    if (rmSel) {
+      const origRmSel = blocks[0].querySelector('.select-room-no');
+      if (origRmSel && origRmSel._allRoomOptionsHtml) {
+        rmSel.innerHTML = origRmSel._allRoomOptionsHtml;
+      }
+      rmSel.value = '';
+    }
     if (banner) banner.style.display = 'none';
     setRoomFieldsLocked(newBlock, false);
 
@@ -4572,23 +4805,25 @@
 
     container.appendChild(newBlock);
     if (!skipSync) {
+      const reqG = document.getElementById('reserve-requested-guests-input');
+      const totalRowsNow = container.querySelectorAll('.guest-block').length;
+      if (reqG && totalRowsNow > (parseInt(reqG.value || '1', 10) || 1)) {
+        reqG.value = String(totalRowsNow);
+      }
       try { if (typeof toggleResType === 'function') toggleResType(); } catch (e) { console.error(e); }
     }
     try { if (typeof initRegularGuestSelect2 === 'function') initRegularGuestSelect2(newBlock); } catch (e) { console.error(e); }
     try { if (typeof initGuestTableSelect2 === 'function') initGuestTableSelect2(newBlock); } catch (e) { console.error(e); }
     updateAddGuestButtonState();
     if (!skipSync) {
+      if (typeof enforceRoomSelectionQuota === 'function') enforceRoomSelectionQuota();
       try { if (typeof calculateReservationBilling === 'function') calculateReservationBilling(); } catch (e) { console.error(e); }
     }
   }
 
   function updateAddGuestButtonState() {
     const addBtn = document.getElementById('btn-add-guest');
-    if (!addBtn) return;
-    const reqG = document.getElementById('reserve-requested-guests-input');
-    const maxGuests = Math.max(1, parseInt(reqG?.value || '1', 10) || 1);
-    const currentCount = document.querySelectorAll('#guests-container .guest-block').length;
-    addBtn.disabled = currentCount >= maxGuests;
+    if (addBtn) addBtn.disabled = false;
   }
 
   function onRequestedGuestsCountChange(evt) {
@@ -4627,6 +4862,7 @@
 
   function focusGuestQrPass(btnEl) {
     const row = btnEl?.closest('.guest-block');
+    window.activeQrGuestBlock = row || document.querySelector('.guest-block');
     const allRows = Array.from(document.querySelectorAll('.guest-block'));
     const idx = row ? allRows.indexOf(row) + 1 : 1;
     const badge = document.getElementById('pass-guest-badge');
@@ -5149,6 +5385,7 @@
 
     validateRequestedRoomsQuota();
     renderReserveMultiRoomChips();
+    if (typeof enforceRoomSelectionQuota === 'function') enforceRoomSelectionQuota();
     calculateReservationBilling();
   }
 
@@ -6738,23 +6975,35 @@
       }).join('');
     }
 
-    // 4. Auto-populate Identity Card Type & Number in the check-in modal if empty
-    if (data.id_card_type) {
-      const idSelect = document.querySelector('.pms-select-idtype');
-      if (idSelect && !idSelect.value) {
+    // 4. Auto-populate Identity Card Type & Number in the active guest row (or primary row)
+    const targetGuestRow = window.activeQrGuestBlock || document.querySelector('.guest-block');
+    if (data.id_card_type && targetGuestRow) {
+      const idSelect = targetGuestRow.querySelector('.pms-select-idtype');
+      if (idSelect) {
         const needle = String(data.id_card_type).toLowerCase().trim();
+        const keywords = ['aadhaar', 'aadhar', 'passport', 'driving', 'license', 'voter', 'pan', 'govt', 'government', 'other'];
         for (let opt of idSelect.options) {
-          const hay = opt.text.toLowerCase();
-          if (hay.includes(needle) || (needle.includes('aadhar') && hay.includes('aadhaar')) || (needle.includes('govt') && hay.includes('government'))) {
+          if (!opt.value) continue;
+          const hay = opt.text.toLowerCase().trim();
+          if (!hay) continue;
+          if (hay === needle || hay.includes(needle) || needle.includes(hay)
+            || keywords.some(k => needle.includes(k) && hay.includes(k))
+            || (needle.includes('aadhar') && hay.includes('aadhaar'))
+            || (needle.includes('aadhaar') && hay.includes('aadhar'))
+            || (needle.includes('govt') && hay.includes('government'))) {
             idSelect.value = opt.value;
             break;
           }
         }
+        idSelect.dispatchEvent(new Event('change', { bubbles: true }));
+        if (window.jQuery && window.jQuery(idSelect).hasClass('select2-hidden-accessible')) {
+          window.jQuery(idSelect).trigger('change');
+        }
       }
     }
-    if (data.id_card_number) {
-      const idInput = document.querySelector('.guest-id-number');
-      if (idInput && !idInput.value) {
+    if (data.id_card_number && targetGuestRow) {
+      const idInput = targetGuestRow.querySelector('.guest-id-number');
+      if (idInput) {
         idInput.value = data.id_card_number;
       }
     }

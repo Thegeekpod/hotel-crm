@@ -287,7 +287,7 @@
 
         <!-- Excel-Style Multi-Guest & Room Allocation Table (Same as Check-In / Arrival Form) -->
         <style>
-          .assign-guest-excel-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+          .assign-guest-excel-table { width: 100%; min-width: 1340px; border-collapse: collapse; font-size: 12px; }
           .assign-guest-excel-table thead th {
             background: #eef4ff; color: #0f172a; font-weight: 800; font-size: 11px;
             padding: 8px 8px; border: 1px solid #cbd5e1; text-align: left; white-space: nowrap;
@@ -303,12 +303,26 @@
               <i class="fa-solid fa-users text-indigo-600"></i> Guest Details &amp; Room Allocation
             </h3>
             <div class="flex items-center gap-2 flex-wrap">
-              <div class="inline-flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg p-1">
-                <input type="number" id="assign-universal-tariff-input" min="0" step="any" placeholder="Room Tariff (₹)"
-                       class="w-32 h-7 px-2 text-xs font-mono font-bold text-emerald-700 bg-slate-50 border border-slate-200 rounded focus:outline-none focus:border-emerald-500">
+              <div class="inline-flex flex-wrap items-center gap-1.5 bg-white border border-slate-200 rounded-lg p-1">
+                <select id="assign-universal-category-select" onchange="onAssignUniversalCategoryChange(this.value)"
+                        class="h-7 px-2 text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200 rounded focus:outline-none focus:border-indigo-500 max-w-[140px]">
+                  <option value="">All Categories</option>
+                  @foreach(($categories ?? \App\Models\RoomCategory::where('status', 'Active')->get()) as $cat)
+                    <option value="{{ $cat->id }}">{{ $cat->name }}</option>
+                  @endforeach
+                </select>
+                <select id="assign-universal-floor-select" onchange="onAssignUniversalFloorChange(this.value)"
+                        class="h-7 px-2 text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200 rounded focus:outline-none focus:border-indigo-500 max-w-[120px]">
+                  <option value="">All Floors</option>
+                  @foreach(($floors ?? \App\Models\Floor::where('status', 'Active')->orderBy('floor', 'asc')->get()) as $fl)
+                    <option value="{{ $fl->id }}">Floor {{ $fl->floor }}</option>
+                  @endforeach
+                </select>
+                <input type="number" id="assign-universal-tariff-input" min="0" step="any" placeholder="Tariff (₹)"
+                       class="w-28 h-7 px-2 text-xs font-mono font-bold text-emerald-700 bg-slate-50 border border-slate-200 rounded focus:outline-none focus:border-emerald-500">
                 <button type="button" id="btn-assign-universal-tariff" onclick="applyAssignUniversalTariff()"
                         class="px-2.5 h-7 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold inline-flex items-center gap-1 cursor-pointer transition-colors border-0">
-                  <i class="fa-solid fa-indian-rupee-sign text-[10px]"></i> Universal Tariff
+                  <i class="fa-solid fa-check text-[10px]"></i> Universal Apply
                 </button>
               </div>
               <button type="button" id="btn-assign-add-guest" onclick="addAssignGuestRow()"
@@ -318,24 +332,39 @@
             </div>
           </div>
 
-          <div class="overflow-x-auto">
+          <style>
+            .assign-guest-excel-table {
+              width: 100%;
+              min-width: 1280px;
+              table-layout: fixed;
+              border-collapse: collapse;
+            }
+            .assign-guest-excel-table th,
+            .assign-guest-excel-table td {
+              vertical-align: top;
+            }
+            .assign-guest-excel-table .grid > * {
+              min-width: 0;
+            }
+            .assign-guest-excel-table .select2-container {
+              width: 100% !important;
+              max-width: 100% !important;
+              min-width: 0 !important;
+            }
+          </style>
+          <div class="overflow-x-auto w-full">
             <table id="assign-guests-table" class="assign-guest-excel-table">
               <thead>
                 <tr>
                   <th class="text-center w-10">SL</th>
-                  <th class="min-w-[195px]">Name <span class="text-rose-600">*</span></th>
-                  <th class="min-w-[120px]">Mobile</th>
-                  <th class="min-w-[140px]">Email</th>
-                  <th class="min-w-[140px]">Address</th>
-                  <th class="min-w-[115px]">Nationality</th>
-                  <th class="min-w-[100px]">City</th>
-                  <th class="min-w-[180px]">Make / Has Priv.</th>
-                  <th class="min-w-[160px]">Has GST</th>
-                  <th class="min-w-[170px]">Room Category / Floor</th>
-                  <th class="min-w-[170px]">Room No.</th>
-                  <th class="min-w-[110px]">Tariff (₹)</th>
-                  <th class="min-w-[135px]">ID Type</th>
-                  <th class="min-w-[125px]">Card Number</th>
+                  <th class="w-[170px]">Name <span class="text-rose-600">*</span></th>
+                  <th class="w-[170px]">Mobile / Email</th>
+                  <th class="w-[190px]">Address / Nationality / City</th>
+                  <th class="w-[155px]">Make / Has Priv.</th>
+                  <th class="w-[145px]">Has GST</th>
+                  <th class="w-[210px]">Room Cat. / Floor / No.</th>
+                  <th class="w-[95px]">Tariff (₹)</th>
+                  <th class="w-[185px]">ID Type / Number / QR</th>
                   <th class="text-center w-14">Action</th>
                 </tr>
               </thead>
@@ -540,6 +569,73 @@
     </div>
   </div>
 </main>
+
+<!-- Guest QR Document Upload / View Modal -->
+<div id="assign-qr-modal" onclick="if (event.target === this) closeAssignQrModal()" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs items-center justify-center p-4">
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden">
+    <div class="px-5 py-3.5 bg-gradient-to-r from-indigo-700 to-indigo-900 text-white flex items-center justify-between">
+      <div class="flex items-center gap-2 min-w-0">
+        <i class="fa-solid fa-qrcode text-amber-300"></i>
+        <h3 id="assign-qr-modal-title" class="text-sm font-black m-0 truncate">Guest KYC / Documents</h3>
+      </div>
+      <button type="button" onclick="closeAssignQrModal()" class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 text-white border-0 cursor-pointer flex items-center justify-center text-sm font-bold">&times;</button>
+    </div>
+
+    <div class="p-4 space-y-4 max-h-[80vh] overflow-y-auto">
+      <div class="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+        Guest: <strong id="assign-qr-guest-label" class="text-slate-900">-</strong>
+      </div>
+
+      <!-- Uploaded Documents List -->
+      <div id="assign-qr-uploaded-section" class="hidden space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-black text-emerald-700 uppercase tracking-wider flex items-center gap-1.5">
+            <i class="fa-solid fa-circle-check"></i> Uploaded Documents (<span id="assign-qr-docs-count">0</span>)
+          </span>
+          <button type="button" onclick="showAssignQrUploadSection()" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-bold cursor-pointer">
+            <i class="fa-solid fa-qrcode mr-1"></i> Upload More via QR
+          </button>
+        </div>
+        <div id="assign-qr-docs-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      </div>
+
+      <!-- QR Code Upload Section -->
+      <div id="assign-qr-upload-section" class="space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-black text-indigo-800 uppercase tracking-wider">Scan QR from Mobile to Upload</span>
+          <button type="button" id="assign-qr-back-to-docs-btn" onclick="showAssignQrDocsOnly()" class="hidden px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold border border-slate-200 cursor-pointer">
+            View Uploaded
+          </button>
+        </div>
+
+        <div id="assign-qr-loading" class="py-8 text-center text-xs font-bold text-slate-500">
+          <i class="fa-solid fa-spinner fa-spin mr-1.5 text-indigo-600"></i> Generating QR Code...
+        </div>
+
+        <div id="assign-qr-body" class="hidden flex flex-col items-center gap-3">
+          <div class="p-3 bg-white border-2 border-indigo-100 rounded-2xl shadow-xs">
+            <img id="assign-qr-img" src="" alt="QR Code" class="w-48 h-48 object-contain">
+          </div>
+          <div id="assign-qr-status-pill" class="px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold flex items-center gap-1.5">
+            <i class="fa-solid fa-clock"></i> Waiting for guest upload...
+          </div>
+          <div class="w-full flex items-center gap-1.5">
+            <input type="text" id="assign-qr-link-input" readonly class="flex-1 h-8 px-2.5 text-[11px] font-mono bg-slate-50 border border-slate-200 rounded-lg text-slate-600">
+            <button type="button" onclick="copyAssignQrLink()" class="h-8 px-3 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-bold border-0 cursor-pointer shrink-0">
+              <i class="fa-regular fa-copy"></i> Copy
+            </button>
+          </div>
+        </div>
+
+        <div id="assign-qr-error" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold text-center"></div>
+      </div>
+    </div>
+
+    <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
+      <button type="button" onclick="closeAssignQrModal()" class="h-9 px-4 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-bold cursor-pointer">Close</button>
+    </div>
+  </div>
+</div>
 @endsection
 
 @push('scripts')
@@ -689,16 +785,26 @@
     tr.innerHTML = `
       <td class="assign-sl-cell text-center font-mono font-bold text-slate-700">${index + 1}</td>
       <td>
-        <div class="flex gap-1 items-center">
-          <select class="assign-g-title pms-input-field w-16 shrink-0 px-1.5 rounded-lg border border-slate-300 bg-white font-semibold">${titleOpts}</select>
-          <input type="text" class="assign-g-name pms-input-field w-full min-w-[120px] px-2.5 rounded-lg border border-slate-300 bg-white font-bold" placeholder="Guest Name" value="${escAssignHtml(guestData.guest_name || '')}">
+        <div class="space-y-1.5 min-w-[165px]">
+          <select class="assign-g-title pms-input-field w-full px-1.5 rounded-lg border border-slate-300 bg-white font-semibold">${titleOpts}</select>
+          <input type="text" class="assign-g-name pms-input-field w-full px-2.5 rounded-lg border border-slate-300 bg-white font-bold" placeholder="Guest Name" value="${escAssignHtml(guestData.guest_name || '')}">
         </div>
       </td>
-      <td><input type="text" class="assign-g-mobile pms-input-field w-full px-2 rounded-lg border border-slate-300 bg-white font-mono" placeholder="+91 9876543210" value="${escAssignHtml(guestData.mobile || '')}"></td>
-      <td><input type="email" class="assign-g-email pms-input-field w-full px-2 rounded-lg border border-slate-300 bg-white" placeholder="guest@email.com" value="${escAssignHtml(guestData.email || '')}"></td>
-      <td><input type="text" class="assign-g-address pms-input-field w-full px-2 rounded-lg border border-slate-300 bg-white" placeholder="Address" value="${escAssignHtml(guestData.guest_address || '')}"></td>
-      <td><select class="assign-g-nationality pms-input-field w-full px-2 rounded-lg border border-slate-300 bg-white font-semibold">${natOpts}</select></td>
-      <td><input type="text" class="assign-g-city pms-input-field w-full px-2 rounded-lg border border-slate-300 bg-white" placeholder="City" value="${escAssignHtml(guestData.city || '')}"></td>
+      <td>
+        <div class="space-y-1.5 min-w-[160px]">
+          <input type="text" class="assign-g-mobile pms-input-field w-full px-2 rounded-lg border border-slate-300 bg-white font-mono" placeholder="+91 9876543210" value="${escAssignHtml(guestData.mobile || '')}">
+          <input type="email" class="assign-g-email pms-input-field w-full px-2 rounded-lg border border-slate-300 bg-white" placeholder="guest@email.com" value="${escAssignHtml(guestData.email || '')}">
+        </div>
+      </td>
+      <td>
+        <div class="space-y-1.5 min-w-[190px]">
+          <input type="text" class="assign-g-address pms-input-field w-full px-2 rounded-lg border border-slate-300 bg-white" placeholder="Address" value="${escAssignHtml(guestData.guest_address || '')}">
+          <div class="grid grid-cols-2 gap-1.5">
+            <select class="assign-g-nationality pms-input-field w-full px-2 rounded-lg border border-slate-300 bg-white font-semibold">${natOpts}</select>
+            <input type="text" class="assign-g-city pms-input-field w-full px-2 rounded-lg border border-slate-300 bg-white" placeholder="City" value="${escAssignHtml(guestData.city || '')}">
+          </div>
+        </div>
+      </td>
       <td>
         <div class="space-y-1">
           <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 cursor-pointer whitespace-nowrap">
@@ -726,9 +832,12 @@
         </div>
       </td>
       <td>
-        <div class="space-y-1">
-          <select class="assign-g-cat pms-input-field w-full px-2 rounded-lg border border-slate-300 bg-white font-semibold" onchange="onAssignRowCatFloorChange(this)">${catOpts}</select>
-          <select class="assign-g-floor pms-input-field w-full px-2 rounded-lg border border-slate-300 bg-white font-semibold" onchange="onAssignRowCatFloorChange(this)">${floorOpts}</select>
+        <div class="space-y-1.5 min-w-[205px]">
+          <div class="grid grid-cols-2 gap-1.5">
+            <select class="assign-g-cat pms-input-field w-full px-2 rounded-lg border border-slate-300 bg-white font-semibold" onchange="onAssignRowCatFloorChange(this)">${catOpts}</select>
+            <select class="assign-g-floor pms-input-field w-full px-2 rounded-lg border border-slate-300 bg-white font-semibold" onchange="onAssignRowCatFloorChange(this)">${floorOpts}</select>
+          </div>
+          <select class="assign-g-room pms-input-field w-full px-2 rounded-lg border border-slate-300 bg-white font-bold" onchange="onAssignRowRoomChange(this)">${roomOpts}</select>
           <label class="assign-same-room-wrap ${isPrimary ? 'hidden' : 'inline-flex'} items-center gap-1 text-[10.5px] font-bold text-indigo-700 cursor-pointer">
             <input type="checkbox" class="assign-g-same-room accent-indigo-600" ${isSameRoom ? 'checked' : ''} onchange="toggleAssignRowSameRoom(this)">
             <span>Same Room</span>
@@ -736,17 +845,24 @@
         </div>
       </td>
       <td>
-        <select class="assign-g-room pms-input-field w-full px-2 rounded-lg border border-slate-300 bg-white font-bold" onchange="onAssignRowRoomChange(this)">${roomOpts}</select>
-      </td>
-      <td>
         <input type="number" class="assign-rate-inp pms-input-field w-full px-2 rounded-lg border border-slate-300 bg-white font-mono font-bold text-emerald-700" min="0" step="1" placeholder="0" value="${guestData.room_rate ? Math.round(Number(guestData.room_rate)) : 0}" oninput="calculateAssignBilling()">
       </td>
-      <td><select class="assign-g-id-type pms-input-field w-full px-2 rounded-lg border border-slate-300 bg-white font-semibold">${idTypeOpts}</select></td>
-      <td><input type="text" class="assign-g-id-num pms-input-field w-full px-2 rounded-lg border border-slate-300 bg-white font-mono" placeholder="Card #" value="${escAssignHtml(guestData.id_card_number || '')}"></td>
+      <td>
+        <div class="flex items-stretch gap-1.5 min-w-[175px]">
+          <div class="space-y-1.5 flex-1 min-w-0">
+            <select class="assign-g-id-type pms-input-field w-full px-2 rounded-lg border border-slate-300 bg-white font-semibold">${idTypeOpts}</select>
+            <input type="text" class="assign-g-id-num pms-input-field w-full px-2 rounded-lg border border-slate-300 bg-white font-mono" placeholder="Card #" value="${escAssignHtml(guestData.id_card_number || '')}">
+          </div>
+          <button type="button" onclick="openAssignQrModal(this)" class="assign-qr-btn shrink-0 w-[34px] rounded-lg border flex flex-col items-center justify-center gap-1 py-1.5 cursor-pointer transition-all" title="View / Upload Guest Documents via QR"></button>
+        </div>
+      </td>
       <td class="assign-action-cell text-center">
         ${isPrimary ? '<span class="text-slate-300 text-xs">-</span>' : '<button type="button" onclick="removeAssignGuestRow(this)" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 text-[10px] font-bold cursor-pointer" title="Remove Guest"><i class="fa-solid fa-trash"></i></button>'}
       </td>
     `;
+
+    tr._guestDocuments = Array.isArray(guestData.documents) ? guestData.documents.slice() : [];
+    updateAssignRowQrButton(tr);
 
     if (isSameRoom) {
       applySameRoomLockToRow(tr, true);
@@ -754,25 +870,122 @@
     return tr;
   }
 
+  function getAssignChosenRooms(excludeRow) {
+    const chosen = new Map();
+    document.querySelectorAll('#assign-guests-container .assign-guest-row').forEach(r => {
+      if (r === excludeRow) return;
+      if (r.querySelector('.assign-g-same-room')?.checked) return;
+      const rmSel = r.querySelector('.assign-g-room');
+      if (!rmSel || !rmSel.value) return;
+      const val = String(rmSel.value);
+      if (chosen.has(val)) return;
+      const opt = rmSel.options[rmSel.selectedIndex];
+      chosen.set(val, {
+        value: val,
+        text: opt ? opt.text : ('Room ' + val),
+        categoryId: opt?.dataset?.categoryId || r.querySelector('.assign-g-cat')?.value || '',
+        floorId: opt?.dataset?.floorId || r.querySelector('.assign-g-floor')?.value || '',
+        rate: opt?.dataset?.rate || '0'
+      });
+    });
+    return Array.from(chosen.values());
+  }
+
   function applySameRoomLockToRow(row, locked) {
     const catSel = row.querySelector('.assign-g-cat');
     const flSel = row.querySelector('.assign-g-floor');
     const rmSel = row.querySelector('.assign-g-room');
     const rateInp = row.querySelector('.assign-rate-inp');
-    if (locked) {
-      const primaryRoom = document.querySelector('#assign-guests-container .assign-guest-row .assign-g-room')?.value || '';
-      if (rmSel && primaryRoom) rmSel.value = primaryRoom;
-      if (rateInp) rateInp.value = '0';
+    if (rmSel && !rmSel._allRoomOptionsHtml) {
+      rmSel._allRoomOptionsHtml = rmSel.innerHTML;
     }
-    [catSel, flSel, rmSel, rateInp].forEach(el => {
-      if (el) el.disabled = locked;
+
+    if (locked) {
+      const prevVal = rmSel?.value ? String(rmSel.value) : '';
+      const chosenRooms = getAssignChosenRooms(row);
+      if (rmSel) {
+        rmSel.innerHTML = '<option value="">-- Choose Shared Room --</option>';
+        chosenRooms.forEach(r => {
+          const opt = document.createElement('option');
+          opt.value = r.value;
+          opt.textContent = r.text;
+          opt.dataset.categoryId = r.categoryId;
+          opt.dataset.floorId = r.floorId;
+          opt.dataset.rate = '0';
+          rmSel.appendChild(opt);
+        });
+        if (prevVal && chosenRooms.some(r => r.value === prevVal)) {
+          rmSel.value = prevVal;
+        } else if (chosenRooms.length === 1) {
+          rmSel.value = chosenRooms[0].value;
+        } else {
+          rmSel.value = '';
+        }
+        rmSel.disabled = false;
+      }
+      if (rateInp) rateInp.value = '0';
+      [catSel, flSel, rateInp].forEach(el => {
+        if (el) el.disabled = true;
+      });
+    } else {
+      if (rmSel) {
+        if (rmSel._allRoomOptionsHtml) rmSel.innerHTML = rmSel._allRoomOptionsHtml;
+        rmSel.value = '';
+        rmSel.disabled = false;
+      }
+      [catSel, flSel, rateInp].forEach(el => {
+        if (el) el.disabled = false;
+      });
+    }
+  }
+
+  function countAssignIndependentRooms(excludeRow = null) {
+    const ids = new Set();
+    document.querySelectorAll('#assign-guests-container .assign-guest-row').forEach(r => {
+      if (excludeRow && r === excludeRow) return;
+      if (r.querySelector('.assign-g-same-room')?.checked) return;
+      const rmSel = r.querySelector('.assign-g-room');
+      if (rmSel && rmSel.value) ids.add(String(rmSel.value));
     });
+    return ids.size;
+  }
+
+  function enforceAssignRoomSelectionQuota() {
+    const roomsNeeded = Math.max(1, parseInt(document.getElementById('assign-requested-rooms')?.value || '1', 10) || 1);
+    const selectedCount = countAssignIndependentRooms();
+    if (selectedCount >= roomsNeeded) {
+      document.querySelectorAll('#assign-guests-container .assign-guest-row').forEach((r, idx) => {
+        if (idx === 0) return;
+        const sameChk = r.querySelector('.assign-g-same-room');
+        const rmSel = r.querySelector('.assign-g-room');
+        if (sameChk && !sameChk.checked && (!rmSel || !rmSel.value)) {
+          sameChk.checked = true;
+          applySameRoomLockToRow(r, true);
+        }
+      });
+    }
+    const univRaw = document.getElementById('assign-universal-tariff-input')?.value?.trim() || '';
+    if (univRaw !== '' && !isNaN(parseFloat(univRaw))) {
+      applyAssignUniversalTariff(true);
+    }
   }
 
   function toggleAssignRowSameRoom(chk) {
     const row = chk.closest('.assign-guest-row');
     if (!row) return;
+    if (!chk.checked) {
+      const roomsNeeded = Math.max(1, parseInt(document.getElementById('assign-requested-rooms')?.value || '1', 10) || 1);
+      if (countAssignIndependentRooms(row) >= roomsNeeded) {
+        chk.checked = true;
+        Swal.fire({ icon: 'warning', title: 'Room Limit Reached', text: `Maximum ${roomsNeeded} room(s) allowed. Additional guests must share one of the selected rooms.` });
+        return;
+      }
+    }
     applySameRoomLockToRow(row, chk.checked);
+    const univRaw = document.getElementById('assign-universal-tariff-input')?.value?.trim() || '';
+    if (univRaw !== '' && !isNaN(parseFloat(univRaw))) {
+      applyAssignUniversalTariff(true);
+    }
     calculateAssignBilling();
   }
 
@@ -873,8 +1086,18 @@
     if (!row) return;
     const opt = sel.options[sel.selectedIndex];
     const rateInp = row.querySelector('.assign-rate-inp');
-    if (opt && opt.value && opt.dataset.rate && rateInp && (!(Number(rateInp.value) > 0))) {
-      rateInp.value = Math.round(Number(opt.dataset.rate));
+    const univRaw = document.getElementById('assign-universal-tariff-input')?.value?.trim() || '';
+    const univVal = parseFloat(univRaw);
+    const hasUnivTariff = univRaw !== '' && !isNaN(univVal) && univVal >= 0;
+    const isSameRm = Boolean(row.querySelector('.assign-g-same-room')?.checked);
+    if (rateInp) {
+      if (isSameRm) {
+        rateInp.value = '0';
+      } else if (hasUnivTariff) {
+        rateInp.value = Math.round(univVal);
+      } else if (opt && opt.value && opt.dataset.rate && !(Number(rateInp.value) > 0)) {
+        rateInp.value = Math.round(Number(opt.dataset.rate));
+      }
     }
     if (opt && opt.value) {
       const catSel = row.querySelector('.assign-g-cat');
@@ -882,24 +1105,64 @@
       if (catSel && opt.dataset.categoryId && !catSel.value) catSel.value = opt.dataset.categoryId;
       if (flSel && opt.dataset.floorId && !flSel.value) flSel.value = opt.dataset.floorId;
     }
-    // Sync Same Room rows to primary room
-    const rows = document.querySelectorAll('#assign-guests-container .assign-guest-row');
-    if (rows[0] === row) {
-      rows.forEach((r, idx) => {
-        if (idx > 0 && r.querySelector('.assign-g-same-room')?.checked) {
+    // Sync Same Room rows to latest chosen rooms
+    if (!row.querySelector('.assign-g-same-room')?.checked) {
+      document.querySelectorAll('#assign-guests-container .assign-guest-row').forEach(r => {
+        if (r !== row && r.querySelector('.assign-g-same-room')?.checked) {
           applySameRoomLockToRow(r, true);
         }
       });
     }
+    enforceAssignRoomSelectionQuota();
     calculateAssignBilling();
   }
 
-  function applyAssignUniversalTariff() {
+  function onAssignUniversalCategoryChange(catId) {
+    const flSel = document.getElementById('assign-universal-floor-select');
+    if (flSel && typeof buildAssignFloorSelectHtml === 'function') {
+      flSel.innerHTML = buildAssignFloorSelectHtml(catId || '', '');
+    }
+    document.querySelectorAll('#assign-guests-container .assign-guest-row').forEach(row => {
+      if (row.querySelector('.assign-g-same-room')?.checked) return;
+      const catSel = row.querySelector('.assign-g-cat');
+      if (catSel) {
+        catSel.value = catId || '';
+        onAssignRowCatFloorChange(catSel);
+      }
+    });
+  }
+
+  function onAssignUniversalFloorChange(floorId) {
+    document.querySelectorAll('#assign-guests-container .assign-guest-row').forEach(row => {
+      if (row.querySelector('.assign-g-same-room')?.checked) return;
+      const flSel = row.querySelector('.assign-g-floor');
+      if (flSel) {
+        flSel.value = floorId || '';
+        onAssignRowCatFloorChange(flSel);
+      }
+    });
+  }
+
+  function applyAssignUniversalTariff(silent = false) {
+    const univCatVal = document.getElementById('assign-universal-category-select')?.value || '';
+    const univFloorVal = document.getElementById('assign-universal-floor-select')?.value || '';
     const inp = document.getElementById('assign-universal-tariff-input');
     const raw = inp ? String(inp.value).trim() : '';
     const val = parseFloat(raw);
-    if (raw === '' || isNaN(val) || val < 0) {
-      Swal.fire({ icon: 'warning', title: 'Invalid Tariff', text: 'Please enter a valid room tariff amount.' });
+    const hasTariff = raw !== '' && !isNaN(val) && val >= 0;
+
+    if (!hasTariff && !univCatVal && !univFloorVal) {
+      if (!silent) {
+        Swal.fire({ icon: 'warning', title: 'Input Required', text: 'Please select Category, Floor or enter Room Tariff.' });
+      }
+      return;
+    }
+
+    if (!silent && univCatVal) onAssignUniversalCategoryChange(univCatVal);
+    if (!silent && univFloorVal) onAssignUniversalFloorChange(univFloorVal);
+
+    if (!hasTariff) {
+      calculateAssignBilling();
       return;
     }
     const roomsNeeded = Math.max(1, parseInt(document.getElementById('assign-requested-rooms')?.value || '1', 10) || 1);
@@ -935,10 +1198,7 @@
 
   function updateAssignAddGuestButtonState() {
     const btn = document.getElementById('btn-assign-add-guest');
-    if (!btn) return;
-    const maxG = Math.max(1, parseInt(document.getElementById('assign-requested-guests')?.value || '1', 10) || 1);
-    const curG = document.querySelectorAll('#assign-guests-container .assign-guest-row').length;
-    btn.disabled = curG >= maxG;
+    if (btn) btn.disabled = false;
   }
 
   function renumberAssignGuestRows() {
@@ -958,15 +1218,20 @@
     const container = document.getElementById('assign-guests-container');
     if (!container) return;
     const curRows = container.querySelectorAll('.assign-guest-row').length;
-    const maxG = Math.max(1, parseInt(document.getElementById('assign-requested-guests')?.value || '1', 10) || 1);
-    if (!guestData.__force && curRows >= maxG) {
-      updateAssignAddGuestButtonState();
-      return;
-    }
     const tr = createAssignGuestRowElement(guestData, curRows);
     container.appendChild(tr);
+    if (!guestData.__force) {
+      const reqG = document.getElementById('assign-requested-guests');
+      const newCount = curRows + 1;
+      if (reqG && newCount > (parseInt(reqG.value || '1', 10) || 1)) {
+        reqG.value = String(newCount);
+      }
+    }
     renumberAssignGuestRows();
-    if (!skipBilling) calculateAssignBilling();
+    if (!skipBilling) {
+      enforceAssignRoomSelectionQuota();
+      calculateAssignBilling();
+    }
   }
 
   function removeAssignGuestRow(btn) {
@@ -1035,25 +1300,57 @@
           id_card_number: currentAssignData?.id_card_number,
         }];
 
+    const defaultCatId = existing[0]?.category_id || currentAssignData?.current_category_id || '';
+    const nonZeroRates = existing.map(g => Number(g.room_rate || 0)).filter(r => r > 0);
+    const defaultUnivTariff = nonZeroRates.length > 0 ? Math.round(nonZeroRates[0]) : 0;
+
+    // Pre-fill Universal Category & Universal Tariff from saved arrival booking
+    const univCatSel = document.getElementById('assign-universal-category-select');
+    if (univCatSel && defaultCatId) {
+      const allSameCat = existing.every(g => !g.category_id || String(g.category_id) === String(defaultCatId));
+      if (allSameCat) {
+        univCatSel.value = String(defaultCatId);
+        const univFlSel = document.getElementById('assign-universal-floor-select');
+        if (univFlSel && typeof buildAssignFloorSelectHtml === 'function') {
+          univFlSel.innerHTML = buildAssignFloorSelectHtml(String(defaultCatId), '');
+        }
+      }
+    }
+    const univTariffInp = document.getElementById('assign-universal-tariff-input');
+    if (univTariffInp && defaultUnivTariff > 0) {
+      const allSameRate = nonZeroRates.every(r => Math.round(r) === defaultUnivTariff);
+      if (allSameRate) {
+        univTariffInp.value = String(defaultUnivTariff);
+      }
+    }
+
     existing.forEach((g, idx) => {
+      if (!g.category_id && defaultCatId) g.category_id = defaultCatId;
       g.__force = true;
       addAssignGuestRow(g, true);
     });
 
     const reqG = Math.max(existing.length, parseInt(document.getElementById('assign-requested-guests')?.value || '1', 10) || 1);
+    const reqRooms = Math.max(1, parseInt(document.getElementById('assign-requested-rooms')?.value || '1', 10) || 1);
     const totalNightlyFromBooking = (Number(currentAssignData?.total_amount || 0)) / Math.max(1, Number(currentAssignData?.nights || 1));
     const existingRateSum = existing.reduce((s, g) => s + (Number(g.room_rate) || 0), 0);
     const remainingSlots = Math.max(1, reqG - existing.length);
-    const perSlotRate = totalNightlyFromBooking > existingRateSum ? Math.round((totalNightlyFromBooking - existingRateSum) / remainingSlots) : 0;
+    const perSlotRate = totalNightlyFromBooking > existingRateSum
+      ? Math.round((totalNightlyFromBooking - existingRateSum) / remainingSlots)
+      : defaultUnivTariff;
 
     for (let i = existing.length; i < reqG; i++) {
+      const isExtraBeyondRooms = i >= reqRooms;
       addAssignGuestRow({
-        room_rate: perSlotRate,
+        category_id: defaultCatId,
+        room_rate: isExtraBeyondRooms ? 0 : perSlotRate,
+        same_room: isExtraBeyondRooms,
         __force: true
       }, true);
     }
     updateAssignAvailableCountBadge();
     renumberAssignGuestRows();
+    enforceAssignRoomSelectionQuota();
     calculateAssignBilling();
   }
 
@@ -1491,6 +1788,7 @@
         company_address: r.querySelector('.assign-g-comp-addr')?.value?.trim() || null,
         id_card_type_id: r.querySelector('.assign-g-id-type')?.value || null,
         id_card_number: r.querySelector('.assign-g-id-num')?.value?.trim() || null,
+        documents: Array.isArray(r._guestDocuments) ? r._guestDocuments : [],
         category_id: r.querySelector('.assign-g-cat')?.value || null,
         room_mode: sameRm ? 'same_room' : 'new_room',
         room_id: rRoomId,
@@ -1531,6 +1829,7 @@
           privilege_food_discount_value: privFoodVal,
           id_card_type_id: idCardTypeId,
           id_card_number: idCardNumber,
+          documents: Array.isArray(row1?._guestDocuments) ? row1._guestDocuments : [],
           guest_id: selectedGuestId,
           title_id: row1.querySelector('.assign-g-title')?.value || null,
           guest_name: primaryName,
@@ -1710,6 +2009,271 @@
         </div>
       </div>
     `).join('');
+  }
+
+  let activeAssignQrRow = null;
+  let assignQrPollTimer = null;
+  let activeAssignQrToken = null;
+
+  function updateAssignRowQrButton(tr) {
+    if (!tr) return;
+    const btn = tr.querySelector('.assign-qr-btn');
+    if (!btn) return;
+    const docs = Array.isArray(tr._guestDocuments) ? tr._guestDocuments : [];
+    if (docs.length > 0) {
+      btn.className = 'assign-qr-btn shrink-0 w-[34px] rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 flex flex-col items-center justify-center gap-1 py-1.5 cursor-pointer transition-all';
+      btn.innerHTML = `<i class="fa-solid fa-file-circle-check text-xs"></i><span style="writing-mode: vertical-rl; transform: rotate(180deg);" class="text-[10px] font-black tracking-wide leading-none whitespace-nowrap">Docs (${docs.length})</span>`;
+    } else {
+      btn.className = 'assign-qr-btn shrink-0 w-[34px] rounded-lg border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 text-indigo-700 flex flex-col items-center justify-center gap-1 py-1.5 cursor-pointer transition-all';
+      btn.innerHTML = `<i class="fa-solid fa-qrcode text-xs"></i><span style="writing-mode: vertical-rl; transform: rotate(180deg);" class="text-[10px] font-black tracking-wide leading-none whitespace-nowrap">Scan QR</span>`;
+    }
+  }
+
+  function openAssignQrModal(btn) {
+    const tr = btn.closest('.assign-guest-row');
+    if (!tr) return;
+    activeAssignQrRow = tr;
+
+    const gName = tr.querySelector('.assign-g-name')?.value?.trim() || 'Guest';
+    const gMobile = tr.querySelector('.assign-g-mobile')?.value?.trim() || '';
+    const labelEl = document.getElementById('assign-qr-guest-label');
+    if (labelEl) labelEl.textContent = gMobile ? `${gName} (${gMobile})` : gName;
+
+    const docs = Array.isArray(tr._guestDocuments) ? tr._guestDocuments : [];
+    if (docs.length > 0) {
+      showAssignQrDocsOnly();
+    } else {
+      showAssignQrUploadSection();
+    }
+
+    const modal = document.getElementById('assign-qr-modal');
+    if (modal) {
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+  }
+
+  function closeAssignQrModal() {
+    const modal = document.getElementById('assign-qr-modal');
+    if (modal) {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+    if (assignQrPollTimer) {
+      clearInterval(assignQrPollTimer);
+      assignQrPollTimer = null;
+    }
+    activeAssignQrToken = null;
+  }
+
+  function showAssignQrDocsOnly() {
+    const uploadedSec = document.getElementById('assign-qr-uploaded-section');
+    const uploadSec = document.getElementById('assign-qr-upload-section');
+    if (uploadedSec) uploadedSec.classList.remove('hidden');
+    if (uploadSec) uploadSec.classList.add('hidden');
+    if (assignQrPollTimer) {
+      clearInterval(assignQrPollTimer);
+      assignQrPollTimer = null;
+    }
+    renderAssignQrDocs();
+  }
+
+  function showAssignQrUploadSection() {
+    const uploadedSec = document.getElementById('assign-qr-uploaded-section');
+    const uploadSec = document.getElementById('assign-qr-upload-section');
+    const backBtn = document.getElementById('assign-qr-back-to-docs-btn');
+    const docs = Array.isArray(activeAssignQrRow?._guestDocuments) ? activeAssignQrRow._guestDocuments : [];
+    if (docs.length > 0) {
+      uploadedSec?.classList.remove('hidden');
+      backBtn?.classList.remove('hidden');
+      renderAssignQrDocs();
+    } else {
+      uploadedSec?.classList.add('hidden');
+      backBtn?.classList.add('hidden');
+    }
+    uploadSec?.classList.remove('hidden');
+    initAssignQrUploadSession();
+  }
+
+  function renderAssignQrDocs() {
+    const listEl = document.getElementById('assign-qr-docs-list');
+    const countEl = document.getElementById('assign-qr-docs-count');
+    const docs = Array.isArray(activeAssignQrRow?._guestDocuments) ? activeAssignQrRow._guestDocuments : [];
+    if (countEl) countEl.textContent = String(docs.length);
+    if (!listEl) return;
+
+    const baseAsset = "{{ rtrim(config('app.image_path') ?: asset(''), '/') }}/";
+    listEl.innerHTML = docs.map((doc, idx) => {
+      const rawUrl = typeof doc === 'string' ? doc : (doc?.url || doc?.path || '');
+      const url = (typeof window.resolveAppAsset === 'function')
+        ? window.resolveAppAsset(rawUrl)
+        : (rawUrl.startsWith('http://') || rawUrl.startsWith('https://') || rawUrl.startsWith('//') || rawUrl.startsWith('/')
+            ? rawUrl
+            : (baseAsset + rawUrl.replace(/^\/+/, '')));
+      const name = (typeof doc === 'object' && doc?.name) ? doc.name : `Document #${idx + 1}`;
+      const isPdf = /\.pdf(\?|$)/i.test(url);
+      return `
+        <a href="${escAssignHtml(url)}" target="_blank" rel="noopener"
+           class="group block border border-slate-200 hover:border-indigo-400 rounded-xl overflow-hidden bg-slate-50 transition-all no-underline">
+          <div class="h-28 bg-slate-100 flex items-center justify-center overflow-hidden">
+            ${isPdf
+              ? '<div class="flex flex-col items-center text-rose-600"><i class="fa-solid fa-file-pdf text-3xl"></i><span class="text-[10px] font-bold mt-1">PDF Document</span></div>'
+              : `<img src="${escAssignHtml(url)}" alt="${escAssignHtml(name)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform">`
+            }
+          </div>
+          <div class="px-2.5 py-1.5 bg-white border-t border-slate-200 flex items-center justify-between gap-1">
+            <span class="text-[11px] font-bold text-slate-700 truncate">${escAssignHtml(name)}</span>
+            <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-indigo-600 shrink-0"></i>
+          </div>
+        </a>
+      `;
+    }).join('');
+  }
+
+  async function initAssignQrUploadSession() {
+    if (!activeAssignQrRow) return;
+    if (assignQrPollTimer) {
+      clearInterval(assignQrPollTimer);
+      assignQrPollTimer = null;
+    }
+
+    const loadingEl = document.getElementById('assign-qr-loading');
+    const bodyEl = document.getElementById('assign-qr-body');
+    const errEl = document.getElementById('assign-qr-error');
+    const statusPill = document.getElementById('assign-qr-status-pill');
+
+    loadingEl?.classList.remove('hidden');
+    bodyEl?.classList.add('hidden');
+    errEl?.classList.add('hidden');
+    if (statusPill) {
+      statusPill.className = 'px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold flex items-center gap-1.5';
+      statusPill.innerHTML = '<i class="fa-solid fa-clock"></i> Waiting for guest upload...';
+    }
+
+    const gName = activeAssignQrRow.querySelector('.assign-g-name')?.value?.trim() || 'Guest';
+    const gMobile = activeAssignQrRow.querySelector('.assign-g-mobile')?.value?.trim() || '';
+    const rmSel = activeAssignQrRow.querySelector('.assign-g-room');
+    const roomLabel = rmSel && rmSel.value ? (rmSel.options[rmSel.selectedIndex]?.text || rmSel.value) : '';
+
+    try {
+      const res = await fetch(`{{ route('frontoffice.guest-upload.init') }}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          guest_name: gName,
+          mobile: gMobile,
+          room: roomLabel,
+          reserve_id: currentAssignData?.reserve_id || ''
+        })
+      });
+      const data = await res.json();
+      if (!data.success || !data.token) {
+        throw new Error(data.message || 'Could not initialize QR upload session.');
+      }
+
+      activeAssignQrToken = data.token;
+      const qrImg = document.getElementById('assign-qr-img');
+      const linkInp = document.getElementById('assign-qr-link-input');
+      if (qrImg) qrImg.src = data.qr_image_url;
+      if (linkInp) linkInp.value = data.upload_url || '';
+
+      loadingEl?.classList.add('hidden');
+      bodyEl?.classList.remove('hidden');
+
+      assignQrPollTimer = setInterval(() => pollAssignQrStatus(data.token), 2500);
+    } catch (e) {
+      loadingEl?.classList.add('hidden');
+      if (errEl) {
+        errEl.textContent = e.message || 'Failed to generate QR code.';
+        errEl.classList.remove('hidden');
+      }
+    }
+  }
+
+  async function pollAssignQrStatus(token) {
+    if (!token || token !== activeAssignQrToken || !activeAssignQrRow) return;
+    try {
+      const res = await fetch(`{{ url('front-office/guest-upload/status') }}/${encodeURIComponent(token)}`, {
+        headers: { 'Accept': 'application/json' }
+      });
+      const data = await res.json();
+      if (!data.success) return;
+
+      if (data.status === 'completed' && Array.isArray(data.documents) && data.documents.length > 0) {
+        clearInterval(assignQrPollTimer);
+        assignQrPollTimer = null;
+
+        const existing = Array.isArray(activeAssignQrRow._guestDocuments) ? activeAssignQrRow._guestDocuments : [];
+        const existingUrls = new Set(existing.map(d => (typeof d === 'string' ? d : (d?.url || d?.path || ''))));
+        data.documents.forEach(d => {
+          const u = typeof d === 'string' ? d : (d?.url || d?.path || '');
+          if (u && !existingUrls.has(u)) {
+            existing.push(d);
+            existingUrls.add(u);
+          }
+        });
+        activeAssignQrRow._guestDocuments = existing;
+        updateAssignRowQrButton(activeAssignQrRow);
+
+        if (data.id_card_type) {
+          const idSelect = activeAssignQrRow.querySelector('.assign-g-id-type');
+          if (idSelect) {
+            const needle = String(data.id_card_type).toLowerCase().trim();
+            const keywords = ['aadhaar', 'aadhar', 'passport', 'driving', 'license', 'voter', 'pan', 'govt', 'government', 'other'];
+            for (const opt of idSelect.options) {
+              if (!opt.value) continue;
+              const hay = opt.text.toLowerCase().trim();
+              if (!hay) continue;
+              if (hay === needle || hay.includes(needle) || needle.includes(hay)
+                || keywords.some(k => needle.includes(k) && hay.includes(k))
+                || (needle.includes('aadhar') && hay.includes('aadhaar'))
+                || (needle.includes('aadhaar') && hay.includes('aadhar'))
+                || (needle.includes('govt') && hay.includes('government'))) {
+                idSelect.value = opt.value;
+                break;
+              }
+            }
+            idSelect.dispatchEvent(new Event('change', { bubbles: true }));
+            if (window.jQuery && window.jQuery(idSelect).hasClass('select2-hidden-accessible')) {
+              window.jQuery(idSelect).trigger('change');
+            }
+          }
+        }
+        if (data.id_card_number) {
+          const idInput = activeAssignQrRow.querySelector('.assign-g-id-num');
+          if (idInput) {
+            idInput.value = data.id_card_number;
+          }
+        }
+
+        const statusPill = document.getElementById('assign-qr-status-pill');
+        if (statusPill) {
+          statusPill.className = 'px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold flex items-center gap-1.5';
+          statusPill.innerHTML = `<i class="fa-solid fa-circle-check"></i> ${data.documents.length} document(s) received!`;
+        }
+        showAssignQrDocsOnly();
+      } else if (data.status === 'expired') {
+        clearInterval(assignQrPollTimer);
+        assignQrPollTimer = null;
+        const statusPill = document.getElementById('assign-qr-status-pill');
+        if (statusPill) {
+          statusPill.className = 'px-3 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-bold flex items-center gap-1.5';
+          statusPill.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> QR Expired. Reopen to regenerate.';
+        }
+      }
+    } catch (e) {
+      // silent poll retry
+    }
+  }
+
+  function copyAssignQrLink() {
+    const inp = document.getElementById('assign-qr-link-input');
+    if (!inp || !inp.value) return;
+    navigator.clipboard?.writeText(inp.value).then(() => {
+      if (typeof Swal !== 'undefined') {
+        Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Upload link copied', showConfirmButton: false, timer: 1500 });
+      }
+    });
   }
 
   document.addEventListener('DOMContentLoaded', function() {

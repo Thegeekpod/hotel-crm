@@ -29,12 +29,9 @@
             @endforelse
           </div>
 
-          <!-- Main 2-Column Responsive Grid (80% Left / 20% Right on Desktop) -->
+          <!-- Main Full-Width Stacked Layout (Left Section 100% + Billing Section Below 100%) -->
           <style>
-            .reserve-split-layout { display: grid; grid-template-columns: 1fr; gap: 16px; width: 100%; align-items: start; }
-            @media (min-width: 1024px) {
-              .reserve-split-layout { grid-template-columns: minmax(0, 4fr) minmax(0, 1fr); }
-            }
+            .reserve-split-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; width: 100%; align-items: start; }
           </style>
           <div class="reserve-split-layout">
             
@@ -503,18 +500,34 @@
                     <i class="fa-solid fa-users text-indigo-600"></i> Guest Details
                   </h4>
                   <div class="flex items-center gap-2 flex-wrap">
-                    <div class="inline-flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg p-1">
+                    <div class="inline-flex flex-wrap items-center gap-1.5 bg-white border border-slate-200 rounded-lg p-1">
+                      <select id="universal-room-category-select"
+                              onchange="onUniversalCategoryChange(this.value)"
+                              class="h-7 px-2 text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200 rounded focus:outline-none focus:border-indigo-500 max-w-[140px]">
+                        <option value="">All Categories</option>
+                        @foreach(($categories ?? \App\Models\RoomCategory::where('status', 'Active')->get()) as $cat)
+                          <option value="{{ $cat->id }}" data-category-name="{{ $cat->name }}">{{ $cat->name }}</option>
+                        @endforeach
+                      </select>
+                      <select id="universal-room-floor-select"
+                              onchange="onUniversalFloorChange(this.value)"
+                              class="h-7 px-2 text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200 rounded focus:outline-none focus:border-indigo-500 max-w-[120px]">
+                        <option value="">All Floors</option>
+                        @foreach($floors ?? \App\Models\Floor::where('status', 'Active')->orderBy('floor', 'asc')->get() as $fl)
+                          <option value="{{ $fl->id }}" data-floor-no="{{ $fl->floor }}">Floor {{ $fl->floor }}</option>
+                        @endforeach
+                      </select>
                       <input type="number"
                              id="universal-room-tariff-input"
                              min="0"
                              step="any"
-                             placeholder="Room Tariff (₹)"
-                             class="w-32 h-7 px-2 text-xs font-mono font-bold text-emerald-700 bg-slate-50 border border-slate-200 rounded focus:outline-none focus:border-emerald-500">
+                             placeholder="Tariff (₹)"
+                             class="w-28 h-7 px-2 text-xs font-mono font-bold text-emerald-700 bg-slate-50 border border-slate-200 rounded focus:outline-none focus:border-emerald-500">
                       <button type="button"
                               id="btn-apply-universal-tariff"
                               onclick="applyUniversalRoomTariff()"
                               class="px-2.5 h-7 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold inline-flex items-center gap-1 cursor-pointer transition-colors border-0">
-                        <i class="fa-solid fa-indian-rupee-sign text-[10px]"></i> Universal Tariff
+                        <i class="fa-solid fa-check text-[10px]"></i> Universal Apply
                       </button>
                       <button type="button"
                               id="btn-clear-guest-table"
@@ -582,25 +595,44 @@
                     : \App\Models\RoomCategory::where('status', 'Active')->get();
                 @endphp
 
-                <div class="overflow-x-auto">
+                <style>
+                  .guest-excel-table {
+                    width: 100%;
+                    min-width: 1320px;
+                    table-layout: fixed;
+                    border-collapse: collapse;
+                  }
+                  .guest-excel-table th,
+                  .guest-excel-table td {
+                    vertical-align: top;
+                  }
+                  .guest-excel-table .grid > * {
+                    min-width: 0;
+                  }
+                  .guest-excel-table .select2-container {
+                    width: 100% !important;
+                    max-width: 100% !important;
+                    min-width: 0 !important;
+                  }
+                  .guest-excel-table .select2-selection__rendered {
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+                  }
+                </style>
+                <div class="overflow-x-auto w-full">
                   <table class="guest-excel-table text-xs">
                     <thead>
                       <tr>
                         <th class="text-center w-10">SL</th>
-                        <th class="min-w-[210px]">Name *</th>
-                        <th class="min-w-[120px]">Mobile</th>
-                        <th class="min-w-[140px]">Email</th>
-                        <th class="min-w-[150px]">Address</th>
-                        <th class="min-w-[115px]">Nationality</th>
-                        <th class="min-w-[100px]">City</th>
-                        <th class="min-w-[115px]">Make / Has Priv.</th>
-                        <th class="min-w-[110px]">Has GST</th>
-                        <th class="min-w-[170px]">Room Category / Floor</th>
-                        <th class="min-w-[165px]">Room No.</th>
-                        <th class="min-w-[115px]">Tariff (₹)</th>
-                        <th class="min-w-[135px]">ID Type</th>
-                        <th class="min-w-[120px]">Card Number</th>
-                        <th class="text-center min-w-[85px]">ID Verify QR</th>
+                        <th class="w-[170px]">Name *</th>
+                        <th class="w-[170px]">Mobile / Email</th>
+                        <th class="w-[190px]">Address / Nationality / City</th>
+                        <th class="w-[125px]">Make / Has Priv.</th>
+                        <th class="w-[115px]">Has GST</th>
+                        <th class="w-[210px]">Room Cat. / Floor / No.</th>
+                        <th class="w-[95px]">Tariff (₹)</th>
+                        <th class="w-[205px]">ID Type / Number / QR</th>
                         <th class="text-center w-14">Action</th>
                       </tr>
                     </thead>
@@ -608,26 +640,34 @@
                       <tr class="guest-block section-guest-details hover:bg-slate-50/70">
                         <td class="guest-sl-cell text-center font-mono font-bold text-slate-700">1</td>
                         <td>
-                          <div class="flex gap-1 items-center">
-                            <select name="title_id" class="pms-select-title pms-input-field w-16 shrink-0 font-semibold">
+                          <div class="space-y-1.5 w-full min-w-0">
+                            <select name="title_id" class="pms-select-title pms-input-field w-full font-semibold">
                               @foreach($titles ?? \App\Models\Title::where('status', 'Active')->get() as $t)
                                 <option value="{{ $t->id }}">{{ $t->name }}</option>
                               @endforeach
                             </select>
-                            <input type="text" name="guest_name" class="guest-name-input pms-input-field w-full min-w-[125px]" placeholder="Guest Name" required>
+                            <input type="text" name="guest_name" class="guest-name-input pms-input-field w-full" placeholder="Guest Name" required>
                           </div>
                         </td>
-                        <td><input type="text" name="mobile" class="guest-mobile-input pms-input-field w-full font-mono" placeholder="+91 9876543210"></td>
-                        <td><input type="email" name="email" class="guest-email-input pms-input-field w-full" placeholder="guest@email.com"></td>
-                        <td><input type="text" name="guest_address" class="guest-address-input pms-input-field w-full" placeholder="Address"></td>
                         <td>
-                          <select name="nationality_id" class="pms-select-nationality pms-input-field w-full font-semibold">
-                            @foreach($nationalities ?? \App\Models\Nationality::where('status', 'Active')->get() as $nat)
-                              <option value="{{ $nat->id }}">{{ $nat->name }}</option>
-                            @endforeach
-                          </select>
+                          <div class="space-y-1.5 w-full min-w-0">
+                            <input type="text" name="mobile" class="guest-mobile-input pms-input-field w-full font-mono" placeholder="+91 9876543210">
+                            <input type="email" name="email" class="guest-email-input pms-input-field w-full" placeholder="guest@email.com">
+                          </div>
                         </td>
-                        <td><input type="text" name="city" class="guest-city-input pms-input-field w-full" placeholder="City"></td>
+                        <td>
+                          <div class="space-y-1.5 w-full min-w-0">
+                            <input type="text" name="guest_address" class="guest-address-input pms-input-field w-full" placeholder="Address">
+                            <div class="grid grid-cols-2 gap-1.5">
+                              <select name="nationality_id" class="pms-select-nationality pms-input-field w-full font-semibold">
+                                @foreach($nationalities ?? \App\Models\Nationality::where('status', 'Active')->get() as $nat)
+                                  <option value="{{ $nat->id }}">{{ $nat->name }}</option>
+                                @endforeach
+                              </select>
+                              <input type="text" name="city" class="guest-city-input pms-input-field w-full" placeholder="City">
+                            </div>
+                          </div>
+                        </td>
                         <td>
                           <div class="privilege-checkbox-container space-y-1" style="display:flex; flex-direction:column; align-items:flex-start; gap:4px;">
                             <label class="inline-flex items-center gap-1 font-bold text-[11px] text-emerald-800 cursor-pointer whitespace-nowrap">
@@ -658,19 +698,43 @@
                           </div>
                         </td>
                         <td>
-                          <div class="space-y-1.5 min-w-[155px]">
-                            <select name="category_id" class="select-room-category pms-table-searchable pms-input-field w-full font-semibold" onchange="onCategoryChange(this)">
-                              <option value="">Category</option>
-                              @foreach($layoutRoomCategories as $cat)
-                                <option value="{{ $cat->id }}" data-category-name="{{ $cat->name }}">{{ $cat->name }}</option>
-                              @endforeach
-                            </select>
-                            <select name="floor_id" class="select-room-floor pms-table-searchable pms-input-field w-full font-semibold" onchange="onFloorChange(this)">
-                              <option value="">Floor</option>
-                              @foreach($floors ?? \App\Models\Floor::where('status', 'Active')->orderBy('floor', 'asc')->get() as $fl)
-                                <option value="{{ $fl->id }}" data-floor-no="{{ $fl->floor }}">Floor {{ $fl->floor }}</option>
-                              @endforeach
-                            </select>
+                          <div class="space-y-1.5 w-full min-w-0">
+                            <div class="grid grid-cols-2 gap-1.5">
+                              <select name="category_id" class="select-room-category pms-table-searchable pms-input-field w-full font-semibold" onchange="onCategoryChange(this)">
+                                <option value="">Category</option>
+                                @foreach($layoutRoomCategories as $cat)
+                                  <option value="{{ $cat->id }}" data-category-name="{{ $cat->name }}">{{ $cat->name }}</option>
+                                @endforeach
+                              </select>
+                              <select name="floor_id" class="select-room-floor pms-table-searchable pms-input-field w-full font-semibold" onchange="onFloorChange(this)">
+                                <option value="">Floor</option>
+                                @foreach($floors ?? \App\Models\Floor::where('status', 'Active')->orderBy('floor', 'asc')->get() as $fl)
+                                  <option value="{{ $fl->id }}" data-floor-no="{{ $fl->floor }}">Floor {{ $fl->floor }}</option>
+                                @endforeach
+                              </select>
+                            </div>
+                            <div class="room-assignment-grid space-y-1">
+                              <select name="room_id" class="select-room-no pms-table-searchable pms-input-field w-full font-bold text-slate-900" onchange="onRoomChange(this)">
+                                <option value="" data-rate="0">Select Room</option>
+                                @foreach($rackRooms ?? [] as $rm)
+                                  <option value="{{ $rm['id'] ?? $rm['room'] }}" data-room-no="{{ $rm['room'] }}" data-rate="{{ $rm['rate'] }}" data-bedding="{{ $rm['bedding'] ?? 'King Size Master (72x78)' }}" data-max-adults="{{ $rm['max_adults'] ?? 2 }}" data-max-children="{{ $rm['max_children'] ?? 1 }}" data-max-pax="{{ $rm['max_pax'] ?? 3 }}" data-plan-id="{{ $rm['plan_id'] ?? '' }}" data-plan-name="{{ $rm['plan_name'] ?? '' }}" data-plan-price="{{ $rm['plan_price'] ?? 0 }}">{{ $rm['room'] }} ({{ $rm['type'] }})</option>
+                                @endforeach
+                              </select>
+                              <div class="room-conflict-alert-box hidden text-[10px] text-red-700 font-bold">
+                                <span class="conflict-message-text"></span>
+                              </div>
+                              <div class="unassigned-room-notice hidden text-[10px] text-amber-800 font-bold">
+                                <span>Unassigned</span>
+                                <button type="button" class="btn-assign-room-toggle underline text-indigo-700 bg-transparent border-0 cursor-pointer" onclick="toggleRoomAssignmentRow(this)">Choose</button>
+                              </div>
+                              <div class="room-capacity-banner hidden text-[10px] text-indigo-700 font-semibold">
+                                <span class="bedding-name-text"></span>
+                                <span class="max-pax-count"></span>
+                                <span class="max-adults-count"></span>
+                                <span class="max-children-count"></span>
+                                <span class="room-rate-text"></span>
+                              </div>
+                            </div>
                             <div class="same-room-checkbox-wrapper hidden">
                               <label class="inline-flex items-center gap-1 text-[10px] font-bold text-indigo-700 cursor-pointer">
                                 <input type="checkbox" class="chk-same-room accent-indigo-600" onchange="toggleSameRoom(this)">
@@ -680,48 +744,24 @@
                           </div>
                         </td>
                         <td>
-                          <div class="room-assignment-grid space-y-1 min-w-[155px]">
-                            <select name="room_id" class="select-room-no pms-table-searchable pms-input-field w-full font-bold text-slate-900" onchange="onRoomChange(this)">
-                              <option value="" data-rate="0">Select Room</option>
-                              @foreach($rackRooms ?? [] as $rm)
-                                <option value="{{ $rm['id'] ?? $rm['room'] }}" data-room-no="{{ $rm['room'] }}" data-rate="{{ $rm['rate'] }}" data-bedding="{{ $rm['bedding'] ?? 'King Size Master (72x78)' }}" data-max-adults="{{ $rm['max_adults'] ?? 2 }}" data-max-children="{{ $rm['max_children'] ?? 1 }}" data-max-pax="{{ $rm['max_pax'] ?? 3 }}" data-plan-id="{{ $rm['plan_id'] ?? '' }}" data-plan-name="{{ $rm['plan_name'] ?? '' }}" data-plan-price="{{ $rm['plan_price'] ?? 0 }}">{{ $rm['room'] }} ({{ $rm['type'] }})</option>
-                              @endforeach
-                            </select>
-                            <div class="room-conflict-alert-box hidden text-[10px] text-red-700 font-bold">
-                              <span class="conflict-message-text"></span>
+                          <input type="number" name="custom_room_rate" class="custom-room-rate-input pms-input-field w-full font-mono font-bold text-emerald-700" min="0" step="any" placeholder="0" oninput="onCustomRoomRateChange(this)">
+                        </td>
+                        <td>
+                          <div class="flex items-center gap-1.5 w-full min-w-0">
+                            <div class="space-y-1.5 flex-1 min-w-0">
+                              <select name="id_card_type_id" class="pms-select-idtype pms-table-searchable pms-input-field w-full font-semibold">
+                                <option value="">ID Type</option>
+                                @foreach($idCardTypes ?? \App\Models\IdCardType::where('status', 'Active')->get() as $idc)
+                                  <option value="{{ $idc->id }}">{{ $idc->name }}</option>
+                                @endforeach
+                              </select>
+                              <input type="text" name="id_card_number" class="guest-id-number pms-input-field w-full font-mono" placeholder="Card #">
                             </div>
-                            <div class="unassigned-room-notice hidden text-[10px] text-amber-800 font-bold">
-                              <span>Unassigned</span>
-                              <button type="button" class="btn-assign-room-toggle underline text-indigo-700 bg-transparent border-0 cursor-pointer" onclick="toggleRoomAssignmentRow(this)">Choose</button>
-                            </div>
-                            <div class="room-capacity-banner hidden text-[10px] text-indigo-700 font-semibold">
-                              <span class="bedding-name-text"></span>
-                              <span class="max-pax-count"></span>
-                              <span class="max-adults-count"></span>
-                              <span class="max-children-count"></span>
-                              <span class="room-rate-text"></span>
-                            </div>
+                            <button type="button" onclick="focusGuestQrPass(this)" class="p-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-[9px] font-bold cursor-pointer inline-flex flex-col items-center gap-0.5 shrink-0" title="Click to Enlarge / Scan QR &amp; Upload ID Proof">
+                              <img class="guest-row-qr-thumb w-11 h-11 rounded bg-white border border-slate-200 object-contain" src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=Guest" alt="QR">
+                              <span>Scan QR</span>
+                            </button>
                           </div>
-                        </td>
-                        <td>
-                          <input type="number" name="custom_room_rate" class="custom-room-rate-input pms-input-field w-full min-w-[100px] font-mono font-bold text-emerald-700" min="0" step="any" placeholder="0" oninput="onCustomRoomRateChange(this)">
-                        </td>
-                        <td>
-                          <select name="id_card_type_id" class="pms-select-idtype pms-table-searchable pms-input-field w-full font-semibold">
-                            <option value="">ID Type</option>
-                            @foreach($idCardTypes ?? \App\Models\IdCardType::where('status', 'Active')->get() as $idc)
-                              <option value="{{ $idc->id }}">{{ $idc->name }}</option>
-                            @endforeach
-                          </select>
-                        </td>
-                        <td>
-                          <input type="text" name="id_card_number" class="guest-id-number pms-input-field w-full font-mono" placeholder="Card #">
-                        </td>
-                        <td class="text-center">
-                          <button type="button" onclick="focusGuestQrPass(this)" class="p-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-[10px] font-bold cursor-pointer inline-flex flex-col items-center gap-1" title="Click to Enlarge / Scan QR &amp; Upload ID Proof">
-                            <img class="guest-row-qr-thumb w-16 h-16 rounded bg-white border border-slate-200 object-contain" src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=Guest" alt="QR">
-                            <span>Scan QR</span>
-                          </button>
                         </td>
                         <td class="guest-action-cell text-center">
                           <span class="text-slate-300 text-xs">-</span>
@@ -743,86 +783,88 @@
               <input type="hidden" name="uploaded_documents" id="reserve-uploaded-documents" value="[]">
               
               <!-- Payment & Advance Collection Section -->
-              <div class="border-t border-slate-100 pt-3 flex flex-col gap-3">
+              <div class="pt-1 flex flex-col gap-3">
                 
-                <!-- Plan Searchable Dropdown -->
-                <div>
-                  <label class="flex items-center justify-between text-[10px] font-black mb-1 text-slate-500 uppercase tracking-wider">
-                    <span><i class="fa-solid fa-list-check text-indigo-500 mr-1"></i> Meal Plan</span>
-                    <span class="text-[9px] font-bold text-indigo-600 normal-case"><i class="fa-solid fa-magnifying-glass"></i> Searchable</span>
-                  </label>
-                  <select name="plan_id" id="plan-id-select" onchange="calculateReservationBilling()" class="pms-input-field w-full font-bold">
-                    <option value="" data-price="0">-- Select Meal Plan --</option>
-                    @foreach($plans ?? \App\Models\Plan::where('status', 'Active')->get() as $p)
-                      <option value="{{ $p->id }}" data-price="{{ (float)($p->price ?? 0) }}" data-name="{{ $p->plan_name }}">{{ $p->plan_name }}{{ (float)($p->price ?? 0) > 0 ? ' (₹' . number_format($p->price, 2) . ')' : '' }}</option>
-                    @endforeach
-                  </select>
+                <!-- Top Billing Row: Meal Plan, Extra Services, Tariff Summary (auto-fit responsive) -->
+                <div class="grid gap-3 items-start" style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));">
+                  <!-- Plan Searchable Dropdown -->
+                  <div class="bg-slate-50/70 border border-slate-200 rounded-xl p-2.5">
+                    <label class="flex items-center justify-between text-[10px] font-black mb-1.5 text-slate-500 uppercase tracking-wider">
+                      <span><i class="fa-solid fa-list-check text-indigo-500 mr-1"></i> Meal Plan</span>
+                      <span class="text-[9px] font-bold text-indigo-600 normal-case"><i class="fa-solid fa-magnifying-glass"></i> Searchable</span>
+                    </label>
+                    <select name="plan_id" id="plan-id-select" onchange="calculateReservationBilling()" class="pms-input-field w-full font-bold">
+                      <option value="" data-price="0">-- Select Meal Plan --</option>
+                      @foreach($plans ?? \App\Models\Plan::where('status', 'Active')->get() as $p)
+                        <option value="{{ $p->id }}" data-price="{{ (float)($p->price ?? 0) }}" data-name="{{ $p->plan_name }}">{{ $p->plan_name }}{{ (float)($p->price ?? 0) > 0 ? ' (₹' . number_format($p->price, 2) . ')' : '' }}</option>
+                      @endforeach
+                    </select>
+                  </div>
+
+                  <!-- Add Extra Services (Searchable Multi-Add) -->
+                  <div id="arrival-extra-services-section" class="bg-emerald-50/40 border border-emerald-200/80 rounded-xl p-2.5 space-y-2">
+                    <label class="flex items-center justify-between text-[10px] font-black text-emerald-800 uppercase tracking-wider">
+                      <span><i class="fa-solid fa-bell-concierge text-emerald-600 mr-1"></i> Add Extra Services</span>
+                      <span class="text-[9px] font-bold text-emerald-700 normal-case"><i class="fa-solid fa-magnifying-glass"></i> Searchable</span>
+                    </label>
+                    <select id="arrival-extra-service-select" class="pms-input-field w-full text-xs font-semibold">
+                      <option value="">-- Search &amp; Add Extra Service --</option>
+                      @foreach(\App\Models\HotelService::where('status', 'Active')->orderBy('name')->get() as $hs)
+                        <option value="{{ $hs->id }}"
+                                data-name="{{ $hs->name }}"
+                                data-code="{{ $hs->code }}"
+                                data-price="{{ (float)($hs->price ?? 0) }}">
+                          {{ $hs->name }}{{ $hs->code ? ' [' . $hs->code . ']' : '' }} — ₹{{ number_format((float)($hs->price ?? 0), 2) }}
+                        </option>
+                      @endforeach
+                    </select>
+                    <div id="arrival-extra-services-list" class="space-y-1.5 hidden"></div>
+                  </div>
+
+                  <!-- Room Tariff & Meal/Extra Totals -->
+                  <div class="flex flex-col gap-2">
+                    <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5">
+                      <div class="flex justify-between items-center mb-0.5 text-[9px] font-black text-slate-500 uppercase tracking-wide">
+                        <span>Room Tariff</span>
+                        <span id="calc-nights-rate-label" class="font-mono text-slate-600">₹ 0 x 1 Night</span>
+                      </div>
+                      <div class="flex justify-between items-baseline">
+                        <span class="text-xs font-bold text-slate-800">Total Room Tariff:</span>
+                        <span id="calc-gross-display" class="text-sm font-black text-slate-900 font-mono">₹ 0.00</span>
+                      </div>
+                      <input type="hidden" name="total_amount" id="calc-total-amount" value="0">
+                    </div>
+
+                    <div id="calc-meal-plan-card" class="hidden bg-amber-50/70 border border-amber-200 rounded-lg p-2.5 transition-all">
+                      <div class="flex justify-between items-center mb-0.5 text-[9px] font-black text-amber-800 uppercase tracking-wide">
+                        <span class="flex items-center gap-1"><i class="fa-solid fa-utensils text-amber-600"></i> <span id="calc-meal-plan-name">Meal Plan</span></span>
+                        <span id="calc-meal-plan-rate-label" class="font-mono text-amber-700">₹ 0.00 x 1 Night</span>
+                      </div>
+                      <div class="flex justify-between items-baseline">
+                        <span class="text-xs font-bold text-amber-900">Meal Plan Total:</span>
+                        <span id="calc-meal-plan-display" class="text-xs font-black text-amber-800 font-mono">+ ₹ 0.00</span>
+                      </div>
+                      <input type="hidden" name="meal_plan_amount" id="calc-meal-plan-amount" value="0">
+                    </div>
+
+                    <div id="calc-arrival-extra-services-card" class="hidden bg-emerald-50/70 border border-emerald-200 rounded-lg p-2.5 transition-all">
+                      <div class="flex justify-between items-baseline">
+                        <span class="text-xs font-bold text-emerald-900"><i class="fa-solid fa-bell-concierge text-emerald-600 mr-1"></i> Extra Services (<span id="calc-arrival-extra-count">0</span>):</span>
+                        <span id="calc-arrival-extra-services-display" class="text-xs font-black text-emerald-700 font-mono">+ ₹ 0.00</span>
+                      </div>
+                    </div>
+
+                    <div id="calc-combined-gross-card" class="hidden bg-slate-100 border border-slate-200 rounded-lg p-2">
+                      <div class="flex justify-between items-baseline">
+                        <span class="text-[10px] font-black text-slate-600 uppercase tracking-wider">Gross Total (Room + Meals):</span>
+                        <span id="calc-combined-gross-display" class="text-xs font-black text-slate-900 font-mono">₹ 0.00</span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
 
-                <!-- Add Extra Services (Searchable Multi-Add) -->
-                <div id="arrival-extra-services-section" class="bg-emerald-50/40 border border-emerald-200/80 rounded-xl p-2.5 space-y-2">
-                  <label class="flex items-center justify-between text-[10px] font-black text-emerald-800 uppercase tracking-wider">
-                    <span><i class="fa-solid fa-bell-concierge text-emerald-600 mr-1"></i> Add Extra Services</span>
-                    <span class="text-[9px] font-bold text-emerald-700 normal-case"><i class="fa-solid fa-magnifying-glass"></i> Searchable</span>
-                  </label>
-                  <select id="arrival-extra-service-select" class="pms-input-field w-full text-xs font-semibold">
-                    <option value="">-- Search &amp; Add Extra Service --</option>
-                    @foreach(\App\Models\HotelService::where('status', 'Active')->orderBy('name')->get() as $hs)
-                      <option value="{{ $hs->id }}"
-                              data-name="{{ $hs->name }}"
-                              data-code="{{ $hs->code }}"
-                              data-price="{{ (float)($hs->price ?? 0) }}">
-                        {{ $hs->name }}{{ $hs->code ? ' [' . $hs->code . ']' : '' }} — ₹{{ number_format((float)($hs->price ?? 0), 2) }}
-                      </option>
-                    @endforeach
-                  </select>
-                  <div id="arrival-extra-services-list" class="space-y-1.5 hidden"></div>
-                </div>
-
-                <!-- Dynamic Calculation & Billing Breakdown Panel -->
-                <div id="payment-details-container" class="flex flex-col gap-2">
-                  
-                  <!-- Total Gross Tariff Card -->
-                  <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5">
-                    <div class="flex justify-between items-center mb-0.5 text-[9px] font-black text-slate-500 uppercase tracking-wide">
-                      <span>Room Tariff</span>
-                      <span id="calc-nights-rate-label" class="font-mono text-slate-600">₹ 0 x 1 Night</span>
-                    </div>
-                    <div class="flex justify-between items-baseline">
-                      <span class="text-xs font-bold text-slate-800">Total Room Tariff:</span>
-                      <span id="calc-gross-display" class="text-sm font-black text-slate-900 font-mono">₹ 0.00</span>
-                    </div>
-                    <input type="hidden" name="total_amount" id="calc-total-amount" value="0">
-                  </div>
-
-                  <!-- Meal Plan Price Card -->
-                  <div id="calc-meal-plan-card" class="hidden bg-amber-50/70 border border-amber-200 rounded-lg p-2.5 transition-all">
-                    <div class="flex justify-between items-center mb-0.5 text-[9px] font-black text-amber-800 uppercase tracking-wide">
-                      <span class="flex items-center gap-1"><i class="fa-solid fa-utensils text-amber-600"></i> <span id="calc-meal-plan-name">Meal Plan</span></span>
-                      <span id="calc-meal-plan-rate-label" class="font-mono text-amber-700">₹ 0.00 x 1 Night</span>
-                    </div>
-                    <div class="flex justify-between items-baseline">
-                      <span class="text-xs font-bold text-amber-900">Meal Plan Total:</span>
-                      <span id="calc-meal-plan-display" class="text-xs font-black text-amber-800 font-mono">+ ₹ 0.00</span>
-                    </div>
-                    <input type="hidden" name="meal_plan_amount" id="calc-meal-plan-amount" value="0">
-                  </div>
-
-                  <!-- Extra Services Summary Card -->
-                  <div id="calc-arrival-extra-services-card" class="hidden bg-emerald-50/70 border border-emerald-200 rounded-lg p-2.5 transition-all">
-                    <div class="flex justify-between items-baseline">
-                      <span class="text-xs font-bold text-emerald-900"><i class="fa-solid fa-bell-concierge text-emerald-600 mr-1"></i> Extra Services (<span id="calc-arrival-extra-count">0</span>):</span>
-                      <span id="calc-arrival-extra-services-display" class="text-xs font-black text-emerald-700 font-mono">+ ₹ 0.00</span>
-                    </div>
-                  </div>
-
-                  <!-- Combined Gross -->
-                  <div id="calc-combined-gross-card" class="hidden bg-slate-100 border border-slate-200 rounded-lg p-2">
-                    <div class="flex justify-between items-baseline">
-                      <span class="text-[10px] font-black text-slate-600 uppercase tracking-wider">Gross Total (Room + Meals):</span>
-                      <span id="calc-combined-gross-display" class="text-xs font-black text-slate-900 font-mono">₹ 0.00</span>
-                    </div>
-                  </div>
+                <!-- Dynamic Calculation & Billing Breakdown Panel (Auto-fit responsive row wrapping) -->
+                <div id="payment-details-container" class="grid gap-3 items-start" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));">
 
                   <!-- Discount Configuration Panel -->
                   <div class="bg-white border border-slate-200 rounded-lg p-2.5">
@@ -867,20 +909,6 @@
                     </div>
                   </div>
 
-                  <!-- Company Restaurant Food Discount Section (Active when Company selected) -->
-                  <div id="company-food-discount-card" class="hidden bg-rose-50/70 border border-rose-300 rounded-lg p-2.5">
-                    <div class="flex justify-between items-center mb-1">
-                      <label class="block text-[10px] font-black text-rose-800 uppercase tracking-wider m-0">
-                        <i class="fa-solid fa-utensils text-rose-600 mr-1"></i> Restaurant Food Discount
-                      </label>
-                      <span id="company-food-discount-badge" class="text-xs font-black text-rose-700 font-mono">0%</span>
-                    </div>
-                    <div class="flex justify-between items-center text-[11px]">
-                      <span class="text-slate-600 font-medium">POS Food Orders Discount:</span>
-                      <strong id="company-food-discount-summary-text" class="text-rose-700 font-bold">Auto-applied in POS</strong>
-                    </div>
-                  </div>
-
                   <!-- GST / Tax Configuration Panel -->
                   <div class="bg-white border border-slate-200 rounded-lg p-2.5">
                     <div class="flex justify-between items-center mb-2">
@@ -922,65 +950,75 @@
                     <input type="hidden" name="gst_amount" id="calc-gst-amount" value="0">
                   </div>
 
-                  <!-- Net Payable Amount -->
-                  <div class="bg-linear-to-r from-indigo-50 to-emerald-50 border border-indigo-200 rounded-lg p-2.5 flex justify-between items-center">
-                    <span class="text-[10px] font-black text-indigo-700 uppercase tracking-wider">Payable Amount:</span>
-                    <span id="calc-payable-display" class="text-sm font-black text-indigo-800 font-mono">₹ 0.00</span>
-                    <input type="hidden" name="payable_amount" id="calc-payable-amount" value="0">
-                  </div>
+                  <!-- Payable + Advance + Payment Type -->
+                  <div class="bg-slate-50/70 border border-slate-200 rounded-lg p-2.5 flex flex-col gap-2">
+                    <div class="bg-linear-to-r from-indigo-50 to-emerald-50 border border-indigo-200 rounded-lg p-2 flex justify-between items-center">
+                      <span class="text-[10px] font-black text-indigo-700 uppercase tracking-wider">Payable Amount:</span>
+                      <span id="calc-payable-display" class="text-sm font-black text-indigo-800 font-mono">₹ 0.00</span>
+                      <input type="hidden" name="payable_amount" id="calc-payable-amount" value="0">
+                    </div>
 
-                  <!-- Company Food Allowance Card (Tracking) -->
-                  <div id="calc-food-advance-card" class="hidden bg-emerald-50 border border-emerald-300 rounded-lg p-2.5 flex justify-between items-center">
-                    <div class="flex items-center gap-1.5">
-                      <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                    <div class="grid grid-cols-2 gap-2">
                       <div>
-                        <span class="block text-[10px] font-black text-emerald-800 uppercase tracking-wider">Food (Company Allowance):</span>
-                        <span class="block text-[9px] text-emerald-600 font-semibold">POS food orders auto-deducted</span>
+                        <label class="block text-[10px] font-black mb-1 text-slate-500 uppercase tracking-wider">Advance (₹)</label>
+                        <input type="number" name="advance_amount" id="payment-advance-amount" oninput="calculateReservationBilling()" min="0" step="any" class="pms-input-field w-full font-mono font-bold" placeholder="0.00">
+                      </div>
+                      <div>
+                        <label class="block text-[10px] font-black mb-1 text-slate-500 uppercase tracking-wider">Payment Type</label>
+                        <select name="payment_mode_id" id="payment-type-select" onchange="togglePaymentFields(this)" class="pms-input-field w-full font-bold">
+                          <option value="None" selected>None</option>
+                          @foreach($paymentModes ?? \App\Models\PaymentMode::where('status', 'Active')->get() as $pm)
+                            <option value="{{ $pm->id }}">{{ $pm->name }}</option>
+                          @endforeach
+                        </select>
                       </div>
                     </div>
-                    <span id="calc-food-advance-display" class="text-xs font-black text-emerald-800 font-mono">₹ 0.00</span>
                   </div>
 
-                  <!-- Advance Amount Input -->
-                  <div>
-                    <label class="block text-[10px] font-black mb-1 text-slate-500 uppercase tracking-wider">Advance Amount (₹)</label>
-                    <input type="number" name="advance_amount" id="payment-advance-amount" oninput="calculateReservationBilling()" min="0" step="any" class="pms-input-field w-full font-mono font-bold" placeholder="0.00">
-                  </div>
+                  <!-- Balance + Remarks + Company Food Trackers -->
+                  <div class="bg-slate-50/70 border border-slate-200 rounded-lg p-2.5 flex flex-col gap-2">
+                    <div id="calc-balance-box" class="bg-white border border-slate-200 rounded-lg p-2 flex justify-between items-center">
+                      <span class="text-[10px] font-black text-slate-600 uppercase tracking-wider">Remaining Amount:</span>
+                      <span id="calc-balance-display" class="text-sm font-black text-slate-800 font-mono">₹ 0.00</span>
+                      <input type="hidden" name="balance" id="calc-balance-amount" value="0">
+                    </div>
 
-                  <!-- Payment Type (Moved below Advance Amount) -->
-                  <div>
-                    <label class="block text-[10px] font-black mb-1 text-slate-500 uppercase tracking-wider">Payment Type</label>
-                    <select name="payment_mode_id" id="payment-type-select" onchange="togglePaymentFields(this)" class="pms-input-field w-full font-bold">
-                      <option value="None" selected>None</option>
-                      @foreach($paymentModes ?? \App\Models\PaymentMode::where('status', 'Active')->get() as $pm)
-                        <option value="{{ $pm->id }}">{{ $pm->name }}</option>
-                      @endforeach
-                    </select>
-                  </div>
+                    <div>
+                      <label class="block text-[10px] font-black mb-1 text-slate-500 uppercase tracking-wider">Remarks</label>
+                      <input type="text" name="payment_remarks" id="payment-remarks" class="pms-input-field w-full" placeholder="Transaction ID, UPI Ref, or Notes">
+                    </div>
 
-                  <!-- Remaining / Balance Amount Display -->
-                  <div id="calc-balance-box" class="bg-slate-50 border border-slate-200 rounded-lg p-2.5 flex justify-between items-center">
-                    <span class="text-[10px] font-black text-slate-600 uppercase tracking-wider">Remaining Amount:</span>
-                    <span id="calc-balance-display" class="text-sm font-black text-slate-800 font-mono">₹ 0.00</span>
-                    <input type="hidden" name="balance" id="calc-balance-amount" value="0">
-                  </div>
+                    <!-- Company Restaurant Food Discount Section (Active when Company selected) -->
+                    <div id="company-food-discount-card" class="hidden bg-rose-50/70 border border-rose-300 rounded-lg p-2">
+                      <div class="flex justify-between items-center mb-0.5">
+                        <label class="block text-[10px] font-black text-rose-800 uppercase tracking-wider m-0">
+                          <i class="fa-solid fa-utensils text-rose-600 mr-1"></i> Food Discount
+                        </label>
+                        <span id="company-food-discount-badge" class="text-xs font-black text-rose-700 font-mono">0%</span>
+                      </div>
+                      <strong id="company-food-discount-summary-text" class="text-[10px] text-rose-700 font-bold">Auto-applied in POS</strong>
+                    </div>
 
-                  <!-- Remarks -->
-                  <div>
-                    <label class="block text-[10px] font-black mb-1 text-slate-500 uppercase tracking-wider">Remarks</label>
-                    <input type="text" name="payment_remarks" id="payment-remarks" class="pms-input-field w-full" placeholder="Transaction ID, UPI Ref, or Notes">
+                    <!-- Company Food Allowance Card (Tracking) -->
+                    <div id="calc-food-advance-card" class="hidden bg-emerald-50 border border-emerald-300 rounded-lg p-2 flex justify-between items-center">
+                      <div class="flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                        <span class="text-[10px] font-black text-emerald-800 uppercase tracking-wider">Food Allowance:</span>
+                      </div>
+                      <span id="calc-food-advance-display" class="text-xs font-black text-emerald-800 font-mono">₹ 0.00</span>
+                    </div>
                   </div>
 
                 </div>
 
               </div>
               
-              <div class="w-full mt-auto pt-2 flex flex-col gap-2">
-                <button type="submit" id="reserve-submit-btn" class="btn-ui-success w-full h-11 justify-center text-xs font-black rounded-xl shadow-md">
-                  <i class="fa-solid fa-key"></i> Complete Check-In
-                </button>
-                <button type="button" class="btn-ui-secondary w-full h-9 justify-center text-xs font-bold rounded-xl" onclick="if(document.getElementById('reserve-page-container')){ window.location.href = (document.getElementById('reserve-booking-mode')?.value === 'arrival') ? '{{ route('frontoffice.arrivals') }}' : '{{ route('frontoffice.reserve') }}'; } else { closeModal('reserve-modal'); }">
+              <div class="w-full pt-3 border-t border-slate-100 flex flex-wrap items-center justify-end gap-2.5">
+                <button type="button" class="btn-ui-secondary px-5 h-10 justify-center text-xs font-bold rounded-xl" onclick="if(document.getElementById('reserve-page-container')){ window.location.href = (document.getElementById('reserve-booking-mode')?.value === 'arrival') ? '{{ route('frontoffice.arrivals') }}' : '{{ route('frontoffice.reserve') }}'; } else { closeModal('reserve-modal'); }">
                   Cancel
+                </button>
+                <button type="submit" id="reserve-submit-btn" class="btn-ui-success px-6 h-10 justify-center text-xs font-black rounded-xl shadow-md">
+                  <i class="fa-solid fa-key"></i> Complete Check-In
                 </button>
               </div>
             </div>

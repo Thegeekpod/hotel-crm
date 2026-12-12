@@ -850,9 +850,9 @@ class ArrivalController extends Controller
             'company_name' => $masterBooking->company_name ?: ($masterBooking->company?->name ?: ($guestObj?->company_name ?? '')),
             'company_gst' => $masterBooking->company_gst ?: ($masterBooking->company?->gstin ?: ($guestObj?->company_gst ?? '')),
             'company_address' => $masterBooking->company_address ?: ($masterBooking->company?->address ?: ($guestObj?->company_address ?? '')),
-            'regular_guests' => \App\Models\Guest::with(['title', 'idCardType'])
+            'regular_guests' => \App\Models\Guest::with(['title', 'idCardType', 'company', 'latestBooking.company'])
                 ->latest('id')
-                ->get(['id', 'title_id', 'guest_name', 'mobile', 'email', 'city', 'guest_address', 'nationality_id', 'id_card_type_id', 'id_card_number', 'has_privilege_card', 'privilege_card_no', 'has_gst', 'company_name', 'company_gst', 'company_address'])
+                ->get(['id', 'title_id', 'company_id', 'guest_name', 'mobile', 'email', 'city', 'guest_address', 'nationality_id', 'id_card_type_id', 'id_card_number', 'has_privilege_card', 'privilege_card_no', 'has_gst', 'company_name', 'company_gst', 'company_address'])
                 ->unique(function ($g) {
                     $mobDigits = preg_replace('/\D+/', '', (string)($g->mobile ?? ''));
                     $nameNorm = mb_strtolower(trim((string)($g->guest_name ?? '')));

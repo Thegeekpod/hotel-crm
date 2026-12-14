@@ -1040,7 +1040,11 @@
                   Cancel
                 </button>
                 <button type="submit" id="reserve-submit-btn" class="btn-ui-success px-4 pms-h-10 justify-content-center pms-text-xs fw-bolder rounded-3 shadow">
-                  <i class="fa-solid fa-key"></i> Complete Check-In
+                  @if(($mode ?? 'arrival') === 'arrival')
+                    <i class="fa-solid fa-calendar-check"></i> Booking Reservation
+                  @else
+                    <i class="fa-solid fa-key"></i> Complete Check-In
+                  @endif
                 </button>
               </div>
             </div>

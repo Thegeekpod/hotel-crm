@@ -404,7 +404,7 @@
       statusBadge.innerHTML = '<i class="fa-solid fa-calendar-check"></i> Status: Confirmed';
     }
     if (submitBtn && !submitBtn.disabled) {
-      submitBtn.innerHTML = '<i class="fa-solid fa-plane-arrival"></i> Save Confirmed Arrival';
+      submitBtn.innerHTML = '<i class="fa-solid fa-calendar-check"></i> Booking Reservation';
     }
 
     // 3. Keep room assignment dropdowns visible (defaulting to Unassigned / empty)
@@ -5294,10 +5294,17 @@
         : 'Hotel Sagar Sonnet • Future Booking (Status: <strong>Confirmed</strong>)';
     }
 
+    const isArrivalMode = (document.getElementById('reserve-booking-mode')?.value === 'arrival')
+      || (document.getElementById('reserve-page-container')?.dataset?.mode === 'arrival');
+
     if (submitBtn && !submitBtn.disabled) {
-      submitBtn.innerHTML = isTodayOrPast 
-        ? '<i class="fa-solid fa-key"></i> Complete Check-In' 
-        : '<i class="fa-solid fa-calendar-plus"></i> Save Confirmed Reservation';
+      if (isArrivalMode) {
+        submitBtn.innerHTML = '<i class="fa-solid fa-calendar-check"></i> Booking Reservation';
+      } else {
+        submitBtn.innerHTML = isTodayOrPast
+          ? '<i class="fa-solid fa-key"></i> Complete Check-In'
+          : '<i class="fa-solid fa-calendar-plus"></i> Save Confirmed Reservation';
+      }
     }
   }
 

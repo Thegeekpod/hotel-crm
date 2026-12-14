@@ -1123,6 +1123,46 @@ class NightAuditController extends Controller
                 ];
             })->values()->all();
 
+            $ledgerData = $this->getBookingLedgers($auditDate);
+
+            $extraServicesList = \App\Models\RoomServiceOrder::with(['items', 'room', 'booking.guest'])
+                ->whereDate('created_at', $auditDate)
+                ->orderBy('id', 'asc')
+                ->get()
+                ->map(function ($srv) {
+                    return [
+                        'id' => $srv->id,
+                        'order_number' => $srv->order_number,
+                        'room_number' => $srv->room_number ?: ($srv->room?->room_number ?? '-'),
+                        'guest_name' => $srv->guest_name ?: ($srv->booking?->guest?->guest_name ?? '-'),
+                        'items_count' => $srv->items ? $srv->items->count() : 0,
+                        'subtotal' => (float)$srv->subtotal,
+                        'tax_amount' => (float)$srv->tax_amount,
+                        'total_amount' => (float)$srv->total_amount,
+                        'payment_status' => $srv->payment_status,
+                        'order_status' => $srv->order_status,
+                    ];
+                })->values()->all();
+
+            $posBillsList = \App\Models\PosOrder::with(['items', 'tableManage', 'room'])
+                ->whereDate('created_at', $auditDate)
+                ->where('is_kot', false)
+                ->where('status', '!=', 'Cancelled')
+                ->orderBy('id', 'asc')
+                ->get()
+                ->map(function ($po) {
+                    return [
+                        'id' => $po->id,
+                        'order_number' => $po->order_number,
+                        'order_type' => $po->order_type,
+                        'table_or_room' => $po->room_number ?: ($po->table_number ?: '-'),
+                        'customer_name' => $po->customer_name ?: 'Walk-in',
+                        'billing_type' => $po->billing_type,
+                        'payment_status' => $po->payment_status,
+                        'total_amount' => (float)$po->total_amount,
+                    ];
+                })->values()->all();
+
             // Prepare complete comprehensive JSON snapshot
             $snapshot = [
                 'audit_date' => $auditDate,
@@ -1167,6 +1207,14 @@ class NightAuditController extends Controller
                 'guests_list' => $guestsList,
                 'inward_stock' => $inwardStockList,
                 'total_inward_amount' => $totalInwardAmount,
+                'booking_ledgers' => $ledgerData['bookingLedgers'],
+                'total_grand_bill' => $ledgerData['totalGrandBill'],
+                'total_unsettled_amount' => $ledgerData['totalRemaining'],
+                'total_settled_amount' => $ledgerData['totalPaid'],
+                'unsettled_count' => $ledgerData['unsettledCount'],
+                'settled_count' => $ledgerData['settledCount'],
+                'extra_services' => $extraServicesList,
+                'pos_bills' => $posBillsList,
                 'unsettled_summary' => [
                     'total_unsettled_amount' => $totalUnsettledAmount,
                     'unsettled_bookings_count' => $unsettledBookingsCount,
@@ -1223,6 +1271,12 @@ class NightAuditController extends Controller
             );
 
             DB::commit();
+
+            \App\Services\StaffLogService::record('settlement', "Completed Night Audit ({$auditDate})", [
+                'reference_no' => 'NA-' . $auditDate,
+                'amount'       => $accurateTotalBill,
+                'details'      => "Collections ₹" . number_format($totalPayments, 2) . " | Occupancy {$occupancyRate}%",
+            ]);
 
             return response()->json([
                 'success' => true,

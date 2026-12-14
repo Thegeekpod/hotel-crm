@@ -145,6 +145,10 @@
               <i class="fa-solid fa-rotate-left text-[11px]"></i> Reset
             </a>
           @endif
+
+          <a href="{{ route('admin.nightaudit.export', request()->query()) }}" class="inline-flex items-center gap-1.5 h-9.5 px-4 text-xs font-extrabold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition-all shadow-xs no-underline" title="Export Filtered Audits to Excel">
+            <i class="fa-solid fa-file-excel text-[11px]"></i> Export Excel
+          </a>
         </form>
 
         <div class="text-xs font-semibold text-slate-500 whitespace-nowrap self-center">
@@ -266,9 +270,9 @@
                       <button type="button" class="w-8 h-8 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-600 flex items-center justify-center transition-all cursor-pointer shadow-2xs" onclick="viewAuditDossier({{ $a->id }})" title="View Details">
                         <i class="fa-solid fa-eye text-xs"></i>
                       </button>
-                      <button type="button" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition-all cursor-pointer shadow-2xs" onclick="printAuditById({{ $a->id }})" title="Print or Save Night Audit PDF">
-                        <i class="fa-solid fa-file-pdf text-rose-600 text-xs"></i>
-                      </button>
+                      <a href="{{ route('admin.nightaudit.export-single', $a->id) }}" class="w-8 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 flex items-center justify-center transition-all shadow-2xs no-underline" title="Export Night Audit Excel">
+                        <i class="fa-solid fa-file-excel text-xs"></i>
+                      </a>
                       @if($isTodayAudit)
                         <a href="{{ route('frontoffice.nightaudit') }}" class="w-8 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-600 flex items-center justify-center transition-all shadow-2xs" title="Re-Run Today's Audit">
                           <i class="fa-solid fa-rotate text-xs"></i>
@@ -345,9 +349,9 @@
 
     <!-- Modal Footer -->
     <div class="px-6 py-3.5 bg-white border-t border-slate-200 flex justify-end items-center gap-2.5 shrink-0">
-      <button type="button" id="btn-print-dossier" class="inline-flex items-center gap-1.5 h-9 px-4 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition-all shadow-xs cursor-pointer">
-        <i class="fa-solid fa-file-pdf text-rose-300"></i> Print / PDF Dossier
-      </button>
+      <a id="btn-export-dossier-excel" href="#" class="inline-flex items-center gap-1.5 h-9 px-4 text-xs font-extrabold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition-all shadow-xs no-underline">
+        <i class="fa-solid fa-file-excel"></i> Export Excel
+      </a>
       <button type="button" onclick="closeAuditModal()" class="inline-flex items-center h-9 px-4 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-xs cursor-pointer">
         Close
       </button>
@@ -370,7 +374,10 @@
     const content = document.getElementById('md-content');
     const title = document.getElementById('md-title');
     const subtitle = document.getElementById('md-subtitle');
-    const printBtn = document.getElementById('btn-print-dossier');
+    const exportBtn = document.getElementById('btn-export-dossier-excel');
+    if (exportBtn) {
+      exportBtn.href = `{{ url('admin/nightaudit') }}/${auditId}/export`;
+    }
 
     if (modal) {
       modal.classList.remove('hidden');
@@ -961,8 +968,9 @@
 
           </div>
         `;
-        if (printBtn) {
-          printBtn.onclick = () => printAuditObject(a);
+        const exportBtn = document.getElementById('btn-export-dossier-excel');
+        if (exportBtn) {
+          exportBtn.href = `{{ url('admin/nightaudit') }}/${a.id}/export`;
         }
       })
       .catch(err => {

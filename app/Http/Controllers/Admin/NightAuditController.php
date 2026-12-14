@@ -692,4 +692,155 @@ class NightAuditController extends Controller
             ]
         ];
     }
+
+    /**
+     * Export filtered Night Audit register to Excel (CSV)
+     */
+    public function exportExcel(Request $request)
+    {
+        $query = NightAudit::orderBy('audit_date', 'desc');
+
+        if ($request->filled('from_date')) {
+            $query->whereDate('audit_date', '>=', $request->query('from_date'));
+        }
+        if ($request->filled('to_date')) {
+            $query->whereDate('audit_date', '<=', $request->query('to_date'));
+        }
+        if ($request->filled('search')) {
+            $s = trim($request->query('search'));
+            $query->where(function ($q) use ($s) {
+                $q->where('auditor_name', 'like', "%{$s}%")
+                  ->orWhere('remarks', 'like', "%{$s}%")
+                  ->orWhereDate('audit_date', $s);
+            });
+        }
+
+        $audits = $query->get();
+        $filename = 'admin_night_audits_' . date('Y-m-d') . '.csv';
+
+        return response()->streamDownload(function () use ($audits) {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, ['SL', 'Audit Date', 'Completed At', 'Auditor Name', 'Occupied Rooms', 'Total Rooms', 'Occupancy (%)', 'Total Bill (INR)', 'Collections (INR)', 'Outstanding (INR)', 'Cash (INR)', 'UPI (INR)', 'Card (INR)', 'Bank (INR)', 'Status', 'Remarks']);
+
+            foreach ($audits as $idx => $a) {
+                $snap = $a->audit_snapshot ?? [];
+                $totalBill = (float)($snap['total_grand_bill'] ?? $a->total_revenue ?? 0);
+                $totalPaid = (float)($a->total_payments ?? 0);
+                $outstanding = (float)($snap['total_unsettled_amount'] ?? max(0, $totalBill - $totalPaid));
+                fputcsv($out, [
+                    $idx + 1,
+                    $a->audit_date ? $a->audit_date->format('d-m-Y') : '-',
+                    $a->completed_at ? $a->completed_at->format('d-m-Y h:i A') : '-',
+                    $a->auditor_name ?: '-',
+                    (int)$a->occupied_rooms,
+                    (int)$a->total_rooms,
+                    number_format((float)$a->occupancy_rate, 1, '.', ''),
+                    number_format($totalBill, 2, '.', ''),
+                    number_format($totalPaid, 2, '.', ''),
+                    number_format($outstanding, 2, '.', ''),
+                    number_format((float)$a->cash_collection, 2, '.', ''),
+                    number_format((float)$a->upi_collection, 2, '.', ''),
+                    number_format((float)$a->card_collection, 2, '.', ''),
+                    number_format((float)$a->bank_collection, 2, '.', ''),
+                    $a->status ?: 'Completed',
+                    $a->remarks ?: '-',
+                ]);
+            }
+            fclose($out);
+        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    /**
+     * Export a single Night Audit dossier (Summary + Booking Ledgers + Payments + Occupied Rooms + Inward Stock) to Excel (CSV)
+     */
+    public function exportAuditExcel($id)
+    {
+        $audit = NightAudit::with('auditor')->findOrFail($id);
+        $auditDate = $audit->audit_date ? $audit->audit_date->format('Y-m-d') : Carbon::today()->format('Y-m-d');
+        $snapshot = $audit->audit_snapshot ?? [];
+
+        if (empty($snapshot['payments_list']) || empty($snapshot['occupied_rooms'])) {
+            $snapshot = array_merge($snapshot, $this->buildFullAuditSnapshot($auditDate, $audit));
+        }
+        $ledgerData = app(\App\Http\Controllers\FrontOffice\NightAuditController::class)->getBookingLedgers($auditDate);
+        $ledgers = $ledgerData['bookingLedgers'] ?? ($snapshot['booking_ledgers'] ?? []);
+        $payments = $snapshot['payments_list'] ?? [];
+        $occupied = $snapshot['occupied_rooms'] ?? [];
+        $inward = $snapshot['inward_stock'] ?? [];
+
+        $filename = 'night_audit_dossier_' . $auditDate . '.csv';
+
+        return response()->streamDownload(function () use ($audit, $auditDate, $ledgerData, $ledgers, $payments, $occupied, $inward) {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF");
+
+            fputcsv($out, ['NIGHT AUDIT SUMMARY', 'Audit Date', $auditDate, 'Auditor', $audit->auditor_name ?: '-']);
+            fputcsv($out, ['Occupancy', $audit->occupied_rooms . '/' . $audit->total_rooms . ' (' . number_format((float)$audit->occupancy_rate, 1) . '%)', 'Total Bill', number_format((float)($ledgerData['totalGrandBill'] ?? $audit->total_revenue), 2, '.', ''), 'Collections', number_format((float)$audit->total_payments, 2, '.', '')]);
+            fputcsv($out, ['Cash', number_format((float)$audit->cash_collection, 2, '.', ''), 'UPI', number_format((float)$audit->upi_collection, 2, '.', ''), 'Card', number_format((float)$audit->card_collection, 2, '.', ''), 'Bank', number_format((float)$audit->bank_collection, 2, '.', '')]);
+            fputcsv($out, []);
+
+            fputcsv($out, ['BOOKING LEDGERS']);
+            fputcsv($out, ['SL', 'Reserve ID', 'Folio', 'Guest Name', 'Room(s)', 'Grand Bill (INR)', 'Paid (INR)', 'Remaining (INR)', 'Status']);
+            foreach ($ledgers as $i => $l) {
+                fputcsv($out, [
+                    $i + 1,
+                    $l['reserve_id'] ?? '-',
+                    $l['folio_number'] ?? '-',
+                    $l['guest_name'] ?? '-',
+                    $l['room_numbers_str'] ?? ($l['room_number'] ?? '-'),
+                    number_format((float)($l['grand_bill'] ?? 0), 2, '.', ''),
+                    number_format((float)($l['paid_amount'] ?? 0), 2, '.', ''),
+                    number_format((float)($l['remaining_amount'] ?? 0), 2, '.', ''),
+                    $l['settlement_status'] ?? '-',
+                ]);
+            }
+            fputcsv($out, []);
+
+            fputcsv($out, ['PAYMENTS & COLLECTIONS']);
+            fputcsv($out, ['SL', 'Time', 'Guest Name', 'Room', 'Mode', 'Type', 'Amount (INR)']);
+            foreach ($payments as $i => $p) {
+                fputcsv($out, [
+                    $i + 1,
+                    $p['time'] ?? '-',
+                    $p['guest_name'] ?? '-',
+                    $p['room_number'] ?? '-',
+                    $p['mode'] ?? '-',
+                    $p['type'] ?? '-',
+                    number_format((float)($p['amount'] ?? 0), 2, '.', ''),
+                ]);
+            }
+            fputcsv($out, []);
+
+            fputcsv($out, ['OCCUPIED ROOMS']);
+            fputcsv($out, ['SL', 'Room No', 'Category', 'Guest Name', 'Tariff (INR)', 'Check-In', 'Check-Out']);
+            foreach ($occupied as $i => $o) {
+                fputcsv($out, [
+                    $i + 1,
+                    $o['room_number'] ?? '-',
+                    $o['category'] ?? '-',
+                    $o['guest_name'] ?? '-',
+                    number_format((float)($o['tariff'] ?? 0), 2, '.', ''),
+                    $o['checkin'] ?? '-',
+                    $o['checkout'] ?? '-',
+                ]);
+            }
+            fputcsv($out, []);
+
+            fputcsv($out, ['STORE INWARD STOCK']);
+            fputcsv($out, ['SL', 'Time', 'Raw Material', 'Quantity', 'Unit', 'Cost (INR)', 'Vendor']);
+            foreach ($inward as $i => $in) {
+                fputcsv($out, [
+                    $i + 1,
+                    $in['time'] ?? '-',
+                    $in['raw_material_name'] ?? '-',
+                    $in['quantity'] ?? 0,
+                    $in['unit'] ?? '-',
+                    number_format((float)($in['total_cost'] ?? 0), 2, '.', ''),
+                    $in['supplier_name'] ?? '-',
+                ]);
+            }
+            fclose($out);
+        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
 }

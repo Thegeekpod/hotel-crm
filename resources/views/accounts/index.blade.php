@@ -178,7 +178,7 @@
       </div>
       <div id="acc-chart-legend" class="flex flex-wrap items-center gap-2 text-[11px] font-bold"></div>
     </div>
-    <div id="acc-bar-chart-container" class="w-full min-h-[220px] flex items-end justify-around gap-3 pt-6 pb-2 px-2 overflow-x-auto border border-slate-100 rounded-xl bg-slate-50/40"></div>
+    <div id="acc-bar-chart-container" class="w-full min-h-[250px] pt-3 pb-2 px-3 overflow-x-auto border border-slate-100 rounded-xl bg-slate-50/40"></div>
   </div>
 
   <!-- 2D. Filters Bar (Below Bar Chart, Above Table — matching wireframe) -->
@@ -1285,37 +1285,93 @@
     const legendEl = document.getElementById('acc-chart-legend');
     if (!ds || !container) return;
 
-    if (titleEl) titleEl.textContent = ds.title || 'Accounts Breakdown';
-    const bars = Array.isArray(ds.bars) ? ds.bars : [];
-    const maxVal = Math.max(1, ...bars.map(b => Number(b.value || 0)));
+    if (titleEl) titleEl.textContent = ds.title || 'Monthly Settled vs Unsettled';
+    const months = Array.isArray(ds.months) ? ds.months : [];
+    const series = Array.isArray(ds.series) ? ds.series : [];
+
+    let allVals = [];
+    series.forEach(s => {
+      (s.data || []).forEach(v => allVals.push(Number(v || 0)));
+    });
+    const rawMax = Math.max(0, ...allVals);
+    const maxVal = rawMax > 0 ? rawMax : 100;
+    const chartHeight = 180;
 
     if (legendEl) {
-      legendEl.innerHTML = bars.map(b => `
-        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-slate-100 text-slate-700">
-          <span class="w-2.5 h-2.5 rounded-xs inline-block" style="background:${b.color || '#4f46e5'}"></span>
-          <span>${accEsc(b.label)}</span>
-        </span>
-      `).join('');
+      legendEl.innerHTML = series.map(s => {
+        const sum = (s.data || []).reduce((acc, v) => acc + Number(v || 0), 0);
+        return `
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">
+            <span class="w-2.5 h-2.5 rounded-xs inline-block" style="background:${s.color || '#4f46e5'}"></span>
+            <span>${accEsc(s.name)}: <strong class="font-mono">${accInr(sum)}</strong></span>
+          </span>
+        `;
+      }).join('');
     }
 
-    if (bars.length === 0) {
-      container.innerHTML = '<div class="text-xs text-slate-400 font-semibold py-12">No chart data available for this selection.</div>';
+    if (months.length === 0 || series.length === 0) {
+      container.innerHTML = '<div class="text-xs text-slate-400 font-semibold py-12 text-center">No monthly chart data available for this selection.</div>';
       return;
     }
 
-    container.innerHTML = bars.map(b => {
-      const val = Number(b.value || 0);
-      const pct = Math.max(4, Math.round((val / maxVal) * 150));
+    const fmtCompact = (n) => {
+      if (n >= 100000) return '₹' + (n / 100000).toFixed(1).replace(/\.0$/, '') + 'L';
+      if (n >= 1000) return '₹' + (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k';
+      return '₹' + Math.round(n);
+    };
+
+    const ticks = [1, 0.75, 0.5, 0.25, 0].map(ratio => ({
+      ratio,
+      label: fmtCompact(rawMax * ratio)
+    }));
+
+    const gridHtml = ticks.map(t => {
+      const topPx = Math.round((1 - t.ratio) * chartHeight);
       return `
-        <div class="flex flex-col items-center justify-end min-w-[90px] flex-1 max-w-[150px] group">
-          <div class="text-[11px] font-mono font-black text-slate-800 mb-1.5 whitespace-nowrap">₹${val.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</div>
-          <div class="w-12 sm:w-14 rounded-t-lg transition-all duration-300 shadow-xs group-hover:opacity-85"
-               style="height:${pct}px; background:${b.color || '#4f46e5'};"
-               title="${accEsc(b.label)}: ${accInr(val)}"></div>
-          <div class="mt-2 text-[11px] font-bold text-slate-600 text-center leading-tight">${accEsc(b.label)}</div>
+        <div class="absolute left-0 right-0 flex items-center pointer-events-none" style="top:${topPx}px;">
+          <span class="w-12 pr-2 text-right text-[10px] font-mono text-slate-400 shrink-0 -translate-y-1/2">${t.label}</span>
+          <div class="flex-1 border-t border-slate-200/80"></div>
         </div>
       `;
     }).join('');
+
+    const colsHtml = months.map((mLabel, mIdx) => {
+      const barsHtml = series.map(s => {
+        const val = Number((s.data && s.data[mIdx]) || 0);
+        const barH = val > 0 ? Math.max(4, Math.round((val / maxVal) * chartHeight)) : 2;
+        const opacityClass = val > 0 ? 'opacity-100' : 'opacity-25';
+        return `
+          <div class="relative flex flex-col items-center justify-end h-full group/bar">
+            <div class="hidden group-hover/bar:block absolute -top-7 left-1/2 -translate-x-1/2 z-20 px-2 py-0.5 rounded bg-slate-900 text-white text-[10px] font-mono font-bold whitespace-nowrap shadow-md pointer-events-none">
+              ${accEsc(mLabel)} • ${accEsc(s.name)}: ${accInr(val)}
+            </div>
+            <div class="w-3 sm:w-4 rounded-t-sm transition-all duration-200 hover:brightness-110 ${opacityClass}"
+                 style="height:${barH}px; background:${s.color || '#4f46e5'};"
+                 title="${accEsc(mLabel)} — ${accEsc(s.name)}: ${accInr(val)}"></div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="flex-1 min-w-[54px] flex flex-col items-center">
+          <div class="w-full flex items-end justify-center gap-1" style="height:${chartHeight}px;">
+            ${barsHtml}
+          </div>
+          <div class="mt-2 text-[10px] sm:text-[11px] font-bold text-slate-600 whitespace-nowrap">${accEsc(mLabel)}</div>
+        </div>
+      `;
+    }).join('');
+
+    container.innerHTML = `
+      <div class="min-w-[680px] w-full pt-4 pb-1">
+        <div class="relative" style="height:${chartHeight + 28}px;">
+          ${gridHtml}
+          <div class="relative z-10 flex items-start pl-12 pr-2" style="height:${chartHeight + 28}px;">
+            ${colsHtml}
+          </div>
+        </div>
+      </div>
+    `;
   }
 
   function toggleAllAccRows(masterChk, scopeSelector) {

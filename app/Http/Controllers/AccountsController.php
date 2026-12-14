@@ -628,78 +628,154 @@ class AccountsController extends Controller
             ]];
         })->all();
 
-        // Precompute exact Bar Chart datasets for each KPI tab
+        // Precompute Monthly Settled vs Unsettled Grouped Bar Chart datasets for each KPI tab
+        $chartYear = $endDate->year;
+        $chartMonthKeys = [];
+        $chartMonthLabels = [];
+        for ($m = 1; $m <= 12; $m++) {
+            $dt = \Carbon\Carbon::create($chartYear, $m, 1);
+            $chartMonthKeys[] = $dt->format('Y-m');
+            $chartMonthLabels[] = $dt->format('M-y');
+        }
+
+        $resolveMonthKey = function ($createdAtStr) {
+            if (!$createdAtStr || $createdAtStr === '-') {
+                return null;
+            }
+            try {
+                return \Carbon\Carbon::parse($createdAtStr)->format('Y-m');
+            } catch (\Throwable $e) {
+                return null;
+            }
+        };
+
+        $buildMonthlySeries = function (array $rows, callable $valExtractor, ?callable $filterFn = null) use ($chartMonthKeys, $resolveMonthKey) {
+            $buckets = array_fill_keys($chartMonthKeys, 0.0);
+            foreach ($rows as $row) {
+                if ($filterFn && !$filterFn($row)) {
+                    continue;
+                }
+                $mk = $resolveMonthKey($row['created_at'] ?? null);
+                if ($mk !== null && isset($buckets[$mk])) {
+                    $buckets[$mk] += (float)$valExtractor($row);
+                }
+            }
+            return array_values(array_map(fn($v) => round($v, 2), $buckets));
+        };
+
+        $companySuffix = $companyFilter ? " ({$companyFilter})" : '';
+
         $chartDatasets = [
             'tab-frontoffice' => [
-                'title' => 'Front Office Revenue Breakdown' . ($companyFilter ? " ({$companyFilter})" : ''),
-                'bars' => [
-                    ['label' => 'Room Tariffs', 'value' => round($foTotalRoomTariffs, 2), 'color' => '#4f46e5'],
-                    ['label' => 'Extra / Food', 'value' => round($foTotalExtraCharged, 2), 'color' => '#0891b2'],
-                    ['label' => 'Gross Billed', 'value' => round($foTotalGrossBill, 2), 'color' => '#334155'],
-                    ['label' => 'Total Paid', 'value' => round($foTotalPaidOverall, 2), 'color' => '#059669'],
-                    ['label' => 'Balance Due', 'value' => round($foTotalReceivables, 2), 'color' => '#e11d48'],
+                'title' => "Front Office — Monthly Settled vs Unsettled ({$chartYear}){$companySuffix}",
+                'months' => $chartMonthLabels,
+                'series' => [
+                    [
+                        'name' => 'Settled (Paid)',
+                        'color' => '#059669',
+                        'data' => $buildMonthlySeries($foBookingsLedger, fn($r) => $r['paid_amount'] ?? 0),
+                    ],
+                    [
+                        'name' => 'Unsettled (Due)',
+                        'color' => '#e11d48',
+                        'data' => $buildMonthlySeries($foBookingsLedger, fn($r) => $r['remaining_amount'] ?? 0),
+                    ],
                 ],
             ],
             'tab-pos' => [
-                'title' => 'POS Sales Breakdown' . ($companyFilter ? " ({$companyFilter})" : ''),
-                'bars' => [
-                    ['label' => 'RF (Restaurant)', 'value' => round($posRfGrossSales, 2), 'color' => '#0284c7'],
-                    ['label' => 'RMF (Room Food)', 'value' => round($posRmfGrossSales, 2), 'color' => '#7c3aed'],
-                    ['label' => 'Cash Sales', 'value' => round($posCashSales, 2), 'color' => '#059669'],
-                    ['label' => 'UPI / Card', 'value' => round($posUpiSales, 2), 'color' => '#2563eb'],
-                    ['label' => 'Folio Charged', 'value' => round($posFolioCharged, 2), 'color' => '#d97706'],
+                'title' => "POS Sales — Monthly Settled vs Unsettled ({$chartYear}){$companySuffix}",
+                'months' => $chartMonthLabels,
+                'series' => [
+                    [
+                        'name' => 'Settled',
+                        'color' => '#0891b2',
+                        'data' => $buildMonthlySeries($posOrdersList, fn($o) => $o['total_amount'] ?? 0, fn($o) => !empty($o['is_settled'])),
+                    ],
+                    [
+                        'name' => 'Unsettled',
+                        'color' => '#f59e0b',
+                        'data' => $buildMonthlySeries($posOrdersList, fn($o) => $o['total_amount'] ?? 0, fn($o) => empty($o['is_settled'])),
+                    ],
                 ],
             ],
             'tab-stores' => [
-                'title' => 'Store Stock Inward vs Consumption',
-                'bars' => collect($storeMovementsList)->take(8)->groupBy('item_name')->map(function ($rows, $name) {
-                    return [
-                        'label' => \Illuminate\Support\Str::limit((string)$name, 14),
-                        'value' => round((float)$rows->sum('total_cost'), 2),
+                'title' => "Store Stock — Monthly Inward vs Consumed ({$chartYear})",
+                'months' => $chartMonthLabels,
+                'series' => [
+                    [
+                        'name' => 'Inward (Purchase)',
+                        'color' => '#10b981',
+                        'data' => $buildMonthlySeries($storeMovementsList, fn($m) => $m['total_cost'] ?? 0, fn($m) => ($m['type'] ?? '') === 'IN'),
+                    ],
+                    [
+                        'name' => 'Consumed (Out)',
                         'color' => '#d97706',
-                    ];
-                })->values()->all() ?: [
-                    ['label' => 'Total Purchases', 'value' => round($storeTotalPurchases, 2), 'color' => '#d97706'],
+                        'data' => $buildMonthlySeries($storeMovementsList, fn($m) => $m['total_cost'] ?? 0, fn($m) => ($m['type'] ?? '') !== 'IN'),
+                    ],
                 ],
             ],
             'tab-settled' => [
-                'title' => 'Settled Bills Breakdown' . ($companyFilter ? " ({$companyFilter})" : ''),
-                'bars' => [
-                    ['label' => 'Front Office Settled', 'value' => round($settledFoTotalAmt, 2), 'color' => '#059669'],
-                    ['label' => 'POS Direct Settled', 'value' => round($posDirectSettledAmt, 2), 'color' => '#0891b2'],
-                    ['label' => 'Total Realized', 'value' => round($settledTotalAmt, 2), 'color' => '#047857'],
+                'title' => "Settled Bills — Monthly FO vs POS Settled ({$chartYear}){$companySuffix}",
+                'months' => $chartMonthLabels,
+                'series' => [
+                    [
+                        'name' => 'FO Settled',
+                        'color' => '#059669',
+                        'data' => $buildMonthlySeries($foSettledList, fn($r) => $r['paid_amount'] ?? 0),
+                    ],
+                    [
+                        'name' => 'POS Settled',
+                        'color' => '#0284c7',
+                        'data' => $buildMonthlySeries($posSettledList, fn($o) => $o['total_amount'] ?? 0),
+                    ],
                 ],
             ],
             'tab-unsettled' => [
-                'title' => 'Unsettled / Pending Dues' . ($companyFilter ? " ({$companyFilter})" : ''),
-                'bars' => [
-                    ['label' => 'FO Balance Due', 'value' => round($unsettledFoDueAmt, 2), 'color' => '#e11d48'],
-                    ['label' => 'POS Standalone Due', 'value' => round($posStandaloneUnsettledAmt, 2), 'color' => '#f59e0b'],
-                    ['label' => 'Total Pending', 'value' => round($unsettledTotalAmt, 2), 'color' => '#be123c'],
+                'title' => "Unsettled Dues — Monthly FO vs POS Unsettled ({$chartYear}){$companySuffix}",
+                'months' => $chartMonthLabels,
+                'series' => [
+                    [
+                        'name' => 'FO Unsettled (Due)',
+                        'color' => '#e11d48',
+                        'data' => $buildMonthlySeries($foUnsettledList, fn($r) => $r['remaining_amount'] ?? 0),
+                    ],
+                    [
+                        'name' => 'POS Unsettled',
+                        'color' => '#f59e0b',
+                        'data' => $buildMonthlySeries($posUnsettledList, fn($o) => $o['total_amount'] ?? 0),
+                    ],
                 ],
             ],
             'tab-company-settled' => [
-                'title' => 'Company Settled by Corporate' . ($companyFilter ? " ({$companyFilter})" : ''),
-                'bars' => collect($companySettledList)->groupBy('company_name')->map(function ($rows, $cName) {
-                    return [
-                        'label' => \Illuminate\Support\Str::limit((string)$cName, 16),
-                        'value' => round((float)$rows->sum('paid_amount'), 2),
+                'title' => "Company Settled — Monthly Settled vs Due ({$chartYear}){$companySuffix}",
+                'months' => $chartMonthLabels,
+                'series' => [
+                    [
+                        'name' => 'Company Settled',
                         'color' => '#0d9488',
-                    ];
-                })->values()->take(8)->all() ?: [
-                    ['label' => 'Company Settled', 'value' => round($companySettledTotalAmt, 2), 'color' => '#0d9488'],
+                        'data' => $buildMonthlySeries($companySettledList, fn($r) => $r['paid_amount'] ?? 0),
+                    ],
+                    [
+                        'name' => 'Remaining Due',
+                        'color' => '#64748b',
+                        'data' => $buildMonthlySeries($companySettledList, fn($r) => $r['remaining_amount'] ?? 0),
+                    ],
                 ],
             ],
             'tab-company-unsettled' => [
-                'title' => 'Company Unsettled Dues by Corporate' . ($companyFilter ? " ({$companyFilter})" : ''),
-                'bars' => collect($companyUnsettledList)->groupBy('company_name')->map(function ($rows, $cName) {
-                    return [
-                        'label' => \Illuminate\Support\Str::limit((string)$cName, 16),
-                        'value' => round((float)$rows->sum('remaining_amount'), 2),
+                'title' => "Company Unsettled — Monthly Paid vs Unsettled Due ({$chartYear}){$companySuffix}",
+                'months' => $chartMonthLabels,
+                'series' => [
+                    [
+                        'name' => 'Paid (Partial)',
+                        'color' => '#0d9488',
+                        'data' => $buildMonthlySeries($companyUnsettledList, fn($r) => $r['paid_amount'] ?? 0),
+                    ],
+                    [
+                        'name' => 'Unsettled Due',
                         'color' => '#d97706',
-                    ];
-                })->values()->take(8)->all() ?: [
-                    ['label' => 'Company Unsettled', 'value' => round($companyUnsettledDueAmt, 2), 'color' => '#d97706'],
+                        'data' => $buildMonthlySeries($companyUnsettledList, fn($r) => $r['remaining_amount'] ?? 0),
+                    ],
                 ],
             ],
         ];

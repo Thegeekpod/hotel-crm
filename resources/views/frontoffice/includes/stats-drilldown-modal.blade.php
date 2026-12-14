@@ -3,90 +3,90 @@
 <!-- Responsive Design with Room-wise & Guest-wise views                       -->
 <!-- ========================================================================= -->
 
-<div class="fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 hidden" id="stats-drilldown-modal">
-  <div class="bg-white rounded-2xl shadow-2xl border border-slate-200/90 w-full max-w-4xl h-[94vh] sm:h-[88vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+<div class="position-fixed pms-inset-0 pms-z-60 pms-bg-slate-900-60 pms-backdrop-blur-xs d-flex align-items-center justify-content-center p-2 pms-sm-p-4 d-none" id="stats-drilldown-modal">
+  <div class="bg-white rounded-4 shadow-lg border pms-border-slate-200-90 w-100 pms-max-w-4xl pms-h-94vh pms-sm-h-88vh d-flex flex-column overflow-hidden pms-animate-in pms-fade-in pms-zoom-in pms-duration-150">
     
     <!-- Modal Header (Gradient changes dynamically based on category) -->
-    <div id="sdm-header" class="bg-gradient-to-r from-indigo-600 to-indigo-700 text-white px-4 py-3 sm:px-6 sm:py-3.5 flex justify-between items-center shrink-0 transition-colors duration-200">
-      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-        <div id="sdm-icon-box" class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-white/20 flex items-center justify-center text-sm sm:text-lg text-white shadow-xs shrink-0">
+    <div id="sdm-header" class="pms-bg-gradient-to-r pms-from-indigo-600 pms-to-indigo-700 text-white px-3 pms-py-3 pms-sm-px-6 pms-sm-py-3-5 d-flex justify-content-between align-items-center flex-shrink-0 pms-transition-colors pms-duration-200">
+      <div class="d-flex align-items-center pms-gap-2-5 pms-sm-gap-3 pms-min-w-0">
+        <div id="sdm-icon-box" class="pms-w-8 pms-h-8 pms-sm-w-10 pms-sm-h-10 rounded-3 pms-bg-white-20 d-flex align-items-center justify-content-center pms-text-sm pms-sm-text-lg text-white shadow-sm flex-shrink-0">
           <i id="sdm-header-icon" class="fa-solid fa-chart-pie"></i>
         </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <h3 id="sdm-title" class="text-sm sm:text-base font-black text-white tracking-tight m-0 leading-tight truncate">Live Occupancy Directory</h3>
-            <span id="sdm-count-badge" class="text-[11px] sm:text-xs font-black px-2 py-0.5 rounded-full bg-white/25 text-white shrink-0">0</span>
+        <div class="pms-min-w-0">
+          <div class="d-flex align-items-center gap-2">
+            <h3 id="sdm-title" class="pms-text-sm pms-sm-text-base fw-bolder text-white pms-tracking-tight m-0 lh-sm text-truncate">Live Occupancy Directory</h3>
+            <span id="sdm-count-badge" class="pms-text-11px pms-sm-text-xs fw-bolder px-2 pms-py-0-5 rounded-pill pms-bg-white-25 text-white flex-shrink-0">0</span>
           </div>
-          <p id="sdm-subtitle" class="text-[10px] sm:text-xs text-white/80 font-medium mt-0.5 m-0 leading-tight truncate">Detailed list breakdown</p>
+          <p id="sdm-subtitle" class="pms-text-10px pms-sm-text-xs pms-text-white-80 fw-medium pms-mt-0-5 m-0 lh-sm text-truncate">Detailed list breakdown</p>
         </div>
       </div>
-      <button type="button" onclick="closeStatsDrilldownModal()" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-lg sm:text-xl transition-all cursor-pointer leading-none border-none shrink-0 ml-2">
+      <button type="button" onclick="closeStatsDrilldownModal()" class="pms-w-7 pms-h-7 pms-sm-w-8 pms-sm-h-8 rounded-pill pms-bg-white-15 pms-hover-bg-white-25 text-white d-flex align-items-center justify-content-center pms-text-lg pms-sm-text-xl pms-transition-all pms-cursor-pointer lh-1 pms-border-none flex-shrink-0 ms-2">
         &times;
       </button>
     </div>
 
     <!-- Category Tabs Navigation (Easy horizontal touch scrolling) -->
-    <div class="bg-slate-100/90 border-b border-slate-200 px-3 py-2 sm:px-4 flex items-center gap-1.5 overflow-x-auto scrollbar-none shrink-0 touch-pan-x" id="sdm-tabs-bar">
-      <button type="button" class="sdm-tab-btn px-2.5 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer whitespace-nowrap bg-white text-slate-800 shadow-2xs border border-slate-200" data-type="occupied" onclick="switchStatsDrilldownTab('occupied')">
-        <i class="fa-solid fa-bed text-rose-500 mr-1"></i> Occupied <span id="tab-cnt-occupied" class="ml-1 px-1.5 py-0.2 rounded-md bg-rose-50 text-rose-700 text-[10px] font-mono">0</span>
+    <div class="pms-bg-slate-100-90 border-bottom pms-border-slate-200 pms-px-3 py-2 pms-sm-px-4 d-flex align-items-center pms-gap-1-5 overflow-x-auto scrollbar-none flex-shrink-0 touch-pan-x" id="sdm-tabs-bar">
+      <button type="button" class="sdm-tab-btn pms-px-2-5 py-1 pms-sm-py-1-5 rounded-2 pms-text-11px pms-sm-text-xs fw-bold pms-transition-all pms-cursor-pointer text-nowrap bg-white pms-text-slate-800 shadow-sm border pms-border-slate-200" data-type="occupied" onclick="switchStatsDrilldownTab('occupied')">
+        <i class="fa-solid fa-bed pms-text-rose-500 me-1"></i> Occupied <span id="tab-cnt-occupied" class="ms-1 pms-px-1-5 pms-py-0-2 rounded-1 pms-bg-rose-50 pms-text-rose-700 pms-text-10px font-monospace">0</span>
       </button>
-      <button type="button" class="sdm-tab-btn px-2.5 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer whitespace-nowrap bg-transparent text-slate-600 hover:bg-white hover:text-slate-800 border border-transparent" data-type="dirty" onclick="switchStatsDrilldownTab('dirty')">
-        <i class="fa-solid fa-hand-sparkles text-amber-500 mr-1"></i> Dirty <span id="tab-cnt-dirty" class="ml-1 px-1.5 py-0.2 rounded-md bg-amber-50 text-amber-700 text-[10px] font-mono">0</span>
+      <button type="button" class="sdm-tab-btn pms-px-2-5 py-1 pms-sm-py-1-5 rounded-2 pms-text-11px pms-sm-text-xs fw-bold pms-transition-all pms-cursor-pointer text-nowrap bg-transparent pms-text-slate-600 pms-hover-bg-white pms-hover-text-slate-800 border pms-border-transparent" data-type="dirty" onclick="switchStatsDrilldownTab('dirty')">
+        <i class="fa-solid fa-hand-sparkles pms-text-amber-500 me-1"></i> Dirty <span id="tab-cnt-dirty" class="ms-1 pms-px-1-5 pms-py-0-2 rounded-1 pms-bg-amber-50 pms-text-amber-700 pms-text-10px font-monospace">0</span>
       </button>
-      <button type="button" class="sdm-tab-btn px-2.5 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer whitespace-nowrap bg-transparent text-slate-600 hover:bg-white hover:text-slate-800 border border-transparent" data-type="arrival_hold" onclick="switchStatsDrilldownTab('arrival_hold')">
-        <i class="fa-solid fa-clock text-amber-600 mr-1"></i> Arrivals Hold <span id="tab-cnt-arrival_hold" class="ml-1 px-1.5 py-0.2 rounded-md bg-amber-50 text-amber-700 text-[10px] font-mono">0</span>
+      <button type="button" class="sdm-tab-btn pms-px-2-5 py-1 pms-sm-py-1-5 rounded-2 pms-text-11px pms-sm-text-xs fw-bold pms-transition-all pms-cursor-pointer text-nowrap bg-transparent pms-text-slate-600 pms-hover-bg-white pms-hover-text-slate-800 border pms-border-transparent" data-type="arrival_hold" onclick="switchStatsDrilldownTab('arrival_hold')">
+        <i class="fa-solid fa-clock pms-text-amber-600 me-1"></i> Arrivals Hold <span id="tab-cnt-arrival_hold" class="ms-1 pms-px-1-5 pms-py-0-2 rounded-1 pms-bg-amber-50 pms-text-amber-700 pms-text-10px font-monospace">0</span>
       </button>
-      <button type="button" class="sdm-tab-btn px-2.5 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer whitespace-nowrap bg-transparent text-slate-600 hover:bg-white hover:text-slate-800 border border-transparent" data-type="checked_in" onclick="switchStatsDrilldownTab('checked_in')">
-        <i class="fa-solid fa-arrow-right-to-bracket text-emerald-600 mr-1"></i> Today's In <span id="tab-cnt-checked_in" class="ml-1 px-1.5 py-0.2 rounded-md bg-emerald-50 text-emerald-700 text-[10px] font-mono">0</span>
+      <button type="button" class="sdm-tab-btn pms-px-2-5 py-1 pms-sm-py-1-5 rounded-2 pms-text-11px pms-sm-text-xs fw-bold pms-transition-all pms-cursor-pointer text-nowrap bg-transparent pms-text-slate-600 pms-hover-bg-white pms-hover-text-slate-800 border pms-border-transparent" data-type="checked_in" onclick="switchStatsDrilldownTab('checked_in')">
+        <i class="fa-solid fa-arrow-right-to-bracket pms-text-emerald-600 me-1"></i> Today's In <span id="tab-cnt-checked_in" class="ms-1 pms-px-1-5 pms-py-0-2 rounded-1 pms-bg-emerald-50 pms-text-emerald-700 pms-text-10px font-monospace">0</span>
       </button>
-      <button type="button" class="sdm-tab-btn px-2.5 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer whitespace-nowrap bg-transparent text-slate-600 hover:bg-white hover:text-slate-800 border border-transparent" data-type="checked_out" onclick="switchStatsDrilldownTab('checked_out')">
-        <i class="fa-solid fa-arrow-right-from-bracket text-rose-500 mr-1"></i> Today's Out <span id="tab-cnt-checked_out" class="ml-1 px-1.5 py-0.2 rounded-md bg-rose-50 text-rose-700 text-[10px] font-mono">0</span>
+      <button type="button" class="sdm-tab-btn pms-px-2-5 py-1 pms-sm-py-1-5 rounded-2 pms-text-11px pms-sm-text-xs fw-bold pms-transition-all pms-cursor-pointer text-nowrap bg-transparent pms-text-slate-600 pms-hover-bg-white pms-hover-text-slate-800 border pms-border-transparent" data-type="checked_out" onclick="switchStatsDrilldownTab('checked_out')">
+        <i class="fa-solid fa-arrow-right-from-bracket pms-text-rose-500 me-1"></i> Today's Out <span id="tab-cnt-checked_out" class="ms-1 pms-px-1-5 pms-py-0-2 rounded-1 pms-bg-rose-50 pms-text-rose-700 pms-text-10px font-monospace">0</span>
       </button>
-      <button type="button" class="sdm-tab-btn px-2.5 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer whitespace-nowrap bg-transparent text-slate-600 hover:bg-white hover:text-slate-800 border border-transparent" data-type="total_pax" onclick="switchStatsDrilldownTab('total_pax')">
-        <i class="fa-solid fa-users text-indigo-500 mr-1"></i> Total Pax <span id="tab-cnt-total_pax" class="ml-1 px-1.5 py-0.2 rounded-md bg-indigo-50 text-indigo-700 text-[10px] font-mono">0</span>
+      <button type="button" class="sdm-tab-btn pms-px-2-5 py-1 pms-sm-py-1-5 rounded-2 pms-text-11px pms-sm-text-xs fw-bold pms-transition-all pms-cursor-pointer text-nowrap bg-transparent pms-text-slate-600 pms-hover-bg-white pms-hover-text-slate-800 border pms-border-transparent" data-type="total_pax" onclick="switchStatsDrilldownTab('total_pax')">
+        <i class="fa-solid fa-users pms-text-indigo-500 me-1"></i> Total Pax <span id="tab-cnt-total_pax" class="ms-1 pms-px-1-5 pms-py-0-2 rounded-1 pms-bg-indigo-50 pms-text-indigo-700 pms-text-10px font-monospace">0</span>
       </button>
     </div>
 
     <!-- Live Search & Filter Bar -->
-    <div class="px-3.5 py-2 sm:px-4 sm:py-2.5 bg-white border-b border-slate-200/80 flex items-center justify-between gap-3 shrink-0">
-      <div class="relative flex-1 max-w-sm sm:max-w-md">
-        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
-        <input type="text" id="sdm-search-input" oninput="filterDrilldownItems(this.value)" placeholder="Search room #, guest, phone..." class="w-full pl-8 sm:pl-9 pr-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-indigo-500 transition-colors">
+    <div class="pms-px-3-5 py-2 pms-sm-px-4 pms-sm-py-2-5 bg-white border-bottom pms-border-slate-200-80 d-flex align-items-center justify-content-between pms-gap-3 flex-shrink-0">
+      <div class="position-relative pms-flex-1 pms-max-w-sm pms-sm-max-w-md">
+        <i class="fa-solid fa-magnifying-glass position-absolute pms-left-3 pms-top-1-2 pms-neg-translate-y-1-2 pms-text-slate-400 pms-text-xs pe-none"></i>
+        <input type="text" id="sdm-search-input" oninput="filterDrilldownItems(this.value)" placeholder="Search room #, guest, phone..." class="w-100 pms-pl-8 pms-sm-pl-9 pms-pr-3 pms-py-1-5 rounded-2 pms-text-xs fw-medium border pms-border-slate-200 pms-bg-slate-50 pms-focus-bg-white pms-focus-outline-none pms-focus-border-indigo-500 pms-transition-colors">
       </div>
-      <div class="flex items-center gap-2 text-[11px] sm:text-xs font-bold text-slate-500 shrink-0">
+      <div class="d-flex align-items-center gap-2 pms-text-11px pms-sm-text-xs fw-bold pms-text-slate-500 flex-shrink-0">
         <span id="sdm-records-showing">Showing 0 item(s)</span>
       </div>
     </div>
 
     <!-- Modal Scrollable Content Area (min-h-0 + flex-1 guarantees scrolling on mobile) -->
-    <div class="flex-1 min-h-0 overflow-y-auto p-3 sm:p-4 bg-slate-50 space-y-2.5 overscroll-contain" id="sdm-content-area">
+    <div class="pms-flex-1 pms-min-h-0 overflow-y-auto pms-p-3 pms-sm-p-4 pms-bg-slate-50 pms-space-y-2-5 overscroll-contain" id="sdm-content-area">
       <!-- Loading Skeleton -->
-      <div id="sdm-loading" class="space-y-2.5 py-4">
-        <div class="h-16 bg-slate-200/80 rounded-xl animate-pulse"></div>
-        <div class="h-16 bg-slate-200/80 rounded-xl animate-pulse"></div>
-        <div class="h-16 bg-slate-200/80 rounded-xl animate-pulse"></div>
+      <div id="sdm-loading" class="pms-space-y-2-5 py-3">
+        <div class="pms-h-16 pms-bg-slate-200-80 rounded-3 pms-animate-pulse"></div>
+        <div class="pms-h-16 pms-bg-slate-200-80 rounded-3 pms-animate-pulse"></div>
+        <div class="pms-h-16 pms-bg-slate-200-80 rounded-3 pms-animate-pulse"></div>
       </div>
 
       <!-- Container where records render -->
-      <div id="sdm-items-container" class="space-y-2.5 hidden"></div>
+      <div id="sdm-items-container" class="pms-space-y-2-5 d-none"></div>
 
       <!-- Empty State -->
-      <div id="sdm-empty-state" class="py-12 text-center hidden">
-        <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 mx-auto flex items-center justify-center text-xl mb-2">
+      <div id="sdm-empty-state" class="py-5 text-center d-none">
+        <div class="pms-w-12 pms-h-12 rounded-pill pms-bg-slate-100 pms-text-slate-400 mx-auto d-flex align-items-center justify-content-center pms-text-xl mb-2">
           <i class="fa-solid fa-inbox"></i>
         </div>
-        <h4 id="sdm-empty-title" class="text-sm font-bold text-slate-700 m-0">No records found</h4>
-        <p id="sdm-empty-desc" class="text-xs text-slate-400 mt-1 m-0">There are currently no items under this category.</p>
+        <h4 id="sdm-empty-title" class="pms-text-sm fw-bold pms-text-slate-700 m-0">No records found</h4>
+        <p id="sdm-empty-desc" class="pms-text-xs pms-text-slate-400 mt-1 m-0">There are currently no items under this category.</p>
       </div>
     </div>
 
     <!-- Modal Footer -->
-    <div class="bg-white border-t border-slate-200 px-4 py-2.5 sm:px-5 sm:py-3 flex items-center justify-between shrink-0">
-      <div class="text-[11px] sm:text-xs font-semibold text-slate-500 flex items-center gap-1.5 truncate">
-        <i class="fa-solid fa-hotel text-amber-500 shrink-0"></i> <span>Hotel Sagar Sonnet Live Directory</span>
+    <div class="bg-white border-top pms-border-slate-200 px-3 pms-py-2-5 pms-sm-px-5 pms-sm-py-3 d-flex align-items-center justify-content-between flex-shrink-0">
+      <div class="pms-text-11px pms-sm-text-xs fw-semibold pms-text-slate-500 d-flex align-items-center pms-gap-1-5 text-truncate">
+        <i class="fa-solid fa-hotel pms-text-amber-500 flex-shrink-0"></i> <span>Hotel Sagar Sonnet Live Directory</span>
       </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <button type="button" onclick="closeStatsDrilldownModal()" class="px-3.5 py-1.5 rounded-lg border border-slate-200 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer transition-colors">
+      <div class="d-flex align-items-center gap-2 flex-shrink-0">
+        <button type="button" onclick="closeStatsDrilldownModal()" class="pms-px-3-5 pms-py-1-5 rounded-2 border pms-border-slate-200 pms-bg-slate-100 pms-hover-bg-slate-200 pms-text-slate-700 pms-text-xs fw-bold pms-cursor-pointer pms-transition-colors">
           Close
         </button>
       </div>
@@ -172,7 +172,7 @@
     const modal = document.getElementById('stats-drilldown-modal');
     if (!modal) return;
 
-    modal.classList.remove('hidden');
+    modal.classList.remove('d-none');
     document.body.style.overflow = 'hidden';
 
     // Reset search input
@@ -180,9 +180,9 @@
     if (searchInput) searchInput.value = '';
 
     // Show loading skeleton
-    document.getElementById('sdm-loading').classList.remove('hidden');
-    document.getElementById('sdm-items-container').classList.add('hidden');
-    document.getElementById('sdm-empty-state').classList.add('hidden');
+    document.getElementById('sdm-loading').classList.remove('d-none');
+    document.getElementById('sdm-items-container').classList.add('d-none');
+    document.getElementById('sdm-empty-state').classList.add('d-none');
 
     applyDrilldownHeaderTheme(type);
     highlightActiveDrilldownTab(type);
@@ -192,7 +192,7 @@
 
   function closeStatsDrilldownModal() {
     const modal = document.getElementById('stats-drilldown-modal');
-    if (modal) modal.classList.add('hidden');
+    if (modal) modal.classList.add('d-none');
     document.body.style.overflow = '';
   }
 
@@ -205,9 +205,9 @@
     const searchInput = document.getElementById('sdm-search-input');
     if (searchInput) searchInput.value = '';
 
-    document.getElementById('sdm-loading').classList.remove('hidden');
-    document.getElementById('sdm-items-container').classList.add('hidden');
-    document.getElementById('sdm-empty-state').classList.add('hidden');
+    document.getElementById('sdm-loading').classList.remove('d-none');
+    document.getElementById('sdm-items-container').classList.add('d-none');
+    document.getElementById('sdm-empty-state').classList.add('d-none');
 
     fetchAndRenderDrilldownData(type);
   }
@@ -216,9 +216,9 @@
     document.querySelectorAll('.sdm-tab-btn').forEach(btn => {
       const bType = btn.getAttribute('data-type');
       if (bType === type) {
-        btn.className = 'sdm-tab-btn px-2.5 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer whitespace-nowrap bg-white text-slate-800 shadow-2xs border border-slate-300 ring-2 ring-indigo-400';
+        btn.className = 'sdm-tab-btn pms-px-2-5 py-1 pms-sm-py-1-5 rounded-2 pms-text-11px pms-sm-text-xs fw-bold pms-transition-all pms-cursor-pointer text-nowrap bg-white pms-text-slate-800 shadow-sm border pms-border-slate-300 pms-ring-2 pms-ring-indigo-400';
       } else {
-        btn.className = 'sdm-tab-btn px-2.5 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer whitespace-nowrap bg-transparent text-slate-600 hover:bg-white hover:text-slate-800 border border-transparent';
+        btn.className = 'sdm-tab-btn pms-px-2-5 py-1 pms-sm-py-1-5 rounded-2 pms-text-11px pms-sm-text-xs fw-bold pms-transition-all pms-cursor-pointer text-nowrap bg-transparent pms-text-slate-600 pms-hover-bg-white pms-hover-text-slate-800 border pms-border-transparent';
       }
     });
   }
@@ -229,7 +229,7 @@
     const conf = categoryThemeConfig[type] || categoryThemeConfig.occupancy;
 
     if (header) {
-      header.className = `bg-gradient-to-r ${conf.gradient} text-white px-4 py-3 sm:px-6 sm:py-3.5 flex justify-between items-center shrink-0 transition-colors duration-200`;
+      header.className = `pms-bg-gradient-to-r ${conf.gradient} text-white px-3 pms-py-3 pms-sm-px-6 pms-sm-py-3-5 d-flex justify-content-between align-items-center flex-shrink-0 pms-transition-colors pms-duration-200`;
     }
     if (icon) {
       icon.className = `fa-solid ${conf.icon}`;
@@ -270,9 +270,9 @@
       renderDrilldownItemsList(drilldownActiveItems, data.view_mode);
     } catch (err) {
       console.error('Drilldown fetch error:', err);
-      document.getElementById('sdm-loading').classList.add('hidden');
-      document.getElementById('sdm-items-container').classList.add('hidden');
-      document.getElementById('sdm-empty-state').classList.remove('hidden');
+      document.getElementById('sdm-loading').classList.add('d-none');
+      document.getElementById('sdm-items-container').classList.add('d-none');
+      document.getElementById('sdm-empty-state').classList.remove('d-none');
       document.getElementById('sdm-empty-title').textContent = 'Unable to load records';
       document.getElementById('sdm-empty-desc').textContent = err.message || 'An error occurred while loading records.';
     }
@@ -303,7 +303,7 @@
   }
 
   function renderDrilldownItemsList(items, viewMode) {
-    document.getElementById('sdm-loading').classList.add('hidden');
+    document.getElementById('sdm-loading').classList.add('d-none');
     const container = document.getElementById('sdm-items-container');
     const emptyState = document.getElementById('sdm-empty-state');
     const showingEl = document.getElementById('sdm-records-showing');
@@ -311,15 +311,15 @@
     if (showingEl) showingEl.textContent = `Showing ${items.length} item(s)`;
 
     if (!items || items.length === 0) {
-      container.classList.add('hidden');
-      emptyState.classList.remove('hidden');
+      container.classList.add('d-none');
+      emptyState.classList.remove('d-none');
       document.getElementById('sdm-empty-title').textContent = 'No records found';
       document.getElementById('sdm-empty-desc').textContent = 'There are currently no items under this category.';
       return;
     }
 
-    emptyState.classList.add('hidden');
-    container.classList.remove('hidden');
+    emptyState.classList.add('d-none');
+    container.classList.remove('d-none');
 
     let html = '';
     if (viewMode === 'room') {
@@ -343,31 +343,31 @@
 
     let statusPill = '';
     if (isOcc) {
-      statusPill = `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-50 text-rose-700 border border-rose-200">Occupied</span>`;
+      statusPill = `<span class="px-2 pms-py-0-5 rounded-pill pms-text-10px fw-bolder pms-bg-rose-50 pms-text-rose-700 border pms-border-rose-200">Occupied</span>`;
     } else if (isClean) {
-      statusPill = `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-50 text-emerald-700 border border-emerald-200">Clean & Ready</span>`;
+      statusPill = `<span class="px-2 pms-py-0-5 rounded-pill pms-text-10px fw-bolder pms-bg-emerald-50 pms-text-emerald-700 border pms-border-emerald-200">Clean & Ready</span>`;
     } else if (isDirty) {
-      statusPill = `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-50 text-amber-700 border border-amber-200">Dirty / Cleaning Due</span>`;
+      statusPill = `<span class="px-2 pms-py-0-5 rounded-pill pms-text-10px fw-bolder pms-bg-amber-50 pms-text-amber-700 border pms-border-amber-200">Dirty / Cleaning Due</span>`;
     } else {
-      statusPill = `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-slate-100 text-slate-700 border border-slate-200">Blocked / Maintenance</span>`;
+      statusPill = `<span class="px-2 pms-py-0-5 rounded-pill pms-text-10px fw-bolder pms-bg-slate-100 pms-text-slate-700 border pms-border-slate-200">Blocked / Maintenance</span>`;
     }
 
     let guestContent = '';
     if (isOcc && rm.guest_name) {
       guestContent = `
-        <div class="mt-2 pt-2 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-xs">
-          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            <span class="font-extrabold text-slate-800 flex items-center gap-1"><i class="fa-solid fa-user text-indigo-500 text-[11px]"></i>${sdmEscape(rm.guest_name)}</span>
-            <span class="text-slate-300">•</span>
-            <span class="font-mono text-slate-600 flex items-center gap-1"><i class="fa-solid fa-phone text-emerald-600 text-[10px]"></i>${sdmEscape(rm.guest_mobile || '-')}</span>
-            ${rm.pax_count > 1 ? `<span class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-indigo-50 text-indigo-700">${rm.pax_count} Pax</span>` : ''}
+        <div class="mt-2 pt-2 border-top pms-border-slate-100 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between pms-gap-1-5 pms-text-xs">
+          <div class="d-flex flex-wrap align-items-center pms-gap-1-5 pms-sm-gap-2">
+            <span class="fw-bold pms-text-slate-800 d-flex align-items-center gap-1"><i class="fa-solid fa-user pms-text-indigo-500 pms-text-11px"></i>${sdmEscape(rm.guest_name)}</span>
+            <span class="pms-text-slate-300">•</span>
+            <span class="font-monospace pms-text-slate-600 d-flex align-items-center gap-1"><i class="fa-solid fa-phone pms-text-emerald-600 pms-text-10px"></i>${sdmEscape(rm.guest_mobile || '-')}</span>
+            ${rm.pax_count > 1 ? `<span class="pms-text-10px fw-bold pms-px-1-5 pms-py-0-2 rounded-1 pms-bg-indigo-50 pms-text-indigo-700">${rm.pax_count} Pax</span>` : ''}
           </div>
-          <div class="flex flex-wrap items-center gap-2 sm:gap-3 font-mono text-[11px]">
-            <span class="text-slate-500">In: <b>${rm.checkin_date || 'Today'}</b></span>
-            <span class="text-slate-300">•</span>
-            <span class="text-slate-500">Out: <b>${rm.checkout_date || 'Tomorrow'}</b></span>
-            <span class="text-slate-300">•</span>
-            <span class="font-bold ${rm.balance > 0.01 ? 'text-rose-600' : 'text-emerald-600'}">Due: ₹ ${Number(rm.balance || 0).toLocaleString('en-IN', {minimumFractionDigits: 2})}</span>
+          <div class="d-flex flex-wrap align-items-center gap-2 pms-sm-gap-3 font-monospace pms-text-11px">
+            <span class="pms-text-slate-500">In: <b>${rm.checkin_date || 'Today'}</b></span>
+            <span class="pms-text-slate-300">•</span>
+            <span class="pms-text-slate-500">Out: <b>${rm.checkout_date || 'Tomorrow'}</b></span>
+            <span class="pms-text-slate-300">•</span>
+            <span class="fw-bold ${rm.balance > 0.01 ? 'pms-text-rose-600' : 'pms-text-emerald-600'}">Due: ₹ ${Number(rm.balance || 0).toLocaleString('en-IN', {minimumFractionDigits: 2})}</span>
           </div>
         </div>
       `;
@@ -376,38 +376,38 @@
     let actions = '';
     if (isOcc) {
       actions = `
-        <div class="flex items-center gap-1 shrink-0 flex-wrap sm:flex-nowrap">
-          <button type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition-colors cursor-pointer" onclick="openRoomDossierDirect('${rm.room_number}')" title="View Guest Dossier">
+        <div class="d-flex align-items-center gap-1 flex-shrink-0 flex-wrap flex-sm-nowrap">
+          <button type="button" class="pms-px-2-5 py-1 rounded-2 pms-text-xs fw-bold pms-bg-indigo-50 pms-hover-bg-indigo-100 pms-text-indigo-700 border pms-border-indigo-200 pms-transition-colors pms-cursor-pointer" onclick="openRoomDossierDirect('${rm.room_number}')" title="View Guest Dossier">
             Dossier
           </button>
-          <a href="{{ url('pos') }}?room_id=${rm.id}&room=${rm.room_number}" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition-colors cursor-pointer" title="Direct POS Order">
+          <a href="{{ url('pos') }}?room_id=${rm.id}&room=${rm.room_number}" class="pms-px-2-5 py-1 rounded-2 pms-text-xs fw-bold pms-bg-emerald-50 pms-hover-bg-emerald-100 pms-text-emerald-800 border pms-border-emerald-200 pms-transition-colors pms-cursor-pointer" title="Direct POS Order">
             Direct POS
           </a>
-          <a href="{{ url('front-office/checkout') }}?search=R${rm.room_number}&all_dates=1&booking_id=${rm.booking_id || ''}&action=settle" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 transition-colors cursor-pointer" title="Settlement / Check-Out">
+          <a href="{{ url('front-office/checkout') }}?search=R${rm.room_number}&all_dates=1&booking_id=${rm.booking_id || ''}&action=settle" class="pms-px-2-5 py-1 rounded-2 pms-text-xs fw-bold pms-bg-purple-50 pms-hover-bg-purple-100 pms-text-purple-800 border pms-border-purple-200 pms-transition-colors pms-cursor-pointer" title="Settlement / Check-Out">
             Settle
           </a>
         </div>
       `;
     } else if (isClean) {
       actions = `
-        <div class="flex items-center gap-1 shrink-0">
-          <button type="button" class="px-3 py-1 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition-colors cursor-pointer shadow-2xs" onclick="openReservationFromDrilldown('${rm.room_number}')">
+        <div class="d-flex align-items-center gap-1 flex-shrink-0">
+          <button type="button" class="pms-px-3 py-1 rounded-2 pms-text-xs fw-bold pms-bg-emerald-600 pms-hover-bg-emerald-700 text-white pms-transition-colors pms-cursor-pointer shadow-sm" onclick="openReservationFromDrilldown('${rm.room_number}')">
             New Check-In
           </button>
         </div>
       `;
     } else if (isDirty) {
       actions = `
-        <div class="flex items-center gap-1 shrink-0">
-          <button type="button" class="px-3 py-1 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white transition-colors cursor-pointer shadow-2xs" onclick="quickMarkRoomCleaned('${rm.room_number}')">
+        <div class="d-flex align-items-center gap-1 flex-shrink-0">
+          <button type="button" class="pms-px-3 py-1 rounded-2 pms-text-xs fw-bold pms-bg-amber-500 pms-hover-bg-amber-600 text-white pms-transition-colors pms-cursor-pointer shadow-sm" onclick="quickMarkRoomCleaned('${rm.room_number}')">
             Mark Cleaned
           </button>
         </div>
       `;
     } else if (isBlocked) {
       actions = `
-        <div class="flex items-center gap-1 shrink-0">
-          <button type="button" class="px-3 py-1 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition-colors cursor-pointer shadow-2xs" onclick="quickActivateRoom('${rm.room_number}')">
+        <div class="d-flex align-items-center gap-1 flex-shrink-0">
+          <button type="button" class="pms-px-3 py-1 rounded-2 pms-text-xs fw-bold pms-bg-indigo-600 pms-hover-bg-indigo-700 text-white pms-transition-colors pms-cursor-pointer shadow-sm" onclick="quickActivateRoom('${rm.room_number}')">
             Activate Room
           </button>
         </div>
@@ -415,26 +415,26 @@
     }
 
     return `
-      <div class="bg-white border border-slate-200/90 rounded-xl p-3 sm:p-3.5 shadow-2xs hover:shadow-xs transition-shadow">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-100 font-mono font-black text-xs sm:text-sm text-slate-800 flex items-center justify-center border border-slate-200 shadow-2xs shrink-0">
+      <div class="bg-white border pms-border-slate-200-90 rounded-3 pms-p-3 pms-sm-p-3-5 shadow-sm pms-hover-shadow-xs pms-transition-shadow">
+        <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2">
+          <div class="d-flex align-items-center pms-gap-2-5 pms-min-w-0">
+            <span class="pms-w-8 pms-h-8 pms-sm-w-9 pms-sm-h-9 rounded-3 pms-bg-slate-100 font-monospace fw-bolder pms-text-xs pms-sm-text-sm pms-text-slate-800 d-flex align-items-center justify-content-center border pms-border-slate-200 shadow-sm flex-shrink-0">
               ${rm.room_number}
             </span>
-            <div class="min-w-0">
-              <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                <span class="text-xs font-extrabold text-slate-800 truncate">${sdmEscape(rm.category)}</span>
-                <span class="text-slate-400">•</span>
-                <span class="text-[11px] font-semibold text-slate-500">${sdmEscape(rm.floor)}</span>
-                <span class="text-slate-400">•</span>
-                <span class="text-[11px] font-mono text-slate-500">₹ ${rm.rate}/night</span>
+            <div class="pms-min-w-0">
+              <div class="d-flex flex-wrap align-items-center pms-gap-1-5 pms-sm-gap-2">
+                <span class="pms-text-xs fw-bold pms-text-slate-800 text-truncate">${sdmEscape(rm.category)}</span>
+                <span class="pms-text-slate-400">•</span>
+                <span class="pms-text-11px fw-semibold pms-text-slate-500">${sdmEscape(rm.floor)}</span>
+                <span class="pms-text-slate-400">•</span>
+                <span class="pms-text-11px font-monospace pms-text-slate-500">₹ ${rm.rate}/night</span>
               </div>
-              <div class="text-[10px] text-slate-400 font-medium mt-0.5 truncate">
-                Bedding: ${sdmEscape(rm.bedding)} &nbsp;|&nbsp; HK: <span class="font-bold text-slate-600">${sdmEscape(rm.housekeeping_status)}</span>
+              <div class="pms-text-10px pms-text-slate-400 fw-medium pms-mt-0-5 text-truncate">
+                Bedding: ${sdmEscape(rm.bedding)} &nbsp;|&nbsp; HK: <span class="fw-bold pms-text-slate-600">${sdmEscape(rm.housekeeping_status)}</span>
               </div>
             </div>
           </div>
-          <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0 pt-1.5 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+          <div class="d-flex align-items-center justify-content-between justify-content-sm-end gap-2 flex-shrink-0 pms-pt-1-5 pms-sm-pt-0 border-top pms-sm-border-t-0 pms-border-slate-100">
             ${statusPill}
             ${actions}
           </div>
@@ -455,9 +455,9 @@
     let extraOccupants = '';
     if (g.additional_guests && g.additional_guests.length > 0) {
       extraOccupants = `
-        <div class="mt-1.5 flex flex-wrap gap-1 items-center">
-          <span class="text-[10px] font-bold text-slate-400">Extra Pax:</span>
-          ${g.additional_guests.map(ag => `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-medium">${sdmEscape(ag.name)}</span>`).join('')}
+        <div class="pms-mt-1-5 d-flex flex-wrap gap-1 align-items-center">
+          <span class="pms-text-10px fw-bold pms-text-slate-400">Extra Pax:</span>
+          ${g.additional_guests.map(ag => `<span class="pms-px-1-5 pms-py-0-5 rounded-1 pms-bg-slate-100 pms-text-slate-700 pms-text-10px fw-medium">${sdmEscape(ag.name)}</span>`).join('')}
         </div>
       `;
     }
@@ -465,65 +465,65 @@
     let actions = '';
     if (isHold) {
       actions = `
-        <a href="{{ url('front-office/arrivals') }}" class="px-3 py-1 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white transition-colors cursor-pointer shadow-2xs">
+        <a href="{{ url('front-office/arrivals') }}" class="pms-px-3 py-1 rounded-2 pms-text-xs fw-bold pms-bg-amber-500 pms-hover-bg-amber-600 text-white pms-transition-colors pms-cursor-pointer shadow-sm">
           Assign Room
         </a>
       `;
     } else if (currentDrilldownType === 'expected_arrival') {
       actions = `
-        <a href="{{ url('front-office/arrivals') }}" class="px-3 py-1 rounded-lg text-xs font-bold bg-cyan-600 hover:bg-cyan-700 text-white transition-colors cursor-pointer shadow-2xs">
+        <a href="{{ url('front-office/arrivals') }}" class="pms-px-3 py-1 rounded-2 pms-text-xs fw-bold pms-bg-cyan-600 pms-hover-bg-cyan-700 text-white pms-transition-colors pms-cursor-pointer shadow-sm">
           Check-In
         </a>
       `;
     } else if (isOut) {
       actions = `
-        <a href="{{ url('front-office/checkout') }}?search=R${g.room_number}&all_dates=1&booking_id=${g.booking_id || ''}&action=checkout" class="px-3 py-1 rounded-lg text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white transition-colors cursor-pointer shadow-2xs">
+        <a href="{{ url('front-office/checkout') }}?search=R${g.room_number}&all_dates=1&booking_id=${g.booking_id || ''}&action=checkout" class="pms-px-3 py-1 rounded-2 pms-text-xs fw-bold pms-bg-rose-600 pms-hover-bg-rose-700 text-white pms-transition-colors pms-cursor-pointer shadow-sm">
           Checkout / Folio
         </a>
       `;
     } else {
       actions = `
-        <button type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition-colors cursor-pointer" onclick="openRoomDossierDirect('${g.room_number}')" title="View Guest Dossier">
+        <button type="button" class="pms-px-2-5 py-1 rounded-2 pms-text-xs fw-bold pms-bg-indigo-50 pms-hover-bg-indigo-100 pms-text-indigo-700 border pms-border-indigo-200 pms-transition-colors pms-cursor-pointer" onclick="openRoomDossierDirect('${g.room_number}')" title="View Guest Dossier">
           Dossier
         </button>
       `;
     }
 
     return `
-      <div class="bg-white border border-slate-200/90 rounded-xl p-3 sm:p-3.5 shadow-2xs hover:shadow-xs transition-shadow">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl ${isHold ? 'bg-amber-50 text-amber-600 border-amber-200' : 'bg-indigo-50 text-indigo-600 border-indigo-200'} font-mono font-black text-xs flex items-center justify-center border shadow-2xs shrink-0">
+      <div class="bg-white border pms-border-slate-200-90 rounded-3 pms-p-3 pms-sm-p-3-5 shadow-sm pms-hover-shadow-xs pms-transition-shadow">
+        <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2">
+          <div class="d-flex align-items-center pms-gap-2-5 pms-min-w-0">
+            <div class="pms-w-8 pms-h-8 pms-sm-w-9 pms-sm-h-9 rounded-3 ${isHold ? 'pms-bg-amber-50 pms-text-amber-600 pms-border-amber-200' : 'pms-bg-indigo-50 pms-text-indigo-600 pms-border-indigo-200'} font-monospace fw-bolder pms-text-xs d-flex align-items-center justify-content-center border shadow-sm flex-shrink-0">
               ${isHold ? 'HOLD' : ('R' + (g.room_number || '-'))}
             </div>
-            <div class="min-w-0">
-              <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                <span class="text-xs font-extrabold text-slate-800 truncate">${sdmEscape(g.guest_name || g.primary_guest || 'Guest')}</span>
-                <span class="text-slate-400">•</span>
-                <span class="text-[11px] font-mono text-slate-600 flex items-center gap-1"><i class="fa-solid fa-phone text-emerald-600 text-[10px]"></i>${sdmEscape(g.mobile || '-')}</span>
-                ${g.city ? `<span class="text-slate-400">•</span><span class="text-[10px] text-slate-500 truncate">${sdmEscape(g.city)}</span>` : ''}
+            <div class="pms-min-w-0">
+              <div class="d-flex flex-wrap align-items-center pms-gap-1-5 pms-sm-gap-2">
+                <span class="pms-text-xs fw-bold pms-text-slate-800 text-truncate">${sdmEscape(g.guest_name || g.primary_guest || 'Guest')}</span>
+                <span class="pms-text-slate-400">•</span>
+                <span class="pms-text-11px font-monospace pms-text-slate-600 d-flex align-items-center gap-1"><i class="fa-solid fa-phone pms-text-emerald-600 pms-text-10px"></i>${sdmEscape(g.mobile || '-')}</span>
+                ${g.city ? `<span class="pms-text-slate-400">•</span><span class="pms-text-10px pms-text-slate-500 text-truncate">${sdmEscape(g.city)}</span>` : ''}
               </div>
-              <div class="text-[10px] text-slate-400 font-mono mt-0.5 truncate">
-                Ref: <span class="font-bold text-indigo-600">${sdmEscape(g.reserve_id || '-')}</span> &nbsp;|&nbsp; Category: <span class="font-semibold text-slate-600">${sdmEscape(g.category || '-')}</span>
+              <div class="pms-text-10px pms-text-slate-400 font-monospace pms-mt-0-5 text-truncate">
+                Ref: <span class="fw-bold pms-text-indigo-600">${sdmEscape(g.reserve_id || '-')}</span> &nbsp;|&nbsp; Category: <span class="fw-semibold pms-text-slate-600">${sdmEscape(g.category || '-')}</span>
               </div>
             </div>
           </div>
-          <div class="flex items-center justify-end gap-2 shrink-0 pt-1 sm:pt-0">
+          <div class="d-flex align-items-center justify-content-end gap-2 flex-shrink-0 pt-1 pms-sm-pt-0">
             ${actions}
           </div>
         </div>
 
-        <div class="mt-2 pt-2 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-xs font-mono">
-          <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-slate-500 text-[11px]">
+        <div class="mt-2 pt-2 border-top pms-border-slate-100 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between pms-gap-1-5 pms-text-xs font-monospace">
+          <div class="d-flex flex-wrap align-items-center gap-2 pms-sm-gap-3 pms-text-slate-500 pms-text-11px">
             <span>In: <b>${g.checkin_date || '-'}</b></span>
-            <span class="text-slate-300">•</span>
+            <span class="pms-text-slate-300">•</span>
             <span>Out: <b>${g.checkout_date || '-'}</b></span>
-            ${g.nights ? `<span class="text-slate-300">•</span><span>${g.nights} Night(s)</span>` : ''}
-            ${g.pax_count ? `<span class="text-slate-300">•</span><span class="font-bold text-indigo-700">${g.pax_count} Pax</span>` : ''}
+            ${g.nights ? `<span class="pms-text-slate-300">•</span><span>${g.nights} Night(s)</span>` : ''}
+            ${g.pax_count ? `<span class="pms-text-slate-300">•</span><span class="fw-bold pms-text-indigo-700">${g.pax_count} Pax</span>` : ''}
           </div>
-          <div class="flex items-center gap-2 text-xs">
-            ${g.advance > 0 ? `<span class="text-[11px] text-emerald-600 font-bold">Adv: ₹${Number(g.advance).toLocaleString('en-IN')}</span>` : ''}
-            <span class="font-bold ${g.balance > 0.01 ? 'text-rose-600' : 'text-emerald-600'}">
+          <div class="d-flex align-items-center gap-2 pms-text-xs">
+            ${g.advance > 0 ? `<span class="pms-text-11px pms-text-emerald-600 fw-bold">Adv: ₹${Number(g.advance).toLocaleString('en-IN')}</span>` : ''}
+            <span class="fw-bold ${g.balance > 0.01 ? 'pms-text-rose-600' : 'pms-text-emerald-600'}">
               ${g.balance > 0.01 ? 'Due: ₹ ' + Number(g.balance).toLocaleString('en-IN', {minimumFractionDigits: 2}) : '✓ Settled'}
             </span>
           </div>
@@ -631,7 +631,7 @@
     document.addEventListener('keydown', function(e) {
       if (e.key === 'Escape') {
         const modal = document.getElementById('stats-drilldown-modal');
-        if (modal && !modal.classList.contains('hidden')) {
+        if (modal && !modal.classList.contains('d-none')) {
           closeStatsDrilldownModal();
         }
       }

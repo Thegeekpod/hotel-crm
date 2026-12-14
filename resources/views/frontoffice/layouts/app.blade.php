@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="h-full bg-slate-100">
+<html lang="en" class="h-100 pms-bg-slate-100">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -39,63 +39,63 @@
     }
   </style>
 </head>
-<body class="min-h-full flex flex-col font-sans text-slate-800 bg-slate-100 antialiased overflow-x-hidden">
+<body class="min-vh-100 d-flex flex-column pms-font-sans pms-text-slate-800 pms-bg-slate-100 pms-antialiased overflow-x-hidden">
 
   <!-- Top System Header Bar -->
-  <header class="h-13 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between shadow-2xs sticky top-0 z-40 transition-colors shrink-0 pms-app-header">
-    <div class="flex items-center gap-3 pms-header-brand">
-      <div class="w-8 h-8 rounded-lg bg-linear-to-br from-indigo-600 to-indigo-700 text-white flex items-center justify-center shadow-xs">
-        <i class="fa-solid fa-hotel text-sm text-amber-300 gold-star"></i>
+  <header class="pms-h-13 pms-bg-white-95 pms-backdrop-blur-md border-bottom pms-border-slate-200 px-3 pms-sm-px-6 d-flex align-items-center justify-content-between shadow-sm position-sticky top-0 pms-z-40 pms-transition-colors flex-shrink-0 pms-app-header">
+    <div class="d-flex align-items-center pms-gap-3 pms-header-brand">
+      <div class="pms-w-8 pms-h-8 rounded-2 pms-bg-linear-to-br pms-from-indigo-600 pms-to-indigo-700 text-white d-flex align-items-center justify-content-center shadow-sm">
+        <i class="fa-solid fa-hotel pms-text-sm pms-text-amber-300 gold-star"></i>
       </div>
-      <div class="flex items-center gap-2">
-        <span class="font-black text-sm tracking-wider text-slate-900">HOTEL SAGAR SONNET</span>
-        <span class="bg-amber-400 text-slate-950 text-[10px] px-1.5 py-0.5 rounded font-black tracking-wider uppercase shadow-2xs">PMS 2026</span>
+      <div class="d-flex align-items-center gap-2">
+        <span class="fw-bolder pms-text-sm pms-tracking-wider pms-text-slate-900">HOTEL SAGAR SONNET</span>
+        <span class="pms-bg-amber-400 pms-text-slate-950 pms-text-10px pms-px-1-5 pms-py-0-5 rounded-1 fw-bolder pms-tracking-wider text-uppercase shadow-sm">PMS 2026</span>
       </div>
     </div>
     
-    <div class="hidden md:flex items-center gap-5 text-xs font-semibold text-slate-600 pms-header-center">
-      <span class="inline-flex items-center gap-1.5">
-        <i class="fa-regular fa-calendar-days text-indigo-500"></i>
+    <div class="d-none d-md-flex align-items-center pms-gap-5 pms-text-xs fw-semibold pms-text-slate-600 pms-header-center">
+      <span class="d-inline-flex align-items-center pms-gap-1-5">
+        <i class="fa-regular fa-calendar-days pms-text-indigo-500"></i>
         {{ (isset($selectedDate) && $selectedDate !== 'all') ? \Carbon\Carbon::parse($selectedDate)->format('l, d M Y') : date('l, d M Y') }}
         @if(isset($isToday) && $isToday)
-          <span class="text-emerald-600 font-extrabold text-[10px] uppercase ml-1 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">(Today)</span>
+          <span class="pms-text-emerald-600 fw-bold pms-text-10px text-uppercase ms-1 pms-bg-emerald-50 pms-px-1-5 pms-py-0-5 rounded-1 border pms-border-emerald-200">(Today)</span>
         @endif
       </span>
-      <span class="text-slate-300">|</span>
-      <span class="inline-flex items-center gap-1.5">
-        <i class="fa-solid {{ $shiftIcon ?? 'fa-sun' }} text-amber-500"></i>
+      <span class="pms-text-slate-300">|</span>
+      <span class="d-inline-flex align-items-center pms-gap-1-5">
+        <i class="fa-solid {{ $shiftIcon ?? 'fa-sun' }} pms-text-amber-500"></i>
         {{ $currentShift ?? 'Morning Shift (07:00 - 15:00)' }}
       </span>
-      <span class="text-slate-300">|</span>
-      <span class="inline-flex items-center gap-1.5">
-        <i class="fa-solid fa-location-dot text-cyan-500"></i>
+      <span class="pms-text-slate-300">|</span>
+      <span class="d-inline-flex align-items-center pms-gap-1-5">
+        <i class="fa-solid fa-location-dot pms-text-cyan-500"></i>
         Main Luxury Wing
       </span>
     </div>
 
-    <div class="flex items-center gap-3 pms-header-right">
+    <div class="d-flex align-items-center pms-gap-3 pms-header-right">
       @php
         $authUser = Auth::user();
         $isSuperAdmin = $authUser && $authUser->isAdmin();
         $roleLabel = $isSuperAdmin ? 'Administrator' : ($authUser ? (!empty($authUser->assigned_sections) ? implode(', ', array_map('ucwords', $authUser->assigned_sections)) : 'Staff') : 'Front Desk');
       @endphp
-      <div class="inline-flex items-center gap-2 bg-slate-100/90 border border-slate-200 px-3 py-1 rounded-full text-xs font-bold text-slate-700 pms-user-tag" title="Logged in as {{ $authUser->name ?? 'Guest' }}">
-        <i class="fa-solid fa-user-tie text-indigo-600"></i>
-        <span class="hidden sm:inline">{{ $authUser ? $authUser->name : 'Debashis Roy' }} <span class="text-slate-400 font-medium text-[11px]">({{ $roleLabel }})</span></span>
+      <div class="d-inline-flex align-items-center gap-2 pms-bg-slate-100-90 border pms-border-slate-200 pms-px-3 py-1 rounded-pill pms-text-xs fw-bold pms-text-slate-700 pms-user-tag" title="Logged in as {{ $authUser->name ?? 'Guest' }}">
+        <i class="fa-solid fa-user-tie pms-text-indigo-600"></i>
+        <span class="d-none d-sm-inline">{{ $authUser ? $authUser->name : 'Debashis Roy' }} <span class="pms-text-slate-400 fw-medium pms-text-11px">({{ $roleLabel }})</span></span>
       </div>
-      <a href="{{ route('admin.logout') }}" class="inline-flex items-center gap-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-2.5 py-1 rounded-lg text-xs font-bold transition-all hover:scale-102 btn-pms-logout" title="Sign out of PMS">
+      <a href="{{ route('admin.logout') }}" class="d-inline-flex align-items-center pms-gap-1-5 pms-bg-rose-50 pms-hover-bg-rose-100 pms-text-rose-700 border pms-border-rose-200 pms-px-2-5 py-1 rounded-2 pms-text-xs fw-bold pms-transition-all pms-hover-scale-102 btn-pms-logout" title="Sign out of PMS">
         <i class="fa-solid fa-power-off"></i>
-        <span class="hidden sm:inline">Logout</span>
+        <span class="d-none d-sm-inline">Logout</span>
       </a>
     </div>
   </header>
 
   <!-- Top Module Navigation Tabs Ribbon -->
-  <nav class="bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center gap-1.5 overflow-x-auto scrollbar-none py-1.5 shadow-2xs shrink-0 pms-tabs-ribbon">
+  <nav class="bg-white border-bottom pms-border-slate-200 px-3 pms-sm-px-6 d-flex align-items-center pms-gap-1-5 overflow-x-auto scrollbar-none pms-py-1-5 shadow-sm flex-shrink-0 pms-tabs-ribbon">
     @php
-      $tabBase = "inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap pms-tab-link";
-      $tabActive = "bg-indigo-50 text-indigo-700 shadow-2xs border border-indigo-200/80 active";
-      $tabInactive = "text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 border border-transparent";
+      $tabBase = "d-inline-flex align-items-center gap-2 pms-px-3-5 pms-py-1-5 rounded-2 pms-text-xs fw-bold pms-transition-all text-nowrap pms-tab-link";
+      $tabActive = "pms-bg-indigo-50 pms-text-indigo-700 shadow-sm border pms-border-indigo-200-80 active";
+      $tabInactive = "pms-text-slate-600 pms-hover-text-slate-900 pms-hover-bg-slate-100-70 border pms-border-transparent";
       
       $canFrontOffice = $isSuperAdmin || ($authUser && $authUser->hasSection('frontoffice'));
       $canPos = $isSuperAdmin || ($authUser && ($authUser->hasSection('pos') || $authUser->hasSection('stores')));
@@ -107,37 +107,37 @@
 
     @if($canFrontOffice)
       <a href="{{ route('frontoffice.dashboard') }}" class="{{ $tabBase }} {{ (((request()->routeIs('frontoffice.*') && !request()->routeIs('frontoffice.nightaudit*')) || (request()->is('front-office*') && !request()->is('front-office/night-audit*'))) || request()->routeIs('banquet*')) ? $tabActive : $tabInactive }}">
-        <i class="fa-solid fa-desktop text-indigo-600 tab-ico"></i> Front Office
+        <i class="fa-solid fa-desktop pms-text-indigo-600 tab-ico"></i> Front Office
       </a>
     @endif
 
     @if($canPos)
       <a href="{{ route('pos.index') }}" class="{{ $tabBase }} {{ (request()->routeIs('pos.*') || request()->routeIs('stores.*')) ? $tabActive : $tabInactive }}">
-        <i class="fa-solid fa-utensils text-emerald-600 tab-ico"></i> POS Sales
+        <i class="fa-solid fa-utensils pms-text-emerald-600 tab-ico"></i> POS Sales
       </a>
     @endif
 
     @if($canAccounts)
       <a href="{{ route('accounts.index') }}" class="{{ $tabBase }} {{ request()->routeIs('accounts.*') ? $tabActive : $tabInactive }}">
-        <i class="fa-solid fa-file-invoice-dollar text-purple-600 tab-ico"></i> Accounts
+        <i class="fa-solid fa-file-invoice-dollar pms-text-purple-600 tab-ico"></i> Accounts
       </a>
     @endif
 
     @if($canNightAudit)
       <a href="{{ route('frontoffice.nightaudit') }}" class="{{ $tabBase }} {{ (request()->routeIs('frontoffice.nightaudit*') || request()->is('front-office/night-audit*') || request()->routeIs('admin.nightaudit*')) ? $tabActive : $tabInactive }}">
-        <i class="fa-solid fa-moon text-purple-600 tab-ico"></i> Night Audit
+        <i class="fa-solid fa-moon pms-text-purple-600 tab-ico"></i> Night Audit
       </a>
     @endif
 
     @if($canLogs)
       <a href="{{ route('logs.index') }}" class="{{ $tabBase }} {{ (request()->routeIs('logs.*') || request()->is('staff-logs*')) ? $tabActive : $tabInactive }}">
-        <i class="fa-solid fa-clipboard-list text-sky-600 tab-ico"></i> Logs
+        <i class="fa-solid fa-clipboard-list pms-text-sky-600 tab-ico"></i> Logs
       </a>
     @endif
 
     @if($canAdmin)
       <a href="{{ route('admin.dashboard') }}" class="{{ $tabBase }} {{ (request()->routeIs('admin.*') && !request()->routeIs('admin.nightaudit*') && !request()->routeIs('admin.logs*')) ? $tabActive : $tabInactive }}">
-        <i class="fa-solid fa-user-gear text-slate-500 tab-ico"></i> Administrator
+        <i class="fa-solid fa-user-gear pms-text-slate-500 tab-ico"></i> Administrator
       </a>
     @endif
   </nav>
@@ -148,27 +148,27 @@
   @endif
 
   <!-- Main Content Viewport -->
-  <div class="flex-1 flex flex-col min-w-0">
+  <div class="pms-flex-1 d-flex flex-column pms-min-w-0">
     @yield('content')
   </div>
 
   <!-- ROOM ACTION MODAL -->
   <div class="modal-backdrop" id="room-modal">
-    <div class="modal-window w-full max-w-3xl rounded-2xl shadow-2xl border border-slate-100 overflow-hidden flex flex-col max-h-[90vh]">
-      <div class="modal-top bg-linear-to-r from-indigo-600 to-indigo-700 text-white px-5 py-3.5 flex justify-between items-center shrink-0">
-        <div id="m-title" class="m-0 text-sm font-extrabold flex items-center gap-2 text-white flex-1 min-w-0">
+    <div class="modal-window w-100 pms-max-w-3xl rounded-4 shadow-lg border pms-border-slate-100 overflow-hidden d-flex flex-column pms-max-h-90vh">
+      <div class="modal-top pms-bg-linear-to-r pms-from-indigo-600 pms-to-indigo-700 text-white pms-px-5 pms-py-3-5 d-flex justify-content-between align-items-center flex-shrink-0">
+        <div id="m-title" class="m-0 pms-text-sm fw-bold d-flex align-items-center gap-2 text-white pms-flex-1 pms-min-w-0">
           <i class="fa-solid fa-door-open"></i> Room Details
         </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button type="button" id="btn-room-modal-share" class="hidden items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-white/20 hover:bg-white/30 border border-white/30 rounded-lg shadow-2xs transition-all cursor-pointer" onclick="handleShareOccupiedRoomDetails()" title="Share Guest Details via WhatsApp / Email">
-            <i class="fa-solid fa-share-nodes text-[11px]"></i>
+        <div class="d-flex align-items-center gap-2 flex-shrink-0">
+          <button type="button" id="btn-room-modal-share" class="d-none align-items-center pms-gap-1-5 pms-px-3 pms-py-1-5 pms-text-xs fw-bold text-white pms-bg-white-20 pms-hover-bg-white-30 border pms-border-white-30 rounded-2 shadow-sm pms-transition-all pms-cursor-pointer" onclick="handleShareOccupiedRoomDetails()" title="Share Guest Details via WhatsApp / Email">
+            <i class="fa-solid fa-share-nodes pms-text-11px"></i>
             <span>Share</span>
           </button>
           <button type="button" class="modal-close" onclick="closeModal('room-modal')">&times;</button>
         </div>
       </div>
-      <div class="modal-content-area p-5 bg-slate-50 flex-1 overflow-y-auto" id="m-body"></div>
-      <div class="modal-bot px-5 py-3 bg-white border-t border-slate-200 flex justify-end gap-2 shrink-0" id="m-footer">
+      <div class="modal-content-area pms-p-5 pms-bg-slate-50 pms-flex-1 overflow-y-auto" id="m-body"></div>
+      <div class="modal-bot pms-px-5 pms-py-3 bg-white border-top pms-border-slate-200 d-flex justify-content-end gap-2 flex-shrink-0" id="m-footer">
         <button type="button" class="btn-ui-secondary" onclick="closeModal('room-modal')">Close</button>
       </div>
     </div>
@@ -176,118 +176,118 @@
 
   <!-- GUEST SHARE & FOLIO MODAL -->
   <div class="modal-backdrop" id="share-guest-modal" style="z-index: 100050 !important;">
-    <div class="modal-window w-full max-w-lg rounded-2xl shadow-2xl border border-slate-100 overflow-hidden flex flex-col bg-white animate-in fade-in zoom-in-95 duration-150">
+    <div class="modal-window w-100 pms-max-w-lg rounded-4 shadow-lg border pms-border-slate-100 overflow-hidden d-flex flex-column bg-white pms-animate-in pms-fade-in pms-zoom-in pms-duration-150">
       
       <!-- Modal Header -->
-      <div class="modal-top bg-linear-to-r from-emerald-600 via-teal-600 to-indigo-600 text-white px-5 py-4 flex justify-between items-center shrink-0">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-10 h-10 rounded-xl bg-white/20 border border-white/30 text-white flex items-center justify-center text-lg shrink-0 shadow-xs">
+      <div class="modal-top pms-bg-linear-to-r pms-from-emerald-600 pms-via-teal-600 pms-to-indigo-600 text-white pms-px-5 py-3 d-flex justify-content-between align-items-center flex-shrink-0">
+        <div class="d-flex align-items-center pms-gap-3 pms-min-w-0">
+          <div class="pms-w-10 pms-h-10 rounded-3 pms-bg-white-20 border pms-border-white-30 text-white d-flex align-items-center justify-content-center pms-text-lg flex-shrink-0 shadow-sm">
             <i class="fa-solid fa-share-nodes"></i>
           </div>
-          <div class="min-w-0">
-            <h3 class="text-sm font-black text-white leading-tight">Share Guest Folio &amp; Bill</h3>
-            <p class="text-[11px] text-emerald-100/90 mt-0.5 truncate">Choose WhatsApp or Email to share stay &amp; bill details</p>
+          <div class="pms-min-w-0">
+            <h3 class="pms-text-sm fw-bolder text-white lh-sm">Share Guest Folio &amp; Bill</h3>
+            <p class="pms-text-11px pms-text-emerald-100-90 pms-mt-0-5 text-truncate">Choose WhatsApp or Email to share stay &amp; bill details</p>
           </div>
         </div>
-        <button type="button" class="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/30 border border-white/30 text-white flex items-center justify-center text-sm transition-all cursor-pointer" onclick="closeModal('share-guest-modal')">&times;</button>
+        <button type="button" class="pms-w-8 pms-h-8 rounded-3 pms-bg-white-20 pms-hover-bg-white-30 border pms-border-white-30 text-white d-flex align-items-center justify-content-center pms-text-sm pms-transition-all pms-cursor-pointer" onclick="closeModal('share-guest-modal')">&times;</button>
       </div>
 
       <!-- Modal Body -->
-      <div class="p-5 space-y-4 bg-slate-50/70 max-h-[80vh] overflow-y-auto">
+      <div class="pms-p-5 pms-space-y-4 pms-bg-slate-50-70 pms-max-h-80vh overflow-y-auto">
 
         <!-- Share Ready Banner -->
-        <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center gap-3">
-          <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0 text-sm shadow-2xs">
+        <div class="pms-p-3 pms-bg-emerald-50 border pms-border-emerald-200 rounded-3 d-flex align-items-center pms-gap-3">
+          <div class="pms-w-8 pms-h-8 rounded-2 pms-bg-emerald-600 text-white d-flex align-items-center justify-content-center flex-shrink-0 pms-text-sm shadow-sm">
             <i class="fa-solid fa-paper-plane"></i>
           </div>
-          <div class="min-w-0 flex-1">
-            <div class="text-xs font-black text-emerald-950 flex items-center gap-1.5">
+          <div class="pms-min-w-0 pms-flex-1">
+            <div class="pms-text-xs fw-bolder pms-text-emerald-950 d-flex align-items-center pms-gap-1-5">
               <span>Ready to Share Statement</span>
-              <span class="text-[9.5px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.2 rounded font-mono truncate max-w-[170px]" id="share-modal-pdf-filename">Folio.pdf</span>
+              <span class="pms-text-9-5px fw-bold pms-text-emerald-700 pms-bg-emerald-100 pms-px-1-5 pms-py-0-2 rounded-1 font-monospace text-truncate pms-max-w-170px" id="share-modal-pdf-filename">Folio.pdf</span>
             </div>
-            <p class="text-[11px] text-emerald-800 mt-0.5">Send stay &amp; billing details directly via WhatsApp or Email, or download PDF below.</p>
+            <p class="pms-text-11px pms-text-emerald-800 pms-mt-0-5">Send stay &amp; billing details directly via WhatsApp or Email, or download PDF below.</p>
           </div>
         </div>
 
         <!-- Guest & Room Summary Card -->
-        <div class="p-3.5 bg-white border border-slate-200 rounded-xl shadow-2xs space-y-2.5">
-          <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-black text-slate-800" id="share-modal-guest-name">Mr. Guest</span>
-              <span class="text-[9.5px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200" id="share-modal-room-badge">Room 105</span>
+        <div class="pms-p-3-5 bg-white border pms-border-slate-200 rounded-3 shadow-sm pms-space-y-2-5">
+          <div class="d-flex align-items-center justify-content-between border-bottom pms-border-slate-100 pb-2">
+            <div class="d-flex align-items-center gap-2">
+              <span class="pms-text-xs fw-bolder pms-text-slate-800" id="share-modal-guest-name">Mr. Guest</span>
+              <span class="pms-text-9-5px fw-bold px-2 pms-py-0-5 rounded-pill pms-bg-indigo-50 pms-text-indigo-700 border pms-border-indigo-200" id="share-modal-room-badge">Room 105</span>
             </div>
-            <span class="text-xs font-black font-mono" id="share-modal-balance-badge">Due: ₹ 0.00</span>
+            <span class="pms-text-xs fw-bolder font-monospace" id="share-modal-balance-badge">Due: ₹ 0.00</span>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-slate-600">
+          <div class="bs-grid pms-grid-cols-1 pms-sm-grid-cols-2 pms-gap-2-5 pms-text-xs pms-text-slate-600">
             <div>
-              <label class="text-[10px] uppercase font-bold text-slate-500 block mb-1">WhatsApp / Mobile Number</label>
-              <input type="text" id="share-modal-phone-input" class="w-full h-8.5 px-2.5 text-xs rounded-lg border border-slate-200 bg-slate-50 text-slate-800 font-mono font-bold focus:bg-white focus:outline-none focus:border-emerald-500" placeholder="+91 Phone number">
+              <label class="pms-text-10px text-uppercase fw-bold pms-text-slate-500 d-block mb-1">WhatsApp / Mobile Number</label>
+              <input type="text" id="share-modal-phone-input" class="w-100 pms-h-8-5 pms-px-2-5 pms-text-xs rounded-2 border pms-border-slate-200 pms-bg-slate-50 pms-text-slate-800 font-monospace fw-bold pms-focus-bg-white pms-focus-outline-none pms-focus-border-emerald-500" placeholder="+91 Phone number">
             </div>
             <div>
-              <label class="text-[10px] uppercase font-bold text-slate-500 block mb-1">Email Address</label>
-              <input type="email" id="share-modal-email-input" class="w-full h-8.5 px-2.5 text-xs rounded-lg border border-slate-200 bg-slate-50 text-slate-800 font-bold focus:bg-white focus:outline-none focus:border-indigo-500" placeholder="guest@example.com">
+              <label class="pms-text-10px text-uppercase fw-bold pms-text-slate-500 d-block mb-1">Email Address</label>
+              <input type="email" id="share-modal-email-input" class="w-100 pms-h-8-5 pms-px-2-5 pms-text-xs rounded-2 border pms-border-slate-200 pms-bg-slate-50 pms-text-slate-800 fw-bold pms-focus-bg-white pms-focus-outline-none pms-focus-border-indigo-500" placeholder="guest@example.com">
             </div>
           </div>
         </div>
 
         <!-- Share Options Grid -->
-        <div class="space-y-2.5">
-          <div class="text-[11px] font-black uppercase tracking-wider text-slate-500">Direct Share Channels</div>
+        <div class="pms-space-y-2-5">
+          <div class="pms-text-11px fw-bolder text-uppercase pms-tracking-wider pms-text-slate-500">Direct Share Channels</div>
 
           <!-- WhatsApp Option -->
-          <button type="button" onclick="executeWhatsAppShare()" class="w-full p-3.5 bg-white hover:bg-emerald-50/70 border-2 border-emerald-300 hover:border-emerald-500 rounded-xl shadow-xs flex items-center justify-between transition-all group cursor-pointer text-left">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center text-xl shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+          <button type="button" onclick="executeWhatsAppShare()" class="w-100 pms-p-3-5 bg-white pms-hover-bg-emerald-50-70 border border-2 pms-border-emerald-300 pms-hover-border-emerald-500 rounded-3 shadow-sm d-flex align-items-center justify-content-between pms-transition-all group pms-cursor-pointer text-start">
+            <div class="d-flex align-items-center pms-gap-3">
+              <div class="pms-w-10 pms-h-10 rounded-3 pms-bg-emerald-500 text-white d-flex align-items-center justify-content-center pms-text-xl flex-shrink-0 shadow-sm pms-group-hover-scale-105 pms-transition-transform">
                 <i class="fa-brands fa-whatsapp"></i>
               </div>
               <div>
-                <div class="text-xs font-black text-slate-900 group-hover:text-emerald-900 flex items-center gap-1.5">
+                <div class="pms-text-xs fw-bolder pms-text-slate-900 pms-group-hover-text-emerald-900 d-flex align-items-center pms-gap-1-5">
                   <span>Share on WhatsApp</span>
-                  <span class="text-[9px] font-extrabold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded-full uppercase">Instant</span>
+                  <span class="pms-text-9px fw-bold pms-text-emerald-700 pms-bg-emerald-100 pms-px-1-5 pms-py-0-5 rounded-pill text-uppercase">Instant</span>
                 </div>
-                <div class="text-[11px] text-slate-500 group-hover:text-emerald-800 mt-0.5">Opens WhatsApp with pre-filled guest folio &amp; bill breakdown</div>
+                <div class="pms-text-11px pms-text-slate-500 pms-group-hover-text-emerald-800 pms-mt-0-5">Opens WhatsApp with pre-filled guest folio &amp; bill breakdown</div>
               </div>
             </div>
-            <i class="fa-solid fa-arrow-right text-slate-300 group-hover:text-emerald-600 transition-colors"></i>
+            <i class="fa-solid fa-arrow-right pms-text-slate-300 pms-group-hover-text-emerald-600 pms-transition-colors"></i>
           </button>
 
           <!-- Email Option -->
-          <button type="button" onclick="executeEmailShare()" class="w-full p-3.5 bg-white hover:bg-indigo-50/70 border-2 border-indigo-200 hover:border-indigo-400 rounded-xl shadow-xs flex items-center justify-between transition-all group cursor-pointer text-left">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-lg shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+          <button type="button" onclick="executeEmailShare()" class="w-100 pms-p-3-5 bg-white pms-hover-bg-indigo-50-70 border border-2 pms-border-indigo-200 pms-hover-border-indigo-400 rounded-3 shadow-sm d-flex align-items-center justify-content-between pms-transition-all group pms-cursor-pointer text-start">
+            <div class="d-flex align-items-center pms-gap-3">
+              <div class="pms-w-10 pms-h-10 rounded-3 pms-bg-indigo-600 text-white d-flex align-items-center justify-content-center pms-text-lg flex-shrink-0 shadow-sm pms-group-hover-scale-105 pms-transition-transform">
                 <i class="fa-solid fa-envelope"></i>
               </div>
               <div>
-                <div class="text-xs font-black text-slate-900 group-hover:text-indigo-950 flex items-center gap-1.5">
+                <div class="pms-text-xs fw-bolder pms-text-slate-900 pms-group-hover-text-indigo-950 d-flex align-items-center pms-gap-1-5">
                   <span>Send via Email</span>
-                  <span class="text-[9px] font-extrabold text-indigo-700 bg-indigo-100 px-1.5 py-0.5 rounded-full uppercase">Email Client</span>
+                  <span class="pms-text-9px fw-bold pms-text-indigo-700 pms-bg-indigo-100 pms-px-1-5 pms-py-0-5 rounded-pill text-uppercase">Email Client</span>
                 </div>
-                <div class="text-[11px] text-slate-500 group-hover:text-indigo-800 mt-0.5">Opens email draft pre-filled with guest email &amp; statement</div>
+                <div class="pms-text-11px pms-text-slate-500 pms-group-hover-text-indigo-800 pms-mt-0-5">Opens email draft pre-filled with guest email &amp; statement</div>
               </div>
             </div>
-            <i class="fa-solid fa-arrow-right text-slate-300 group-hover:text-indigo-600 transition-colors"></i>
+            <i class="fa-solid fa-arrow-right pms-text-slate-300 pms-group-hover-text-indigo-600 pms-transition-colors"></i>
           </button>
 
           <!-- Native System Share (if supported) -->
-          <button type="button" id="share-modal-native-btn" onclick="executeNativeShare()" class="w-full p-3.5 bg-white hover:bg-purple-50/70 border-2 border-purple-200 hover:border-purple-400 rounded-xl shadow-xs flex items-center justify-between transition-all group cursor-pointer text-left hidden">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-purple-600 text-white flex items-center justify-center text-lg shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+          <button type="button" id="share-modal-native-btn" onclick="executeNativeShare()" class="w-100 pms-p-3-5 bg-white pms-hover-bg-purple-50-70 border border-2 pms-border-purple-200 pms-hover-border-purple-400 rounded-3 shadow-sm d-flex align-items-center justify-content-between pms-transition-all group pms-cursor-pointer text-start d-none">
+            <div class="d-flex align-items-center pms-gap-3">
+              <div class="pms-w-10 pms-h-10 rounded-3 pms-bg-purple-600 text-white d-flex align-items-center justify-content-center pms-text-lg flex-shrink-0 shadow-sm pms-group-hover-scale-105 pms-transition-transform">
                 <i class="fa-solid fa-paper-plane"></i>
               </div>
               <div>
-                <div class="text-xs font-black text-slate-900 group-hover:text-purple-950 flex items-center gap-1.5">
+                <div class="pms-text-xs fw-bolder pms-text-slate-900 pms-group-hover-text-purple-950 d-flex align-items-center pms-gap-1-5">
                   <span>Share PDF File Directly</span>
-                  <span class="text-[9px] font-extrabold text-purple-700 bg-purple-100 px-1.5 py-0.5 rounded-full uppercase">Device Share</span>
+                  <span class="pms-text-9px fw-bold pms-text-purple-700 pms-bg-purple-100 pms-px-1-5 pms-py-0-5 rounded-pill text-uppercase">Device Share</span>
                 </div>
-                <div class="text-[11px] text-slate-500 group-hover:text-purple-800 mt-0.5">Attach and share downloaded PDF via installed device apps</div>
+                <div class="pms-text-11px pms-text-slate-500 pms-group-hover-text-purple-800 pms-mt-0-5">Attach and share downloaded PDF via installed device apps</div>
               </div>
             </div>
-            <i class="fa-solid fa-arrow-right text-slate-300 group-hover:text-purple-600 transition-colors"></i>
+            <i class="fa-solid fa-arrow-right pms-text-slate-300 pms-group-hover-text-purple-600 pms-transition-colors"></i>
           </button>
 
           <!-- Copy Bill Summary -->
-          <button type="button" onclick="copyBillSummaryText()" class="w-full p-3 bg-white hover:bg-slate-100 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 flex items-center justify-center gap-2 transition-colors cursor-pointer">
-            <i class="fa-regular fa-copy text-indigo-600"></i>
+          <button type="button" onclick="copyBillSummaryText()" class="w-100 pms-p-3 bg-white pms-hover-bg-slate-100 border pms-border-slate-200 rounded-3 pms-text-xs fw-bold pms-text-slate-700 d-flex align-items-center justify-content-center gap-2 pms-transition-colors pms-cursor-pointer">
+            <i class="fa-regular fa-copy pms-text-indigo-600"></i>
             <span>Copy Bill Summary Text to Clipboard</span>
           </button>
         </div>
@@ -295,13 +295,13 @@
       </div>
 
       <!-- Modal Footer -->
-      <div class="px-5 py-3.5 bg-slate-100/80 border-t border-slate-200 flex justify-between items-center gap-2 flex-wrap shrink-0">
-        <div class="flex items-center gap-2 flex-wrap">
-          <button type="button" onclick="reDownloadPdf()" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 inline-flex items-center gap-1.5 cursor-pointer transition">
-            <i class="fa-solid fa-arrow-down text-indigo-600"></i> Download PDF
+      <div class="pms-px-5 pms-py-3-5 pms-bg-slate-100-80 border-top pms-border-slate-200 d-flex justify-content-between align-items-center gap-2 flex-wrap flex-shrink-0">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <button type="button" onclick="reDownloadPdf()" class="pms-px-3 pms-py-1-5 rounded-2 pms-text-xs fw-bold pms-text-slate-700 bg-white pms-hover-bg-slate-50 border pms-border-slate-300 d-inline-flex align-items-center pms-gap-1-5 pms-cursor-pointer pms-transition">
+            <i class="fa-solid fa-arrow-down pms-text-indigo-600"></i> Download PDF
           </button>
         </div>
-        <button type="button" class="btn-ui-secondary text-xs font-bold px-4 py-1.5" onclick="closeModal('share-guest-modal')">Close</button>
+        <button type="button" class="btn-ui-secondary pms-text-xs fw-bold px-3 pms-py-1-5" onclick="closeModal('share-guest-modal')">Close</button>
       </div>
 
     </div>
@@ -309,182 +309,182 @@
 
   <!-- BILL PREVIEW MODAL (FOR VIEWING BILL BEFORE SHARING) -->
   <div class="modal-backdrop" id="share-bill-preview-modal" style="z-index: 100080 !important;">
-    <div class="modal-window w-full max-w-4xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col bg-white" style="height: 92vh; max-height: 94vh;">
-      <div class="modal-top bg-linear-to-r from-slate-800 via-indigo-900 to-slate-900 text-white px-5 py-3.5 flex justify-between items-center shrink-0">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-8 h-8 rounded-lg bg-white/15 border border-white/25 text-white flex items-center justify-center text-sm shrink-0">
+    <div class="modal-window w-100 pms-max-w-4xl rounded-4 shadow-lg border pms-border-slate-200 overflow-hidden d-flex flex-column bg-white" style="height: 92vh; max-height: 94vh;">
+      <div class="modal-top pms-bg-linear-to-r pms-from-slate-800 pms-via-indigo-900 pms-to-slate-900 text-white pms-px-5 pms-py-3-5 d-flex justify-content-between align-items-center flex-shrink-0">
+        <div class="d-flex align-items-center pms-gap-2-5 pms-min-w-0">
+          <div class="pms-w-8 pms-h-8 rounded-2 pms-bg-white-15 border pms-border-white-25 text-white d-flex align-items-center justify-content-center pms-text-sm flex-shrink-0">
             <i class="fa-solid fa-file-invoice"></i>
           </div>
-          <div class="min-w-0">
-            <h3 class="text-sm font-black text-white leading-tight m-0">Bill Statement Preview</h3>
-            <p class="text-[11px] text-slate-200 mt-0.5 truncate" id="share-preview-subtitle">Review itemized charges before sharing</p>
+          <div class="pms-min-w-0">
+            <h3 class="pms-text-sm fw-bolder text-white lh-sm m-0">Bill Statement Preview</h3>
+            <p class="pms-text-11px pms-text-slate-200 pms-mt-0-5 text-truncate" id="share-preview-subtitle">Review itemized charges before sharing</p>
           </div>
         </div>
-        <button type="button" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white flex items-center justify-center text-sm transition-all cursor-pointer" onclick="closeModal('share-bill-preview-modal')">&times;</button>
+        <button type="button" class="pms-w-8 pms-h-8 rounded-3 pms-bg-white-15 pms-hover-bg-white-25 border pms-border-white-25 text-white d-flex align-items-center justify-content-center pms-text-sm pms-transition-all pms-cursor-pointer" onclick="closeModal('share-bill-preview-modal')">&times;</button>
       </div>
 
-      <div class="flex-1 bg-slate-200/80 p-3 sm:p-4 flex flex-col" style="min-height: 0;">
-        <iframe id="share-bill-preview-iframe" class="w-full flex-1 bg-white rounded-xl shadow-md border border-slate-300" style="width: 100%; height: 100%; min-height: 480px;" title="Guest Bill Preview"></iframe>
+      <div class="pms-flex-1 pms-bg-slate-200-80 pms-p-3 pms-sm-p-4 d-flex flex-column" style="min-height: 0;">
+        <iframe id="share-bill-preview-iframe" class="w-100 pms-flex-1 bg-white rounded-3 shadow border pms-border-slate-300" style="width: 100%; height: 100%; min-height: 480px;" title="Guest Bill Preview"></iframe>
       </div>
 
-      <div class="px-5 py-3 bg-white border-t border-slate-200 flex justify-between items-center gap-2 flex-wrap shrink-0">
-        <div class="flex items-center gap-2 flex-wrap">
-          <button type="button" onclick="printSharePreviewBill()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 inline-flex items-center gap-1.5 cursor-pointer transition">
+      <div class="pms-px-5 pms-py-3 bg-white border-top pms-border-slate-200 d-flex justify-content-between align-items-center gap-2 flex-wrap flex-shrink-0">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <button type="button" onclick="printSharePreviewBill()" class="pms-px-3-5 pms-py-1-5 rounded-2 pms-text-xs fw-bold pms-text-indigo-700 pms-bg-indigo-50 pms-hover-bg-indigo-100 border pms-border-indigo-200 d-inline-flex align-items-center pms-gap-1-5 pms-cursor-pointer pms-transition">
             <i class="fa-solid fa-print"></i> Print Bill
           </button>
-          <button type="button" onclick="reDownloadPdf()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 inline-flex items-center gap-1.5 cursor-pointer transition">
+          <button type="button" onclick="reDownloadPdf()" class="pms-px-3-5 pms-py-1-5 rounded-2 pms-text-xs fw-bold pms-text-emerald-700 pms-bg-emerald-50 pms-hover-bg-emerald-100 border pms-border-emerald-200 d-inline-flex align-items-center pms-gap-1-5 pms-cursor-pointer pms-transition">
             <i class="fa-solid fa-file-arrow-down"></i> Download PDF
           </button>
         </div>
-        <button type="button" class="btn-ui-secondary text-xs font-bold px-4 py-1.5" onclick="closeModal('share-bill-preview-modal')">Back to Share</button>
+        <button type="button" class="btn-ui-secondary pms-text-xs fw-bold px-3 pms-py-1-5" onclick="closeModal('share-bill-preview-modal')">Back to Share</button>
       </div>
     </div>
   </div>
 
   <!-- ROOM STATUS QUICK POPOVER (HOUSEKEEPING & OPERATIONAL & DIRECT ACTIONS) -->
-  <div id="room-card-status-popover" class="fixed z-[999999] w-84 bg-white border border-slate-200/90 rounded-2xl shadow-2xl overflow-hidden hidden flex-col transition-all duration-150 ring-1 ring-black/5" style="display: none;" onclick="event.stopPropagation()">
+  <div id="room-card-status-popover" class="position-fixed pms-z-999999 pms-w-84 bg-white border pms-border-slate-200-90 rounded-4 shadow-lg overflow-hidden d-none flex-column pms-transition-all pms-duration-150 pms-ring-1 pms-ring-black-5" style="display: none;" onclick="event.stopPropagation()">
     <!-- Header (Fixed Top) -->
-    <div class="bg-linear-to-r from-indigo-600 via-indigo-700 to-purple-700 text-white px-3.5 py-2.5 flex items-center justify-between shadow-xs shrink-0">
-      <div class="flex items-center gap-2 min-w-0">
-        <div class="w-6.5 h-6.5 rounded-lg bg-white/20 flex items-center justify-center text-xs shadow-2xs shrink-0">
-          <i class="fa-solid fa-door-open text-amber-300 text-[11px]"></i>
+    <div class="pms-bg-linear-to-r pms-from-indigo-600 pms-via-indigo-700 pms-to-purple-700 text-white pms-px-3-5 pms-py-2-5 d-flex align-items-center justify-content-between shadow-sm flex-shrink-0">
+      <div class="d-flex align-items-center gap-2 pms-min-w-0">
+        <div class="pms-w-6-5 pms-h-6-5 rounded-2 pms-bg-white-20 d-flex align-items-center justify-content-center pms-text-xs shadow-sm flex-shrink-0">
+          <i class="fa-solid fa-door-open pms-text-amber-300 pms-text-11px"></i>
         </div>
-        <div class="flex items-center gap-1.5 min-w-0">
-          <span class="text-xs font-black tracking-wide text-white">Room <strong id="rsp-room-num" class="font-mono text-amber-300">--</strong></span>
-          <span id="rsp-room-type" class="text-[9.5px] font-bold text-indigo-100 bg-white/15 px-1.5 py-0.2 rounded-full truncate max-w-[100px]">--</span>
+        <div class="d-flex align-items-center pms-gap-1-5 pms-min-w-0">
+          <span class="pms-text-xs fw-bolder pms-tracking-wide text-white">Room <strong id="rsp-room-num" class="font-monospace pms-text-amber-300">--</strong></span>
+          <span id="rsp-room-type" class="pms-text-9-5px fw-bold pms-text-indigo-100 pms-bg-white-15 pms-px-1-5 pms-py-0-2 rounded-pill text-truncate pms-max-w-100px">--</span>
         </div>
       </div>
-      <div class="flex items-center gap-1.5 shrink-0">
-        <span id="rsp-status-badge" class="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/20 text-white shadow-2xs">--</span>
-        <button type="button" onclick="closeRoomStatusPopover(event)" class="w-6 h-6 rounded-lg bg-white/15 hover:bg-white/25 active:scale-95 text-white flex items-center justify-center text-sm transition-all cursor-pointer font-bold leading-none">&times;</button>
+      <div class="d-flex align-items-center pms-gap-1-5 flex-shrink-0">
+        <span id="rsp-status-badge" class="pms-text-9px fw-bolder text-uppercase pms-tracking-wider px-2 pms-py-0-5 rounded-pill pms-bg-white-20 text-white shadow-sm">--</span>
+        <button type="button" onclick="closeRoomStatusPopover(event)" class="pms-w-6 pms-h-6 rounded-2 pms-bg-white-15 pms-hover-bg-white-25 pms-active-scale-95 text-white d-flex align-items-center justify-content-center pms-text-sm pms-transition-all pms-cursor-pointer fw-bold lh-1">&times;</button>
       </div>
     </div>
 
     <!-- Scrollable Body (Smooth scrolling, never gets cut off) -->
-    <div class="p-3 space-y-2.5 bg-slate-50/60 overflow-y-auto flex-1 min-h-0 text-xs">
+    <div class="pms-p-3 pms-space-y-2-5 pms-bg-slate-50-60 overflow-y-auto pms-flex-1 pms-min-h-0 pms-text-xs">
       
       <!-- Occupied Guest Info Banner -->
-      <div id="rsp-occupied-info" class="p-2 bg-linear-to-br from-indigo-50 to-purple-50 border border-indigo-200/80 rounded-xl shadow-2xs space-y-1 hidden">
-        <div class="flex items-center justify-between gap-2">
-          <div class="text-[11.5px] font-black text-slate-900 truncate flex items-center gap-1.5 min-w-0">
-            <i class="fa-solid fa-user text-indigo-600 text-[9.5px] shrink-0"></i>
-            <span id="rsp-guest-name" class="truncate">--</span>
+      <div id="rsp-occupied-info" class="p-2 pms-bg-linear-to-br pms-from-indigo-50 pms-to-purple-50 border pms-border-indigo-200-80 rounded-3 shadow-sm pms-space-y-1 d-none">
+        <div class="d-flex align-items-center justify-content-between gap-2">
+          <div class="pms-text-11-5px fw-bolder pms-text-slate-900 text-truncate d-flex align-items-center pms-gap-1-5 pms-min-w-0">
+            <i class="fa-solid fa-user pms-text-indigo-600 pms-text-9-5px flex-shrink-0"></i>
+            <span id="rsp-guest-name" class="text-truncate">--</span>
           </div>
-          <span class="text-[9px] font-extrabold px-1.5 py-0.2 rounded-md bg-indigo-600 text-white shadow-2xs shrink-0" id="rsp-nights-badge">1 Night</span>
+          <span class="pms-text-9px fw-bold pms-px-1-5 pms-py-0-2 rounded-1 pms-bg-indigo-600 text-white shadow-sm flex-shrink-0" id="rsp-nights-badge">1 Night</span>
         </div>
-        <div class="flex items-center justify-between text-[9.5px] text-slate-500 pt-1 border-t border-indigo-100/80">
-          <span id="rsp-stay-dates" class="font-medium text-slate-600 flex items-center gap-1 truncate">
-            <i class="fa-solid fa-plane-arrival text-emerald-600 text-[8.5px]"></i> --
+        <div class="d-flex align-items-center justify-content-between pms-text-9-5px pms-text-slate-500 pt-1 border-top pms-border-indigo-100-80">
+          <span id="rsp-stay-dates" class="fw-medium pms-text-slate-600 d-flex align-items-center gap-1 text-truncate">
+            <i class="fa-solid fa-plane-arrival pms-text-emerald-600 pms-text-8-5px"></i> --
           </span>
-          <span id="rsp-balance-badge" class="font-black font-mono text-rose-600 bg-rose-50 px-1.5 py-0.2 rounded border border-rose-200 shrink-0">Due: ₹ 0.00</span>
+          <span id="rsp-balance-badge" class="fw-bolder font-monospace pms-text-rose-600 pms-bg-rose-50 pms-px-1-5 pms-py-0-2 rounded-1 border pms-border-rose-200 flex-shrink-0">Due: ₹ 0.00</span>
         </div>
       </div>
 
       <!-- Occupied Operations (visible if room is occupied) -->
       <!-- Occupied Guest Quick Operations -->
-      <div id="rsp-occupied-actions" class="flex flex-col gap-1.5 hidden">
-        <div class="flex items-center justify-between text-[9.5px] font-black uppercase tracking-wider text-slate-500 px-0.5">
-          <span class="text-indigo-700 font-extrabold">Room Operations</span>
-          <span class="text-[8.5px] text-slate-400 font-semibold bg-slate-200/70 px-1.5 py-0.2 rounded">1-Click</span>
+      <div id="rsp-occupied-actions" class="d-flex flex-column pms-gap-1-5 d-none">
+        <div class="d-flex align-items-center justify-content-between pms-text-9-5px fw-bolder text-uppercase pms-tracking-wider pms-text-slate-500 pms-px-0-5">
+          <span class="pms-text-indigo-700 fw-bold">Room Operations</span>
+          <span class="pms-text-8-5px pms-text-slate-400 fw-semibold pms-bg-slate-200-70 pms-px-1-5 pms-py-0-2 rounded-1">1-Click</span>
         </div>
         
-        <div class="grid grid-cols-2 gap-1.5">
+        <div class="bs-grid pms-grid-cols-2 pms-gap-1-5">
           <!-- Check-Out -->
-          <button type="button" class="w-full h-8 px-2.5 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 active:bg-rose-200 text-rose-700 font-bold text-xs flex items-center justify-center transition-all cursor-pointer text-center" onclick="handlePopoverCheckout(event)" title="Check-Out this Room">
+          <button type="button" class="w-100 pms-h-8 pms-px-2-5 rounded-2 border pms-border-rose-200 pms-bg-rose-50 pms-hover-bg-rose-100 pms-active-bg-rose-200 pms-text-rose-700 fw-bold pms-text-xs d-flex align-items-center justify-content-center pms-transition-all pms-cursor-pointer text-center" onclick="handlePopoverCheckout(event)" title="Check-Out this Room">
             Check-Out
           </button>
 
           <!-- Direct POS -->
-          <button type="button" class="w-full h-8 px-2.5 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 active:bg-emerald-200 text-emerald-800 font-bold text-xs flex items-center justify-center transition-all cursor-pointer text-center" onclick="handlePopoverPOS(event)" title="Direct POS In-Room Dining">
+          <button type="button" class="w-100 pms-h-8 pms-px-2-5 rounded-2 border pms-border-emerald-200 pms-bg-emerald-50 pms-hover-bg-emerald-100 pms-active-bg-emerald-200 pms-text-emerald-800 fw-bold pms-text-xs d-flex align-items-center justify-content-center pms-transition-all pms-cursor-pointer text-center" onclick="handlePopoverPOS(event)" title="Direct POS In-Room Dining">
             Direct POS
           </button>
 
           <!-- Folio Settlement -->
-          <button type="button" class="w-full h-8 px-2.5 rounded-lg border border-purple-200 bg-purple-50 hover:bg-purple-100 active:bg-purple-200 text-purple-800 font-bold text-xs flex items-center justify-center transition-all cursor-pointer text-center" onclick="handlePopoverSettle(event)" title="Direct Folio Settlement">
+          <button type="button" class="w-100 pms-h-8 pms-px-2-5 rounded-2 border pms-border-purple-200 pms-bg-purple-50 pms-hover-bg-purple-100 pms-active-bg-purple-200 pms-text-purple-800 fw-bold pms-text-xs d-flex align-items-center justify-content-center pms-transition-all pms-cursor-pointer text-center" onclick="handlePopoverSettle(event)" title="Direct Folio Settlement">
             Settlement
           </button>
 
           <!-- Room Service -->
-          <button type="button" class="w-full h-8 px-2.5 rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-100 active:bg-blue-200 text-blue-800 font-bold text-xs flex items-center justify-center transition-all cursor-pointer text-center" onclick="handlePopoverRoomService(event)" title="Room Service / Extra Amenities">
+          <button type="button" class="w-100 pms-h-8 pms-px-2-5 rounded-2 border pms-border-blue-200 pms-bg-blue-50 pms-hover-bg-blue-100 pms-active-bg-blue-200 pms-text-blue-800 fw-bold pms-text-xs d-flex align-items-center justify-content-center pms-transition-all pms-cursor-pointer text-center" onclick="handlePopoverRoomService(event)" title="Room Service / Extra Amenities">
             Room Service
           </button>
 
           <!-- Quick Balance -->
-          <button type="button" class="w-full h-8 px-2.5 rounded-lg border border-amber-200 bg-amber-50 hover:bg-amber-100 active:bg-amber-200 text-amber-800 font-bold text-xs flex items-center justify-center transition-all cursor-pointer text-center" onclick="handlePopoverQuickBalance(event)" title="View Quick Balance Breakdown">
+          <button type="button" class="w-100 pms-h-8 pms-px-2-5 rounded-2 border pms-border-amber-200 pms-bg-amber-50 pms-hover-bg-amber-100 pms-active-bg-amber-200 pms-text-amber-800 fw-bold pms-text-xs d-flex align-items-center justify-content-center pms-transition-all pms-cursor-pointer text-center" onclick="handlePopoverQuickBalance(event)" title="View Quick Balance Breakdown">
             Quick Balance
           </button>
 
           <!-- Share (WhatsApp / Email) -->
-          <button type="button" class="w-full h-8 px-2.5 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 active:bg-indigo-200 text-indigo-700 font-bold text-xs flex items-center justify-center transition-all cursor-pointer text-center" onclick="handlePopoverSharePdf(event)" title="Share Guest Details via WhatsApp / Email">
+          <button type="button" class="w-100 pms-h-8 pms-px-2-5 rounded-2 border pms-border-indigo-200 pms-bg-indigo-50 pms-hover-bg-indigo-100 pms-active-bg-indigo-200 pms-text-indigo-700 fw-bold pms-text-xs d-flex align-items-center justify-content-center pms-transition-all pms-cursor-pointer text-center" onclick="handlePopoverSharePdf(event)" title="Share Guest Details via WhatsApp / Email">
             Share
           </button>
 
           <!-- Guest Edit -->
-          <button type="button" class="w-full h-8 px-2.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 active:bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center transition-all cursor-pointer text-center" onclick="handlePopoverViewDetails(event)" title="Edit Residing Guest Details">
+          <button type="button" class="w-100 pms-h-8 pms-px-2-5 rounded-2 border pms-border-slate-200 pms-bg-slate-50 pms-hover-bg-slate-100 pms-active-bg-slate-200 pms-text-slate-700 fw-bold pms-text-xs d-flex align-items-center justify-content-center pms-transition-all pms-cursor-pointer text-center" onclick="handlePopoverViewDetails(event)" title="Edit Residing Guest Details">
             Guest Edit
           </button>
 
           <!-- Extend Stay -->
-          <button type="button" class="w-full h-8 px-2.5 rounded-lg border border-teal-200 bg-teal-50 hover:bg-teal-100 active:bg-teal-200 text-teal-800 font-bold text-xs flex items-center justify-center transition-all cursor-pointer text-center" onclick="handlePopoverExtendStay(event)" title="Extend Stay / Change Departure Date">
+          <button type="button" class="w-100 pms-h-8 pms-px-2-5 rounded-2 border pms-border-teal-200 pms-bg-teal-50 pms-hover-bg-teal-100 pms-active-bg-teal-200 pms-text-teal-800 fw-bold pms-text-xs d-flex align-items-center justify-content-center pms-transition-all pms-cursor-pointer text-center" onclick="handlePopoverExtendStay(event)" title="Extend Stay / Change Departure Date">
             Extend Stay
           </button>
         </div>
       </div>
 
       <!-- Vacant Operations (visible if room is vacant/dirty/clean/blocked) -->
-      <div id="rsp-vacant-actions" class="flex flex-col gap-1.5 hidden">
-        <button type="button" class="w-full h-8.5 px-3 rounded-lg border border-emerald-300 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center shadow-xs hover:shadow-sm transition-all active:scale-[0.98] cursor-pointer" onclick="handlePopoverNewCheckin(event)">
+      <div id="rsp-vacant-actions" class="d-flex flex-column pms-gap-1-5 d-none">
+        <button type="button" class="w-100 pms-h-8-5 pms-px-3 rounded-2 border pms-border-emerald-300 pms-bg-emerald-600 pms-hover-bg-emerald-700 text-white fw-bold pms-text-xs d-flex align-items-center justify-content-center shadow-sm pms-hover-shadow-sm pms-transition-all pms-active-scale-0-98 pms-cursor-pointer" onclick="handlePopoverNewCheckin(event)">
           New Check-In This Room
         </button>
       </div>
 
       <!-- Housekeeping & Operational Status Dropdowns -->
-      <div class="border-t border-slate-200 pt-2 space-y-1.5">
+      <div class="border-top pms-border-slate-200 pt-2 pms-space-y-1-5">
         <div>
-          <label class="block text-[9.5px] font-extrabold uppercase tracking-wider text-slate-500 mb-0.5 flex items-center gap-1">
-            <i class="fa-solid fa-broom text-amber-500"></i> Housekeeping Status
+          <label class="d-block pms-text-9-5px fw-bold text-uppercase pms-tracking-wider pms-text-slate-500 pms-mb-0-5 d-flex align-items-center gap-1">
+            <i class="fa-solid fa-broom pms-text-amber-500"></i> Housekeeping Status
           </label>
-          <select id="rsp-hk-select" class="w-full h-8 px-2 text-[11px] font-bold rounded-lg border border-slate-300 bg-white text-slate-800 shadow-2xs focus:outline-none focus:border-indigo-500 cursor-pointer" onchange="onRspSelectChanged('hk')">
+          <select id="rsp-hk-select" class="w-100 pms-h-8 px-2 pms-text-11px fw-bold rounded-2 border pms-border-slate-300 bg-white pms-text-slate-800 shadow-sm pms-focus-outline-none pms-focus-border-indigo-500 pms-cursor-pointer" onchange="onRspSelectChanged('hk')">
             <option value="">Select Housekeeping Status</option>
           </select>
         </div>
 
         <div>
-          <label class="block text-[9.5px] font-extrabold uppercase tracking-wider text-slate-500 mb-0.5 flex items-center gap-1">
-            <i class="fa-solid fa-shield-halved text-indigo-500"></i> Operational Status
+          <label class="d-block pms-text-9-5px fw-bold text-uppercase pms-tracking-wider pms-text-slate-500 pms-mb-0-5 d-flex align-items-center gap-1">
+            <i class="fa-solid fa-shield-halved pms-text-indigo-500"></i> Operational Status
           </label>
-          <select id="rsp-op-select" class="w-full h-8 px-2 text-[11px] font-bold rounded-lg border border-slate-300 bg-white text-slate-800 shadow-2xs focus:outline-none focus:border-indigo-500 cursor-pointer" onchange="onRspSelectChanged('op')">
+          <select id="rsp-op-select" class="w-100 pms-h-8 px-2 pms-text-11px fw-bold rounded-2 border pms-border-slate-300 bg-white pms-text-slate-800 shadow-sm pms-focus-outline-none pms-focus-border-indigo-500 pms-cursor-pointer" onchange="onRspSelectChanged('op')">
             <option value="">Select Operational Status</option>
           </select>
         </div>
       </div>
 
       <!-- Quick Shortcuts -->
-      <div class="border-t border-slate-200 pt-2 space-y-1">
-        <div class="text-[9.5px] font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1">
-          <i class="fa-solid fa-sparkles text-amber-500"></i> Quick Housekeeping
+      <div class="border-top pms-border-slate-200 pt-2 pms-space-y-1">
+        <div class="pms-text-9-5px fw-bold text-uppercase pms-tracking-wider pms-text-slate-500 d-flex align-items-center gap-1">
+          <i class="fa-solid fa-sparkles pms-text-amber-500"></i> Quick Housekeeping
         </div>
-        <div class="grid grid-cols-4 gap-1">
-          <button type="button" class="flex items-center justify-center gap-1 py-1 text-[9.5px] font-black rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-600 hover:text-white text-emerald-800 transition-all cursor-pointer shadow-2xs" onclick="rspQuickSet('clean', event)" title="Mark Clean & Active">
-            <i class="fa-solid fa-check text-[8.5px]"></i> Clean
+        <div class="bs-grid pms-grid-cols-4 gap-1">
+          <button type="button" class="d-flex align-items-center justify-content-center gap-1 py-1 pms-text-9-5px fw-bolder rounded-2 border pms-border-emerald-300 pms-bg-emerald-50 pms-hover-bg-emerald-600 pms-hover-text-white pms-text-emerald-800 pms-transition-all pms-cursor-pointer shadow-sm" onclick="rspQuickSet('clean', event)" title="Mark Clean & Active">
+            <i class="fa-solid fa-check pms-text-8-5px"></i> Clean
           </button>
-          <button type="button" class="flex items-center justify-center gap-1 py-1 text-[9.5px] font-black rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-600 hover:text-white text-amber-800 transition-all cursor-pointer shadow-2xs" onclick="rspQuickSet('dirty', event)" title="Mark Dirty">
-            <i class="fa-solid fa-broom text-[8.5px]"></i> Dirty
+          <button type="button" class="d-flex align-items-center justify-content-center gap-1 py-1 pms-text-9-5px fw-bolder rounded-2 border pms-border-amber-300 pms-bg-amber-50 pms-hover-bg-amber-600 pms-hover-text-white pms-text-amber-800 pms-transition-all pms-cursor-pointer shadow-sm" onclick="rspQuickSet('dirty', event)" title="Mark Dirty">
+            <i class="fa-solid fa-broom pms-text-8-5px"></i> Dirty
           </button>
-          <button type="button" class="flex items-center justify-center gap-1 py-1 text-[9.5px] font-black rounded-lg border border-blue-300 bg-blue-50 hover:bg-blue-600 hover:text-white text-blue-800 transition-all cursor-pointer shadow-2xs" onclick="rspQuickSet('maintenance', event)" title="Under Maintenance">
-            <i class="fa-solid fa-wrench text-[8.5px]"></i> Maint.
+          <button type="button" class="d-flex align-items-center justify-content-center gap-1 py-1 pms-text-9-5px fw-bolder rounded-2 border pms-border-blue-300 pms-bg-blue-50 pms-hover-bg-blue-600 pms-hover-text-white pms-text-blue-800 pms-transition-all pms-cursor-pointer shadow-sm" onclick="rspQuickSet('maintenance', event)" title="Under Maintenance">
+            <i class="fa-solid fa-wrench pms-text-8-5px"></i> Maint.
           </button>
-          <button type="button" class="flex items-center justify-center gap-1 py-1 text-[9.5px] font-black rounded-lg border border-rose-300 bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-800 transition-all cursor-pointer shadow-2xs" onclick="rspQuickSet('blocked', event)" title="Out of Order / Blocked">
-            <i class="fa-solid fa-ban text-[8.5px]"></i> Block
+          <button type="button" class="d-flex align-items-center justify-content-center gap-1 py-1 pms-text-9-5px fw-bolder rounded-2 border pms-border-rose-300 pms-bg-rose-50 pms-hover-bg-rose-600 pms-hover-text-white pms-text-rose-800 pms-transition-all pms-cursor-pointer shadow-sm" onclick="rspQuickSet('blocked', event)" title="Out of Order / Blocked">
+            <i class="fa-solid fa-ban pms-text-8-5px"></i> Block
           </button>
         </div>
       </div>
     </div>
 
     <!-- Footer (Fixed Bottom) -->
-    <div class="px-3 py-1.5 bg-slate-100 border-t border-slate-200 flex items-center justify-between text-[9.5px] text-slate-500 font-semibold shrink-0">
-      <span class="flex items-center gap-1"><i class="fa-solid fa-clock-rotate-left text-slate-400"></i> Updates status history</span>
-      <span class="hidden items-center gap-1.5 text-indigo-600 font-bold" id="rsp-spinner">
+    <div class="pms-px-3 pms-py-1-5 pms-bg-slate-100 border-top pms-border-slate-200 d-flex align-items-center justify-content-between pms-text-9-5px pms-text-slate-500 fw-semibold flex-shrink-0">
+      <span class="d-flex align-items-center gap-1"><i class="fa-solid fa-clock-rotate-left pms-text-slate-400"></i> Updates status history</span>
+      <span class="d-none align-items-center pms-gap-1-5 pms-text-indigo-600 fw-bold" id="rsp-spinner">
         <i class="fa-solid fa-spinner fa-spin"></i> Saving...
       </span>
     </div>
@@ -494,20 +494,20 @@
   <!-- NEW RESERVATION MODAL (Skipped on dedicated Arrival / Check-In pages) -->
   @if(!request()->routeIs("frontoffice.arrivals.create", "frontoffice.checkin.create"))
   <div class="modal-backdrop" id="reserve-modal">
-    <div class="modal-window w-full max-w-6xl max-h-[94vh] flex flex-col rounded-2xl shadow-2xl border border-slate-100 overflow-hidden">
-      <div class="modal-top bg-linear-to-r from-indigo-600 to-indigo-700 text-white px-6 py-4 flex justify-between items-center shrink-0">
-        <div class="flex items-center gap-3">
-          <div class="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center text-sm shadow-xs">
-            <i class="fa-solid fa-calendar-plus text-amber-300"></i>
+    <div class="modal-window w-100 pms-max-w-6xl pms-max-h-94vh d-flex flex-column rounded-4 shadow-lg border pms-border-slate-100 overflow-hidden">
+      <div class="modal-top pms-bg-linear-to-r pms-from-indigo-600 pms-to-indigo-700 text-white px-4 py-3 d-flex justify-content-between align-items-center flex-shrink-0">
+        <div class="d-flex align-items-center pms-gap-3">
+          <div class="pms-w-8 pms-h-8 rounded-2 pms-bg-white-20 d-flex align-items-center justify-content-center pms-text-sm shadow-sm">
+            <i class="fa-solid fa-calendar-plus pms-text-amber-300"></i>
           </div>
           <div>
-            <h3 id="reserve-modal-title" class="m-0 text-sm font-black tracking-wide text-white">Guest Check-In</h3>
-            <div id="reserve-modal-subtitle" class="text-[11px] text-indigo-100 font-medium">Hotel Sagar Sonnet • Immediate Check-In (Status: <strong>Checked In</strong>)</div>
+            <h3 id="reserve-modal-title" class="m-0 pms-text-sm fw-bolder pms-tracking-wide text-white">Guest Check-In</h3>
+            <div id="reserve-modal-subtitle" class="pms-text-11px pms-text-indigo-100 fw-medium">Hotel Sagar Sonnet • Immediate Check-In (Status: <strong>Checked In</strong>)</div>
           </div>
         </div>
         <button type="button" class="modal-close" onclick="closeModal('reserve-modal')">&times;</button>
       </div>
-      <div class="modal-content-area flex-1 overflow-y-auto p-5 sm:p-6 bg-slate-50">
+      <div class="modal-content-area pms-flex-1 overflow-y-auto pms-p-5 pms-sm-p-6 pms-bg-slate-50">
         @include('frontoffice.includes.reservation-form-body')
       </div>
     </div>
@@ -673,10 +673,10 @@
       </div>
 
       <div class="reg-hist-body">
-        <div id="reg-hist-loading" class="hidden" style="padding:36px 0; text-align:center; font-size:12px; font-weight:700; color:#64748b;">
+        <div id="reg-hist-loading" class="d-none" style="padding:36px 0; text-align:center; font-size:12px; font-weight:700; color:#64748b;">
           <i class="fa-solid fa-spinner fa-spin" style="color:#4f46e5; margin-right:6px;"></i> Loading previous stay records...
         </div>
-        <div id="reg-hist-empty" class="hidden" style="padding:36px 0; text-align:center; font-size:12px; font-weight:700; color:#64748b;">
+        <div id="reg-hist-empty" class="d-none" style="padding:36px 0; text-align:center; font-size:12px; font-weight:700; color:#64748b;">
           No previous stays found for this guest.
         </div>
         <div id="reg-hist-table-wrap" class="reg-hist-table-wrap">
@@ -707,7 +707,7 @@
     </div>
   </div>
 
-  <div id="print-area" class="hidden"></div>
+  <div id="print-area" class="d-none"></div>
 
   <!-- SweetAlert2 and Scripts -->
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>

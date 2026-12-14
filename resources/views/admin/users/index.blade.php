@@ -3,126 +3,126 @@
 @section('title', 'User Management & Roles - Hotel Sagar Sonnet PMS')
 
 @section('content')
-<main class="flex-1 p-4 lg:p-6 space-y-6">
+<main class="pms-flex-1 p-3 pms-lg-p-6 pms-space-y-6">
 
   <!-- Page Header -->
-  <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-    <div class="flex items-center gap-3">
-      <span class="w-2.5 h-2.5 rounded-full bg-indigo-500 ring-4 ring-indigo-50 animate-pulse"></span>
+  <div class="bg-white rounded-4 border pms-border-slate-200-80 shadow-sm pms-p-5 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
+    <div class="d-flex align-items-center pms-gap-3">
+      <span class="pms-w-2-5 pms-h-2-5 rounded-pill pms-bg-indigo-500 pms-ring-4 pms-ring-indigo-50 pms-animate-pulse"></span>
       <div>
-        <h1 class="text-base font-extrabold text-slate-900 tracking-tight">System &amp; Employee Access Management</h1>
-        <p class="text-xs text-slate-500 font-medium">Create and manage hotel staff accounts and assign specific module permissions.</p>
+        <h1 class="pms-text-base fw-bold pms-text-slate-900 pms-tracking-tight">System &amp; Employee Access Management</h1>
+        <p class="pms-text-xs pms-text-slate-500 fw-medium">Create and manage hotel staff accounts and assign specific module permissions.</p>
       </div>
     </div>
-    <div class="flex items-center gap-2">
-      <button type="button" class="inline-flex items-center gap-1.5 h-9 px-4 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 rounded-xl transition-all shadow-xs cursor-pointer" onclick="openAddUserModal()">
+    <div class="d-flex align-items-center gap-2">
+      <button type="button" class="d-inline-flex align-items-center pms-gap-1-5 pms-h-9 px-3 pms-text-xs fw-bold text-white pms-bg-indigo-600 pms-hover-bg-indigo-700 pms-active-bg-indigo-800 rounded-3 pms-transition-all shadow-sm pms-cursor-pointer" onclick="openAddUserModal()">
         <i class="fa-solid fa-user-plus"></i> Add New Employee / User
       </button>
     </div>
   </div>
 
   <!-- Metric Overview Cards -->
-  <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+  <div class="bs-grid pms-grid-cols-2 pms-sm-grid-cols-3 pms-lg-grid-cols-6 pms-gap-3 pms-sm-gap-4">
     <!-- Total Users -->
-    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs">
-      <div class="flex items-center justify-between text-slate-400 mb-1.5">
-        <span class="text-[10px] font-black uppercase tracking-wider">Total Users</span>
-        <i class="fa-solid fa-users text-indigo-500 text-sm"></i>
+    <div class="bg-white p-3 rounded-4 border pms-border-slate-200-80 shadow-sm">
+      <div class="d-flex align-items-center justify-content-between pms-text-slate-400 pms-mb-1-5">
+        <span class="pms-text-10px fw-bolder text-uppercase pms-tracking-wider">Total Users</span>
+        <i class="fa-solid fa-users pms-text-indigo-500 pms-text-sm"></i>
       </div>
-      <div class="text-xl font-black text-slate-800">{{ $totalUsers }}</div>
-      <div class="text-[10px] text-slate-400 mt-0.5">Registered accounts</div>
+      <div class="pms-text-xl fw-bolder pms-text-slate-800">{{ $totalUsers }}</div>
+      <div class="pms-text-10px pms-text-slate-400 pms-mt-0-5">Registered accounts</div>
     </div>
 
     <!-- Active Staff -->
-    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs">
-      <div class="flex items-center justify-between text-slate-400 mb-1.5">
-        <span class="text-[10px] font-black uppercase tracking-wider">Active Staff</span>
-        <i class="fa-solid fa-user-check text-emerald-500 text-sm"></i>
+    <div class="bg-white p-3 rounded-4 border pms-border-slate-200-80 shadow-sm">
+      <div class="d-flex align-items-center justify-content-between pms-text-slate-400 pms-mb-1-5">
+        <span class="pms-text-10px fw-bolder text-uppercase pms-tracking-wider">Active Staff</span>
+        <i class="fa-solid fa-user-check pms-text-emerald-500 pms-text-sm"></i>
       </div>
-      <div class="text-xl font-black text-emerald-600">{{ $activeUsers }}</div>
-      <div class="text-[10px] text-emerald-500 font-medium mt-0.5">Able to login</div>
+      <div class="pms-text-xl fw-bolder pms-text-emerald-600">{{ $activeUsers }}</div>
+      <div class="pms-text-10px pms-text-emerald-500 fw-medium pms-mt-0-5">Able to login</div>
     </div>
 
     <!-- Front Office -->
-    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs">
-      <div class="flex items-center justify-between text-slate-400 mb-1.5">
-        <span class="text-[10px] font-black uppercase tracking-wider">Front Office</span>
-        <i class="fa-solid fa-desktop text-indigo-500 text-sm"></i>
+    <div class="bg-white p-3 rounded-4 border pms-border-slate-200-80 shadow-sm">
+      <div class="d-flex align-items-center justify-content-between pms-text-slate-400 pms-mb-1-5">
+        <span class="pms-text-10px fw-bolder text-uppercase pms-tracking-wider">Front Office</span>
+        <i class="fa-solid fa-desktop pms-text-indigo-500 pms-text-sm"></i>
       </div>
-      <div class="text-xl font-black text-indigo-700">{{ $frontOfficeCount }}</div>
-      <div class="text-[10px] text-slate-400 mt-0.5">Desk &amp; Folio access</div>
+      <div class="pms-text-xl fw-bolder pms-text-indigo-700">{{ $frontOfficeCount }}</div>
+      <div class="pms-text-10px pms-text-slate-400 pms-mt-0-5">Desk &amp; Folio access</div>
     </div>
 
     <!-- POS Sales -->
-    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs">
-      <div class="flex items-center justify-between text-slate-400 mb-1.5">
-        <span class="text-[10px] font-black uppercase tracking-wider">POS Sales</span>
-        <i class="fa-solid fa-utensils text-emerald-500 text-sm"></i>
+    <div class="bg-white p-3 rounded-4 border pms-border-slate-200-80 shadow-sm">
+      <div class="d-flex align-items-center justify-content-between pms-text-slate-400 pms-mb-1-5">
+        <span class="pms-text-10px fw-bolder text-uppercase pms-tracking-wider">POS Sales</span>
+        <i class="fa-solid fa-utensils pms-text-emerald-500 pms-text-sm"></i>
       </div>
-      <div class="text-xl font-black text-emerald-700">{{ $posCount }}</div>
-      <div class="text-[10px] text-slate-400 mt-0.5">Restaurant dining</div>
+      <div class="pms-text-xl fw-bolder pms-text-emerald-700">{{ $posCount }}</div>
+      <div class="pms-text-10px pms-text-slate-400 pms-mt-0-5">Restaurant dining</div>
     </div>
 
     <!-- Stores Stock -->
-    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs">
-      <div class="flex items-center justify-between text-slate-400 mb-1.5">
-        <span class="text-[10px] font-black uppercase tracking-wider">Stores</span>
-        <i class="fa-solid fa-boxes-stacked text-amber-500 text-sm"></i>
+    <div class="bg-white p-3 rounded-4 border pms-border-slate-200-80 shadow-sm">
+      <div class="d-flex align-items-center justify-content-between pms-text-slate-400 pms-mb-1-5">
+        <span class="pms-text-10px fw-bolder text-uppercase pms-tracking-wider">Stores</span>
+        <i class="fa-solid fa-boxes-stacked pms-text-amber-500 pms-text-sm"></i>
       </div>
-      <div class="text-xl font-black text-amber-700">{{ $storesCount }}</div>
-      <div class="text-[10px] text-slate-400 mt-0.5">Inventory &amp; Menus</div>
+      <div class="pms-text-xl fw-bolder pms-text-amber-700">{{ $storesCount }}</div>
+      <div class="pms-text-10px pms-text-slate-400 pms-mt-0-5">Inventory &amp; Menus</div>
     </div>
 
     <!-- Banquet -->
-    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs">
-      <div class="flex items-center justify-between text-slate-400 mb-1.5">
-        <span class="text-[10px] font-black uppercase tracking-wider">Banquet</span>
-        <i class="fa-solid fa-champagne-glasses text-purple-500 text-sm"></i>
+    <div class="bg-white p-3 rounded-4 border pms-border-slate-200-80 shadow-sm">
+      <div class="d-flex align-items-center justify-content-between pms-text-slate-400 pms-mb-1-5">
+        <span class="pms-text-10px fw-bolder text-uppercase pms-tracking-wider">Banquet</span>
+        <i class="fa-solid fa-champagne-glasses pms-text-purple-500 pms-text-sm"></i>
       </div>
-      <div class="text-xl font-black text-purple-700">{{ $banquetCount }}</div>
-      <div class="text-[10px] text-slate-400 mt-0.5">Halls &amp; Event orders</div>
+      <div class="pms-text-xl fw-bolder pms-text-purple-700">{{ $banquetCount }}</div>
+      <div class="pms-text-10px pms-text-slate-400 pms-mt-0-5">Halls &amp; Event orders</div>
     </div>
   </div>
 
-  <div class="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-6 items-start">
+  <div class="bs-grid pms-grid-cols-1 pms-lg-grid-cols-280px_1fr gap-4 align-items-start">
     @include('admin.includes.sidebar')
 
-    <section class="min-w-0 space-y-4">
-      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+    <section class="pms-min-w-0 pms-space-y-4">
+      <div class="bg-white rounded-4 border pms-border-slate-200-80 shadow-sm overflow-hidden">
         
         <!-- Table Header & Controls -->
-        <div class="p-5 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="pms-p-5 border-bottom pms-border-slate-200-80 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between pms-gap-3">
           <div>
-            <div class="flex items-center gap-2.5">
-              <h2 class="text-sm font-extrabold text-slate-900 tracking-tight">Staff &amp; User Accounts Register</h2>
-              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80" id="users-count">{{ $users->total() }} Employees</span>
+            <div class="d-flex align-items-center pms-gap-2-5">
+              <h2 class="pms-text-sm fw-bold pms-text-slate-900 pms-tracking-tight">Staff &amp; User Accounts Register</h2>
+              <span class="pms-px-2-5 pms-py-0-5 rounded-pill pms-text-xs fw-bold pms-bg-indigo-50 pms-text-indigo-700 border pms-border-indigo-200-80" id="users-count">{{ $users->total() }} Employees</span>
             </div>
-            <p class="text-xs text-slate-500 font-medium mt-0.5">
+            <p class="pms-text-xs pms-text-slate-500 fw-medium pms-mt-0-5">
               Configure credentials, phone login, and assigned modules (Front Office, POS, Stores, Banquet).
             </p>
           </div>
-          <button type="button" class="inline-flex items-center gap-1.5 h-9 px-4 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition-all shadow-xs cursor-pointer shrink-0" onclick="openAddUserModal()">
+          <button type="button" class="d-inline-flex align-items-center pms-gap-1-5 pms-h-9 px-3 pms-text-xs fw-bold text-white pms-bg-indigo-600 pms-hover-bg-indigo-700 rounded-3 pms-transition-all shadow-sm pms-cursor-pointer flex-shrink-0" onclick="openAddUserModal()">
             <i class="fa-solid fa-plus"></i> Add User
           </button>
         </div>
 
         <!-- Filter Ribbon Toolbar -->
-        <form method="GET" action="{{ route('admin.users.index') }}" class="p-4 bg-slate-50/70 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3" id="users-filter-form">
-          <div class="flex items-center gap-2.5 flex-1 min-w-[280px]">
-            <div class="relative flex-1 max-w-sm">
-              <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-              <input type="text" name="search" class="h-9.5 pl-8 pr-3 text-xs font-medium rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-indigo-500 w-full" placeholder="Search by name or email..." value="{{ request('search') }}">
+        <form method="GET" action="{{ route('admin.users.index') }}" class="p-3 pms-bg-slate-50-70 border-bottom pms-border-slate-200-80 d-flex flex-wrap align-items-center justify-content-between pms-gap-3" id="users-filter-form">
+          <div class="d-flex align-items-center pms-gap-2-5 pms-flex-1 pms-min-w-280px">
+            <div class="position-relative pms-flex-1 pms-max-w-sm">
+              <i class="fa-solid fa-magnifying-glass position-absolute pms-left-3 pms-top-1-2 pms-neg-translate-y-1-2 pms-text-slate-400 pms-text-xs"></i>
+              <input type="text" name="search" class="pms-h-9-5 pms-pl-8 pms-pr-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white pms-focus-outline-none pms-focus-border-indigo-500 w-100" placeholder="Search by name or email..." value="{{ request('search') }}">
             </div>
 
             <!-- Role Filter -->
-            <select name="role" class="h-9.5 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-indigo-500 cursor-pointer" onchange="document.getElementById('users-filter-form').submit()">
+            <select name="role" class="pms-h-9-5 pms-px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white pms-focus-outline-none pms-focus-border-indigo-500 pms-cursor-pointer" onchange="document.getElementById('users-filter-form').submit()">
               <option value="">All Roles</option>
               <option value="admin" {{ request('role') === 'admin' ? 'selected' : '' }}>Administrator</option>
               <option value="staff" {{ request('role') === 'staff' ? 'selected' : '' }}>Staff / Employee</option>
             </select>
 
             <!-- Section Filter -->
-            <select name="section" class="h-9.5 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-indigo-500 cursor-pointer" onchange="document.getElementById('users-filter-form').submit()">
+            <select name="section" class="pms-h-9-5 pms-px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white pms-focus-outline-none pms-focus-border-indigo-500 pms-cursor-pointer" onchange="document.getElementById('users-filter-form').submit()">
               <option value="">All Sections</option>
               <option value="frontoffice" {{ request('section') === 'frontoffice' ? 'selected' : '' }}>Front Office</option>
               <option value="pos" {{ request('section') === 'pos' ? 'selected' : '' }}>POS Sales</option>
@@ -133,18 +133,18 @@
             </select>
 
             <!-- Status Filter -->
-            <select name="status" class="h-9.5 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-indigo-500 cursor-pointer" onchange="document.getElementById('users-filter-form').submit()">
+            <select name="status" class="pms-h-9-5 pms-px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white pms-focus-outline-none pms-focus-border-indigo-500 pms-cursor-pointer" onchange="document.getElementById('users-filter-form').submit()">
               <option value="">All Statuses</option>
               <option value="Active" {{ request('status') === 'Active' ? 'selected' : '' }}>Active</option>
               <option value="Inactive" {{ request('status') === 'Inactive' ? 'selected' : '' }}>Inactive</option>
             </select>
           </div>
 
-          <div class="flex items-center gap-2">
-            <button type="submit" class="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition-all shadow-xs cursor-pointer">
+          <div class="d-flex align-items-center gap-2">
+            <button type="submit" class="d-inline-flex align-items-center pms-gap-1-5 pms-h-9 pms-px-3-5 pms-text-xs fw-bold text-white pms-bg-indigo-600 pms-hover-bg-indigo-700 rounded-3 pms-transition-all shadow-sm pms-cursor-pointer">
               <i class="fa-solid fa-filter"></i> Apply
             </button>
-            <a href="{{ route('admin.users.index') }}" class="inline-flex items-center gap-1.5 h-9 px-3 text-xs font-bold text-slate-600 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl transition-all shadow-xs">
+            <a href="{{ route('admin.users.index') }}" class="d-inline-flex align-items-center pms-gap-1-5 pms-h-9 pms-px-3 pms-text-xs fw-bold pms-text-slate-600 bg-white pms-hover-bg-slate-50 border pms-border-slate-200 rounded-3 pms-transition-all shadow-sm">
               <i class="fa-solid fa-rotate-left"></i> Reset
             </a>
           </div>
@@ -152,19 +152,19 @@
 
         <!-- Users Table -->
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs" id="users-table">
+          <table class="w-100 text-start pms-border-collapse pms-text-xs" id="users-table">
             <thead>
-              <tr class="bg-slate-50/80 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                <th class="py-3 px-4 w-12 text-center">#</th>
-                <th class="py-3 px-4 min-w-[200px]">Employee / User</th>
-                <th class="py-3 px-4 min-w-[180px]">Email Address (Login ID)</th>
-                <th class="py-3 px-4 min-w-[120px]">Role</th>
-                <th class="py-3 px-4 min-w-[280px]">Assigned Sections (Allowed Views)</th>
-                <th class="py-3 px-4 w-28 text-center">Status</th>
-                <th class="py-3 px-4 w-32 text-right">Actions</th>
+              <tr class="pms-bg-slate-50-80 border-bottom pms-border-slate-200-80 pms-text-11px fw-bold pms-text-slate-500 text-uppercase pms-tracking-wider">
+                <th class="pms-py-3 px-3 pms-w-12 text-center">#</th>
+                <th class="pms-py-3 px-3 pms-min-w-200px">Employee / User</th>
+                <th class="pms-py-3 px-3 pms-min-w-180px">Email Address (Login ID)</th>
+                <th class="pms-py-3 px-3 pms-min-w-120px">Role</th>
+                <th class="pms-py-3 px-3 pms-min-w-280px">Assigned Sections (Allowed Views)</th>
+                <th class="pms-py-3 px-3 pms-w-28 text-center">Status</th>
+                <th class="pms-py-3 px-3 pms-w-32 text-end">Actions</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-100">
+            <tbody class="pms-divide-y pms-divide-slate-100">
               @forelse($users as $index => $u)
                 @php
                   $isCurrent = Auth::id() === $u->id;
@@ -174,66 +174,66 @@
                     $sections = ['frontoffice', 'pos', 'stores', 'banquet', 'accounts', 'admin'];
                   }
                 @endphp
-                <tr class="hover:bg-indigo-50/20 transition-colors {{ $isCurrent ? 'bg-indigo-50/30' : '' }}" id="user-row-{{ $u->id }}">
-                  <td class="py-3 px-4 text-center font-bold text-slate-400">
+                <tr class="pms-hover-bg-indigo-50-20 pms-transition-colors {{ $isCurrent ? 'pms-bg-indigo-50-30' : '' }}" id="user-row-{{ $u->id }}">
+                  <td class="pms-py-3 px-3 text-center fw-bold pms-text-slate-400">
                     {{ $users->firstItem() + $index }}
                   </td>
-                  <td class="py-3 px-4">
-                    <div class="flex items-center gap-3">
-                      <div class="w-8 h-8 rounded-xl bg-linear-to-br {{ $isAdmin ? 'from-indigo-600 to-violet-600' : 'from-slate-700 to-slate-900' }} text-white font-black text-xs flex items-center justify-center shadow-xs">
+                  <td class="pms-py-3 px-3">
+                    <div class="d-flex align-items-center pms-gap-3">
+                      <div class="pms-w-8 pms-h-8 rounded-3 pms-bg-linear-to-br {{ $isAdmin ? 'pms-from-indigo-600 pms-to-violet-600' : 'pms-from-slate-700 pms-to-slate-900' }} text-white fw-bolder pms-text-xs d-flex align-items-center justify-content-center shadow-sm">
                         {{ strtoupper(substr($u->name, 0, 2)) }}
                       </div>
                       <div>
-                        <div class="font-bold text-slate-900 flex items-center gap-1.5">
+                        <div class="fw-bold pms-text-slate-900 d-flex align-items-center pms-gap-1-5">
                           {{ $u->name }}
                           @if($isCurrent)
-                            <span class="text-[9px] font-black uppercase px-1.5 py-0.2 rounded bg-indigo-100 text-indigo-700 border border-indigo-200">You</span>
+                            <span class="pms-text-9px fw-bolder text-uppercase pms-px-1-5 pms-py-0-2 rounded-1 pms-bg-indigo-100 pms-text-indigo-700 border pms-border-indigo-200">You</span>
                           @endif
                         </div>
-                        <div class="text-[11px] text-slate-400 font-medium mt-0.5">
+                        <div class="pms-text-11px pms-text-slate-400 fw-medium pms-mt-0-5">
                           Staff ID: #{{ $u->id }}
                         </div>
                       </div>
                     </div>
                   </td>
-                  <td class="py-3 px-4 font-mono font-bold text-slate-800">
-                    <div class="inline-flex items-center gap-1.5">
-                      <i class="fa-solid fa-envelope text-indigo-500 text-xs"></i>
+                  <td class="pms-py-3 px-3 font-monospace fw-bold pms-text-slate-800">
+                    <div class="d-inline-flex align-items-center pms-gap-1-5">
+                      <i class="fa-solid fa-envelope pms-text-indigo-500 pms-text-xs"></i>
                       <span>{{ $u->email }}</span>
                     </div>
                   </td>
-                  <td class="py-3 px-4">
+                  <td class="pms-py-3 px-3">
                     @if($isAdmin)
-                      <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10.5px] font-black bg-indigo-50 text-indigo-700 border border-indigo-200">
-                        <i class="fa-solid fa-shield-halved text-[10px]"></i> Administrator
+                      <span class="d-inline-flex align-items-center gap-1 pms-px-2-5 py-1 rounded-pill pms-text-10-5px fw-bolder pms-bg-indigo-50 pms-text-indigo-700 border pms-border-indigo-200">
+                        <i class="fa-solid fa-shield-halved pms-text-10px"></i> Administrator
                       </span>
                     @else
-                      <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-slate-100 text-slate-700 border border-slate-200">
-                        <i class="fa-solid fa-user text-[10px] text-slate-400"></i> Staff / Employee
+                      <span class="d-inline-flex align-items-center gap-1 pms-px-2-5 py-1 rounded-pill pms-text-10-5px fw-bold pms-bg-slate-100 pms-text-slate-700 border pms-border-slate-200">
+                        <i class="fa-solid fa-user pms-text-10px pms-text-slate-400"></i> Staff / Employee
                       </span>
                     @endif
                   </td>
-                  <td class="py-3 px-4">
+                  <td class="pms-py-3 px-3">
                     @if($isAdmin)
-                      <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-linear-to-r from-indigo-50 to-purple-50 text-indigo-800 border border-indigo-200">
-                        <i class="fa-solid fa-unlock-keyhole text-indigo-600"></i> Full Access (All Sections &amp; Settings)
+                      <span class="d-inline-flex align-items-center gap-1 px-2 pms-py-0-5 rounded-1 pms-text-10px fw-bold pms-bg-linear-to-r pms-from-indigo-50 pms-to-purple-50 pms-text-indigo-800 border pms-border-indigo-200">
+                        <i class="fa-solid fa-unlock-keyhole pms-text-indigo-600"></i> Full Access (All Sections &amp; Settings)
                       </span>
                     @else
-                      <div class="flex flex-wrap gap-1">
+                      <div class="d-flex flex-wrap gap-1">
                         @if(empty($sections))
-                          <span class="text-slate-400 text-xs italic">No sections assigned</span>
+                          <span class="pms-text-slate-400 pms-text-xs fst-italic">No sections assigned</span>
                         @else
                           @foreach($sections as $sec)
                             @php
                               $secKey = strtolower($sec);
                               $badgeClass = match($secKey) {
-                                'frontoffice' => 'bg-indigo-50 text-indigo-700 border-indigo-200',
-                                'pos'         => 'bg-emerald-50 text-emerald-700 border-emerald-200',
-                                'stores'      => 'bg-amber-50 text-amber-800 border-amber-200',
-                                'banquet'     => 'bg-purple-50 text-purple-700 border-purple-200',
-                                'accounts'    => 'bg-violet-50 text-violet-700 border-violet-200',
-                                'logs'        => 'bg-sky-50 text-sky-700 border-sky-200',
-                                default       => 'bg-slate-100 text-slate-700 border-slate-200',
+                                'frontoffice' => 'pms-bg-indigo-50 pms-text-indigo-700 pms-border-indigo-200',
+                                'pos'         => 'pms-bg-emerald-50 pms-text-emerald-700 pms-border-emerald-200',
+                                'stores'      => 'pms-bg-amber-50 pms-text-amber-800 pms-border-amber-200',
+                                'banquet'     => 'pms-bg-purple-50 pms-text-purple-700 pms-border-purple-200',
+                                'accounts'    => 'pms-bg-violet-50 pms-text-violet-700 pms-border-violet-200',
+                                'logs'        => 'pms-bg-sky-50 pms-text-sky-700 pms-border-sky-200',
+                                default       => 'pms-bg-slate-100 pms-text-slate-700 pms-border-slate-200',
                               };
                               $secLabel = match($secKey) {
                                 'frontoffice' => 'Front Office',
@@ -254,38 +254,38 @@
                                 default       => 'fa-circle-check',
                               };
                             @endphp
-                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10.5px] font-bold border {{ $badgeClass }}">
-                              <i class="fa-solid {{ $secIco }} text-[9px]"></i> {{ $secLabel }}
+                            <span class="d-inline-flex align-items-center gap-1 px-2 pms-py-0-5 rounded-1 pms-text-10-5px fw-bold border {{ $badgeClass }}">
+                              <i class="fa-solid {{ $secIco }} pms-text-9px"></i> {{ $secLabel }}
                             </span>
                           @endforeach
                         @endif
                       </div>
                     @endif
                   </td>
-                  <td class="py-3 px-4 text-center">
+                  <td class="pms-py-3 px-3 text-center">
                     <button type="button" 
                             onclick="toggleUserStatus({{ $u->id }})" 
                             {{ $isCurrent ? 'disabled title="Cannot deactivate yourself"' : '' }}
-                            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer {{ $u->status === 'Active' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100' : 'bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100' }} {{ $isCurrent ? 'opacity-70 cursor-not-allowed' : '' }}" 
+                            class="d-inline-flex align-items-center gap-1 pms-px-2-5 py-1 rounded-pill pms-text-10px fw-bolder text-uppercase pms-tracking-wider pms-transition-all pms-cursor-pointer {{ $u->status === 'Active' ? 'pms-bg-emerald-50 pms-text-emerald-700 border pms-border-emerald-200 pms-hover-bg-emerald-100' : 'pms-bg-rose-50 pms-text-rose-700 border pms-border-rose-200 pms-hover-bg-rose-100' }} {{ $isCurrent ? 'pms-opacity-70 pms-cursor-not-allowed' : '' }}" 
                             id="status-btn-{{ $u->id }}">
-                      <span class="w-1.5 h-1.5 rounded-full {{ $u->status === 'Active' ? 'bg-emerald-500' : 'bg-rose-500' }}"></span>
+                      <span class="pms-w-1-5 pms-h-1-5 rounded-pill {{ $u->status === 'Active' ? 'pms-bg-emerald-500' : 'pms-bg-rose-500' }}"></span>
                       <span id="status-text-{{ $u->id }}">{{ $u->status }}</span>
                     </button>
                   </td>
-                  <td class="py-3 px-4 text-right">
-                    <div class="inline-flex items-center gap-1.5 justify-end">
+                  <td class="pms-py-3 px-3 text-end">
+                    <div class="d-inline-flex align-items-center pms-gap-1-5 justify-content-end">
                       <button type="button" 
-                              class="w-7 h-7 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 flex items-center justify-center transition-colors cursor-pointer" 
+                              class="pms-w-7 pms-h-7 rounded-2 pms-text-slate-500 pms-hover-text-indigo-600 pms-hover-bg-indigo-50 d-flex align-items-center justify-content-center pms-transition-colors pms-cursor-pointer" 
                               title="Edit User" 
                               onclick="openEditUserModal({{ $u->id }})">
-                        <i class="fa-solid fa-pen text-xs"></i>
+                        <i class="fa-solid fa-pen pms-text-xs"></i>
                       </button>
                       @if(!$isCurrent && strtolower($u->email ?? '') !== 'admin@hotelsagarsonnet.com')
                         <button type="button" 
-                                class="w-7 h-7 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition-colors cursor-pointer" 
+                                class="pms-w-7 pms-h-7 rounded-2 pms-text-slate-500 pms-hover-text-rose-600 pms-hover-bg-rose-50 d-flex align-items-center justify-content-center pms-transition-colors pms-cursor-pointer" 
                                 title="Delete User" 
                                 onclick="deleteUser({{ $u->id }}, '{{ addslashes($u->name) }}')">
-                          <i class="fa-solid fa-trash-can text-xs"></i>
+                          <i class="fa-solid fa-trash-can pms-text-xs"></i>
                         </button>
                       @endif
                     </div>
@@ -293,12 +293,12 @@
                 </tr>
               @empty
                 <tr>
-                  <td colspan="7" class="py-12 text-center text-slate-400">
-                    <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3 text-lg">
+                  <td colspan="7" class="py-5 text-center pms-text-slate-400">
+                    <div class="pms-w-12 pms-h-12 rounded-4 pms-bg-slate-100 pms-text-slate-400 d-flex align-items-center justify-content-center mx-auto pms-mb-3 pms-text-lg">
                       <i class="fa-solid fa-users-slash"></i>
                     </div>
-                    <div class="font-bold text-slate-700 text-sm">No user accounts found</div>
-                    <p class="text-xs text-slate-400 mt-1">Try clearing filters or add a new user to the system.</p>
+                    <div class="fw-bold pms-text-slate-700 pms-text-sm">No user accounts found</div>
+                    <p class="pms-text-xs pms-text-slate-400 mt-1">Try clearing filters or add a new user to the system.</p>
                   </td>
                 </tr>
               @endforelse
@@ -307,7 +307,7 @@
         </div>
 
         @if($users->hasPages())
-          <div class="p-4 border-t border-slate-200/80 bg-slate-50/50">
+          <div class="p-3 border-top pms-border-slate-200-80 pms-bg-slate-50-50">
             {{ $users->links() }}
           </div>
         @endif
@@ -319,71 +319,71 @@
 </main>
 
 <!-- ADD / EDIT USER MODAL -->
-<div class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden transition-opacity" id="user-crud-modal">
-  <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+<div class="position-fixed pms-inset-0 pms-z-50 pms-bg-slate-900-60 pms-backdrop-blur-xs d-flex align-items-center justify-content-center p-3 d-none pms-transition-opacity" id="user-crud-modal">
+  <div class="bg-white rounded-4 border pms-border-slate-200 shadow-lg w-100 pms-max-w-xl overflow-hidden pms-animate-in pms-fade-in pms-zoom-in pms-duration-200">
     
     <!-- Modal Header -->
-    <div class="px-6 py-4.5 bg-slate-50/90 border-b border-slate-200 flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-sm shadow-xs font-bold" id="modal-icon">
+    <div class="px-4 pms-py-4-5 pms-bg-slate-50-90 border-bottom pms-border-slate-200 d-flex align-items-center justify-content-between">
+      <div class="d-flex align-items-center pms-gap-2-5">
+        <div class="pms-w-9 pms-h-9 rounded-3 pms-bg-indigo-600 text-white d-flex align-items-center justify-content-center pms-text-sm shadow-sm fw-bold" id="modal-icon">
           <i class="fa-solid fa-user-plus"></i>
         </div>
         <div>
-          <h3 class="text-sm font-black text-slate-900 tracking-tight" id="modal-title">Add New Employee Account</h3>
-          <p class="text-[11px] text-slate-500 font-medium mt-0.5">Configure login credentials and assign module permissions.</p>
+          <h3 class="pms-text-sm fw-bolder pms-text-slate-900 pms-tracking-tight" id="modal-title">Add New Employee Account</h3>
+          <p class="pms-text-11px pms-text-slate-500 fw-medium pms-mt-0-5">Configure login credentials and assign module permissions.</p>
         </div>
       </div>
-      <button type="button" class="w-8 h-8 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors flex items-center justify-center cursor-pointer" onclick="closeUserModal()">
-        <i class="fa-solid fa-xmark text-sm"></i>
+      <button type="button" class="pms-w-8 pms-h-8 rounded-3 pms-text-slate-400 pms-hover-text-slate-600 pms-hover-bg-slate-100 pms-transition-colors d-flex align-items-center justify-content-center pms-cursor-pointer" onclick="closeUserModal()">
+        <i class="fa-solid fa-xmark pms-text-sm"></i>
       </button>
     </div>
 
     <!-- Modal Form Body -->
-    <form id="user-crud-form" onsubmit="handleUserSubmit(event)" class="p-6 space-y-4">
+    <form id="user-crud-form" onsubmit="handleUserSubmit(event)" class="p-4 pms-space-y-4">
       <input type="hidden" id="user-form-id" value="">
       
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="bs-grid pms-grid-cols-1 pms-sm-grid-cols-2 gap-3">
         <!-- Name -->
-        <div class="sm:col-span-2">
-          <label class="block text-[11px] font-black uppercase tracking-wider text-slate-700 mb-1.5">
-            Full Employee Name <span class="text-rose-500">*</span>
+        <div class="pms-sm-col-span-2">
+          <label class="d-block pms-text-11px fw-bolder text-uppercase pms-tracking-wider pms-text-slate-700 pms-mb-1-5">
+            Full Employee Name <span class="pms-text-rose-500">*</span>
           </label>
-          <div class="relative">
-            <i class="fa-solid fa-user absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-            <input type="text" id="user-name" name="name" required placeholder="e.g. Rahul Sharma" class="w-full h-10 pl-9 pr-3.5 text-xs font-bold rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none transition-all">
+          <div class="position-relative">
+            <i class="fa-solid fa-user position-absolute pms-left-3-5 pms-top-1-2 pms-neg-translate-y-1-2 pms-text-slate-400 pms-text-xs"></i>
+            <input type="text" id="user-name" name="name" required placeholder="e.g. Rahul Sharma" class="w-100 pms-h-10 pms-pl-9 pms-pr-3-5 pms-text-xs fw-bold rounded-3 border pms-border-slate-200 pms-bg-slate-50-50 pms-focus-bg-white pms-focus-border-indigo-500 pms-focus-ring-2 pms-focus-ring-indigo-100 pms-outline-none pms-transition-all">
           </div>
         </div>
 
         <!-- Email (Primary Login) -->
         <div>
-          <label class="block text-[11px] font-black uppercase tracking-wider text-slate-700 mb-1.5">
-            Email Address (Login ID) <span class="text-rose-500">*</span>
+          <label class="d-block pms-text-11px fw-bolder text-uppercase pms-tracking-wider pms-text-slate-700 pms-mb-1-5">
+            Email Address (Login ID) <span class="pms-text-rose-500">*</span>
           </label>
-          <div class="relative">
-            <i class="fa-solid fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-            <input type="email" id="user-email" name="email" required placeholder="e.g. staff@hotelsagarsonnet.com" class="w-full h-10 pl-9 pr-3.5 text-xs font-bold rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none transition-all">
+          <div class="position-relative">
+            <i class="fa-solid fa-envelope position-absolute pms-left-3-5 pms-top-1-2 pms-neg-translate-y-1-2 pms-text-slate-400 pms-text-xs"></i>
+            <input type="email" id="user-email" name="email" required placeholder="e.g. staff@hotelsagarsonnet.com" class="w-100 pms-h-10 pms-pl-9 pms-pr-3-5 pms-text-xs fw-bold rounded-3 border pms-border-slate-200 pms-bg-slate-50-50 pms-focus-bg-white pms-focus-border-indigo-500 pms-focus-ring-2 pms-focus-ring-indigo-100 pms-outline-none pms-transition-all">
           </div>
-          <p class="text-[10px] text-slate-400 mt-1">Staff will use this email address to log in.</p>
+          <p class="pms-text-10px pms-text-slate-400 mt-1">Staff will use this email address to log in.</p>
         </div>
 
         <!-- Password -->
         <div>
-          <label class="block text-[11px] font-black uppercase tracking-wider text-slate-700 mb-1.5">
-            Password <span class="text-rose-500" id="password-req-star">*</span>
+          <label class="d-block pms-text-11px fw-bolder text-uppercase pms-tracking-wider pms-text-slate-700 pms-mb-1-5">
+            Password <span class="pms-text-rose-500" id="password-req-star">*</span>
           </label>
-          <div class="relative">
-            <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-            <input type="password" id="user-password" name="password" placeholder="Set login password" class="w-full h-10 pl-9 pr-3.5 text-xs font-bold rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none transition-all">
+          <div class="position-relative">
+            <i class="fa-solid fa-lock position-absolute pms-left-3-5 pms-top-1-2 pms-neg-translate-y-1-2 pms-text-slate-400 pms-text-xs"></i>
+            <input type="password" id="user-password" name="password" placeholder="Set login password" class="w-100 pms-h-10 pms-pl-9 pms-pr-3-5 pms-text-xs fw-bold rounded-3 border pms-border-slate-200 pms-bg-slate-50-50 pms-focus-bg-white pms-focus-border-indigo-500 pms-focus-ring-2 pms-focus-ring-indigo-100 pms-outline-none pms-transition-all">
           </div>
-          <p class="text-[10px] text-slate-400 mt-1" id="password-help-text">Minimum 4 characters.</p>
+          <p class="pms-text-10px pms-text-slate-400 mt-1" id="password-help-text">Minimum 4 characters.</p>
         </div>
 
         <!-- Role -->
         <div>
-          <label class="block text-[11px] font-black uppercase tracking-wider text-slate-700 mb-1.5">
-            System Role <span class="text-rose-500">*</span>
+          <label class="d-block pms-text-11px fw-bolder text-uppercase pms-tracking-wider pms-text-slate-700 pms-mb-1-5">
+            System Role <span class="pms-text-rose-500">*</span>
           </label>
-          <select id="user-role" name="role" required onchange="handleRoleChange(this.value)" class="w-full h-10 px-3 text-xs font-bold rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none transition-all cursor-pointer">
+          <select id="user-role" name="role" required onchange="handleRoleChange(this.value)" class="w-100 pms-h-10 pms-px-3 pms-text-xs fw-bold rounded-3 border pms-border-slate-200 pms-bg-slate-50-50 pms-focus-bg-white pms-focus-border-indigo-500 pms-focus-ring-2 pms-focus-ring-indigo-100 pms-outline-none pms-transition-all pms-cursor-pointer">
             <option value="staff" selected>Staff / Employee</option>
             <option value="admin">Administrator (Full Access)</option>
           </select>
@@ -391,10 +391,10 @@
 
         <!-- Status -->
         <div>
-          <label class="block text-[11px] font-black uppercase tracking-wider text-slate-700 mb-1.5">
-            Account Status <span class="text-rose-500">*</span>
+          <label class="d-block pms-text-11px fw-bolder text-uppercase pms-tracking-wider pms-text-slate-700 pms-mb-1-5">
+            Account Status <span class="pms-text-rose-500">*</span>
           </label>
-          <select id="user-status" name="status" required class="w-full h-10 px-3 text-xs font-bold rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none transition-all cursor-pointer">
+          <select id="user-status" name="status" required class="w-100 pms-h-10 pms-px-3 pms-text-xs fw-bold rounded-3 border pms-border-slate-200 pms-bg-slate-50-50 pms-focus-bg-white pms-focus-border-indigo-500 pms-focus-ring-2 pms-focus-ring-indigo-100 pms-outline-none pms-transition-all pms-cursor-pointer">
             <option value="Active" selected>Active (Can Login)</option>
             <option value="Inactive">Inactive (Disabled)</option>
           </select>
@@ -402,29 +402,29 @@
       </div>
 
       <!-- Assigned Sections Box -->
-      <div class="pt-2 border-t border-slate-100" id="sections-container">
-        <div class="flex items-center justify-between mb-2">
+      <div class="pt-2 border-top pms-border-slate-100" id="sections-container">
+        <div class="d-flex align-items-center justify-content-between mb-2">
           <div>
-            <label class="text-[11px] font-black uppercase tracking-wider text-slate-800 block">
-              Assigned Sections (Views &amp; Modules) <span class="text-rose-500">*</span>
+            <label class="pms-text-11px fw-bolder text-uppercase pms-tracking-wider pms-text-slate-800 d-block">
+              Assigned Sections (Views &amp; Modules) <span class="pms-text-rose-500">*</span>
             </label>
-            <p class="text-[10px] text-slate-500">Select which views this employee can see and access. Unchecked sections are hidden.</p>
+            <p class="pms-text-10px pms-text-slate-500">Select which views this employee can see and access. Unchecked sections are hidden.</p>
           </div>
-          <button type="button" class="text-[10.5px] font-bold text-indigo-600 hover:text-indigo-800 cursor-pointer" onclick="toggleAllSections()">
+          <button type="button" class="pms-text-10-5px fw-bold pms-text-indigo-600 pms-hover-text-indigo-800 pms-cursor-pointer" onclick="toggleAllSections()">
             Select All
           </button>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="sections-checkboxes">
+        <div class="bs-grid pms-grid-cols-1 pms-sm-grid-cols-2 pms-gap-2-5" id="sections-checkboxes">
           @foreach($availableSections as $key => $sec)
-            <label class="section-choice-card flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 cursor-pointer transition-all select-none">
-              <input type="checkbox" name="assigned_sections[]" value="{{ $key }}" class="section-checkbox mt-0.5 w-4 h-4 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500">
-              <div class="min-w-0">
-                <div class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
-                  <i class="fa-solid {{ $sec['icon'] }} text-indigo-600"></i>
+            <label class="section-choice-card d-flex align-items-start pms-gap-3 pms-p-3 rounded-3 border pms-border-slate-200 pms-hover-border-indigo-300 pms-hover-bg-indigo-50-20 pms-cursor-pointer pms-transition-all user-select-none">
+              <input type="checkbox" name="assigned_sections[]" value="{{ $key }}" class="section-checkbox pms-mt-0-5 pms-w-4 pms-h-4 pms-text-indigo-600 rounded-1 pms-border-slate-300 pms-focus-ring-indigo-500">
+              <div class="pms-min-w-0">
+                <div class="pms-text-xs fw-bold pms-text-slate-800 d-flex align-items-center pms-gap-1-5">
+                  <i class="fa-solid {{ $sec['icon'] }} pms-text-indigo-600"></i>
                   <span>{{ $sec['name'] }}</span>
                 </div>
-                <div class="text-[10px] text-slate-400 mt-0.5 leading-tight">
+                <div class="pms-text-10px pms-text-slate-400 pms-mt-0-5 lh-sm">
                   {{ $sec['desc'] }}
                 </div>
               </div>
@@ -432,18 +432,18 @@
           @endforeach
         </div>
 
-        <div class="hidden p-3 bg-indigo-50/60 rounded-xl border border-indigo-200 text-xs text-indigo-800 font-semibold items-center gap-2 mt-2" id="admin-role-notice">
-          <i class="fa-solid fa-circle-info text-indigo-600"></i>
+        <div class="d-none pms-p-3 pms-bg-indigo-50-60 rounded-3 border pms-border-indigo-200 pms-text-xs pms-text-indigo-800 fw-semibold align-items-center gap-2 mt-2" id="admin-role-notice">
+          <i class="fa-solid fa-circle-info pms-text-indigo-600"></i>
           <span>Administrator role automatically grants full, unrestricted access to all PMS modules &amp; master settings.</span>
         </div>
       </div>
 
       <!-- Action Buttons -->
-      <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
-        <button type="button" class="h-10 px-4 text-xs font-bold text-slate-600 bg-white hover:bg-slate-100 border border-slate-200 rounded-xl transition-all cursor-pointer" onclick="closeUserModal()">
+      <div class="pt-3 border-top pms-border-slate-100 d-flex align-items-center justify-content-end pms-gap-3">
+        <button type="button" class="pms-h-10 px-3 pms-text-xs fw-bold pms-text-slate-600 bg-white pms-hover-bg-slate-100 border pms-border-slate-200 rounded-3 pms-transition-all pms-cursor-pointer" onclick="closeUserModal()">
           Cancel
         </button>
-        <button type="submit" class="h-10 px-6 text-xs font-extrabold uppercase tracking-wider text-white bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 rounded-xl transition-all shadow-md shadow-indigo-600/20 flex items-center gap-2 cursor-pointer" id="btn-save-user">
+        <button type="submit" class="pms-h-10 px-4 pms-text-xs fw-bold text-uppercase pms-tracking-wider text-white pms-bg-indigo-600 pms-hover-bg-indigo-700 pms-active-bg-indigo-800 rounded-3 pms-transition-all shadow pms-shadow-indigo-600-20 d-flex align-items-center gap-2 pms-cursor-pointer" id="btn-save-user">
           <i class="fa-solid fa-check"></i> <span id="btn-save-user-text">Save User</span>
         </button>
       </div>
@@ -477,7 +477,7 @@
     handleRoleChange('staff');
 
     const modal = document.getElementById('user-crud-modal');
-    modal.classList.remove('hidden');
+    modal.classList.remove('d-none');
   }
 
   async function openEditUserModal(userId) {
@@ -514,7 +514,7 @@
       handleRoleChange(u.role || 'staff');
 
       const modal = document.getElementById('user-crud-modal');
-      modal.classList.remove('hidden');
+      modal.classList.remove('d-none');
     } catch (err) {
       console.error(err);
       PmsAlert.toast('Failed to load user information', 'error');
@@ -523,7 +523,7 @@
 
   function closeUserModal() {
     const modal = document.getElementById('user-crud-modal');
-    modal.classList.add('hidden');
+    modal.classList.add('d-none');
   }
 
   function handleRoleChange(role) {
@@ -532,15 +532,15 @@
     const checkboxes = document.querySelectorAll('.section-checkbox');
 
     if (isAdm) {
-      if (notice) notice.classList.remove('hidden');
-      if (notice) notice.classList.add('flex');
+      if (notice) notice.classList.remove('d-none');
+      if (notice) notice.classList.add('d-flex');
       checkboxes.forEach(cb => {
         cb.checked = true;
         cb.disabled = true;
       });
     } else {
-      if (notice) notice.classList.add('hidden');
-      if (notice) notice.classList.remove('flex');
+      if (notice) notice.classList.add('d-none');
+      if (notice) notice.classList.remove('d-flex');
       checkboxes.forEach(cb => {
         cb.disabled = false;
       });
@@ -648,11 +648,11 @@
       if (btn && txt) {
         txt.textContent = data.status;
         if (data.status === 'Active') {
-          btn.className = btn.className.replace('bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100', 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100');
-          btn.querySelector('span:first-child').className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
+          btn.className = btn.className.replace('pms-bg-rose-50 pms-text-rose-700 pms-border-rose-200 pms-hover-bg-rose-100', 'pms-bg-emerald-50 pms-text-emerald-700 pms-border-emerald-200 pms-hover-bg-emerald-100');
+          btn.querySelector('span:first-child').className = 'pms-w-1-5 pms-h-1-5 rounded-pill pms-bg-emerald-500';
         } else {
-          btn.className = btn.className.replace('bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100', 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100');
-          btn.querySelector('span:first-child').className = 'w-1.5 h-1.5 rounded-full bg-rose-500';
+          btn.className = btn.className.replace('pms-bg-emerald-50 pms-text-emerald-700 pms-border-emerald-200 pms-hover-bg-emerald-100', 'pms-bg-rose-50 pms-text-rose-700 pms-border-rose-200 pms-hover-bg-rose-100');
+          btn.querySelector('span:first-child').className = 'pms-w-1-5 pms-h-1-5 rounded-pill pms-bg-rose-500';
         }
       }
     } catch (e) {
@@ -664,12 +664,12 @@
   function deleteUser(userId, userName) {
     Swal.fire({
       title: 'Delete User Account?',
-      html: `Are you sure you want to delete employee <strong>${userName}</strong>?<br><span class="text-rose-500 text-xs">This user will immediately lose access to the PMS system.</span>`,
+      html: `Are you sure you want to delete employee <strong>${userName}</strong>?<br><span class="pms-text-rose-500 pms-text-xs">This user will immediately lose access to the PMS system.</span>`,
       icon: 'warning',
       showCancelButton: true,
       confirmButtonColor: '#e11d48',
       cancelButtonColor: '#64748b',
-      confirmButtonText: '<i class="fa-solid fa-trash-can mr-1"></i> Yes, Delete',
+      confirmButtonText: '<i class="fa-solid fa-trash-can me-1"></i> Yes, Delete',
       cancelButtonText: 'Cancel',
       reverseButtons: true
     }).then(async res => {

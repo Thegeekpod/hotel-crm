@@ -3,137 +3,137 @@
 @section('title', 'Company Manage - Hotel Sagar Sonnet PMS')
 
 @section('content')
-<main class="flex-1 p-4 lg:p-6 space-y-6">
+<main class="pms-flex-1 p-3 pms-lg-p-6 pms-space-y-6">
   <!-- Page Header -->
-  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-    <div class="flex items-center gap-3">
-      <div class="w-2.5 h-8 bg-indigo-600 rounded-full"></div>
+  <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+    <div class="d-flex align-items-center pms-gap-3">
+      <div class="pms-w-2-5 pms-h-8 pms-bg-indigo-600 rounded-pill"></div>
       <div>
-        <h1 class="text-xl lg:text-2xl font-black text-slate-800 tracking-tight">Administrator • Master Data Management</h1>
-        <p class="text-xs lg:text-sm text-slate-500 font-medium">Configure corporate accounts, corporate billing details, addresses, and tax rates.</p>
+        <h1 class="pms-text-xl pms-lg-text-2xl fw-bolder pms-text-slate-800 pms-tracking-tight">Administrator • Master Data Management</h1>
+        <p class="pms-text-xs pms-lg-text-sm pms-text-slate-500 fw-medium">Configure corporate accounts, corporate billing details, addresses, and tax rates.</p>
       </div>
     </div>
-    <div class="flex items-center gap-2.5">
-      <button type="button" onclick="exportDataCSV()" class="h-9.5 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold shadow-xs hover:border-slate-300 transition-all flex items-center gap-2 cursor-pointer">
-        <i class="fa-solid fa-file-csv text-slate-500"></i> Export CSV
+    <div class="d-flex align-items-center pms-gap-2-5">
+      <button type="button" onclick="exportDataCSV()" class="pms-h-9-5 px-3 rounded-3 border pms-border-slate-200 bg-white pms-hover-bg-slate-50 pms-text-slate-700 pms-text-xs fw-bold shadow-sm pms-hover-border-slate-300 pms-transition-all d-flex align-items-center gap-2 pms-cursor-pointer">
+        <i class="fa-solid fa-file-csv pms-text-slate-500"></i> Export CSV
       </button>
     </div>
   </div>
 
-  <div class="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-6 items-start">
+  <div class="bs-grid pms-grid-cols-1 pms-lg-grid-cols-280px_1fr gap-4 align-items-start">
     @include('admin.includes.sidebar')
 
-    <section class="min-w-0 space-y-6">
-      <div id="crud-view-container" class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+    <section class="pms-min-w-0 pms-space-y-6">
+      <div id="crud-view-container" class="bg-white rounded-4 border pms-border-slate-200-80 shadow-sm overflow-hidden">
         
         <!-- Header Card -->
-        <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-50/50">
+        <div class="pms-p-5 border-bottom pms-border-slate-100 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 pms-bg-slate-50-50">
           <div>
-            <div class="flex items-center gap-2.5">
-              <h2 class="text-base font-bold text-slate-800 tracking-tight">Company Directory</h2>
-              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/60" id="view-count">{{ count($items) }} Companies</span>
+            <div class="d-flex align-items-center pms-gap-2-5">
+              <h2 class="pms-text-base fw-bold pms-text-slate-800 pms-tracking-tight">Company Directory</h2>
+              <span class="d-inline-flex align-items-center px-2 pms-py-0-5 rounded-pill pms-text-11px fw-bold pms-bg-indigo-50 pms-text-indigo-700 border pms-border-indigo-200-60" id="view-count">{{ count($items) }} Companies</span>
             </div>
-            <p class="text-xs text-slate-500 mt-0.5">Manage corporate accounts, corporate billing details, addresses, and GSTIN numbers.</p>
+            <p class="pms-text-xs pms-text-slate-500 pms-mt-0-5">Manage corporate accounts, corporate billing details, addresses, and GSTIN numbers.</p>
           </div>
-          <button type="button" class="h-9.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs shadow-indigo-200 transition-all flex items-center gap-2 self-start sm:self-auto cursor-pointer" onclick="openAddModal()">
-            <i class="fa-solid fa-plus text-xs"></i> Add Company
+          <button type="button" class="pms-h-9-5 px-3 rounded-3 pms-bg-indigo-600 pms-hover-bg-indigo-700 text-white pms-text-xs fw-bold shadow-sm pms-shadow-indigo-200 pms-transition-all d-flex align-items-center gap-2 align-self-start align-self-sm-auto pms-cursor-pointer" onclick="openAddModal()">
+            <i class="fa-solid fa-plus pms-text-xs"></i> Add Company
           </button>
         </div>
 
         <!-- Toolbar -->
-        <div class="p-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white">
-          <div class="flex flex-wrap items-center gap-2.5 flex-1 max-w-xl">
-            <div class="relative flex-1 min-w-[200px]">
-              <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-              <input type="text" id="table-search" class="w-full h-9.5 pl-9 pr-3.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all" placeholder="Search company, GSTIN, phone..." value="{{ request('search') }}" oninput="handleSearch(this.value)">
+        <div class="p-3 border-bottom pms-border-slate-100 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between pms-gap-3 bg-white">
+          <div class="d-flex flex-wrap align-items-center pms-gap-2-5 pms-flex-1 pms-max-w-xl">
+            <div class="position-relative pms-flex-1 pms-min-w-200px">
+              <i class="fa-solid fa-magnifying-glass position-absolute pms-left-3-5 pms-top-1-2 pms-neg-translate-y-1-2 pms-text-slate-400 pms-text-xs"></i>
+              <input type="text" id="table-search" class="w-100 pms-h-9-5 pms-pl-9 pms-pr-3-5 rounded-3 border pms-border-slate-200 bg-white pms-text-xs fw-medium pms-text-slate-800 pms-placeholder-slate-400 pms-focus-outline-none pms-focus-ring-2 pms-focus-ring-indigo-500-20 pms-focus-border-indigo-500 pms-transition-all" placeholder="Search company, GSTIN, phone..." value="{{ request('search') }}" oninput="handleSearch(this.value)">
             </div>
-            <select id="status-filter" class="h-9.5 px-3 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all cursor-pointer" onchange="handleStatusFilter(this.value)">
+            <select id="status-filter" class="pms-h-9-5 pms-px-3 rounded-3 border pms-border-slate-200 bg-white pms-text-xs fw-semibold pms-text-slate-700 pms-focus-outline-none pms-focus-ring-2 pms-focus-ring-indigo-500-20 pms-focus-border-indigo-500 pms-transition-all pms-cursor-pointer" onchange="handleStatusFilter(this.value)">
               <option value="all" {{ request('status', 'all') === 'all' ? 'selected' : '' }}>All Statuses</option>
               <option value="Active" {{ request('status') === 'Active' ? 'selected' : '' }}>Active</option>
               <option value="Inactive" {{ request('status') === 'Inactive' ? 'selected' : '' }}>Inactive</option>
             </select>
           </div>
-          <div class="flex items-center gap-2">
-            <button type="button" class="h-9.5 px-3.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-xs transition-all hidden items-center gap-2 cursor-pointer" id="btn-bulk-delete" onclick="handleBulkDelete()">
-              <i class="fa-solid fa-trash-can text-xs"></i> Delete Selected (<span id="bulk-selected-count">0</span>)
+          <div class="d-flex align-items-center gap-2">
+            <button type="button" class="pms-h-9-5 pms-px-3-5 rounded-3 pms-bg-rose-600 pms-hover-bg-rose-700 text-white pms-text-xs fw-bold shadow-sm pms-transition-all d-none align-items-center gap-2 pms-cursor-pointer" id="btn-bulk-delete" onclick="handleBulkDelete()">
+              <i class="fa-solid fa-trash-can pms-text-xs"></i> Delete Selected (<span id="bulk-selected-count">0</span>)
             </button>
-            <button type="button" class="h-9.5 px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition-all flex items-center gap-2 cursor-pointer" onclick="exportDataCSV()">
-              <i class="fa-solid fa-file-csv text-slate-500 text-xs"></i> Export
+            <button type="button" class="pms-h-9-5 pms-px-3-5 rounded-3 border pms-border-slate-200 bg-white pms-hover-bg-slate-50 pms-text-slate-700 pms-text-xs fw-bold pms-transition-all d-flex align-items-center gap-2 pms-cursor-pointer" onclick="exportDataCSV()">
+              <i class="fa-solid fa-file-csv pms-text-slate-500 pms-text-xs"></i> Export
             </button>
-            <button type="button" class="h-9.5 px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition-all flex items-center gap-2 cursor-pointer" onclick="loadTableData()">
-              <i class="fa-solid fa-rotate text-slate-500 text-xs"></i> Refresh
+            <button type="button" class="pms-h-9-5 pms-px-3-5 rounded-3 border pms-border-slate-200 bg-white pms-hover-bg-slate-50 pms-text-slate-700 pms-text-xs fw-bold pms-transition-all d-flex align-items-center gap-2 pms-cursor-pointer" onclick="loadTableData()">
+              <i class="fa-solid fa-rotate pms-text-slate-500 pms-text-xs"></i> Refresh
             </button>
           </div>
         </div>
 
         <!-- Responsive Table -->
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse" id="crud-table">
+          <table class="w-100 text-start pms-border-collapse" id="crud-table">
             <thead>
-              <tr class="border-b border-slate-200 bg-slate-50/80 text-[11px] font-black uppercase tracking-wider text-slate-500">
-                <th class="w-10 px-4 py-3.5 text-center">
-                  <input type="checkbox" id="select-all-check" onchange="toggleSelectAll(this)" class="cursor-pointer w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+              <tr class="border-bottom pms-border-slate-200 pms-bg-slate-50-80 pms-text-11px fw-bolder text-uppercase pms-tracking-wider pms-text-slate-500">
+                <th class="pms-w-10 px-3 pms-py-3-5 text-center">
+                  <input type="checkbox" id="select-all-check" onchange="toggleSelectAll(this)" class="pms-cursor-pointer pms-w-4 pms-h-4 rounded-1 pms-text-indigo-600 pms-focus-ring-indigo-500 pms-border-slate-300">
                 </th>
-                <th class="w-12 px-3 py-3.5 text-slate-400 font-mono">#</th>
-                <th class="px-4 py-3.5">Company Name</th>
-                <th class="px-4 py-3.5">GSTIN</th>
-                <th class="px-4 py-3.5">Phone Number</th>
-                <th class="px-4 py-3.5">Address</th>
-                <th class="px-4 py-3.5">Discount</th>
-                <th class="px-4 py-3.5">Meal Discounts</th>
-                <th class="px-4 py-3.5">Food Discount</th>
-                <th class="px-4 py-3.5">Status</th>
-                <th class="px-4 py-3.5 text-right w-28">Actions</th>
+                <th class="pms-w-12 pms-px-3 pms-py-3-5 pms-text-slate-400 font-monospace">#</th>
+                <th class="px-3 pms-py-3-5">Company Name</th>
+                <th class="px-3 pms-py-3-5">GSTIN</th>
+                <th class="px-3 pms-py-3-5">Phone Number</th>
+                <th class="px-3 pms-py-3-5">Address</th>
+                <th class="px-3 pms-py-3-5">Discount</th>
+                <th class="px-3 pms-py-3-5">Meal Discounts</th>
+                <th class="px-3 pms-py-3-5">Food Discount</th>
+                <th class="px-3 pms-py-3-5">Status</th>
+                <th class="px-3 pms-py-3-5 text-end pms-w-28">Actions</th>
               </tr>
             </thead>
-            <tbody id="table-body" class="divide-y divide-slate-100 text-xs font-medium text-slate-700">
+            <tbody id="table-body" class="pms-divide-y pms-divide-slate-100 pms-text-xs fw-medium pms-text-slate-700">
               @forelse($items as $idx => $item)
-              <tr class="hover:bg-slate-50/70 transition-colors" data-id="{{ $item->id }}">
-                <td class="px-4 py-3 text-center">
-                  <input type="checkbox" class="row-select-check cursor-pointer w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300" value="{{ $item->id }}" onchange="handleRowSelect(this, '{{ $item->id }}')">
+              <tr class="pms-hover-bg-slate-50-70 pms-transition-colors" data-id="{{ $item->id }}">
+                <td class="px-3 pms-py-3 text-center">
+                  <input type="checkbox" class="row-select-check pms-cursor-pointer pms-w-4 pms-h-4 rounded-1 pms-text-indigo-600 pms-focus-ring-indigo-500 pms-border-slate-300" value="{{ $item->id }}" onchange="handleRowSelect(this, '{{ $item->id }}')">
                 </td>
-                <td class="px-3 py-3 font-mono font-bold text-slate-400 text-[11px]">{{ $idx + 1 }}</td>
-                <td class="px-4 py-3 font-bold text-slate-800">
-                  <div class="flex items-center gap-2.5">
-                    <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
-                      <i class="fa-solid fa-building text-xs"></i>
+                <td class="pms-px-3 pms-py-3 font-monospace fw-bold pms-text-slate-400 pms-text-11px">{{ $idx + 1 }}</td>
+                <td class="px-3 pms-py-3 fw-bold pms-text-slate-800">
+                  <div class="d-flex align-items-center pms-gap-2-5">
+                    <span class="pms-w-7 pms-h-7 rounded-2 pms-bg-indigo-50 pms-text-indigo-600 d-flex align-items-center justify-content-center flex-shrink-0">
+                      <i class="fa-solid fa-building pms-text-xs"></i>
                     </span>
-                    <span class="font-bold text-slate-800">{{ $item->name }}</span>
+                    <span class="fw-bold pms-text-slate-800">{{ $item->name }}</span>
                   </div>
                 </td>
-                <td class="px-4 py-3">
+                <td class="px-3 pms-py-3">
                   @if($item->gstin)
-                    <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 border border-sky-200/60 font-mono text-[11px] font-bold">{{ $item->gstin }}</span>
+                    <span class="d-inline-flex align-items-center px-2 pms-py-0-5 rounded-1 pms-bg-sky-50 pms-text-sky-700 border pms-border-sky-200-60 font-monospace pms-text-11px fw-bold">{{ $item->gstin }}</span>
                   @else
-                    <span class="text-slate-400 text-[11px]">-</span>
+                    <span class="pms-text-slate-400 pms-text-11px">-</span>
                   @endif
                 </td>
-                <td class="px-4 py-3 font-semibold text-slate-600 text-xs">
+                <td class="px-3 pms-py-3 fw-semibold pms-text-slate-600 pms-text-xs">
                   @if($item->phone)
-                    <span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-phone text-[10px] text-slate-400"></i> {{ $item->phone }}</span>
+                    <span class="d-inline-flex align-items-center pms-gap-1-5"><i class="fa-solid fa-phone pms-text-10px pms-text-slate-400"></i> {{ $item->phone }}</span>
                   @else
-                    <span class="text-slate-400">-</span>
+                    <span class="pms-text-slate-400">-</span>
                   @endif
                 </td>
-                <td class="px-4 py-3 text-slate-500 max-w-[200px] truncate" title="{{ $item->address }}">
+                <td class="px-3 pms-py-3 pms-text-slate-500 pms-max-w-200px text-truncate" title="{{ $item->address }}">
                   {{ $item->address ?: '-' }}
                 </td>
-                <td class="px-4 py-3">
+                <td class="px-3 pms-py-3">
                   @if($item->discount_type === 'amount' && (float)$item->discount_value > 0)
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200/60 font-mono text-[11px] font-bold">
-                      <i class="fa-solid fa-indian-rupee-sign text-[9px]"></i> {{ number_format($item->discount_value, 2) }}
+                    <span class="d-inline-flex align-items-center gap-1 px-2 pms-py-0-5 rounded-1 pms-bg-emerald-50 pms-text-emerald-700 border pms-border-emerald-200-60 font-monospace pms-text-11px fw-bold">
+                      <i class="fa-solid fa-indian-rupee-sign pms-text-9px"></i> {{ number_format($item->discount_value, 2) }}
                     </span>
                   @elseif((float)$item->discount_value > 0)
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 border border-purple-200/60 font-mono text-[11px] font-bold">
-                      <i class="fa-solid fa-percent text-[9px]"></i> {{ (float)$item->discount_value }}%
+                    <span class="d-inline-flex align-items-center gap-1 px-2 pms-py-0-5 rounded-1 pms-bg-purple-50 pms-text-purple-700 border pms-border-purple-200-60 font-monospace pms-text-11px fw-bold">
+                      <i class="fa-solid fa-percent pms-text-9px"></i> {{ (float)$item->discount_value }}%
                     </span>
                   @else
-                    <span class="text-slate-400 text-[11px]">0% (None)</span>
+                    <span class="pms-text-slate-400 pms-text-11px">0% (None)</span>
                   @endif
                 </td>
-                <td class="px-4 py-3">
+                <td class="px-3 pms-py-3">
                   @if(!empty($item->meal_discounts) && is_array($item->meal_discounts) && count($item->meal_discounts) > 0)
-                    <div class="flex flex-col gap-1">
+                    <div class="d-flex flex-column gap-1">
                       @foreach($item->meal_discounts as $md)
                         @php
                           $mPlan = $mealPlans->firstWhere('id', $md['meal_plan_id'] ?? null);
@@ -141,14 +141,14 @@
                           $mVal = (float)($md['discount_value'] ?? 0);
                           $mType = $md['discount_type'] ?? 'percentage';
                         @endphp
-                        <div class="inline-flex items-center gap-1.5 text-[11px]">
-                          <span class="font-bold text-slate-600">{{ $pName }}:</span>
+                        <div class="d-inline-flex align-items-center pms-gap-1-5 pms-text-11px">
+                          <span class="fw-bold pms-text-slate-600">{{ $pName }}:</span>
                           @if($mType === 'amount')
-                            <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200/60 font-mono text-[10px] font-bold">
+                            <span class="d-inline-flex align-items-center pms-px-1-5 pms-py-0-5 rounded-1 pms-bg-emerald-50 pms-text-emerald-700 border pms-border-emerald-200-60 font-monospace pms-text-10px fw-bold">
                               ₹ {{ number_format($mVal, 2) }}
                             </span>
                           @else
-                            <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-purple-50 text-purple-700 border border-purple-200/60 font-mono text-[10px] font-bold">
+                            <span class="d-inline-flex align-items-center pms-px-1-5 pms-py-0-5 rounded-1 pms-bg-purple-50 pms-text-purple-700 border pms-border-purple-200-60 font-monospace pms-text-10px fw-bold">
                               {{ $mVal }}%
                             </span>
                           @endif
@@ -156,13 +156,13 @@
                       @endforeach
                     </div>
                   @else
-                    <span class="text-slate-400 text-[11px]">-</span>
+                    <span class="pms-text-slate-400 pms-text-11px">-</span>
                   @endif
                 </td>
-                <td class="px-4 py-3">
+                <td class="px-3 pms-py-3">
                   @if((float)($item->food_value ?? 0) > 0)
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200/60 font-mono text-[11px] font-bold">
-                      <i class="fa-solid fa-utensils text-[9px]"></i>
+                    <span class="d-inline-flex align-items-center gap-1 px-2 pms-py-0-5 rounded-1 pms-bg-rose-50 pms-text-rose-700 border pms-border-rose-200-60 font-monospace pms-text-11px fw-bold">
+                      <i class="fa-solid fa-utensils pms-text-9px"></i>
                       @if(($item->food_discount ?? 'percentage') === 'amount')
                         ₹ {{ number_format((float)$item->food_value, 2) }}
                       @else
@@ -170,35 +170,35 @@
                       @endif
                     </span>
                   @else
-                    <span class="text-slate-400 text-[11px]">0% (None)</span>
+                    <span class="pms-text-slate-400 pms-text-11px">0% (None)</span>
                   @endif
                 </td>
-                <td class="px-4 py-3">
+                <td class="px-3 pms-py-3">
                   @if($item->status === 'Active')
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/60">
-                      <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Active
+                    <span class="d-inline-flex align-items-center pms-gap-1-5 pms-px-2-5 pms-py-0-5 rounded-pill pms-text-11px fw-bold pms-bg-emerald-50 pms-text-emerald-700 border pms-border-emerald-200-60">
+                      <span class="pms-w-1-5 pms-h-1-5 rounded-pill pms-bg-emerald-500"></span> Active
                     </span>
                   @else
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200/60">
-                      <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Inactive
+                    <span class="d-inline-flex align-items-center pms-gap-1-5 pms-px-2-5 pms-py-0-5 rounded-pill pms-text-11px fw-bold pms-bg-amber-50 pms-text-amber-700 border pms-border-amber-200-60">
+                      <span class="pms-w-1-5 pms-h-1-5 rounded-pill pms-bg-amber-500"></span> Inactive
                     </span>
                   @endif
                 </td>
-                <td class="px-4 py-3 text-right">
-                  <div class="inline-flex items-center gap-1 justify-end">
-                    <button type="button" class="w-7 h-7 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 border border-slate-200 transition-all flex items-center justify-center cursor-pointer" onclick="openEditModal({{ $item->id }})" title="Edit Record">
-                      <i class="fa-solid fa-pen text-xs"></i>
+                <td class="px-3 pms-py-3 text-end">
+                  <div class="d-inline-flex align-items-center gap-1 justify-content-end">
+                    <button type="button" class="pms-w-7 pms-h-7 rounded-2 pms-text-slate-500 pms-hover-text-indigo-600 pms-hover-bg-indigo-50 border pms-border-slate-200 pms-transition-all d-flex align-items-center justify-content-center pms-cursor-pointer" onclick="openEditModal({{ $item->id }})" title="Edit Record">
+                      <i class="fa-solid fa-pen pms-text-xs"></i>
                     </button>
-                    <button type="button" class="w-7 h-7 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 border border-slate-200 transition-all flex items-center justify-center cursor-pointer" onclick="deleteItem({{ $item->id }})" title="Delete Record">
-                      <i class="fa-solid fa-trash text-xs"></i>
+                    <button type="button" class="pms-w-7 pms-h-7 rounded-2 pms-text-slate-500 pms-hover-text-rose-600 pms-hover-bg-rose-50 border pms-border-slate-200 pms-transition-all d-flex align-items-center justify-content-center pms-cursor-pointer" onclick="deleteItem({{ $item->id }})" title="Delete Record">
+                      <i class="fa-solid fa-trash pms-text-xs"></i>
                     </button>
                   </div>
                 </td>
               </tr>
               @empty
               <tr>
-                <td colspan="10" class="px-6 py-12 text-center text-slate-400">
-                  <i class="fa-solid fa-inbox text-3xl mb-2 text-slate-300 block"></i>
+                <td colspan="10" class="px-4 py-5 text-center pms-text-slate-400">
+                  <i class="fa-solid fa-inbox pms-text-3xl mb-2 pms-text-slate-300 d-block"></i>
                   No companies found. Click "+ Add Company" to create one.
                 </td>
               </tr>
@@ -208,21 +208,21 @@
         </div>
 
         <!-- Pagination & Rows Controls -->
-        <div class="p-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-50/50" id="table-pagination-bar">
-          <div class="text-xs text-slate-500 font-medium" id="pagination-info">
+        <div class="p-3 border-top pms-border-slate-100 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 pms-bg-slate-50-50" id="table-pagination-bar">
+          <div class="pms-text-xs pms-text-slate-500 fw-medium" id="pagination-info">
             Showing 1 to {{ count($items) }} of {{ count($items) }} records
           </div>
-          <div class="flex items-center gap-4">
-            <div class="flex items-center gap-2">
-              <span class="text-xs text-slate-500 font-semibold">Rows:</span>
-              <select id="rows-per-page" class="h-8 px-2.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all cursor-pointer" onchange="handlePageSizeChange(this.value)">
+          <div class="d-flex align-items-center gap-3">
+            <div class="d-flex align-items-center gap-2">
+              <span class="pms-text-xs pms-text-slate-500 fw-semibold">Rows:</span>
+              <select id="rows-per-page" class="pms-h-8 pms-px-2-5 rounded-2 border pms-border-slate-200 bg-white pms-text-xs fw-bold pms-text-slate-700 pms-focus-outline-none pms-focus-ring-2 pms-focus-ring-indigo-500-20 pms-focus-border-indigo-500 pms-transition-all pms-cursor-pointer" onchange="handlePageSizeChange(this.value)">
                 <option value="10" selected>10</option>
                 <option value="20">20</option>
                 <option value="100">100</option>
                 <option value="all">All</option>
               </select>
             </div>
-            <div class="flex items-center gap-1" id="pagination-nav"></div>
+            <div class="d-flex align-items-center gap-1" id="pagination-nav"></div>
           </div>
         </div>
       </div>
@@ -231,134 +231,134 @@
 </main>
 
 <!-- Add / Edit Modal -->
-<div class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden" id="crud-modal">
-  <div class="w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden flex flex-col max-h-[90vh]">
-    <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
-      <h3 class="text-base font-bold text-slate-800 flex items-center gap-2.5">
-        <span class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-sm">
+<div class="position-fixed pms-inset-0 pms-z-50 pms-bg-slate-900-60 pms-backdrop-blur-xs d-flex align-items-center justify-content-center p-3 d-none" id="crud-modal">
+  <div class="w-100 pms-max-w-2xl bg-white rounded-4 shadow-lg border pms-border-slate-100 overflow-hidden d-flex flex-column pms-max-h-90vh">
+    <div class="px-4 py-3 border-bottom pms-border-slate-100 d-flex justify-content-between align-items-center pms-bg-slate-50-50">
+      <h3 class="pms-text-base fw-bold pms-text-slate-800 d-flex align-items-center pms-gap-2-5">
+        <span class="pms-w-8 pms-h-8 rounded-3 pms-bg-indigo-50 pms-text-indigo-600 d-flex align-items-center justify-content-center pms-text-sm">
           <i class="fa-solid fa-building"></i>
         </span>
         <span id="modal-title">Add Company</span>
       </h3>
-      <button type="button" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors flex items-center justify-center cursor-pointer text-base" onclick="closeModal('crud-modal')">&times;</button>
+      <button type="button" class="pms-w-8 pms-h-8 rounded-2 pms-text-slate-400 pms-hover-text-slate-600 pms-hover-bg-slate-100 pms-transition-colors d-flex align-items-center justify-content-center pms-cursor-pointer pms-text-base" onclick="closeModal('crud-modal')">&times;</button>
     </div>
-    <form id="crud-form" onsubmit="handleFormSubmit(event)" class="flex flex-col flex-1 overflow-hidden">
+    <form id="crud-form" onsubmit="handleFormSubmit(event)" class="d-flex flex-column pms-flex-1 overflow-hidden">
       <input type="hidden" id="item-id">
-      <div class="p-6 space-y-4 overflow-y-auto bg-slate-50/50">
+      <div class="p-4 pms-space-y-4 overflow-y-auto pms-bg-slate-50-50">
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">Company Name <span class="text-rose-500">*</span></label>
-          <input type="text" id="form-name" class="w-full h-9.5 px-3.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all" placeholder="e.g. Tata Consultancy Services, Infosys Ltd" required>
+          <label class="d-block pms-text-xs fw-bold pms-text-slate-700 pms-mb-1-5">Company Name <span class="pms-text-rose-500">*</span></label>
+          <input type="text" id="form-name" class="w-100 pms-h-9-5 pms-px-3-5 rounded-3 border pms-border-slate-200 bg-white pms-text-xs fw-medium pms-text-slate-800 pms-placeholder-slate-400 pms-focus-outline-none pms-focus-ring-2 pms-focus-ring-indigo-500-20 pms-focus-border-indigo-500 pms-transition-all" placeholder="e.g. Tata Consultancy Services, Infosys Ltd" required>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bs-grid pms-grid-cols-1 pms-md-grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">GSTIN Number</label>
-            <input type="text" id="form-gstin" class="w-full h-9.5 px-3.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all uppercase" placeholder="e.g. 19ABCDE1234F1Z5">
+            <label class="d-block pms-text-xs fw-bold pms-text-slate-700 pms-mb-1-5">GSTIN Number</label>
+            <input type="text" id="form-gstin" class="w-100 pms-h-9-5 pms-px-3-5 rounded-3 border pms-border-slate-200 bg-white pms-text-xs fw-medium pms-text-slate-800 pms-placeholder-slate-400 pms-focus-outline-none pms-focus-ring-2 pms-focus-ring-indigo-500-20 pms-focus-border-indigo-500 pms-transition-all text-uppercase" placeholder="e.g. 19ABCDE1234F1Z5">
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">Phone Number</label>
-            <input type="text" id="form-phone" class="w-full h-9.5 px-3.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all" placeholder="e.g. +91 98765 43210">
+            <label class="d-block pms-text-xs fw-bold pms-text-slate-700 pms-mb-1-5">Phone Number</label>
+            <input type="text" id="form-phone" class="w-100 pms-h-9-5 pms-px-3-5 rounded-3 border pms-border-slate-200 bg-white pms-text-xs fw-medium pms-text-slate-800 pms-placeholder-slate-400 pms-focus-outline-none pms-focus-ring-2 pms-focus-ring-indigo-500-20 pms-focus-border-indigo-500 pms-transition-all" placeholder="e.g. +91 98765 43210">
           </div>
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">Office Address</label>
-          <textarea id="form-address" class="w-full p-3 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all" rows="2" placeholder="e.g. Plot No 4, Sector V, Salt Lake City, Kolkata, WB"></textarea>
+          <label class="d-block pms-text-xs fw-bold pms-text-slate-700 pms-mb-1-5">Office Address</label>
+          <textarea id="form-address" class="w-100 pms-p-3 rounded-3 border pms-border-slate-200 bg-white pms-text-xs fw-medium pms-text-slate-800 pms-placeholder-slate-400 pms-focus-outline-none pms-focus-ring-2 pms-focus-ring-indigo-500-20 pms-focus-border-indigo-500 pms-transition-all" rows="2" placeholder="e.g. Plot No 4, Sector V, Salt Lake City, Kolkata, WB"></textarea>
         </div>
 
         <!-- Discount Configuration (Percentage / Solid Amount) -->
-        <div class="bg-white border border-slate-200 rounded-xl p-4 space-y-3 shadow-xs">
-          <label class="block text-xs font-bold text-slate-700">Corporate Discount Type <span class="text-rose-500">*</span></label>
-          <div class="flex items-center gap-6">
-            <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
-              <input type="radio" name="form_discount_type" id="radio-discount-percentage" value="percentage" checked onchange="handleDiscountTypeChange('percentage')" class="w-4 h-4 text-indigo-600 focus:ring-indigo-500 border-slate-300 cursor-pointer">
-              <span class="flex items-center gap-1.5"><i class="fa-solid fa-percent text-indigo-600 text-[11px]"></i> Percentage (%)</span>
+        <div class="bg-white border pms-border-slate-200 rounded-3 p-3 pms-space-y-3 shadow-sm">
+          <label class="d-block pms-text-xs fw-bold pms-text-slate-700">Corporate Discount Type <span class="pms-text-rose-500">*</span></label>
+          <div class="d-flex align-items-center gap-4">
+            <label class="d-inline-flex align-items-center gap-2 pms-text-xs fw-bold pms-text-slate-700 pms-cursor-pointer">
+              <input type="radio" name="form_discount_type" id="radio-discount-percentage" value="percentage" checked onchange="handleDiscountTypeChange('percentage')" class="pms-w-4 pms-h-4 pms-text-indigo-600 pms-focus-ring-indigo-500 pms-border-slate-300 pms-cursor-pointer">
+              <span class="d-flex align-items-center pms-gap-1-5"><i class="fa-solid fa-percent pms-text-indigo-600 pms-text-11px"></i> Percentage (%)</span>
             </label>
-            <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
-              <input type="radio" name="form_discount_type" id="radio-discount-amount" value="amount" onchange="handleDiscountTypeChange('amount')" class="w-4 h-4 text-emerald-600 focus:ring-emerald-500 border-slate-300 cursor-pointer">
-              <span class="flex items-center gap-1.5"><i class="fa-solid fa-indian-rupee-sign text-emerald-600 text-[11px]"></i> Solid Amount (₹)</span>
+            <label class="d-inline-flex align-items-center gap-2 pms-text-xs fw-bold pms-text-slate-700 pms-cursor-pointer">
+              <input type="radio" name="form_discount_type" id="radio-discount-amount" value="amount" onchange="handleDiscountTypeChange('amount')" class="pms-w-4 pms-h-4 pms-text-emerald-600 pms-focus-ring-emerald-500 pms-border-slate-300 pms-cursor-pointer">
+              <span class="d-flex align-items-center pms-gap-1-5"><i class="fa-solid fa-indian-rupee-sign pms-text-emerald-600 pms-text-11px"></i> Solid Amount (₹)</span>
             </label>
           </div>
 
           <!-- Dynamic Input: Percentage -->
-          <div id="container-discount-percentage" class="space-y-1">
-            <label class="block text-[11px] font-semibold text-slate-500">Discount Percentage (%)</label>
-            <div class="relative">
-              <input type="number" id="form-discount-percentage" class="w-full h-9.5 pr-8 pl-3.5 rounded-xl border border-slate-200 bg-white text-xs font-bold font-mono text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all" placeholder="e.g. 10.00" min="0" max="100" step="any">
-              <span class="absolute right-3.5 top-1/2 -translate-y-1/2 font-bold text-slate-400 text-xs">%</span>
+          <div id="container-discount-percentage" class="pms-space-y-1">
+            <label class="d-block pms-text-11px fw-semibold pms-text-slate-500">Discount Percentage (%)</label>
+            <div class="position-relative">
+              <input type="number" id="form-discount-percentage" class="w-100 pms-h-9-5 pms-pr-8 pms-pl-3-5 rounded-3 border pms-border-slate-200 bg-white pms-text-xs fw-bold font-monospace pms-text-slate-800 pms-placeholder-slate-400 pms-focus-outline-none pms-focus-ring-2 pms-focus-ring-indigo-500-20 pms-focus-border-indigo-500 pms-transition-all" placeholder="e.g. 10.00" min="0" max="100" step="any">
+              <span class="position-absolute pms-right-3-5 pms-top-1-2 pms-neg-translate-y-1-2 fw-bold pms-text-slate-400 pms-text-xs">%</span>
             </div>
-            <p class="text-[11px] text-slate-400">Specify applicable percentage discount (0 to 100%).</p>
+            <p class="pms-text-11px pms-text-slate-400">Specify applicable percentage discount (0 to 100%).</p>
           </div>
 
           <!-- Dynamic Input: Solid Amount -->
-          <div id="container-discount-amount" class="space-y-1 hidden">
-            <label class="block text-[11px] font-semibold text-slate-500">Solid Discount Amount (₹)</label>
-            <div class="relative">
-              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-emerald-600 text-xs">₹</span>
-              <input type="number" id="form-discount-amount" class="w-full h-9.5 pl-8 pr-3.5 rounded-xl border border-slate-200 bg-white text-xs font-bold font-mono text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all" placeholder="e.g. 500.00" min="0" step="any">
+          <div id="container-discount-amount" class="pms-space-y-1 d-none">
+            <label class="d-block pms-text-11px fw-semibold pms-text-slate-500">Solid Discount Amount (₹)</label>
+            <div class="position-relative">
+              <span class="position-absolute pms-left-3-5 pms-top-1-2 pms-neg-translate-y-1-2 fw-bold pms-text-emerald-600 pms-text-xs">₹</span>
+              <input type="number" id="form-discount-amount" class="w-100 pms-h-9-5 pms-pl-8 pms-pr-3-5 rounded-3 border pms-border-slate-200 bg-white pms-text-xs fw-bold font-monospace pms-text-slate-800 pms-placeholder-slate-400 pms-focus-outline-none pms-focus-ring-2 pms-focus-ring-indigo-500-20 pms-focus-border-indigo-500 pms-transition-all" placeholder="e.g. 500.00" min="0" step="any">
             </div>
-            <p class="text-[11px] text-slate-400">Specify flat solid amount deduction per reservation in INR.</p>
+            <p class="pms-text-11px pms-text-slate-400">Specify flat solid amount deduction per reservation in INR.</p>
           </div>
         </div>
 
         <!-- Meal Plan Discounts Configuration -->
-        <div class="bg-white border border-slate-200 rounded-xl p-4 space-y-3 shadow-xs">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="bg-white border pms-border-slate-200 rounded-3 p-3 pms-space-y-3 shadow-sm">
+          <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2">
             <div>
-              <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700">
-                <i class="fa-solid fa-utensils text-amber-500 text-xs"></i>
+              <label class="d-flex align-items-center pms-gap-1-5 pms-text-xs fw-bold pms-text-slate-700">
+                <i class="fa-solid fa-utensils pms-text-amber-500 pms-text-xs"></i>
                 <span>Meal Plan Discounts</span>
               </label>
-              <p class="text-[11px] text-slate-400">Configure specific corporate meal plan discounts.</p>
+              <p class="pms-text-11px pms-text-slate-400">Configure specific corporate meal plan discounts.</p>
             </div>
-            <button type="button" class="h-8 px-3 rounded-lg border border-indigo-200 bg-indigo-50/50 hover:bg-indigo-50 text-indigo-700 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer self-start sm:self-auto" onclick="addMealDiscountRow()">
-              <i class="fa-solid fa-plus text-[10px]"></i> Add Meal Discount
+            <button type="button" class="pms-h-8 pms-px-3 rounded-2 border pms-border-indigo-200 pms-bg-indigo-50-50 pms-hover-bg-indigo-50 pms-text-indigo-700 pms-text-xs fw-bold pms-transition-all d-flex align-items-center pms-gap-1-5 pms-cursor-pointer align-self-start align-self-sm-auto" onclick="addMealDiscountRow()">
+              <i class="fa-solid fa-plus pms-text-10px"></i> Add Meal Discount
             </button>
           </div>
 
-          <div id="meal-discounts-container" class="space-y-2">
+          <div id="meal-discounts-container" class="pms-space-y-2">
             <!-- Dynamic rows will be rendered here -->
           </div>
         </div>
 
         <!-- Restaurant Food Discount Configuration -->
-        <div class="bg-white border border-slate-200 rounded-xl p-4 space-y-3 shadow-xs">
+        <div class="bg-white border pms-border-slate-200 rounded-3 p-3 pms-space-y-3 shadow-sm">
           <div>
-            <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700">
-              <i class="fa-solid fa-utensils text-rose-500 text-xs"></i>
+            <label class="d-flex align-items-center pms-gap-1-5 pms-text-xs fw-bold pms-text-slate-700">
+              <i class="fa-solid fa-utensils pms-text-rose-500 pms-text-xs"></i>
               <span>Restaurant Food Discount</span>
             </label>
-            <p class="text-[11px] text-slate-400">Default food discount applied on POS dining & room service orders for this corporate account.</p>
+            <p class="pms-text-11px pms-text-slate-400">Default food discount applied on POS dining & room service orders for this corporate account.</p>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="bs-grid pms-grid-cols-1 pms-sm-grid-cols-2 pms-gap-3">
             <div>
-              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Discount Type (food_discount)</label>
-              <select id="form-food-discount" class="admin-form-input h-9.5 px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 w-full focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 cursor-pointer" onchange="updateFoodDiscountSuffix()">
+              <label class="d-block pms-text-11px fw-semibold pms-text-slate-500 mb-1">Discount Type (food_discount)</label>
+              <select id="form-food-discount" class="admin-form-input pms-h-9-5 pms-px-3 rounded-3 border pms-border-slate-200 bg-white pms-text-xs fw-bold pms-text-slate-700 w-100 pms-focus-outline-none pms-focus-ring-2 pms-focus-ring-indigo-500-20 pms-focus-border-indigo-500 pms-cursor-pointer" onchange="updateFoodDiscountSuffix()">
                 <option value="percentage">Percentage (%)</option>
                 <option value="amount">Solid Amount (₹)</option>
               </select>
             </div>
             <div>
-              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Discount Value (food_value)</label>
-              <div class="relative">
-                <input type="number" id="form-food-value" class="admin-form-input h-9.5 pr-8 pl-3.5 rounded-xl border border-slate-200 bg-white text-xs font-bold font-mono text-slate-800 w-full focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" placeholder="e.g. 10.00" min="0" step="any">
-                <span id="food-val-suffix" class="absolute right-3.5 top-1/2 -translate-y-1/2 font-bold text-slate-400 text-xs">%</span>
+              <label class="d-block pms-text-11px fw-semibold pms-text-slate-500 mb-1">Discount Value (food_value)</label>
+              <div class="position-relative">
+                <input type="number" id="form-food-value" class="admin-form-input pms-h-9-5 pms-pr-8 pms-pl-3-5 rounded-3 border pms-border-slate-200 bg-white pms-text-xs fw-bold font-monospace pms-text-slate-800 w-100 pms-focus-outline-none pms-focus-ring-2 pms-focus-ring-indigo-500-20 pms-focus-border-indigo-500" placeholder="e.g. 10.00" min="0" step="any">
+                <span id="food-val-suffix" class="position-absolute pms-right-3-5 pms-top-1-2 pms-neg-translate-y-1-2 fw-bold pms-text-slate-400 pms-text-xs">%</span>
               </div>
             </div>
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">Status <span class="text-rose-500">*</span></label>
-          <select id="form-status" class="w-full h-9.5 px-3.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all cursor-pointer" required>
+          <label class="d-block pms-text-xs fw-bold pms-text-slate-700 pms-mb-1-5">Status <span class="pms-text-rose-500">*</span></label>
+          <select id="form-status" class="w-100 pms-h-9-5 pms-px-3-5 rounded-3 border pms-border-slate-200 bg-white pms-text-xs fw-semibold pms-text-slate-800 pms-focus-outline-none pms-focus-ring-2 pms-focus-ring-indigo-500-20 pms-focus-border-indigo-500 pms-transition-all pms-cursor-pointer" required>
             <option value="Active">Active</option>
             <option value="Inactive">Inactive</option>
           </select>
         </div>
       </div>
-      <div class="px-6 py-3.5 bg-white border-t border-slate-100 flex justify-end items-center gap-2.5">
-        <button type="button" class="h-9.5 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition-all cursor-pointer" onclick="closeModal('crud-modal')">Cancel</button>
-        <button type="submit" class="h-9.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs shadow-indigo-200 transition-all flex items-center gap-2 cursor-pointer" id="btn-save">
-          <i class="fa-solid fa-floppy-disk text-xs"></i> Save Company
+      <div class="px-4 pms-py-3-5 bg-white border-top pms-border-slate-100 d-flex justify-content-end align-items-center pms-gap-2-5">
+        <button type="button" class="pms-h-9-5 px-3 rounded-3 border pms-border-slate-200 bg-white pms-hover-bg-slate-50 pms-text-slate-700 pms-text-xs fw-bold pms-transition-all pms-cursor-pointer" onclick="closeModal('crud-modal')">Cancel</button>
+        <button type="submit" class="pms-h-9-5 px-3 rounded-3 pms-bg-indigo-600 pms-hover-bg-indigo-700 text-white pms-text-xs fw-bold shadow-sm pms-shadow-indigo-200 pms-transition-all d-flex align-items-center gap-2 pms-cursor-pointer" id="btn-save">
+          <i class="fa-solid fa-floppy-disk pms-text-xs"></i> Save Company
         </button>
       </div>
     </form>
@@ -395,11 +395,11 @@
     const pctWrap = document.getElementById('container-discount-percentage');
     const amtWrap = document.getElementById('container-discount-amount');
     if (type === 'amount') {
-      pctWrap.classList.add('hidden');
-      amtWrap.classList.remove('hidden');
+      pctWrap.classList.add('d-none');
+      amtWrap.classList.remove('d-none');
     } else {
-      pctWrap.classList.remove('hidden');
-      amtWrap.classList.add('hidden');
+      pctWrap.classList.remove('d-none');
+      amtWrap.classList.add('d-none');
     }
   }
 
@@ -410,7 +410,7 @@
     const container = document.getElementById('meal-discounts-container');
 
     const row = document.createElement('div');
-    row.className = 'meal-discount-row flex items-center gap-2 p-2 bg-slate-50 border border-slate-200/80 rounded-xl';
+    row.className = 'meal-discount-row d-flex align-items-center gap-2 p-2 pms-bg-slate-50 border pms-border-slate-200-80 rounded-3';
     row.id = `meal-row-${rowId}`;
 
     let planOptions = '<option value="">Select Meal Plan...</option>';
@@ -424,24 +424,24 @@
     const valStr = (discountValue !== '' && discountValue !== null && discountValue !== undefined) ? discountValue : '';
 
     row.innerHTML = `
-      <div class="flex-1 min-w-[140px]">
-        <select class="admin-form-input meal-plan-select h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-800 w-full focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+      <div class="pms-flex-1 pms-min-w-140px">
+        <select class="admin-form-input meal-plan-select pms-h-9 pms-px-3 rounded-2 border pms-border-slate-200 bg-white pms-text-xs fw-semibold pms-text-slate-800 w-100 pms-focus-outline-none pms-focus-ring-2 pms-focus-ring-indigo-500-20 pms-focus-border-indigo-500">
           ${planOptions}
         </select>
       </div>
-      <div class="w-36">
-        <select class="admin-form-input meal-discount-type h-9 px-2.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-700 w-full focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" onchange="updateMealDiscountRowType(this)">
+      <div class="pms-w-36">
+        <select class="admin-form-input meal-discount-type pms-h-9 pms-px-2-5 rounded-2 border pms-border-slate-200 bg-white pms-text-xs fw-bold pms-text-slate-700 w-100 pms-focus-outline-none pms-focus-ring-2 pms-focus-ring-indigo-500-20 pms-focus-border-indigo-500" onchange="updateMealDiscountRowType(this)">
           <option value="percentage" ${!isAmount ? 'selected' : ''}>Percentage (%)</option>
           <option value="amount" ${isAmount ? 'selected' : ''}>Amount (₹)</option>
         </select>
       </div>
-      <div class="w-28 relative">
-        <input type="number" class="admin-form-input meal-discount-val h-9 pr-6 pl-2.5 rounded-lg border border-slate-200 bg-white text-xs font-bold font-mono text-slate-800 w-full focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" placeholder="${!isAmount ? '10' : '100'}" value="${valStr}" min="0" ${!isAmount ? 'max="100"' : ''} step="any">
-        <span class="meal-val-suffix absolute right-2.5 top-1/2 -translate-y-1/2 font-bold text-slate-400 text-xs">${!isAmount ? '%' : '₹'}</span>
+      <div class="pms-w-28 position-relative">
+        <input type="number" class="admin-form-input meal-discount-val pms-h-9 pe-4 pms-pl-2-5 rounded-2 border pms-border-slate-200 bg-white pms-text-xs fw-bold font-monospace pms-text-slate-800 w-100 pms-focus-outline-none pms-focus-ring-2 pms-focus-ring-indigo-500-20 pms-focus-border-indigo-500" placeholder="${!isAmount ? '10' : '100'}" value="${valStr}" min="0" ${!isAmount ? 'max="100"' : ''} step="any">
+        <span class="meal-val-suffix position-absolute pms-right-2-5 pms-top-1-2 pms-neg-translate-y-1-2 fw-bold pms-text-slate-400 pms-text-xs">${!isAmount ? '%' : '₹'}</span>
       </div>
       <div>
-        <button type="button" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-all cursor-pointer" onclick="removeMealDiscountRow('${rowId}')" title="Remove or Clear Meal Discount">
-          <i class="fa-solid fa-xmark text-sm"></i>
+        <button type="button" class="pms-w-8 pms-h-8 rounded-2 d-flex align-items-center justify-content-center pms-text-slate-400 pms-hover-text-rose-600 pms-hover-bg-rose-50 pms-transition-all pms-cursor-pointer" onclick="removeMealDiscountRow('${rowId}')" title="Remove or Clear Meal Discount">
+          <i class="fa-solid fa-xmark pms-text-sm"></i>
         </button>
       </div>
     `;
@@ -808,11 +808,11 @@
     if (countEl) countEl.textContent = selectedIds.size;
     if (btn) {
       if (selectedIds.size > 0) {
-        btn.classList.remove('hidden');
-        btn.classList.add('inline-flex');
+        btn.classList.remove('d-none');
+        btn.classList.add('d-inline-flex');
       } else {
-        btn.classList.add('hidden');
-        btn.classList.remove('inline-flex');
+        btn.classList.add('d-none');
+        btn.classList.remove('d-inline-flex');
       }
     }
 
@@ -905,95 +905,95 @@
 
     const tbody = document.getElementById('table-body');
     if (!pageItems.length) {
-      tbody.innerHTML = `<tr><td colspan="10" class="px-6 py-12 text-center text-slate-400"><i class="fa-solid fa-inbox text-3xl mb-2 text-slate-300 block"></i>No matching companies found.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="10" class="px-4 py-5 text-center pms-text-slate-400"><i class="fa-solid fa-inbox pms-text-3xl mb-2 pms-text-slate-300 d-block"></i>No matching companies found.</td></tr>`;
       updateBulkActionUI();
     } else {
       let html = '';
       pageItems.forEach((item, idx) => {
         const rowNumber = startIdx + idx + 1;
         const dVal = parseFloat(item.discount_value) || 0;
-        let discountHtml = '<span class="text-slate-400 text-[11px]">0% (None)</span>';
+        let discountHtml = '<span class="pms-text-slate-400 pms-text-11px">0% (None)</span>';
         if (dVal > 0) {
           if (item.discount_type === 'amount') {
-            discountHtml = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200/60 font-mono text-[11px] font-bold"><i class="fa-solid fa-indian-rupee-sign text-[9px]"></i> ${dVal.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>`;
+            discountHtml = `<span class="d-inline-flex align-items-center gap-1 px-2 pms-py-0-5 rounded-1 pms-bg-emerald-50 pms-text-emerald-700 border pms-border-emerald-200-60 font-monospace pms-text-11px fw-bold"><i class="fa-solid fa-indian-rupee-sign pms-text-9px"></i> ${dVal.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>`;
           } else {
-            discountHtml = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 border border-purple-200/60 font-mono text-[11px] font-bold"><i class="fa-solid fa-percent text-[9px]"></i> ${dVal}%</span>`;
+            discountHtml = `<span class="d-inline-flex align-items-center gap-1 px-2 pms-py-0-5 rounded-1 pms-bg-purple-50 pms-text-purple-700 border pms-border-purple-200-60 font-monospace pms-text-11px fw-bold"><i class="fa-solid fa-percent pms-text-9px"></i> ${dVal}%</span>`;
           }
         }
 
         // Meal Discounts HTML
-        let mealDiscountsHtml = '<span class="text-slate-400 text-[11px]">-</span>';
+        let mealDiscountsHtml = '<span class="pms-text-slate-400 pms-text-11px">-</span>';
         if (Array.isArray(item.meal_discounts) && item.meal_discounts.length > 0) {
-          mealDiscountsHtml = '<div class="flex flex-col gap-1">' +
+          mealDiscountsHtml = '<div class="d-flex flex-column gap-1">' +
             item.meal_discounts.map(md => {
               const mPlan = (availableMealPlans || []).find(p => Number(p.id) === Number(md.meal_plan_id));
               const pName = mPlan ? escapeHtml(mPlan.plan_name) : `Plan #${md.meal_plan_id}`;
               const mVal = parseFloat(md.discount_value) || 0;
               const badge = md.discount_type === 'amount' 
-                ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200/60 font-mono text-[10px] font-bold">₹ ${mVal.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>`
-                : `<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-purple-50 text-purple-700 border border-purple-200/60 font-mono text-[10px] font-bold">${mVal}%</span>`;
-              return `<div class="inline-flex items-center gap-1.5 text-[11px]"><span class="font-bold text-slate-600">${pName}:</span> ${badge}</div>`;
+                ? `<span class="d-inline-flex align-items-center pms-px-1-5 pms-py-0-5 rounded-1 pms-bg-emerald-50 pms-text-emerald-700 border pms-border-emerald-200-60 font-monospace pms-text-10px fw-bold">₹ ${mVal.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>`
+                : `<span class="d-inline-flex align-items-center pms-px-1-5 pms-py-0-5 rounded-1 pms-bg-purple-50 pms-text-purple-700 border pms-border-purple-200-60 font-monospace pms-text-10px fw-bold">${mVal}%</span>`;
+              return `<div class="d-inline-flex align-items-center pms-gap-1-5 pms-text-11px"><span class="fw-bold pms-text-slate-600">${pName}:</span> ${badge}</div>`;
             }).join('') +
           '</div>';
         }
 
         // Food Discount HTML
         const fVal = parseFloat(item.food_value) || 0;
-        let foodDiscountHtml = '<span class="text-slate-400 text-[11px]">0% (None)</span>';
+        let foodDiscountHtml = '<span class="pms-text-slate-400 pms-text-11px">0% (None)</span>';
         if (fVal > 0) {
           if (item.food_discount === 'amount') {
-            foodDiscountHtml = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200/60 font-mono text-[11px] font-bold"><i class="fa-solid fa-utensils text-[9px]"></i> ₹ ${fVal.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>`;
+            foodDiscountHtml = `<span class="d-inline-flex align-items-center gap-1 px-2 pms-py-0-5 rounded-1 pms-bg-rose-50 pms-text-rose-700 border pms-border-rose-200-60 font-monospace pms-text-11px fw-bold"><i class="fa-solid fa-utensils pms-text-9px"></i> ₹ ${fVal.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>`;
           } else {
-            foodDiscountHtml = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200/60 font-mono text-[11px] font-bold"><i class="fa-solid fa-utensils text-[9px]"></i> ${fVal}%</span>`;
+            foodDiscountHtml = `<span class="d-inline-flex align-items-center gap-1 px-2 pms-py-0-5 rounded-1 pms-bg-rose-50 pms-text-rose-700 border pms-border-rose-200-60 font-monospace pms-text-11px fw-bold"><i class="fa-solid fa-utensils pms-text-9px"></i> ${fVal}%</span>`;
           }
         }
 
         const statusBadge = item.status === 'Active'
-          ? '<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/60"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Active</span>'
-          : '<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200/60"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Inactive</span>';
+          ? '<span class="d-inline-flex align-items-center pms-gap-1-5 pms-px-2-5 pms-py-0-5 rounded-pill pms-text-11px fw-bold pms-bg-emerald-50 pms-text-emerald-700 border pms-border-emerald-200-60"><span class="pms-w-1-5 pms-h-1-5 rounded-pill pms-bg-emerald-500"></span> Active</span>'
+          : '<span class="d-inline-flex align-items-center pms-gap-1-5 pms-px-2-5 pms-py-0-5 rounded-pill pms-text-11px fw-bold pms-bg-amber-50 pms-text-amber-700 border pms-border-amber-200-60"><span class="pms-w-1-5 pms-h-1-5 rounded-pill pms-bg-amber-500"></span> Inactive</span>';
 
         html += `
-          <tr class="hover:bg-slate-50/70 transition-colors" data-id="${item.id}">
-            <td class="px-4 py-3 text-center">
-              <input type="checkbox" class="row-select-check cursor-pointer w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300" value="${item.id}" ${selectedIds.has(String(item.id)) ? 'checked' : ''} onchange="handleRowSelect(this, '${item.id}')">
+          <tr class="pms-hover-bg-slate-50-70 pms-transition-colors" data-id="${item.id}">
+            <td class="px-3 pms-py-3 text-center">
+              <input type="checkbox" class="row-select-check pms-cursor-pointer pms-w-4 pms-h-4 rounded-1 pms-text-indigo-600 pms-focus-ring-indigo-500 pms-border-slate-300" value="${item.id}" ${selectedIds.has(String(item.id)) ? 'checked' : ''} onchange="handleRowSelect(this, '${item.id}')">
             </td>
-            <td class="px-3 py-3 font-mono font-bold text-slate-400 text-[11px]">${rowNumber}</td>
-            <td class="px-4 py-3 font-bold text-slate-800">
-              <div class="flex items-center gap-2.5">
-                <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
-                  <i class="fa-solid fa-building text-xs"></i>
+            <td class="pms-px-3 pms-py-3 font-monospace fw-bold pms-text-slate-400 pms-text-11px">${rowNumber}</td>
+            <td class="px-3 pms-py-3 fw-bold pms-text-slate-800">
+              <div class="d-flex align-items-center pms-gap-2-5">
+                <span class="pms-w-7 pms-h-7 rounded-2 pms-bg-indigo-50 pms-text-indigo-600 d-flex align-items-center justify-content-center flex-shrink-0">
+                  <i class="fa-solid fa-building pms-text-xs"></i>
                 </span>
-                <span class="font-bold text-slate-800">${escapeHtml(item.name)}</span>
+                <span class="fw-bold pms-text-slate-800">${escapeHtml(item.name)}</span>
               </div>
             </td>
-            <td class="px-4 py-3">
-              ${item.gstin ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 border border-sky-200/60 font-mono text-[11px] font-bold">${escapeHtml(item.gstin)}</span>` : '<span class="text-slate-400 text-[11px]">-</span>'}
+            <td class="px-3 pms-py-3">
+              ${item.gstin ? `<span class="d-inline-flex align-items-center px-2 pms-py-0-5 rounded-1 pms-bg-sky-50 pms-text-sky-700 border pms-border-sky-200-60 font-monospace pms-text-11px fw-bold">${escapeHtml(item.gstin)}</span>` : '<span class="pms-text-slate-400 pms-text-11px">-</span>'}
             </td>
-            <td class="px-4 py-3 font-semibold text-slate-600 text-xs">
-              ${item.phone ? `<span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-phone text-[10px] text-slate-400"></i> ${escapeHtml(item.phone)}</span>` : '<span class="text-slate-400">-</span>'}
+            <td class="px-3 pms-py-3 fw-semibold pms-text-slate-600 pms-text-xs">
+              ${item.phone ? `<span class="d-inline-flex align-items-center pms-gap-1-5"><i class="fa-solid fa-phone pms-text-10px pms-text-slate-400"></i> ${escapeHtml(item.phone)}</span>` : '<span class="pms-text-slate-400">-</span>'}
             </td>
-            <td class="px-4 py-3 text-slate-500 max-w-[200px] truncate" title="${escapeHtml(item.address || '')}">
+            <td class="px-3 pms-py-3 pms-text-slate-500 pms-max-w-200px text-truncate" title="${escapeHtml(item.address || '')}">
               ${escapeHtml(item.address || '-')}
             </td>
-            <td class="px-4 py-3">
+            <td class="px-3 pms-py-3">
               ${discountHtml}
             </td>
-            <td class="px-4 py-3">
+            <td class="px-3 pms-py-3">
               ${mealDiscountsHtml}
             </td>
-            <td class="px-4 py-3">
+            <td class="px-3 pms-py-3">
               ${foodDiscountHtml}
             </td>
-            <td class="px-4 py-3">
+            <td class="px-3 pms-py-3">
               ${statusBadge}
             </td>
-            <td class="px-4 py-3 text-right">
-              <div class="inline-flex items-center gap-1 justify-end">
-                <button type="button" class="w-7 h-7 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 border border-slate-200 transition-all flex items-center justify-center cursor-pointer" onclick="openEditModal(${item.id})" title="Edit Record">
-                  <i class="fa-solid fa-pen text-xs"></i>
+            <td class="px-3 pms-py-3 text-end">
+              <div class="d-inline-flex align-items-center gap-1 justify-content-end">
+                <button type="button" class="pms-w-7 pms-h-7 rounded-2 pms-text-slate-500 pms-hover-text-indigo-600 pms-hover-bg-indigo-50 border pms-border-slate-200 pms-transition-all d-flex align-items-center justify-content-center pms-cursor-pointer" onclick="openEditModal(${item.id})" title="Edit Record">
+                  <i class="fa-solid fa-pen pms-text-xs"></i>
                 </button>
-                <button type="button" class="w-7 h-7 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 border border-slate-200 transition-all flex items-center justify-center cursor-pointer" onclick="deleteItem(${item.id})" title="Delete Record">
-                  <i class="fa-solid fa-trash text-xs"></i>
+                <button type="button" class="pms-w-7 pms-h-7 rounded-2 pms-text-slate-500 pms-hover-text-rose-600 pms-hover-bg-rose-50 border pms-border-slate-200 pms-transition-all d-flex align-items-center justify-content-center pms-cursor-pointer" onclick="deleteItem(${item.id})" title="Delete Record">
+                  <i class="fa-solid fa-trash pms-text-xs"></i>
                 </button>
               </div>
             </td>
@@ -1008,7 +1008,7 @@
     if (totalCount === 0) {
       infoEl.textContent = 'Showing 0 to 0 of 0 records';
     } else {
-      infoEl.innerHTML = `Showing <strong class="text-slate-800">${startIdx + 1}</strong> to <strong class="text-slate-800">${endIdx}</strong> of <strong class="text-slate-800">${totalCount}</strong> records${totalCount !== tableRecords.length ? ' (filtered from ' + tableRecords.length + ' total)' : ''}`;
+      infoEl.innerHTML = `Showing <strong class="pms-text-slate-800">${startIdx + 1}</strong> to <strong class="pms-text-slate-800">${endIdx}</strong> of <strong class="pms-text-slate-800">${totalCount}</strong> records${totalCount !== tableRecords.length ? ' (filtered from ' + tableRecords.length + ' total)' : ''}`;
     }
 
     renderPaginationNav(totalPages);
@@ -1020,15 +1020,15 @@
 
     if (totalPages <= 1) {
       nav.innerHTML = `
-        <button class="w-8 h-8 rounded-lg border border-slate-200 bg-white text-slate-300 text-xs flex items-center justify-center cursor-not-allowed" disabled><i class="fa-solid fa-chevron-left text-[10px]"></i></button>
-        <button class="w-8 h-8 rounded-lg bg-indigo-600 text-white text-xs font-bold flex items-center justify-center shadow-xs">1</button>
-        <button class="w-8 h-8 rounded-lg border border-slate-200 bg-white text-slate-300 text-xs flex items-center justify-center cursor-not-allowed" disabled><i class="fa-solid fa-chevron-right text-[10px]"></i></button>
+        <button class="pms-w-8 pms-h-8 rounded-2 border pms-border-slate-200 bg-white pms-text-slate-300 pms-text-xs d-flex align-items-center justify-content-center pms-cursor-not-allowed" disabled><i class="fa-solid fa-chevron-left pms-text-10px"></i></button>
+        <button class="pms-w-8 pms-h-8 rounded-2 pms-bg-indigo-600 text-white pms-text-xs fw-bold d-flex align-items-center justify-content-center shadow-sm">1</button>
+        <button class="pms-w-8 pms-h-8 rounded-2 border pms-border-slate-200 bg-white pms-text-slate-300 pms-text-xs d-flex align-items-center justify-content-center pms-cursor-not-allowed" disabled><i class="fa-solid fa-chevron-right pms-text-10px"></i></button>
       `;
       return;
     }
 
     let html = '';
-    html += `<button class="w-8 h-8 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 text-xs flex items-center justify-center transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer" onclick="goToPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''} title="Previous Page"><i class="fa-solid fa-chevron-left text-[10px]"></i></button>`;
+    html += `<button class="pms-w-8 pms-h-8 rounded-2 border pms-border-slate-200 bg-white pms-text-slate-600 pms-hover-bg-slate-50 pms-text-xs d-flex align-items-center justify-content-center pms-transition-all pms-disabled-opacity-40 pms-disabled-cursor-not-allowed pms-cursor-pointer" onclick="goToPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''} title="Previous Page"><i class="fa-solid fa-chevron-left pms-text-10px"></i></button>`;
 
     const delta = 1;
     const range = [];
@@ -1055,14 +1055,14 @@
 
     rangeWithDots.forEach(page => {
       if (page === '...') {
-        html += `<span class="w-8 h-8 text-slate-400 text-xs flex items-center justify-center font-bold">...</span>`;
+        html += `<span class="pms-w-8 pms-h-8 pms-text-slate-400 pms-text-xs d-flex align-items-center justify-content-center fw-bold">...</span>`;
       } else {
         const isActive = page === currentPage;
-        html += `<button class="w-8 h-8 rounded-lg text-xs font-bold flex items-center justify-center transition-all cursor-pointer ${isActive ? 'bg-indigo-600 text-white shadow-xs' : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}" onclick="goToPage(${page})">${page}</button>`;
+        html += `<button class="pms-w-8 pms-h-8 rounded-2 pms-text-xs fw-bold d-flex align-items-center justify-content-center pms-transition-all pms-cursor-pointer ${isActive ? 'pms-bg-indigo-600 text-white shadow-sm' : 'border pms-border-slate-200 bg-white pms-text-slate-700 pms-hover-bg-slate-50'}" onclick="goToPage(${page})">${page}</button>`;
       }
     });
 
-    html += `<button class="w-8 h-8 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 text-xs flex items-center justify-center transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer" onclick="goToPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''} title="Next Page"><i class="fa-solid fa-chevron-right text-[10px]"></i></button>`;
+    html += `<button class="pms-w-8 pms-h-8 rounded-2 border pms-border-slate-200 bg-white pms-text-slate-600 pms-hover-bg-slate-50 pms-text-xs d-flex align-items-center justify-content-center pms-transition-all pms-disabled-opacity-40 pms-disabled-cursor-not-allowed pms-cursor-pointer" onclick="goToPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''} title="Next Page"><i class="fa-solid fa-chevron-right pms-text-10px"></i></button>`;
 
     nav.innerHTML = html;
   }

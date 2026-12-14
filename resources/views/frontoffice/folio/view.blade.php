@@ -22,77 +22,77 @@
   $gstAmt = (float)($folio['gst_amount'] ?? 0);
 @endphp
 
-<main class="flex-1 w-full p-3 sm:p-4 lg:p-5 flex flex-col gap-4 pms-main-viewport">
-  <div class="w-full flex flex-col gap-4 pms-page-container">
+<main class="pms-flex-1 w-100 pms-p-3 pms-sm-p-4 pms-lg-p-5 d-flex flex-column gap-3 pms-main-viewport">
+  <div class="w-100 d-flex flex-column gap-3 pms-page-container">
 
     <!-- Top Header -->
     @php
       $backUrl = request('back') === 'checkout' ? route('frontoffice.checkout') : route('frontoffice.folio');
       $backLabel = request('back') === 'checkout' ? 'Back to Checkout' : 'Back to Settlements';
     @endphp
-    <div class="bg-white border border-slate-200 rounded-xl p-4 flex flex-col gap-3">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div class="flex items-center gap-3 flex-1 min-w-0">
-          <a href="{{ $backUrl }}" class="w-9 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition-colors shrink-0" title="{{ $backLabel }}">
-            <i class="fa-solid fa-arrow-left text-xs"></i>
+    <div class="bg-white border pms-border-slate-200 rounded-3 p-3 d-flex flex-column pms-gap-3">
+      <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between pms-gap-3">
+        <div class="d-flex align-items-center pms-gap-3 pms-flex-1 pms-min-w-0">
+          <a href="{{ $backUrl }}" class="pms-w-9 pms-h-9 rounded-2 pms-bg-slate-100 pms-hover-bg-slate-200 pms-text-slate-700 d-flex align-items-center justify-content-center pms-transition-colors flex-shrink-0" title="{{ $backLabel }}">
+            <i class="fa-solid fa-arrow-left pms-text-xs"></i>
           </a>
-          <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-2 flex-wrap">
-              <h1 class="text-base sm:text-lg font-bold text-slate-900 m-0">{{ $pg['name'] ?? 'Guest' }}</h1>
-              <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-mono font-semibold shrink-0">{{ $folio['reserve_id'] }}</span>
-              <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-600 text-[11px] font-mono shrink-0">{{ $folio['settle_number'] }}</span>
-              <span class="px-2 py-0.5 rounded bg-slate-800 text-white text-[11px] font-semibold uppercase shrink-0">{{ $folio['status'] }}</span>
+          <div class="pms-min-w-0 pms-flex-1">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+              <h1 class="pms-text-base pms-sm-text-lg fw-bold pms-text-slate-900 m-0">{{ $pg['name'] ?? 'Guest' }}</h1>
+              <span class="px-2 pms-py-0-5 rounded-1 pms-bg-slate-100 border pms-border-slate-200 pms-text-slate-700 pms-text-11px font-monospace fw-semibold flex-shrink-0">{{ $folio['reserve_id'] }}</span>
+              <span class="px-2 pms-py-0-5 rounded-1 pms-bg-slate-100 border pms-border-slate-200 pms-text-slate-600 pms-text-11px font-monospace flex-shrink-0">{{ $folio['settle_number'] }}</span>
+              <span class="px-2 pms-py-0-5 rounded-1 pms-bg-slate-800 text-white pms-text-11px fw-semibold text-uppercase flex-shrink-0">{{ $folio['status'] }}</span>
             </div>
-            <p class="text-xs text-slate-500 mt-0.5 m-0">
+            <p class="pms-text-xs pms-text-slate-500 pms-mt-0-5 m-0">
               {{ $folio['registration_type'] ?? 'Regular' }} &bull; Check-In: {{ $folio['checkin_date_fmt'] }} &bull; Check-Out: {{ $folio['checkout_date_fmt'] }} ({{ $folio['total_nights'] }} Night{{ $folio['total_nights'] > 1 ? 's' : '' }})
             </p>
           </div>
         </div>
 
-        <div class="flex items-center gap-1.5 flex-wrap shrink-0">
-          <button type="button" id="fv-generate-bill-btn" onclick="openFvBillGeneratorModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 border border-indigo-700 text-white text-xs font-extrabold shadow-xs transition-colors cursor-pointer" title="Generate Pre-Settlement Bill & Issue Sequential Invoice Numbers">
+        <div class="d-flex align-items-center pms-gap-1-5 flex-wrap flex-shrink-0">
+          <button type="button" id="fv-generate-bill-btn" onclick="openFvBillGeneratorModal()" class="d-inline-flex align-items-center pms-gap-1-5 pms-px-3 pms-py-1-5 rounded-2 pms-bg-indigo-600 pms-hover-bg-indigo-700 border pms-border-indigo-700 text-white pms-text-xs fw-bold shadow-sm pms-transition-colors pms-cursor-pointer" title="Generate Pre-Settlement Bill & Issue Sequential Invoice Numbers">
             <i class="fa-solid fa-file-invoice"></i>
             <span>{{ !empty($folio['generated_invoices']) ? 'Generated Invoices (' . count($folio['generated_invoices']) . ')' : 'Generate Bill' }}</span>
           </button>
 
           <!-- Print Bill Dropdown (Combined / Room / Food / Extra Services) -->
           <div id="fv-print-bill-dropdown-wrap" style="position:relative; display:inline-block;">
-            <button type="button" id="fv-print-bill-btn" onclick="toggleFvPrintBillMenu(event)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-xs font-bold shadow-2xs transition-colors cursor-pointer">
-              <i class="fa-solid fa-print text-indigo-600"></i>
+            <button type="button" id="fv-print-bill-btn" onclick="toggleFvPrintBillMenu(event)" class="d-inline-flex align-items-center pms-gap-1-5 pms-px-3 pms-py-1-5 rounded-2 bg-white pms-hover-bg-slate-50 border pms-border-slate-300 pms-text-slate-700 pms-text-xs fw-bold shadow-sm pms-transition-colors pms-cursor-pointer">
+              <i class="fa-solid fa-print pms-text-indigo-600"></i>
               <span>Print Bill</span>
-              <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
+              <i class="fa-solid fa-chevron-down pms-text-10px pms-text-slate-400"></i>
             </button>
-            <div id="fv-print-bill-menu" class="hidden" style="position:absolute; right:0; top:calc(100% + 6px); min-width:190px; background:#ffffff; border:1px solid #cbd5e1; border-radius:12px; box-shadow:0 12px 28px -6px rgba(15,23,42,0.18); padding:6px; z-index:90;">
+            <div id="fv-print-bill-menu" class="d-none" style="position:absolute; right:0; top:calc(100% + 6px); min-width:190px; background:#ffffff; border:1px solid #cbd5e1; border-radius:12px; box-shadow:0 12px 28px -6px rgba(15,23,42,0.18); padding:6px; z-index:90;">
               <button type="button" onclick="closeFvPrintBillMenu(); printViewPageBill('combined');" style="width:100%; display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:8px; border:0; background:transparent; text-align:left; font-size:12px; font-weight:700; color:#1e293b; cursor:pointer;" onmouseover="this.style.background='#eef2ff'" onmouseout="this.style.background='transparent'">
-                <i class="fa-solid fa-receipt text-indigo-600 w-4 text-center"></i>
+                <i class="fa-solid fa-receipt pms-text-indigo-600 pms-w-4 text-center"></i>
                 <span>Combined Bill</span>
               </button>
               <button type="button" onclick="closeFvPrintBillMenu(); printViewPageBill('room');" style="width:100%; display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:8px; border:0; background:transparent; text-align:left; font-size:12px; font-weight:700; color:#1e293b; cursor:pointer;" onmouseover="this.style.background='#e0f2fe'" onmouseout="this.style.background='transparent'">
-                <i class="fa-solid fa-bed text-sky-600 w-4 text-center"></i>
+                <i class="fa-solid fa-bed pms-text-sky-600 pms-w-4 text-center"></i>
                 <span>Room Bill</span>
               </button>
               <button type="button" onclick="closeFvPrintBillMenu(); printViewPageBill('food');" style="width:100%; display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:8px; border:0; background:transparent; text-align:left; font-size:12px; font-weight:700; color:#1e293b; cursor:pointer;" onmouseover="this.style.background='#fef3c7'" onmouseout="this.style.background='transparent'">
-                <i class="fa-solid fa-utensils text-amber-600 w-4 text-center"></i>
+                <i class="fa-solid fa-utensils pms-text-amber-600 pms-w-4 text-center"></i>
                 <span>Food Bill</span>
               </button>
               <button type="button" onclick="closeFvPrintBillMenu(); printViewPageBill('extra');" style="width:100%; display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:8px; border:0; background:transparent; text-align:left; font-size:12px; font-weight:700; color:#1e293b; cursor:pointer;" onmouseover="this.style.background='#ecfdf5'" onmouseout="this.style.background='transparent'">
-                <i class="fa-solid fa-bell-concierge text-emerald-600 w-4 text-center"></i>
+                <i class="fa-solid fa-bell-concierge pms-text-emerald-600 pms-w-4 text-center"></i>
                 <span>Extra Services</span>
               </button>
             </div>
           </div>
           @if(!empty($pg['id']))
-            <a href="{{ route('frontoffice.guest.edit', ['id' => $pg['id'], 'back' => url()->full()]) }}" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-xs font-semibold transition-colors">
-              <i class="fa-solid fa-user-pen text-blue-600"></i>
+            <a href="{{ route('frontoffice.guest.edit', ['id' => $pg['id'], 'back' => url()->full()]) }}" class="d-inline-flex align-items-center pms-gap-1-5 pms-px-2-5 pms-py-1-5 rounded-2 pms-bg-blue-50 pms-hover-bg-blue-100 border pms-border-blue-200 pms-text-blue-700 pms-text-xs fw-semibold pms-transition-colors">
+              <i class="fa-solid fa-user-pen pms-text-blue-600"></i>
               <span>Edit Guest</span>
             </a>
           @endif
           @if(!$isCheckedOut && ($folio['status'] ?? '') !== 'Cancelled')
-            <a href="{{ route('frontoffice.folio.swipe', $folio['id']) }}" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold transition-colors">
-              <i class="fa-solid fa-arrow-right-arrow-left text-slate-400"></i>
+            <a href="{{ route('frontoffice.folio.swipe', $folio['id']) }}" class="d-inline-flex align-items-center pms-gap-1-5 pms-px-2-5 pms-py-1-5 rounded-2 bg-white pms-hover-bg-slate-50 border pms-border-slate-200 pms-text-slate-700 pms-text-xs fw-semibold pms-transition-colors">
+              <i class="fa-solid fa-arrow-right-arrow-left pms-text-slate-400"></i>
               <span>Swipe Room</span>
             </a>
-            <a href="{{ route('frontoffice.folio.extend-stay', ['id' => $folio['id'], 'back' => request('back', 'folio')]) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition-colors">
+            <a href="{{ route('frontoffice.folio.extend-stay', ['id' => $folio['id'], 'back' => request('back', 'folio')]) }}" class="d-inline-flex align-items-center pms-gap-1-5 pms-px-3 pms-py-1-5 rounded-2 pms-bg-slate-800 pms-hover-bg-slate-900 text-white pms-text-xs fw-semibold pms-transition-colors">
               <i class="fa-solid fa-calendar-plus"></i>
               <span>Extend Stay</span>
             </a>
@@ -102,192 +102,192 @@
     </div>
 
     <!-- Main 2-Column Content -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+    <div class="bs-grid pms-grid-cols-1 pms-lg-grid-cols-12 gap-3 align-items-start">
 
       <!-- LEFT COLUMN (7 Cols): Guest, Rooms, Room Services, POS Food, History -->
-      <div class="lg:col-span-7 space-y-4">
+      <div class="pms-lg-col-span-7 pms-space-y-4">
 
         <!-- Guest Info -->
-        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs">
-          <h2 class="text-xs font-black text-slate-700 uppercase tracking-wider m-0 pb-2.5 mb-3 border-b border-slate-100 flex items-center gap-2">
-            <i class="fa-solid fa-user-tie text-indigo-600"></i> Primary Guest &amp; Stay Info
+        <div class="bg-white border pms-border-slate-200-80 rounded-4 p-3 pms-sm-p-5 shadow-sm">
+          <h2 class="pms-text-xs fw-bolder pms-text-slate-700 text-uppercase pms-tracking-wider m-0 pms-pb-2-5 pms-mb-3 border-bottom pms-border-slate-100 d-flex align-items-center gap-2">
+            <i class="fa-solid fa-user-tie pms-text-indigo-600"></i> Primary Guest &amp; Stay Info
           </h2>
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+          <div class="bs-grid pms-grid-cols-2 pms-sm-grid-cols-3 pms-gap-3 pms-text-xs">
             <div>
-              <div class="text-[10px] font-bold text-slate-400 uppercase">Mobile</div>
-              <div class="font-mono font-bold text-slate-800 mt-0.5">{{ $pg['mobile'] ?? 'N/A' }}</div>
+              <div class="pms-text-10px fw-bold pms-text-slate-400 text-uppercase">Mobile</div>
+              <div class="font-monospace fw-bold pms-text-slate-800 pms-mt-0-5">{{ $pg['mobile'] ?? 'N/A' }}</div>
             </div>
             <div>
-              <div class="text-[10px] font-bold text-slate-400 uppercase">City / Address</div>
-              <div class="font-semibold text-slate-700 mt-0.5 truncate">{{ $pg['city'] ?? ($pg['address'] ?? 'N/A') }}</div>
+              <div class="pms-text-10px fw-bold pms-text-slate-400 text-uppercase">City / Address</div>
+              <div class="fw-semibold pms-text-slate-700 pms-mt-0-5 text-truncate">{{ $pg['city'] ?? ($pg['address'] ?? 'N/A') }}</div>
             </div>
             <div>
-              <div class="text-[10px] font-bold text-slate-400 uppercase">ID Proof</div>
-              <div class="font-semibold text-slate-700 mt-0.5 truncate">{{ $pg['id_card_type'] ?? 'ID' }}: {{ $pg['id_card_number'] ?? 'N/A' }}</div>
+              <div class="pms-text-10px fw-bold pms-text-slate-400 text-uppercase">ID Proof</div>
+              <div class="fw-semibold pms-text-slate-700 pms-mt-0-5 text-truncate">{{ $pg['id_card_type'] ?? 'ID' }}: {{ $pg['id_card_number'] ?? 'N/A' }}</div>
             </div>
             <div>
-              <div class="text-[10px] font-bold text-slate-400 uppercase">Meal Plan</div>
-              <div class="font-bold text-indigo-700 mt-0.5">{{ $folio['plan_name'] ?? 'Room Only (EP)' }}</div>
+              <div class="pms-text-10px fw-bold pms-text-slate-400 text-uppercase">Meal Plan</div>
+              <div class="fw-bold pms-text-indigo-700 pms-mt-0-5">{{ $folio['plan_name'] ?? 'Room Only (EP)' }}</div>
             </div>
             <div>
-              <div class="text-[10px] font-bold text-slate-400 uppercase">Check-In</div>
-              <div class="font-mono font-bold text-emerald-700 mt-0.5">{{ $folio['checkin_date_fmt'] }} <span class="text-[10px] text-slate-400">{{ $folio['checkin_time_fmt'] }}</span></div>
+              <div class="pms-text-10px fw-bold pms-text-slate-400 text-uppercase">Check-In</div>
+              <div class="font-monospace fw-bold pms-text-emerald-700 pms-mt-0-5">{{ $folio['checkin_date_fmt'] }} <span class="pms-text-10px pms-text-slate-400">{{ $folio['checkin_time_fmt'] }}</span></div>
             </div>
             <div>
-              <div class="text-[10px] font-bold text-slate-400 uppercase">Check-Out</div>
-              <div class="font-mono font-bold text-rose-700 mt-0.5">{{ $folio['checkout_date_fmt'] }} <span class="text-[10px] text-slate-400">{{ $folio['checkout_time_fmt'] }}</span></div>
+              <div class="pms-text-10px fw-bold pms-text-slate-400 text-uppercase">Check-Out</div>
+              <div class="font-monospace fw-bold pms-text-rose-700 pms-mt-0-5">{{ $folio['checkout_date_fmt'] }} <span class="pms-text-10px pms-text-slate-400">{{ $folio['checkout_time_fmt'] }}</span></div>
             </div>
           </div>
 
           @if(!empty($folio['company']))
-            <div class="mt-3 p-2.5 rounded-xl bg-indigo-50 border border-indigo-200 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span class="font-bold text-indigo-800"><i class="fa-solid fa-building mr-1.5"></i>{{ $folio['company']['name'] }}</span>
-              <span class="font-mono font-bold text-indigo-900">GSTIN: {{ $folio['company']['gstin'] ?? 'N/A' }}</span>
+            <div class="pms-mt-3 pms-p-2-5 rounded-3 pms-bg-indigo-50 border pms-border-indigo-200 d-flex flex-wrap align-items-center justify-content-between gap-2 pms-text-xs">
+              <span class="fw-bold pms-text-indigo-800"><i class="fa-solid fa-building pms-mr-1-5"></i>{{ $folio['company']['name'] }}</span>
+              <span class="font-monospace fw-bold pms-text-indigo-900">GSTIN: {{ $folio['company']['gstin'] ?? 'N/A' }}</span>
             </div>
           @endif
         </div>
 
         <!-- Rooms & Occupants -->
-        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs">
-          <div class="flex items-center justify-between pb-2.5 mb-3 border-b border-slate-100">
-            <h2 class="text-xs font-black text-slate-700 uppercase tracking-wider m-0 flex items-center gap-2">
-              <i class="fa-solid fa-bed text-indigo-600"></i> Rooms &amp; Occupants ({{ count($rooms) }})
+        <div class="bg-white border pms-border-slate-200-80 rounded-4 p-3 pms-sm-p-5 shadow-sm">
+          <div class="d-flex align-items-center justify-content-between pms-pb-2-5 pms-mb-3 border-bottom pms-border-slate-100">
+            <h2 class="pms-text-xs fw-bolder pms-text-slate-700 text-uppercase pms-tracking-wider m-0 d-flex align-items-center gap-2">
+              <i class="fa-solid fa-bed pms-text-indigo-600"></i> Rooms &amp; Occupants ({{ count($rooms) }})
             </h2>
             @if(!$isCheckedOut && count($rooms) > 0)
-              <a href="{{ route('frontoffice.folio.swipe', $folio['id']) }}" class="text-xs font-bold text-indigo-600 hover:underline">
-                <i class="fa-solid fa-arrow-right-arrow-left mr-1"></i>Swipe Room
+              <a href="{{ route('frontoffice.folio.swipe', $folio['id']) }}" class="pms-text-xs fw-bold pms-text-indigo-600 pms-hover-underline">
+                <i class="fa-solid fa-arrow-right-arrow-left me-1"></i>Swipe Room
               </a>
             @endif
           </div>
-          <div class="space-y-2.5">
+          <div class="pms-space-y-2-5">
             @forelse($rooms as $rm)
-              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="pms-p-3 rounded-3 pms-bg-slate-50 border pms-border-slate-200-80 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2">
                 <div>
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <span class="px-2.5 py-0.5 rounded-lg bg-indigo-600 text-white font-mono font-black text-xs">R{{ $rm['room_number'] }}</span>
-                    <span class="text-xs font-extrabold text-slate-800">{{ $rm['category'] }}</span>
-                    <span class="text-[11px] text-slate-500">Floor {{ $rm['floor'] }} &bull; {{ $rm['bedding'] ?? '' }}</span>
+                  <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <span class="pms-px-2-5 pms-py-0-5 rounded-2 pms-bg-indigo-600 text-white font-monospace fw-bolder pms-text-xs">R{{ $rm['room_number'] }}</span>
+                    <span class="pms-text-xs fw-bold pms-text-slate-800">{{ $rm['category'] }}</span>
+                    <span class="pms-text-11px pms-text-slate-500">Floor {{ $rm['floor'] }} &bull; {{ $rm['bedding'] ?? '' }}</span>
                   </div>
                   @if(!empty($rm['occupants']))
-                    <div class="mt-2 flex flex-wrap gap-1.5">
+                    <div class="mt-2 d-flex flex-wrap pms-gap-1-5">
                       @foreach($rm['occupants'] as $occ)
-                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-700 text-[11px] font-semibold">
-                          <i class="fa-solid fa-user text-indigo-400 text-[9px]"></i> {{ $occ['name'] }}
+                        <span class="d-inline-flex align-items-center gap-1 px-2 pms-py-0-5 rounded-1 bg-white border pms-border-slate-200 pms-text-slate-700 pms-text-11px fw-semibold">
+                          <i class="fa-solid fa-user pms-text-indigo-400 pms-text-9px"></i> {{ $occ['name'] }}
                         </span>
                       @endforeach
                     </div>
                   @endif
                 </div>
-                <div class="text-left sm:text-right shrink-0">
-                  <div class="font-mono font-black text-xs text-slate-800">₹ {{ number_format($rm['rate'] ?? 0, 2) }}<span class="text-[10px] font-normal text-slate-500">/night</span></div>
-                  <div class="text-[10px] font-bold {{ !empty($rm['is_checked_out']) ? 'text-slate-400' : 'text-emerald-600' }}">{{ !empty($rm['is_checked_out']) ? 'Checked Out' : 'Active' }}</div>
+                <div class="text-start text-sm-end flex-shrink-0">
+                  <div class="font-monospace fw-bolder pms-text-xs pms-text-slate-800">₹ {{ number_format($rm['rate'] ?? 0, 2) }}<span class="pms-text-10px fw-normal pms-text-slate-500">/night</span></div>
+                  <div class="pms-text-10px fw-bold {{ !empty($rm['is_checked_out']) ? 'pms-text-slate-400' : 'pms-text-emerald-600' }}">{{ !empty($rm['is_checked_out']) ? 'Checked Out' : 'Active' }}</div>
                 </div>
               </div>
             @empty
-              <div class="text-xs text-slate-400 italic py-2">No rooms assigned yet.</div>
+              <div class="pms-text-xs pms-text-slate-400 fst-italic py-2">No rooms assigned yet.</div>
             @endforelse
           </div>
         </div>
 
         <!-- Room & Extra Services -->
-        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs">
-          <div class="flex items-center justify-between pb-2.5 mb-3 border-b border-slate-100">
-            <h2 class="text-xs font-black text-slate-700 uppercase tracking-wider m-0 flex items-center gap-2">
-              <i class="fa-solid fa-bell-concierge text-amber-500"></i> Room &amp; Extra Services ({{ count($extraServices) }})
+        <div class="bg-white border pms-border-slate-200-80 rounded-4 p-3 pms-sm-p-5 shadow-sm">
+          <div class="d-flex align-items-center justify-content-between pms-pb-2-5 pms-mb-3 border-bottom pms-border-slate-100">
+            <h2 class="pms-text-xs fw-bolder pms-text-slate-700 text-uppercase pms-tracking-wider m-0 d-flex align-items-center gap-2">
+              <i class="fa-solid fa-bell-concierge pms-text-amber-500"></i> Room &amp; Extra Services ({{ count($extraServices) }})
             </h2>
-            <span class="font-mono text-xs font-black text-slate-800">₹ {{ number_format($folio['total_extra_services_amount'] ?? 0, 2) }}</span>
+            <span class="font-monospace pms-text-xs fw-bolder pms-text-slate-800">₹ {{ number_format($folio['total_extra_services_amount'] ?? 0, 2) }}</span>
           </div>
-          <div class="space-y-2">
+          <div class="pms-space-y-2">
             @forelse($extraServices as $o)
-              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start justify-between gap-2 text-xs">
+              <div class="pms-p-2-5 rounded-3 pms-bg-slate-50 border pms-border-slate-200-80 d-flex align-items-start justify-content-between gap-2 pms-text-xs">
                 <div>
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="font-mono font-bold text-indigo-700">#{{ $o['order_number'] }}</span>
-                    <span class="text-[10px] text-slate-400">{{ $o['date'] }}</span>
-                    <span class="px-1.5 py-0.2 rounded text-[9px] font-bold {{ ($o['payment_status'] ?? '') === 'Charged to Room Folio' ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200' }}">{{ $o['payment_status'] }}</span>
+                  <div class="d-flex align-items-center pms-gap-1-5 flex-wrap">
+                    <span class="font-monospace fw-bold pms-text-indigo-700">#{{ $o['order_number'] }}</span>
+                    <span class="pms-text-10px pms-text-slate-400">{{ $o['date'] }}</span>
+                    <span class="pms-px-1-5 pms-py-0-2 rounded-1 pms-text-9px fw-bold {{ ($o['payment_status'] ?? '') === 'Charged to Room Folio' ? 'pms-bg-amber-50 pms-text-amber-700 border pms-border-amber-200' : 'pms-bg-emerald-50 pms-text-emerald-700 border pms-border-emerald-200' }}">{{ $o['payment_status'] }}</span>
                   </div>
-                  <div class="text-[11px] text-slate-700 font-medium mt-0.5">{{ $o['items_summary'] ?? 'Room Service' }}</div>
+                  <div class="pms-text-11px pms-text-slate-700 fw-medium pms-mt-0-5">{{ $o['items_summary'] ?? 'Room Service' }}</div>
                 </div>
-                <div class="font-mono font-black text-slate-800 shrink-0">₹ {{ number_format($o['total_amount'] ?? 0, 2) }}</div>
+                <div class="font-monospace fw-bolder pms-text-slate-800 flex-shrink-0">₹ {{ number_format($o['total_amount'] ?? 0, 2) }}</div>
               </div>
             @empty
-              <div class="text-xs text-slate-400 py-2 text-center">No extra room service charges recorded.</div>
+              <div class="pms-text-xs pms-text-slate-400 py-2 text-center">No extra room service charges recorded.</div>
             @endforelse
           </div>
         </div>
 
         <!-- POS & In-Room Dining Food Orders -->
-        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs">
-          <div class="flex items-center justify-between pb-2.5 mb-3 border-b border-slate-100">
-            <h2 class="text-xs font-black text-slate-700 uppercase tracking-wider m-0 flex items-center gap-2">
-              <i class="fa-solid fa-utensils text-emerald-600"></i> POS &amp; Dining Food Orders ({{ count($foodOrders) }})
+        <div class="bg-white border pms-border-slate-200-80 rounded-4 p-3 pms-sm-p-5 shadow-sm">
+          <div class="d-flex align-items-center justify-content-between pms-pb-2-5 pms-mb-3 border-bottom pms-border-slate-100">
+            <h2 class="pms-text-xs fw-bolder pms-text-slate-700 text-uppercase pms-tracking-wider m-0 d-flex align-items-center gap-2">
+              <i class="fa-solid fa-utensils pms-text-emerald-600"></i> POS &amp; Dining Food Orders ({{ count($foodOrders) }})
             </h2>
-            <span class="font-mono text-xs font-black text-slate-800">₹ {{ number_format($folio['total_food_amount'] ?? 0, 2) }}</span>
+            <span class="font-monospace pms-text-xs fw-bolder pms-text-slate-800">₹ {{ number_format($folio['total_food_amount'] ?? 0, 2) }}</span>
           </div>
           @if(!empty($folio['food_advance']['has_food_advance']))
-            <div class="mb-2.5 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs flex flex-wrap items-center justify-between gap-2">
-              <span class="font-bold text-emerald-800">Food Advance: <b>₹ {{ number_format($folio['food_advance']['advance_amount'] ?? 0, 2) }}</b></span>
-              <span class="font-mono text-emerald-700">Used: ₹ {{ number_format($folio['food_advance']['used_from_advance'] ?? 0, 2) }} &bull; Unused Credit: ₹ {{ number_format($folio['food_advance']['unused_advance'] ?? 0, 2) }}</span>
+            <div class="pms-mb-2-5 pms-p-2-5 rounded-3 pms-bg-emerald-50 border pms-border-emerald-200 pms-text-xs d-flex flex-wrap align-items-center justify-content-between gap-2">
+              <span class="fw-bold pms-text-emerald-800">Food Advance: <b>₹ {{ number_format($folio['food_advance']['advance_amount'] ?? 0, 2) }}</b></span>
+              <span class="font-monospace pms-text-emerald-700">Used: ₹ {{ number_format($folio['food_advance']['used_from_advance'] ?? 0, 2) }} &bull; Unused Credit: ₹ {{ number_format($folio['food_advance']['unused_advance'] ?? 0, 2) }}</span>
             </div>
           @endif
-          <div class="space-y-2">
+          <div class="pms-space-y-2">
             @forelse($foodOrders as $o)
-              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start justify-between gap-2 text-xs">
+              <div class="pms-p-2-5 rounded-3 pms-bg-slate-50 border pms-border-slate-200-80 d-flex align-items-start justify-content-between gap-2 pms-text-xs">
                 <div>
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="font-mono font-bold text-emerald-700">#{{ $o['order_number'] }}</span>
+                  <div class="d-flex align-items-center pms-gap-1-5 flex-wrap">
+                    <span class="font-monospace fw-bold pms-text-emerald-700">#{{ $o['order_number'] }}</span>
                     @if(!empty($o['table_number']))
-                      <span class="px-1.5 py-0.2 rounded bg-slate-200 text-slate-700 text-[9px] font-bold">Table {{ $o['table_number'] }}</span>
+                      <span class="pms-px-1-5 pms-py-0-2 rounded-1 pms-bg-slate-200 pms-text-slate-700 pms-text-9px fw-bold">Table {{ $o['table_number'] }}</span>
                     @endif
-                    <span class="text-[10px] text-slate-400">{{ $o['date'] }}</span>
-                    <span class="px-1.5 py-0.2 rounded text-[9px] font-bold {{ ($o['payment_status'] ?? '') === 'Charged to Room Folio' ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200' }}">{{ $o['payment_status'] }}</span>
+                    <span class="pms-text-10px pms-text-slate-400">{{ $o['date'] }}</span>
+                    <span class="pms-px-1-5 pms-py-0-2 rounded-1 pms-text-9px fw-bold {{ ($o['payment_status'] ?? '') === 'Charged to Room Folio' ? 'pms-bg-rose-50 pms-text-rose-700 border pms-border-rose-200' : 'pms-bg-emerald-50 pms-text-emerald-700 border pms-border-emerald-200' }}">{{ $o['payment_status'] }}</span>
                   </div>
-                  <div class="text-[11px] text-slate-700 font-medium mt-0.5">{{ $o['items_summary'] ?? 'POS Order' }}</div>
+                  <div class="pms-text-11px pms-text-slate-700 fw-medium pms-mt-0-5">{{ $o['items_summary'] ?? 'POS Order' }}</div>
                 </div>
-                <div class="font-mono font-black text-slate-800 shrink-0">₹ {{ number_format($o['total_amount'] ?? 0, 2) }}</div>
+                <div class="font-monospace fw-bolder pms-text-slate-800 flex-shrink-0">₹ {{ number_format($o['total_amount'] ?? 0, 2) }}</div>
               </div>
             @empty
-              <div class="text-xs text-slate-400 py-2 text-center">No POS / Dining food orders recorded.</div>
+              <div class="pms-text-xs pms-text-slate-400 py-2 text-center">No POS / Dining food orders recorded.</div>
             @endforelse
           </div>
         </div>
 
         <!-- Settlements & Room Transfer History -->
         @if(count($settlements) > 0 || ($folio['advance_amount'] ?? 0) > 0 || count($transfers) > 0)
-          <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs space-y-3">
-            <h2 class="text-xs font-black text-slate-700 uppercase tracking-wider m-0 pb-2 border-b border-slate-100 flex items-center gap-2">
-              <i class="fa-solid fa-clock-rotate-left text-slate-500"></i> Settlements &amp; Payment Receipts
+          <div class="bg-white border pms-border-slate-200-80 rounded-4 p-3 pms-sm-p-5 shadow-sm pms-space-y-3">
+            <h2 class="pms-text-xs fw-bolder pms-text-slate-700 text-uppercase pms-tracking-wider m-0 pb-2 border-bottom pms-border-slate-100 d-flex align-items-center gap-2">
+              <i class="fa-solid fa-clock-rotate-left pms-text-slate-500"></i> Settlements &amp; Payment Receipts
             </h2>
             @if(($folio['advance_amount'] ?? 0) > 0)
-              <div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-100 gap-2">
+              <div class="d-flex align-items-center justify-content-between pms-text-xs pms-py-1-5 border-bottom pms-border-slate-100 gap-2">
                 <div>
-                  <span class="font-mono font-bold text-indigo-800">ADVANCE</span>
-                  <span class="text-slate-400 ml-1.5">(Check-In Advance &bull; {{ $folio['checkin_date_fmt'] ?? '' }})</span>
+                  <span class="font-monospace fw-bold pms-text-indigo-800">ADVANCE</span>
+                  <span class="pms-text-slate-400 pms-ml-1-5">(Check-In Advance &bull; {{ $folio['checkin_date_fmt'] ?? '' }})</span>
                 </div>
-                <div class="flex items-center gap-2 shrink-0">
-                  <span class="font-mono font-bold text-emerald-700">₹ {{ number_format(round($folio['advance_amount'] ?? 0), 0) }}</span>
+                <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                  <span class="font-monospace fw-bold pms-text-emerald-700">₹ {{ number_format(round($folio['advance_amount'] ?? 0), 0) }}</span>
                   <button type="button"
                           onclick="printPartialPaymentReceipt({ settlement_number: 'ADV-{{ $folio['reserve_id'] }}', payment_mode: 'Advance Deposit', date: '{{ $folio['checkin_date_fmt'] ?? '' }}', paid_amount: {{ round($folio['advance_amount'] ?? 0) }}, remarks: 'Check-In Advance Deposit' })"
-                          class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-indigo-600 text-slate-600 hover:text-white inline-flex items-center justify-center transition-colors cursor-pointer"
+                          class="pms-w-7 pms-h-7 rounded-2 pms-bg-slate-100 pms-hover-bg-indigo-600 pms-text-slate-600 pms-hover-text-white d-inline-flex align-items-center justify-content-center pms-transition-colors pms-cursor-pointer"
                           title="Print Receipt for this Payment">
-                    <i class="fa-solid fa-print text-[11px]"></i>
+                    <i class="fa-solid fa-print pms-text-11px"></i>
                   </button>
                 </div>
               </div>
             @endif
             @foreach($settlements as $s)
-              <div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-100 last:border-0 gap-2">
+              <div class="d-flex align-items-center justify-content-between pms-text-xs pms-py-1-5 border-bottom pms-border-slate-100 pms-last-border-0 gap-2">
                 <div>
-                  <span class="font-mono font-bold text-slate-800">{{ $s['settlement_number'] }}</span>
-                  <span class="text-slate-400 ml-1.5">({{ $s['payment_mode'] }} &bull; {{ $s['date'] }})</span>
+                  <span class="font-monospace fw-bold pms-text-slate-800">{{ $s['settlement_number'] }}</span>
+                  <span class="pms-text-slate-400 pms-ml-1-5">({{ $s['payment_mode'] }} &bull; {{ $s['date'] }})</span>
                 </div>
-                <div class="flex items-center gap-2 shrink-0">
-                  <span class="font-mono font-bold text-emerald-700">₹ {{ number_format(round($s['paid_amount'] ?? 0), 0) }}</span>
+                <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                  <span class="font-monospace fw-bold pms-text-emerald-700">₹ {{ number_format(round($s['paid_amount'] ?? 0), 0) }}</span>
                   <button type="button"
                           onclick="printPartialPaymentReceipt(@js($s))"
-                          class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-indigo-600 text-slate-600 hover:text-white inline-flex items-center justify-center transition-colors cursor-pointer"
+                          class="pms-w-7 pms-h-7 rounded-2 pms-bg-slate-100 pms-hover-bg-indigo-600 pms-text-slate-600 pms-hover-text-white d-inline-flex align-items-center justify-content-center pms-transition-colors pms-cursor-pointer"
                           title="Print Receipt for this Payment">
-                    <i class="fa-solid fa-print text-[11px]"></i>
+                    <i class="fa-solid fa-print pms-text-11px"></i>
                   </button>
                 </div>
               </div>
@@ -298,8 +298,8 @@
                 $fromRm = 'R' . preg_replace('/^r/i', '', trim((string)($t['from_room'] ?? 'N/A')));
                 $toRm = 'R' . preg_replace('/^r/i', '', trim((string)($t['to_room'] ?? 'N/A')));
               @endphp
-              <div class="text-xs py-1 text-slate-600">
-                <i class="fa-solid fa-right-left text-indigo-500 mr-1.5"></i>
+              <div class="pms-text-xs py-1 pms-text-slate-600">
+                <i class="fa-solid fa-right-left pms-text-indigo-500 pms-mr-1-5"></i>
                 Swapped <b>{{ $fromRm }}</b> &rarr; <b>{{ $toRm }}</b> ({{ $tDate }})
               </div>
             @endforeach
@@ -309,7 +309,7 @@
       </div>
 
       <!-- RIGHT COLUMN (5 Cols): Generated Invoices + Costing & GST Breakdown + Settlement Form -->
-      <div class="lg:col-span-5 space-y-4 lg:sticky lg:top-18">
+      <div class="pms-lg-col-span-5 pms-space-y-4 pms-lg-sticky pms-lg-top-18">
 
         <!-- Generated Invoices Card (Pre-Settlement / Settled) -->
         @php
@@ -319,19 +319,19 @@
             ? \App\Models\FolioInvoice::BILLING_OPTIONS[$genMode]['label']
             : null;
         @endphp
-        <div id="fv-generated-invoices-card" class="bg-white border {{ !empty($genInvs) ? 'border-indigo-200' : 'border-slate-200/80' }} rounded-2xl p-4 shadow-xs space-y-2.5">
-          <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
-            <div class="flex items-center gap-2 min-w-0">
-              <i class="fa-solid fa-file-invoice text-indigo-600"></i>
-              <h2 class="text-xs font-black text-slate-800 uppercase tracking-wider m-0 truncate">Bill &amp; Invoice Numbers</h2>
+        <div id="fv-generated-invoices-card" class="bg-white border {{ !empty($genInvs) ? 'pms-border-indigo-200' : 'pms-border-slate-200-80' }} rounded-4 p-3 shadow-sm pms-space-y-2-5">
+          <div class="d-flex align-items-center justify-content-between gap-2 pb-2 border-bottom pms-border-slate-100">
+            <div class="d-flex align-items-center gap-2 pms-min-w-0">
+              <i class="fa-solid fa-file-invoice pms-text-indigo-600"></i>
+              <h2 class="pms-text-xs fw-bolder pms-text-slate-800 text-uppercase pms-tracking-wider m-0 text-truncate">Bill &amp; Invoice Numbers</h2>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
+            <div class="d-flex align-items-center pms-gap-1-5 flex-shrink-0">
               @if($genModeLabel)
-                <span id="fv-gen-mode-badge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200">{{ $genModeLabel }}</span>
+                <span id="fv-gen-mode-badge" class="px-2 pms-py-0-5 rounded-pill pms-text-10px fw-bold pms-bg-indigo-50 pms-text-indigo-700 border pms-border-indigo-200">{{ $genModeLabel }}</span>
               @else
-                <span id="fv-gen-mode-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Not Generated Yet</span>
+                <span id="fv-gen-mode-badge" class="px-2 pms-py-0-5 rounded-pill pms-text-10px fw-bold pms-bg-amber-50 pms-text-amber-700 border pms-border-amber-200">Not Generated Yet</span>
               @endif
-              <button type="button" onclick="openFvBillGeneratorModal()" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold cursor-pointer">
+              <button type="button" onclick="openFvBillGeneratorModal()" class="pms-px-2-5 py-1 rounded-2 pms-bg-indigo-600 pms-hover-bg-indigo-700 text-white pms-text-11px fw-bold pms-cursor-pointer">
                 {{ !empty($genInvs) ? 'Manage' : 'Generate Bill' }}
               </button>
             </div>
@@ -339,16 +339,16 @@
 
           <div id="fv-generated-invoices-body">
             @if(!empty($genInvs))
-              <div class="space-y-1.5">
+              <div class="pms-space-y-1-5">
                 @foreach($genInvs as $gInv)
-                  <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs">
-                    <div class="min-w-0">
-                      <div class="font-mono font-black text-indigo-700">{{ $gInv['invoice_number'] }}</div>
-                      <div class="text-[10.5px] font-bold text-slate-600 truncate">{{ $gInv['category_label'] }}</div>
+                  <div class="d-flex align-items-center justify-content-between gap-2 pms-px-3 py-2 rounded-3 pms-bg-slate-50 border pms-border-slate-200 pms-text-xs">
+                    <div class="pms-min-w-0">
+                      <div class="font-monospace fw-bolder pms-text-indigo-700">{{ $gInv['invoice_number'] }}</div>
+                      <div class="pms-text-10-5px fw-bold pms-text-slate-600 text-truncate">{{ $gInv['category_label'] }}</div>
                     </div>
-                    <div class="flex items-center gap-2 shrink-0">
-                      <span class="font-mono font-bold text-slate-800">₹ {{ number_format(round((float)($gInv['amount'] ?? 0)), 0) }}</span>
-                      <button type="button" onclick="printViewPageBill('{{ $gInv['bill_mode'] }}')" class="px-2 py-1 rounded-md bg-white hover:bg-indigo-50 border border-indigo-200 text-indigo-700 text-[10.5px] font-bold cursor-pointer" title="Print Tax Invoice">
+                    <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                      <span class="font-monospace fw-bold pms-text-slate-800">₹ {{ number_format(round((float)($gInv['amount'] ?? 0)), 0) }}</span>
+                      <button type="button" onclick="printViewPageBill('{{ $gInv['bill_mode'] }}')" class="px-2 py-1 rounded-1 bg-white pms-hover-bg-indigo-50 border pms-border-indigo-200 pms-text-indigo-700 pms-text-10-5px fw-bold pms-cursor-pointer" title="Print Tax Invoice">
                         <i class="fa-solid fa-print"></i>
                       </button>
                     </div>
@@ -356,27 +356,27 @@
                 @endforeach
               </div>
               @if(((float)($folio['merge_charge_amount'] ?? 0) > 0) || !empty($folio['merge_remarks']))
-                <div class="mt-2.5 p-2.5 rounded-xl bg-amber-50/90 border border-amber-200 text-[11px] text-amber-950 space-y-1">
-                  <div class="flex items-center justify-between font-extrabold">
-                    <span><i class="fa-solid fa-note-sticky text-amber-600 mr-1"></i> Internal Charge Record (Hidden on Bill)</span>
+                <div class="pms-mt-2-5 pms-p-2-5 rounded-3 pms-bg-amber-50-90 border pms-border-amber-200 pms-text-11px pms-text-amber-950 pms-space-y-1">
+                  <div class="d-flex align-items-center justify-content-between fw-bold">
+                    <span><i class="fa-solid fa-note-sticky pms-text-amber-600 me-1"></i> Internal Charge Record (Hidden on Bill)</span>
                     @if((float)($folio['merge_charge_amount'] ?? 0) > 0)
-                      <span class="font-mono text-amber-800">+ ₹ {{ number_format((float)$folio['merge_charge_amount'], 0) }}</span>
+                      <span class="font-monospace pms-text-amber-800">+ ₹ {{ number_format((float)$folio['merge_charge_amount'], 0) }}</span>
                     @endif
                   </div>
                   @if((float)($folio['merge_charge_amount'] ?? 0) > 0)
-                    <div class="text-[10px] font-mono text-amber-800">
+                    <div class="pms-text-10px font-monospace pms-text-amber-800">
                       Divided: Room +₹{{ number_format((float)($folio['merge_room_share'] ?? 0), 0) }} &bull; Food +₹{{ number_format((float)($folio['merge_food_share'] ?? 0), 0) }} &bull; Extra +₹{{ number_format((float)($folio['merge_extra_share'] ?? 0), 0) }}
                     </div>
                   @endif
                   @if(!empty($folio['merge_remarks']))
-                    <div class="text-[11px] font-semibold text-slate-800">
+                    <div class="pms-text-11px fw-semibold pms-text-slate-800">
                       <strong>Remarks:</strong> {{ $folio['merge_remarks'] }}
                     </div>
                   @endif
                 </div>
               @endif
             @else
-              <div class="text-xs text-slate-500 py-1">
+              <div class="pms-text-xs pms-text-slate-500 py-1">
                 Click <strong>Generate Bill</strong> to choose Split / Combined / Merge format and issue sequential Invoice Number(s) before settlement.
               </div>
             @endif
@@ -384,60 +384,60 @@
         </div>
 
         <!-- Costing & GST Breakdown -->
-        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs space-y-2 text-xs">
-          <div class="flex items-center justify-between pb-2.5 mb-2 border-b border-slate-100">
-            <h2 class="text-xs font-black text-slate-800 uppercase tracking-wider m-0 flex items-center gap-1.5">
-              <i class="fa-solid fa-file-invoice-dollar text-indigo-600"></i> Costing &amp; GST Breakdown
+        <div class="bg-white border pms-border-slate-200-80 rounded-4 p-3 pms-sm-p-5 shadow-sm pms-space-y-2 pms-text-xs">
+          <div class="d-flex align-items-center justify-content-between pms-pb-2-5 mb-2 border-bottom pms-border-slate-100">
+            <h2 class="pms-text-xs fw-bolder pms-text-slate-800 text-uppercase pms-tracking-wider m-0 d-flex align-items-center pms-gap-1-5">
+              <i class="fa-solid fa-file-invoice-dollar pms-text-indigo-600"></i> Costing &amp; GST Breakdown
             </h2>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">GST: {{ $gstPct }}% ({{ ucfirst($folio['gst_type'] ?? 'exclusive') }})</span>
+            <span class="pms-text-10px fw-bold px-2 pms-py-0-5 rounded-1 pms-bg-slate-100 pms-text-slate-600">GST: {{ $gstPct }}% ({{ ucfirst($folio['gst_type'] ?? 'exclusive') }})</span>
           </div>
 
-          <div class="flex justify-between text-slate-600">
+          <div class="d-flex justify-content-between pms-text-slate-600">
             <span>Gross Room Tariff ({{ $folio['total_nights'] }} Night{{ $folio['total_nights'] > 1 ? 's' : '' }})</span>
-            <span class="font-mono font-bold text-slate-800">₹ {{ number_format(round($folio['room_total_amount'] ?? 0), 0) }}</span>
+            <span class="font-monospace fw-bold pms-text-slate-800">₹ {{ number_format(round($folio['room_total_amount'] ?? 0), 0) }}</span>
           </div>
           @if(!empty($folio['tariff_segments']) && count($folio['tariff_segments']) > 1)
             @foreach($folio['tariff_segments'] as $seg)
-              <div class="flex justify-between text-[10.5px] text-slate-500 pl-3">
+              <div class="d-flex justify-content-between pms-text-10-5px pms-text-slate-500 pms-pl-3">
                 <span>• {{ $seg['date_fmt'] }} ({{ $seg['nights'] }} Night{{ $seg['nights'] > 1 ? 's' : '' }} @ ₹{{ number_format($seg['rate'], 0) }})</span>
-                <span class="font-mono font-semibold text-slate-700">₹ {{ number_format(round($seg['amount']), 0) }}</span>
+                <span class="font-monospace fw-semibold pms-text-slate-700">₹ {{ number_format(round($seg['amount']), 0) }}</span>
               </div>
             @endforeach
           @endif
           @if(($folio['plan_price'] ?? 0) > 0)
-            <div class="flex justify-between text-slate-600">
+            <div class="d-flex justify-content-between pms-text-slate-600">
               <span>Meal Plan ({{ $folio['plan_name'] }})</span>
-              <span class="font-mono font-bold text-slate-800">₹ {{ number_format(round($folio['plan_price']), 0) }}</span>
+              <span class="font-monospace fw-bold pms-text-slate-800">₹ {{ number_format(round($folio['plan_price']), 0) }}</span>
             </div>
           @endif
           @if(($folio['discount_amount'] ?? 0) > 0)
-            <div class="flex justify-between text-emerald-700">
+            <div class="d-flex justify-content-between pms-text-emerald-700">
               <span>Room Discount ({{ ($folio['discount_percentage'] ?? 0) > 0 ? ($folio['discount_percentage'] . '%') : ('₹' . number_format(round($folio['discount_amount']), 0)) }})</span>
-              <span class="font-mono font-bold">- ₹ {{ number_format(round($folio['discount_amount']), 0) }}</span>
+              <span class="font-monospace fw-bold">- ₹ {{ number_format(round($folio['discount_amount']), 0) }}</span>
             </div>
           @endif
-          <div class="flex justify-between text-slate-600">
+          <div class="d-flex justify-content-between pms-text-slate-600">
             <span>Room GST ({{ $gstPct }}%)</span>
-            <span class="font-mono font-bold text-slate-800">₹ {{ number_format(round($gstAmt), 0) }}</span>
+            <span class="font-monospace fw-bold pms-text-slate-800">₹ {{ number_format(round($gstAmt), 0) }}</span>
           </div>
           @if($gstAmt > 0)
             @php
               $halfGstAmt = round((float)$gstAmt / 2, 2);
               $halfGstFmt = fmod($halfGstAmt, 1.0) == 0.0 ? number_format($halfGstAmt, 0) : number_format($halfGstAmt, 2);
             @endphp
-            <div class="flex justify-between text-[10px] text-slate-400 pl-3">
+            <div class="d-flex justify-content-between pms-text-10px pms-text-slate-400 pms-pl-3">
               <span>CGST ({{ number_format($gstPct / 2, 2) }}%) + SGST ({{ number_format($gstPct / 2, 2) }}%)</span>
-              <span class="font-mono">₹ {{ $halfGstFmt }} + ₹ {{ $halfGstFmt }}</span>
+              <span class="font-monospace">₹ {{ $halfGstFmt }} + ₹ {{ $halfGstFmt }}</span>
             </div>
           @endif
-          <div class="flex justify-between pt-1.5 border-t border-dashed border-slate-200 font-bold text-slate-800">
+          <div class="d-flex justify-content-between pms-pt-1-5 border-top pms-border-dashed pms-border-slate-200 fw-bold pms-text-slate-800">
             <span>Net Room Payable</span>
-            <span class="font-mono">₹ {{ number_format(round($folio['room_payable_amount'] ?? 0), 0) }}</span>
+            <span class="font-monospace">₹ {{ number_format(round($folio['room_payable_amount'] ?? 0), 0) }}</span>
           </div>
 
-          <div class="flex justify-between text-slate-600 pt-1">
+          <div class="d-flex justify-content-between pms-text-slate-600 pt-1">
             <span>Room &amp; Extra Services</span>
-            <span class="font-mono font-bold text-slate-800">₹ {{ number_format(round($folio['total_extra_services_amount'] ?? 0), 0) }}</span>
+            <span class="font-monospace fw-bold pms-text-slate-800">₹ {{ number_format(round($folio['total_extra_services_amount'] ?? 0), 0) }}</span>
           </div>
           @php
             $fvFoodGst = round(collect($folio['room_service_orders'] ?? [])
@@ -448,145 +448,145 @@
             $fvFoodCgst = round($fvFoodGst / 2);
             $fvFoodSgst = round($fvFoodGst - $fvFoodCgst);
           @endphp
-          <div class="flex justify-between text-slate-600">
+          <div class="d-flex justify-content-between pms-text-slate-600">
             <span>POS &amp; Dining Food Orders</span>
-            <span class="font-mono font-bold text-slate-800">₹ {{ number_format(round($folio['total_food_amount'] ?? 0), 0) }}</span>
+            <span class="font-monospace fw-bold pms-text-slate-800">₹ {{ number_format(round($folio['total_food_amount'] ?? 0), 0) }}</span>
           </div>
           @if($fvFoodGst > 0)
-            <div class="flex justify-between text-[10px] text-slate-400 pl-3">
+            <div class="d-flex justify-content-between pms-text-10px pms-text-slate-400 pms-pl-3">
               <span>Incl. Food GST (CGST + SGST)</span>
-              <span class="font-mono">₹ {{ number_format($fvFoodCgst, 0) }} + ₹ {{ number_format($fvFoodSgst, 0) }}</span>
+              <span class="font-monospace">₹ {{ number_format($fvFoodCgst, 0) }} + ₹ {{ number_format($fvFoodSgst, 0) }}</span>
             </div>
           @endif
           @if(($folio['total_food_discount'] ?? 0) > 0)
-            <div class="flex justify-between text-emerald-700 text-[11px]">
+            <div class="d-flex justify-content-between pms-text-emerald-700 pms-text-11px">
               <span>Overall Food Discount</span>
-              <span class="font-mono font-bold">- ₹ {{ number_format(round($folio['total_food_discount']), 0) }}</span>
+              <span class="font-monospace fw-bold">- ₹ {{ number_format(round($folio['total_food_discount']), 0) }}</span>
             </div>
           @endif
 
-          <div class="flex justify-between pt-2 border-t border-slate-200 text-sm font-black text-slate-900">
+          <div class="d-flex justify-content-between pt-2 border-top pms-border-slate-200 pms-text-sm fw-bolder pms-text-slate-900">
             <span>Total Folio Payable</span>
-            <span class="font-mono">₹ {{ number_format(round($folio['effective_payable'] ?? 0), 0) }}</span>
+            <span class="font-monospace">₹ {{ number_format(round($folio['effective_payable'] ?? 0), 0) }}</span>
           </div>
           @if(($folio['advance_amount'] ?? 0) > 0)
-            <div class="flex justify-between text-emerald-700 font-semibold">
+            <div class="d-flex justify-content-between pms-text-emerald-700 fw-semibold">
               <span>Less: Advance Deposit</span>
-              <span class="font-mono">- ₹ {{ number_format(round($folio['advance_amount']), 0) }}</span>
+              <span class="font-monospace">- ₹ {{ number_format(round($folio['advance_amount']), 0) }}</span>
             </div>
           @endif
           @if(($folio['settlement_paid'] ?? 0) > 0)
-            <div class="flex justify-between text-emerald-700 font-semibold">
+            <div class="d-flex justify-content-between pms-text-emerald-700 fw-semibold">
               <span>Less: Previous Settlements</span>
-              <span class="font-mono">- ₹ {{ number_format($folio['settlement_paid'], 2) }}</span>
+              <span class="font-monospace">- ₹ {{ number_format($folio['settlement_paid'], 2) }}</span>
             </div>
           @endif
           @php $existingFolioUniDisc = (float)($folio['universal_discount_amount'] ?? 0); @endphp
-          <div id="fv-row-universal-discount" class="flex justify-between text-amber-800 font-bold {{ $existingFolioUniDisc > 0 ? '' : 'hidden' }}">
-            <span><i class="fa-solid fa-tags text-amber-600 mr-1"></i> Universal Discount (<span id="fv-univ-disc-rate-label">{{ ($folio['universal_discount_type'] ?? '') === 'amount' ? '₹' . number_format($existingFolioUniDisc, 0) : ((float)($folio['universal_discount_value'] ?? 0) . '%') }}</span>)</span>
-            <span id="fv-univ-disc-val-display" class="font-mono">- ₹ {{ number_format($existingFolioUniDisc, 2) }}</span>
+          <div id="fv-row-universal-discount" class="d-flex justify-content-between pms-text-amber-800 fw-bold {{ $existingFolioUniDisc > 0 ? '' : 'd-none' }}">
+            <span><i class="fa-solid fa-tags pms-text-amber-600 me-1"></i> Universal Discount (<span id="fv-univ-disc-rate-label">{{ ($folio['universal_discount_type'] ?? '') === 'amount' ? '₹' . number_format($existingFolioUniDisc, 0) : ((float)($folio['universal_discount_value'] ?? 0) . '%') }}</span>)</span>
+            <span id="fv-univ-disc-val-display" class="font-monospace">- ₹ {{ number_format($existingFolioUniDisc, 2) }}</span>
           </div>
 
-          <div class="mt-2 p-3 rounded-xl border {{ $netBalance > 0.01 ? 'bg-rose-50 border-rose-200 text-rose-800' : 'bg-emerald-50 border-emerald-200 text-emerald-800' }} flex items-center justify-between">
+          <div class="mt-2 pms-p-3 rounded-3 border {{ $netBalance > 0.01 ? 'pms-bg-rose-50 pms-border-rose-200 pms-text-rose-800' : 'pms-bg-emerald-50 pms-border-emerald-200 pms-text-emerald-800' }} d-flex align-items-center justify-content-between">
             <div>
-              <div class="text-[10px] font-black uppercase">{{ $netBalance > 0.01 ? 'Net Balance Due' : 'All Payments Settled' }}</div>
+              <div class="pms-text-10px fw-bolder text-uppercase">{{ $netBalance > 0.01 ? 'Net Balance Due' : 'All Payments Settled' }}</div>
               @if($netBalance > 0.01)
-                <div class="text-[10px] font-mono text-rose-600 mt-0.5">
+                <div class="pms-text-10px font-monospace pms-text-rose-600 pms-mt-0-5">
                   Room: ₹{{ number_format($roomDue, 2) }} &bull; Food: ₹{{ number_format($foodDue, 2) }} &bull; Svc: ₹{{ number_format($extraDue, 2) }}
                 </div>
               @endif
             </div>
-            <div id="fv-net-balance-due" class="font-mono text-base font-black">₹ {{ number_format($netBalance, 2) }}</div>
+            <div id="fv-net-balance-due" class="font-monospace pms-text-base fw-bolder">₹ {{ number_format($netBalance, 2) }}</div>
           </div>
         </div>
 
         <!-- Settlement & Checkout Action Card -->
         @if($isCheckedOut && $isSettled)
-          <div class="bg-slate-800 text-white rounded-2xl p-4 shadow-xs text-center space-y-2">
-            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-extrabold">
+          <div class="pms-bg-slate-800 text-white rounded-4 p-3 shadow-sm text-center pms-space-y-2">
+            <div class="d-inline-flex align-items-center pms-gap-1-5 pms-px-3 py-1 rounded-pill pms-bg-emerald-500-20 pms-text-emerald-300 pms-text-xs fw-bold">
               <i class="fa-solid fa-circle-check"></i> Guest Checked Out
             </div>
-            <p class="text-xs text-slate-300 m-0">This reservation has been checked out and locked.</p>
+            <p class="pms-text-xs pms-text-slate-300 m-0">This reservation has been checked out and locked.</p>
           </div>
         @elseif(!$isSettled)
-          <div id="fv-settlement-card" class="bg-white border-2 border-emerald-200 rounded-2xl p-4 shadow-xs space-y-3">
-            <div class="flex items-center justify-between">
-              <h3 class="text-xs font-black text-emerald-800 uppercase tracking-wider m-0 flex items-center gap-1.5">
-                <i class="fa-solid fa-money-bill-wave text-emerald-600"></i> Record Settlement
+          <div id="fv-settlement-card" class="bg-white border border-2 pms-border-emerald-200 rounded-4 p-3 shadow-sm pms-space-y-3">
+            <div class="d-flex align-items-center justify-content-between">
+              <h3 class="pms-text-xs fw-bolder pms-text-emerald-800 text-uppercase pms-tracking-wider m-0 d-flex align-items-center pms-gap-1-5">
+                <i class="fa-solid fa-money-bill-wave pms-text-emerald-600"></i> Record Settlement
               </h3>
-              <div class="flex items-center gap-1">
-                <button type="button" onclick="fillSettleAmt({{ $netBalance }})" class="px-2 py-0.5 rounded bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-[10px] font-bold cursor-pointer">Full</button>
+              <div class="d-flex align-items-center gap-1">
+                <button type="button" onclick="fillSettleAmt({{ $netBalance }})" class="px-2 pms-py-0-5 rounded-1 pms-bg-emerald-100 pms-hover-bg-emerald-200 pms-text-emerald-800 pms-text-10px fw-bold pms-cursor-pointer">Full</button>
                 @if($roomDue > 0.01 && $foodDue > 0.01)
-                  <button type="button" onclick="fillSettleAmt({{ $roomDue }})" class="px-2 py-0.5 rounded bg-indigo-100 hover:bg-indigo-200 text-indigo-800 text-[10px] font-bold cursor-pointer">Room</button>
-                  <button type="button" onclick="fillSettleAmt({{ $foodDue }})" class="px-2 py-0.5 rounded bg-amber-100 hover:bg-amber-200 text-amber-800 text-[10px] font-bold cursor-pointer">Food</button>
+                  <button type="button" onclick="fillSettleAmt({{ $roomDue }})" class="px-2 pms-py-0-5 rounded-1 pms-bg-indigo-100 pms-hover-bg-indigo-200 pms-text-indigo-800 pms-text-10px fw-bold pms-cursor-pointer">Room</button>
+                  <button type="button" onclick="fillSettleAmt({{ $foodDue }})" class="px-2 pms-py-0-5 rounded-1 pms-bg-amber-100 pms-hover-bg-amber-200 pms-text-amber-800 pms-text-10px fw-bold pms-cursor-pointer">Food</button>
                 @endif
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="bs-grid pms-grid-cols-1 pms-sm-grid-cols-2 pms-gap-2-5">
               <div>
-                <label class="block text-[10px] font-extrabold text-slate-500 uppercase mb-1">Amount (₹)</label>
-                <input type="number" step="1" min="0" id="fv-settle-amount" value="{{ round($netBalance, 0) }}" class="w-full h-9 px-3 rounded-xl border border-emerald-300 bg-emerald-50/40 font-mono font-black text-sm text-slate-900 focus:outline-none focus:border-emerald-600">
+                <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Amount (₹)</label>
+                <input type="number" step="1" min="0" id="fv-settle-amount" value="{{ round($netBalance, 0) }}" class="w-100 pms-h-9 pms-px-3 rounded-3 border pms-border-emerald-300 pms-bg-emerald-50-40 font-monospace fw-bolder pms-text-sm pms-text-slate-900 pms-focus-outline-none pms-focus-border-emerald-600">
               </div>
               <div>
-                <label class="block text-[10px] font-extrabold text-amber-800 uppercase mb-1 flex items-center gap-1">
-                  <i class="fa-solid fa-tags text-amber-600"></i> Universal Discount
+                <label class="d-block pms-text-10px fw-bold pms-text-amber-800 text-uppercase mb-1 d-flex align-items-center gap-1">
+                  <i class="fa-solid fa-tags pms-text-amber-600"></i> Universal Discount
                 </label>
-                <div class="flex items-center gap-1.5">
-                  <select id="fv-univ-disc-type" onchange="onFvUniversalDiscountChange()" class="h-9 px-2 rounded-xl border border-amber-300 bg-amber-50/70 text-xs font-bold text-amber-900 focus:outline-none focus:border-amber-500">
+                <div class="d-flex align-items-center pms-gap-1-5">
+                  <select id="fv-univ-disc-type" onchange="onFvUniversalDiscountChange()" class="pms-h-9 px-2 rounded-3 border pms-border-amber-300 pms-bg-amber-50-70 pms-text-xs fw-bold pms-text-amber-900 pms-focus-outline-none pms-focus-border-amber-500">
                     <option value="percentage">% Off</option>
                     <option value="amount">₹ Off</option>
                   </select>
-                  <input type="number" id="fv-univ-disc-val" value="0" min="0" step="any" oninput="onFvUniversalDiscountChange()" placeholder="0" class="h-9 flex-1 min-w-0 px-2.5 rounded-xl border border-amber-300 bg-amber-50/40 text-xs font-bold text-slate-900 focus:outline-none focus:border-amber-500">
+                  <input type="number" id="fv-univ-disc-val" value="0" min="0" step="any" oninput="onFvUniversalDiscountChange()" placeholder="0" class="pms-h-9 pms-flex-1 pms-min-w-0 pms-px-2-5 rounded-3 border pms-border-amber-300 pms-bg-amber-50-40 pms-text-xs fw-bold pms-text-slate-900 pms-focus-outline-none pms-focus-border-amber-500">
                 </div>
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="bs-grid pms-grid-cols-1 pms-sm-grid-cols-2 pms-gap-2-5">
               <div>
-                <label class="block text-[10px] font-extrabold text-slate-500 uppercase mb-1">Payment Mode</label>
-                <select id="fv-settle-mode" class="w-full h-9 px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:border-emerald-600">
+                <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Payment Mode</label>
+                <select id="fv-settle-mode" class="w-100 pms-h-9 pms-px-3 rounded-3 border pms-border-slate-200 bg-white pms-text-xs fw-bold pms-text-slate-800 pms-focus-outline-none pms-focus-border-emerald-600">
                   @foreach($paymentModes as $pm)
                     <option value="{{ $pm->id }}">{{ $pm->name }}</option>
                   @endforeach
                 </select>
               </div>
               <div>
-                <label class="block text-[10px] font-extrabold text-slate-500 uppercase mb-1">Settlement Date</label>
-                <input type="date" id="fv-settle-date" value="{{ date('Y-m-d') }}" class="w-full h-9 px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:border-emerald-600">
+                <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Settlement Date</label>
+                <input type="date" id="fv-settle-date" value="{{ date('Y-m-d') }}" class="w-100 pms-h-9 pms-px-3 rounded-3 border pms-border-slate-200 bg-white pms-text-xs fw-bold pms-text-slate-800 pms-focus-outline-none pms-focus-border-emerald-600">
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="bs-grid pms-grid-cols-1 pms-sm-grid-cols-2 pms-gap-2-5">
               <div>
-                <label class="block text-[10px] font-extrabold text-slate-500 uppercase mb-1">Txn / Ref #</label>
-                <input type="text" id="fv-settle-txn" placeholder="UPI / Card / Ref #" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-800">
+                <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Txn / Ref #</label>
+                <input type="text" id="fv-settle-txn" placeholder="UPI / Card / Ref #" class="w-100 pms-px-3 pms-py-1-5 rounded-3 border pms-border-slate-200 pms-text-xs fw-medium pms-text-slate-800">
               </div>
               <div>
-                <label class="block text-[10px] font-extrabold text-slate-500 uppercase mb-1">Remarks</label>
-                <input type="text" id="fv-settle-remarks" placeholder="Note..." class="w-full px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-800">
+                <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Remarks</label>
+                <input type="text" id="fv-settle-remarks" placeholder="Note..." class="w-100 pms-px-3 pms-py-1-5 rounded-3 border pms-border-slate-200 pms-text-xs fw-medium pms-text-slate-800">
               </div>
             </div>
 
             @if(!$isCheckedOut)
-              <label class="flex items-center gap-2 p-2.5 rounded-xl bg-rose-50/80 border border-rose-200 cursor-pointer text-xs font-bold text-rose-800">
-                <input type="checkbox" id="fv-auto-checkout" class="accent-rose-600 w-4 h-4 cursor-pointer">
+              <label class="d-flex align-items-center gap-2 pms-p-2-5 rounded-3 pms-bg-rose-50-80 border pms-border-rose-200 pms-cursor-pointer pms-text-xs fw-bold pms-text-rose-800">
+                <input type="checkbox" id="fv-auto-checkout" class="pms-accent-rose-600 pms-w-4 pms-h-4 pms-cursor-pointer">
                 <span>Check-out guest immediately after settlement</span>
               </label>
             @endif
 
-            <button type="button" id="fv-btn-settle" onclick="submitPageSettlement({{ $folio['id'] }}, {{ $netBalance }})" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-extrabold text-xs sm:text-sm shadow-sm transition-all cursor-pointer flex items-center justify-center gap-2">
+            <button type="button" id="fv-btn-settle" onclick="submitPageSettlement({{ $folio['id'] }}, {{ $netBalance }})" class="w-100 pms-py-2-5 px-3 rounded-3 pms-bg-gradient-to-r pms-from-emerald-600 pms-to-teal-600 pms-hover-from-emerald-700 pms-hover-to-teal-700 text-white fw-bold pms-text-xs pms-sm-text-sm shadow-sm pms-transition-all pms-cursor-pointer d-flex align-items-center justify-content-center gap-2">
               <i class="fa-solid fa-check-double"></i>
               <span>Submit Settlement</span>
             </button>
           </div>
         @else
-          <div class="bg-white border-2 border-rose-200 rounded-2xl p-4 shadow-xs space-y-3">
-            <div class="flex items-center gap-2 text-emerald-700 text-xs font-extrabold">
-              <i class="fa-solid fa-circle-check text-base"></i>
+          <div class="bg-white border border-2 pms-border-rose-200 rounded-4 p-3 shadow-sm pms-space-y-3">
+            <div class="d-flex align-items-center gap-2 pms-text-emerald-700 pms-text-xs fw-bold">
+              <i class="fa-solid fa-circle-check pms-text-base"></i>
               <span>Payments Settled! Ready for Check-Out.</span>
             </div>
-            <button type="button" id="fv-btn-checkout" onclick="submitPageCheckout({{ $folio['id'] }})" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-700 hover:to-rose-800 text-white font-extrabold text-xs sm:text-sm shadow-sm transition-all cursor-pointer flex items-center justify-center gap-2">
+            <button type="button" id="fv-btn-checkout" onclick="submitPageCheckout({{ $folio['id'] }})" class="w-100 pms-py-2-5 px-3 rounded-3 pms-bg-gradient-to-r pms-from-rose-600 pms-to-rose-700 pms-hover-from-rose-700 pms-hover-to-rose-800 text-white fw-bold pms-text-xs pms-sm-text-sm shadow-sm pms-transition-all pms-cursor-pointer d-flex align-items-center justify-content-center gap-2">
               <i class="fa-solid fa-right-from-bracket"></i>
               <span>Complete Check-Out</span>
             </button>
@@ -627,11 +627,11 @@
     if (ev) ev.stopPropagation();
     const menu = document.getElementById('fv-print-bill-menu');
     if (!menu) return;
-    menu.classList.toggle('hidden');
+    menu.classList.toggle('d-none');
   }
 
   function closeFvPrintBillMenu() {
-    document.getElementById('fv-print-bill-menu')?.classList.add('hidden');
+    document.getElementById('fv-print-bill-menu')?.classList.add('d-none');
   }
 
   document.addEventListener('click', function(ev) {
@@ -671,10 +671,10 @@
 
     if (badge) {
       if (optMeta) {
-        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200';
+        badge.className = 'px-2 pms-py-0-5 rounded-pill pms-text-10px fw-bold pms-bg-indigo-50 pms-text-indigo-700 border pms-border-indigo-200';
         badge.textContent = optMeta.label;
       } else {
-        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200';
+        badge.className = 'px-2 pms-py-0-5 rounded-pill pms-text-10px fw-bold pms-bg-amber-50 pms-text-amber-700 border pms-border-amber-200';
         badge.textContent = 'Not Generated Yet';
       }
     }
@@ -683,31 +683,31 @@
     }
     if (!body) return;
     if (!list.length) {
-      body.innerHTML = '<div class="text-xs text-slate-500 py-1">Click <strong>Generate Bill</strong> to choose Split / Combined / Merge format and issue sequential Invoice Number(s) before settlement.</div>';
+      body.innerHTML = '<div class="pms-text-xs pms-text-slate-500 py-1">Click <strong>Generate Bill</strong> to choose Split / Combined / Merge format and issue sequential Invoice Number(s) before settlement.</div>';
       return;
     }
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m]));
     const mAmt = Number(viewFolioData?.merge_charge_amount || 0);
     const mRem = String(viewFolioData?.merge_remarks || '').trim();
     const internalRecHtml = (mAmt > 0 || mRem) ? `
-      <div class="mt-2.5 p-2.5 rounded-xl bg-amber-50/90 border border-amber-200 text-[11px] text-amber-950 space-y-1">
-        <div class="flex items-center justify-between font-extrabold">
-          <span><i class="fa-solid fa-note-sticky text-amber-600 mr-1"></i> Internal Charge Record (Hidden on Bill)</span>
-          ${mAmt > 0 ? `<span class="font-mono text-amber-800">+ ₹ ${Math.round(mAmt).toLocaleString('en-IN')}</span>` : ''}
+      <div class="pms-mt-2-5 pms-p-2-5 rounded-3 pms-bg-amber-50-90 border pms-border-amber-200 pms-text-11px pms-text-amber-950 pms-space-y-1">
+        <div class="d-flex align-items-center justify-content-between fw-bold">
+          <span><i class="fa-solid fa-note-sticky pms-text-amber-600 me-1"></i> Internal Charge Record (Hidden on Bill)</span>
+          ${mAmt > 0 ? `<span class="font-monospace pms-text-amber-800">+ ₹ ${Math.round(mAmt).toLocaleString('en-IN')}</span>` : ''}
         </div>
-        ${mAmt > 0 ? `<div class="text-[10px] font-mono text-amber-800">Divided: Room +₹${Math.round(Number(viewFolioData.merge_room_share || 0)).toLocaleString('en-IN')} &bull; Food +₹${Math.round(Number(viewFolioData.merge_food_share || 0)).toLocaleString('en-IN')} &bull; Extra +₹${Math.round(Number(viewFolioData.merge_extra_share || 0)).toLocaleString('en-IN')}</div>` : ''}
-        ${mRem ? `<div class="text-[11px] font-semibold text-slate-800"><strong>Remarks:</strong> ${esc(mRem)}</div>` : ''}
+        ${mAmt > 0 ? `<div class="pms-text-10px font-monospace pms-text-amber-800">Divided: Room +₹${Math.round(Number(viewFolioData.merge_room_share || 0)).toLocaleString('en-IN')} &bull; Food +₹${Math.round(Number(viewFolioData.merge_food_share || 0)).toLocaleString('en-IN')} &bull; Extra +₹${Math.round(Number(viewFolioData.merge_extra_share || 0)).toLocaleString('en-IN')}</div>` : ''}
+        ${mRem ? `<div class="pms-text-11px fw-semibold pms-text-slate-800"><strong>Remarks:</strong> ${esc(mRem)}</div>` : ''}
       </div>
     ` : '';
-    body.innerHTML = `<div class="space-y-1.5">` + list.map(gInv => `
-      <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs">
-        <div class="min-w-0">
-          <div class="font-mono font-black text-indigo-700">${esc(gInv.invoice_number)}</div>
-          <div class="text-[10.5px] font-bold text-slate-600 truncate">${esc(gInv.category_label)}</div>
+    body.innerHTML = `<div class="pms-space-y-1-5">` + list.map(gInv => `
+      <div class="d-flex align-items-center justify-content-between gap-2 pms-px-3 py-2 rounded-3 pms-bg-slate-50 border pms-border-slate-200 pms-text-xs">
+        <div class="pms-min-w-0">
+          <div class="font-monospace fw-bolder pms-text-indigo-700">${esc(gInv.invoice_number)}</div>
+          <div class="pms-text-10-5px fw-bold pms-text-slate-600 text-truncate">${esc(gInv.category_label)}</div>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <span class="font-mono font-bold text-slate-800">₹ ${Math.round(Number(gInv.amount || 0)).toLocaleString('en-IN')}</span>
-          <button type="button" onclick="printViewPageBill('${esc(gInv.bill_mode)}')" class="px-2 py-1 rounded-md bg-white hover:bg-indigo-50 border border-indigo-200 text-indigo-700 text-[10.5px] font-bold cursor-pointer" title="Print Tax Invoice">
+        <div class="d-flex align-items-center gap-2 flex-shrink-0">
+          <span class="font-monospace fw-bold pms-text-slate-800">₹ ${Math.round(Number(gInv.amount || 0)).toLocaleString('en-IN')}</span>
+          <button type="button" onclick="printViewPageBill('${esc(gInv.bill_mode)}')" class="px-2 py-1 rounded-1 bg-white pms-hover-bg-indigo-50 border pms-border-indigo-200 pms-text-indigo-700 pms-text-10-5px fw-bold pms-cursor-pointer" title="Print Tax Invoice">
             <i class="fa-solid fa-print"></i>
           </button>
         </div>
@@ -782,11 +782,11 @@
     const disp = document.getElementById('fv-univ-disc-val-display');
     if (row) {
       if (u.amount > 0) {
-        row.classList.remove('hidden');
+        row.classList.remove('d-none');
         if (lbl) lbl.textContent = u.label;
         if (disp) disp.textContent = '- ₹ ' + u.amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       } else {
-        row.classList.add('hidden');
+        row.classList.add('d-none');
       }
     }
 

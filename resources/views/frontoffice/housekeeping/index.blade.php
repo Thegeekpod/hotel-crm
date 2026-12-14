@@ -4,8 +4,8 @@
 
 
 @section('content')
-<main class="flex-1 w-full p-3 sm:p-4 lg:p-5 flex flex-col gap-4 pms-main-viewport">
-  <div class="w-full flex flex-col gap-4 pms-page-container">
+<main class="pms-flex-1 w-100 pms-p-3 pms-sm-p-4 pms-lg-p-5 d-flex flex-column gap-3 pms-main-viewport">
+  <div class="w-100 d-flex flex-column gap-3 pms-page-container">
     
     <!-- Header Banner -->
     <div class="hk-header-card">
@@ -14,13 +14,13 @@
           <i class="fa-solid fa-broom"></i>
         </div>
         <div class="hk-title-text">
-          <h2>Housekeeping Operations & Tasks <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full inline-flex items-center gap-1.5"><i class="fa-solid fa-circle text-[7px] text-emerald-500"></i> Instant Status Transfer</span></h2>
+          <h2>Housekeeping Operations & Tasks <span class="pms-text-11px fw-semibold pms-text-emerald-700 pms-bg-emerald-50 border pms-border-emerald-200 px-2 pms-py-0-5 rounded-pill d-inline-flex align-items-center pms-gap-1-5"><i class="fa-solid fa-circle pms-text-7px pms-text-emerald-500"></i> Instant Status Transfer</span></h2>
           <p>Real-time room cleaning queue: change any status to immediately transition rooms between Tasks & Completed Tasks</p>
         </div>
       </div>
-      <div class="flex items-center gap-2">
-        <button class="ribbon-btn bg-white border border-slate-300 px-3 py-1.5 rounded-md cursor-pointer font-semibold text-xs flex items-center gap-1.5 hover:bg-slate-50 transition" onclick="location.reload()">
-          <i class="fa-solid fa-rotate text-indigo-600 text-xs"></i> Refresh
+      <div class="d-flex align-items-center gap-2">
+        <button class="ribbon-btn bg-white border pms-border-slate-300 pms-px-3 pms-py-1-5 rounded-1 pms-cursor-pointer fw-semibold pms-text-xs d-flex align-items-center pms-gap-1-5 pms-hover-bg-slate-50 pms-transition" onclick="location.reload()">
+          <i class="fa-solid fa-rotate pms-text-indigo-600 pms-text-xs"></i> Refresh
         </button>
       </div>
     </div>
@@ -30,21 +30,21 @@
       <div class="hk-tabs-nav">
         <!-- Active Cleaning Tasks Tab -->
         <button type="button" class="hk-tab-btn active-tab-pending" id="tabBtnPending" onclick="switchSection('pending')">
-          <i class="fa-solid fa-broom text-amber-500 text-xs"></i>
+          <i class="fa-solid fa-broom pms-text-amber-500 pms-text-xs"></i>
           <span>Tasks (Cleaning & Due)</span>
           <span class="hk-tab-badge badge-pending-count" id="badgePendingCount">{{ count($pendingRooms) }}</span>
         </button>
 
         <!-- Completed Tasks Tab -->
         <button type="button" class="hk-tab-btn" id="tabBtnCompleted" onclick="switchSection('completed')">
-          <i class="fa-solid fa-circle-check text-emerald-500 text-xs"></i>
+          <i class="fa-solid fa-circle-check pms-text-emerald-500 pms-text-xs"></i>
           <span>Completed Tasks</span>
           <span class="hk-tab-badge badge-completed-count" id="badgeCompletedCount">{{ count($completedRooms) }}</span>
         </button>
 
         <!-- All Rooms Tab -->
         <button type="button" class="hk-tab-btn" id="tabBtnAll" onclick="switchSection('all')">
-          <i class="fa-solid fa-border-all text-indigo-600 text-xs"></i>
+          <i class="fa-solid fa-border-all pms-text-indigo-600 pms-text-xs"></i>
           <span>All Rooms</span>
           <span class="hk-tab-badge badge-all-count" id="badgeAllCount">{{ count($filteredRooms) }}</span>
         </button>
@@ -64,7 +64,7 @@
     <!-- KPI Metric Cards -->
     <div class="hk-kpi-grid">
       <div class="hk-kpi-card" onclick="switchSection('all')">
-        <div class="hk-kpi-icon bg-blue-50 text-blue-600">
+        <div class="hk-kpi-icon pms-bg-blue-50 pms-text-blue-600">
           <i class="fa-solid fa-hotel"></i>
         </div>
         <div class="hk-kpi-info">
@@ -74,7 +74,7 @@
       </div>
 
       <div class="hk-kpi-card" onclick="switchSection('completed')">
-        <div class="hk-kpi-icon bg-emerald-50 text-emerald-600">
+        <div class="hk-kpi-icon pms-bg-emerald-50 pms-text-emerald-600">
           <i class="fa-solid fa-sparkles"></i>
         </div>
         <div class="hk-kpi-info">
@@ -84,7 +84,7 @@
       </div>
 
       <div class="hk-kpi-card" onclick="switchSection('pending')">
-        <div class="hk-kpi-icon bg-amber-50 text-amber-600">
+        <div class="hk-kpi-icon pms-bg-amber-50 pms-text-amber-600">
           <i class="fa-solid fa-broom"></i>
         </div>
         <div class="hk-kpi-info">
@@ -94,7 +94,7 @@
       </div>
 
       <div class="hk-kpi-card" onclick="applyQuickFilter('hk_state', '3')">
-        <div class="hk-kpi-icon bg-indigo-50 text-indigo-600">
+        <div class="hk-kpi-icon pms-bg-indigo-50 pms-text-indigo-600">
           <i class="fa-solid fa-clipboard-check"></i>
         </div>
         <div class="hk-kpi-info">
@@ -104,7 +104,7 @@
       </div>
 
       <div class="hk-kpi-card" onclick="applyQuickFilter('occupancy', 'occupied')">
-        <div class="hk-kpi-icon bg-pink-50 text-pink-600">
+        <div class="hk-kpi-icon pms-bg-pink-50 pms-text-pink-600">
           <i class="fa-solid fa-user-check"></i>
         </div>
         <div class="hk-kpi-info">
@@ -114,7 +114,7 @@
       </div>
 
       <div class="hk-kpi-card" onclick="applyQuickFilter('occupancy', 'vacant')">
-        <div class="hk-kpi-icon bg-emerald-50 text-emerald-600">
+        <div class="hk-kpi-icon pms-bg-emerald-50 pms-text-emerald-600">
           <i class="fa-solid fa-door-open"></i>
         </div>
         <div class="hk-kpi-info">
@@ -124,7 +124,7 @@
       </div>
 
       <div class="hk-kpi-card" onclick="applyQuickFilter('op_status', 'maintenance')">
-        <div class="hk-kpi-icon bg-rose-50 text-rose-600">
+        <div class="hk-kpi-icon pms-bg-rose-50 pms-text-rose-600">
           <i class="fa-solid fa-screwdriver-wrench"></i>
         </div>
         <div class="hk-kpi-info">
@@ -183,7 +183,7 @@
         </div>
 
         @if($search || ($selectedFloor && $selectedFloor != 'all') || ($selectedCategory && $selectedCategory != 'all') || ($selectedHkState && $selectedHkState != 'all') || ($selectedOccupancy && $selectedOccupancy != 'all'))
-          <a href="{{ route('frontoffice.housekeeping') }}" class="text-xs font-bold text-red-600 no-underline px-2.5 py-1.5 bg-red-50 border border-red-200 rounded-md hover:bg-red-100 transition inline-flex items-center gap-1">
+          <a href="{{ route('frontoffice.housekeeping') }}" class="pms-text-xs fw-bold pms-text-red-600 text-decoration-none pms-px-2-5 pms-py-1-5 pms-bg-red-50 border pms-border-red-200 rounded-1 pms-hover-bg-red-100 pms-transition d-inline-flex align-items-center gap-1">
             <i class="fa-solid fa-xmark"></i> Clear Filters
           </a>
         @endif
@@ -193,12 +193,12 @@
     <!-- Bulk Floating Actions Bar -->
     <div class="hk-bulk-bar" id="hkBulkBar">
       <div class="hk-bulk-info">
-        <i class="fa-solid fa-circle-check text-emerald-500"></i>
+        <i class="fa-solid fa-circle-check pms-text-emerald-500"></i>
         <span><strong id="selectedRoomsCount">0</strong> rooms selected</span>
         <span class="hk-bulk-pill">Batch Operations</span>
       </div>
       <div class="hk-bulk-actions">
-        <select id="bulkHkStatusSelect" class="hk-select bg-slate-800 text-white border-slate-700 h-[30px] text-[11px]">
+        <select id="bulkHkStatusSelect" class="hk-select pms-bg-slate-800 text-white pms-border-slate-700 pms-h-30px pms-text-11px">
           @foreach($housekeepingStates as $st)
             <option value="{{ $st->id }}">{{ $st->name }}</option>
           @endforeach
@@ -206,17 +206,17 @@
         <button type="button" class="btn-bulk-action btn-bulk-clean" onclick="submitBulkUpdate()">
           <i class="fa-solid fa-check-double"></i> Apply State
         </button>
-        <button type="button" class="btn-bulk-action bg-slate-700 text-white hover:bg-slate-600" onclick="clearSelection()">
+        <button type="button" class="btn-bulk-action pms-bg-slate-700 text-white pms-hover-bg-slate-600" onclick="clearSelection()">
           <i class="fa-solid fa-xmark"></i> Cancel
         </button>
       </div>
     </div>
 
     <!-- TAB 1: PENDING TASKS SECTION -->
-    <div id="sectionPendingTasks" class="block">
+    <div id="sectionPendingTasks" class="d-block">
       <div class="hk-section-bar">
         <h3 class="hk-section-title">
-          <span class="hk-section-badge bg-amber-500"></span>
+          <span class="hk-section-badge pms-bg-amber-500"></span>
           Cleaning &amp; Due Tasks Queue (<span class="pending-count-lbl">{{ count($pendingRooms) }}</span>)
         </h3>
         <span class="hk-section-hint">Mark as clean to automatically move room to Completed Tasks</span>
@@ -227,22 +227,22 @@
         @forelse($pendingRooms as $room)
           @include('frontoffice.housekeeping.room_card', ['room' => $room, 'isCompleteSection' => false])
         @empty
-          <div class="hk-empty-hero col-span-full py-10 px-6 text-center bg-gradient-to-b from-white to-slate-50 rounded-2xl border border-slate-200 shadow-xs">
-            <div class="w-14 h-14 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-500 inline-flex items-center justify-center text-2xl mb-3.5 shadow-sm shadow-emerald-500/20">
+          <div class="hk-empty-hero pms-col-span-full pms-py-10 px-4 text-center pms-bg-gradient-to-b pms-from-white pms-to-slate-50 rounded-4 border pms-border-slate-200 shadow-sm">
+            <div class="pms-w-14 pms-h-14 rounded-4 pms-bg-emerald-50 border pms-border-emerald-200 pms-text-emerald-500 d-inline-flex align-items-center justify-content-center pms-text-2xl pms-mb-3-5 shadow-sm pms-shadow-emerald-500-20">
               <i class="fa-solid fa-sparkles"></i>
             </div>
             <div class="mb-2">
-              <span class="bg-emerald-100 text-emerald-700 text-xs font-extrabold px-3 py-1 rounded-full inline-flex items-center gap-1.5 border border-emerald-300">
+              <span class="pms-bg-emerald-100 pms-text-emerald-700 pms-text-xs fw-bold pms-px-3 py-1 rounded-pill d-inline-flex align-items-center pms-gap-1-5 border pms-border-emerald-300">
                 <i class="fa-solid fa-circle-check"></i> 100% Rooms Clean &amp; Inspected
               </span>
             </div>
-            <h4 class="mt-1.5 mb-1 text-slate-900 font-extrabold text-base">No Pending Cleaning Tasks in Queue!</h4>
-            <p class="mx-auto mb-4.5 max-w-md text-xs text-slate-500 leading-relaxed">All {{ $totalRooms }} rooms across all floors are currently sanitized, clean, and ready for guests. You can review all completed rooms or change individual statuses anytime.</p>
-            <div class="inline-flex gap-2.5 items-center flex-wrap justify-center">
-              <button type="button" onclick="switchSection('completed')" class="bg-emerald-500 text-white border-none px-4.5 py-2 rounded-lg text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 shadow-xs hover:bg-emerald-600 transition">
+            <h4 class="pms-mt-1-5 mb-1 pms-text-slate-900 fw-bold pms-text-base">No Pending Cleaning Tasks in Queue!</h4>
+            <p class="mx-auto pms-mb-4-5 pms-max-w-md pms-text-xs pms-text-slate-500 lh-lg">All {{ $totalRooms }} rooms across all floors are currently sanitized, clean, and ready for guests. You can review all completed rooms or change individual statuses anytime.</p>
+            <div class="d-inline-flex pms-gap-2-5 align-items-center flex-wrap justify-content-center">
+              <button type="button" onclick="switchSection('completed')" class="pms-bg-emerald-500 text-white pms-border-none pms-px-4-5 py-2 rounded-2 pms-text-xs fw-bold pms-cursor-pointer d-inline-flex align-items-center pms-gap-1-5 shadow-sm pms-hover-bg-emerald-600 pms-transition">
                 <i class="fa-solid fa-circle-check"></i> View Completed Tasks ({{ count($completedRooms) }})
               </button>
-              <button type="button" onclick="switchSection('all')" class="bg-white text-indigo-700 border border-indigo-200 px-4.5 py-2 rounded-lg text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 hover:bg-indigo-50 transition">
+              <button type="button" onclick="switchSection('all')" class="bg-white pms-text-indigo-700 border pms-border-indigo-200 pms-px-4-5 py-2 rounded-2 pms-text-xs fw-bold pms-cursor-pointer d-inline-flex align-items-center pms-gap-1-5 pms-hover-bg-indigo-50 pms-transition">
                 <i class="fa-solid fa-border-all"></i> Browse All Rooms ({{ count($filteredRooms) }})
               </button>
             </div>
@@ -255,7 +255,7 @@
         <table class="hk-table">
           <thead>
             <tr>
-              <th class="w-9"><input type="checkbox" onchange="toggleSelectAllInContainer(this, '#sectionPendingTasks')"></th>
+              <th class="pms-w-9"><input type="checkbox" onchange="toggleSelectAllInContainer(this, '#sectionPendingTasks')"></th>
               <th>Room</th>
               <th>Floor</th>
               <th>Category</th>
@@ -263,7 +263,7 @@
               <th>Current State</th>
               <th>Task Status</th>
               <th>Last Updated</th>
-              <th class="text-right">Action</th>
+              <th class="text-end">Action</th>
             </tr>
           </thead>
           <tbody>
@@ -271,7 +271,7 @@
               @include('frontoffice.housekeeping.room_table_row', ['room' => $room, 'isCompleteSection' => false])
             @empty
               <tr>
-                <td colspan="9" class="text-center py-6 text-slate-500">No pending cleaning tasks. All rooms are clean.</td>
+                <td colspan="9" class="text-center py-4 pms-text-slate-500">No pending cleaning tasks. All rooms are clean.</td>
               </tr>
             @endforelse
           </tbody>
@@ -280,10 +280,10 @@
     </div>
 
     <!-- TAB 2: COMPLETED TASKS SECTION -->
-    <div id="sectionCompletedTasks" class="d-none hidden">
+    <div id="sectionCompletedTasks" class="d-none d-none">
       <div class="hk-section-bar">
         <h3 class="hk-section-title">
-          <span class="hk-section-badge bg-emerald-500"></span>
+          <span class="hk-section-badge pms-bg-emerald-500"></span>
           Completed Cleaning Tasks (<span class="completed-count-lbl">{{ count($completedRooms) }}</span>)
         </h3>
         <span class="hk-section-hint">Rooms cleaned and inspected, ready for guest allocation</span>
@@ -294,10 +294,10 @@
         @forelse($completedRooms as $room)
           @include('frontoffice.housekeeping.room_card', ['room' => $room, 'isCompleteSection' => true])
         @empty
-          <div class="hk-empty-box col-span-full py-7 text-center bg-white rounded-xl border border-dashed border-slate-300">
-            <i class="fa-solid fa-broom text-2xl text-amber-500 mb-2"></i>
-            <h4 class="m-0 text-slate-900 font-bold text-sm">No Completed Tasks Recorded</h4>
-            <p class="mt-1 mb-0 text-xs text-slate-500">Complete any pending room cleaning above to populate this section.</p>
+          <div class="hk-empty-box pms-col-span-full pms-py-7 text-center bg-white rounded-3 border pms-border-dashed pms-border-slate-300">
+            <i class="fa-solid fa-broom pms-text-2xl pms-text-amber-500 mb-2"></i>
+            <h4 class="m-0 pms-text-slate-900 fw-bold pms-text-sm">No Completed Tasks Recorded</h4>
+            <p class="mt-1 mb-0 pms-text-xs pms-text-slate-500">Complete any pending room cleaning above to populate this section.</p>
           </div>
         @endforelse
       </div>
@@ -307,7 +307,7 @@
         <table class="hk-table">
           <thead>
             <tr>
-              <th class="w-9"><input type="checkbox" onchange="toggleSelectAllInContainer(this, '#sectionCompletedTasks')"></th>
+              <th class="pms-w-9"><input type="checkbox" onchange="toggleSelectAllInContainer(this, '#sectionCompletedTasks')"></th>
               <th>Room</th>
               <th>Floor</th>
               <th>Category</th>
@@ -315,7 +315,7 @@
               <th>Current State</th>
               <th>Task Status</th>
               <th>Completed At</th>
-              <th class="text-right">Action</th>
+              <th class="text-end">Action</th>
             </tr>
           </thead>
           <tbody>
@@ -323,7 +323,7 @@
               @include('frontoffice.housekeeping.room_table_row', ['room' => $room, 'isCompleteSection' => true])
             @empty
               <tr>
-                <td colspan="9" class="text-center py-5 text-slate-500">No completed tasks yet.</td>
+                <td colspan="9" class="text-center pms-py-5 pms-text-slate-500">No completed tasks yet.</td>
               </tr>
             @endforelse
           </tbody>
@@ -332,10 +332,10 @@
     </div>
 
     <!-- TAB 3: ALL ROOMS SECTION -->
-    <div id="sectionAllRooms" class="d-none hidden">
+    <div id="sectionAllRooms" class="d-none d-none">
       <div class="hk-section-bar">
         <h3 class="hk-section-title">
-          <span class="hk-section-badge bg-indigo-600"></span>
+          <span class="hk-section-badge pms-bg-indigo-600"></span>
           All Hotel Rooms ({{ count($filteredRooms) }})
         </h3>
         <span class="hk-section-hint">Combined overview of all inventory</span>
@@ -346,8 +346,8 @@
         @forelse($filteredRooms as $room)
           @include('frontoffice.housekeeping.room_card', ['room' => $room, 'isCompleteSection' => null])
         @empty
-          <div class="col-span-full py-7 text-center bg-white rounded-xl border border-dashed border-slate-300">
-            <p class="m-0 text-slate-500 text-xs">No rooms matched your criteria.</p>
+          <div class="pms-col-span-full pms-py-7 text-center bg-white rounded-3 border pms-border-dashed pms-border-slate-300">
+            <p class="m-0 pms-text-slate-500 pms-text-xs">No rooms matched your criteria.</p>
           </div>
         @endforelse
       </div>
@@ -357,7 +357,7 @@
         <table class="hk-table">
           <thead>
             <tr>
-              <th class="w-9"><input type="checkbox" onchange="toggleSelectAllInContainer(this, '#sectionAllRooms')"></th>
+              <th class="pms-w-9"><input type="checkbox" onchange="toggleSelectAllInContainer(this, '#sectionAllRooms')"></th>
               <th>Room</th>
               <th>Floor</th>
               <th>Category</th>
@@ -365,7 +365,7 @@
               <th>Current State</th>
               <th>Operational Status</th>
               <th>Last Updated</th>
-              <th class="text-right">Action</th>
+              <th class="text-end">Action</th>
             </tr>
           </thead>
           <tbody>
@@ -381,18 +381,18 @@
     <div class="hk-logs-card">
       <div class="hk-logs-header" onclick="toggleActivityLogs()">
         <h3>
-          <i class="fa-solid fa-clipboard-list text-indigo-600 text-xs"></i>
+          <i class="fa-solid fa-clipboard-list pms-text-indigo-600 pms-text-xs"></i>
           Today's Housekeeping Activity Trail ({{ count($todayLogs) }})
         </h3>
         <div class="hk-logs-header-right">
-          <span class="text-[11px] text-slate-500 font-semibold">Click to view audit log</span>
+          <span class="pms-text-11px pms-text-slate-500 fw-semibold">Click to view audit log</span>
           <i class="fa-solid fa-chevron-down hk-chevron-icon" id="activityLogsChevron"></i>
         </div>
       </div>
 
       <div class="hk-logs-body" id="activityLogsBody">
         <div class="overflow-x-auto">
-          <table class="hk-table text-xs">
+          <table class="hk-table pms-text-xs">
             <thead>
               <tr>
                 <th>Timestamp</th>
@@ -406,11 +406,11 @@
             <tbody id="todayLogsTbody">
               @forelse($todayLogs as $log)
                 <tr>
-                  <td class="text-slate-500 font-semibold">
-                    <i class="fa-regular fa-clock mr-1"></i> {{ $log->created_at ? $log->created_at->format('h:i A') : 'N/A' }}
+                  <td class="pms-text-slate-500 fw-semibold">
+                    <i class="fa-regular fa-clock me-1"></i> {{ $log->created_at ? $log->created_at->format('h:i A') : 'N/A' }}
                   </td>
                   <td>
-                    <strong class="text-slate-900 text-xs font-bold">Room {{ $log->room?->room_number ?? 'N/A' }}</strong>
+                    <strong class="pms-text-slate-900 pms-text-xs fw-bold">Room {{ $log->room?->room_number ?? 'N/A' }}</strong>
                   </td>
                   <td>
                     {{ $log->room?->categoryRelation?->name ?? 'Standard' }} (Floor {{ $log->room?->floorRelation?->floor ?? '1' }})
@@ -426,7 +426,7 @@
                     </span>
                   </td>
                   <td>
-                    <span class="font-semibold capitalize {{ $log->status === 'complete' ? 'text-emerald-600' : 'text-amber-600' }}">
+                    <span class="fw-semibold text-capitalize {{ $log->status === 'complete' ? 'pms-text-emerald-600' : 'pms-text-amber-600' }}">
                       <i class="fa-solid {{ $log->status === 'complete' ? 'fa-check' : 'fa-spinner fa-spin' }}"></i> {{ $log->status ?? 'pending' }}
                     </span>
                   </td>
@@ -436,7 +436,7 @@
                 </tr>
               @empty
                 <tr>
-                  <td colspan="6" class="text-center py-5 text-slate-400">
+                  <td colspan="6" class="text-center pms-py-5 pms-text-slate-400">
                     No housekeeping updates logged today yet.
                   </td>
                 </tr>
@@ -455,7 +455,7 @@
   <div class="hk-modal-box">
     <div class="hk-modal-header">
       <h4 class="hk-modal-title">
-        <i class="fa-solid fa-spray-can-sparkles text-amber-500"></i> Update Room Status: <span id="modalRoomNumber"></span>
+        <i class="fa-solid fa-spray-can-sparkles pms-text-amber-500"></i> Update Room Status: <span id="modalRoomNumber"></span>
       </h4>
       <button type="button" class="hk-modal-close" onclick="closeStatusModal()">&times;</button>
     </div>
@@ -463,12 +463,12 @@
       <form id="singleRoomStatusForm" onsubmit="event.preventDefault(); submitSingleRoomStatus();">
         <input type="hidden" id="modalRoomId" name="room_id">
 
-        <div class="mb-3">
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">
-            Housekeeping Cleaning State <span class="text-red-500">*</span>
+        <div class="pms-mb-3">
+          <label class="d-block pms-text-xs fw-bold pms-text-slate-700 pms-mb-1-5">
+            Housekeeping Cleaning State <span class="pms-text-red-500">*</span>
           </label>
-          <div class="hk-select-wrap w-full">
-            <select id="modalHkStatusSelect" name="housekeeping_status_id" class="hk-select w-full h-9 text-xs" required>
+          <div class="hk-select-wrap w-100">
+            <select id="modalHkStatusSelect" name="housekeeping_status_id" class="hk-select w-100 pms-h-9 pms-text-xs" required>
               @foreach($housekeepingStates as $st)
                 <option value="{{ $st->id }}">{{ $st->name }} ({{ $st->type === 'completed_task' ? 'Completed' : 'Assign' }})</option>
               @endforeach
@@ -476,12 +476,12 @@
           </div>
         </div>
 
-        <div class="mb-3">
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">
+        <div class="pms-mb-3">
+          <label class="d-block pms-text-xs fw-bold pms-text-slate-700 pms-mb-1-5">
             Task Progress State
           </label>
-          <div class="hk-select-wrap w-full">
-            <select id="modalTaskStatusSelect" name="task_status" class="hk-select w-full h-9 text-xs">
+          <div class="hk-select-wrap w-100">
+            <select id="modalTaskStatusSelect" name="task_status" class="hk-select w-100 pms-h-9 pms-text-xs">
               <option value="pending">Pending Cleaning</option>
               <option value="in_progress">In Progress</option>
               <option value="complete">Complete (Mark as Done)</option>
@@ -489,12 +489,12 @@
           </div>
         </div>
 
-        <div class="mb-3">
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">
+        <div class="pms-mb-3">
+          <label class="d-block pms-text-xs fw-bold pms-text-slate-700 pms-mb-1-5">
             Operational Status (Optional)
           </label>
-          <div class="hk-select-wrap w-full">
-            <select id="modalOpStatusSelect" name="operational_status_id" class="hk-select w-full h-9 text-xs">
+          <div class="hk-select-wrap w-100">
+            <select id="modalOpStatusSelect" name="operational_status_id" class="hk-select w-100 pms-h-9 pms-text-xs">
               <option value="">Keep Existing Operational Status</option>
               @foreach($operationalStatuses as $op)
                 <option value="{{ $op->id }}">{{ $op->name }}</option>
@@ -503,16 +503,16 @@
           </div>
         </div>
 
-        <div class="mb-4">
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">
+        <div class="mb-3">
+          <label class="d-block pms-text-xs fw-bold pms-text-slate-700 pms-mb-1-5">
             Cleaning / Inspection Remarks
           </label>
-          <textarea id="modalRemarks" name="remarks" rows="2" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" placeholder="e.g. Linen changed, floor mopped, sanitized & inspected"></textarea>
+          <textarea id="modalRemarks" name="remarks" rows="2" class="w-100 pms-px-2-5 pms-py-1-5 border pms-border-slate-300 rounded-2 pms-text-xs pms-outline-none pms-focus-border-indigo-500 pms-focus-ring-1 pms-focus-ring-indigo-500" placeholder="e.g. Linen changed, floor mopped, sanitized & inspected"></textarea>
         </div>
 
-        <div class="flex justify-end gap-2">
-          <button type="button" class="btn-pms-logout bg-slate-200 text-slate-700 px-3.5 py-1.5 text-xs hover:bg-slate-300 rounded-md" onclick="closeStatusModal()">Cancel</button>
-          <button type="submit" id="btnSubmitSingleStatus" class="ribbon-btn bg-indigo-600 text-white px-4 py-1.5 rounded-md font-bold text-xs hover:bg-indigo-700 transition">
+        <div class="d-flex justify-content-end gap-2">
+          <button type="button" class="btn-pms-logout pms-bg-slate-200 pms-text-slate-700 pms-px-3-5 pms-py-1-5 pms-text-xs pms-hover-bg-slate-300 rounded-1" onclick="closeStatusModal()">Cancel</button>
+          <button type="submit" id="btnSubmitSingleStatus" class="ribbon-btn pms-bg-indigo-600 text-white px-3 pms-py-1-5 rounded-1 fw-bold pms-text-xs pms-hover-bg-indigo-700 pms-transition">
             <i class="fa-solid fa-floppy-disk"></i> Save & Transfer
           </button>
         </div>
@@ -526,16 +526,16 @@
   <div class="hk-modal-box">
     <div class="hk-modal-header">
       <h4 class="hk-modal-title">
-        <i class="fa-solid fa-clock-rotate-left text-indigo-600"></i> Room <span id="historyRoomNumber"></span> Cleaning Log
+        <i class="fa-solid fa-clock-rotate-left pms-text-indigo-600"></i> Room <span id="historyRoomNumber"></span> Cleaning Log
       </h4>
       <button type="button" class="hk-modal-close" onclick="closeHistoryModal()">&times;</button>
     </div>
     <div class="hk-modal-body">
-      <div id="historyLoading" class="text-center py-6 text-slate-500">
-        <i class="fa-solid fa-spinner fa-spin text-xl text-indigo-600"></i>
-        <div class="mt-1.5 text-xs">Loading room audit trail...</div>
+      <div id="historyLoading" class="text-center py-4 pms-text-slate-500">
+        <i class="fa-solid fa-spinner fa-spin pms-text-xl pms-text-indigo-600"></i>
+        <div class="pms-mt-1-5 pms-text-xs">Loading room audit trail...</div>
       </div>
-      <div class="d-none hidden" id="historyContent">
+      <div class="d-none d-none" id="historyContent">
         <ul class="timeline-list" id="timelineList"></ul>
       </div>
     </div>
@@ -833,7 +833,7 @@
       if (data.success) {
         const logs = data.hk_logs || [];
         if (logs.length === 0) {
-          list.innerHTML = '<li class="text-slate-400 text-xs text-center py-3.5">No recorded history for this room.</li>';
+          list.innerHTML = '<li class="pms-text-slate-400 pms-text-xs text-center pms-py-3-5">No recorded history for this room.</li>';
         } else {
           logs.forEach(log => {
             const timeStr = log.created_at ? new Date(log.created_at).toLocaleString('en-US', {
@@ -846,11 +846,11 @@
             const li = document.createElement('li');
             li.className = 'timeline-item';
             li.innerHTML = `
-              <div class="timeline-dot ${isClean ? '!border-emerald-500' : '!border-amber-500'}"></div>
+              <div class="timeline-dot ${isClean ? 'pms-border-emerald-500' : 'pms-border-amber-500'}"></div>
               <div class="timeline-time">${timeStr}</div>
               <div class="timeline-content">
-                Marked as <strong class="${isClean ? 'text-emerald-700' : 'text-amber-700'}">${statusName}</strong>
-                ${log.status ? ` &bull; <span class="text-[10px] uppercase text-slate-500">${log.status}</span>` : ''}
+                Marked as <strong class="${isClean ? 'pms-text-emerald-700' : 'pms-text-amber-700'}">${statusName}</strong>
+                ${log.status ? ` &bull; <span class="pms-text-10px text-uppercase pms-text-slate-500">${log.status}</span>` : ''}
               </div>
             `;
             list.appendChild(li);
@@ -859,7 +859,7 @@
       }
     } catch (err) {
       console.error(err);
-      list.innerHTML = `<li class="text-rose-500 text-xs py-2">Failed to load logs: ${err.message}</li>`;
+      list.innerHTML = `<li class="pms-text-rose-500 pms-text-xs py-2">Failed to load logs: ${err.message}</li>`;
     } finally {
       loading.style.display = 'none';
       content.style.display = 'block';

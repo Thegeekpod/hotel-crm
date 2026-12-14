@@ -3,89 +3,89 @@
 @section('title', 'Amenities Master - Hotel Sagar Sonnet PMS')
 
 @section('content')
-<main class="flex-1 p-4 lg:p-6 space-y-6">
+<main class="pms-flex-1 p-3 pms-lg-p-6 pms-space-y-6">
 
   <!-- Page Header -->
-  <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-    <div class="flex items-center gap-3">
-      <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 ring-4 ring-emerald-50"></span>
+  <div class="bg-white rounded-4 border pms-border-slate-200-80 shadow-sm pms-p-5 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
+    <div class="d-flex align-items-center pms-gap-3">
+      <span class="pms-w-2-5 pms-h-2-5 rounded-pill pms-bg-emerald-500 pms-ring-4 pms-ring-emerald-50"></span>
       <div>
-        <h1 class="text-base font-extrabold text-slate-900 tracking-tight">Administrator • Master Data Management</h1>
-        <p class="text-xs text-slate-500 font-medium">Configure and manage live records for active hotel modules.</p>
+        <h1 class="pms-text-base fw-bold pms-text-slate-900 pms-tracking-tight">Administrator • Master Data Management</h1>
+        <p class="pms-text-xs pms-text-slate-500 fw-medium">Configure and manage live records for active hotel modules.</p>
       </div>
     </div>
     <div>
-      <button type="button" class="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-xs cursor-pointer" onclick="exportDataCSV()">
-        <i class="fa-solid fa-file-csv text-slate-500"></i> Export CSV
+      <button type="button" class="d-inline-flex align-items-center pms-gap-1-5 pms-h-9 pms-px-3-5 pms-text-xs fw-bold pms-text-slate-700 bg-white pms-hover-bg-slate-50 border pms-border-slate-200-80 rounded-3 pms-transition-all shadow-sm pms-cursor-pointer" onclick="exportDataCSV()">
+        <i class="fa-solid fa-file-csv pms-text-slate-500"></i> Export CSV
       </button>
     </div>
   </div>
 
-  <div class="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-6 items-start">
+  <div class="bs-grid pms-grid-cols-1 pms-lg-grid-cols-280px_1fr gap-4 align-items-start">
     @include('admin.includes.sidebar')
 
-    <section class="min-w-0">
-      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+    <section class="pms-min-w-0">
+      <div class="bg-white rounded-4 border pms-border-slate-200-80 shadow-sm overflow-hidden">
         
         <!-- Card Header -->
-        <div class="p-5 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="pms-p-5 border-bottom pms-border-slate-200-80 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between pms-gap-3">
           <div>
-            <div class="flex items-center gap-2.5">
-              <h2 class="text-sm font-extrabold text-slate-900 tracking-tight">Amenities Master</h2>
-              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80" id="view-count">{{ count($items) }} Records</span>
+            <div class="d-flex align-items-center pms-gap-2-5">
+              <h2 class="pms-text-sm fw-bold pms-text-slate-900 pms-tracking-tight">Amenities Master</h2>
+              <span class="pms-px-2-5 pms-py-0-5 rounded-pill pms-text-xs fw-bold pms-bg-emerald-50 pms-text-emerald-700 border pms-border-emerald-200-80" id="view-count">{{ count($items) }} Records</span>
             </div>
-            <p class="text-xs text-slate-500 font-medium mt-0.5">
+            <p class="pms-text-xs pms-text-slate-500 fw-medium pms-mt-0-5">
               Configure available room amenities, features, and searchable FontAwesome icons.
             </p>
           </div>
-          <button type="button" class="inline-flex items-center gap-1.5 h-9 px-4 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition-all shadow-xs cursor-pointer shrink-0" onclick="openAddModal()">
+          <button type="button" class="d-inline-flex align-items-center pms-gap-1-5 pms-h-9 px-3 pms-text-xs fw-bold text-white pms-bg-indigo-600 pms-hover-bg-indigo-700 rounded-3 pms-transition-all shadow-sm pms-cursor-pointer flex-shrink-0" onclick="openAddModal()">
             <i class="fa-solid fa-plus"></i> Add Entry
           </button>
         </div>
 
         <!-- Toolbar -->
-        <div class="p-4 bg-slate-50/70 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5 flex-1 min-w-[260px]">
-            <div class="relative flex-1 max-w-sm">
-              <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-              <input type="text" id="table-search" class="h-9.5 pl-8 pr-3 text-xs font-medium rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-indigo-500 w-full" placeholder="Search amenities &amp; icons..." value="{{ request('search') }}" oninput="handleSearch(this.value)">
+        <div class="p-3 pms-bg-slate-50-70 border-bottom pms-border-slate-200-80 d-flex flex-wrap align-items-center justify-content-between pms-gap-3">
+          <div class="d-flex align-items-center pms-gap-2-5 pms-flex-1 pms-min-w-260px">
+            <div class="position-relative pms-flex-1 pms-max-w-sm">
+              <i class="fa-solid fa-magnifying-glass position-absolute pms-left-3 pms-top-1-2 pms-neg-translate-y-1-2 pms-text-slate-400 pms-text-xs"></i>
+              <input type="text" id="table-search" class="pms-h-9-5 pms-pl-8 pms-pr-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white pms-focus-outline-none pms-focus-border-indigo-500 w-100" placeholder="Search amenities &amp; icons..." value="{{ request('search') }}" oninput="handleSearch(this.value)">
             </div>
-            <select id="status-filter" class="h-9.5 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-indigo-500 cursor-pointer" onchange="handleStatusFilter(this.value)">
+            <select id="status-filter" class="pms-h-9-5 pms-px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white pms-focus-outline-none pms-focus-border-indigo-500 pms-cursor-pointer" onchange="handleStatusFilter(this.value)">
               <option value="all" {{ request('status', 'all') === 'all' ? 'selected' : '' }}>All Statuses</option>
               <option value="Active" {{ request('status') === 'Active' ? 'selected' : '' }}>Active</option>
               <option value="Inactive" {{ request('status') === 'Inactive' ? 'selected' : '' }}>Inactive</option>
             </select>
           </div>
 
-          <div class="flex items-center gap-2">
-            <button type="button" class="hidden inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition-all shadow-xs cursor-pointer" id="btn-bulk-delete" onclick="handleBulkDelete()">
+          <div class="d-flex align-items-center gap-2">
+            <button type="button" class="d-none d-inline-flex align-items-center pms-gap-1-5 pms-h-9 pms-px-3-5 pms-text-xs fw-bold text-white pms-bg-rose-600 pms-hover-bg-rose-700 rounded-3 pms-transition-all shadow-sm pms-cursor-pointer" id="btn-bulk-delete" onclick="handleBulkDelete()">
               <i class="fa-solid fa-trash-can"></i> Delete Selected (<span id="bulk-selected-count">0</span>)
             </button>
-            <button type="button" class="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-xs cursor-pointer" onclick="exportDataCSV()">
-              <i class="fa-solid fa-file-csv text-slate-500"></i> Export CSV
+            <button type="button" class="d-inline-flex align-items-center pms-gap-1-5 pms-h-9 pms-px-3-5 pms-text-xs fw-bold pms-text-slate-700 bg-white pms-hover-bg-slate-50 border pms-border-slate-200-80 rounded-3 pms-transition-all shadow-sm pms-cursor-pointer" onclick="exportDataCSV()">
+              <i class="fa-solid fa-file-csv pms-text-slate-500"></i> Export CSV
             </button>
-            <button type="button" class="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-xs cursor-pointer" onclick="loadTableData()">
-              <i class="fa-solid fa-rotate text-slate-500"></i> Refresh
+            <button type="button" class="d-inline-flex align-items-center pms-gap-1-5 pms-h-9 pms-px-3-5 pms-text-xs fw-bold pms-text-slate-700 bg-white pms-hover-bg-slate-50 border pms-border-slate-200-80 rounded-3 pms-transition-all shadow-sm pms-cursor-pointer" onclick="loadTableData()">
+              <i class="fa-solid fa-rotate pms-text-slate-500"></i> Refresh
             </button>
           </div>
         </div>
 
         <!-- Table -->
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs" id="crud-table">
+          <table class="w-100 text-start pms-border-collapse pms-text-xs" id="crud-table">
             <thead>
-              <tr class="bg-slate-50/80 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                <th class="py-3 px-3 text-center w-10">
-                  <input type="checkbox" id="select-all-check" onchange="toggleSelectAll(this)" class="cursor-pointer w-4 h-4 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500">
+              <tr class="pms-bg-slate-50-80 border-bottom pms-border-slate-200-80 pms-text-11px fw-bold pms-text-slate-500 text-uppercase pms-tracking-wider">
+                <th class="pms-py-3 pms-px-3 text-center pms-w-10">
+                  <input type="checkbox" id="select-all-check" onchange="toggleSelectAll(this)" class="pms-cursor-pointer pms-w-4 pms-h-4 pms-text-indigo-600 rounded-1 pms-border-slate-300 pms-focus-ring-indigo-500">
                 </th>
-                <th class="py-3 px-3 w-16">#</th>
-                <th class="py-3 px-3 w-20">Icon</th>
-                <th class="py-3 px-3">Facility / Amenity Name</th>
-                <th class="py-3 px-3 w-32">Status</th>
-                <th class="py-3 px-3 text-right w-28">Actions</th>
+                <th class="pms-py-3 pms-px-3 pms-w-16">#</th>
+                <th class="pms-py-3 pms-px-3 pms-w-20">Icon</th>
+                <th class="pms-py-3 pms-px-3">Facility / Amenity Name</th>
+                <th class="pms-py-3 pms-px-3 pms-w-32">Status</th>
+                <th class="pms-py-3 pms-px-3 text-end pms-w-28">Actions</th>
               </tr>
             </thead>
-            <tbody id="table-body" class="divide-y divide-slate-100">
+            <tbody id="table-body" class="pms-divide-y pms-divide-slate-100">
               @forelse($items as $idx => $item)
               @php
                 $iconClass = $item->icon;
@@ -93,36 +93,36 @@
                   $iconClass = 'fa-solid ' . $iconClass;
                 }
               @endphp
-              <tr class="hover:bg-slate-50/60 transition-colors" data-id="{{ $item->id }}">
-                <td class="py-3 px-3 text-center">
-                  <input type="checkbox" class="row-select-check cursor-pointer w-4 h-4 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500" value="{{ $item->id }}" onchange="handleRowSelect(this, '{{ $item->id }}')">
+              <tr class="pms-hover-bg-slate-50-60 pms-transition-colors" data-id="{{ $item->id }}">
+                <td class="pms-py-3 pms-px-3 text-center">
+                  <input type="checkbox" class="row-select-check pms-cursor-pointer pms-w-4 pms-h-4 pms-text-indigo-600 rounded-1 pms-border-slate-300 pms-focus-ring-indigo-500" value="{{ $item->id }}" onchange="handleRowSelect(this, '{{ $item->id }}')">
                 </td>
-                <td class="py-3 px-3 font-mono font-bold text-slate-400 text-xs">{{ $idx + 1 }}</td>
-                <td class="py-3 px-3">
-                  <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center text-sm shadow-xs border border-indigo-100">
+                <td class="pms-py-3 pms-px-3 font-monospace fw-bold pms-text-slate-400 pms-text-xs">{{ $idx + 1 }}</td>
+                <td class="pms-py-3 pms-px-3">
+                  <div class="pms-w-8 pms-h-8 rounded-2 pms-bg-indigo-50 pms-text-indigo-600 d-flex align-items-center justify-content-center pms-text-sm shadow-sm border pms-border-indigo-100">
                     <i class="{{ $iconClass }}"></i>
                   </div>
                 </td>
-                <td class="py-3 px-3 font-bold text-slate-900">
+                <td class="pms-py-3 pms-px-3 fw-bold pms-text-slate-900">
                   {{ $item->name }}
                 </td>
-                <td class="py-3 px-3">
-                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold {{ $item->status === 'Active' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/80' : 'bg-slate-100 text-slate-700 border border-slate-200/80' }}">
-                    <span class="w-1.5 h-1.5 rounded-full {{ $item->status === 'Active' ? 'bg-emerald-500' : 'bg-slate-400' }}"></span>
+                <td class="pms-py-3 pms-px-3">
+                  <span class="d-inline-flex align-items-center pms-gap-1-5 pms-px-2-5 pms-py-0-5 rounded-pill pms-text-xs fw-bold {{ $item->status === 'Active' ? 'pms-bg-emerald-50 pms-text-emerald-700 border pms-border-emerald-200-80' : 'pms-bg-slate-100 pms-text-slate-700 border pms-border-slate-200-80' }}">
+                    <span class="pms-w-1-5 pms-h-1-5 rounded-pill {{ $item->status === 'Active' ? 'pms-bg-emerald-500' : 'pms-bg-slate-400' }}"></span>
                     {{ $item->status }}
                   </span>
                 </td>
-                <td class="py-3 px-3 text-right">
-                  <div class="flex items-center justify-end gap-1">
-                    <button type="button" class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 transition-colors flex items-center justify-center cursor-pointer" onclick="openEditModal({{ $item->id }})" title="Edit Record"><i class="fa-solid fa-pen text-xs"></i></button>
-                    <button type="button" class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 transition-colors flex items-center justify-center cursor-pointer" onclick="deleteItem({{ $item->id }})" title="Delete Record"><i class="fa-solid fa-trash text-xs"></i></button>
+                <td class="pms-py-3 pms-px-3 text-end">
+                  <div class="d-flex align-items-center justify-content-end gap-1">
+                    <button type="button" class="pms-w-7 pms-h-7 rounded-2 pms-bg-indigo-50 pms-text-indigo-600 pms-hover-bg-indigo-100 pms-transition-colors d-flex align-items-center justify-content-center pms-cursor-pointer" onclick="openEditModal({{ $item->id }})" title="Edit Record"><i class="fa-solid fa-pen pms-text-xs"></i></button>
+                    <button type="button" class="pms-w-7 pms-h-7 rounded-2 pms-bg-rose-50 pms-text-rose-600 pms-hover-bg-rose-100 pms-transition-colors d-flex align-items-center justify-content-center pms-cursor-pointer" onclick="deleteItem({{ $item->id }})" title="Delete Record"><i class="fa-solid fa-trash pms-text-xs"></i></button>
                   </div>
                 </td>
               </tr>
               @empty
               <tr>
-                <td colspan="6" class="py-8 text-center text-slate-400 font-medium">
-                  <i class="fa-solid fa-inbox text-2xl mb-2 block text-slate-300"></i>
+                <td colspan="6" class="pms-py-8 text-center pms-text-slate-400 fw-medium">
+                  <i class="fa-solid fa-inbox pms-text-2xl mb-2 d-block pms-text-slate-300"></i>
                   No records found. Click "+ Add Entry" to create one.
                 </td>
               </tr>
@@ -132,21 +132,21 @@
         </div>
 
         <!-- Pagination & Rows Controls -->
-        <div class="p-4 bg-slate-50/70 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-3 text-xs" id="table-pagination-bar">
-          <div class="text-slate-500 font-medium" id="pagination-info">
+        <div class="p-3 pms-bg-slate-50-70 border-top pms-border-slate-200-80 d-flex flex-wrap align-items-center justify-content-between pms-gap-3 pms-text-xs" id="table-pagination-bar">
+          <div class="pms-text-slate-500 fw-medium" id="pagination-info">
             Showing 1 to {{ count($items) }} of {{ count($items) }} records
           </div>
-          <div class="flex items-center gap-3">
-            <div class="flex items-center gap-1.5 text-slate-500 font-medium">
+          <div class="d-flex align-items-center pms-gap-3">
+            <div class="d-flex align-items-center pms-gap-1-5 pms-text-slate-500 fw-medium">
               <span>Rows:</span>
-              <select id="rows-per-page" class="h-8 px-2 text-xs font-medium rounded-lg border border-slate-200 bg-white focus:outline-none focus:border-indigo-500 cursor-pointer" onchange="handlePageSizeChange(this.value)">
+              <select id="rows-per-page" class="pms-h-8 px-2 pms-text-xs fw-medium rounded-2 border pms-border-slate-200 bg-white pms-focus-outline-none pms-focus-border-indigo-500 pms-cursor-pointer" onchange="handlePageSizeChange(this.value)">
                 <option value="10" selected>10</option>
                 <option value="20">20</option>
                 <option value="100">100</option>
                 <option value="all">All</option>
               </select>
             </div>
-            <div class="flex items-center gap-1" id="pagination-nav">
+            <div class="d-flex align-items-center gap-1" id="pagination-nav">
               <!-- Injected via JavaScript -->
             </div>
           </div>
@@ -159,55 +159,55 @@
 </main>
 
 <!-- Modal -->
-<div class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden" id="crud-modal">
-  <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
-    <div class="bg-slate-50/80 px-6 py-4 border-b border-slate-200/80 flex items-center justify-between">
-      <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-        <i class="fa-solid fa-wand-magic-sparkles text-indigo-600"></i> <span id="modal-title">Add Amenity</span>
+<div class="position-fixed pms-inset-0 pms-z-50 pms-bg-slate-900-60 pms-backdrop-blur-xs d-flex align-items-center justify-content-center p-3 d-none" id="crud-modal">
+  <div class="bg-white w-100 pms-max-w-lg rounded-4 shadow-lg border pms-border-slate-200 overflow-hidden d-flex flex-column pms-max-h-90vh">
+    <div class="pms-bg-slate-50-80 px-4 py-3 border-bottom pms-border-slate-200-80 d-flex align-items-center justify-content-between">
+      <h3 class="pms-text-sm fw-bold pms-text-slate-900 d-flex align-items-center gap-2">
+        <i class="fa-solid fa-wand-magic-sparkles pms-text-indigo-600"></i> <span id="modal-title">Add Amenity</span>
       </h3>
-      <button type="button" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-base cursor-pointer transition-colors" onclick="closeModal('crud-modal')">&times;</button>
+      <button type="button" class="pms-w-7 pms-h-7 rounded-2 pms-bg-slate-100 pms-hover-bg-slate-200 pms-text-slate-600 d-flex align-items-center justify-content-center pms-text-base pms-cursor-pointer pms-transition-colors" onclick="closeModal('crud-modal')">&times;</button>
     </div>
 
-    <form id="crud-form" onsubmit="handleFormSubmit(event)" class="flex flex-col flex-1 min-h-0">
+    <form id="crud-form" onsubmit="handleFormSubmit(event)" class="d-flex flex-column pms-flex-1 pms-min-h-0">
       <input type="hidden" id="item-id">
       <input type="hidden" id="form-icon" value="fa-solid fa-wifi">
       
-      <div class="p-6 space-y-4 overflow-y-auto flex-1">
+      <div class="p-4 pms-space-y-4 overflow-y-auto pms-flex-1">
         
         <!-- Searchable FontAwesome Icon Picker -->
         <div>
-          <div class="flex justify-between items-center mb-1">
-            <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider">Select Icon <span class="text-rose-500">*</span></label>
-            <span class="text-[11px] text-slate-400 font-medium">Click icon to auto-fill name</span>
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <label class="d-block pms-text-xs fw-bold pms-text-slate-600 text-uppercase pms-tracking-wider">Select Icon <span class="pms-text-rose-500">*</span></label>
+            <span class="pms-text-11px pms-text-slate-400 fw-medium">Click icon to auto-fill name</span>
           </div>
-          <div class="space-y-2 border border-slate-200/80 rounded-xl p-3 bg-slate-50/50">
-            <div class="relative">
-              <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-              <input type="text" id="fa-search-input" class="h-9 pl-8 pr-3 text-xs font-medium rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-indigo-500 w-full" placeholder="Search icon (e.g. wifi, ac, tv, pool, bath, bed, safe)..." oninput="filterFaIcons(this.value)">
+          <div class="pms-space-y-2 border pms-border-slate-200-80 rounded-3 pms-p-3 pms-bg-slate-50-50">
+            <div class="position-relative">
+              <i class="fa-solid fa-magnifying-glass position-absolute pms-left-3 pms-top-1-2 pms-neg-translate-y-1-2 pms-text-slate-400 pms-text-xs"></i>
+              <input type="text" id="fa-search-input" class="pms-h-9 pms-pl-8 pms-pr-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white pms-focus-outline-none pms-focus-border-indigo-500 w-100" placeholder="Search icon (e.g. wifi, ac, tv, pool, bath, bed, safe)..." oninput="filterFaIcons(this.value)">
             </div>
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-44 overflow-y-auto p-1" id="fa-options-grid">
+            <div class="bs-grid pms-grid-cols-2 pms-sm-grid-cols-3 gap-2 pms-max-h-44 overflow-y-auto p-1" id="fa-options-grid">
               <!-- Rendered dynamically via JS -->
             </div>
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Facility / Amenity Name <span class="text-rose-500">*</span></label>
-          <input type="text" id="form-name" class="h-9.5 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-indigo-500 w-full" placeholder="e.g. Free Wi-Fi, Smart TV, Balcony" required>
+          <label class="d-block pms-text-xs fw-bold pms-text-slate-600 text-uppercase pms-tracking-wider mb-1">Facility / Amenity Name <span class="pms-text-rose-500">*</span></label>
+          <input type="text" id="form-name" class="pms-h-9-5 pms-px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white pms-focus-outline-none pms-focus-border-indigo-500 w-100" placeholder="e.g. Free Wi-Fi, Smart TV, Balcony" required>
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Status <span class="text-rose-500">*</span></label>
-          <select id="form-status" class="h-9.5 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-indigo-500 w-full cursor-pointer" required>
+          <label class="d-block pms-text-xs fw-bold pms-text-slate-600 text-uppercase pms-tracking-wider mb-1">Status <span class="pms-text-rose-500">*</span></label>
+          <select id="form-status" class="pms-h-9-5 pms-px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white pms-focus-outline-none pms-focus-border-indigo-500 w-100 pms-cursor-pointer" required>
             <option value="Active">Active</option>
             <option value="Inactive">Inactive</option>
           </select>
         </div>
       </div>
 
-      <div class="px-6 py-3 bg-slate-50/80 border-t border-slate-200/80 flex items-center justify-end gap-2">
-        <button type="button" class="inline-flex items-center h-9 px-4 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-xs cursor-pointer" onclick="closeModal('crud-modal')">Cancel</button>
-        <button type="submit" class="inline-flex items-center gap-1.5 h-9 px-4 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition-all shadow-xs cursor-pointer" id="btn-save"><i class="fa-solid fa-floppy-disk"></i> Save Entry</button>
+      <div class="px-4 pms-py-3 pms-bg-slate-50-80 border-top pms-border-slate-200-80 d-flex align-items-center justify-content-end gap-2">
+        <button type="button" class="d-inline-flex align-items-center pms-h-9 px-3 pms-text-xs fw-bold pms-text-slate-700 bg-white pms-hover-bg-slate-50 border pms-border-slate-200-80 rounded-3 pms-transition-all shadow-sm pms-cursor-pointer" onclick="closeModal('crud-modal')">Cancel</button>
+        <button type="submit" class="d-inline-flex align-items-center pms-gap-1-5 pms-h-9 px-3 pms-text-xs fw-bold text-white pms-bg-indigo-600 pms-hover-bg-indigo-700 rounded-3 pms-transition-all shadow-sm pms-cursor-pointer" id="btn-save"><i class="fa-solid fa-floppy-disk"></i> Save Entry</button>
       </div>
     </form>
   </div>
@@ -244,16 +244,16 @@
     });
 
     if (filtered.length === 0) {
-      grid.innerHTML = `<div class="col-span-2 sm:col-span-3 py-4 text-center text-slate-400 text-xs">No matching icons found.</div>`;
+      grid.innerHTML = `<div class="pms-col-span-2 pms-sm-col-span-3 py-3 text-center pms-text-slate-400 pms-text-xs">No matching icons found.</div>`;
       return;
     }
 
     grid.innerHTML = filtered.map(item => `
-      <div class="p-2 border rounded-xl flex items-center gap-2 cursor-pointer transition-all ${item.class === selectedIconClass ? 'bg-indigo-50 border-indigo-400 text-indigo-700 font-bold shadow-xs' : 'bg-white border-slate-200/80 hover:bg-slate-50 text-slate-700'}" onclick="selectFaIcon('${item.class}', '${escapeJs(item.name)}')">
-        <div class="w-6 h-6 rounded-lg bg-indigo-50/80 text-indigo-600 flex items-center justify-center text-xs shrink-0">
+      <div class="p-2 border rounded-3 d-flex align-items-center gap-2 pms-cursor-pointer pms-transition-all ${item.class === selectedIconClass ? 'pms-bg-indigo-50 pms-border-indigo-400 pms-text-indigo-700 fw-bold shadow-sm' : 'bg-white pms-border-slate-200-80 pms-hover-bg-slate-50 pms-text-slate-700'}" onclick="selectFaIcon('${item.class}', '${escapeJs(item.name)}')">
+        <div class="pms-w-6 pms-h-6 rounded-2 pms-bg-indigo-50-80 pms-text-indigo-600 d-flex align-items-center justify-content-center pms-text-xs flex-shrink-0">
           <i class="${item.class}"></i>
         </div>
-        <div class="text-[11px] truncate" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</div>
+        <div class="pms-text-11px text-truncate" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</div>
       </div>
     `).join('');
   }
@@ -448,7 +448,7 @@
 
     if (countEl) countEl.textContent = selectedIds.size;
     if (btn) {
-      btn.classList.toggle('hidden', selectedIds.size === 0);
+      btn.classList.toggle('d-none', selectedIds.size === 0);
     }
 
     const currentVisible = getFilteredRecords();
@@ -546,8 +546,8 @@
     if (paginatedRecords.length === 0) {
       tbody.innerHTML = `
         <tr>
-          <td colspan="6" class="py-8 text-center text-slate-400 font-medium">
-            <i class="fa-solid fa-inbox text-2xl mb-2 block text-slate-300"></i>
+          <td colspan="6" class="pms-py-8 text-center pms-text-slate-400 fw-medium">
+            <i class="fa-solid fa-inbox pms-text-2xl mb-2 d-block pms-text-slate-300"></i>
             No matching amenities found.
           </td>
         </tr>
@@ -566,31 +566,31 @@
       }
 
       return `
-        <tr class="hover:bg-slate-50/60 transition-colors" data-id="${item.id}">
-          <td class="py-3 px-3 text-center">
-            <input type="checkbox" class="row-select-check cursor-pointer w-4 h-4 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500" value="${item.id}" ${selectedIds.has(String(item.id)) ? 'checked' : ''} onchange="handleRowSelect(this, '${item.id}')">
+        <tr class="pms-hover-bg-slate-50-60 pms-transition-colors" data-id="${item.id}">
+          <td class="pms-py-3 pms-px-3 text-center">
+            <input type="checkbox" class="row-select-check pms-cursor-pointer pms-w-4 pms-h-4 pms-text-indigo-600 rounded-1 pms-border-slate-300 pms-focus-ring-indigo-500" value="${item.id}" ${selectedIds.has(String(item.id)) ? 'checked' : ''} onchange="handleRowSelect(this, '${item.id}')">
           </td>
-          <td class="py-3 px-3 font-mono font-bold text-slate-400 text-xs">
+          <td class="pms-py-3 pms-px-3 font-monospace fw-bold pms-text-slate-400 pms-text-xs">
             ${startIndex + idx + 1}
           </td>
-          <td class="py-3 px-3">
-            <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center text-sm shadow-xs border border-indigo-100">
+          <td class="pms-py-3 pms-px-3">
+            <div class="pms-w-8 pms-h-8 rounded-2 pms-bg-indigo-50 pms-text-indigo-600 d-flex align-items-center justify-content-center pms-text-sm shadow-sm border pms-border-indigo-100">
               <i class="${escapeHtml(iconClass)}"></i>
             </div>
           </td>
-          <td class="py-3 px-3 font-bold text-slate-900">
+          <td class="pms-py-3 pms-px-3 fw-bold pms-text-slate-900">
             ${escapeHtml(item.name)}
           </td>
-          <td class="py-3 px-3">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold ${item.status === 'Active' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/80' : 'bg-slate-100 text-slate-700 border border-slate-200/80'}">
-              <span class="w-1.5 h-1.5 rounded-full ${item.status === 'Active' ? 'bg-emerald-500' : 'bg-slate-400'}"></span>
+          <td class="pms-py-3 pms-px-3">
+            <span class="d-inline-flex align-items-center pms-gap-1-5 pms-px-2-5 pms-py-0-5 rounded-pill pms-text-xs fw-bold ${item.status === 'Active' ? 'pms-bg-emerald-50 pms-text-emerald-700 border pms-border-emerald-200-80' : 'pms-bg-slate-100 pms-text-slate-700 border pms-border-slate-200-80'}">
+              <span class="pms-w-1-5 pms-h-1-5 rounded-pill ${item.status === 'Active' ? 'pms-bg-emerald-500' : 'pms-bg-slate-400'}"></span>
               ${escapeHtml(item.status)}
             </span>
           </td>
-          <td class="py-3 px-3 text-right">
-            <div class="flex items-center justify-end gap-1">
-              <button type="button" class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 transition-colors flex items-center justify-center cursor-pointer" onclick="openEditModal(${item.id})" title="Edit Record"><i class="fa-solid fa-pen text-xs"></i></button>
-              <button type="button" class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 transition-colors flex items-center justify-center cursor-pointer" onclick="deleteItem(${item.id})" title="Delete Record"><i class="fa-solid fa-trash text-xs"></i></button>
+          <td class="pms-py-3 pms-px-3 text-end">
+            <div class="d-flex align-items-center justify-content-end gap-1">
+              <button type="button" class="pms-w-7 pms-h-7 rounded-2 pms-bg-indigo-50 pms-text-indigo-600 pms-hover-bg-indigo-100 pms-transition-colors d-flex align-items-center justify-content-center pms-cursor-pointer" onclick="openEditModal(${item.id})" title="Edit Record"><i class="fa-solid fa-pen pms-text-xs"></i></button>
+              <button type="button" class="pms-w-7 pms-h-7 rounded-2 pms-bg-rose-50 pms-text-rose-600 pms-hover-bg-rose-100 pms-transition-colors d-flex align-items-center justify-content-center pms-cursor-pointer" onclick="deleteItem(${item.id})" title="Delete Record"><i class="fa-solid fa-trash pms-text-xs"></i></button>
             </div>
           </td>
         </tr>
@@ -618,7 +618,7 @@
     }
 
     let buttons = `
-      <button type="button" class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold ${currentPage === 1 ? 'text-slate-300 cursor-not-allowed' : 'text-slate-600 hover:bg-slate-100 cursor-pointer'}" ${currentPage === 1 ? 'disabled' : ''} onclick="goToPage(${currentPage - 1})">
+      <button type="button" class="pms-w-7 pms-h-7 rounded-2 d-flex align-items-center justify-content-center pms-text-xs fw-bold ${currentPage === 1 ? 'pms-text-slate-300 pms-cursor-not-allowed' : 'pms-text-slate-600 pms-hover-bg-slate-100 pms-cursor-pointer'}" ${currentPage === 1 ? 'disabled' : ''} onclick="goToPage(${currentPage - 1})">
         <i class="fa-solid fa-chevron-left"></i>
       </button>
     `;
@@ -626,17 +626,17 @@
     for (let p = 1; p <= pages; p++) {
       if (p === 1 || p === pages || (p >= currentPage - 1 && p <= currentPage + 1)) {
         buttons += `
-          <button type="button" class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold transition-all cursor-pointer ${p === currentPage ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100'}" onclick="goToPage(${p})">
+          <button type="button" class="pms-w-7 pms-h-7 rounded-2 d-flex align-items-center justify-content-center pms-text-xs fw-bold pms-transition-all pms-cursor-pointer ${p === currentPage ? 'pms-bg-indigo-600 text-white shadow-sm' : 'pms-text-slate-600 pms-hover-bg-slate-100'}" onclick="goToPage(${p})">
             ${p}
           </button>
         `;
       } else if (p === currentPage - 2 || p === currentPage + 2) {
-        buttons += `<span class="w-7 h-7 flex items-center justify-center text-xs text-slate-400">...</span>`;
+        buttons += `<span class="pms-w-7 pms-h-7 d-flex align-items-center justify-content-center pms-text-xs pms-text-slate-400">...</span>`;
       }
     }
 
     buttons += `
-      <button type="button" class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold ${currentPage === pages ? 'text-slate-300 cursor-not-allowed' : 'text-slate-600 hover:bg-slate-100 cursor-pointer'}" ${currentPage === pages ? 'disabled' : ''} onclick="goToPage(${currentPage + 1})">
+      <button type="button" class="pms-w-7 pms-h-7 rounded-2 d-flex align-items-center justify-content-center pms-text-xs fw-bold ${currentPage === pages ? 'pms-text-slate-300 pms-cursor-not-allowed' : 'pms-text-slate-600 pms-hover-bg-slate-100 pms-cursor-pointer'}" ${currentPage === pages ? 'disabled' : ''} onclick="goToPage(${currentPage + 1})">
         <i class="fa-solid fa-chevron-right"></i>
       </button>
     `;

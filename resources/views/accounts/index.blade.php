@@ -3,44 +3,44 @@
 @section('title', 'Accounts & Financial Ledgers - Hotel Sagar Sonnet')
 
 @section('content')
-<main class="flex-1 w-full p-3 sm:p-4 lg:p-5 flex flex-col gap-4 pms-main-viewport">
-  <div class="w-full flex flex-col gap-4 pms-page-container print:hidden">
+<main class="pms-flex-1 w-100 pms-p-3 pms-sm-p-4 pms-lg-p-5 d-flex flex-column gap-3 pms-main-viewport">
+  <div class="w-100 d-flex flex-column gap-3 pms-page-container d-print-none">
 
   <!-- 1. Header & Quick Date Pills -->
-  <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4 sm:p-5">
-    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+  <div class="bg-white rounded-4 border pms-border-slate-200-80 shadow-sm p-3 pms-sm-p-5">
+    <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
       <div>
-        <h1 class="text-lg font-black text-slate-900 tracking-tight flex items-center gap-2.5 m-0">
-          <span class="w-8 h-8 rounded-xl bg-indigo-50 border border-indigo-200/60 flex items-center justify-center text-indigo-600 shadow-xs">
-            <i class="fa-solid fa-file-invoice-dollar text-sm"></i>
+        <h1 class="pms-text-lg fw-bolder pms-text-slate-900 pms-tracking-tight d-flex align-items-center pms-gap-2-5 m-0">
+          <span class="pms-w-8 pms-h-8 rounded-3 pms-bg-indigo-50 border pms-border-indigo-200-60 d-flex align-items-center justify-content-center pms-text-indigo-600 shadow-sm">
+            <i class="fa-solid fa-file-invoice-dollar pms-text-sm"></i>
           </span>
           <span>Accounts Summary</span>
         </h1>
-        <p class="text-xs text-slate-500 font-medium mt-1 m-0">
+        <p class="pms-text-xs pms-text-slate-500 fw-medium mt-1 m-0">
           Click any KPI below to view its live Bar Chart &amp; related bordered ledger table
         </p>
       </div>
 
       <!-- Quick Preset Date Pills -->
-      <div class="flex items-center gap-1.5 p-1 bg-slate-100/80 border border-slate-200/70 rounded-xl flex-wrap">
+      <div class="d-flex align-items-center pms-gap-1-5 p-1 pms-bg-slate-100-80 border pms-border-slate-200-70 rounded-3 flex-wrap">
         <a href="{{ route('accounts.index', ['date_filter' => 'today', 'search' => $search, 'company' => $companyFilter]) }}"
-           class="px-3 py-1.5 text-xs font-bold rounded-lg transition-all {{ $filterType === 'today' ? 'bg-white text-indigo-600 shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-white/50' }}">
+           class="pms-px-3 pms-py-1-5 pms-text-xs fw-bold rounded-2 pms-transition-all {{ $filterType === 'today' ? 'bg-white pms-text-indigo-600 shadow-sm' : 'pms-text-slate-600 pms-hover-text-slate-900 pms-hover-bg-white-50' }}">
           Today
         </a>
         <a href="{{ route('accounts.index', ['date_filter' => 'yesterday', 'search' => $search, 'company' => $companyFilter]) }}"
-           class="px-3 py-1.5 text-xs font-bold rounded-lg transition-all {{ $filterType === 'yesterday' ? 'bg-white text-indigo-600 shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-white/50' }}">
+           class="pms-px-3 pms-py-1-5 pms-text-xs fw-bold rounded-2 pms-transition-all {{ $filterType === 'yesterday' ? 'bg-white pms-text-indigo-600 shadow-sm' : 'pms-text-slate-600 pms-hover-text-slate-900 pms-hover-bg-white-50' }}">
           Yesterday
         </a>
         <a href="{{ route('accounts.index', ['date_filter' => 'this_week', 'search' => $search, 'company' => $companyFilter]) }}"
-           class="px-3 py-1.5 text-xs font-bold rounded-lg transition-all {{ $filterType === 'this_week' ? 'bg-white text-indigo-600 shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-white/50' }}">
+           class="pms-px-3 pms-py-1-5 pms-text-xs fw-bold rounded-2 pms-transition-all {{ $filterType === 'this_week' ? 'bg-white pms-text-indigo-600 shadow-sm' : 'pms-text-slate-600 pms-hover-text-slate-900 pms-hover-bg-white-50' }}">
           This Week
         </a>
         <a href="{{ route('accounts.index', ['date_filter' => 'this_month', 'search' => $search, 'company' => $companyFilter]) }}"
-           class="px-3 py-1.5 text-xs font-bold rounded-lg transition-all {{ $filterType === 'this_month' ? 'bg-white text-indigo-600 shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-white/50' }}">
+           class="pms-px-3 pms-py-1-5 pms-text-xs fw-bold rounded-2 pms-transition-all {{ $filterType === 'this_month' ? 'bg-white pms-text-indigo-600 shadow-sm' : 'pms-text-slate-600 pms-hover-text-slate-900 pms-hover-bg-white-50' }}">
           This Month
         </a>
         <a href="{{ route('accounts.index', ['date_filter' => 'all', 'search' => $search, 'company' => $companyFilter]) }}"
-           class="px-3 py-1.5 text-xs font-bold rounded-lg transition-all {{ $filterType === 'all' ? 'bg-white text-indigo-600 shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-white/50' }}">
+           class="pms-px-3 pms-py-1-5 pms-text-xs fw-bold rounded-2 pms-transition-all {{ $filterType === 'all' ? 'bg-white pms-text-indigo-600 shadow-sm' : 'pms-text-slate-600 pms-hover-text-slate-900 pms-hover-bg-white-50' }}">
           All Time
         </a>
       </div>
@@ -48,116 +48,116 @@
   </div>
 
   <!-- 2. Top Compact KPI Cards — Single Row, Clickable -->
-  <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
+  <div class="bs-grid pms-grid-cols-2 pms-sm-grid-cols-4 pms-lg-grid-cols-7 pms-gap-2-5">
 
     <!-- 1. Front Office -->
-    <div onclick="switchAccTab('tab-frontoffice', document.getElementById('acc-btn-frontoffice'))" class="bg-white rounded-xl border border-slate-200 hover:border-indigo-400 shadow-2xs p-3 flex flex-col justify-between cursor-pointer transition-all">
-      <div class="flex items-center justify-between gap-1.5">
-        <span class="text-[11px] font-extrabold text-slate-700 truncate">Front Office</span>
-        <span class="w-6 h-6 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center text-[10px] shrink-0">
+    <div onclick="switchAccTab('tab-frontoffice', document.getElementById('acc-btn-frontoffice'))" class="bg-white rounded-3 border pms-border-slate-200 pms-hover-border-indigo-400 shadow-sm pms-p-3 d-flex flex-column justify-content-between pms-cursor-pointer pms-transition-all">
+      <div class="d-flex align-items-center justify-content-between pms-gap-1-5">
+        <span class="pms-text-11px fw-bold pms-text-slate-700 text-truncate">Front Office</span>
+        <span class="pms-w-6 pms-h-6 rounded-2 pms-bg-indigo-50 pms-text-indigo-600 d-flex align-items-center justify-content-center pms-text-10px flex-shrink-0">
           <i class="fa-solid fa-hotel"></i>
         </span>
       </div>
-      <div class="text-sm sm:text-base font-black font-mono text-slate-900 mt-1.5">
+      <div class="pms-text-sm pms-sm-text-base fw-bolder font-monospace pms-text-slate-900 pms-mt-1-5">
         ₹ {{ number_format($foTotalGrossBill, 0) }}
       </div>
-      <div class="text-[10px] text-slate-500 font-semibold mt-1 pt-1 border-t border-slate-100 truncate">
+      <div class="pms-text-10px pms-text-slate-500 fw-semibold mt-1 pt-1 border-top pms-border-slate-100 text-truncate">
         {{ count($foBookingsLedger) }} Bookings
       </div>
     </div>
 
     <!-- 2. POS -->
-    <div onclick="switchAccTab('tab-pos', document.getElementById('acc-btn-pos'))" class="bg-white rounded-xl border border-slate-200 hover:border-cyan-400 shadow-2xs p-3 flex flex-col justify-between cursor-pointer transition-all">
-      <div class="flex items-center justify-between gap-1.5">
-        <span class="text-[11px] font-extrabold text-slate-700 truncate">POS Sales</span>
-        <span class="w-6 h-6 rounded-lg bg-cyan-50 text-cyan-600 flex items-center justify-center text-[10px] shrink-0">
+    <div onclick="switchAccTab('tab-pos', document.getElementById('acc-btn-pos'))" class="bg-white rounded-3 border pms-border-slate-200 pms-hover-border-cyan-400 shadow-sm pms-p-3 d-flex flex-column justify-content-between pms-cursor-pointer pms-transition-all">
+      <div class="d-flex align-items-center justify-content-between pms-gap-1-5">
+        <span class="pms-text-11px fw-bold pms-text-slate-700 text-truncate">POS Sales</span>
+        <span class="pms-w-6 pms-h-6 rounded-2 pms-bg-cyan-50 pms-text-cyan-600 d-flex align-items-center justify-content-center pms-text-10px flex-shrink-0">
           <i class="fa-solid fa-utensils"></i>
         </span>
       </div>
-      <div class="text-sm sm:text-base font-black font-mono text-slate-900 mt-1.5">
+      <div class="pms-text-sm pms-sm-text-base fw-bolder font-monospace pms-text-slate-900 pms-mt-1-5">
         ₹ {{ number_format($posGrossSales, 0) }}
       </div>
-      <div class="text-[10px] text-slate-500 font-semibold mt-1 pt-1 border-t border-slate-100 truncate">
+      <div class="pms-text-10px pms-text-slate-500 fw-semibold mt-1 pt-1 border-top pms-border-slate-100 text-truncate">
         RF: {{ count($posRfOrdersList) }} • RMF: {{ count($posRmfOrdersList) }}
       </div>
     </div>
 
     <!-- 3. Stock Entry (Store) -->
-    <div onclick="switchAccTab('tab-stores', document.getElementById('acc-btn-stores'))" class="bg-white rounded-xl border border-slate-200 hover:border-amber-400 shadow-2xs p-3 flex flex-col justify-between cursor-pointer transition-all">
-      <div class="flex items-center justify-between gap-1.5">
-        <span class="text-[11px] font-extrabold text-slate-700 truncate">Store Stock</span>
-        <span class="w-6 h-6 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-[10px] shrink-0">
+    <div onclick="switchAccTab('tab-stores', document.getElementById('acc-btn-stores'))" class="bg-white rounded-3 border pms-border-slate-200 pms-hover-border-amber-400 shadow-sm pms-p-3 d-flex flex-column justify-content-between pms-cursor-pointer pms-transition-all">
+      <div class="d-flex align-items-center justify-content-between pms-gap-1-5">
+        <span class="pms-text-11px fw-bold pms-text-slate-700 text-truncate">Store Stock</span>
+        <span class="pms-w-6 pms-h-6 rounded-2 pms-bg-amber-50 pms-text-amber-600 d-flex align-items-center justify-content-center pms-text-10px flex-shrink-0">
           <i class="fa-solid fa-boxes-stacked"></i>
         </span>
       </div>
-      <div class="text-sm sm:text-base font-black font-mono text-slate-900 mt-1.5">
+      <div class="pms-text-sm pms-sm-text-base fw-bolder font-monospace pms-text-slate-900 pms-mt-1-5">
         ₹ {{ number_format($storeTotalPurchases, 0) }}
       </div>
-      <div class="text-[10px] text-slate-500 font-semibold mt-1 pt-1 border-t border-slate-100 truncate">
+      <div class="pms-text-10px pms-text-slate-500 fw-semibold mt-1 pt-1 border-top pms-border-slate-100 text-truncate">
         {{ $storeInwardCount }} Entries
       </div>
     </div>
 
     <!-- 4. Settled Only -->
-    <div onclick="switchAccTab('tab-settled', document.getElementById('acc-btn-settled'))" class="bg-white rounded-xl border border-emerald-200 hover:border-emerald-400 shadow-2xs p-3 flex flex-col justify-between cursor-pointer transition-all">
-      <div class="flex items-center justify-between gap-1.5">
-        <span class="text-[11px] font-extrabold text-emerald-800 truncate">Settled Bills</span>
-        <span class="w-6 h-6 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-[10px] shrink-0">
+    <div onclick="switchAccTab('tab-settled', document.getElementById('acc-btn-settled'))" class="bg-white rounded-3 border pms-border-emerald-200 pms-hover-border-emerald-400 shadow-sm pms-p-3 d-flex flex-column justify-content-between pms-cursor-pointer pms-transition-all">
+      <div class="d-flex align-items-center justify-content-between pms-gap-1-5">
+        <span class="pms-text-11px fw-bold pms-text-emerald-800 text-truncate">Settled Bills</span>
+        <span class="pms-w-6 pms-h-6 rounded-2 pms-bg-emerald-50 pms-text-emerald-600 d-flex align-items-center justify-content-center pms-text-10px flex-shrink-0">
           <i class="fa-solid fa-circle-check"></i>
         </span>
       </div>
-      <div class="text-sm sm:text-base font-black font-mono text-emerald-700 mt-1.5">
+      <div class="pms-text-sm pms-sm-text-base fw-bolder font-monospace pms-text-emerald-700 pms-mt-1-5">
         ₹ {{ number_format($settledTotalAmt, 0) }}
       </div>
-      <div class="text-[10px] text-emerald-700 font-semibold mt-1 pt-1 border-t border-slate-100 truncate">
+      <div class="pms-text-10px pms-text-emerald-700 fw-semibold mt-1 pt-1 border-top pms-border-slate-100 text-truncate">
         FO: {{ count($foSettledList) }} • POS: {{ count($posSettledList) }}
       </div>
     </div>
 
     <!-- 5. Unsettled Only -->
-    <div onclick="switchAccTab('tab-unsettled', document.getElementById('acc-btn-unsettled'))" class="bg-white rounded-xl border border-rose-200 hover:border-rose-400 shadow-2xs p-3 flex flex-col justify-between cursor-pointer transition-all">
-      <div class="flex items-center justify-between gap-1.5">
-        <span class="text-[11px] font-extrabold text-rose-800 truncate">Unsettled</span>
-        <span class="w-6 h-6 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center text-[10px] shrink-0">
+    <div onclick="switchAccTab('tab-unsettled', document.getElementById('acc-btn-unsettled'))" class="bg-white rounded-3 border pms-border-rose-200 pms-hover-border-rose-400 shadow-sm pms-p-3 d-flex flex-column justify-content-between pms-cursor-pointer pms-transition-all">
+      <div class="d-flex align-items-center justify-content-between pms-gap-1-5">
+        <span class="pms-text-11px fw-bold pms-text-rose-800 text-truncate">Unsettled</span>
+        <span class="pms-w-6 pms-h-6 rounded-2 pms-bg-rose-50 pms-text-rose-600 d-flex align-items-center justify-content-center pms-text-10px flex-shrink-0">
           <i class="fa-solid fa-clock"></i>
         </span>
       </div>
-      <div class="text-sm sm:text-base font-black font-mono text-rose-600 mt-1.5">
+      <div class="pms-text-sm pms-sm-text-base fw-bolder font-monospace pms-text-rose-600 pms-mt-1-5">
         ₹ {{ number_format($unsettledTotalAmt, 0) }}
       </div>
-      <div class="text-[10px] text-rose-600 font-semibold mt-1 pt-1 border-t border-slate-100 truncate">
+      <div class="pms-text-10px pms-text-rose-600 fw-semibold mt-1 pt-1 border-top pms-border-slate-100 text-truncate">
         FO: {{ count($foUnsettledList) }} • POS: {{ count($posUnsettledList) }}
       </div>
     </div>
 
     <!-- 6. Company Settled -->
-    <div onclick="switchAccTab('tab-company-settled', document.getElementById('acc-btn-company-settled'))" class="bg-white rounded-xl border border-teal-200 hover:border-teal-400 shadow-2xs p-3 flex flex-col justify-between cursor-pointer transition-all">
-      <div class="flex items-center justify-between gap-1.5">
-        <span class="text-[11px] font-extrabold text-teal-800 truncate">Co. Settled</span>
-        <span class="w-6 h-6 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center text-[10px] shrink-0">
+    <div onclick="switchAccTab('tab-company-settled', document.getElementById('acc-btn-company-settled'))" class="bg-white rounded-3 border pms-border-teal-200 pms-hover-border-teal-400 shadow-sm pms-p-3 d-flex flex-column justify-content-between pms-cursor-pointer pms-transition-all">
+      <div class="d-flex align-items-center justify-content-between pms-gap-1-5">
+        <span class="pms-text-11px fw-bold pms-text-teal-800 text-truncate">Co. Settled</span>
+        <span class="pms-w-6 pms-h-6 rounded-2 pms-bg-teal-50 pms-text-teal-600 d-flex align-items-center justify-content-center pms-text-10px flex-shrink-0">
           <i class="fa-solid fa-building-circle-check"></i>
         </span>
       </div>
-      <div class="text-sm sm:text-base font-black font-mono text-teal-700 mt-1.5">
+      <div class="pms-text-sm pms-sm-text-base fw-bolder font-monospace pms-text-teal-700 pms-mt-1-5">
         ₹ {{ number_format($companySettledTotalAmt, 0) }}
       </div>
-      <div class="text-[10px] text-teal-700 font-semibold mt-1 pt-1 border-t border-slate-100 truncate">
+      <div class="pms-text-10px pms-text-teal-700 fw-semibold mt-1 pt-1 border-top pms-border-slate-100 text-truncate">
         {{ count($companySettledList) }} Folios
       </div>
     </div>
 
     <!-- 7. Company Unsettled -->
-    <div onclick="switchAccTab('tab-company-unsettled', document.getElementById('acc-btn-company-unsettled'))" class="bg-white rounded-xl border border-amber-200 hover:border-amber-400 shadow-2xs p-3 flex flex-col justify-between cursor-pointer transition-all">
-      <div class="flex items-center justify-between gap-1.5">
-        <span class="text-[11px] font-extrabold text-amber-800 truncate">Co. Unsettled</span>
-        <span class="w-6 h-6 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-[10px] shrink-0">
+    <div onclick="switchAccTab('tab-company-unsettled', document.getElementById('acc-btn-company-unsettled'))" class="bg-white rounded-3 border pms-border-amber-200 pms-hover-border-amber-400 shadow-sm pms-p-3 d-flex flex-column justify-content-between pms-cursor-pointer pms-transition-all">
+      <div class="d-flex align-items-center justify-content-between pms-gap-1-5">
+        <span class="pms-text-11px fw-bold pms-text-amber-800 text-truncate">Co. Unsettled</span>
+        <span class="pms-w-6 pms-h-6 rounded-2 pms-bg-amber-50 pms-text-amber-600 d-flex align-items-center justify-content-center pms-text-10px flex-shrink-0">
           <i class="fa-solid fa-building-circle-exclamation"></i>
         </span>
       </div>
-      <div class="text-sm sm:text-base font-black font-mono text-amber-700 mt-1.5">
+      <div class="pms-text-sm pms-sm-text-base fw-bolder font-monospace pms-text-amber-700 pms-mt-1-5">
         ₹ {{ number_format($companyUnsettledDueAmt, 0) }}
       </div>
-      <div class="text-[10px] text-amber-700 font-semibold mt-1 pt-1 border-t border-slate-100 truncate">
+      <div class="pms-text-10px pms-text-amber-700 fw-semibold mt-1 pt-1 border-top pms-border-slate-100 text-truncate">
         {{ count($companyUnsettledList) }} Folios
       </div>
     </div>
@@ -165,63 +165,63 @@
   </div>
 
   <!-- 2C. Dynamic Bar Chart Card (Updates on KPI Click & Company Filter) -->
-  <div id="acc-bar-chart-card" class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5">
-    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100">
-      <div class="flex items-center gap-2">
-        <span class="w-7 h-7 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-600 flex items-center justify-center text-xs">
+  <div id="acc-bar-chart-card" class="bg-white rounded-4 border pms-border-slate-200 shadow-sm p-3 pms-sm-p-5">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pms-pb-3 pms-mb-3 border-bottom pms-border-slate-100">
+      <div class="d-flex align-items-center gap-2">
+        <span class="pms-w-7 pms-h-7 rounded-2 pms-bg-indigo-50 border pms-border-indigo-200 pms-text-indigo-600 d-flex align-items-center justify-content-center pms-text-xs">
           <i class="fa-solid fa-chart-column"></i>
         </span>
         <div>
-          <h3 id="acc-chart-title" class="text-xs sm:text-sm font-black text-slate-900 m-0">Front Office Revenue Breakdown</h3>
-          <p class="text-[11px] text-slate-500 m-0">Exact live figures for selected KPI &amp; filters ({{ $filterLabel }})</p>
+          <h3 id="acc-chart-title" class="pms-text-xs pms-sm-text-sm fw-bolder pms-text-slate-900 m-0">Front Office Revenue Breakdown</h3>
+          <p class="pms-text-11px pms-text-slate-500 m-0">Exact live figures for selected KPI &amp; filters ({{ $filterLabel }})</p>
         </div>
       </div>
-      <div id="acc-chart-legend" class="flex flex-wrap items-center gap-2 text-[11px] font-bold"></div>
+      <div id="acc-chart-legend" class="d-flex flex-wrap align-items-center gap-2 pms-text-11px fw-bold"></div>
     </div>
-    <div id="acc-bar-chart-container" class="w-full min-h-[250px] pt-3 pb-2 px-3 overflow-x-auto border border-slate-100 rounded-xl bg-slate-50/40"></div>
+    <div id="acc-bar-chart-container" class="w-100 pms-min-h-250px pms-pt-3 pb-2 pms-px-3 overflow-x-auto border pms-border-slate-100 rounded-3 pms-bg-slate-50-40"></div>
   </div>
 
   <!-- 2D. Filters Bar (Below Bar Chart, Above Table — matching wireframe) -->
-  <form method="GET" action="{{ route('accounts.index') }}" class="bg-white rounded-2xl border border-slate-200 shadow-xs p-3.5 sm:p-4 flex flex-wrap items-end gap-3">
+  <form method="GET" action="{{ route('accounts.index') }}" class="bg-white rounded-4 border pms-border-slate-200 shadow-sm pms-p-3-5 pms-sm-p-4 d-flex flex-wrap align-items-end pms-gap-3">
     <input type="hidden" name="date_filter" value="custom">
     <div>
-      <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">From</label>
+      <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">From</label>
       <input type="date" name="start_date" value="{{ $startDate->format('Y-m-d') }}"
-             class="h-9 px-3 text-xs font-medium rounded-lg border border-slate-300 bg-white focus:outline-none focus:border-indigo-500">
+             class="pms-h-9 pms-px-3 pms-text-xs fw-medium rounded-2 border pms-border-slate-300 bg-white pms-focus-outline-none pms-focus-border-indigo-500">
     </div>
     <div>
-      <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">To</label>
+      <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">To</label>
       <input type="date" name="end_date" value="{{ $endDate->format('Y-m-d') }}"
-             class="h-9 px-3 text-xs font-medium rounded-lg border border-slate-300 bg-white focus:outline-none focus:border-indigo-500">
+             class="pms-h-9 pms-px-3 pms-text-xs fw-medium rounded-2 border pms-border-slate-300 bg-white pms-focus-outline-none pms-focus-border-indigo-500">
     </div>
     <div>
-      <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Company Filter</label>
+      <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Company Filter</label>
       <select name="company" id="acc-global-company-filter" onchange="this.form.submit()"
-              class="h-9 px-3 text-xs font-bold rounded-lg border border-indigo-300 bg-white text-slate-800 focus:outline-none focus:border-indigo-500 min-w-[180px]">
+              class="pms-h-9 pms-px-3 pms-text-xs fw-bold rounded-2 border pms-border-indigo-300 bg-white pms-text-slate-800 pms-focus-outline-none pms-focus-border-indigo-500 pms-min-w-180px">
         <option value="">All Companies</option>
         @foreach($companyFilterOptions as $cOpt)
           <option value="{{ $cOpt }}" {{ strcasecmp((string)$companyFilter, (string)$cOpt) === 0 ? 'selected' : '' }}>{{ $cOpt }}</option>
         @endforeach
       </select>
     </div>
-    <div class="flex-1 min-w-[180px]">
-      <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Search</label>
+    <div class="pms-flex-1 pms-min-w-180px">
+      <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Search</label>
       <input type="text" name="search" value="{{ $search }}" placeholder="Search guest, company, order, vendor..."
-             class="h-9 px-3 text-xs font-medium rounded-lg border border-slate-300 bg-white focus:outline-none focus:border-indigo-500 w-full">
+             class="pms-h-9 pms-px-3 pms-text-xs fw-medium rounded-2 border pms-border-slate-300 bg-white pms-focus-outline-none pms-focus-border-indigo-500 w-100">
     </div>
-    <div class="flex items-center gap-2 flex-wrap">
-      <button type="submit" class="inline-flex items-center gap-1.5 h-9 px-4 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg cursor-pointer border-0">
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      <button type="submit" class="d-inline-flex align-items-center pms-gap-1-5 pms-h-9 px-3 pms-text-xs fw-bold text-white pms-bg-indigo-600 pms-hover-bg-indigo-700 rounded-2 pms-cursor-pointer border-0">
         <i class="fa-solid fa-filter"></i> Apply
       </button>
       @if($companyFilter || $search)
-        <a href="{{ route('accounts.index', ['date_filter' => $filterType]) }}" class="inline-flex items-center h-9 px-3 text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg no-underline">Reset</a>
+        <a href="{{ route('accounts.index', ['date_filter' => $filterType]) }}" class="d-inline-flex align-items-center pms-h-9 pms-px-3 pms-text-xs fw-bold pms-text-rose-700 pms-bg-rose-50 pms-hover-bg-rose-100 border pms-border-rose-200 rounded-2 text-decoration-none">Reset</a>
       @endif
       <a href="{{ route('accounts.export', request()->query()) }}"
-         class="inline-flex items-center gap-1.5 h-9 px-3 text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg no-underline">
-        <i class="fa-solid fa-file-excel text-emerald-600"></i> Export
+         class="d-inline-flex align-items-center pms-gap-1-5 pms-h-9 pms-px-3 pms-text-xs fw-bold pms-text-emerald-800 pms-bg-emerald-50 pms-hover-bg-emerald-100 border pms-border-emerald-200 rounded-2 text-decoration-none">
+        <i class="fa-solid fa-file-excel pms-text-emerald-600"></i> Export
       </a>
       <button type="button" id="btn-generate-company-bill" onclick="openCombinedCompanyBill()" disabled
-              class="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-extrabold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg cursor-pointer border-0 disabled:opacity-45 disabled:cursor-not-allowed">
+              class="d-inline-flex align-items-center pms-gap-1-5 pms-h-9 pms-px-3-5 pms-text-xs fw-bold text-white pms-bg-emerald-600 pms-hover-bg-emerald-700 rounded-2 pms-cursor-pointer border-0 pms-disabled-opacity-45 pms-disabled-cursor-not-allowed">
         <i class="fa-solid fa-file-invoice"></i> Combined Company Bill (<span id="acc-selected-count">0</span>)
       </button>
     </div>
@@ -234,130 +234,130 @@
   </style>
 
   <!-- 3. Main Workspace Tabbed Container (7 Separated Tabs) -->
-  <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden acc-tables-wrapper">
+  <div class="bg-white rounded-4 border pms-border-slate-200-80 shadow-sm overflow-hidden acc-tables-wrapper">
     
     <!-- Tab Navigation Ribbon -->
-    <div class="p-3 bg-slate-50/80 border-b border-slate-200/80 flex items-center gap-2 overflow-x-auto">
+    <div class="pms-p-3 pms-bg-slate-50-80 border-bottom pms-border-slate-200-80 d-flex align-items-center gap-2 overflow-x-auto">
       <button type="button" id="acc-btn-frontoffice"
-              class="acc-tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap bg-indigo-50 text-indigo-700 border border-indigo-200/80 shadow-xs" 
+              class="acc-tab-btn d-inline-flex align-items-center gap-2 px-3 py-2 rounded-3 pms-text-xs fw-bold pms-transition-all pms-cursor-pointer text-nowrap pms-bg-indigo-50 pms-text-indigo-700 border pms-border-indigo-200-80 shadow-sm" 
               onclick="switchAccTab('tab-frontoffice', this)">
         <i class="fa-solid fa-hotel"></i> Front Office
-        <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800">{{ count($foBookingsLedger) }}</span>
+        <span class="pms-px-1-5 pms-py-0-5 rounded-pill pms-text-10px fw-bold pms-bg-indigo-100 pms-text-indigo-800">{{ count($foBookingsLedger) }}</span>
       </button>
       <button type="button" id="acc-btn-pos"
-              class="acc-tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-white border border-slate-200/80 hover:bg-slate-50 transition-all cursor-pointer whitespace-nowrap shadow-xs" 
+              class="acc-tab-btn d-inline-flex align-items-center gap-2 px-3 py-2 rounded-3 pms-text-xs fw-semibold pms-text-slate-600 bg-white border pms-border-slate-200-80 pms-hover-bg-slate-50 pms-transition-all pms-cursor-pointer text-nowrap shadow-sm" 
               onclick="switchAccTab('tab-pos', this)">
         <i class="fa-solid fa-utensils"></i> POS
-        <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">{{ count($posOrdersList) }}</span>
+        <span class="pms-px-1-5 pms-py-0-5 rounded-pill pms-text-10px fw-bold pms-bg-slate-100 pms-text-slate-700">{{ count($posOrdersList) }}</span>
       </button>
       <button type="button" id="acc-btn-stores"
-              class="acc-tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-white border border-slate-200/80 hover:bg-slate-50 transition-all cursor-pointer whitespace-nowrap shadow-xs" 
+              class="acc-tab-btn d-inline-flex align-items-center gap-2 px-3 py-2 rounded-3 pms-text-xs fw-semibold pms-text-slate-600 bg-white border pms-border-slate-200-80 pms-hover-bg-slate-50 pms-transition-all pms-cursor-pointer text-nowrap shadow-sm" 
               onclick="switchAccTab('tab-stores', this)">
         <i class="fa-solid fa-boxes-stacked"></i> Stock Entry (Store)
-        <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">{{ count($storeMovementsList) }}</span>
+        <span class="pms-px-1-5 pms-py-0-5 rounded-pill pms-text-10px fw-bold pms-bg-slate-100 pms-text-slate-700">{{ count($storeMovementsList) }}</span>
       </button>
       <button type="button" id="acc-btn-settled"
-              class="acc-tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-emerald-700 bg-emerald-50/60 border border-emerald-200/80 hover:bg-emerald-50 transition-all cursor-pointer whitespace-nowrap shadow-xs" 
+              class="acc-tab-btn d-inline-flex align-items-center gap-2 px-3 py-2 rounded-3 pms-text-xs fw-semibold pms-text-emerald-700 pms-bg-emerald-50-60 border pms-border-emerald-200-80 pms-hover-bg-emerald-50 pms-transition-all pms-cursor-pointer text-nowrap shadow-sm" 
               onclick="switchAccTab('tab-settled', this)">
         <i class="fa-solid fa-circle-check"></i> Settled
-        <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">{{ $settledTotalCount }}</span>
+        <span class="pms-px-1-5 pms-py-0-5 rounded-pill pms-text-10px fw-bold pms-bg-emerald-100 pms-text-emerald-800">{{ $settledTotalCount }}</span>
       </button>
       <button type="button" id="acc-btn-unsettled"
-              class="acc-tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-rose-700 bg-rose-50/60 border border-rose-200/80 hover:bg-rose-50 transition-all cursor-pointer whitespace-nowrap shadow-xs" 
+              class="acc-tab-btn d-inline-flex align-items-center gap-2 px-3 py-2 rounded-3 pms-text-xs fw-semibold pms-text-rose-700 pms-bg-rose-50-60 border pms-border-rose-200-80 pms-hover-bg-rose-50 pms-transition-all pms-cursor-pointer text-nowrap shadow-sm" 
               onclick="switchAccTab('tab-unsettled', this)">
         <i class="fa-solid fa-clock"></i> Unsettled
-        <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">{{ $unsettledTotalCount }}</span>
+        <span class="pms-px-1-5 pms-py-0-5 rounded-pill pms-text-10px fw-bold pms-bg-rose-100 pms-text-rose-800">{{ $unsettledTotalCount }}</span>
       </button>
       <button type="button" id="acc-btn-company-settled"
-              class="acc-tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-teal-700 bg-teal-50/60 border border-teal-200/80 hover:bg-teal-50 transition-all cursor-pointer whitespace-nowrap shadow-xs" 
+              class="acc-tab-btn d-inline-flex align-items-center gap-2 px-3 py-2 rounded-3 pms-text-xs fw-semibold pms-text-teal-700 pms-bg-teal-50-60 border pms-border-teal-200-80 pms-hover-bg-teal-50 pms-transition-all pms-cursor-pointer text-nowrap shadow-sm" 
               onclick="switchAccTab('tab-company-settled', this)">
         <i class="fa-solid fa-building-circle-check"></i> Company Settled
-        <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-teal-100 text-teal-800">{{ count($companySettledList) }}</span>
+        <span class="pms-px-1-5 pms-py-0-5 rounded-pill pms-text-10px fw-bold pms-bg-teal-100 pms-text-teal-800">{{ count($companySettledList) }}</span>
       </button>
       <button type="button" id="acc-btn-company-unsettled"
-              class="acc-tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-amber-800 bg-amber-50/60 border border-amber-200/80 hover:bg-amber-50 transition-all cursor-pointer whitespace-nowrap shadow-xs" 
+              class="acc-tab-btn d-inline-flex align-items-center gap-2 px-3 py-2 rounded-3 pms-text-xs fw-semibold pms-text-amber-800 pms-bg-amber-50-60 border pms-border-amber-200-80 pms-hover-bg-amber-50 pms-transition-all pms-cursor-pointer text-nowrap shadow-sm" 
               onclick="switchAccTab('tab-company-unsettled', this)">
         <i class="fa-solid fa-building-circle-exclamation"></i> Company Unsettled
-        <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">{{ count($companyUnsettledList) }}</span>
+        <span class="pms-px-1-5 pms-py-0-5 rounded-pill pms-text-10px fw-bold pms-bg-amber-100 pms-text-amber-800">{{ count($companyUnsettledList) }}</span>
       </button>
     </div>
 
     <!-- TAB 1: FRONT OFFICE FINANCIAL LEDGER -->
     <div id="tab-frontoffice" class="acc-tab-pane">
-      <div class="px-6 py-4 bg-slate-50/80 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+      <div class="px-4 py-3 pms-bg-slate-50-80 border-bottom pms-border-slate-200-80 d-flex flex-wrap align-items-center justify-content-between pms-gap-3">
         <div>
-          <h3 class="text-xs font-extrabold text-slate-900">Room Bookings &amp; Guest Bills</h3>
-          <p class="text-[11px] text-slate-500 font-medium mt-0.5">Room charges, extra services, payments received &amp; remaining dues</p>
+          <h3 class="pms-text-xs fw-bold pms-text-slate-900">Room Bookings &amp; Guest Bills</h3>
+          <p class="pms-text-11px pms-text-slate-500 fw-medium pms-mt-0-5">Room charges, extra services, payments received &amp; remaining dues</p>
         </div>
-        <div class="flex items-center gap-2">
-          <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80">{{ count($foBookingsLedger) }} Record(s)</span>
+        <div class="d-flex align-items-center gap-2">
+          <span class="pms-px-2-5 pms-py-0-5 rounded-2 pms-text-xs fw-bold pms-bg-indigo-50 pms-text-indigo-700 border pms-border-indigo-200-80">{{ count($foBookingsLedger) }} Record(s)</span>
           <a href="{{ route('accounts.export', array_merge(request()->query(), ['scope' => 'frontoffice'])) }}"
-             class="inline-flex items-center gap-1.5 h-8 px-3 text-[11px] font-bold text-emerald-800 bg-white hover:bg-emerald-50 border border-emerald-200 rounded-lg transition-all shadow-2xs">
-            <i class="fa-solid fa-file-excel text-emerald-600"></i> Export Front Office
+             class="d-inline-flex align-items-center pms-gap-1-5 pms-h-8 pms-px-3 pms-text-11px fw-bold pms-text-emerald-800 bg-white pms-hover-bg-emerald-50 border pms-border-emerald-200 rounded-2 pms-transition-all shadow-sm">
+            <i class="fa-solid fa-file-excel pms-text-emerald-600"></i> Export Front Office
           </a>
         </div>
       </div>
 
       <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-xs acc-bordered-table">
+        <table class="w-100 text-start pms-border-collapse pms-text-xs acc-bordered-table">
           <thead>
-            <tr class="bg-slate-50/80 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-              <th class="py-3 px-2 text-center w-9"><input type="checkbox" onchange="toggleAllAccRows(this, '#tab-frontoffice')" class="accent-indigo-600 cursor-pointer"></th>
-              <th class="py-3 px-3 text-center w-10">SL</th>
-              <th class="py-3 px-3">Booking #</th>
-              <th class="py-3 px-3">Guest</th>
-              <th class="py-3 px-3 text-center">Room</th>
-              <th class="py-3 px-3 text-right">Total Bill</th>
-              <th class="py-3 px-3 text-right">Paid</th>
-              <th class="py-3 px-3 text-right">Balance Due</th>
-              <th class="py-3 px-3">Payment Mode</th>
-              <th class="py-3 px-3 text-center">Status</th>
-              <th class="py-3 px-3 text-center">Action</th>
+            <tr class="pms-bg-slate-50-80 border-bottom pms-border-slate-200-80 pms-text-11px fw-bold pms-text-slate-500 text-uppercase pms-tracking-wider">
+              <th class="pms-py-3 px-2 text-center pms-w-9"><input type="checkbox" onchange="toggleAllAccRows(this, '#tab-frontoffice')" class="pms-accent-indigo-600 pms-cursor-pointer"></th>
+              <th class="pms-py-3 pms-px-3 text-center pms-w-10">SL</th>
+              <th class="pms-py-3 pms-px-3">Booking #</th>
+              <th class="pms-py-3 pms-px-3">Guest</th>
+              <th class="pms-py-3 pms-px-3 text-center">Room</th>
+              <th class="pms-py-3 pms-px-3 text-end">Total Bill</th>
+              <th class="pms-py-3 pms-px-3 text-end">Paid</th>
+              <th class="pms-py-3 pms-px-3 text-end">Balance Due</th>
+              <th class="pms-py-3 pms-px-3">Payment Mode</th>
+              <th class="pms-py-3 pms-px-3 text-center">Status</th>
+              <th class="pms-py-3 pms-px-3 text-center">Action</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-100">
+          <tbody class="pms-divide-y pms-divide-slate-100">
             @forelse($foBookingsLedger as $idx => $fb)
-              <tr class="hover:bg-slate-50/60 transition-colors">
-                <td class="py-3 px-2 text-center"><input type="checkbox" class="acc-row-chk accent-indigo-600 cursor-pointer" data-bill-b64="{{ base64_encode(json_encode($fb)) }}" onchange="updateCompanyBillButtonState()"></td>
-                <td class="py-3 px-3 text-center font-bold text-slate-400 font-mono">{{ $idx + 1 }}</td>
-                <td class="py-3 px-3 font-extrabold text-indigo-700 font-mono text-xs whitespace-nowrap">{{ $fb['booking_number'] }}</td>
-                <td class="py-3 px-3 font-bold text-slate-900">{{ $fb['guest_name'] }}</td>
-                <td class="py-3 px-3 text-center whitespace-nowrap">
-                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-bold font-mono bg-indigo-50 text-indigo-700 border border-indigo-200/80">
+              <tr class="pms-hover-bg-slate-50-60 pms-transition-colors">
+                <td class="pms-py-3 px-2 text-center"><input type="checkbox" class="acc-row-chk pms-accent-indigo-600 pms-cursor-pointer" data-bill-b64="{{ base64_encode(json_encode($fb)) }}" onchange="updateCompanyBillButtonState()"></td>
+                <td class="pms-py-3 pms-px-3 text-center fw-bold pms-text-slate-400 font-monospace">{{ $idx + 1 }}</td>
+                <td class="pms-py-3 pms-px-3 fw-bold pms-text-indigo-700 font-monospace pms-text-xs text-nowrap">{{ $fb['booking_number'] }}</td>
+                <td class="pms-py-3 pms-px-3 fw-bold pms-text-slate-900">{{ $fb['guest_name'] }}</td>
+                <td class="pms-py-3 pms-px-3 text-center text-nowrap">
+                  <span class="d-inline-flex align-items-center gap-1 px-2 pms-py-0-5 rounded-2 pms-text-xs fw-bold font-monospace pms-bg-indigo-50 pms-text-indigo-700 border pms-border-indigo-200-80">
                     {{ $fb['room_number'] }}
                   </span>
                 </td>
-                <td class="py-3 px-3 text-right font-mono font-black text-slate-900 whitespace-nowrap">₹ {{ number_format($fb['total_bill'], 2) }}</td>
-                <td class="py-3 px-3 text-right font-mono font-bold text-emerald-700 whitespace-nowrap">₹ {{ number_format($fb['paid_amount'], 2) }}</td>
-                <td class="py-3 px-3 text-right font-mono font-black whitespace-nowrap {{ $fb['remaining_amount'] > 0.01 ? 'text-rose-600' : 'text-emerald-700' }}">₹ {{ number_format($fb['remaining_amount'], 2) }}</td>
-                <td class="py-3 px-3 whitespace-nowrap">
-                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10.5px] font-bold {{ ($fb['payment_mode'] ?? 'Pending') === 'Pending' ? 'bg-slate-100 text-slate-500 border border-slate-200' : 'bg-indigo-50 text-indigo-700 border border-indigo-200/80' }}">
+                <td class="pms-py-3 pms-px-3 text-end font-monospace fw-bolder pms-text-slate-900 text-nowrap">₹ {{ number_format($fb['total_bill'], 2) }}</td>
+                <td class="pms-py-3 pms-px-3 text-end font-monospace fw-bold pms-text-emerald-700 text-nowrap">₹ {{ number_format($fb['paid_amount'], 2) }}</td>
+                <td class="pms-py-3 pms-px-3 text-end font-monospace fw-bolder text-nowrap {{ $fb['remaining_amount'] > 0.01 ? 'pms-text-rose-600' : 'pms-text-emerald-700' }}">₹ {{ number_format($fb['remaining_amount'], 2) }}</td>
+                <td class="pms-py-3 pms-px-3 text-nowrap">
+                  <span class="d-inline-flex align-items-center gap-1 px-2 pms-py-0-5 rounded-1 pms-text-10-5px fw-bold {{ ($fb['payment_mode'] ?? 'Pending') === 'Pending' ? 'pms-bg-slate-100 pms-text-slate-500 border pms-border-slate-200' : 'pms-bg-indigo-50 pms-text-indigo-700 border pms-border-indigo-200-80' }}">
                     {{ $fb['payment_mode'] ?? 'Pending' }}
                   </span>
                 </td>
-                <td class="py-3 px-3 text-center whitespace-nowrap">
+                <td class="pms-py-3 pms-px-3 text-center text-nowrap">
                   @if($fb['is_settled'])
-                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
+                    <span class="d-inline-flex align-items-center gap-1 pms-px-2-5 pms-py-0-5 rounded-pill pms-text-xs fw-bold pms-bg-emerald-50 pms-text-emerald-700 border pms-border-emerald-200-80">
                       <i class="fa-solid fa-circle-check"></i> Settled
                     </span>
                   @else
-                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200/80">
+                    <span class="d-inline-flex align-items-center gap-1 pms-px-2-5 pms-py-0-5 rounded-pill pms-text-xs fw-bold pms-bg-rose-50 pms-text-rose-700 border pms-border-rose-200-80">
                       <i class="fa-solid fa-clock"></i> Due
                     </span>
                   @endif
                 </td>
-                <td class="py-3 px-3 text-center whitespace-nowrap">
+                <td class="pms-py-3 pms-px-3 text-center text-nowrap">
                   <button type="button"
                           data-item-b64="{{ base64_encode(json_encode($fb)) }}"
                           onclick="openAccDetailModalFromBtn('fo', this)"
-                          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-indigo-700 text-white text-[11px] font-bold transition-colors cursor-pointer">
-                    <i class="fa-solid fa-eye text-[10px]"></i> View
+                          class="d-inline-flex align-items-center gap-1 pms-px-2-5 py-1 rounded-2 pms-bg-slate-900 pms-hover-bg-indigo-700 text-white pms-text-11px fw-bold pms-transition-colors pms-cursor-pointer">
+                    <i class="fa-solid fa-eye pms-text-10px"></i> View
                   </button>
                 </td>
               </tr>
             @empty
               <tr>
-                <td colspan="10" class="py-8 text-center text-slate-400 font-medium">
+                <td colspan="10" class="pms-py-8 text-center pms-text-slate-400 fw-medium">
                   No front office bookings recorded for this date filter.
                 </td>
               </tr>
@@ -365,11 +365,11 @@
           </tbody>
           @if(count($foBookingsLedger) > 0)
             <tfoot>
-              <tr class="bg-slate-50 font-bold border-t-2 border-slate-200 text-xs text-slate-700">
-                <td colspan="4" class="py-3 px-3 text-right uppercase tracking-wider text-[11px] text-slate-500">Front Office Totals:</td>
-                <td class="py-3 px-3 text-right font-mono font-black text-indigo-700 text-sm">₹ {{ number_format($foTotalGrossBill, 2) }}</td>
-                <td class="py-3 px-3 text-right font-mono font-black text-emerald-700 text-sm">₹ {{ number_format($foTotalPaidOverall, 2) }}</td>
-                <td class="py-3 px-3 text-right font-mono font-black text-rose-600 text-sm">₹ {{ number_format($foTotalReceivables, 2) }}</td>
+              <tr class="pms-bg-slate-50 fw-bold pms-border-t-2 pms-border-slate-200 pms-text-xs pms-text-slate-700">
+                <td colspan="4" class="pms-py-3 pms-px-3 text-end text-uppercase pms-tracking-wider pms-text-11px pms-text-slate-500">Front Office Totals:</td>
+                <td class="pms-py-3 pms-px-3 text-end font-monospace fw-bolder pms-text-indigo-700 pms-text-sm">₹ {{ number_format($foTotalGrossBill, 2) }}</td>
+                <td class="pms-py-3 pms-px-3 text-end font-monospace fw-bolder pms-text-emerald-700 pms-text-sm">₹ {{ number_format($foTotalPaidOverall, 2) }}</td>
+                <td class="pms-py-3 pms-px-3 text-end font-monospace fw-bolder pms-text-rose-600 pms-text-sm">₹ {{ number_format($foTotalReceivables, 2) }}</td>
                 <td colspan="3"></td>
               </tr>
             </tfoot>
@@ -379,27 +379,27 @@
     </div>
 
     <!-- TAB 2: POS & RESTAURANT SALES LEDGER (SEPARATED RF & RMF) -->
-    <div id="tab-pos" class="acc-tab-pane hidden">
-      <div class="px-6 py-4 bg-slate-50/80 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+    <div id="tab-pos" class="acc-tab-pane d-none">
+      <div class="px-4 py-3 pms-bg-slate-50-80 border-bottom pms-border-slate-200-80 d-flex flex-wrap align-items-center justify-content-between pms-gap-3">
         <div>
-          <h3 class="text-xs font-extrabold text-slate-900">Restaurant (/RF) &amp; Room Food (/RMF) Orders — Separated</h3>
-          <p class="text-[11px] text-slate-500 font-medium mt-0.5">RF and RMF food bills shown separately with payment modes</p>
+          <h3 class="pms-text-xs fw-bold pms-text-slate-900">Restaurant (/RF) &amp; Room Food (/RMF) Orders — Separated</h3>
+          <p class="pms-text-11px pms-text-slate-500 fw-medium pms-mt-0-5">RF and RMF food bills shown separately with payment modes</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="inline-flex items-center p-1 rounded-xl bg-white border border-slate-200/80 shadow-2xs gap-1">
-            <button type="button" onclick="switchAccPosGroup('all', this)" class="acc-pos-subbtn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-900 text-white cursor-pointer transition-colors">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <div class="d-inline-flex align-items-center p-1 rounded-3 bg-white border pms-border-slate-200-80 shadow-sm gap-1">
+            <button type="button" onclick="switchAccPosGroup('all', this)" class="acc-pos-subbtn pms-px-2-5 py-1 rounded-2 pms-text-11px fw-bold pms-bg-slate-900 text-white pms-cursor-pointer pms-transition-colors">
               All ({{ count($posOrdersList) }})
             </button>
-            <button type="button" onclick="switchAccPosGroup('rf', this)" class="acc-pos-subbtn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer transition-colors">
+            <button type="button" onclick="switchAccPosGroup('rf', this)" class="acc-pos-subbtn pms-px-2-5 py-1 rounded-2 pms-text-11px fw-semibold pms-text-slate-600 pms-hover-bg-slate-100 pms-cursor-pointer pms-transition-colors">
               RF Restaurant ({{ count($posRfOrdersList) }})
             </button>
-            <button type="button" onclick="switchAccPosGroup('rmf', this)" class="acc-pos-subbtn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer transition-colors">
+            <button type="button" onclick="switchAccPosGroup('rmf', this)" class="acc-pos-subbtn pms-px-2-5 py-1 rounded-2 pms-text-11px fw-semibold pms-text-slate-600 pms-hover-bg-slate-100 pms-cursor-pointer pms-transition-colors">
               RMF Room Food ({{ count($posRmfOrdersList) }})
             </button>
           </div>
           <a href="{{ route('accounts.export', array_merge(request()->query(), ['scope' => 'pos'])) }}"
-             class="inline-flex items-center gap-1.5 h-8 px-3 text-[11px] font-bold text-emerald-800 bg-white hover:bg-emerald-50 border border-emerald-200 rounded-lg transition-all shadow-2xs">
-            <i class="fa-solid fa-file-excel text-emerald-600"></i> Export POS (RF + RMF)
+             class="d-inline-flex align-items-center pms-gap-1-5 pms-h-8 pms-px-3 pms-text-11px fw-bold pms-text-emerald-800 bg-white pms-hover-bg-emerald-50 border pms-border-emerald-200 rounded-2 pms-transition-all shadow-sm">
+            <i class="fa-solid fa-file-excel pms-text-emerald-600"></i> Export POS (RF + RMF)
           </a>
         </div>
       </div>
@@ -410,9 +410,9 @@
             'key' => 'rf',
             'title' => '1. POS — RF (Restaurant / Takeaway Bills)',
             'subtitle' => 'Restaurant Dine-In & Takeaway bills (/RF)',
-            'badgeClass' => 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
-            'headerBg' => 'bg-emerald-50/50 border-emerald-200/80',
-            'icon' => 'fa-utensils text-emerald-600',
+            'badgeClass' => 'pms-bg-emerald-50 pms-text-emerald-700 pms-border-emerald-200-80',
+            'headerBg' => 'pms-bg-emerald-50-50 pms-border-emerald-200-80',
+            'icon' => 'fa-utensils pms-text-emerald-600',
             'exportScope' => 'pos_rf',
             'exportLabel' => 'Export RF',
             'totalLabel' => 'RF Sales Total:',
@@ -426,9 +426,9 @@
             'key' => 'rmf',
             'title' => '2. POS — RMF (Room Service / Room Food Bills)',
             'subtitle' => 'Room Dining food bills (/RMF)',
-            'badgeClass' => 'bg-cyan-50 text-cyan-700 border-cyan-200/80',
-            'headerBg' => 'bg-cyan-50/50 border-cyan-200/80',
-            'icon' => 'fa-bell-concierge text-cyan-600',
+            'badgeClass' => 'pms-bg-cyan-50 pms-text-cyan-700 pms-border-cyan-200-80',
+            'headerBg' => 'pms-bg-cyan-50-50 pms-border-cyan-200-80',
+            'icon' => 'fa-bell-concierge pms-text-cyan-600',
             'exportScope' => 'pos_rmf',
             'exportLabel' => 'Export RMF',
             'totalLabel' => 'RMF Sales Total:',
@@ -441,93 +441,93 @@
         ];
       @endphp
 
-      <div class="p-4 sm:p-5 space-y-5">
+      <div class="p-3 pms-sm-p-5 pms-space-y-5">
         @foreach($posSections as $sec)
-          <div id="acc-pos-section-{{ $sec['key'] }}" class="acc-pos-section rounded-xl border border-slate-200 overflow-hidden bg-white">
-            <div class="px-4 py-3 {{ $sec['headerBg'] }} border-b flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <i class="fa-solid {{ $sec['icon'] }} text-xs"></i>
+          <div id="acc-pos-section-{{ $sec['key'] }}" class="acc-pos-section rounded-3 border pms-border-slate-200 overflow-hidden bg-white">
+            <div class="px-3 pms-py-3 {{ $sec['headerBg'] }} border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2">
+              <div class="d-flex align-items-center gap-2">
+                <i class="fa-solid {{ $sec['icon'] }} pms-text-xs"></i>
                 <div>
-                  <h4 class="text-xs font-extrabold text-slate-900">{{ $sec['title'] }}</h4>
-                  <p class="text-[10.5px] text-slate-500 font-medium">{{ $sec['subtitle'] }}</p>
+                  <h4 class="pms-text-xs fw-bold pms-text-slate-900">{{ $sec['title'] }}</h4>
+                  <p class="pms-text-10-5px pms-text-slate-500 fw-medium">{{ $sec['subtitle'] }}</p>
                 </div>
               </div>
-              <div class="flex items-center gap-2">
-                <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold border {{ $sec['badgeClass'] }}">{{ count($sec['rows']) }} Bill(s)</span>
+              <div class="d-flex align-items-center gap-2">
+                <span class="pms-px-2-5 pms-py-0-5 rounded-2 pms-text-xs fw-bold border {{ $sec['badgeClass'] }}">{{ count($sec['rows']) }} Bill(s)</span>
                 <a href="{{ route('accounts.export', array_merge(request()->query(), ['scope' => $sec['exportScope']])) }}"
-                   class="inline-flex items-center gap-1.5 h-7 px-2.5 text-[11px] font-bold text-emerald-800 bg-white hover:bg-emerald-50 border border-emerald-200 rounded-lg transition-all shadow-2xs">
-                  <i class="fa-solid fa-file-excel text-emerald-600"></i> {{ $sec['exportLabel'] }}
+                   class="d-inline-flex align-items-center pms-gap-1-5 pms-h-7 pms-px-2-5 pms-text-11px fw-bold pms-text-emerald-800 bg-white pms-hover-bg-emerald-50 border pms-border-emerald-200 rounded-2 pms-transition-all shadow-sm">
+                  <i class="fa-solid fa-file-excel pms-text-emerald-600"></i> {{ $sec['exportLabel'] }}
                 </a>
               </div>
             </div>
 
             <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse text-xs">
+              <table class="w-100 text-start pms-border-collapse pms-text-xs">
                 <thead>
-                  <tr class="bg-slate-50/80 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                    <th class="py-3 px-3 text-center w-10">SL</th>
-                    <th class="py-3 px-3">Order #</th>
-                    <th class="py-3 px-3">Type</th>
-                    <th class="py-3 px-3">Table / Room</th>
-                    <th class="py-3 px-3">Guest</th>
-                    <th class="py-3 px-3">Payment Mode</th>
-                    <th class="py-3 px-3 text-right">Total Bill</th>
-                    <th class="py-3 px-3 text-center">Status</th>
-                    <th class="py-3 px-3 text-center">Action</th>
+                  <tr class="pms-bg-slate-50-80 border-bottom pms-border-slate-200-80 pms-text-11px fw-bold pms-text-slate-500 text-uppercase pms-tracking-wider">
+                    <th class="pms-py-3 pms-px-3 text-center pms-w-10">SL</th>
+                    <th class="pms-py-3 pms-px-3">Order #</th>
+                    <th class="pms-py-3 pms-px-3">Type</th>
+                    <th class="pms-py-3 pms-px-3">Table / Room</th>
+                    <th class="pms-py-3 pms-px-3">Guest</th>
+                    <th class="pms-py-3 pms-px-3">Payment Mode</th>
+                    <th class="pms-py-3 pms-px-3 text-end">Total Bill</th>
+                    <th class="pms-py-3 pms-px-3 text-center">Status</th>
+                    <th class="pms-py-3 pms-px-3 text-center">Action</th>
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100">
+                <tbody class="pms-divide-y pms-divide-slate-100">
                   @forelse($sec['rows'] as $idx => $po)
                     @php
                       $pmStr = (string)($po['payment_mode'] ?? '-');
                       $pmLow = strtolower($pmStr);
                       $pmBadge = str_contains($pmLow, 'cash')
-                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200/80'
+                        ? 'pms-bg-emerald-50 pms-text-emerald-700 pms-border-emerald-200-80'
                         : (str_contains($pmLow, 'upi') || str_contains($pmLow, 'card') || str_contains($pmLow, 'qr')
-                            ? 'bg-indigo-50 text-indigo-700 border-indigo-200/80'
-                            : 'bg-amber-50 text-amber-800 border-amber-200/80');
+                            ? 'pms-bg-indigo-50 pms-text-indigo-700 pms-border-indigo-200-80'
+                            : 'pms-bg-amber-50 pms-text-amber-800 pms-border-amber-200-80');
                     @endphp
-                    <tr class="hover:bg-slate-50/60 transition-colors">
-                      <td class="py-3 px-3 text-center font-bold text-slate-400 font-mono">{{ $idx + 1 }}</td>
-                      <td class="py-3 px-3 font-extrabold text-cyan-700 font-mono text-xs whitespace-nowrap">{{ $po['order_number'] }}</td>
-                      <td class="py-3 px-3 whitespace-nowrap font-semibold text-slate-700">{{ $po['order_type'] }}</td>
-                      <td class="py-3 px-3 font-mono font-bold text-slate-700 whitespace-nowrap">{{ $po['table_number'] !== '-' ? $po['table_number'] : $po['room_number'] }}</td>
-                      <td class="py-3 px-3 font-bold text-slate-900">{{ $po['customer_name'] }}</td>
-                      <td class="py-3 px-3 whitespace-nowrap">
-                        <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10.5px] font-bold border {{ $pmBadge }}">
+                    <tr class="pms-hover-bg-slate-50-60 pms-transition-colors">
+                      <td class="pms-py-3 pms-px-3 text-center fw-bold pms-text-slate-400 font-monospace">{{ $idx + 1 }}</td>
+                      <td class="pms-py-3 pms-px-3 fw-bold pms-text-cyan-700 font-monospace pms-text-xs text-nowrap">{{ $po['order_number'] }}</td>
+                      <td class="pms-py-3 pms-px-3 text-nowrap fw-semibold pms-text-slate-700">{{ $po['order_type'] }}</td>
+                      <td class="pms-py-3 pms-px-3 font-monospace fw-bold pms-text-slate-700 text-nowrap">{{ $po['table_number'] !== '-' ? $po['table_number'] : $po['room_number'] }}</td>
+                      <td class="pms-py-3 pms-px-3 fw-bold pms-text-slate-900">{{ $po['customer_name'] }}</td>
+                      <td class="pms-py-3 pms-px-3 text-nowrap">
+                        <span class="d-inline-flex align-items-center px-2 pms-py-0-5 rounded-1 pms-text-10-5px fw-bold border {{ $pmBadge }}">
                           {{ $pmStr }}
                         </span>
                       </td>
-                      <td class="py-3 px-3 text-right font-mono font-black text-slate-900 whitespace-nowrap">₹ {{ number_format($po['total_amount'], 2) }}</td>
-                      <td class="py-3 px-3 text-center whitespace-nowrap">
+                      <td class="pms-py-3 pms-px-3 text-end font-monospace fw-bolder pms-text-slate-900 text-nowrap">₹ {{ number_format($po['total_amount'], 2) }}</td>
+                      <td class="pms-py-3 pms-px-3 text-center text-nowrap">
                         @if(!empty($po['is_settled']))
-                          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80">Settled</span>
+                          <span class="px-2 pms-py-0-5 rounded-pill pms-text-10px fw-bold pms-bg-emerald-50 pms-text-emerald-700 border pms-border-emerald-200-80">Settled</span>
                         @else
-                          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200/80">Unsettled</span>
+                          <span class="px-2 pms-py-0-5 rounded-pill pms-text-10px fw-bold pms-bg-rose-50 pms-text-rose-700 border pms-border-rose-200-80">Unsettled</span>
                         @endif
                       </td>
-                      <td class="py-3 px-3 text-center whitespace-nowrap">
+                      <td class="pms-py-3 pms-px-3 text-center text-nowrap">
                         <button type="button"
                                 data-item-b64="{{ base64_encode(json_encode($po)) }}"
                                 onclick="openAccDetailModalFromBtn('pos', this)"
-                                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-cyan-700 text-white text-[11px] font-bold transition-colors cursor-pointer">
-                          <i class="fa-solid fa-eye text-[10px]"></i> View
+                                class="d-inline-flex align-items-center gap-1 pms-px-2-5 py-1 rounded-2 pms-bg-slate-900 pms-hover-bg-cyan-700 text-white pms-text-11px fw-bold pms-transition-colors pms-cursor-pointer">
+                          <i class="fa-solid fa-eye pms-text-10px"></i> View
                         </button>
                       </td>
                     </tr>
                   @empty
                     <tr>
-                      <td colspan="9" class="py-6 text-center text-slate-400 font-medium">{{ $sec['emptyMsg'] }}</td>
+                      <td colspan="9" class="py-4 text-center pms-text-slate-400 fw-medium">{{ $sec['emptyMsg'] }}</td>
                     </tr>
                   @endforelse
                 </tbody>
                 @if(count($sec['rows']) > 0)
                   <tfoot>
-                    <tr class="bg-slate-50 font-bold border-t-2 border-slate-200 text-xs text-slate-700">
-                      <td colspan="6" class="py-3 px-3 text-right uppercase tracking-wider text-[11px] text-slate-500">{{ $sec['totalLabel'] }}</td>
-                      <td class="py-3 px-3 text-right font-mono font-black text-cyan-700 text-sm">₹ {{ number_format($sec['gross'], 2) }}</td>
-                      <td colspan="2" class="py-3 px-3 text-slate-600 font-medium text-[11px]">
-                        Direct: <strong class="text-emerald-700 font-mono">₹{{ number_format($sec['direct'], 2) }}</strong> &bull; Folio: <strong class="text-amber-700 font-mono">₹{{ number_format($sec['folio'], 2) }}</strong>
+                    <tr class="pms-bg-slate-50 fw-bold pms-border-t-2 pms-border-slate-200 pms-text-xs pms-text-slate-700">
+                      <td colspan="6" class="pms-py-3 pms-px-3 text-end text-uppercase pms-tracking-wider pms-text-11px pms-text-slate-500">{{ $sec['totalLabel'] }}</td>
+                      <td class="pms-py-3 pms-px-3 text-end font-monospace fw-bolder pms-text-cyan-700 pms-text-sm">₹ {{ number_format($sec['gross'], 2) }}</td>
+                      <td colspan="2" class="pms-py-3 pms-px-3 pms-text-slate-600 fw-medium pms-text-11px">
+                        Direct: <strong class="pms-text-emerald-700 font-monospace">₹{{ number_format($sec['direct'], 2) }}</strong> &bull; Folio: <strong class="pms-text-amber-700 font-monospace">₹{{ number_format($sec['folio'], 2) }}</strong>
                       </td>
                     </tr>
                   </tfoot>
@@ -538,12 +538,12 @@
         @endforeach
 
         @if(count($posOrdersList) > 0)
-          <div class="px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span class="font-extrabold uppercase tracking-wider text-slate-600">Combined POS Total (RF + RMF):</span>
-            <div class="flex flex-wrap items-center gap-4">
-              <span>RF: <strong class="font-mono text-emerald-700">₹ {{ number_format($posRfGrossSales, 2) }}</strong></span>
-              <span>RMF: <strong class="font-mono text-cyan-700">₹ {{ number_format($posRmfGrossSales, 2) }}</strong></span>
-              <span>Grand Total: <strong class="font-mono font-black text-slate-900 text-sm">₹ {{ number_format($posGrossSales, 2) }}</strong></span>
+          <div class="px-3 pms-py-3 rounded-3 pms-bg-slate-50 border pms-border-slate-200 d-flex flex-wrap align-items-center justify-content-between gap-2 pms-text-xs">
+            <span class="fw-bold text-uppercase pms-tracking-wider pms-text-slate-600">Combined POS Total (RF + RMF):</span>
+            <div class="d-flex flex-wrap align-items-center gap-3">
+              <span>RF: <strong class="font-monospace pms-text-emerald-700">₹ {{ number_format($posRfGrossSales, 2) }}</strong></span>
+              <span>RMF: <strong class="font-monospace pms-text-cyan-700">₹ {{ number_format($posRmfGrossSales, 2) }}</strong></span>
+              <span>Grand Total: <strong class="font-monospace fw-bolder pms-text-slate-900 pms-text-sm">₹ {{ number_format($posGrossSales, 2) }}</strong></span>
             </div>
           </div>
         @endif
@@ -551,73 +551,73 @@
     </div>
 
     <!-- TAB 3: STORES & PROCUREMENT (EXPENSES) LEDGER -->
-    <div id="tab-stores" class="acc-tab-pane hidden">
-      <div class="px-6 py-4 bg-slate-50/80 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+    <div id="tab-stores" class="acc-tab-pane d-none">
+      <div class="px-4 py-3 pms-bg-slate-50-80 border-bottom pms-border-slate-200-80 d-flex flex-wrap align-items-center justify-content-between pms-gap-3">
         <div>
-          <h3 class="text-xs font-extrabold text-slate-900">Kitchen Stock &amp; Purchase Expenses</h3>
-          <p class="text-[11px] text-slate-500 font-medium mt-0.5">Ingredients purchased, vendor rates &amp; kitchen stock updates</p>
+          <h3 class="pms-text-xs fw-bold pms-text-slate-900">Kitchen Stock &amp; Purchase Expenses</h3>
+          <p class="pms-text-11px pms-text-slate-500 fw-medium pms-mt-0-5">Ingredients purchased, vendor rates &amp; kitchen stock updates</p>
         </div>
-        <div class="flex items-center gap-2">
-          <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200/80">{{ count($storeMovementsList) }} Movement(s)</span>
+        <div class="d-flex align-items-center gap-2">
+          <span class="pms-px-2-5 pms-py-0-5 rounded-2 pms-text-xs fw-bold pms-bg-rose-50 pms-text-rose-700 border pms-border-rose-200-80">{{ count($storeMovementsList) }} Movement(s)</span>
           <a href="{{ route('accounts.export', array_merge(request()->query(), ['scope' => 'stores'])) }}"
-             class="inline-flex items-center gap-1.5 h-8 px-3 text-[11px] font-bold text-emerald-800 bg-white hover:bg-emerald-50 border border-emerald-200 rounded-lg transition-all shadow-2xs">
-            <i class="fa-solid fa-file-excel text-emerald-600"></i> Export Store Stock
+             class="d-inline-flex align-items-center pms-gap-1-5 pms-h-8 pms-px-3 pms-text-11px fw-bold pms-text-emerald-800 bg-white pms-hover-bg-emerald-50 border pms-border-emerald-200 rounded-2 pms-transition-all shadow-sm">
+            <i class="fa-solid fa-file-excel pms-text-emerald-600"></i> Export Store Stock
           </a>
         </div>
       </div>
 
       <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-xs">
+        <table class="w-100 text-start pms-border-collapse pms-text-xs">
           <thead>
-            <tr class="bg-slate-50/80 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-              <th class="py-3 px-3 text-center w-10">SL</th>
-              <th class="py-3 px-3">Date</th>
-              <th class="py-3 px-3 text-center">Type</th>
-              <th class="py-3 px-3">Item</th>
-              <th class="py-3 px-3 text-center">Qty</th>
-              <th class="py-3 px-3 text-right">Total Cost</th>
-              <th class="py-3 px-3 text-center">Action</th>
+            <tr class="pms-bg-slate-50-80 border-bottom pms-border-slate-200-80 pms-text-11px fw-bold pms-text-slate-500 text-uppercase pms-tracking-wider">
+              <th class="pms-py-3 pms-px-3 text-center pms-w-10">SL</th>
+              <th class="pms-py-3 pms-px-3">Date</th>
+              <th class="pms-py-3 pms-px-3 text-center">Type</th>
+              <th class="pms-py-3 pms-px-3">Item</th>
+              <th class="pms-py-3 pms-px-3 text-center">Qty</th>
+              <th class="pms-py-3 pms-px-3 text-end">Total Cost</th>
+              <th class="pms-py-3 pms-px-3 text-center">Action</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-100">
+          <tbody class="pms-divide-y pms-divide-slate-100">
             @forelse($storeMovementsList as $idx => $sm)
-              <tr class="hover:bg-slate-50/60 transition-colors">
-                <td class="py-3 px-3 text-center font-bold text-slate-400 font-mono">{{ $idx + 1 }}</td>
-                <td class="py-3 px-3 text-slate-500 whitespace-nowrap">{{ $sm['created_at'] }}</td>
-                <td class="py-3 px-3 text-center whitespace-nowrap">
+              <tr class="pms-hover-bg-slate-50-60 pms-transition-colors">
+                <td class="pms-py-3 pms-px-3 text-center fw-bold pms-text-slate-400 font-monospace">{{ $idx + 1 }}</td>
+                <td class="pms-py-3 pms-px-3 pms-text-slate-500 text-nowrap">{{ $sm['created_at'] }}</td>
+                <td class="pms-py-3 pms-px-3 text-center text-nowrap">
                   @if($sm['type'] === 'IN')
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
+                    <span class="d-inline-flex align-items-center gap-1 px-2 pms-py-0-5 rounded-1 pms-text-10px fw-bold pms-bg-emerald-50 pms-text-emerald-700 border pms-border-emerald-200-80">
                       <i class="fa-solid fa-arrow-down"></i> INWARD
                     </span>
                   @else
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200/80">
+                    <span class="d-inline-flex align-items-center gap-1 px-2 pms-py-0-5 rounded-1 pms-text-10px fw-bold pms-bg-slate-100 pms-text-slate-700 border pms-border-slate-200-80">
                       <i class="fa-solid fa-arrow-up"></i> CONSUMED
                     </span>
                   @endif
                 </td>
-                <td class="py-3 px-3 font-bold text-slate-900">{{ $sm['item_name'] }}</td>
-                <td class="py-3 px-3 text-center font-bold font-mono whitespace-nowrap">
+                <td class="pms-py-3 pms-px-3 fw-bold pms-text-slate-900">{{ $sm['item_name'] }}</td>
+                <td class="pms-py-3 pms-px-3 text-center fw-bold font-monospace text-nowrap">
                   @if($sm['type'] === 'IN')
-                    <span class="text-emerald-700">+{{ $sm['quantity'] }}</span>
+                    <span class="pms-text-emerald-700">+{{ $sm['quantity'] }}</span>
                   @else
-                    <span class="text-slate-500">&minus;{{ $sm['quantity'] }}</span>
+                    <span class="pms-text-slate-500">&minus;{{ $sm['quantity'] }}</span>
                   @endif
                 </td>
-                <td class="py-3 px-3 text-right font-mono font-bold whitespace-nowrap {{ $sm['total_cost'] ? 'text-rose-600' : 'text-slate-400' }}">
+                <td class="pms-py-3 pms-px-3 text-end font-monospace fw-bold text-nowrap {{ $sm['total_cost'] ? 'pms-text-rose-600' : 'pms-text-slate-400' }}">
                   {{ $sm['total_cost'] ? '₹ ' . number_format($sm['total_cost'], 2) : '-' }}
                 </td>
-                <td class="py-3 px-3 text-center whitespace-nowrap">
+                <td class="pms-py-3 pms-px-3 text-center text-nowrap">
                   <button type="button"
                           data-item-b64="{{ base64_encode(json_encode($sm)) }}"
                           onclick="openAccDetailModalFromBtn('store', this)"
-                          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-amber-700 text-white text-[11px] font-bold transition-colors cursor-pointer">
-                    <i class="fa-solid fa-eye text-[10px]"></i> View
+                          class="d-inline-flex align-items-center gap-1 pms-px-2-5 py-1 rounded-2 pms-bg-slate-900 pms-hover-bg-amber-700 text-white pms-text-11px fw-bold pms-transition-colors pms-cursor-pointer">
+                    <i class="fa-solid fa-eye pms-text-10px"></i> View
                   </button>
                 </td>
               </tr>
             @empty
               <tr>
-                <td colspan="7" class="py-8 text-center text-slate-400 font-medium">
+                <td colspan="7" class="pms-py-8 text-center pms-text-slate-400 fw-medium">
                   No store movements or procurement records logged for this period.
                 </td>
               </tr>
@@ -625,12 +625,12 @@
           </tbody>
           @if(count($storeMovementsList) > 0)
             <tfoot>
-              <tr class="bg-slate-50 font-bold border-t-2 border-slate-200 text-xs text-slate-700">
-                <td colspan="5" class="py-3 px-3 text-right uppercase tracking-wider text-[11px] text-slate-500">Total Store Purchases:</td>
-                <td class="py-3 px-3 text-right font-mono font-black text-rose-600 text-sm">
+              <tr class="pms-bg-slate-50 fw-bold pms-border-t-2 pms-border-slate-200 pms-text-xs pms-text-slate-700">
+                <td colspan="5" class="pms-py-3 pms-px-3 text-end text-uppercase pms-tracking-wider pms-text-11px pms-text-slate-500">Total Store Purchases:</td>
+                <td class="pms-py-3 pms-px-3 text-end font-monospace fw-bolder pms-text-rose-600 pms-text-sm">
                   ₹ {{ number_format($storeTotalPurchases, 2) }}
                 </td>
-                <td class="py-3 px-3 text-center text-[11px] text-slate-500">
+                <td class="pms-py-3 pms-px-3 text-center pms-text-11px pms-text-slate-500">
                   IN: {{ $storeInwardCount }}
                 </td>
               </tr>
@@ -641,76 +641,76 @@
     </div>
 
     <!-- TAB 4: SETTLED ONLY (Front Office & POS separated) -->
-    <div id="tab-settled" class="acc-tab-pane hidden">
-      <div class="px-6 py-4 bg-emerald-50/70 border-b border-emerald-200/80 flex flex-wrap items-center justify-between gap-3">
+    <div id="tab-settled" class="acc-tab-pane d-none">
+      <div class="px-4 py-3 pms-bg-emerald-50-70 border-bottom pms-border-emerald-200-80 d-flex flex-wrap align-items-center justify-content-between pms-gap-3">
         <div>
-          <h3 class="text-xs font-extrabold text-emerald-900 flex items-center gap-1.5">
-            <i class="fa-solid fa-circle-check text-emerald-600"></i> Settled Bills Only
+          <h3 class="pms-text-xs fw-bold pms-text-emerald-900 d-flex align-items-center pms-gap-1-5">
+            <i class="fa-solid fa-circle-check pms-text-emerald-600"></i> Settled Bills Only
           </h3>
-          <p class="text-[11px] text-emerald-700 font-medium mt-0.5">All fully cleared Front Office room bookings &amp; POS food orders shown separately (no unsettled dues mixed)</p>
+          <p class="pms-text-11px pms-text-emerald-700 fw-medium pms-mt-0-5">All fully cleared Front Office room bookings &amp; POS food orders shown separately (no unsettled dues mixed)</p>
         </div>
-        <div class="flex items-center gap-2">
-          <span class="px-3 py-1 rounded-lg text-xs font-black font-mono bg-white text-emerald-700 border border-emerald-200 shadow-2xs">
+        <div class="d-flex align-items-center gap-2">
+          <span class="pms-px-3 py-1 rounded-2 pms-text-xs fw-bolder font-monospace bg-white pms-text-emerald-700 border pms-border-emerald-200 shadow-sm">
             {{ $settledTotalCount }} Settled Record(s)
           </span>
           <a href="{{ route('accounts.export', array_merge(request()->query(), ['scope' => 'settled'])) }}"
-             class="inline-flex items-center gap-1.5 h-8 px-3 text-[11px] font-bold text-emerald-800 bg-white hover:bg-emerald-50 border border-emerald-200 rounded-lg transition-all shadow-2xs">
-            <i class="fa-solid fa-file-excel text-emerald-600"></i> Export Settled
+             class="d-inline-flex align-items-center pms-gap-1-5 pms-h-8 pms-px-3 pms-text-11px fw-bold pms-text-emerald-800 bg-white pms-hover-bg-emerald-50 border pms-border-emerald-200 rounded-2 pms-transition-all shadow-sm">
+            <i class="fa-solid fa-file-excel pms-text-emerald-600"></i> Export Settled
           </a>
         </div>
       </div>
 
-      <div class="p-4 space-y-6">
+      <div class="p-3 pms-space-y-6">
         <!-- 4A. Front Office Settled -->
-        <div class="rounded-xl border border-slate-200 overflow-hidden">
-          <div class="px-4 py-3 bg-indigo-50/70 border-b border-indigo-200/70 flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <i class="fa-solid fa-hotel text-indigo-600 text-xs"></i>
-              <h4 class="text-xs font-extrabold text-slate-900">1. Front Office — Settled Room Folios ({{ count($foSettledList) }})</h4>
+        <div class="rounded-3 border pms-border-slate-200 overflow-hidden">
+          <div class="px-3 pms-py-3 pms-bg-indigo-50-70 border-bottom pms-border-indigo-200-70 d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center gap-2">
+              <i class="fa-solid fa-hotel pms-text-indigo-600 pms-text-xs"></i>
+              <h4 class="pms-text-xs fw-bold pms-text-slate-900">1. Front Office — Settled Room Folios ({{ count($foSettledList) }})</h4>
             </div>
-            <span class="text-xs font-black font-mono text-emerald-700">Paid: ₹ {{ number_format($settledFoTotalAmt, 2) }}</span>
+            <span class="pms-text-xs fw-bolder font-monospace pms-text-emerald-700">Paid: ₹ {{ number_format($settledFoTotalAmt, 2) }}</span>
           </div>
           <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs">
+            <table class="w-100 text-start pms-border-collapse pms-text-xs">
               <thead>
-                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-600 uppercase tracking-wider">
-                  <th class="py-2.5 px-3 text-center w-10">SL</th>
-                  <th class="py-2.5 px-3">Booking #</th>
-                  <th class="py-2.5 px-3">Guest</th>
-                  <th class="py-2.5 px-3 text-center">Room</th>
-                  <th class="py-2.5 px-3 text-right">Total Bill</th>
-                  <th class="py-2.5 px-3 text-right">Paid</th>
-                  <th class="py-2.5 px-3">Payment Mode</th>
-                  <th class="py-2.5 px-3 text-center">Status</th>
-                  <th class="py-2.5 px-3 text-center">Action</th>
+                <tr class="pms-bg-slate-50 border-bottom pms-border-slate-200 pms-text-11px fw-bold pms-text-slate-600 text-uppercase pms-tracking-wider">
+                  <th class="pms-py-2-5 pms-px-3 text-center pms-w-10">SL</th>
+                  <th class="pms-py-2-5 pms-px-3">Booking #</th>
+                  <th class="pms-py-2-5 pms-px-3">Guest</th>
+                  <th class="pms-py-2-5 pms-px-3 text-center">Room</th>
+                  <th class="pms-py-2-5 pms-px-3 text-end">Total Bill</th>
+                  <th class="pms-py-2-5 pms-px-3 text-end">Paid</th>
+                  <th class="pms-py-2-5 pms-px-3">Payment Mode</th>
+                  <th class="pms-py-2-5 pms-px-3 text-center">Status</th>
+                  <th class="pms-py-2-5 pms-px-3 text-center">Action</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-slate-100">
+              <tbody class="pms-divide-y pms-divide-slate-100">
                 @forelse($foSettledList as $idx => $fs)
-                  <tr class="hover:bg-emerald-50/30">
-                    <td class="py-2.5 px-3 text-center font-mono text-slate-400">{{ $idx + 1 }}</td>
-                    <td class="py-2.5 px-3 font-mono font-bold text-indigo-700 whitespace-nowrap">{{ $fs['booking_number'] }}</td>
-                    <td class="py-2.5 px-3 font-bold text-slate-900">{{ $fs['guest_name'] }}</td>
-                    <td class="py-2.5 px-3 text-center font-mono font-bold text-indigo-700 whitespace-nowrap">{{ $fs['room_number'] }}</td>
-                    <td class="py-2.5 px-3 text-right font-mono font-bold text-slate-900 whitespace-nowrap">₹ {{ number_format($fs['total_bill'], 2) }}</td>
-                    <td class="py-2.5 px-3 text-right font-mono font-black text-emerald-700 whitespace-nowrap">₹ {{ number_format($fs['paid_amount'], 2) }}</td>
-                    <td class="py-2.5 px-3 whitespace-nowrap">
-                      <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10.5px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80">{{ $fs['payment_mode'] ?? 'Paid' }}</span>
+                  <tr class="pms-hover-bg-emerald-50-30">
+                    <td class="pms-py-2-5 pms-px-3 text-center font-monospace pms-text-slate-400">{{ $idx + 1 }}</td>
+                    <td class="pms-py-2-5 pms-px-3 font-monospace fw-bold pms-text-indigo-700 text-nowrap">{{ $fs['booking_number'] }}</td>
+                    <td class="pms-py-2-5 pms-px-3 fw-bold pms-text-slate-900">{{ $fs['guest_name'] }}</td>
+                    <td class="pms-py-2-5 pms-px-3 text-center font-monospace fw-bold pms-text-indigo-700 text-nowrap">{{ $fs['room_number'] }}</td>
+                    <td class="pms-py-2-5 pms-px-3 text-end font-monospace fw-bold pms-text-slate-900 text-nowrap">₹ {{ number_format($fs['total_bill'], 2) }}</td>
+                    <td class="pms-py-2-5 pms-px-3 text-end font-monospace fw-bolder pms-text-emerald-700 text-nowrap">₹ {{ number_format($fs['paid_amount'], 2) }}</td>
+                    <td class="pms-py-2-5 pms-px-3 text-nowrap">
+                      <span class="d-inline-flex align-items-center px-2 pms-py-0-5 rounded-1 pms-text-10-5px fw-bold pms-bg-indigo-50 pms-text-indigo-700 border pms-border-indigo-200-80">{{ $fs['payment_mode'] ?? 'Paid' }}</span>
                     </td>
-                    <td class="py-2.5 px-3 text-center whitespace-nowrap">
-                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Settled</span>
+                    <td class="pms-py-2-5 pms-px-3 text-center text-nowrap">
+                      <span class="px-2 pms-py-0-5 rounded-pill pms-text-10px fw-bold pms-bg-emerald-50 pms-text-emerald-700 border pms-border-emerald-200">Settled</span>
                     </td>
-                    <td class="py-2.5 px-3 text-center whitespace-nowrap">
+                    <td class="pms-py-2-5 pms-px-3 text-center text-nowrap">
                       <button type="button"
                               data-item-b64="{{ base64_encode(json_encode($fs)) }}"
                               onclick="openAccDetailModalFromBtn('fo', this)"
-                              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-indigo-700 text-white text-[11px] font-bold transition-colors cursor-pointer">
-                        <i class="fa-solid fa-eye text-[10px]"></i> View
+                              class="d-inline-flex align-items-center gap-1 pms-px-2-5 py-1 rounded-2 pms-bg-slate-900 pms-hover-bg-indigo-700 text-white pms-text-11px fw-bold pms-transition-colors pms-cursor-pointer">
+                        <i class="fa-solid fa-eye pms-text-10px"></i> View
                       </button>
                     </td>
                   </tr>
                 @empty
-                  <tr><td colspan="9" class="py-6 text-center text-slate-400">No settled Front Office bookings in this period.</td></tr>
+                  <tr><td colspan="9" class="py-4 text-center pms-text-slate-400">No settled Front Office bookings in this period.</td></tr>
                 @endforelse
               </tbody>
             </table>
@@ -718,57 +718,57 @@
         </div>
 
         <!-- 4B. POS Settled -->
-        <div class="rounded-xl border border-slate-200 overflow-hidden">
-          <div class="px-4 py-3 bg-cyan-50/70 border-b border-cyan-200/70 flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <i class="fa-solid fa-utensils text-cyan-600 text-xs"></i>
-              <h4 class="text-xs font-extrabold text-slate-900">2. POS — Settled Food Orders ({{ count($posSettledList) }})</h4>
+        <div class="rounded-3 border pms-border-slate-200 overflow-hidden">
+          <div class="px-3 pms-py-3 pms-bg-cyan-50-70 border-bottom pms-border-cyan-200-70 d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center gap-2">
+              <i class="fa-solid fa-utensils pms-text-cyan-600 pms-text-xs"></i>
+              <h4 class="pms-text-xs fw-bold pms-text-slate-900">2. POS — Settled Food Orders ({{ count($posSettledList) }})</h4>
             </div>
-            <span class="text-xs font-black font-mono text-emerald-700">Total: ₹ {{ number_format($settledPosTotalAmt, 2) }}</span>
+            <span class="pms-text-xs fw-bolder font-monospace pms-text-emerald-700">Total: ₹ {{ number_format($settledPosTotalAmt, 2) }}</span>
           </div>
           <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs">
+            <table class="w-100 text-start pms-border-collapse pms-text-xs">
               <thead>
-                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-600 uppercase tracking-wider">
-                  <th class="py-2.5 px-3 text-center w-10">SL</th>
-                  <th class="py-2.5 px-3">Order #</th>
-                  <th class="py-2.5 px-3">Group</th>
-                  <th class="py-2.5 px-3">Type</th>
-                  <th class="py-2.5 px-3">Guest</th>
-                  <th class="py-2.5 px-3">Payment Mode</th>
-                  <th class="py-2.5 px-3 text-right">Amount</th>
-                  <th class="py-2.5 px-3 text-center">Status</th>
-                  <th class="py-2.5 px-3 text-center">Action</th>
+                <tr class="pms-bg-slate-50 border-bottom pms-border-slate-200 pms-text-11px fw-bold pms-text-slate-600 text-uppercase pms-tracking-wider">
+                  <th class="pms-py-2-5 pms-px-3 text-center pms-w-10">SL</th>
+                  <th class="pms-py-2-5 pms-px-3">Order #</th>
+                  <th class="pms-py-2-5 pms-px-3">Group</th>
+                  <th class="pms-py-2-5 pms-px-3">Type</th>
+                  <th class="pms-py-2-5 pms-px-3">Guest</th>
+                  <th class="pms-py-2-5 pms-px-3">Payment Mode</th>
+                  <th class="pms-py-2-5 pms-px-3 text-end">Amount</th>
+                  <th class="pms-py-2-5 pms-px-3 text-center">Status</th>
+                  <th class="pms-py-2-5 pms-px-3 text-center">Action</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-slate-100">
+              <tbody class="pms-divide-y pms-divide-slate-100">
                 @forelse($posSettledList as $idx => $ps)
-                  <tr class="hover:bg-emerald-50/30">
-                    <td class="py-2.5 px-3 text-center font-mono text-slate-400">{{ $idx + 1 }}</td>
-                    <td class="py-2.5 px-3 font-mono font-bold text-cyan-700 whitespace-nowrap">{{ $ps['order_number'] }}</td>
-                    <td class="py-2.5 px-3 whitespace-nowrap">
-                      <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold {{ ($ps['pos_category'] ?? 'RF') === 'RMF' ? 'bg-cyan-50 text-cyan-700 border border-cyan-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200' }}">{{ $ps['pos_category'] ?? 'RF' }}</span>
+                  <tr class="pms-hover-bg-emerald-50-30">
+                    <td class="pms-py-2-5 pms-px-3 text-center font-monospace pms-text-slate-400">{{ $idx + 1 }}</td>
+                    <td class="pms-py-2-5 pms-px-3 font-monospace fw-bold pms-text-cyan-700 text-nowrap">{{ $ps['order_number'] }}</td>
+                    <td class="pms-py-2-5 pms-px-3 text-nowrap">
+                      <span class="px-2 pms-py-0-5 rounded-1 pms-text-10px fw-bold {{ ($ps['pos_category'] ?? 'RF') === 'RMF' ? 'pms-bg-cyan-50 pms-text-cyan-700 border pms-border-cyan-200' : 'pms-bg-emerald-50 pms-text-emerald-700 border pms-border-emerald-200' }}">{{ $ps['pos_category'] ?? 'RF' }}</span>
                     </td>
-                    <td class="py-2.5 px-3 font-semibold text-slate-700 whitespace-nowrap">{{ $ps['order_type'] }}</td>
-                    <td class="py-2.5 px-3 font-semibold text-slate-900">{{ $ps['customer_name'] }}</td>
-                    <td class="py-2.5 px-3 whitespace-nowrap">
-                      <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10.5px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80">{{ $ps['payment_mode'] ?? ($ps['billing_type'] ?? '-') }}</span>
+                    <td class="pms-py-2-5 pms-px-3 fw-semibold pms-text-slate-700 text-nowrap">{{ $ps['order_type'] }}</td>
+                    <td class="pms-py-2-5 pms-px-3 fw-semibold pms-text-slate-900">{{ $ps['customer_name'] }}</td>
+                    <td class="pms-py-2-5 pms-px-3 text-nowrap">
+                      <span class="d-inline-flex align-items-center px-2 pms-py-0-5 rounded-1 pms-text-10-5px fw-bold pms-bg-indigo-50 pms-text-indigo-700 border pms-border-indigo-200-80">{{ $ps['payment_mode'] ?? ($ps['billing_type'] ?? '-') }}</span>
                     </td>
-                    <td class="py-2.5 px-3 text-right font-mono font-black text-emerald-700 whitespace-nowrap">₹ {{ number_format($ps['total_amount'], 2) }}</td>
-                    <td class="py-2.5 px-3 text-center whitespace-nowrap">
-                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Settled</span>
+                    <td class="pms-py-2-5 pms-px-3 text-end font-monospace fw-bolder pms-text-emerald-700 text-nowrap">₹ {{ number_format($ps['total_amount'], 2) }}</td>
+                    <td class="pms-py-2-5 pms-px-3 text-center text-nowrap">
+                      <span class="px-2 pms-py-0-5 rounded-pill pms-text-10px fw-bold pms-bg-emerald-50 pms-text-emerald-700 border pms-border-emerald-200">Settled</span>
                     </td>
-                    <td class="py-2.5 px-3 text-center whitespace-nowrap">
+                    <td class="pms-py-2-5 pms-px-3 text-center text-nowrap">
                       <button type="button"
                               data-item-b64="{{ base64_encode(json_encode($ps)) }}"
                               onclick="openAccDetailModalFromBtn('pos', this)"
-                              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-cyan-700 text-white text-[11px] font-bold transition-colors cursor-pointer">
-                        <i class="fa-solid fa-eye text-[10px]"></i> View
+                              class="d-inline-flex align-items-center gap-1 pms-px-2-5 py-1 rounded-2 pms-bg-slate-900 pms-hover-bg-cyan-700 text-white pms-text-11px fw-bold pms-transition-colors pms-cursor-pointer">
+                        <i class="fa-solid fa-eye pms-text-10px"></i> View
                       </button>
                     </td>
                   </tr>
                 @empty
-                  <tr><td colspan="9" class="py-6 text-center text-slate-400">No settled POS orders in this period.</td></tr>
+                  <tr><td colspan="9" class="py-4 text-center pms-text-slate-400">No settled POS orders in this period.</td></tr>
                 @endforelse
               </tbody>
             </table>
@@ -778,71 +778,71 @@
     </div>
 
     <!-- TAB 5: UNSETTLED ONLY (Front Office & POS separated) -->
-    <div id="tab-unsettled" class="acc-tab-pane hidden">
-      <div class="px-6 py-4 bg-rose-50/70 border-b border-rose-200/80 flex flex-wrap items-center justify-between gap-3">
+    <div id="tab-unsettled" class="acc-tab-pane d-none">
+      <div class="px-4 py-3 pms-bg-rose-50-70 border-bottom pms-border-rose-200-80 d-flex flex-wrap align-items-center justify-content-between pms-gap-3">
         <div>
-          <h3 class="text-xs font-extrabold text-rose-900 flex items-center gap-1.5">
-            <i class="fa-solid fa-clock text-rose-600"></i> Unsettled / Pending Dues Only
+          <h3 class="pms-text-xs fw-bold pms-text-rose-900 d-flex align-items-center pms-gap-1-5">
+            <i class="fa-solid fa-clock pms-text-rose-600"></i> Unsettled / Pending Dues Only
           </h3>
-          <p class="text-[11px] text-rose-700 font-medium mt-0.5">Pending Front Office balances &amp; unpaid POS orders shown separately (no settled bills mixed)</p>
+          <p class="pms-text-11px pms-text-rose-700 fw-medium pms-mt-0-5">Pending Front Office balances &amp; unpaid POS orders shown separately (no settled bills mixed)</p>
         </div>
-        <div class="flex items-center gap-2">
-          <span class="px-3 py-1 rounded-lg text-xs font-black font-mono bg-white text-rose-700 border border-rose-200 shadow-2xs">
+        <div class="d-flex align-items-center gap-2">
+          <span class="pms-px-3 py-1 rounded-2 pms-text-xs fw-bolder font-monospace bg-white pms-text-rose-700 border pms-border-rose-200 shadow-sm">
             {{ $unsettledTotalCount }} Unsettled Record(s)
           </span>
           <a href="{{ route('accounts.export', array_merge(request()->query(), ['scope' => 'unsettled'])) }}"
-             class="inline-flex items-center gap-1.5 h-8 px-3 text-[11px] font-bold text-emerald-800 bg-white hover:bg-emerald-50 border border-emerald-200 rounded-lg transition-all shadow-2xs">
-            <i class="fa-solid fa-file-excel text-emerald-600"></i> Export Unsettled
+             class="d-inline-flex align-items-center pms-gap-1-5 pms-h-8 pms-px-3 pms-text-11px fw-bold pms-text-emerald-800 bg-white pms-hover-bg-emerald-50 border pms-border-emerald-200 rounded-2 pms-transition-all shadow-sm">
+            <i class="fa-solid fa-file-excel pms-text-emerald-600"></i> Export Unsettled
           </a>
         </div>
       </div>
 
-      <div class="p-4 space-y-6">
+      <div class="p-3 pms-space-y-6">
         <!-- 5A. Front Office Unsettled -->
-        <div class="rounded-xl border border-slate-200 overflow-hidden">
-          <div class="px-4 py-3 bg-indigo-50/70 border-b border-indigo-200/70 flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <i class="fa-solid fa-hotel text-indigo-600 text-xs"></i>
-              <h4 class="text-xs font-extrabold text-slate-900">1. Front Office — Unsettled / Due Folios ({{ count($foUnsettledList) }})</h4>
+        <div class="rounded-3 border pms-border-slate-200 overflow-hidden">
+          <div class="px-3 pms-py-3 pms-bg-indigo-50-70 border-bottom pms-border-indigo-200-70 d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center gap-2">
+              <i class="fa-solid fa-hotel pms-text-indigo-600 pms-text-xs"></i>
+              <h4 class="pms-text-xs fw-bold pms-text-slate-900">1. Front Office — Unsettled / Due Folios ({{ count($foUnsettledList) }})</h4>
             </div>
-            <span class="text-xs font-black font-mono text-rose-600">Total Due: ₹ {{ number_format($unsettledFoDueAmt, 2) }}</span>
+            <span class="pms-text-xs fw-bolder font-monospace pms-text-rose-600">Total Due: ₹ {{ number_format($unsettledFoDueAmt, 2) }}</span>
           </div>
           <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs">
+            <table class="w-100 text-start pms-border-collapse pms-text-xs">
               <thead>
-                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-600 uppercase tracking-wider">
-                  <th class="py-2.5 px-3 text-center w-10">SL</th>
-                  <th class="py-2.5 px-3">Booking #</th>
-                  <th class="py-2.5 px-3">Guest</th>
-                  <th class="py-2.5 px-3 text-center">Room</th>
-                  <th class="py-2.5 px-3 text-right">Total Bill</th>
-                  <th class="py-2.5 px-3 text-right">Balance Due</th>
-                  <th class="py-2.5 px-3 text-center">Status</th>
-                  <th class="py-2.5 px-3 text-center">Action</th>
+                <tr class="pms-bg-slate-50 border-bottom pms-border-slate-200 pms-text-11px fw-bold pms-text-slate-600 text-uppercase pms-tracking-wider">
+                  <th class="pms-py-2-5 pms-px-3 text-center pms-w-10">SL</th>
+                  <th class="pms-py-2-5 pms-px-3">Booking #</th>
+                  <th class="pms-py-2-5 pms-px-3">Guest</th>
+                  <th class="pms-py-2-5 pms-px-3 text-center">Room</th>
+                  <th class="pms-py-2-5 pms-px-3 text-end">Total Bill</th>
+                  <th class="pms-py-2-5 pms-px-3 text-end">Balance Due</th>
+                  <th class="pms-py-2-5 pms-px-3 text-center">Status</th>
+                  <th class="pms-py-2-5 pms-px-3 text-center">Action</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-slate-100">
+              <tbody class="pms-divide-y pms-divide-slate-100">
                 @forelse($foUnsettledList as $idx => $fu)
-                  <tr class="hover:bg-rose-50/30">
-                    <td class="py-2.5 px-3 text-center font-mono text-slate-400">{{ $idx + 1 }}</td>
-                    <td class="py-2.5 px-3 font-mono font-bold text-indigo-700 whitespace-nowrap">{{ $fu['booking_number'] }}</td>
-                    <td class="py-2.5 px-3 font-bold text-slate-900">{{ $fu['guest_name'] }}</td>
-                    <td class="py-2.5 px-3 text-center font-mono font-bold text-indigo-700 whitespace-nowrap">{{ $fu['room_number'] }}</td>
-                    <td class="py-2.5 px-3 text-right font-mono font-bold text-slate-900 whitespace-nowrap">₹ {{ number_format($fu['total_bill'], 2) }}</td>
-                    <td class="py-2.5 px-3 text-right font-mono font-black text-rose-600 whitespace-nowrap">₹ {{ number_format($fu['remaining_amount'], 2) }}</td>
-                    <td class="py-2.5 px-3 text-center whitespace-nowrap">
-                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">Unsettled</span>
+                  <tr class="pms-hover-bg-rose-50-30">
+                    <td class="pms-py-2-5 pms-px-3 text-center font-monospace pms-text-slate-400">{{ $idx + 1 }}</td>
+                    <td class="pms-py-2-5 pms-px-3 font-monospace fw-bold pms-text-indigo-700 text-nowrap">{{ $fu['booking_number'] }}</td>
+                    <td class="pms-py-2-5 pms-px-3 fw-bold pms-text-slate-900">{{ $fu['guest_name'] }}</td>
+                    <td class="pms-py-2-5 pms-px-3 text-center font-monospace fw-bold pms-text-indigo-700 text-nowrap">{{ $fu['room_number'] }}</td>
+                    <td class="pms-py-2-5 pms-px-3 text-end font-monospace fw-bold pms-text-slate-900 text-nowrap">₹ {{ number_format($fu['total_bill'], 2) }}</td>
+                    <td class="pms-py-2-5 pms-px-3 text-end font-monospace fw-bolder pms-text-rose-600 text-nowrap">₹ {{ number_format($fu['remaining_amount'], 2) }}</td>
+                    <td class="pms-py-2-5 pms-px-3 text-center text-nowrap">
+                      <span class="px-2 pms-py-0-5 rounded-pill pms-text-10px fw-bold pms-bg-rose-50 pms-text-rose-700 border pms-border-rose-200">Unsettled</span>
                     </td>
-                    <td class="py-2.5 px-3 text-center whitespace-nowrap">
+                    <td class="pms-py-2-5 pms-px-3 text-center text-nowrap">
                       <a href="{{ route('frontoffice.folio.view', $fu['id']) }}"
-                         class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-indigo-700 text-white text-[11px] font-bold transition-colors no-underline"
+                         class="d-inline-flex align-items-center gap-1 pms-px-2-5 py-1 rounded-2 pms-bg-slate-900 pms-hover-bg-indigo-700 text-white pms-text-11px fw-bold pms-transition-colors text-decoration-none"
                          title="Open Settlement Folio View">
-                        <i class="fa-solid fa-eye text-[10px]"></i> View
+                        <i class="fa-solid fa-eye pms-text-10px"></i> View
                       </a>
                     </td>
                   </tr>
                 @empty
-                  <tr><td colspan="8" class="py-6 text-center text-slate-400">No unsettled Front Office bookings in this period.</td></tr>
+                  <tr><td colspan="8" class="py-4 text-center pms-text-slate-400">No unsettled Front Office bookings in this period.</td></tr>
                 @endforelse
               </tbody>
             </table>
@@ -850,57 +850,57 @@
         </div>
 
         <!-- 5B. POS Unsettled -->
-        <div class="rounded-xl border border-slate-200 overflow-hidden">
-          <div class="px-4 py-3 bg-cyan-50/70 border-b border-cyan-200/70 flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <i class="fa-solid fa-utensils text-cyan-600 text-xs"></i>
-              <h4 class="text-xs font-extrabold text-slate-900">2. POS — Unsettled / Pending Food Orders ({{ count($posUnsettledList) }})</h4>
+        <div class="rounded-3 border pms-border-slate-200 overflow-hidden">
+          <div class="px-3 pms-py-3 pms-bg-cyan-50-70 border-bottom pms-border-cyan-200-70 d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center gap-2">
+              <i class="fa-solid fa-utensils pms-text-cyan-600 pms-text-xs"></i>
+              <h4 class="pms-text-xs fw-bold pms-text-slate-900">2. POS — Unsettled / Pending Food Orders ({{ count($posUnsettledList) }})</h4>
             </div>
-            <span class="text-xs font-black font-mono text-rose-600">Pending: ₹ {{ number_format($unsettledPosDueAmt, 2) }}</span>
+            <span class="pms-text-xs fw-bolder font-monospace pms-text-rose-600">Pending: ₹ {{ number_format($unsettledPosDueAmt, 2) }}</span>
           </div>
           <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs">
+            <table class="w-100 text-start pms-border-collapse pms-text-xs">
               <thead>
-                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-600 uppercase tracking-wider">
-                  <th class="py-2.5 px-3 text-center w-10">SL</th>
-                  <th class="py-2.5 px-3">Order #</th>
-                  <th class="py-2.5 px-3">Group</th>
-                  <th class="py-2.5 px-3">Type</th>
-                  <th class="py-2.5 px-3">Guest</th>
-                  <th class="py-2.5 px-3">Payment Mode</th>
-                  <th class="py-2.5 px-3 text-right">Due Amount</th>
-                  <th class="py-2.5 px-3 text-center">Status</th>
-                  <th class="py-2.5 px-3 text-center">Action</th>
+                <tr class="pms-bg-slate-50 border-bottom pms-border-slate-200 pms-text-11px fw-bold pms-text-slate-600 text-uppercase pms-tracking-wider">
+                  <th class="pms-py-2-5 pms-px-3 text-center pms-w-10">SL</th>
+                  <th class="pms-py-2-5 pms-px-3">Order #</th>
+                  <th class="pms-py-2-5 pms-px-3">Group</th>
+                  <th class="pms-py-2-5 pms-px-3">Type</th>
+                  <th class="pms-py-2-5 pms-px-3">Guest</th>
+                  <th class="pms-py-2-5 pms-px-3">Payment Mode</th>
+                  <th class="pms-py-2-5 pms-px-3 text-end">Due Amount</th>
+                  <th class="pms-py-2-5 pms-px-3 text-center">Status</th>
+                  <th class="pms-py-2-5 pms-px-3 text-center">Action</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-slate-100">
+              <tbody class="pms-divide-y pms-divide-slate-100">
                 @forelse($posUnsettledList as $idx => $pu)
-                  <tr class="hover:bg-rose-50/30">
-                    <td class="py-2.5 px-3 text-center font-mono text-slate-400">{{ $idx + 1 }}</td>
-                    <td class="py-2.5 px-3 font-mono font-bold text-cyan-700 whitespace-nowrap">{{ $pu['order_number'] }}</td>
-                    <td class="py-2.5 px-3 whitespace-nowrap">
-                      <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold {{ ($pu['pos_category'] ?? 'RF') === 'RMF' ? 'bg-cyan-50 text-cyan-700 border border-cyan-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200' }}">{{ $pu['pos_category'] ?? 'RF' }}</span>
+                  <tr class="pms-hover-bg-rose-50-30">
+                    <td class="pms-py-2-5 pms-px-3 text-center font-monospace pms-text-slate-400">{{ $idx + 1 }}</td>
+                    <td class="pms-py-2-5 pms-px-3 font-monospace fw-bold pms-text-cyan-700 text-nowrap">{{ $pu['order_number'] }}</td>
+                    <td class="pms-py-2-5 pms-px-3 text-nowrap">
+                      <span class="px-2 pms-py-0-5 rounded-1 pms-text-10px fw-bold {{ ($pu['pos_category'] ?? 'RF') === 'RMF' ? 'pms-bg-cyan-50 pms-text-cyan-700 border pms-border-cyan-200' : 'pms-bg-emerald-50 pms-text-emerald-700 border pms-border-emerald-200' }}">{{ $pu['pos_category'] ?? 'RF' }}</span>
                     </td>
-                    <td class="py-2.5 px-3 font-semibold text-slate-700 whitespace-nowrap">{{ $pu['order_type'] }}</td>
-                    <td class="py-2.5 px-3 font-semibold text-slate-900">{{ $pu['customer_name'] }}</td>
-                    <td class="py-2.5 px-3 whitespace-nowrap">
-                      <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10.5px] font-bold bg-amber-50 text-amber-800 border border-amber-200/80">{{ $pu['payment_mode'] ?? ($pu['billing_type'] ?? '-') }}</span>
+                    <td class="pms-py-2-5 pms-px-3 fw-semibold pms-text-slate-700 text-nowrap">{{ $pu['order_type'] }}</td>
+                    <td class="pms-py-2-5 pms-px-3 fw-semibold pms-text-slate-900">{{ $pu['customer_name'] }}</td>
+                    <td class="pms-py-2-5 pms-px-3 text-nowrap">
+                      <span class="d-inline-flex align-items-center px-2 pms-py-0-5 rounded-1 pms-text-10-5px fw-bold pms-bg-amber-50 pms-text-amber-800 border pms-border-amber-200-80">{{ $pu['payment_mode'] ?? ($pu['billing_type'] ?? '-') }}</span>
                     </td>
-                    <td class="py-2.5 px-3 text-right font-mono font-black text-rose-600 whitespace-nowrap">₹ {{ number_format($pu['total_amount'], 2) }}</td>
-                    <td class="py-2.5 px-3 text-center whitespace-nowrap">
-                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">Unsettled</span>
+                    <td class="pms-py-2-5 pms-px-3 text-end font-monospace fw-bolder pms-text-rose-600 text-nowrap">₹ {{ number_format($pu['total_amount'], 2) }}</td>
+                    <td class="pms-py-2-5 pms-px-3 text-center text-nowrap">
+                      <span class="px-2 pms-py-0-5 rounded-pill pms-text-10px fw-bold pms-bg-rose-50 pms-text-rose-700 border pms-border-rose-200">Unsettled</span>
                     </td>
-                    <td class="py-2.5 px-3 text-center whitespace-nowrap">
+                    <td class="pms-py-2-5 pms-px-3 text-center text-nowrap">
                       <button type="button"
                               data-item-b64="{{ base64_encode(json_encode($pu)) }}"
                               onclick="openAccDetailModalFromBtn('pos', this)"
-                              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-cyan-700 text-white text-[11px] font-bold transition-colors cursor-pointer">
-                        <i class="fa-solid fa-eye text-[10px]"></i> View
+                              class="d-inline-flex align-items-center gap-1 pms-px-2-5 py-1 rounded-2 pms-bg-slate-900 pms-hover-bg-cyan-700 text-white pms-text-11px fw-bold pms-transition-colors pms-cursor-pointer">
+                        <i class="fa-solid fa-eye pms-text-10px"></i> View
                       </button>
                     </td>
                   </tr>
                 @empty
-                  <tr><td colspan="9" class="py-6 text-center text-slate-400">No unsettled POS orders in this period.</td></tr>
+                  <tr><td colspan="9" class="py-4 text-center pms-text-slate-400">No unsettled POS orders in this period.</td></tr>
                 @endforelse
               </tbody>
             </table>
@@ -910,176 +910,176 @@
     </div>
 
     <!-- TAB 6: COMPANY SETTLED ONLY -->
-    <div id="tab-company-settled" class="acc-tab-pane hidden">
-      <div class="px-6 py-4 bg-teal-50/70 border-b border-teal-200/80 flex flex-wrap items-center justify-between gap-3">
+    <div id="tab-company-settled" class="acc-tab-pane d-none">
+      <div class="px-4 py-3 pms-bg-teal-50-70 border-bottom pms-border-teal-200-80 d-flex flex-wrap align-items-center justify-content-between pms-gap-3">
         <div>
-          <h3 class="text-xs font-extrabold text-teal-900 flex items-center gap-1.5">
-            <i class="fa-solid fa-building-circle-check text-teal-600"></i> Company Settled Folios Only
+          <h3 class="pms-text-xs fw-bold pms-text-teal-900 d-flex align-items-center pms-gap-1-5">
+            <i class="fa-solid fa-building-circle-check pms-text-teal-600"></i> Company Settled Folios Only
           </h3>
-          <p class="text-[11px] text-teal-700 font-medium mt-0.5">Fully cleared Corporate / Company guest folios (no unsettled company bills mixed)</p>
+          <p class="pms-text-11px pms-text-teal-700 fw-medium pms-mt-0-5">Fully cleared Corporate / Company guest folios (no unsettled company bills mixed)</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="relative">
-            <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-[11px]"></i>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <div class="position-relative">
+            <i class="fa-solid fa-magnifying-glass position-absolute pms-left-2-5 pms-top-1-2 pms-neg-translate-y-1-2 pms-text-slate-400 pms-text-11px"></i>
             <input type="text" id="company-settled-search" value="{{ $companyFilter }}"
                    oninput="filterCompanyTabTable('settled')"
                    placeholder="Search company, guest, booking..."
-                   class="h-8 pl-7 pr-3 w-48 sm:w-56 text-[11px] font-medium rounded-lg border border-teal-200 bg-white focus:outline-none focus:border-teal-500">
+                   class="pms-h-8 pms-pl-7 pms-pr-3 pms-w-48 pms-sm-w-56 pms-text-11px fw-medium rounded-2 border pms-border-teal-200 bg-white pms-focus-outline-none pms-focus-border-teal-500">
           </div>
           <select id="company-settled-select" onchange="filterCompanyTabTable('settled')"
-                  class="h-8 px-2.5 text-[11px] font-bold rounded-lg border border-teal-200 bg-white text-slate-700 focus:outline-none focus:border-teal-500 max-w-[180px]">
+                  class="pms-h-8 pms-px-2-5 pms-text-11px fw-bold rounded-2 border pms-border-teal-200 bg-white pms-text-slate-700 pms-focus-outline-none pms-focus-border-teal-500 pms-max-w-180px">
             <option value="">All Companies</option>
             @foreach($companyFilterOptions as $cOpt)
               <option value="{{ $cOpt }}" {{ strcasecmp((string)$companyFilter, (string)$cOpt) === 0 ? 'selected' : '' }}>{{ $cOpt }}</option>
             @endforeach
           </select>
-          <span id="company-settled-summary-badge" class="px-2.5 py-1 rounded-lg text-xs font-bold font-mono bg-white text-teal-800 border border-teal-200">
+          <span id="company-settled-summary-badge" class="pms-px-2-5 py-1 rounded-2 pms-text-xs fw-bold font-monospace bg-white pms-text-teal-800 border pms-border-teal-200">
             {{ count($companySettledList) }} Settled &bull; ₹ {{ number_format($companySettledTotalAmt, 2) }}
           </span>
           <a id="company-settled-export-btn"
              data-base-url="{{ route('accounts.export', array_merge(request()->query(), ['scope' => 'company_settled'])) }}"
              href="{{ route('accounts.export', array_merge(request()->query(), ['scope' => 'company_settled'])) }}"
-             class="inline-flex items-center gap-1.5 h-8 px-3 text-[11px] font-bold text-emerald-800 bg-white hover:bg-emerald-50 border border-emerald-200 rounded-lg transition-all shadow-2xs">
-            <i class="fa-solid fa-file-excel text-emerald-600"></i> Export Company Settled
+             class="d-inline-flex align-items-center pms-gap-1-5 pms-h-8 pms-px-3 pms-text-11px fw-bold pms-text-emerald-800 bg-white pms-hover-bg-emerald-50 border pms-border-emerald-200 rounded-2 pms-transition-all shadow-sm">
+            <i class="fa-solid fa-file-excel pms-text-emerald-600"></i> Export Company Settled
           </a>
         </div>
       </div>
 
-      <div class="overflow-x-auto p-3 sm:p-4">
-        <table class="w-full text-left border-collapse text-xs border border-slate-200 acc-bordered-table">
+      <div class="overflow-x-auto pms-p-3 pms-sm-p-4">
+        <table class="w-100 text-start pms-border-collapse pms-text-xs border pms-border-slate-200 acc-bordered-table">
           <thead>
-            <tr class="bg-slate-100/80 text-[11px] font-bold text-slate-600 uppercase tracking-wider">
-              <th class="py-2.5 px-2 border border-slate-200 text-center w-9"><input type="checkbox" onchange="toggleAllAccRows(this, '#tab-company-settled')" class="accent-teal-600 cursor-pointer"></th>
-              <th class="py-2.5 px-3 border border-slate-200 text-center w-10">SL</th>
-              <th class="py-2.5 px-3 border border-slate-200">Company Name</th>
-              <th class="py-2.5 px-3 border border-slate-200">Booking #</th>
-              <th class="py-2.5 px-3 border border-slate-200">Guest</th>
-              <th class="py-2.5 px-3 border border-slate-200">Room</th>
-              <th class="py-2.5 px-3 border border-slate-200 text-right">Total Bill</th>
-              <th class="py-2.5 px-3 border border-slate-200 text-right">Paid</th>
-              <th class="py-2.5 px-3 border border-slate-200 text-center">Status</th>
-              <th class="py-2.5 px-3 border border-slate-200 text-center">Action</th>
+            <tr class="pms-bg-slate-100-80 pms-text-11px fw-bold pms-text-slate-600 text-uppercase pms-tracking-wider">
+              <th class="pms-py-2-5 px-2 border pms-border-slate-200 text-center pms-w-9"><input type="checkbox" onchange="toggleAllAccRows(this, '#tab-company-settled')" class="pms-accent-teal-600 pms-cursor-pointer"></th>
+              <th class="pms-py-2-5 pms-px-3 border pms-border-slate-200 text-center pms-w-10">SL</th>
+              <th class="pms-py-2-5 pms-px-3 border pms-border-slate-200">Company Name</th>
+              <th class="pms-py-2-5 pms-px-3 border pms-border-slate-200">Booking #</th>
+              <th class="pms-py-2-5 pms-px-3 border pms-border-slate-200">Guest</th>
+              <th class="pms-py-2-5 pms-px-3 border pms-border-slate-200">Room</th>
+              <th class="pms-py-2-5 pms-px-3 border pms-border-slate-200 text-end">Total Bill</th>
+              <th class="pms-py-2-5 pms-px-3 border pms-border-slate-200 text-end">Paid</th>
+              <th class="pms-py-2-5 pms-px-3 border pms-border-slate-200 text-center">Status</th>
+              <th class="pms-py-2-5 pms-px-3 border pms-border-slate-200 text-center">Action</th>
             </tr>
           </thead>
           <tbody>
             @forelse($companySettledList as $idx => $cs)
-              <tr class="hover:bg-teal-50/30 company-settled-row"
+              <tr class="pms-hover-bg-teal-50-30 company-settled-row"
                   data-company="{{ strtolower((string)($cs['company_name'] ?? '')) }}"
                   data-guest="{{ strtolower((string)($cs['guest_name'] ?? '')) }}"
                   data-booking="{{ strtolower((string)($cs['booking_number'] ?? '')) }}"
                   data-room="{{ strtolower((string)($cs['room_number'] ?? '')) }}"
                   data-amount="{{ (float)($cs['paid_amount'] ?? 0) }}">
-                <td class="py-2.5 px-2 border border-slate-200 text-center"><input type="checkbox" class="acc-row-chk accent-teal-600 cursor-pointer" data-bill-b64="{{ base64_encode(json_encode($cs)) }}" onchange="updateCompanyBillButtonState()"></td>
-                <td class="py-2.5 px-3 border border-slate-200 text-center font-mono text-slate-500 company-row-sl">{{ $idx + 1 }}</td>
-                <td class="py-2.5 px-3 border border-slate-200 font-extrabold text-amber-800 whitespace-nowrap">{{ $cs['company_name'] }}</td>
-                <td class="py-2.5 px-3 border border-slate-200 font-mono font-bold text-indigo-700 whitespace-nowrap">{{ $cs['booking_number'] }}</td>
-                <td class="py-2.5 px-3 border border-slate-200 font-semibold text-slate-800">{{ $cs['guest_name'] }}</td>
-                <td class="py-2.5 px-3 border border-slate-200 font-mono text-slate-600 whitespace-nowrap">{{ $cs['room_number'] }}</td>
-                <td class="py-2.5 px-3 border border-slate-200 text-right font-mono font-bold text-slate-900 whitespace-nowrap">₹ {{ number_format($cs['total_bill'], 2) }}</td>
-                <td class="py-2.5 px-3 border border-slate-200 text-right font-mono font-black text-emerald-700 whitespace-nowrap">₹ {{ number_format($cs['paid_amount'], 2) }}</td>
-                <td class="py-2.5 px-3 border border-slate-200 text-center whitespace-nowrap">
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Settled</span>
+                <td class="pms-py-2-5 px-2 border pms-border-slate-200 text-center"><input type="checkbox" class="acc-row-chk pms-accent-teal-600 pms-cursor-pointer" data-bill-b64="{{ base64_encode(json_encode($cs)) }}" onchange="updateCompanyBillButtonState()"></td>
+                <td class="pms-py-2-5 pms-px-3 border pms-border-slate-200 text-center font-monospace pms-text-slate-500 company-row-sl">{{ $idx + 1 }}</td>
+                <td class="pms-py-2-5 pms-px-3 border pms-border-slate-200 fw-bold pms-text-amber-800 text-nowrap">{{ $cs['company_name'] }}</td>
+                <td class="pms-py-2-5 pms-px-3 border pms-border-slate-200 font-monospace fw-bold pms-text-indigo-700 text-nowrap">{{ $cs['booking_number'] }}</td>
+                <td class="pms-py-2-5 pms-px-3 border pms-border-slate-200 fw-semibold pms-text-slate-800">{{ $cs['guest_name'] }}</td>
+                <td class="pms-py-2-5 pms-px-3 border pms-border-slate-200 font-monospace pms-text-slate-600 text-nowrap">{{ $cs['room_number'] }}</td>
+                <td class="pms-py-2-5 pms-px-3 border pms-border-slate-200 text-end font-monospace fw-bold pms-text-slate-900 text-nowrap">₹ {{ number_format($cs['total_bill'], 2) }}</td>
+                <td class="pms-py-2-5 pms-px-3 border pms-border-slate-200 text-end font-monospace fw-bolder pms-text-emerald-700 text-nowrap">₹ {{ number_format($cs['paid_amount'], 2) }}</td>
+                <td class="pms-py-2-5 pms-px-3 border pms-border-slate-200 text-center text-nowrap">
+                  <span class="px-2 pms-py-0-5 rounded-pill pms-text-10px fw-bold pms-bg-emerald-50 pms-text-emerald-700 border pms-border-emerald-200">Settled</span>
                 </td>
-                <td class="py-2.5 px-3 border border-slate-200 text-center whitespace-nowrap">
+                <td class="pms-py-2-5 pms-px-3 border pms-border-slate-200 text-center text-nowrap">
                   <a href="{{ route('frontoffice.folio.view', $cs['id']) }}"
-                     class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-indigo-700 text-white text-[11px] font-bold transition-colors no-underline"
+                     class="d-inline-flex align-items-center gap-1 pms-px-2-5 py-1 rounded-2 pms-bg-slate-900 pms-hover-bg-indigo-700 text-white pms-text-11px fw-bold pms-transition-colors text-decoration-none"
                      title="Open Settlement Folio View">
-                    <i class="fa-solid fa-eye text-[10px]"></i> View
+                    <i class="fa-solid fa-eye pms-text-10px"></i> View
                   </a>
                 </td>
               </tr>
             @empty
-              <tr><td colspan="9" class="py-10 text-center text-slate-400">No settled company records found for this period.</td></tr>
+              <tr><td colspan="9" class="pms-py-10 text-center pms-text-slate-400">No settled company records found for this period.</td></tr>
             @endforelse
-            <tr id="company-settled-empty-filter" class="hidden"><td colspan="9" class="py-8 text-center text-slate-400 font-medium">No matching company settled records found.</td></tr>
+            <tr id="company-settled-empty-filter" class="d-none"><td colspan="9" class="pms-py-8 text-center pms-text-slate-400 fw-medium">No matching company settled records found.</td></tr>
           </tbody>
         </table>
       </div>
     </div>
 
     <!-- TAB 7: COMPANY UNSETTLED ONLY -->
-    <div id="tab-company-unsettled" class="acc-tab-pane hidden">
-      <div class="px-6 py-4 bg-amber-50/70 border-b border-amber-200/80 flex flex-wrap items-center justify-between gap-3">
+    <div id="tab-company-unsettled" class="acc-tab-pane d-none">
+      <div class="px-4 py-3 pms-bg-amber-50-70 border-bottom pms-border-amber-200-80 d-flex flex-wrap align-items-center justify-content-between pms-gap-3">
         <div>
-          <h3 class="text-xs font-extrabold text-amber-900 flex items-center gap-1.5">
-            <i class="fa-solid fa-building-circle-exclamation text-amber-600"></i> Company Unsettled Folios Only
+          <h3 class="pms-text-xs fw-bold pms-text-amber-900 d-flex align-items-center pms-gap-1-5">
+            <i class="fa-solid fa-building-circle-exclamation pms-text-amber-600"></i> Company Unsettled Folios Only
           </h3>
-          <p class="text-[11px] text-amber-800 font-medium mt-0.5">Pending Corporate / Company dues (no settled company bills mixed)</p>
+          <p class="pms-text-11px pms-text-amber-800 fw-medium pms-mt-0-5">Pending Corporate / Company dues (no settled company bills mixed)</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="relative">
-            <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-[11px]"></i>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <div class="position-relative">
+            <i class="fa-solid fa-magnifying-glass position-absolute pms-left-2-5 pms-top-1-2 pms-neg-translate-y-1-2 pms-text-slate-400 pms-text-11px"></i>
             <input type="text" id="company-unsettled-search" value="{{ $companyFilter }}"
                    oninput="filterCompanyTabTable('unsettled')"
                    placeholder="Search company, guest, booking..."
-                   class="h-8 pl-7 pr-3 w-48 sm:w-56 text-[11px] font-medium rounded-lg border border-amber-200 bg-white focus:outline-none focus:border-amber-500">
+                   class="pms-h-8 pms-pl-7 pms-pr-3 pms-w-48 pms-sm-w-56 pms-text-11px fw-medium rounded-2 border pms-border-amber-200 bg-white pms-focus-outline-none pms-focus-border-amber-500">
           </div>
           <select id="company-unsettled-select" onchange="filterCompanyTabTable('unsettled')"
-                  class="h-8 px-2.5 text-[11px] font-bold rounded-lg border border-amber-200 bg-white text-slate-700 focus:outline-none focus:border-amber-500 max-w-[180px]">
+                  class="pms-h-8 pms-px-2-5 pms-text-11px fw-bold rounded-2 border pms-border-amber-200 bg-white pms-text-slate-700 pms-focus-outline-none pms-focus-border-amber-500 pms-max-w-180px">
             <option value="">All Companies</option>
             @foreach($companyFilterOptions as $cOpt)
               <option value="{{ $cOpt }}" {{ strcasecmp((string)$companyFilter, (string)$cOpt) === 0 ? 'selected' : '' }}>{{ $cOpt }}</option>
             @endforeach
           </select>
-          <span id="company-unsettled-summary-badge" class="px-2.5 py-1 rounded-lg text-xs font-bold font-mono bg-white text-rose-700 border border-rose-200">
+          <span id="company-unsettled-summary-badge" class="pms-px-2-5 py-1 rounded-2 pms-text-xs fw-bold font-monospace bg-white pms-text-rose-700 border pms-border-rose-200">
             {{ count($companyUnsettledList) }} Unsettled &bull; Due: ₹ {{ number_format($companyUnsettledDueAmt, 2) }}
           </span>
           <a id="company-unsettled-export-btn"
              data-base-url="{{ route('accounts.export', array_merge(request()->query(), ['scope' => 'company_unsettled'])) }}"
              href="{{ route('accounts.export', array_merge(request()->query(), ['scope' => 'company_unsettled'])) }}"
-             class="inline-flex items-center gap-1.5 h-8 px-3 text-[11px] font-bold text-emerald-800 bg-white hover:bg-emerald-50 border border-emerald-200 rounded-lg transition-all shadow-2xs">
-            <i class="fa-solid fa-file-excel text-emerald-600"></i> Export Company Unsettled
+             class="d-inline-flex align-items-center pms-gap-1-5 pms-h-8 pms-px-3 pms-text-11px fw-bold pms-text-emerald-800 bg-white pms-hover-bg-emerald-50 border pms-border-emerald-200 rounded-2 pms-transition-all shadow-sm">
+            <i class="fa-solid fa-file-excel pms-text-emerald-600"></i> Export Company Unsettled
           </a>
         </div>
       </div>
 
-      <div class="overflow-x-auto p-3 sm:p-4">
-        <table class="w-full text-left border-collapse text-xs border border-slate-200 acc-bordered-table">
+      <div class="overflow-x-auto pms-p-3 pms-sm-p-4">
+        <table class="w-100 text-start pms-border-collapse pms-text-xs border pms-border-slate-200 acc-bordered-table">
           <thead>
-            <tr class="bg-slate-100/80 text-[11px] font-bold text-slate-600 uppercase tracking-wider">
-              <th class="py-2.5 px-2 border border-slate-200 text-center w-9"><input type="checkbox" onchange="toggleAllAccRows(this, '#tab-company-unsettled')" class="accent-amber-600 cursor-pointer"></th>
-              <th class="py-2.5 px-3 border border-slate-200 text-center w-10">SL</th>
-              <th class="py-2.5 px-3 border border-slate-200">Company Name</th>
-              <th class="py-2.5 px-3 border border-slate-200">Booking #</th>
-              <th class="py-2.5 px-3 border border-slate-200">Guest</th>
-              <th class="py-2.5 px-3 border border-slate-200">Room</th>
-              <th class="py-2.5 px-3 border border-slate-200 text-right">Total Bill</th>
-              <th class="py-2.5 px-3 border border-slate-200 text-right">Balance Due</th>
-              <th class="py-2.5 px-3 border border-slate-200 text-center">Status</th>
-              <th class="py-2.5 px-3 border border-slate-200 text-center">Action</th>
+            <tr class="pms-bg-slate-100-80 pms-text-11px fw-bold pms-text-slate-600 text-uppercase pms-tracking-wider">
+              <th class="pms-py-2-5 px-2 border pms-border-slate-200 text-center pms-w-9"><input type="checkbox" onchange="toggleAllAccRows(this, '#tab-company-unsettled')" class="pms-accent-amber-600 pms-cursor-pointer"></th>
+              <th class="pms-py-2-5 pms-px-3 border pms-border-slate-200 text-center pms-w-10">SL</th>
+              <th class="pms-py-2-5 pms-px-3 border pms-border-slate-200">Company Name</th>
+              <th class="pms-py-2-5 pms-px-3 border pms-border-slate-200">Booking #</th>
+              <th class="pms-py-2-5 pms-px-3 border pms-border-slate-200">Guest</th>
+              <th class="pms-py-2-5 pms-px-3 border pms-border-slate-200">Room</th>
+              <th class="pms-py-2-5 pms-px-3 border pms-border-slate-200 text-end">Total Bill</th>
+              <th class="pms-py-2-5 pms-px-3 border pms-border-slate-200 text-end">Balance Due</th>
+              <th class="pms-py-2-5 pms-px-3 border pms-border-slate-200 text-center">Status</th>
+              <th class="pms-py-2-5 pms-px-3 border pms-border-slate-200 text-center">Action</th>
             </tr>
           </thead>
           <tbody>
             @forelse($companyUnsettledList as $idx => $cu)
-              <tr class="hover:bg-rose-50/30 company-unsettled-row"
+              <tr class="pms-hover-bg-rose-50-30 company-unsettled-row"
                   data-company="{{ strtolower((string)($cu['company_name'] ?? '')) }}"
                   data-guest="{{ strtolower((string)($cu['guest_name'] ?? '')) }}"
                   data-booking="{{ strtolower((string)($cu['booking_number'] ?? '')) }}"
                   data-room="{{ strtolower((string)($cu['room_number'] ?? '')) }}"
                   data-amount="{{ (float)($cu['remaining_amount'] ?? 0) }}">
-                <td class="py-2.5 px-2 border border-slate-200 text-center"><input type="checkbox" class="acc-row-chk accent-amber-600 cursor-pointer" data-bill-b64="{{ base64_encode(json_encode($cu)) }}" onchange="updateCompanyBillButtonState()"></td>
-                <td class="py-2.5 px-3 border border-slate-200 text-center font-mono text-slate-500 company-row-sl">{{ $idx + 1 }}</td>
-                <td class="py-2.5 px-3 border border-slate-200 font-extrabold text-amber-800 whitespace-nowrap">{{ $cu['company_name'] }}</td>
-                <td class="py-2.5 px-3 border border-slate-200 font-mono font-bold text-indigo-700 whitespace-nowrap">{{ $cu['booking_number'] }}</td>
-                <td class="py-2.5 px-3 border border-slate-200 font-semibold text-slate-800">{{ $cu['guest_name'] }}</td>
-                <td class="py-2.5 px-3 border border-slate-200 font-mono text-slate-600 whitespace-nowrap">{{ $cu['room_number'] }}</td>
-                <td class="py-2.5 px-3 border border-slate-200 text-right font-mono font-bold text-slate-900 whitespace-nowrap">₹ {{ number_format($cu['total_bill'], 2) }}</td>
-                <td class="py-2.5 px-3 border border-slate-200 text-right font-mono font-black text-rose-600 whitespace-nowrap">₹ {{ number_format($cu['remaining_amount'], 2) }}</td>
-                <td class="py-2.5 px-3 border border-slate-200 text-center whitespace-nowrap">
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">Unsettled</span>
+                <td class="pms-py-2-5 px-2 border pms-border-slate-200 text-center"><input type="checkbox" class="acc-row-chk pms-accent-amber-600 pms-cursor-pointer" data-bill-b64="{{ base64_encode(json_encode($cu)) }}" onchange="updateCompanyBillButtonState()"></td>
+                <td class="pms-py-2-5 pms-px-3 border pms-border-slate-200 text-center font-monospace pms-text-slate-500 company-row-sl">{{ $idx + 1 }}</td>
+                <td class="pms-py-2-5 pms-px-3 border pms-border-slate-200 fw-bold pms-text-amber-800 text-nowrap">{{ $cu['company_name'] }}</td>
+                <td class="pms-py-2-5 pms-px-3 border pms-border-slate-200 font-monospace fw-bold pms-text-indigo-700 text-nowrap">{{ $cu['booking_number'] }}</td>
+                <td class="pms-py-2-5 pms-px-3 border pms-border-slate-200 fw-semibold pms-text-slate-800">{{ $cu['guest_name'] }}</td>
+                <td class="pms-py-2-5 pms-px-3 border pms-border-slate-200 font-monospace pms-text-slate-600 text-nowrap">{{ $cu['room_number'] }}</td>
+                <td class="pms-py-2-5 pms-px-3 border pms-border-slate-200 text-end font-monospace fw-bold pms-text-slate-900 text-nowrap">₹ {{ number_format($cu['total_bill'], 2) }}</td>
+                <td class="pms-py-2-5 pms-px-3 border pms-border-slate-200 text-end font-monospace fw-bolder pms-text-rose-600 text-nowrap">₹ {{ number_format($cu['remaining_amount'], 2) }}</td>
+                <td class="pms-py-2-5 pms-px-3 border pms-border-slate-200 text-center text-nowrap">
+                  <span class="px-2 pms-py-0-5 rounded-pill pms-text-10px fw-bold pms-bg-rose-50 pms-text-rose-700 border pms-border-rose-200">Unsettled</span>
                 </td>
-                <td class="py-2.5 px-3 border border-slate-200 text-center whitespace-nowrap">
+                <td class="pms-py-2-5 pms-px-3 border pms-border-slate-200 text-center text-nowrap">
                   <a href="{{ route('frontoffice.folio.view', $cu['id']) }}"
-                     class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-indigo-700 text-white text-[11px] font-bold transition-colors no-underline"
+                     class="d-inline-flex align-items-center gap-1 pms-px-2-5 py-1 rounded-2 pms-bg-slate-900 pms-hover-bg-indigo-700 text-white pms-text-11px fw-bold pms-transition-colors text-decoration-none"
                      title="Open Settlement Folio View">
-                    <i class="fa-solid fa-eye text-[10px]"></i> View
+                    <i class="fa-solid fa-eye pms-text-10px"></i> View
                   </a>
                 </td>
               </tr>
             @empty
-              <tr><td colspan="9" class="py-10 text-center text-slate-400">No unsettled company records found for this period.</td></tr>
+              <tr><td colspan="9" class="pms-py-10 text-center pms-text-slate-400">No unsettled company records found for this period.</td></tr>
             @endforelse
-            <tr id="company-unsettled-empty-filter" class="hidden"><td colspan="9" class="py-8 text-center text-slate-400 font-medium">No matching company unsettled records found.</td></tr>
+            <tr id="company-unsettled-empty-filter" class="d-none"><td colspan="9" class="pms-py-8 text-center pms-text-slate-400 fw-medium">No matching company unsettled records found.</td></tr>
           </tbody>
         </table>
       </div>
@@ -1090,15 +1090,15 @@
   </div>
 </main>
 <!-- PRINTABLE CONTAINER (Only visible during print) -->
-<div id="printable-accounts-area" class="hidden print:block">
-  <div class="p-6 text-black font-sans">
-    <div class="flex justify-between border-b-2 border-black pb-3 mb-4">
+<div id="printable-accounts-area" class="d-none d-print-block">
+  <div class="p-4 pms-text-black pms-font-sans">
+    <div class="d-flex justify-content-between pms-border-b-2 pms-border-black pms-pb-3 mb-3">
       <div>
-        <h1 class="text-lg font-bold">HOTEL SAGAR SONNET</h1>
-        <div class="text-xs mt-1">Comprehensive Accounts &amp; Financial Master Statement</div>
-        <div class="text-[10px] text-gray-600">Station Road, Luxury Wing PMS Reconciliation</div>
+        <h1 class="pms-text-lg fw-bold">HOTEL SAGAR SONNET</h1>
+        <div class="pms-text-xs mt-1">Comprehensive Accounts &amp; Financial Master Statement</div>
+        <div class="pms-text-10px pms-text-gray-600">Station Road, Luxury Wing PMS Reconciliation</div>
       </div>
-      <div class="text-right text-xs">
+      <div class="text-end pms-text-xs">
         <div><strong>Accounting Period:</strong> {{ $filterLabel }}</div>
         <div>Generated: {{ now()->format('d M Y, h:i A') }}</div>
         <div>Audited Cashier / System Administrator</div>
@@ -1106,91 +1106,91 @@
     </div>
 
     <!-- 4 Print Summary Boxes -->
-    <div class="grid grid-cols-4 gap-3 mb-4">
-      <div class="border border-black p-2 text-center">
-        <div class="text-[9px] font-bold uppercase">Total Inflow Collected</div>
-        <div class="text-sm font-bold mt-1">₹ {{ number_format($totalRealizedCollections, 2) }}</div>
+    <div class="bs-grid pms-grid-cols-4 pms-gap-3 mb-3">
+      <div class="border pms-border-black p-2 text-center">
+        <div class="pms-text-9px fw-bold text-uppercase">Total Inflow Collected</div>
+        <div class="pms-text-sm fw-bold mt-1">₹ {{ number_format($totalRealizedCollections, 2) }}</div>
       </div>
-      <div class="border border-black p-2 text-center">
-        <div class="text-[9px] font-bold uppercase">Gross Billings Incurred</div>
-        <div class="text-sm font-bold mt-1">₹ {{ number_format($totalGrossRevenue, 2) }}</div>
+      <div class="border pms-border-black p-2 text-center">
+        <div class="pms-text-9px fw-bold text-uppercase">Gross Billings Incurred</div>
+        <div class="pms-text-sm fw-bold mt-1">₹ {{ number_format($totalGrossRevenue, 2) }}</div>
       </div>
-      <div class="border border-black p-2 text-center">
-        <div class="text-[9px] font-bold uppercase">Store Procurement Cost</div>
-        <div class="text-sm font-bold mt-1">₹ {{ number_format($storeTotalPurchases, 2) }}</div>
+      <div class="border pms-border-black p-2 text-center">
+        <div class="pms-text-9px fw-bold text-uppercase">Store Procurement Cost</div>
+        <div class="pms-text-sm fw-bold mt-1">₹ {{ number_format($storeTotalPurchases, 2) }}</div>
       </div>
-      <div class="border border-black p-2 text-center">
-        <div class="text-[9px] font-bold uppercase">Net Operating Position</div>
-        <div class="text-sm font-bold mt-1">₹ {{ number_format($netOperatingPosition, 2) }}</div>
+      <div class="border pms-border-black p-2 text-center">
+        <div class="pms-text-9px fw-bold text-uppercase">Net Operating Position</div>
+        <div class="pms-text-sm fw-bold mt-1">₹ {{ number_format($netOperatingPosition, 2) }}</div>
       </div>
     </div>
 
     <!-- Print Tables Summary -->
-    <h3 class="text-xs font-bold uppercase border-b border-black pb-1 mb-2">Department Highlights</h3>
-    <table class="w-full border-collapse text-[10px] mb-4">
+    <h3 class="pms-text-xs fw-bold text-uppercase border-bottom pms-border-black pb-1 mb-2">Department Highlights</h3>
+    <table class="w-100 pms-border-collapse pms-text-10px mb-3">
       <thead>
-        <tr class="border-b border-black bg-gray-100 font-bold">
-          <th class="p-1.5 text-left">Department</th>
-          <th class="p-1.5 text-right">Transactions</th>
-          <th class="p-1.5 text-right">Total Gross</th>
-          <th class="p-1.5 text-right">Direct Paid</th>
-          <th class="p-1.5 text-right">Balance / Pending</th>
+        <tr class="border-bottom pms-border-black pms-bg-gray-100 fw-bold">
+          <th class="pms-p-1-5 text-start">Department</th>
+          <th class="pms-p-1-5 text-end">Transactions</th>
+          <th class="pms-p-1-5 text-end">Total Gross</th>
+          <th class="pms-p-1-5 text-end">Direct Paid</th>
+          <th class="pms-p-1-5 text-end">Balance / Pending</th>
         </tr>
       </thead>
       <tbody>
-        <tr class="border-b border-gray-200">
-          <td class="p-1.5 font-bold">Front Office Accommodations</td>
-          <td class="p-1.5 text-right">{{ count($foBookingsLedger) }} Bookings</td>
-          <td class="p-1.5 text-right">₹ {{ number_format($foTotalGrossBill, 2) }}</td>
-          <td class="p-1.5 text-right">₹ {{ number_format($foTotalPaidOverall, 2) }}</td>
-          <td class="p-1.5 text-right">₹ {{ number_format($foTotalReceivables, 2) }}</td>
+        <tr class="border-bottom pms-border-gray-200">
+          <td class="pms-p-1-5 fw-bold">Front Office Accommodations</td>
+          <td class="pms-p-1-5 text-end">{{ count($foBookingsLedger) }} Bookings</td>
+          <td class="pms-p-1-5 text-end">₹ {{ number_format($foTotalGrossBill, 2) }}</td>
+          <td class="pms-p-1-5 text-end">₹ {{ number_format($foTotalPaidOverall, 2) }}</td>
+          <td class="pms-p-1-5 text-end">₹ {{ number_format($foTotalReceivables, 2) }}</td>
         </tr>
-        <tr class="border-b border-gray-200">
-          <td class="p-1.5 font-bold">POS Restaurant &amp; Takeaway (/RF)</td>
-          <td class="p-1.5 text-right">{{ count($posRfOrdersList) }} Orders</td>
-          <td class="p-1.5 text-right">₹ {{ number_format($posRfGrossSales, 2) }}</td>
-          <td class="p-1.5 text-right">₹ {{ number_format($posRfDirectSales, 2) }}</td>
-          <td class="p-1.5 text-right">₹ {{ number_format($posRfFolioCharged, 2) }} (Folio)</td>
+        <tr class="border-bottom pms-border-gray-200">
+          <td class="pms-p-1-5 fw-bold">POS Restaurant &amp; Takeaway (/RF)</td>
+          <td class="pms-p-1-5 text-end">{{ count($posRfOrdersList) }} Orders</td>
+          <td class="pms-p-1-5 text-end">₹ {{ number_format($posRfGrossSales, 2) }}</td>
+          <td class="pms-p-1-5 text-end">₹ {{ number_format($posRfDirectSales, 2) }}</td>
+          <td class="pms-p-1-5 text-end">₹ {{ number_format($posRfFolioCharged, 2) }} (Folio)</td>
         </tr>
-        <tr class="border-b border-gray-200">
-          <td class="p-1.5 font-bold">POS Room Service / Dining (/RMF)</td>
-          <td class="p-1.5 text-right">{{ count($posRmfOrdersList) }} Orders</td>
-          <td class="p-1.5 text-right">₹ {{ number_format($posRmfGrossSales, 2) }}</td>
-          <td class="p-1.5 text-right">₹ {{ number_format($posRmfDirectSales, 2) }}</td>
-          <td class="p-1.5 text-right">₹ {{ number_format($posRmfFolioCharged, 2) }} (Folio)</td>
+        <tr class="border-bottom pms-border-gray-200">
+          <td class="pms-p-1-5 fw-bold">POS Room Service / Dining (/RMF)</td>
+          <td class="pms-p-1-5 text-end">{{ count($posRmfOrdersList) }} Orders</td>
+          <td class="pms-p-1-5 text-end">₹ {{ number_format($posRmfGrossSales, 2) }}</td>
+          <td class="pms-p-1-5 text-end">₹ {{ number_format($posRmfDirectSales, 2) }}</td>
+          <td class="pms-p-1-5 text-end">₹ {{ number_format($posRmfFolioCharged, 2) }} (Folio)</td>
         </tr>
-        <tr class="border-b border-gray-200">
-          <td class="p-1.5 font-bold">Kitchen Store Procurements (Expense)</td>
-          <td class="p-1.5 text-right">{{ $storeInwardCount }} Shipments</td>
-          <td class="p-1.5 text-right">&minus; ₹ {{ number_format($storeTotalPurchases, 2) }}</td>
-          <td class="p-1.5 text-right">&minus; ₹ {{ number_format($storeTotalPurchases, 2) }}</td>
-          <td class="p-1.5 text-right">0.00</td>
+        <tr class="border-bottom pms-border-gray-200">
+          <td class="pms-p-1-5 fw-bold">Kitchen Store Procurements (Expense)</td>
+          <td class="pms-p-1-5 text-end">{{ $storeInwardCount }} Shipments</td>
+          <td class="pms-p-1-5 text-end">&minus; ₹ {{ number_format($storeTotalPurchases, 2) }}</td>
+          <td class="pms-p-1-5 text-end">&minus; ₹ {{ number_format($storeTotalPurchases, 2) }}</td>
+          <td class="pms-p-1-5 text-end">0.00</td>
         </tr>
       </tbody>
     </table>
 
-    <div class="text-[9px] text-gray-500 text-center mt-6 pt-2 border-t border-gray-200">
+    <div class="pms-text-9px pms-text-gray-500 text-center mt-4 pt-2 border-top pms-border-gray-200">
       Hotel Sagar Sonnet Accounting Management System &bull; Automatically Reconciled PMS Financial Audit Trail
     </div>
   </div>
 </div>
 
 <!-- Accounts Detail Modal (View Full Details) -->
-<div id="acc-detail-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4" onclick="if(event.target===this) closeAccDetailModal()">
-  <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
-    <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3">
+<div id="acc-detail-modal" class="position-fixed pms-inset-0 pms-z-50 d-none pms-bg-slate-900-60 pms-backdrop-blur-xs d-flex align-items-center justify-content-center pms-p-3 pms-sm-p-4" onclick="if(event.target===this) closeAccDetailModal()">
+  <div class="bg-white rounded-4 shadow-lg border pms-border-slate-200 w-100 pms-max-w-2xl pms-max-h-90vh d-flex flex-column overflow-hidden">
+    <div class="pms-px-5 pms-py-3-5 pms-bg-slate-50 border-bottom pms-border-slate-200 d-flex align-items-center justify-content-between pms-gap-3">
       <div>
-        <h3 id="acc-mdl-title" class="text-sm font-extrabold text-slate-900 m-0">Record Details</h3>
-        <p id="acc-mdl-sub" class="text-[11px] text-slate-500 m-0 mt-0.5"></p>
+        <h3 id="acc-mdl-title" class="pms-text-sm fw-bold pms-text-slate-900 m-0">Record Details</h3>
+        <p id="acc-mdl-sub" class="pms-text-11px pms-text-slate-500 m-0 pms-mt-0-5"></p>
       </div>
-      <button type="button" onclick="closeAccDetailModal()" class="w-8 h-8 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 flex items-center justify-center text-base cursor-pointer">&times;</button>
+      <button type="button" onclick="closeAccDetailModal()" class="pms-w-8 pms-h-8 rounded-2 bg-white border pms-border-slate-200 pms-hover-bg-slate-100 pms-text-slate-600 d-flex align-items-center justify-content-center pms-text-base pms-cursor-pointer">&times;</button>
     </div>
-    <div id="acc-mdl-body" class="p-4 sm:p-5 overflow-y-auto space-y-4 text-xs"></div>
-    <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2">
-      <a id="acc-mdl-folio-link" href="#" class="hidden inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold no-underline">
+    <div id="acc-mdl-body" class="p-3 pms-sm-p-5 overflow-y-auto pms-space-y-4 pms-text-xs"></div>
+    <div class="pms-px-5 pms-py-3 pms-bg-slate-50 border-top pms-border-slate-200 d-flex align-items-center justify-content-end gap-2">
+      <a id="acc-mdl-folio-link" href="#" class="d-none d-inline-flex align-items-center pms-gap-1-5 pms-px-3-5 pms-py-1-5 rounded-2 pms-bg-indigo-600 pms-hover-bg-indigo-700 text-white pms-text-xs fw-bold text-decoration-none">
         <i class="fa-solid fa-file-invoice"></i> Open Full Folio
       </a>
-      <button type="button" onclick="closeAccDetailModal()" class="px-3.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold cursor-pointer">Close</button>
+      <button type="button" onclick="closeAccDetailModal()" class="pms-px-3-5 pms-py-1-5 rounded-2 pms-bg-slate-200 pms-hover-bg-slate-300 pms-text-slate-800 pms-text-xs fw-bold pms-cursor-pointer">Close</button>
     </div>
   </div>
 </div>
@@ -1221,7 +1221,7 @@
       const matchesQuery = !q || comp.includes(q) || guest.includes(q) || booking.includes(q) || room.includes(q);
       const show = matchesSelect && matchesQuery;
 
-      tr.classList.toggle('hidden', !show);
+      tr.classList.toggle('d-none', !show);
       if (show) {
         visibleCount++;
         visibleTotal += Number(tr.dataset.amount || 0);
@@ -1231,7 +1231,7 @@
     });
 
     if (emptyEl) {
-      emptyEl.classList.toggle('hidden', rows.length === 0 || visibleCount > 0);
+      emptyEl.classList.toggle('d-none', rows.length === 0 || visibleCount > 0);
     }
     if (badgeEl) {
       const amtFmt = visibleTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -1250,28 +1250,28 @@
 
   function switchAccPosGroup(group, btn) {
     document.querySelectorAll('.acc-pos-subbtn').forEach(b => {
-      b.className = 'acc-pos-subbtn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer transition-colors';
+      b.className = 'acc-pos-subbtn pms-px-2-5 py-1 rounded-2 pms-text-11px fw-semibold pms-text-slate-600 pms-hover-bg-slate-100 pms-cursor-pointer pms-transition-colors';
     });
     if (btn) {
-      btn.className = 'acc-pos-subbtn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-900 text-white cursor-pointer transition-colors';
+      btn.className = 'acc-pos-subbtn pms-px-2-5 py-1 rounded-2 pms-text-11px fw-bold pms-bg-slate-900 text-white pms-cursor-pointer pms-transition-colors';
     }
     const rfEl = document.getElementById('acc-pos-section-rf');
     const rmfEl = document.getElementById('acc-pos-section-rmf');
-    if (rfEl) rfEl.classList.toggle('hidden', group === 'rmf');
-    if (rmfEl) rmfEl.classList.toggle('hidden', group === 'rf');
+    if (rfEl) rfEl.classList.toggle('d-none', group === 'rmf');
+    if (rmfEl) rmfEl.classList.toggle('d-none', group === 'rf');
   }
 
   function switchAccTab(tabId, btn) {
     document.querySelectorAll('.acc-tab-btn').forEach(b => {
-      b.className = 'acc-tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-white border border-slate-200/80 hover:bg-slate-50 transition-all cursor-pointer whitespace-nowrap shadow-xs';
+      b.className = 'acc-tab-btn d-inline-flex align-items-center gap-2 pms-px-3 py-2 rounded-3 pms-text-xs fw-semibold pms-text-slate-600 bg-white border pms-border-slate-200-80 pms-hover-bg-slate-50 pms-transition-all pms-cursor-pointer text-nowrap shadow-sm';
     });
-    document.querySelectorAll('.acc-tab-pane').forEach(p => p.classList.add('hidden'));
+    document.querySelectorAll('.acc-tab-pane').forEach(p => p.classList.add('d-none'));
 
     if (btn) {
-      btn.className = 'acc-tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap bg-indigo-50 text-indigo-700 border border-indigo-200/80 shadow-xs';
+      btn.className = 'acc-tab-btn d-inline-flex align-items-center gap-2 pms-px-3 py-2 rounded-3 pms-text-xs fw-bold pms-transition-all pms-cursor-pointer text-nowrap pms-bg-indigo-50 pms-text-indigo-700 border pms-border-indigo-200-80 shadow-sm';
     }
     const pane = document.getElementById(tabId);
-    if (pane) pane.classList.remove('hidden');
+    if (pane) pane.classList.remove('d-none');
     if (typeof renderAccBarChart === 'function') renderAccBarChart(tabId);
   }
 
@@ -1301,16 +1301,16 @@
       legendEl.innerHTML = series.map(s => {
         const sum = (s.data || []).reduce((acc, v) => acc + Number(v || 0), 0);
         return `
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">
-            <span class="w-2.5 h-2.5 rounded-xs inline-block" style="background:${s.color || '#4f46e5'}"></span>
-            <span>${accEsc(s.name)}: <strong class="font-mono">${accInr(sum)}</strong></span>
+          <span class="d-inline-flex align-items-center pms-gap-1-5 pms-px-2-5 py-1 rounded-2 pms-bg-slate-100 pms-text-slate-700">
+            <span class="pms-w-2-5 pms-h-2-5 rounded-1 d-inline-block" style="background:${s.color || '#4f46e5'}"></span>
+            <span>${accEsc(s.name)}: <strong class="font-monospace">${accInr(sum)}</strong></span>
           </span>
         `;
       }).join('');
     }
 
     if (months.length === 0 || series.length === 0) {
-      container.innerHTML = '<div class="text-xs text-slate-400 font-semibold py-12 text-center">No monthly chart data available for this selection.</div>';
+      container.innerHTML = '<div class="pms-text-xs pms-text-slate-400 fw-semibold py-5 text-center">No monthly chart data available for this selection.</div>';
       return;
     }
 
@@ -1328,9 +1328,9 @@
     const gridHtml = ticks.map(t => {
       const topPx = Math.round((1 - t.ratio) * chartHeight);
       return `
-        <div class="absolute left-0 right-0 flex items-center pointer-events-none" style="top:${topPx}px;">
-          <span class="w-12 pr-2 text-right text-[10px] font-mono text-slate-400 shrink-0 -translate-y-1/2">${t.label}</span>
-          <div class="flex-1 border-t border-slate-200/80"></div>
+        <div class="position-absolute start-0 end-0 d-flex align-items-center pe-none" style="top:${topPx}px;">
+          <span class="pms-w-12 pe-2 text-end pms-text-10px font-monospace pms-text-slate-400 flex-shrink-0 pms-neg-translate-y-1-2">${t.label}</span>
+          <div class="pms-flex-1 border-top pms-border-slate-200-80"></div>
         </div>
       `;
     }).join('');
@@ -1341,11 +1341,11 @@
         const barH = val > 0 ? Math.max(4, Math.round((val / maxVal) * chartHeight)) : 2;
         const opacityClass = val > 0 ? 'opacity-100' : 'opacity-25';
         return `
-          <div class="relative flex flex-col items-center justify-end h-full group/bar">
-            <div class="hidden group-hover/bar:block absolute -top-7 left-1/2 -translate-x-1/2 z-20 px-2 py-0.5 rounded bg-slate-900 text-white text-[10px] font-mono font-bold whitespace-nowrap shadow-md pointer-events-none">
+          <div class="position-relative d-flex flex-column align-items-center justify-content-end h-100 group/bar">
+            <div class="d-none group position-absolute pms-neg-top-7 pms-left-1-2 pms-neg-translate-x-1-2 pms-z-20 px-2 pms-py-0-5 rounded-1 pms-bg-slate-900 text-white pms-text-10px font-monospace fw-bold text-nowrap shadow pe-none">
               ${accEsc(mLabel)} • ${accEsc(s.name)}: ${accInr(val)}
             </div>
-            <div class="w-3 sm:w-4 rounded-t-sm transition-all duration-200 hover:brightness-110 ${opacityClass}"
+            <div class="pms-w-3 pms-sm-w-4 pms-rounded-t-sm pms-transition-all pms-duration-200 pms-hover-brightness-110 ${opacityClass}"
                  style="height:${barH}px; background:${s.color || '#4f46e5'};"
                  title="${accEsc(mLabel)} — ${accEsc(s.name)}: ${accInr(val)}"></div>
           </div>
@@ -1353,20 +1353,20 @@
       }).join('');
 
       return `
-        <div class="flex-1 min-w-[54px] flex flex-col items-center">
-          <div class="w-full flex items-end justify-center gap-1" style="height:${chartHeight}px;">
+        <div class="pms-flex-1 pms-min-w-54px d-flex flex-column align-items-center">
+          <div class="w-100 d-flex align-items-end justify-content-center gap-1" style="height:${chartHeight}px;">
             ${barsHtml}
           </div>
-          <div class="mt-2 text-[10px] sm:text-[11px] font-bold text-slate-600 whitespace-nowrap">${accEsc(mLabel)}</div>
+          <div class="mt-2 pms-text-10px pms-sm-text-11px fw-bold pms-text-slate-600 text-nowrap">${accEsc(mLabel)}</div>
         </div>
       `;
     }).join('');
 
     container.innerHTML = `
-      <div class="min-w-[680px] w-full pt-4 pb-1">
-        <div class="relative" style="height:${chartHeight + 28}px;">
+      <div class="pms-min-w-680px w-100 pt-3 pb-1">
+        <div class="position-relative" style="height:${chartHeight + 28}px;">
           ${gridHtml}
-          <div class="relative z-10 flex items-start pl-12 pr-2" style="height:${chartHeight + 28}px;">
+          <div class="position-relative pms-z-10 d-flex align-items-start ps-5 pe-2" style="height:${chartHeight + 28}px;">
             ${colsHtml}
           </div>
         </div>
@@ -1379,7 +1379,7 @@
     if (!root) return;
     root.querySelectorAll('.acc-row-chk').forEach(chk => {
       const tr = chk.closest('tr');
-      if (tr && tr.classList.contains('hidden')) return;
+      if (tr && tr.classList.contains('d-none')) return;
       chk.checked = masterChk.checked;
     });
     updateCompanyBillButtonState();
@@ -1695,47 +1695,47 @@
     const folioLink = document.getElementById('acc-mdl-folio-link');
     if (!modal || !bodyEl) return;
 
-    if (folioLink) folioLink.classList.add('hidden');
+    if (folioLink) folioLink.classList.add('d-none');
 
     if (type === 'fo') {
       titleEl.textContent = `${item.booking_number || 'Booking'} — ${item.guest_name || 'Guest'}`;
       subEl.textContent = `Folio: ${item.folio_number || '-'} • Room: ${item.room_number || '-'} (${item.category || '-'})`;
       if (folioLink && item.id) {
         folioLink.href = `{{ url('front-office/folio') }}/${item.id}/view`;
-        folioLink.classList.remove('hidden');
+        folioLink.classList.remove('d-none');
       }
 
       const extras = (item.extra_orders_detailed || []).map(e => `
-        <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-slate-50 border border-slate-200">
+        <div class="d-flex align-items-center justify-content-between gap-2 p-2 rounded-2 pms-bg-slate-50 border pms-border-slate-200">
           <div>
-            <div class="font-bold text-slate-800">${accEsc(e.order_number)} <span class="text-[10px] text-slate-400">(${accEsc(e.date_short)})</span></div>
-            <div class="text-[11px] text-slate-600">${accEsc(e.items_summary || '-')}</div>
+            <div class="fw-bold pms-text-slate-800">${accEsc(e.order_number)} <span class="pms-text-10px pms-text-slate-400">(${accEsc(e.date_short)})</span></div>
+            <div class="pms-text-11px pms-text-slate-600">${accEsc(e.items_summary || '-')}</div>
           </div>
-          <div class="text-right shrink-0">
-            <div class="font-mono font-bold text-slate-900">${accInr(e.total_amount)}</div>
-            <div class="text-[10px] font-bold ${e.is_paid ? 'text-emerald-600' : 'text-amber-600'}">${accEsc(e.payment_status || (e.is_paid ? 'Paid' : 'Folio'))}</div>
+          <div class="text-end flex-shrink-0">
+            <div class="font-monospace fw-bold pms-text-slate-900">${accInr(e.total_amount)}</div>
+            <div class="pms-text-10px fw-bold ${e.is_paid ? 'pms-text-emerald-600' : 'pms-text-amber-600'}">${accEsc(e.payment_status || (e.is_paid ? 'Paid' : 'Folio'))}</div>
           </div>
         </div>
-      `).join('') || '<div class="text-slate-400 text-center py-2">No extra services or food orders.</div>';
+      `).join('') || '<div class="pms-text-slate-400 text-center py-2">No extra services or food orders.</div>';
 
       bodyEl.innerHTML = `
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
-          <div><span class="text-slate-400 block text-[10px] uppercase font-bold">Mobile</span><strong class="font-mono">${accEsc(item.mobile)}</strong></div>
-          <div><span class="text-slate-400 block text-[10px] uppercase font-bold">Check-In</span><strong>${accEsc(item.checkin_date)}</strong></div>
-          <div><span class="text-slate-400 block text-[10px] uppercase font-bold">Check-Out</span><strong>${accEsc(item.checkout_date)}</strong></div>
-          <div><span class="text-slate-400 block text-[10px] uppercase font-bold">Company</span><strong>${accEsc(item.company_name || '-')}</strong></div>
-          <div><span class="text-slate-400 block text-[10px] uppercase font-bold">Payment Mode</span><strong>${accEsc(item.payment_mode || '-')}</strong></div>
-          <div><span class="text-slate-400 block text-[10px] uppercase font-bold">Room Tariff</span><strong class="font-mono">${accInr(item.room_charges)}</strong></div>
-          <div><span class="text-slate-400 block text-[10px] uppercase font-bold">Extra / Food</span><strong class="font-mono text-amber-700">${accInr(item.extra_charged)}</strong></div>
+        <div class="bs-grid pms-grid-cols-2 pms-sm-grid-cols-3 pms-gap-3 pms-bg-slate-50 pms-p-3 rounded-3 border pms-border-slate-200">
+          <div><span class="pms-text-slate-400 d-block pms-text-10px text-uppercase fw-bold">Mobile</span><strong class="font-monospace">${accEsc(item.mobile)}</strong></div>
+          <div><span class="pms-text-slate-400 d-block pms-text-10px text-uppercase fw-bold">Check-In</span><strong>${accEsc(item.checkin_date)}</strong></div>
+          <div><span class="pms-text-slate-400 d-block pms-text-10px text-uppercase fw-bold">Check-Out</span><strong>${accEsc(item.checkout_date)}</strong></div>
+          <div><span class="pms-text-slate-400 d-block pms-text-10px text-uppercase fw-bold">Company</span><strong>${accEsc(item.company_name || '-')}</strong></div>
+          <div><span class="pms-text-slate-400 d-block pms-text-10px text-uppercase fw-bold">Payment Mode</span><strong>${accEsc(item.payment_mode || '-')}</strong></div>
+          <div><span class="pms-text-slate-400 d-block pms-text-10px text-uppercase fw-bold">Room Tariff</span><strong class="font-monospace">${accInr(item.room_charges)}</strong></div>
+          <div><span class="pms-text-slate-400 d-block pms-text-10px text-uppercase fw-bold">Extra / Food</span><strong class="font-monospace pms-text-amber-700">${accInr(item.extra_charged)}</strong></div>
         </div>
-        <div class="grid grid-cols-3 gap-2 text-center">
-          <div class="p-2.5 rounded-xl bg-indigo-50 border border-indigo-200"><div class="text-[10px] font-bold text-indigo-600 uppercase">Total Bill</div><div class="font-mono font-black text-indigo-900 text-sm">${accInr(item.total_bill)}</div></div>
-          <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200"><div class="text-[10px] font-bold text-emerald-600 uppercase">Paid</div><div class="font-mono font-black text-emerald-900 text-sm">${accInr(item.paid_amount)}</div></div>
-          <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200"><div class="text-[10px] font-bold text-rose-600 uppercase">Balance Due</div><div class="font-mono font-black text-rose-700 text-sm">${accInr(item.remaining_amount)}</div></div>
+        <div class="bs-grid pms-grid-cols-3 gap-2 text-center">
+          <div class="pms-p-2-5 rounded-3 pms-bg-indigo-50 border pms-border-indigo-200"><div class="pms-text-10px fw-bold pms-text-indigo-600 text-uppercase">Total Bill</div><div class="font-monospace fw-bolder pms-text-indigo-900 pms-text-sm">${accInr(item.total_bill)}</div></div>
+          <div class="pms-p-2-5 rounded-3 pms-bg-emerald-50 border pms-border-emerald-200"><div class="pms-text-10px fw-bold pms-text-emerald-600 text-uppercase">Paid</div><div class="font-monospace fw-bolder pms-text-emerald-900 pms-text-sm">${accInr(item.paid_amount)}</div></div>
+          <div class="pms-p-2-5 rounded-3 pms-bg-rose-50 border pms-border-rose-200"><div class="pms-text-10px fw-bold pms-text-rose-600 text-uppercase">Balance Due</div><div class="font-monospace fw-bolder pms-text-rose-700 pms-text-sm">${accInr(item.remaining_amount)}</div></div>
         </div>
         <div>
-          <div class="text-[11px] font-bold text-slate-600 uppercase mb-1.5">Extra / Food Orders (${(item.extra_orders_detailed || []).length})</div>
-          <div class="space-y-1.5">${extras}</div>
+          <div class="pms-text-11px fw-bold pms-text-slate-600 text-uppercase pms-mb-1-5">Extra / Food Orders (${(item.extra_orders_detailed || []).length})</div>
+          <div class="pms-space-y-1-5">${extras}</div>
         </div>
       `;
     } else if (type === 'pos') {
@@ -1744,49 +1744,49 @@
       const cgst = Math.round((Number(item.tax_amount || 0) / 2) * 100) / 100;
       const sgst = cgst;
       bodyEl.innerHTML = `
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
-          <div><span class="text-slate-400 block text-[10px] uppercase font-bold">Guest</span><strong>${accEsc(item.customer_name)}</strong></div>
-          <div><span class="text-slate-400 block text-[10px] uppercase font-bold">Phone</span><strong class="font-mono">${accEsc(item.customer_phone)}</strong></div>
-          <div><span class="text-slate-400 block text-[10px] uppercase font-bold">Table / Room</span><strong class="font-mono">${accEsc(item.table_number !== '-' ? item.table_number : item.room_number)}</strong></div>
-          <div><span class="text-slate-400 block text-[10px] uppercase font-bold">Billing Mode</span><strong>${accEsc(item.billing_type)}</strong></div>
-          <div><span class="text-slate-400 block text-[10px] uppercase font-bold">Payment Mode</span><strong>${accEsc(item.payment_mode || item.billing_type)}</strong></div>
-          <div><span class="text-slate-400 block text-[10px] uppercase font-bold">Payment Status</span><strong>${accEsc(item.payment_status)}</strong></div>
-          <div><span class="text-slate-400 block text-[10px] uppercase font-bold">Plates</span><strong>${accEsc(item.total_plates)}</strong></div>
+        <div class="bs-grid pms-grid-cols-2 pms-sm-grid-cols-3 pms-gap-3 pms-bg-slate-50 pms-p-3 rounded-3 border pms-border-slate-200">
+          <div><span class="pms-text-slate-400 d-block pms-text-10px text-uppercase fw-bold">Guest</span><strong>${accEsc(item.customer_name)}</strong></div>
+          <div><span class="pms-text-slate-400 d-block pms-text-10px text-uppercase fw-bold">Phone</span><strong class="font-monospace">${accEsc(item.customer_phone)}</strong></div>
+          <div><span class="pms-text-slate-400 d-block pms-text-10px text-uppercase fw-bold">Table / Room</span><strong class="font-monospace">${accEsc(item.table_number !== '-' ? item.table_number : item.room_number)}</strong></div>
+          <div><span class="pms-text-slate-400 d-block pms-text-10px text-uppercase fw-bold">Billing Mode</span><strong>${accEsc(item.billing_type)}</strong></div>
+          <div><span class="pms-text-slate-400 d-block pms-text-10px text-uppercase fw-bold">Payment Mode</span><strong>${accEsc(item.payment_mode || item.billing_type)}</strong></div>
+          <div><span class="pms-text-slate-400 d-block pms-text-10px text-uppercase fw-bold">Payment Status</span><strong>${accEsc(item.payment_status)}</strong></div>
+          <div><span class="pms-text-slate-400 d-block pms-text-10px text-uppercase fw-bold">Plates</span><strong>${accEsc(item.total_plates)}</strong></div>
         </div>
-        <div class="p-3 rounded-xl border border-slate-200 bg-white">
-          <div class="text-[10px] font-bold text-slate-400 uppercase mb-1">Ordered Items</div>
-          <div class="font-semibold text-slate-800">${accEsc(item.items_summary || '-')}</div>
-          ${item.special_instructions ? `<div class="text-[11px] text-emerald-700 mt-1.5 font-medium">${accEsc(item.special_instructions)}</div>` : ''}
+        <div class="pms-p-3 rounded-3 border pms-border-slate-200 bg-white">
+          <div class="pms-text-10px fw-bold pms-text-slate-400 text-uppercase mb-1">Ordered Items</div>
+          <div class="fw-semibold pms-text-slate-800">${accEsc(item.items_summary || '-')}</div>
+          ${item.special_instructions ? `<div class="pms-text-11px pms-text-emerald-700 pms-mt-1-5 fw-medium">${accEsc(item.special_instructions)}</div>` : ''}
         </div>
-        <div class="grid grid-cols-3 gap-2 text-center">
-          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200"><div class="text-[10px] font-bold text-slate-500 uppercase">Subtotal</div><div class="font-mono font-bold text-slate-900">${accInr(item.subtotal)}</div></div>
-          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200"><div class="text-[10px] font-bold text-slate-500 uppercase">CGST + SGST</div><div class="font-mono font-bold text-slate-700">${accInr(cgst)} + ${accInr(sgst)}</div></div>
-          <div class="p-2.5 rounded-xl bg-cyan-50 border border-cyan-200"><div class="text-[10px] font-bold text-cyan-700 uppercase">Total Bill</div><div class="font-mono font-black text-cyan-900">${accInr(item.total_amount)}</div></div>
+        <div class="bs-grid pms-grid-cols-3 gap-2 text-center">
+          <div class="pms-p-2-5 rounded-3 pms-bg-slate-50 border pms-border-slate-200"><div class="pms-text-10px fw-bold pms-text-slate-500 text-uppercase">Subtotal</div><div class="font-monospace fw-bold pms-text-slate-900">${accInr(item.subtotal)}</div></div>
+          <div class="pms-p-2-5 rounded-3 pms-bg-slate-50 border pms-border-slate-200"><div class="pms-text-10px fw-bold pms-text-slate-500 text-uppercase">CGST + SGST</div><div class="font-monospace fw-bold pms-text-slate-700">${accInr(cgst)} + ${accInr(sgst)}</div></div>
+          <div class="pms-p-2-5 rounded-3 pms-bg-cyan-50 border pms-border-cyan-200"><div class="pms-text-10px fw-bold pms-text-cyan-700 text-uppercase">Total Bill</div><div class="font-monospace fw-bolder pms-text-cyan-900">${accInr(item.total_amount)}</div></div>
         </div>
       `;
     } else if (type === 'store') {
       titleEl.textContent = `${item.item_name || 'Stock Movement'} (${item.type === 'IN' ? 'INWARD' : 'CONSUMED'})`;
       subEl.textContent = `${item.created_at || '-'} • Ref: ${item.reference_no || '-'}`;
       bodyEl.innerHTML = `
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
-          <div><span class="text-slate-400 block text-[10px] uppercase font-bold">Category</span><strong>${accEsc(item.category)}</strong></div>
-          <div><span class="text-slate-400 block text-[10px] uppercase font-bold">Reference #</span><strong class="font-mono text-indigo-700">${accEsc(item.reference_no)}</strong></div>
-          <div><span class="text-slate-400 block text-[10px] uppercase font-bold">Department</span><strong>${accEsc(item.department)}</strong></div>
-          <div><span class="text-slate-400 block text-[10px] uppercase font-bold">Quantity</span><strong class="font-mono">${item.type === 'IN' ? '+' : '-'}${accEsc(item.quantity)}</strong></div>
-          <div><span class="text-slate-400 block text-[10px] uppercase font-bold">Unit Rate</span><strong class="font-mono">${item.unit_cost ? accInr(item.unit_cost) : '-'}</strong></div>
-          <div><span class="text-slate-400 block text-[10px] uppercase font-bold">Total Cost</span><strong class="font-mono text-rose-600">${item.total_cost ? accInr(item.total_cost) : '-'}</strong></div>
-          <div class="col-span-2 sm:col-span-3"><span class="text-slate-400 block text-[10px] uppercase font-bold">Performed By</span><strong>${accEsc(item.performed_by)}</strong></div>
-          <div class="col-span-2 sm:col-span-3"><span class="text-slate-400 block text-[10px] uppercase font-bold">Remarks</span><div class="text-slate-700 mt-0.5">${accEsc(item.remarks)}</div></div>
+        <div class="bs-grid pms-grid-cols-2 pms-sm-grid-cols-3 pms-gap-3 pms-bg-slate-50 pms-p-3 rounded-3 border pms-border-slate-200">
+          <div><span class="pms-text-slate-400 d-block pms-text-10px text-uppercase fw-bold">Category</span><strong>${accEsc(item.category)}</strong></div>
+          <div><span class="pms-text-slate-400 d-block pms-text-10px text-uppercase fw-bold">Reference #</span><strong class="font-monospace pms-text-indigo-700">${accEsc(item.reference_no)}</strong></div>
+          <div><span class="pms-text-slate-400 d-block pms-text-10px text-uppercase fw-bold">Department</span><strong>${accEsc(item.department)}</strong></div>
+          <div><span class="pms-text-slate-400 d-block pms-text-10px text-uppercase fw-bold">Quantity</span><strong class="font-monospace">${item.type === 'IN' ? '+' : '-'}${accEsc(item.quantity)}</strong></div>
+          <div><span class="pms-text-slate-400 d-block pms-text-10px text-uppercase fw-bold">Unit Rate</span><strong class="font-monospace">${item.unit_cost ? accInr(item.unit_cost) : '-'}</strong></div>
+          <div><span class="pms-text-slate-400 d-block pms-text-10px text-uppercase fw-bold">Total Cost</span><strong class="font-monospace pms-text-rose-600">${item.total_cost ? accInr(item.total_cost) : '-'}</strong></div>
+          <div class="pms-col-span-2 pms-sm-col-span-3"><span class="pms-text-slate-400 d-block pms-text-10px text-uppercase fw-bold">Performed By</span><strong>${accEsc(item.performed_by)}</strong></div>
+          <div class="pms-col-span-2 pms-sm-col-span-3"><span class="pms-text-slate-400 d-block pms-text-10px text-uppercase fw-bold">Remarks</span><div class="pms-text-slate-700 pms-mt-0-5">${accEsc(item.remarks)}</div></div>
         </div>
       `;
     }
 
-    modal.classList.remove('hidden');
+    modal.classList.remove('d-none');
   }
 
   function closeAccDetailModal() {
     const modal = document.getElementById('acc-detail-modal');
-    if (modal) modal.classList.add('hidden');
+    if (modal) modal.classList.add('d-none');
   }
 </script>
 @endpush

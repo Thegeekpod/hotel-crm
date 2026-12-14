@@ -1593,13 +1593,6 @@ class ArrivalController extends Controller
 
             DB::commit();
 
-            \App\Services\StaffLogService::record('checkin', "Checked In Guest to Room #{$room->room_number}", [
-                'reference_no' => $masterBooking->reserve_id ?? ('BK-' . $masterBooking->id),
-                'room_number'  => $room->room_number,
-                'guest_name'   => $guestModel->guest_name,
-                'details'      => "Checked in {$newQuota['checked_in_rooms_count']}/{$newQuota['requested_rooms']} rooms",
-            ]);
-
             $categoryName = $booking->categoryRelation?->name ?? ($room?->categoryRelation?->name ?? 'Category');
             if ($room) {
                 $statusText = $booking->status === 'Checked In' ? 'assigned and guest checked in successfully' : "assigned successfully ({$categoryName})";

@@ -1899,6 +1899,19 @@ class DashboardController extends Controller
 
             DB::commit();
 
+            $firstSaved = $savedGuests[0] ?? null;
+            $resModule = ($autoStatus === 'Checked In') ? 'checkin' : 'arrivals';
+            $resAction = ($autoStatus === 'Checked In')
+                ? 'New Check-In (' . count($savedGuests) . ' Guest(s))'
+                : 'Created Arrival (' . count($savedGuests) . ' Guest(s))';
+            \App\Services\StaffLogService::record($resModule, $resAction, [
+                'reference_no' => $reserveId,
+                'room_number'  => $firstSaved?->room?->room_number,
+                'guest_name'   => $firstSaved?->guest?->guest_name,
+                'amount'       => $firstSaved?->advance_amount ?? ($firstSaved?->payable_amount ?? null),
+                'details'      => "Status: {$autoStatus} | Guests: " . count($savedGuests),
+            ]);
+
             return response()->json([
                 'success' => true,
                 'message' => 'Reservation #' . $reserveId . ' saved successfully with status "' . $autoStatus . '" for ' . count($savedGuests) . ' guest(s)!',
@@ -2277,6 +2290,13 @@ class DashboardController extends Controller
 
             $first = $createdBookings[0] ?? null;
             $cnt = count($createdBookings);
+
+            \App\Services\StaffLogService::record('add_guest', "Added {$cnt} Guest(s) to Room #" . ($room?->room_number ?? ''), [
+                'reference_no' => $primaryBooking?->reserve_id ?? ($first['booking_id'] ?? null),
+                'room_number'  => $room?->room_number ?? null,
+                'guest_name'   => $first['guest_name'] ?? null,
+                'details'      => "Added {$cnt} guest(s) to occupied room",
+            ]);
 
             return response()->json([
                 'success' => true,

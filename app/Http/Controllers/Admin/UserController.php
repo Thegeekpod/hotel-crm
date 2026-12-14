@@ -95,6 +95,12 @@ class UserController extends Controller
                 'icon' => 'fa-file-invoice-dollar',
                 'color' => 'violet',
             ],
+            'logs' => [
+                'name' => 'Staff Activity Logs',
+                'desc' => 'View & export filterable staff operation audit logs',
+                'icon' => 'fa-clipboard-list',
+                'color' => 'sky',
+            ],
         ];
 
         return view('admin.users.index', compact(

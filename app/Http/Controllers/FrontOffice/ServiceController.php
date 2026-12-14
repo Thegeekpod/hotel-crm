@@ -197,6 +197,14 @@ class ServiceController extends Controller
                 $order->items()->create($it);
             }
 
+            \App\Services\StaffLogService::record('extra_services', "Placed Room Service Order #{$orderNumber}", [
+                'reference_no' => $orderNumber,
+                'room_number'  => (string)$room->room_number,
+                'guest_name'   => $guestName,
+                'amount'       => $totalAmount,
+                'details'      => count($itemsData) . " service item(s) | Payment: " . ($validated['payment_status'] ?? 'Pending'),
+            ]);
+
             return response()->json([
                 'success' => true,
                 'message' => "Order #{$orderNumber} placed successfully for Room {$room->room_number}!",

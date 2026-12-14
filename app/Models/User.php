@@ -79,7 +79,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function getAllowedSections(): array
     {
         if ($this->isAdmin()) {
-            return ['frontoffice', 'pos', 'stores', 'banquet', 'accounts', 'admin'];
+            return ['frontoffice', 'pos', 'stores', 'banquet', 'accounts', 'logs', 'admin'];
         }
 
         return array_map(fn($s) => strtolower(trim($s)), $this->assigned_sections ?? []);
@@ -109,6 +109,9 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         }
         if (in_array('accounts', $sections)) {
             return 'accounts.index';
+        }
+        if (in_array('logs', $sections)) {
+            return 'logs.index';
         }
 
         return 'admin.login';

@@ -513,6 +513,13 @@ class ArrivalController extends Controller
         $guestNames = $allRelatedBookings->map(fn($b) => $b->guest?->guest_name)->filter()->unique()->values();
         $namesStr = $guestNames->implode(', ');
 
+        \App\Services\StaffLogService::record('arrivals', "Arrival Status: {$newStatus}", [
+            'reference_no' => $booking->reserve_id ?? ('BK-' . $booking->id),
+            'room_number'  => $booking->room?->room_number,
+            'guest_name'   => $namesStr ?: ($booking->guest?->guest_name ?? null),
+            'details'      => "Updated {$allRelatedBookings->count()} booking(s) to {$newStatus}",
+        ]);
+
         return response()->json([
             'success' => true,
             'message' => "Reservation status updated to '{$newStatus}' for all {$allRelatedBookings->count()} guest(s) ({$namesStr}) and related rooms successfully.",
@@ -850,9 +857,9 @@ class ArrivalController extends Controller
             'company_name' => $masterBooking->company_name ?: ($masterBooking->company?->name ?: ($guestObj?->company_name ?? '')),
             'company_gst' => $masterBooking->company_gst ?: ($masterBooking->company?->gstin ?: ($guestObj?->company_gst ?? '')),
             'company_address' => $masterBooking->company_address ?: ($masterBooking->company?->address ?: ($guestObj?->company_address ?? '')),
-            'regular_guests' => \App\Models\Guest::with(['title', 'idCardType'])
+            'regular_guests' => \App\Models\Guest::with(['title', 'idCardType', 'company', 'latestBooking.company'])
                 ->latest('id')
-                ->get(['id', 'title_id', 'guest_name', 'mobile', 'email', 'city', 'guest_address', 'nationality_id', 'id_card_type_id', 'id_card_number', 'has_privilege_card', 'privilege_card_no', 'has_gst', 'company_name', 'company_gst', 'company_address'])
+                ->get(['id', 'title_id', 'company_id', 'guest_name', 'mobile', 'email', 'city', 'guest_address', 'nationality_id', 'id_card_type_id', 'id_card_number', 'has_privilege_card', 'privilege_card_no', 'has_gst', 'company_name', 'company_gst', 'company_address'])
                 ->unique(function ($g) {
                     $mobDigits = preg_replace('/\D+/', '', (string)($g->mobile ?? ''));
                     $nameNorm = mb_strtolower(trim((string)($g->guest_name ?? '')));
@@ -1586,6 +1593,13 @@ class ArrivalController extends Controller
 
             DB::commit();
 
+            \App\Services\StaffLogService::record('checkin', "Checked In Guest to Room #{$room->room_number}", [
+                'reference_no' => $masterBooking->reserve_id ?? ('BK-' . $masterBooking->id),
+                'room_number'  => $room->room_number,
+                'guest_name'   => $guestModel->guest_name,
+                'details'      => "Checked in {$newQuota['checked_in_rooms_count']}/{$newQuota['requested_rooms']} rooms",
+            ]);
+
             $categoryName = $booking->categoryRelation?->name ?? ($room?->categoryRelation?->name ?? 'Category');
             if ($room) {
                 $statusText = $booking->status === 'Checked In' ? 'assigned and guest checked in successfully' : "assigned successfully ({$categoryName})";
@@ -1593,6 +1607,18 @@ class ArrivalController extends Controller
             } else {
                 $msg = "Room category ({$categoryName}) and tariff saved successfully!";
             }
+
+            $logModule = ($booking->status === 'Checked In') ? 'checkin' : 'room_assign';
+            $logAction = ($booking->status === 'Checked In')
+                ? ($room ? "Assigned Room #{$room->room_number} & Checked In" : 'Checked In Arrival')
+                : ($room ? "Assigned Room #{$room->room_number}" : "Saved Room Category ({$categoryName})");
+            \App\Services\StaffLogService::record($logModule, $logAction, [
+                'reference_no' => $booking->reserve_id ?? ('BK-' . $booking->id),
+                'room_number'  => $room?->room_number,
+                'guest_name'   => $booking->guest?->guest_name,
+                'amount'       => $booking->advance_amount ?? null,
+                'details'      => $msg,
+            ]);
 
             return response()->json([
                 'success' => true,
@@ -1691,6 +1717,14 @@ class ArrivalController extends Controller
                 $settlement->balance_amount = $newBalance;
                 $settlement->save();
             }
+
+            \App\Services\StaffLogService::record('arrivals', 'Recorded Advance Payment', [
+                'reference_no' => $booking->reserve_id ?? $folioNo,
+                'room_number'  => $booking->room?->room_number,
+                'guest_name'   => $booking->guest?->guest_name,
+                'amount'       => $addAdvance,
+                'details'      => "Advance ₹" . number_format($addAdvance, 2) . " | New Balance ₹" . number_format($newBalance, 2),
+            ]);
 
             return response()->json([
                 'success' => true,
@@ -2052,6 +2086,13 @@ class ArrivalController extends Controller
             $newQuota = $masterBooking->getRoomQuotaSummary();
 
             DB::commit();
+
+            \App\Services\StaffLogService::record('checkin', "Checked In Guest to Room #{$room->room_number}", [
+                'reference_no' => $masterBooking->reserve_id ?? ('BK-' . $masterBooking->id),
+                'room_number'  => $room->room_number,
+                'guest_name'   => $guestModel->guest_name,
+                'details'      => "Checked in {$newQuota['checked_in_rooms_count']}/{$newQuota['requested_rooms']} rooms",
+            ]);
 
             return response()->json([
                 'success' => true,

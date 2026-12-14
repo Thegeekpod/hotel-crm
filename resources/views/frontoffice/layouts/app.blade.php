@@ -101,6 +101,7 @@
       $canPos = $isSuperAdmin || ($authUser && ($authUser->hasSection('pos') || $authUser->hasSection('stores')));
       $canAccounts = $isSuperAdmin || ($authUser && $authUser->hasSection('accounts'));
       $canNightAudit = $isSuperAdmin || ($authUser && ($authUser->hasSection('frontoffice') || $authUser->hasSection('accounts')));
+      $canLogs = $isSuperAdmin || ($authUser && $authUser->hasSection('logs'));
       $canAdmin = $isSuperAdmin;
     @endphp
 
@@ -128,11 +129,13 @@
       </a>
     @endif
 
-    @if($canAdmin)
-      <a href="{{ route('admin.logs.index') }}" class="{{ $tabBase }} {{ request()->routeIs('admin.logs.*') ? $tabActive : $tabInactive }}">
-        <i class="fa-solid fa-clock-rotate-left text-emerald-600 tab-ico"></i> Logs
+    @if($canLogs)
+      <a href="{{ route('logs.index') }}" class="{{ $tabBase }} {{ (request()->routeIs('logs.*') || request()->is('staff-logs*')) ? $tabActive : $tabInactive }}">
+        <i class="fa-solid fa-clipboard-list text-sky-600 tab-ico"></i> Logs
       </a>
+    @endif
 
+    @if($canAdmin)
       <a href="{{ route('admin.dashboard') }}" class="{{ $tabBase }} {{ (request()->routeIs('admin.*') && !request()->routeIs('admin.nightaudit*') && !request()->routeIs('admin.logs*')) ? $tabActive : $tabInactive }}">
         <i class="fa-solid fa-user-gear text-slate-500 tab-ico"></i> Administrator
       </a>
@@ -140,7 +143,7 @@
   </nav>
 
   <!-- Subheader Component -->
-  @if(!request()->routeIs('accounts.*') && !request()->is('accounts*') && !request()->routeIs('frontoffice.nightaudit*') && !request()->is('front-office/night-audit*'))
+  @if(!request()->routeIs('accounts.*') && !request()->is('accounts*') && !request()->routeIs('frontoffice.nightaudit*') && !request()->is('front-office/night-audit*') && !request()->routeIs('logs.*') && !request()->is('staff-logs*'))
     @include('frontoffice.includes.subheader')
   @endif
 

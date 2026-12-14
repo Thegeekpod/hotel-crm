@@ -1180,6 +1180,14 @@ class PosController extends Controller
                 'items_count' => $posOrder->items()->count(),
             ]);
 
+            \App\Services\StaffLogService::record('pos', $isKot ? "Generated KOT #{$kotSequence} ({$orderNumber})" : "Placed POS Order {$orderNumber}", [
+                'reference_no' => $orderNumber,
+                'room_number'  => $roomNumber ?? ($tableRecord?->table_number ?? null),
+                'guest_name'   => $customerName ?? null,
+                'amount'       => $totalAmount,
+                'details'      => $successMsg,
+            ]);
+
             return response()->json([
                 'success' => true,
                 'message' => $successMsg,
@@ -1716,6 +1724,14 @@ class PosController extends Controller
                 'billing_type' => $billingType,
                 'total_amount' => (float)$totalAmount,
                 'payment_status' => $masterBill->payment_status,
+            ]);
+
+            \App\Services\StaffLogService::record('pos', ($isGenerateOnly ? 'Generated' : 'Settled') . " Table Bill {$billNumber}", [
+                'reference_no' => $billNumber,
+                'room_number'  => $roomNumber ?? $table->table_number,
+                'guest_name'   => $customerName ?? null,
+                'amount'       => $totalAmount,
+                'details'      => $successMsg,
             ]);
 
             return response()->json([
@@ -2748,6 +2764,14 @@ class PosController extends Controller
                 'payment_status' => $masterBill->payment_status,
             ]);
 
+            \App\Services\StaffLogService::record('pos', ($isGenerateOnly ? 'Generated' : 'Settled') . " Room RMF Bill {$billNumber}", [
+                'reference_no' => $billNumber,
+                'room_number'  => $roomNumber ?? $room->room_number,
+                'guest_name'   => $customerName ?? null,
+                'amount'       => $totalAmount,
+                'details'      => $successMsg,
+            ]);
+
             return response()->json([
                 'success' => true,
                 'is_billed_only' => $isGenerateOnly,
@@ -3335,6 +3359,13 @@ class PosController extends Controller
                 'payment_status' => $masterBill->payment_status,
             ]);
 
+            \App\Services\StaffLogService::record('pos', ($isGenerateOnly ? 'Generated' : 'Settled') . " Takeaway Bill {$billNumber}", [
+                'reference_no' => $billNumber,
+                'guest_name'   => $customerName ?? null,
+                'amount'       => $totalAmount,
+                'details'      => $successMsg,
+            ]);
+
             return response()->json([
                 'success' => true,
                 'is_billed_only' => $isGenerateOnly,
@@ -3853,6 +3884,14 @@ class PosController extends Controller
                 'tax_amount' => (float)$order->tax_amount,
                 'total_amount' => (float)$order->total_amount,
                 'items' => $order->items->map(fn($i) => $i->item_name . ' x' . $i->quantity . ' (₹' . $i->price . ')')->values()->all(),
+            ]);
+
+            \App\Services\StaffLogService::record('pos', "Updated KOT #{$order->order_number}", [
+                'reference_no' => $order->order_number,
+                'room_number'  => $order->room?->room_number ?? ($order->tableManage?->table_number ?? null),
+                'guest_name'   => $order->booking?->guest?->guest_name ?? $order->customer_name,
+                'amount'       => $order->total_amount,
+                'details'      => "Updated KOT #{$order->order_number} items",
             ]);
 
             return response()->json([

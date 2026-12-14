@@ -4637,10 +4637,10 @@
     const opt = sel.options[sel.selectedIndex];
     if (!opt) return;
 
-    // Find first empty guest row or append a new one
+    // Find first empty/placeholder guest row or append a new one
     let targetBlock = Array.from(document.querySelectorAll('#guests-container .guest-block')).find(b => {
-      const n = b.querySelector('input[name="guest_name"]');
-      return n && !n.value.trim();
+      const n = b.querySelector('input[name="guest_name"]')?.value?.trim() || '';
+      return !n || /^guest\s*#\d+$/i.test(n);
     });
     if (!targetBlock) {
       const allBlocks = document.querySelectorAll('#guests-container .guest-block');
@@ -4673,6 +4673,12 @@
     }
     const histBar = card?.querySelector('.regular-history-bar');
     if (histBar) histBar.classList.add('hidden');
+    const rowIdx = Array.from(document.querySelectorAll('#guests-container .guest-block')).indexOf(targetBlock) + 1;
+    if (typeof PmsAlert !== 'undefined' && PmsAlert.toast) {
+      PmsAlert.toast(`${opt.dataset.name || 'Guest'} added to Row #${rowIdx}!`, 'success');
+    } else if (typeof Swal !== 'undefined') {
+      Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: `${opt.dataset.name || 'Guest'} added to Row #${rowIdx}!`, showConfirmButton: false, timer: 2000 });
+    }
   }
 
   function clearRegularGuestPicker() {
@@ -6351,7 +6357,7 @@
 
           const onPageContainer = document.getElementById('reserve-page-container');
           const afterSaveRedirectUrl = onPageContainer
-            ? ((onPageContainer.dataset.mode === 'checkin') ? `{{ route('frontoffice.reserve') }}` : `{{ route('frontoffice.arrivals') }}`)
+            ? ((onPageContainer.dataset.mode === 'checkin') ? `{{ route('frontoffice.fdesk') }}` : `{{ route('frontoffice.arrivals') }}`)
             : null;
           if (!onPageContainer) {
             closeModal('reserve-modal');

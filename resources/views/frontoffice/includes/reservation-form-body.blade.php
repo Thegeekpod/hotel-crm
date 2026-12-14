@@ -522,13 +522,8 @@
                              min="0"
                              step="any"
                              placeholder="Tariff (₹)"
+                             oninput="applyUniversalRoomTariff(true)"
                              class="w-28 h-7 px-2 text-xs font-mono font-bold text-emerald-700 bg-slate-50 border border-slate-200 rounded focus:outline-none focus:border-emerald-500">
-                      <button type="button"
-                              id="btn-apply-universal-tariff"
-                              onclick="applyUniversalRoomTariff()"
-                              class="px-2.5 h-7 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold inline-flex items-center gap-1 cursor-pointer transition-colors border-0">
-                        <i class="fa-solid fa-check text-[10px]"></i> Universal Apply
-                      </button>
                       <button type="button"
                               id="btn-clear-guest-table"
                               onclick="clearGuestTableData()"
@@ -628,7 +623,7 @@
                         <th class="w-[170px]">Name *</th>
                         <th class="w-[170px]">Mobile / Email</th>
                         <th class="w-[190px]">Address / Nationality / City</th>
-                        <th class="w-[125px]">Make / Has Priv.</th>
+                        <th class="w-[185px]">Make / Has Priv.</th>
                         <th class="w-[115px]">Has GST</th>
                         <th class="w-[210px]">Room Cat. / Floor / No.</th>
                         <th class="w-[95px]">Tariff (₹)</th>
@@ -675,10 +670,32 @@
                               <span class="privilege-label-text">Privilege</span>
                             </label>
                             <span class="privilege-badge-text hidden"></span>
-                            <div class="privilege-input-container space-y-1 w-full min-w-[165px]" style="display:none;">
+                            <div class="privilege-input-container space-y-1.5 w-full min-w-[175px]" style="display:none;">
                               <div class="flex items-center gap-1.5 w-full">
                                 <input type="text" name="privilege_card_no" data-mode="make" class="privilege-card-input pms-input-field flex-1 min-w-0 font-mono uppercase text-[11px]" placeholder="Card #" oninput="handlePrivilegeCodeInput(this)">
                                 <button type="button" class="privilege-apply-btn hidden h-[34px] px-2.5 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold cursor-pointer shrink-0 inline-flex items-center justify-center border-0" onclick="lookupPrivilegeCard(this)">Go</button>
+                              </div>
+                              <div class="grid grid-cols-2 gap-1 pt-0.5">
+                                <div class="bg-indigo-50/70 border border-indigo-200 rounded p-1 min-w-0">
+                                  <div class="text-[9px] font-black text-indigo-800 uppercase mb-0.5 truncate">Room Disc.</div>
+                                  <div class="space-y-1">
+                                    <select name="privilege_room_discount_type" class="priv-room-disc-type pms-input-field w-full px-1.5 text-[11px] font-bold" onchange="onPrivilegeDiscountChange(this)">
+                                      <option value="percentage">%</option>
+                                      <option value="amount">₹</option>
+                                    </select>
+                                    <input type="number" name="privilege_room_discount_value" min="0" step="any" value="0" class="priv-room-disc-val pms-input-field w-full font-mono text-[11px]" oninput="onPrivilegeDiscountChange(this)">
+                                  </div>
+                                </div>
+                                <div class="bg-rose-50/70 border border-rose-200 rounded p-1 min-w-0">
+                                  <div class="text-[9px] font-black text-rose-800 uppercase mb-0.5 truncate">Food (POS)</div>
+                                  <div class="space-y-1">
+                                    <select name="privilege_food_discount_type" class="priv-food-disc-type pms-input-field w-full px-1.5 text-[11px] font-bold">
+                                      <option value="percentage">%</option>
+                                      <option value="amount">₹</option>
+                                    </select>
+                                    <input type="number" name="privilege_food_discount_value" min="0" step="any" value="0" class="priv-food-disc-val pms-input-field w-full font-mono text-[11px]">
+                                  </div>
+                                </div>
                               </div>
                               <div class="privilege-status-msg text-[10px] font-semibold leading-tight hidden"></div>
                             </div>

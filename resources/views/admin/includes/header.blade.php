@@ -50,6 +50,7 @@
     $canPos = $isAdminRole || ($adminUser && ($adminUser->hasSection('pos') || $adminUser->hasSection('stores')));
     $canAccounts = $isAdminRole || ($adminUser && $adminUser->hasSection('accounts'));
     $canNightAudit = $isAdminRole || ($adminUser && ($adminUser->hasSection('frontoffice') || $adminUser->hasSection('accounts')));
+    $canLogs = $isAdminRole || ($adminUser && $adminUser->hasSection('logs'));
     $canAdmin = $isAdminRole;
   @endphp
 
@@ -77,11 +78,13 @@
     </a>
   @endif
 
-  @if($canAdmin)
-    <a href="{{ route('admin.logs.index') }}" class="{{ $tabBase }} {{ request()->routeIs('admin.logs.*') ? $tabActive : $tabInactive }}">
-      <i class="fa-solid fa-clock-rotate-left text-emerald-600 tab-ico"></i> Logs
+  @if($canLogs)
+    <a href="{{ route('logs.index') }}" class="{{ $tabBase }} {{ (request()->routeIs('logs.*') || request()->is('staff-logs*')) ? $tabActive : $tabInactive }}">
+      <i class="fa-solid fa-clipboard-list text-sky-600 tab-ico"></i> Logs
     </a>
+  @endif
 
+  @if($canAdmin)
     <a href="{{ route('admin.dashboard') }}" class="{{ $tabBase }} {{ ((request()->routeIs('admin.utilities.*') || request()->routeIs('admin.roommanagement.*') || request()->routeIs('admin.roommaintain.*') || request()->routeIs('admin.services.*') || request()->routeIs('admin.users.*') || request()->routeIs('admin.dashboard')) && !request()->routeIs('admin.nightaudit*') && !request()->routeIs('admin.logs*')) ? $tabActive : $tabInactive }}">
       <i class="fa-solid fa-user-gear text-slate-500 tab-ico"></i> Administrator
     </a>
@@ -90,7 +93,7 @@
 
 <!-- Dynamic Action Sub-Ribbon (Hidden when Administrator tab is active) -->
 @php
-  $isAdminTabActive = request()->routeIs('admin.utilities.*') || request()->routeIs('admin.roommanagement.*') || request()->routeIs('admin.roommaintain.*') || request()->routeIs('admin.nightaudit.*') || request()->routeIs('admin.logs.*') || request()->routeIs('admin.services.*') || request()->routeIs('admin.dashboard');
+  $isAdminTabActive = request()->routeIs('admin.utilities.*') || request()->routeIs('admin.roommanagement.*') || request()->routeIs('admin.roommaintain.*') || request()->routeIs('admin.nightaudit.*') || request()->routeIs('admin.logs.*') || request()->routeIs('admin.services.*') || request()->routeIs('admin.dashboard') || request()->routeIs('logs.*');
 @endphp
 
 @if(!$isAdminTabActive)

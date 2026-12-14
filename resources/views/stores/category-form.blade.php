@@ -3,40 +3,40 @@
 @section('title', ($category ? 'Edit Menu Category' : 'Create Menu Category') . ' - Restaurant Store')
 
 @section('content')
-<main class="flex-1 w-full p-3 sm:p-4 lg:p-5 flex flex-col gap-4 pms-main-viewport">
-  <div class="w-full max-w-2xl mx-auto flex flex-col gap-4 pms-page-container">
+<main class="pms-flex-1 w-100 pms-p-3 pms-sm-p-4 pms-lg-p-5 d-flex flex-column gap-3 pms-main-viewport">
+  <div class="w-100 pms-max-w-2xl mx-auto d-flex flex-column gap-3 pms-page-container">
 
-    <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs flex items-center gap-3">
-      <a href="{{ route('stores.index') }}" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition-colors">
+    <div class="bg-white border pms-border-slate-200-80 rounded-4 p-3 pms-sm-p-5 shadow-sm d-flex align-items-center pms-gap-3">
+      <a href="{{ route('stores.index') }}" class="pms-w-9 pms-h-9 rounded-3 pms-bg-slate-100 pms-hover-bg-slate-200 pms-text-slate-700 d-flex align-items-center justify-content-center pms-transition-colors">
         <i class="fa-solid fa-arrow-left"></i>
       </a>
       <div>
-        <h1 class="text-base sm:text-lg font-extrabold text-slate-900 m-0 flex items-center gap-2">
-          <i class="fa-solid fa-folder-plus text-indigo-600"></i>
+        <h1 class="pms-text-base pms-sm-text-lg fw-bold pms-text-slate-900 m-0 d-flex align-items-center gap-2">
+          <i class="fa-solid fa-folder-plus pms-text-indigo-600"></i>
           {{ $category ? 'Edit Menu Category' : 'Create Menu Category' }}
         </h1>
-        <p class="text-xs text-slate-500 m-0 mt-0.5">Organize POS dishes into clean menu sections.</p>
+        <p class="pms-text-xs pms-text-slate-500 m-0 pms-mt-0-5">Organize POS dishes into clean menu sections.</p>
       </div>
     </div>
 
-    <div class="bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-6 shadow-xs">
-      <form onsubmit="submitMenuCategoryPage(event)" class="space-y-4">
+    <div class="bg-white border pms-border-slate-200-80 rounded-4 pms-p-5 pms-sm-p-6 shadow-sm">
+      <form onsubmit="submitMenuCategoryPage(event)" class="pms-space-y-4">
         <input type="hidden" id="cat-id" value="{{ $category?->id ?? '' }}">
 
         <div>
-          <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Menu Name *</label>
-          <input type="text" id="cat-name" value="{{ $category?->name ?? '' }}" class="h-10 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-indigo-500 w-full" required placeholder="e.g. Biryani & Rice, Tandoori Breads">
+          <label class="d-block pms-text-xs fw-bold pms-text-slate-600 text-uppercase pms-tracking-wider mb-1">Menu Name *</label>
+          <input type="text" id="cat-name" value="{{ $category?->name ?? '' }}" class="pms-h-10 pms-px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white pms-focus-outline-none pms-focus-border-indigo-500 w-100" required placeholder="e.g. Biryani & Rice, Tandoori Breads">
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Short Code (Optional)</label>
-          <input type="text" id="cat-code" value="{{ $category?->code ?? '' }}" class="h-10 px-3 text-xs font-mono rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-indigo-500 w-full" placeholder="e.g. BIR, BREAD">
+          <label class="d-block pms-text-xs fw-bold pms-text-slate-600 text-uppercase pms-tracking-wider mb-1">Short Code (Optional)</label>
+          <input type="text" id="cat-code" value="{{ $category?->code ?? '' }}" class="pms-h-10 pms-px-3 pms-text-xs font-monospace rounded-3 border pms-border-slate-200 bg-white pms-focus-outline-none pms-focus-border-indigo-500 w-100" placeholder="e.g. BIR, BREAD">
         </div>
 
         @if($category)
         <div>
-          <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Status *</label>
-          <select id="cat-status" class="h-10 px-3 text-xs font-bold rounded-xl border border-slate-200 bg-white w-full">
+          <label class="d-block pms-text-xs fw-bold pms-text-slate-600 text-uppercase pms-tracking-wider mb-1">Status *</label>
+          <select id="cat-status" class="pms-h-10 pms-px-3 pms-text-xs fw-bold rounded-3 border pms-border-slate-200 bg-white w-100">
             <option value="Active" {{ $category->status === 'Active' ? 'selected' : '' }}>Active</option>
             <option value="Inactive" {{ $category->status === 'Inactive' ? 'selected' : '' }}>Inactive</option>
           </select>
@@ -44,13 +44,13 @@
         @endif
 
         <div>
-          <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Description (Optional)</label>
-          <textarea id="cat-desc" class="p-3 text-xs font-medium rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-indigo-500 w-full" rows="2" placeholder="Brief notes about this menu section...">{{ $category?->description ?? '' }}</textarea>
+          <label class="d-block pms-text-xs fw-bold pms-text-slate-600 text-uppercase pms-tracking-wider mb-1">Description (Optional)</label>
+          <textarea id="cat-desc" class="pms-p-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white pms-focus-outline-none pms-focus-border-indigo-500 w-100" rows="2" placeholder="Brief notes about this menu section...">{{ $category?->description ?? '' }}</textarea>
         </div>
 
-        <div class="flex justify-end items-center gap-2 pt-3 border-t border-slate-200">
-          <a href="{{ route('stores.index') }}" class="inline-flex items-center h-9.5 px-4 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-xs">Cancel</a>
-          <button type="submit" id="btn-save-cat" class="inline-flex items-center gap-1.5 h-9.5 px-5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition-all shadow-xs cursor-pointer">
+        <div class="d-flex justify-content-end align-items-center gap-2 pms-pt-3 border-top pms-border-slate-200">
+          <a href="{{ route('stores.index') }}" class="d-inline-flex align-items-center pms-h-9-5 px-3 pms-text-xs fw-bold pms-text-slate-700 bg-white pms-hover-bg-slate-50 border pms-border-slate-200-80 rounded-3 pms-transition-all shadow-sm">Cancel</a>
+          <button type="submit" id="btn-save-cat" class="d-inline-flex align-items-center pms-gap-1-5 pms-h-9-5 pms-px-5 pms-text-xs fw-bold text-white pms-bg-indigo-600 pms-hover-bg-indigo-700 rounded-3 pms-transition-all shadow-sm pms-cursor-pointer">
             <i class="fa-solid fa-save"></i> Save Menu
           </button>
         </div>

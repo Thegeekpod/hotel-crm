@@ -3,145 +3,145 @@
 @section('title', 'Privilege Manage - Hotel Sagar Sonnet PMS')
 
 @section('content')
-<main class="flex-1 p-4 lg:p-6 space-y-6">
+<main class="pms-flex-1 p-3 pms-lg-p-6 pms-space-y-6">
   <!-- Page Header -->
-  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-    <div class="flex items-center gap-3">
-      <div class="w-2.5 h-8 bg-indigo-600 rounded-full"></div>
+  <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+    <div class="d-flex align-items-center pms-gap-3">
+      <div class="pms-w-2-5 pms-h-8 pms-bg-indigo-600 rounded-pill"></div>
       <div>
-        <h1 class="text-xl lg:text-2xl font-black text-slate-800 tracking-tight">Administrator • Master Data Management</h1>
-        <p class="text-xs lg:text-sm text-slate-500 font-medium">Manage privilege club cards, guest privilege numbers, room discounts, and restaurant food discounts.</p>
+        <h1 class="pms-text-xl pms-lg-text-2xl fw-bolder pms-text-slate-800 pms-tracking-tight">Administrator • Master Data Management</h1>
+        <p class="pms-text-xs pms-lg-text-sm pms-text-slate-500 fw-medium">Manage privilege club cards, guest privilege numbers, room discounts, and restaurant food discounts.</p>
       </div>
     </div>
-    <div class="flex items-center gap-2.5">
-      <button type="button" onclick="exportDataCSV()" class="h-9.5 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold shadow-xs hover:border-slate-300 transition-all flex items-center gap-2 cursor-pointer">
-        <i class="fa-solid fa-file-csv text-slate-500"></i> Export CSV
+    <div class="d-flex align-items-center pms-gap-2-5">
+      <button type="button" onclick="exportDataCSV()" class="pms-h-9-5 px-3 rounded-3 border pms-border-slate-200 bg-white pms-hover-bg-slate-50 pms-text-slate-700 pms-text-xs fw-bold shadow-sm pms-hover-border-slate-300 pms-transition-all d-flex align-items-center gap-2 pms-cursor-pointer">
+        <i class="fa-solid fa-file-csv pms-text-slate-500"></i> Export CSV
       </button>
     </div>
   </div>
 
-  <div class="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-6 items-start">
+  <div class="bs-grid pms-grid-cols-1 pms-lg-grid-cols-280px_1fr gap-4 align-items-start">
     @include('admin.includes.sidebar')
 
-    <section class="min-w-0 space-y-6">
-      <div id="crud-view-container" class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+    <section class="pms-min-w-0 pms-space-y-6">
+      <div id="crud-view-container" class="bg-white rounded-4 border pms-border-slate-200-80 shadow-sm overflow-hidden">
         
         <!-- Header Card -->
-        <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-50/50">
+        <div class="pms-p-5 border-bottom pms-border-slate-100 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 pms-bg-slate-50-50">
           <div>
-            <div class="flex items-center gap-2.5">
-              <h2 class="text-base font-bold text-slate-800 tracking-tight">Privilege Members Directory</h2>
-              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/60" id="view-count">{{ count($items) }} Members</span>
+            <div class="d-flex align-items-center pms-gap-2-5">
+              <h2 class="pms-text-base fw-bold pms-text-slate-800 pms-tracking-tight">Privilege Members Directory</h2>
+              <span class="d-inline-flex align-items-center px-2 pms-py-0-5 rounded-pill pms-text-11px fw-bold pms-bg-indigo-50 pms-text-indigo-700 border pms-border-indigo-200-60" id="view-count">{{ count($items) }} Members</span>
             </div>
-            <p class="text-xs text-slate-500 mt-0.5">Assign unique privilege numbers to verified past guests with dedicated room and food discount privileges.</p>
+            <p class="pms-text-xs pms-text-slate-500 pms-mt-0-5">Assign unique privilege numbers to verified past guests with dedicated room and food discount privileges.</p>
           </div>
-          <button type="button" class="h-9.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs shadow-indigo-200 transition-all flex items-center gap-2 self-start sm:self-auto cursor-pointer" onclick="openAddModal()">
-            <i class="fa-solid fa-plus text-xs"></i> Add Privilege Card
+          <button type="button" class="pms-h-9-5 px-3 rounded-3 pms-bg-indigo-600 pms-hover-bg-indigo-700 text-white pms-text-xs fw-bold shadow-sm pms-shadow-indigo-200 pms-transition-all d-flex align-items-center gap-2 align-self-start align-self-sm-auto pms-cursor-pointer" onclick="openAddModal()">
+            <i class="fa-solid fa-plus pms-text-xs"></i> Add Privilege Card
           </button>
         </div>
 
         <!-- Toolbar -->
-        <div class="p-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white">
-          <div class="flex flex-wrap items-center gap-2.5 flex-1 max-w-xl">
-            <div class="relative flex-1 min-w-[200px]">
-              <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-              <input type="text" id="table-search" class="w-full h-9.5 pl-9 pr-3.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all" placeholder="Search privilege #, guest name, phone..." value="{{ request('search') }}" oninput="handleSearch(this.value)">
+        <div class="p-3 border-bottom pms-border-slate-100 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between pms-gap-3 bg-white">
+          <div class="d-flex flex-wrap align-items-center pms-gap-2-5 pms-flex-1 pms-max-w-xl">
+            <div class="position-relative pms-flex-1 pms-min-w-200px">
+              <i class="fa-solid fa-magnifying-glass position-absolute pms-left-3-5 pms-top-1-2 pms-neg-translate-y-1-2 pms-text-slate-400 pms-text-xs"></i>
+              <input type="text" id="table-search" class="w-100 pms-h-9-5 pms-pl-9 pms-pr-3-5 rounded-3 border pms-border-slate-200 bg-white pms-text-xs fw-medium pms-text-slate-800 pms-placeholder-slate-400 pms-focus-outline-none pms-focus-ring-2 pms-focus-ring-indigo-500-20 pms-focus-border-indigo-500 pms-transition-all" placeholder="Search privilege #, guest name, phone..." value="{{ request('search') }}" oninput="handleSearch(this.value)">
             </div>
-            <select id="status-filter" class="h-9.5 px-3 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all cursor-pointer" onchange="handleStatusFilter(this.value)">
+            <select id="status-filter" class="pms-h-9-5 pms-px-3 rounded-3 border pms-border-slate-200 bg-white pms-text-xs fw-semibold pms-text-slate-700 pms-focus-outline-none pms-focus-ring-2 pms-focus-ring-indigo-500-20 pms-focus-border-indigo-500 pms-transition-all pms-cursor-pointer" onchange="handleStatusFilter(this.value)">
               <option value="all" {{ request('status', 'all') === 'all' ? 'selected' : '' }}>All Statuses</option>
               <option value="Active" {{ request('status') === 'Active' ? 'selected' : '' }}>Active</option>
               <option value="Inactive" {{ request('status') === 'Inactive' ? 'selected' : '' }}>Inactive</option>
             </select>
           </div>
-          <div class="flex items-center gap-2">
-            <button type="button" class="h-9.5 px-3.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-xs transition-all hidden items-center gap-2 cursor-pointer" id="btn-bulk-delete" onclick="handleBulkDelete()">
-              <i class="fa-solid fa-trash-can text-xs"></i> Delete Selected (<span id="bulk-selected-count">0</span>)
+          <div class="d-flex align-items-center gap-2">
+            <button type="button" class="pms-h-9-5 pms-px-3-5 rounded-3 pms-bg-rose-600 pms-hover-bg-rose-700 text-white pms-text-xs fw-bold shadow-sm pms-transition-all d-none align-items-center gap-2 pms-cursor-pointer" id="btn-bulk-delete" onclick="handleBulkDelete()">
+              <i class="fa-solid fa-trash-can pms-text-xs"></i> Delete Selected (<span id="bulk-selected-count">0</span>)
             </button>
-            <button type="button" class="h-9.5 px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition-all flex items-center gap-2 cursor-pointer" onclick="exportDataCSV()">
-              <i class="fa-solid fa-file-csv text-slate-500 text-xs"></i> Export
+            <button type="button" class="pms-h-9-5 pms-px-3-5 rounded-3 border pms-border-slate-200 bg-white pms-hover-bg-slate-50 pms-text-slate-700 pms-text-xs fw-bold pms-transition-all d-flex align-items-center gap-2 pms-cursor-pointer" onclick="exportDataCSV()">
+              <i class="fa-solid fa-file-csv pms-text-slate-500 pms-text-xs"></i> Export
             </button>
-            <button type="button" class="h-9.5 px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition-all flex items-center gap-2 cursor-pointer" onclick="loadTableData()">
-              <i class="fa-solid fa-rotate text-slate-500 text-xs"></i> Refresh
+            <button type="button" class="pms-h-9-5 pms-px-3-5 rounded-3 border pms-border-slate-200 bg-white pms-hover-bg-slate-50 pms-text-slate-700 pms-text-xs fw-bold pms-transition-all d-flex align-items-center gap-2 pms-cursor-pointer" onclick="loadTableData()">
+              <i class="fa-solid fa-rotate pms-text-slate-500 pms-text-xs"></i> Refresh
             </button>
           </div>
         </div>
 
         <!-- Responsive Table -->
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse" id="crud-table">
+          <table class="w-100 text-start pms-border-collapse" id="crud-table">
             <thead>
-              <tr class="border-b border-slate-200 bg-slate-50/80 text-[11px] font-black uppercase tracking-wider text-slate-500">
-                <th class="w-10 px-4 py-3.5 text-center">
-                  <input type="checkbox" id="select-all-check" onchange="toggleSelectAll(this)" class="cursor-pointer w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+              <tr class="border-bottom pms-border-slate-200 pms-bg-slate-50-80 pms-text-11px fw-bolder text-uppercase pms-tracking-wider pms-text-slate-500">
+                <th class="pms-w-10 px-3 pms-py-3-5 text-center">
+                  <input type="checkbox" id="select-all-check" onchange="toggleSelectAll(this)" class="pms-cursor-pointer pms-w-4 pms-h-4 rounded-1 pms-text-indigo-600 pms-focus-ring-indigo-500 pms-border-slate-300">
                 </th>
-                <th class="w-12 px-3 py-3.5 text-slate-400 font-mono">#</th>
-                <th class="px-4 py-3.5">Privilege Number</th>
-                <th class="px-4 py-3.5">Guest Name</th>
-                <th class="px-4 py-3.5">Guest Phone</th>
-                <th class="px-4 py-3.5">Room Discount</th>
-                <th class="px-4 py-3.5">Food Discount</th>
-                <th class="px-4 py-3.5">Status</th>
-                <th class="px-4 py-3.5 text-right w-28">Actions</th>
+                <th class="pms-w-12 pms-px-3 pms-py-3-5 pms-text-slate-400 font-monospace">#</th>
+                <th class="px-3 pms-py-3-5">Privilege Number</th>
+                <th class="px-3 pms-py-3-5">Guest Name</th>
+                <th class="px-3 pms-py-3-5">Guest Phone</th>
+                <th class="px-3 pms-py-3-5">Room Discount</th>
+                <th class="px-3 pms-py-3-5">Food Discount</th>
+                <th class="px-3 pms-py-3-5">Status</th>
+                <th class="px-3 pms-py-3-5 text-end pms-w-28">Actions</th>
               </tr>
             </thead>
-            <tbody id="table-body" class="divide-y divide-slate-100 text-xs font-medium text-slate-700">
+            <tbody id="table-body" class="pms-divide-y pms-divide-slate-100 pms-text-xs fw-medium pms-text-slate-700">
               @forelse($items as $idx => $item)
-              <tr class="hover:bg-slate-50/70 transition-colors" data-id="{{ $item->id }}">
-                <td class="px-4 py-3 text-center">
-                  <input type="checkbox" class="row-select-check cursor-pointer w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300" value="{{ $item->id }}" onchange="handleRowSelect(this, '{{ $item->id }}')">
+              <tr class="pms-hover-bg-slate-50-70 pms-transition-colors" data-id="{{ $item->id }}">
+                <td class="px-3 pms-py-3 text-center">
+                  <input type="checkbox" class="row-select-check pms-cursor-pointer pms-w-4 pms-h-4 rounded-1 pms-text-indigo-600 pms-focus-ring-indigo-500 pms-border-slate-300" value="{{ $item->id }}" onchange="handleRowSelect(this, '{{ $item->id }}')">
                 </td>
-                <td class="px-3 py-3 font-mono font-bold text-slate-400 text-[11px]">{{ $idx + 1 }}</td>
-                <td class="px-4 py-3 font-mono font-black text-indigo-700">
-                  <div class="flex items-center gap-2">
-                    <span class="w-6 h-6 rounded-md bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
-                      <i class="fa-solid fa-id-card-clip text-xs"></i>
+                <td class="pms-px-3 pms-py-3 font-monospace fw-bold pms-text-slate-400 pms-text-11px">{{ $idx + 1 }}</td>
+                <td class="px-3 pms-py-3 font-monospace fw-bolder pms-text-indigo-700">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="pms-w-6 pms-h-6 rounded-1 pms-bg-indigo-50 pms-text-indigo-600 d-flex align-items-center justify-content-center flex-shrink-0">
+                      <i class="fa-solid fa-id-card-clip pms-text-xs"></i>
                     </span>
                     <span>{{ $item->privilege_number }}</span>
                   </div>
                 </td>
-                <td class="px-4 py-3 font-bold text-slate-800">
+                <td class="px-3 pms-py-3 fw-bold pms-text-slate-800">
                   {{ $item->guest_name }}
                   @if($item->guest_id)
-                    <span class="ml-1 text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">Verified</span>
+                    <span class="ms-1 pms-text-9px fw-bold pms-px-1-5 pms-py-0-5 rounded-1 pms-bg-emerald-50 pms-text-emerald-700 border pms-border-emerald-200">Verified</span>
                   @endif
                 </td>
-                <td class="px-4 py-3 font-mono text-slate-600">
+                <td class="px-3 pms-py-3 font-monospace pms-text-slate-600">
                   {{ $item->guest_phone ?: 'N/A' }}
                 </td>
-                <td class="px-4 py-3 font-semibold text-slate-800">
-                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80">
-                    <i class="fa-solid fa-tag text-[9px]"></i> {{ $item->formatted_room_discount }}
+                <td class="px-3 pms-py-3 fw-semibold pms-text-slate-800">
+                  <span class="d-inline-flex align-items-center gap-1 px-2 pms-py-0-5 rounded-pill pms-text-11px fw-bold pms-bg-indigo-50 pms-text-indigo-700 border pms-border-indigo-200-80">
+                    <i class="fa-solid fa-tag pms-text-9px"></i> {{ $item->formatted_room_discount }}
                   </span>
                 </td>
-                <td class="px-4 py-3 font-semibold text-slate-800">
-                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200/80">
-                    <i class="fa-solid fa-utensils text-[9px]"></i> {{ $item->formatted_food_discount }}
+                <td class="px-3 pms-py-3 fw-semibold pms-text-slate-800">
+                  <span class="d-inline-flex align-items-center gap-1 px-2 pms-py-0-5 rounded-pill pms-text-11px fw-bold pms-bg-rose-50 pms-text-rose-700 border pms-border-rose-200-80">
+                    <i class="fa-solid fa-utensils pms-text-9px"></i> {{ $item->formatted_food_discount }}
                   </span>
                 </td>
-                <td class="px-4 py-3">
+                <td class="px-3 pms-py-3">
                   @if($item->status === 'Active')
-                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80">Active</span>
+                    <span class="d-inline-flex align-items-center px-2 pms-py-0-5 rounded-pill pms-text-11px fw-bold pms-bg-emerald-50 pms-text-emerald-700 border pms-border-emerald-200-80">Active</span>
                   @else
-                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200">Inactive</span>
+                    <span class="d-inline-flex align-items-center px-2 pms-py-0-5 rounded-pill pms-text-11px fw-bold pms-bg-slate-100 pms-text-slate-600 border pms-border-slate-200">Inactive</span>
                   @endif
                 </td>
-                <td class="px-4 py-3 text-right whitespace-nowrap">
-                  <div class="flex items-center justify-end gap-1.5">
-                    <button type="button" class="w-8 h-8 rounded-lg bg-slate-50 hover:bg-indigo-50 text-slate-600 hover:text-indigo-600 flex items-center justify-center transition-colors cursor-pointer" title="Edit" onclick="openEditModal({{ json_encode($item) }})">
-                      <i class="fa-solid fa-pen-to-square text-xs"></i>
+                <td class="px-3 pms-py-3 text-end text-nowrap">
+                  <div class="d-flex align-items-center justify-content-end pms-gap-1-5">
+                    <button type="button" class="pms-w-8 pms-h-8 rounded-2 pms-bg-slate-50 pms-hover-bg-indigo-50 pms-text-slate-600 pms-hover-text-indigo-600 d-flex align-items-center justify-content-center pms-transition-colors pms-cursor-pointer" title="Edit" onclick="openEditModal({{ json_encode($item) }})">
+                      <i class="fa-solid fa-pen-to-square pms-text-xs"></i>
                     </button>
-                    <button type="button" class="w-8 h-8 rounded-lg bg-slate-50 hover:bg-rose-50 text-slate-600 hover:text-rose-600 flex items-center justify-center transition-colors cursor-pointer" title="Delete" onclick="deleteItem('{{ $item->id }}')">
-                      <i class="fa-solid fa-trash-can text-xs"></i>
+                    <button type="button" class="pms-w-8 pms-h-8 rounded-2 pms-bg-slate-50 pms-hover-bg-rose-50 pms-text-slate-600 pms-hover-text-rose-600 d-flex align-items-center justify-content-center pms-transition-colors pms-cursor-pointer" title="Delete" onclick="deleteItem('{{ $item->id }}')">
+                      <i class="fa-solid fa-trash-can pms-text-xs"></i>
                     </button>
                   </div>
                 </td>
               </tr>
               @empty
               <tr>
-                <td colspan="9" class="px-4 py-12 text-center text-slate-400">
-                  <div class="flex flex-col items-center justify-center gap-2">
-                    <i class="fa-solid fa-id-card-clip text-3xl text-slate-300"></i>
-                    <p class="text-xs font-semibold">No privilege members found.</p>
+                <td colspan="9" class="px-3 py-5 text-center pms-text-slate-400">
+                  <div class="d-flex flex-column align-items-center justify-content-center gap-2">
+                    <i class="fa-solid fa-id-card-clip pms-text-3xl pms-text-slate-300"></i>
+                    <p class="pms-text-xs fw-semibold">No privilege members found.</p>
                   </div>
                 </td>
               </tr>
@@ -156,46 +156,46 @@
 </main>
 
 <!-- Add / Edit Privilege Modal -->
-<div id="crud-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 overflow-y-auto hidden">
-  <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-xl overflow-hidden my-6 animate-in fade-in zoom-in-95 duration-150">
-    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
-          <i class="fa-solid fa-id-card-clip text-base"></i>
+<div id="crud-modal" class="position-fixed pms-inset-0 pms-z-50 d-flex align-items-center justify-content-center pms-bg-slate-900-50 pms-backdrop-blur-xs p-3 overflow-y-auto d-none">
+  <div class="bg-white rounded-4 border pms-border-slate-200 shadow-lg w-100 pms-max-w-xl overflow-hidden my-4 pms-animate-in pms-fade-in pms-zoom-in pms-duration-150">
+    <div class="px-4 py-3 border-bottom pms-border-slate-100 d-flex align-items-center justify-content-between pms-bg-slate-50-70">
+      <div class="d-flex align-items-center pms-gap-3">
+        <div class="pms-w-10 pms-h-10 rounded-3 pms-bg-indigo-50 border pms-border-indigo-100 pms-text-indigo-600 d-flex align-items-center justify-content-center flex-shrink-0">
+          <i class="fa-solid fa-id-card-clip pms-text-base"></i>
         </div>
         <div>
-          <h3 class="text-sm font-black text-slate-800" id="modal-title">Add Privilege Card</h3>
-          <p class="text-xs text-slate-500">Assign a unique privilege card with room & food discounts</p>
+          <h3 class="pms-text-sm fw-bolder pms-text-slate-800" id="modal-title">Add Privilege Card</h3>
+          <p class="pms-text-xs pms-text-slate-500">Assign a unique privilege card with room & food discounts</p>
         </div>
       </div>
-      <button type="button" onclick="closeCrudModal()" class="w-8 h-8 rounded-xl bg-white border border-slate-200 text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition-all cursor-pointer">
-        <i class="fa-solid fa-xmark text-xs"></i>
+      <button type="button" onclick="closeCrudModal()" class="pms-w-8 pms-h-8 rounded-3 bg-white border pms-border-slate-200 pms-text-slate-400 pms-hover-text-slate-700 pms-hover-bg-slate-100 d-flex align-items-center justify-content-center pms-transition-all pms-cursor-pointer">
+        <i class="fa-solid fa-xmark pms-text-xs"></i>
       </button>
     </div>
 
-    <form id="crud-form" onsubmit="handleFormSubmit(event)" class="p-6 space-y-4">
+    <form id="crud-form" onsubmit="handleFormSubmit(event)" class="p-4 pms-space-y-4">
       <input type="hidden" id="form-id" name="id">
       <input type="hidden" id="form-guest-id" name="guest_id">
 
       <!-- Guest Search & Selection (Must be existing guest) -->
       <div>
-        <label class="block text-xs font-bold text-slate-700 mb-1.5 flex items-center justify-between">
-          <span>Select Existing Guest <span class="text-rose-500">*</span></span>
-          <span class="text-[10px] font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full">CRM Verified Guest</span>
+        <label class="d-block pms-text-xs fw-bold pms-text-slate-700 pms-mb-1-5 d-flex align-items-center justify-content-between">
+          <span>Select Existing Guest <span class="pms-text-rose-500">*</span></span>
+          <span class="pms-text-10px fw-semibold pms-text-indigo-600 pms-bg-indigo-50 px-2 pms-py-0-5 rounded-pill">CRM Verified Guest</span>
         </label>
         
-        <div class="relative">
-          <input type="text" id="guest-search-input" class="w-full h-10 pl-3.5 pr-10 text-xs rounded-xl border border-slate-200 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 font-medium transition-all" placeholder="Search by guest name, mobile number, or email..." oninput="handleGuestSearch(this.value)" autocomplete="off">
-          <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
+        <div class="position-relative">
+          <input type="text" id="guest-search-input" class="w-100 pms-h-10 pms-pl-3-5 pms-pr-10 pms-text-xs rounded-3 border pms-border-slate-200 bg-white pms-text-slate-800 pms-focus-outline-none pms-focus-ring-2 pms-focus-ring-indigo-500-20 pms-focus-border-indigo-500 fw-medium pms-transition-all" placeholder="Search by guest name, mobile number, or email..." oninput="handleGuestSearch(this.value)" autocomplete="off">
+          <i class="fa-solid fa-magnifying-glass position-absolute pms-right-3-5 pms-top-1-2 pms-neg-translate-y-1-2 pms-text-slate-400 pms-text-xs pe-none"></i>
         </div>
 
         <!-- Live Search Results Dropdown -->
-        <div id="guest-search-results" class="hidden mt-1.5 max-h-48 overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-xl divide-y divide-slate-100 z-30"></div>
+        <div id="guest-search-results" class="d-none pms-mt-1-5 pms-max-h-48 overflow-y-auto rounded-3 border pms-border-slate-200 bg-white shadow-lg pms-divide-y pms-divide-slate-100 pms-z-30"></div>
 
         <!-- Quick Select from Recent Guests -->
-        <div class="mt-2.5" id="guest-quick-select-wrap">
-          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Or choose from recent guests:</label>
-          <select id="quick-guest-select" onchange="onQuickGuestSelect(this)" class="w-full h-9 px-3 text-xs rounded-xl border border-slate-200 bg-slate-50 text-slate-700 font-medium cursor-pointer focus:bg-white focus:outline-none focus:border-indigo-500 transition-all">
+        <div class="pms-mt-2-5" id="guest-quick-select-wrap">
+          <label class="d-block pms-text-10px fw-bold text-uppercase pms-tracking-wider pms-text-slate-400 mb-1">Or choose from recent guests:</label>
+          <select id="quick-guest-select" onchange="onQuickGuestSelect(this)" class="w-100 pms-h-9 pms-px-3 pms-text-xs rounded-3 border pms-border-slate-200 pms-bg-slate-50 pms-text-slate-700 fw-medium pms-cursor-pointer pms-focus-bg-white pms-focus-outline-none pms-focus-border-indigo-500 pms-transition-all">
             <option value="">-- Choose Past Guest from CRM --</option>
             @foreach($recentGuests as $rg)
               <option value="{{ $rg->id }}" data-name="{{ $rg->guest_name }}" data-phone="{{ $rg->mobile }}">{{ $rg->guest_name }} ({{ $rg->mobile ?: 'No Phone Registered' }})</option>
@@ -204,107 +204,107 @@
         </div>
 
         <!-- Selected Guest Confirmation Pill -->
-        <div id="selected-guest-display" class="hidden mt-2.5 p-3 rounded-xl bg-emerald-50/80 border border-emerald-200 flex items-center justify-between">
-          <div class="flex items-center gap-2.5">
-            <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs shadow-2xs"><i class="fa-solid fa-check"></i></span>
+        <div id="selected-guest-display" class="d-none pms-mt-2-5 pms-p-3 rounded-3 pms-bg-emerald-50-80 border pms-border-emerald-200 d-flex align-items-center justify-content-between">
+          <div class="d-flex align-items-center pms-gap-2-5">
+            <span class="pms-w-7 pms-h-7 rounded-2 pms-bg-emerald-600 text-white d-flex align-items-center justify-content-center pms-text-xs shadow-sm"><i class="fa-solid fa-check"></i></span>
             <div>
-              <div class="text-xs font-black text-emerald-900" id="selected-guest-name">Guest Name</div>
-              <div class="text-[11px] font-mono text-emerald-700" id="selected-guest-phone">+91 0000000000</div>
+              <div class="pms-text-xs fw-bolder pms-text-emerald-900" id="selected-guest-name">Guest Name</div>
+              <div class="pms-text-11px font-monospace pms-text-emerald-700" id="selected-guest-phone">+91 0000000000</div>
             </div>
           </div>
-          <button type="button" onclick="clearSelectedGuest()" class="text-xs text-emerald-800 hover:text-emerald-950 font-black underline cursor-pointer px-2 py-1 rounded hover:bg-emerald-100/60 transition-colors">Change</button>
+          <button type="button" onclick="clearSelectedGuest()" class="pms-text-xs pms-text-emerald-800 pms-hover-text-emerald-950 fw-bolder text-decoration-underline pms-cursor-pointer px-2 py-1 rounded-1 pms-hover-bg-emerald-100-60 pms-transition-colors">Change</button>
         </div>
       </div>
 
       <!-- Editable Guest Name & Phone fields -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+      <div class="bs-grid pms-grid-cols-1 pms-sm-grid-cols-2 pms-gap-3-5">
         <div>
-          <label for="form-guest-name" class="block text-xs font-bold text-slate-700 mb-1.5 flex items-center justify-between">
-            <span>Guest Name <span class="text-rose-500">*</span></span>
-            <span class="text-[9.5px] font-semibold text-slate-400 lowercase">(editable)</span>
+          <label for="form-guest-name" class="d-block pms-text-xs fw-bold pms-text-slate-700 pms-mb-1-5 d-flex align-items-center justify-content-between">
+            <span>Guest Name <span class="pms-text-rose-500">*</span></span>
+            <span class="pms-text-9-5px fw-semibold pms-text-slate-400 text-lowercase">(editable)</span>
           </label>
-          <div class="relative">
-            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"><i class="fa-regular fa-user text-[11px]"></i></span>
-            <input type="text" id="form-guest-name" name="guest_name" class="w-full h-10 pl-9 pr-3 text-xs rounded-xl border border-slate-200 bg-white text-slate-800 font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all placeholder:font-normal placeholder:text-slate-400" placeholder="e.g. John Doe" required>
+          <div class="position-relative">
+            <span class="position-absolute pms-left-3-5 pms-top-1-2 pms-neg-translate-y-1-2 pms-text-slate-400 pms-text-xs pe-none"><i class="fa-regular fa-user pms-text-11px"></i></span>
+            <input type="text" id="form-guest-name" name="guest_name" class="w-100 pms-h-10 pms-pl-9 pms-pr-3 pms-text-xs rounded-3 border pms-border-slate-200 bg-white pms-text-slate-800 fw-bold pms-focus-outline-none pms-focus-ring-2 pms-focus-ring-indigo-500-20 pms-focus-border-indigo-500 pms-transition-all pms-ph-normal pms-placeholder-text-slate-400" placeholder="e.g. John Doe" required>
           </div>
         </div>
         <div>
-          <label for="form-guest-phone" class="block text-xs font-bold text-slate-700 mb-1.5 flex items-center justify-between">
-            <span>Guest Phone <span class="text-slate-400 font-normal">(optional)</span></span>
-            <span class="text-[9.5px] font-semibold text-slate-400 lowercase">(editable)</span>
+          <label for="form-guest-phone" class="d-block pms-text-xs fw-bold pms-text-slate-700 pms-mb-1-5 d-flex align-items-center justify-content-between">
+            <span>Guest Phone <span class="pms-text-slate-400 fw-normal">(optional)</span></span>
+            <span class="pms-text-9-5px fw-semibold pms-text-slate-400 text-lowercase">(editable)</span>
           </label>
-          <div class="relative">
-            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"><i class="fa-solid fa-phone text-[11px]"></i></span>
-            <input type="text" id="form-guest-phone" name="guest_phone" class="w-full h-10 pl-9 pr-3 text-xs rounded-xl border border-slate-200 bg-white text-slate-800 font-mono font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all placeholder:font-normal placeholder:text-slate-400" placeholder="+91 Phone number">
+          <div class="position-relative">
+            <span class="position-absolute pms-left-3-5 pms-top-1-2 pms-neg-translate-y-1-2 pms-text-slate-400 pms-text-xs pe-none"><i class="fa-solid fa-phone pms-text-11px"></i></span>
+            <input type="text" id="form-guest-phone" name="guest_phone" class="w-100 pms-h-10 pms-pl-9 pms-pr-3 pms-text-xs rounded-3 border pms-border-slate-200 bg-white pms-text-slate-800 font-monospace fw-bold pms-focus-outline-none pms-focus-ring-2 pms-focus-ring-indigo-500-20 pms-focus-border-indigo-500 pms-transition-all pms-ph-normal pms-placeholder-text-slate-400" placeholder="+91 Phone number">
           </div>
         </div>
       </div>
 
       <!-- Privilege Card Number (with clean flex Auto Gen button) -->
       <div>
-        <label for="form-privilege-number" class="block text-xs font-bold text-slate-700 mb-1.5 flex items-center justify-between">
-          <span>Privilege Number <span class="text-rose-500">*</span></span>
-          <span class="text-[9.5px] font-semibold text-slate-400 lowercase">(editable)</span>
+        <label for="form-privilege-number" class="d-block pms-text-xs fw-bold pms-text-slate-700 pms-mb-1-5 d-flex align-items-center justify-content-between">
+          <span>Privilege Number <span class="pms-text-rose-500">*</span></span>
+          <span class="pms-text-9-5px fw-semibold pms-text-slate-400 text-lowercase">(editable)</span>
         </label>
-        <div class="flex items-center gap-2">
-          <div class="relative flex-1">
-            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-mono text-xs pointer-events-none"><i class="fa-solid fa-hashtag text-[11px]"></i></span>
-            <input type="text" id="form-privilege-number" name="privilege_number" class="w-full h-10 pl-8 pr-3 text-xs rounded-xl border border-slate-200 bg-white text-slate-900 font-mono font-black uppercase tracking-wider focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all" placeholder="e.g. PRV-1001" required>
+        <div class="d-flex align-items-center gap-2">
+          <div class="position-relative pms-flex-1">
+            <span class="position-absolute pms-left-3-5 pms-top-1-2 pms-neg-translate-y-1-2 pms-text-slate-400 font-monospace pms-text-xs pe-none"><i class="fa-solid fa-hashtag pms-text-11px"></i></span>
+            <input type="text" id="form-privilege-number" name="privilege_number" class="w-100 pms-h-10 pms-pl-8 pms-pr-3 pms-text-xs rounded-3 border pms-border-slate-200 bg-white pms-text-slate-900 font-monospace fw-bolder text-uppercase pms-tracking-wider pms-focus-outline-none pms-focus-ring-2 pms-focus-ring-indigo-500-20 pms-focus-border-indigo-500 pms-transition-all" placeholder="e.g. PRV-1001" required>
           </div>
-          <button type="button" onclick="generateRandomPrivilegeNumber()" class="h-10 px-3.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 text-xs font-bold flex items-center gap-1.5 shrink-0 transition-all cursor-pointer shadow-2xs" title="Auto generate random unique code">
-            <i class="fa-solid fa-wand-magic-sparkles text-indigo-500 text-[11px]"></i>
-            <span class="whitespace-nowrap">Auto Gen</span>
+          <button type="button" onclick="generateRandomPrivilegeNumber()" class="pms-h-10 pms-px-3-5 rounded-3 pms-bg-indigo-50 pms-hover-bg-indigo-100 pms-text-indigo-700 border pms-border-indigo-200-80 pms-text-xs fw-bold d-flex align-items-center pms-gap-1-5 flex-shrink-0 pms-transition-all pms-cursor-pointer shadow-sm" title="Auto generate random unique code">
+            <i class="fa-solid fa-wand-magic-sparkles pms-text-indigo-500 pms-text-11px"></i>
+            <span class="text-nowrap">Auto Gen</span>
           </button>
         </div>
       </div>
 
       <!-- Room Discount Section -->
-      <div class="p-4 rounded-2xl border border-indigo-200/80 bg-indigo-50/50 space-y-3">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-black text-indigo-900 uppercase tracking-wide flex items-center gap-1.5">
-            <i class="fa-solid fa-tag text-indigo-600"></i> Room Tariff Discount
+      <div class="p-3 rounded-4 border pms-border-indigo-200-80 pms-bg-indigo-50-50 pms-space-y-3">
+        <div class="d-flex align-items-center justify-content-between">
+          <span class="pms-text-xs fw-bolder pms-text-indigo-900 text-uppercase pms-tracking-wide d-flex align-items-center pms-gap-1-5">
+            <i class="fa-solid fa-tag pms-text-indigo-600"></i> Room Tariff Discount
           </span>
-          <span class="text-[9.5px] font-bold text-indigo-600 bg-indigo-100/80 px-2 py-0.5 rounded-full uppercase tracking-wider">Room Bookings</span>
+          <span class="pms-text-9-5px fw-bold pms-text-indigo-600 pms-bg-indigo-100-80 px-2 pms-py-0-5 rounded-pill text-uppercase pms-tracking-wider">Room Bookings</span>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="bs-grid pms-grid-cols-1 pms-sm-grid-cols-2 pms-gap-3">
           <div>
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">Discount Type</label>
-            <select id="form-room-discount-type" name="room_discount_type" class="w-full h-9.5 px-3 text-xs rounded-xl border border-slate-200 bg-white text-slate-800 focus:outline-none focus:border-indigo-500 font-bold cursor-pointer transition-all" onchange="toggleDiscountLabels()">
+            <label class="d-block pms-text-11px fw-bold pms-text-slate-600 mb-1">Discount Type</label>
+            <select id="form-room-discount-type" name="room_discount_type" class="w-100 pms-h-9-5 pms-px-3 pms-text-xs rounded-3 border pms-border-slate-200 bg-white pms-text-slate-800 pms-focus-outline-none pms-focus-border-indigo-500 fw-bold pms-cursor-pointer pms-transition-all" onchange="toggleDiscountLabels()">
               <option value="percentage">Percentage (%)</option>
               <option value="amount">Solid Amount (₹)</option>
             </select>
           </div>
           <div>
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">Discount Value</label>
-            <div class="relative">
-              <input type="number" id="form-room-discount-value" name="room_discount_value" min="0" step="any" class="w-full h-9.5 pl-3 pr-8 text-xs rounded-xl border border-slate-200 bg-white text-slate-800 focus:outline-none focus:border-indigo-500 font-mono font-bold transition-all" placeholder="0.00" value="0">
-              <span id="room-discount-suffix" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-indigo-600 pointer-events-none">%</span>
+            <label class="d-block pms-text-11px fw-bold pms-text-slate-600 mb-1">Discount Value</label>
+            <div class="position-relative">
+              <input type="number" id="form-room-discount-value" name="room_discount_value" min="0" step="any" class="w-100 pms-h-9-5 pms-pl-3 pms-pr-8 pms-text-xs rounded-3 border pms-border-slate-200 bg-white pms-text-slate-800 pms-focus-outline-none pms-focus-border-indigo-500 font-monospace fw-bold pms-transition-all" placeholder="0.00" value="0">
+              <span id="room-discount-suffix" class="position-absolute pms-right-3 pms-top-1-2 pms-neg-translate-y-1-2 pms-text-xs fw-bold pms-text-indigo-600 pe-none">%</span>
             </div>
           </div>
         </div>
       </div>
 
       <!-- Restaurant Food Discount Section -->
-      <div class="p-4 rounded-2xl border border-rose-200/80 bg-rose-50/50 space-y-3">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-black text-rose-900 uppercase tracking-wide flex items-center gap-1.5">
-            <i class="fa-solid fa-utensils text-rose-600"></i> Restaurant Food Discount
+      <div class="p-3 rounded-4 border pms-border-rose-200-80 pms-bg-rose-50-50 pms-space-y-3">
+        <div class="d-flex align-items-center justify-content-between">
+          <span class="pms-text-xs fw-bolder pms-text-rose-900 text-uppercase pms-tracking-wide d-flex align-items-center pms-gap-1-5">
+            <i class="fa-solid fa-utensils pms-text-rose-600"></i> Restaurant Food Discount
           </span>
-          <span class="text-[9.5px] font-bold text-rose-600 bg-rose-100/80 px-2 py-0.5 rounded-full uppercase tracking-wider">Dining POS</span>
+          <span class="pms-text-9-5px fw-bold pms-text-rose-600 pms-bg-rose-100-80 px-2 pms-py-0-5 rounded-pill text-uppercase pms-tracking-wider">Dining POS</span>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="bs-grid pms-grid-cols-1 pms-sm-grid-cols-2 pms-gap-3">
           <div>
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">Food Discount Type</label>
-            <select id="form-food-discount-type" name="food_discount_type" class="w-full h-9.5 px-3 text-xs rounded-xl border border-slate-200 bg-white text-slate-800 focus:outline-none focus:border-rose-500 font-bold cursor-pointer transition-all" onchange="toggleDiscountLabels()">
+            <label class="d-block pms-text-11px fw-bold pms-text-slate-600 mb-1">Food Discount Type</label>
+            <select id="form-food-discount-type" name="food_discount_type" class="w-100 pms-h-9-5 pms-px-3 pms-text-xs rounded-3 border pms-border-slate-200 bg-white pms-text-slate-800 pms-focus-outline-none pms-focus-border-rose-500 fw-bold pms-cursor-pointer pms-transition-all" onchange="toggleDiscountLabels()">
               <option value="percentage">Percentage (%)</option>
               <option value="amount">Solid Amount (₹)</option>
             </select>
           </div>
           <div>
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">Food Discount Value</label>
-            <div class="relative">
-              <input type="number" id="form-food-discount-value" name="food_discount_value" min="0" step="any" class="w-full h-9.5 pl-3 pr-8 text-xs rounded-xl border border-slate-200 bg-white text-slate-800 focus:outline-none focus:border-rose-500 font-mono font-bold transition-all" placeholder="0.00" value="0">
-              <span id="food-discount-suffix" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-rose-600 pointer-events-none">%</span>
+            <label class="d-block pms-text-11px fw-bold pms-text-slate-600 mb-1">Food Discount Value</label>
+            <div class="position-relative">
+              <input type="number" id="form-food-discount-value" name="food_discount_value" min="0" step="any" class="w-100 pms-h-9-5 pms-pl-3 pms-pr-8 pms-text-xs rounded-3 border pms-border-slate-200 bg-white pms-text-slate-800 pms-focus-outline-none pms-focus-border-rose-500 font-monospace fw-bold pms-transition-all" placeholder="0.00" value="0">
+              <span id="food-discount-suffix" class="position-absolute pms-right-3 pms-top-1-2 pms-neg-translate-y-1-2 pms-text-xs fw-bold pms-text-rose-600 pe-none">%</span>
             </div>
           </div>
         </div>
@@ -312,17 +312,17 @@
 
       <!-- Status Selection -->
       <div>
-        <label for="form-status" class="block text-xs font-bold text-slate-700 mb-1.5">Status <span class="text-rose-500">*</span></label>
-        <select id="form-status" name="status" class="w-full h-10 px-3.5 text-xs rounded-xl border border-slate-200 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 font-semibold cursor-pointer transition-all">
+        <label for="form-status" class="d-block pms-text-xs fw-bold pms-text-slate-700 pms-mb-1-5">Status <span class="pms-text-rose-500">*</span></label>
+        <select id="form-status" name="status" class="w-100 pms-h-10 pms-px-3-5 pms-text-xs rounded-3 border pms-border-slate-200 bg-white pms-text-slate-800 pms-focus-outline-none pms-focus-ring-2 pms-focus-ring-indigo-500-20 pms-focus-border-indigo-500 fw-semibold pms-cursor-pointer pms-transition-all">
           <option value="Active">Active</option>
           <option value="Inactive">Inactive</option>
         </select>
       </div>
 
-      <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2.5">
-        <button type="button" onclick="closeCrudModal()" class="h-10 px-4.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition-all cursor-pointer">Cancel</button>
-        <button type="submit" id="submit-btn" class="h-10 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm shadow-indigo-200 transition-all cursor-pointer flex items-center gap-1.5">
-          <i class="fa-solid fa-floppy-disk text-xs"></i>
+      <div class="pms-pt-3 border-top pms-border-slate-100 d-flex align-items-center justify-content-end pms-gap-2-5">
+        <button type="button" onclick="closeCrudModal()" class="pms-h-10 pms-px-4-5 rounded-3 border pms-border-slate-200 bg-white pms-hover-bg-slate-50 pms-text-slate-700 pms-text-xs fw-bold pms-transition-all pms-cursor-pointer">Cancel</button>
+        <button type="submit" id="submit-btn" class="pms-h-10 pms-px-5 rounded-3 pms-bg-indigo-600 pms-hover-bg-indigo-700 text-white pms-text-xs fw-bold shadow-sm pms-shadow-indigo-200 pms-transition-all pms-cursor-pointer d-flex align-items-center pms-gap-1-5">
+          <i class="fa-solid fa-floppy-disk pms-text-xs"></i>
           <span>Save Privilege Card</span>
         </button>
       </div>
@@ -356,7 +356,7 @@
     clearTimeout(searchTimer);
     const resultsContainer = document.getElementById('guest-search-results');
     if (!query || query.trim().length < 2) {
-      resultsContainer.classList.add('hidden');
+      resultsContainer.classList.add('d-none');
       resultsContainer.innerHTML = '';
       return;
     }
@@ -369,26 +369,26 @@
       .then(res => {
         if (res.success && res.data && res.data.length > 0) {
           resultsContainer.innerHTML = res.data.map(g => `
-            <div class="p-2.5 hover:bg-indigo-50 cursor-pointer flex justify-between items-center transition-colors" onclick="selectGuest(${JSON.stringify(g).replace(/"/g, '&quot;')})">
+            <div class="pms-p-2-5 pms-hover-bg-indigo-50 pms-cursor-pointer d-flex justify-content-between align-items-center pms-transition-colors" onclick="selectGuest(${JSON.stringify(g).replace(/"/g, '&quot;')})">
               <div>
-                <div class="text-xs font-bold text-slate-800">${escapeHtml(g.guest_name)}</div>
-                <div class="text-[11px] font-mono text-slate-500">${escapeHtml(g.mobile || 'No mobile')} ${g.city ? '• ' + escapeHtml(g.city) : ''}</div>
+                <div class="pms-text-xs fw-bold pms-text-slate-800">${escapeHtml(g.guest_name)}</div>
+                <div class="pms-text-11px font-monospace pms-text-slate-500">${escapeHtml(g.mobile || 'No mobile')} ${g.city ? '• ' + escapeHtml(g.city) : ''}</div>
               </div>
-              <span class="text-[10px] font-bold text-indigo-600 bg-indigo-100/70 px-2 py-0.5 rounded">Select</span>
+              <span class="pms-text-10px fw-bold pms-text-indigo-600 pms-bg-indigo-100-70 px-2 pms-py-0-5 rounded-1">Select</span>
             </div>
           `).join('');
-          resultsContainer.classList.remove('hidden');
+          resultsContainer.classList.remove('d-none');
         } else {
           resultsContainer.innerHTML = `
-            <div class="p-3 text-xs text-slate-600 font-semibold text-center">
+            <div class="pms-p-3 pms-text-xs pms-text-slate-600 fw-semibold text-center">
               No existing guest matched — enter Guest Name &amp; Phone below to create a new Privilege Member directly.
             </div>
           `;
-          resultsContainer.classList.remove('hidden');
+          resultsContainer.classList.remove('d-none');
         }
       })
       .catch(() => {
-        resultsContainer.classList.add('hidden');
+        resultsContainer.classList.add('d-none');
       });
     }, 250);
   }
@@ -412,18 +412,18 @@
     document.getElementById('selected-guest-name').textContent = g.guest_name || 'Guest';
     document.getElementById('selected-guest-phone').textContent = g.mobile ? ('+91 ' + g.mobile) : 'No Phone Registered';
 
-    document.getElementById('selected-guest-display').classList.remove('hidden');
-    document.getElementById('guest-search-results').classList.add('hidden');
+    document.getElementById('selected-guest-display').classList.remove('d-none');
+    document.getElementById('guest-search-results').classList.add('d-none');
     document.getElementById('guest-search-input').value = '';
-    document.getElementById('guest-quick-select-wrap').classList.add('hidden');
+    document.getElementById('guest-quick-select-wrap').classList.add('d-none');
   }
 
   function clearSelectedGuest() {
     document.getElementById('form-guest-id').value = '';
     document.getElementById('form-guest-name').value = '';
     document.getElementById('form-guest-phone').value = '';
-    document.getElementById('selected-guest-display').classList.add('hidden');
-    document.getElementById('guest-quick-select-wrap').classList.remove('hidden');
+    document.getElementById('selected-guest-display').classList.add('d-none');
+    document.getElementById('guest-quick-select-wrap').classList.remove('d-none');
     document.getElementById('quick-guest-select').value = '';
   }
 
@@ -434,7 +434,7 @@
     clearSelectedGuest();
     generateRandomPrivilegeNumber();
     toggleDiscountLabels();
-    document.getElementById('crud-modal').classList.remove('hidden');
+    document.getElementById('crud-modal').classList.remove('d-none');
   }
 
   function openEditModal(item) {
@@ -456,12 +456,12 @@
     document.getElementById('form-status').value = item.status || 'Active';
 
     toggleDiscountLabels();
-    document.getElementById('crud-modal').classList.remove('hidden');
+    document.getElementById('crud-modal').classList.remove('d-none');
   }
 
   function closeCrudModal() {
-    document.getElementById('crud-modal').classList.add('hidden');
-    document.getElementById('guest-search-results').classList.add('hidden');
+    document.getElementById('crud-modal').classList.add('d-none');
+    document.getElementById('guest-search-results').classList.add('d-none');
   }
 
   function handleFormSubmit(e) {
@@ -507,7 +507,7 @@
     };
 
     submitBtn.disabled = true;
-    submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Saving...';
+    submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i> Saving...';
 
     const url = isEdit 
       ? `{{ url('admin/utilities/front-office/privilege') }}/${id}`
@@ -659,10 +659,10 @@
     if (!data || data.length === 0) {
       tbody.innerHTML = `
         <tr>
-          <td colspan="9" class="px-4 py-12 text-center text-slate-400">
-            <div class="flex flex-col items-center justify-center gap-2">
-              <i class="fa-solid fa-id-card-clip text-3xl text-slate-300"></i>
-              <p class="text-xs font-semibold">No privilege members found.</p>
+          <td colspan="9" class="px-3 py-5 text-center pms-text-slate-400">
+            <div class="d-flex flex-column align-items-center justify-content-center gap-2">
+              <i class="fa-solid fa-id-card-clip pms-text-3xl pms-text-slate-300"></i>
+              <p class="pms-text-xs fw-semibold">No privilege members found.</p>
             </div>
           </td>
         </tr>
@@ -680,49 +680,49 @@
         : `${Number(item.food_discount_value)}%`;
 
       return `
-        <tr class="hover:bg-slate-50/70 transition-colors" data-id="${item.id}">
-          <td class="px-4 py-3 text-center">
-            <input type="checkbox" class="row-select-check cursor-pointer w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300" value="${item.id}" ${selectedRowIds.has(String(item.id)) ? 'checked' : ''} onchange="handleRowSelect(this, '${item.id}')">
+        <tr class="pms-hover-bg-slate-50-70 pms-transition-colors" data-id="${item.id}">
+          <td class="px-3 pms-py-3 text-center">
+            <input type="checkbox" class="row-select-check pms-cursor-pointer pms-w-4 pms-h-4 rounded-1 pms-text-indigo-600 pms-focus-ring-indigo-500 pms-border-slate-300" value="${item.id}" ${selectedRowIds.has(String(item.id)) ? 'checked' : ''} onchange="handleRowSelect(this, '${item.id}')">
           </td>
-          <td class="px-3 py-3 font-mono font-bold text-slate-400 text-[11px]">${idx + 1}</td>
-          <td class="px-4 py-3 font-mono font-black text-indigo-700">
-            <div class="flex items-center gap-2">
-              <span class="w-6 h-6 rounded-md bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
-                <i class="fa-solid fa-id-card-clip text-xs"></i>
+          <td class="pms-px-3 pms-py-3 font-monospace fw-bold pms-text-slate-400 pms-text-11px">${idx + 1}</td>
+          <td class="px-3 pms-py-3 font-monospace fw-bolder pms-text-indigo-700">
+            <div class="d-flex align-items-center gap-2">
+              <span class="pms-w-6 pms-h-6 rounded-1 pms-bg-indigo-50 pms-text-indigo-600 d-flex align-items-center justify-content-center flex-shrink-0">
+                <i class="fa-solid fa-id-card-clip pms-text-xs"></i>
               </span>
               <span>${escapeHtml(item.privilege_number)}</span>
             </div>
           </td>
-          <td class="px-4 py-3 font-bold text-slate-800">
+          <td class="px-3 pms-py-3 fw-bold pms-text-slate-800">
             ${escapeHtml(item.guest_name)}
-            ${item.guest_id ? '<span class="ml-1 text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">Verified</span>' : ''}
+            ${item.guest_id ? '<span class="ms-1 pms-text-9px fw-bold pms-px-1-5 pms-py-0-5 rounded-1 pms-bg-emerald-50 pms-text-emerald-700 border pms-border-emerald-200">Verified</span>' : ''}
           </td>
-          <td class="px-4 py-3 font-mono text-slate-600">
+          <td class="px-3 pms-py-3 font-monospace pms-text-slate-600">
             ${escapeHtml(item.guest_phone || 'N/A')}
           </td>
-          <td class="px-4 py-3 font-semibold text-slate-800">
-            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80">
-              <i class="fa-solid fa-tag text-[9px]"></i> ${roomDiscountFmt}
+          <td class="px-3 pms-py-3 fw-semibold pms-text-slate-800">
+            <span class="d-inline-flex align-items-center gap-1 px-2 pms-py-0-5 rounded-pill pms-text-11px fw-bold pms-bg-indigo-50 pms-text-indigo-700 border pms-border-indigo-200-80">
+              <i class="fa-solid fa-tag pms-text-9px"></i> ${roomDiscountFmt}
             </span>
           </td>
-          <td class="px-4 py-3 font-semibold text-slate-800">
-            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200/80">
-              <i class="fa-solid fa-utensils text-[9px]"></i> ${foodDiscountFmt}
+          <td class="px-3 pms-py-3 fw-semibold pms-text-slate-800">
+            <span class="d-inline-flex align-items-center gap-1 px-2 pms-py-0-5 rounded-pill pms-text-11px fw-bold pms-bg-rose-50 pms-text-rose-700 border pms-border-rose-200-80">
+              <i class="fa-solid fa-utensils pms-text-9px"></i> ${foodDiscountFmt}
             </span>
           </td>
-          <td class="px-4 py-3">
+          <td class="px-3 pms-py-3">
             ${item.status === 'Active'
-              ? '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80">Active</span>'
-              : '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200">Inactive</span>'
+              ? '<span class="d-inline-flex align-items-center px-2 pms-py-0-5 rounded-pill pms-text-11px fw-bold pms-bg-emerald-50 pms-text-emerald-700 border pms-border-emerald-200-80">Active</span>'
+              : '<span class="d-inline-flex align-items-center px-2 pms-py-0-5 rounded-pill pms-text-11px fw-bold pms-bg-slate-100 pms-text-slate-600 border pms-border-slate-200">Inactive</span>'
             }
           </td>
-          <td class="px-4 py-3 text-right whitespace-nowrap">
-            <div class="flex items-center justify-end gap-1.5">
-              <button type="button" class="w-8 h-8 rounded-lg bg-slate-50 hover:bg-indigo-50 text-slate-600 hover:text-indigo-600 flex items-center justify-center transition-colors cursor-pointer" title="Edit" onclick='openEditModal(${JSON.stringify(item)})'>
-                <i class="fa-solid fa-pen-to-square text-xs"></i>
+          <td class="px-3 pms-py-3 text-end text-nowrap">
+            <div class="d-flex align-items-center justify-content-end pms-gap-1-5">
+              <button type="button" class="pms-w-8 pms-h-8 rounded-2 pms-bg-slate-50 pms-hover-bg-indigo-50 pms-text-slate-600 pms-hover-text-indigo-600 d-flex align-items-center justify-content-center pms-transition-colors pms-cursor-pointer" title="Edit" onclick='openEditModal(${JSON.stringify(item)})'>
+                <i class="fa-solid fa-pen-to-square pms-text-xs"></i>
               </button>
-              <button type="button" class="w-8 h-8 rounded-lg bg-slate-50 hover:bg-rose-50 text-slate-600 hover:text-rose-600 flex items-center justify-center transition-colors cursor-pointer" title="Delete" onclick="deleteItem('${item.id}')">
-                <i class="fa-solid fa-trash-can text-xs"></i>
+              <button type="button" class="pms-w-8 pms-h-8 rounded-2 pms-bg-slate-50 pms-hover-bg-rose-50 pms-text-slate-600 pms-hover-text-rose-600 d-flex align-items-center justify-content-center pms-transition-colors pms-cursor-pointer" title="Delete" onclick="deleteItem('${item.id}')">
+                <i class="fa-solid fa-trash-can pms-text-xs"></i>
               </button>
             </div>
           </td>
@@ -759,11 +759,11 @@
     if (btn && countSpan) {
       countSpan.textContent = selectedRowIds.size;
       if (selectedRowIds.size > 0) {
-        btn.classList.remove('hidden');
-        btn.classList.add('inline-flex');
+        btn.classList.remove('d-none');
+        btn.classList.add('d-inline-flex');
       } else {
-        btn.classList.add('hidden');
-        btn.classList.remove('inline-flex');
+        btn.classList.add('d-none');
+        btn.classList.remove('d-inline-flex');
       }
     }
   }

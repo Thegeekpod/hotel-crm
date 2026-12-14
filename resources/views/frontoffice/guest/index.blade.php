@@ -111,34 +111,34 @@
   })->values();
 @endphp
 
-<main class="flex-1 w-full p-3 sm:p-4 lg:p-5 flex flex-col gap-4 pms-main-viewport">
-  <div class="w-full flex flex-col gap-4 pms-page-container">
+<main class="pms-flex-1 w-100 pms-p-3 pms-sm-p-4 pms-lg-p-5 d-flex flex-column gap-3 pms-main-viewport">
+  <div class="w-100 d-flex flex-column gap-3 pms-page-container">
     
     <!-- Clean Header Card -->
     <div class="guest-header-card">
-      <div class="flex justify-between items-center flex-wrap gap-3">
+      <div class="d-flex justify-content-between align-items-center flex-wrap pms-gap-3">
         <div>
-          <h2 class="m-0 text-lg font-extrabold text-slate-800 flex items-center gap-2.5 flex-wrap">
-            <i class="fa-solid {{ $tab === 'company' ? 'fa-building' : 'fa-address-card' }} text-indigo-600"></i> 
+          <h2 class="m-0 pms-text-lg fw-bold pms-text-slate-800 d-flex align-items-center pms-gap-2-5 flex-wrap">
+            <i class="fa-solid {{ $tab === 'company' ? 'fa-building' : 'fa-address-card' }} pms-text-indigo-600"></i> 
             {{ $tab === 'company' ? 'Company Guests Directory' : 'Guest Master & CRM Directory' }}
-            <span class="text-[11px] font-bold bg-indigo-100 text-indigo-700 border border-indigo-200 px-2.5 py-0.5 rounded-full">
+            <span class="pms-text-11px fw-bold pms-bg-indigo-100 pms-text-indigo-700 border pms-border-indigo-200 pms-px-2-5 pms-py-0-5 rounded-pill">
               {{ $activePaginator->total() }} Records
             </span>
             @if(!empty($fromDate) && !empty($toDate) && $fromDate === $toDate)
-              <span class="text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+              <span class="pms-text-11px fw-bold pms-bg-emerald-50 pms-text-emerald-700 border pms-border-emerald-200 pms-px-2-5 pms-py-0-5 rounded-pill">
                 <i class="fa-regular fa-calendar-check"></i> {{ $fromDate === $today ? "Today's Check-ins (" . \Carbon\Carbon::parse($fromDate)->format('d M Y') . ")" : "Check-in: " . \Carbon\Carbon::parse($fromDate)->format('d M Y') }}
               </span>
             @elseif(!empty($fromDate) || !empty($toDate))
-              <span class="text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+              <span class="pms-text-11px fw-bold pms-bg-emerald-50 pms-text-emerald-700 border pms-border-emerald-200 pms-px-2-5 pms-py-0-5 rounded-pill">
                 <i class="fa-regular fa-calendar-check"></i> Check-in: {{ !empty($fromDate) ? \Carbon\Carbon::parse($fromDate)->format('d M Y') : 'Start' }} &rarr; {{ !empty($toDate) ? \Carbon\Carbon::parse($toDate)->format('d M Y') : 'End' }}
               </span>
             @else
-              <span class="text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200 px-2.5 py-0.5 rounded-full">
+              <span class="pms-text-11px fw-bold pms-bg-slate-100 pms-text-slate-600 border pms-border-slate-200 pms-px-2-5 pms-py-0-5 rounded-pill">
                 <i class="fa-regular fa-calendar"></i> {{ $tab === 'company' ? 'All Company Bookings' : 'All Check-in Dates' }}
               </span>
             @endif
           </h2>
-          <div class="text-xs text-slate-500 mt-0.5">
+          <div class="pms-text-xs pms-text-slate-500 pms-mt-0-5">
             @if($tab === 'company')
               Guests &amp; bookings where a Company / Corporate profile is selected.
             @elseif(!empty($fromDate) && !empty($toDate) && $fromDate === $toDate)
@@ -150,13 +150,13 @@
             @endif
           </div>
         </div>
-        <div class="flex gap-2 items-center">
+        <div class="d-flex gap-2 align-items-center">
           <a id="guest-export-excel-btn"
              href="{{ route('frontoffice.guest', array_merge(request()->except('page'), ['export' => 'excel'])) }}"
-             class="border border-emerald-200 bg-emerald-50 text-emerald-700 no-underline px-3.5 py-1.5 rounded-full text-xs font-bold inline-flex items-center gap-1.5 hover:bg-emerald-100 transition">
-            <i class="fa-solid fa-file-excel text-emerald-600"></i> Export Excel
+             class="border pms-border-emerald-200 pms-bg-emerald-50 pms-text-emerald-700 text-decoration-none pms-px-3-5 pms-py-1-5 rounded-pill pms-text-xs fw-bold d-inline-flex align-items-center pms-gap-1-5 pms-hover-bg-emerald-100 pms-transition">
+            <i class="fa-solid fa-file-excel pms-text-emerald-600"></i> Export Excel
           </a>
-          <a href="{{ route('frontoffice.dashboard') }}" class="btn-ui-secondary border border-slate-300 bg-white text-slate-700 no-underline px-3.5 py-1.5 rounded-full text-xs font-bold inline-flex items-center gap-1.5 hover:bg-slate-50 transition">
+          <a href="{{ route('frontoffice.dashboard') }}" class="btn-ui-secondary border pms-border-slate-300 bg-white pms-text-slate-700 text-decoration-none pms-px-3-5 pms-py-1-5 rounded-pill pms-text-xs fw-bold d-inline-flex align-items-center pms-gap-1-5 pms-hover-bg-slate-50 pms-transition">
             <i class="fa-solid fa-table-cells"></i> Room Rack
           </a>
         </div>
@@ -164,17 +164,17 @@
     </div>
 
     <!-- Directory View Tabs: All Guests | Company Guests -->
-    <div class="flex items-center gap-2 flex-wrap">
+    <div class="d-flex align-items-center gap-2 flex-wrap">
       <a href="{{ route('frontoffice.guest') }}"
-         class="no-underline px-4 py-2 rounded-xl text-xs font-extrabold inline-flex items-center gap-2 border transition-all {{ $tab !== 'company' ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900' }}">
+         class="text-decoration-none px-3 py-2 rounded-3 pms-text-xs fw-bold d-inline-flex align-items-center gap-2 border pms-transition-all {{ $tab !== 'company' ? 'pms-bg-indigo-600 text-white pms-border-indigo-600 shadow-sm' : 'bg-white pms-text-slate-600 pms-border-slate-200 pms-hover-bg-slate-50 pms-hover-text-slate-900' }}">
         <i class="fa-solid fa-users"></i>
         <span>All Guests</span>
       </a>
       <a href="{{ route('frontoffice.guest', ['tab' => 'company']) }}"
-         class="no-underline px-4 py-2 rounded-xl text-xs font-extrabold inline-flex items-center gap-2 border transition-all {{ $tab === 'company' ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900' }}">
+         class="text-decoration-none px-3 py-2 rounded-3 pms-text-xs fw-bold d-inline-flex align-items-center gap-2 border pms-transition-all {{ $tab === 'company' ? 'pms-bg-indigo-600 text-white pms-border-indigo-600 shadow-sm' : 'bg-white pms-text-slate-600 pms-border-slate-200 pms-hover-bg-slate-50 pms-hover-text-slate-900' }}">
         <i class="fa-solid fa-building"></i>
         <span>Company Guests</span>
-        <span class="px-2 py-0.5 rounded-full text-[10px] font-black {{ $tab === 'company' ? 'bg-white/20 text-white' : 'bg-indigo-50 text-indigo-700 border border-indigo-200' }}">
+        <span class="px-2 pms-py-0-5 rounded-pill pms-text-10px fw-bolder {{ $tab === 'company' ? 'pms-bg-white-20 text-white' : 'pms-bg-indigo-50 pms-text-indigo-700 border pms-border-indigo-200' }}">
           {{ $companyGuestsCount ?? 0 }}
         </span>
       </a>
@@ -183,8 +183,8 @@
     <!-- Backend Filter Form & Toolbar -->
     <form method="GET" action="{{ route('frontoffice.guest') }}" id="guest-filter-form" class="guest-toolbar">
       <input type="hidden" name="tab" value="{{ $tab }}">
-      <div class="flex justify-between items-center flex-wrap gap-3 w-full">
-        <div class="flex gap-3 items-center flex-1 flex-wrap">
+      <div class="d-flex justify-content-between align-items-center flex-wrap pms-gap-3 w-100">
+        <div class="d-flex pms-gap-3 align-items-center pms-flex-1 flex-wrap">
           <!-- Search Box -->
           <div class="search-box-wrap">
             <i class="fa-solid fa-magnifying-glass search-icon"></i>
@@ -197,16 +197,16 @@
             @if(request()->filled('search'))
               <a href="{{ route('frontoffice.guest', request()->except('search', 'page')) }}" 
                  title="Clear search" 
-                 class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 no-underline text-xs hover:text-slate-600">
+                 class="position-absolute pms-right-3 pms-top-1-2 pms-neg-translate-y-1-2 pms-text-slate-400 text-decoration-none pms-text-xs pms-hover-text-slate-600">
                  <i class="fa-solid fa-xmark"></i>
               </a>
             @endif
           </div>
 
           <!-- Check-in From & To Date Filter -->
-          <div class="inline-flex items-center gap-1.5">
-            <label for="crm-from-date" class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider whitespace-nowrap">
-              <i class="fa-regular fa-calendar-days text-indigo-600"></i> Check-in From:
+          <div class="d-inline-flex align-items-center pms-gap-1-5">
+            <label for="crm-from-date" class="pms-text-11px fw-bold pms-text-slate-500 text-uppercase pms-tracking-wider text-nowrap">
+              <i class="fa-regular fa-calendar-days pms-text-indigo-600"></i> Check-in From:
             </label>
             <input type="date" 
                    name="from_date" 
@@ -216,7 +216,7 @@
                    onchange="this.form.submit()" 
                    title="Filter by Check-in Date From">
 
-            <label for="crm-to-date" class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider whitespace-nowrap">
+            <label for="crm-to-date" class="pms-text-11px fw-bold pms-text-slate-500 text-uppercase pms-tracking-wider text-nowrap">
               To:
             </label>
             <input type="date" 
@@ -229,9 +229,9 @@
           </div>
 
           <!-- Status Filter Dropdown -->
-          <div class="inline-flex items-center gap-1.5">
-            <label for="crm-status-filter" class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider whitespace-nowrap">
-              <i class="fa-solid fa-filter text-indigo-600"></i> Status:
+          <div class="d-inline-flex align-items-center pms-gap-1-5">
+            <label for="crm-status-filter" class="pms-text-11px fw-bold pms-text-slate-500 text-uppercase pms-tracking-wider text-nowrap">
+              <i class="fa-solid fa-filter pms-text-indigo-600"></i> Status:
             </label>
             <select name="status" id="crm-status-filter" class="pms-filter-select" onchange="this.form.submit()">
               <option value="all" {{ request('status') === 'all' || !request()->filled('status') ? 'selected' : '' }}>All Statuses</option>
@@ -247,9 +247,9 @@
 
           @if($tab === 'company')
             <!-- Company Filter Dropdown -->
-            <div class="inline-flex items-center gap-1.5">
-              <label for="crm-company-filter" class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider whitespace-nowrap">
-                <i class="fa-solid fa-building text-indigo-600"></i> Company:
+            <div class="d-inline-flex align-items-center pms-gap-1-5">
+              <label for="crm-company-filter" class="pms-text-11px fw-bold pms-text-slate-500 text-uppercase pms-tracking-wider text-nowrap">
+                <i class="fa-solid fa-building pms-text-indigo-600"></i> Company:
               </label>
               <select name="company_id" id="crm-company-filter" class="pms-filter-select" onchange="this.form.submit()">
                 <option value="all" {{ request('company_id') === 'all' || !request()->filled('company_id') ? 'selected' : '' }}>All Companies</option>
@@ -261,9 +261,9 @@
             </div>
           @else
             <!-- Registration Type Filter -->
-            <div class="inline-flex items-center gap-1.5">
-              <label for="crm-regtype-filter" class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider whitespace-nowrap">
-                <i class="fa-solid fa-id-badge text-indigo-600"></i> Reg Type:
+            <div class="d-inline-flex align-items-center pms-gap-1-5">
+              <label for="crm-regtype-filter" class="pms-text-11px fw-bold pms-text-slate-500 text-uppercase pms-tracking-wider text-nowrap">
+                <i class="fa-solid fa-id-badge pms-text-indigo-600"></i> Reg Type:
               </label>
               <select name="registration_type" id="crm-regtype-filter" class="pms-filter-select" onchange="this.form.submit()">
                 <option value="all" {{ request('registration_type') === 'all' || !request()->filled('registration_type') ? 'selected' : '' }}>All Reg Types</option>
@@ -277,7 +277,7 @@
           <!-- All Dates Link (if date filter active) -->
           @if(!empty($fromDate) || !empty($toDate))
             <a href="{{ route('frontoffice.guest', array_merge(request()->except(['from_date', 'to_date', 'page']), ['all_dates' => 1])) }}" 
-               class="btn-ui-secondary px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-[11px] font-bold text-slate-600 inline-flex items-center gap-1.5 no-underline hover:bg-slate-50"
+               class="btn-ui-secondary pms-px-3 pms-py-1-5 rounded-2 border pms-border-slate-300 bg-white pms-text-11px fw-bold pms-text-slate-600 d-inline-flex align-items-center pms-gap-1-5 text-decoration-none pms-hover-bg-slate-50"
                title="View all records without date restrictions">
               <i class="fa-regular fa-calendar"></i> All Dates
             </a>
@@ -285,14 +285,14 @@
 
           <!-- Reset Button -->
           <a href="{{ route('frontoffice.guest', $tab === 'company' ? ['tab' => 'company'] : []) }}" 
-             class="btn-ui-secondary px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-[11px] font-bold text-slate-600 inline-flex items-center gap-1.5 no-underline hover:bg-slate-50"
+             class="btn-ui-secondary pms-px-3 pms-py-1-5 rounded-2 border pms-border-slate-300 bg-white pms-text-11px fw-bold pms-text-slate-600 d-inline-flex align-items-center pms-gap-1-5 text-decoration-none pms-hover-bg-slate-50"
              title="{{ $tab === 'company' ? 'Reset company guest filters' : 'Reset filters to today check-ins' }}">
             <i class="fa-solid fa-rotate-left"></i> {{ $tab === 'company' ? 'Reset' : 'Today / Reset' }}
           </a>
         </div>
 
         <!-- Page Size Selector -->
-        <div class="flex gap-3 items-center">
+        <div class="d-flex pms-gap-3 align-items-center">
           <div class="pms-per-page-wrap">
             <span>Show</span>
             <select name="per_page" class="pms-per-page-select" id="crm-per-page-select" onchange="this.form.submit()">
@@ -309,21 +309,21 @@
 
     <!-- Main Guests CRM Table with SL Indexing -->
     <div class="pms-page-content">
-      <div class="pms-table-box rounded-xl shadow-xs bg-white overflow-x-auto">
+      <div class="pms-table-box rounded-3 shadow-sm bg-white overflow-x-auto">
         @if($tab === 'company')
         <table class="pms-table" id="company-guests-table">
           <thead>
             <tr>
-              <th class="w-11 text-center whitespace-nowrap">SL</th>
-              <th class="min-w-[190px] text-left whitespace-nowrap">Company</th>
-              <th class="min-w-[170px] whitespace-nowrap">Guest &amp; Booking</th>
-              <th class="min-w-[125px] whitespace-nowrap">Phone</th>
-              <th class="min-w-[130px] whitespace-nowrap">Room &amp; Floor</th>
-              <th class="min-w-[135px] whitespace-nowrap">Check-in</th>
-              <th class="min-w-[135px] whitespace-nowrap">Check-out</th>
-              <th class="min-w-[135px] text-right whitespace-nowrap">Bill / Balance</th>
-              <th class="min-w-[110px] text-center whitespace-nowrap">Status</th>
-              <th class="min-w-[140px] text-center whitespace-nowrap">Action</th>
+              <th class="pms-w-11 text-center text-nowrap">SL</th>
+              <th class="pms-min-w-190px text-start text-nowrap">Company</th>
+              <th class="pms-min-w-170px text-nowrap">Guest &amp; Booking</th>
+              <th class="pms-min-w-125px text-nowrap">Phone</th>
+              <th class="pms-min-w-130px text-nowrap">Room &amp; Floor</th>
+              <th class="pms-min-w-135px text-nowrap">Check-in</th>
+              <th class="pms-min-w-135px text-nowrap">Check-out</th>
+              <th class="pms-min-w-135px text-end text-nowrap">Bill / Balance</th>
+              <th class="pms-min-w-110px text-center text-nowrap">Status</th>
+              <th class="pms-min-w-140px text-center text-nowrap">Action</th>
             </tr>
           </thead>
           <tbody>
@@ -374,99 +374,99 @@
                 $guestDisplayName = trim(($g?->title?->name ? $g->title->name . ' ' : '') . ($g?->guest_name ?? 'Guest'));
               @endphp
               <tr class="guest-row">
-                <td class="text-center font-mono font-extrabold text-slate-500 text-xs whitespace-nowrap">{{ $sl }}</td>
-                <td class="text-left">
-                  <div class="font-extrabold text-indigo-800 text-xs inline-flex items-center gap-1.5">
-                    <i class="fa-solid fa-building text-[10px] text-indigo-600 shrink-0"></i>
+                <td class="text-center font-monospace fw-bold pms-text-slate-500 pms-text-xs text-nowrap">{{ $sl }}</td>
+                <td class="text-start">
+                  <div class="fw-bold pms-text-indigo-800 pms-text-xs d-inline-flex align-items-center pms-gap-1-5">
+                    <i class="fa-solid fa-building pms-text-10px pms-text-indigo-600 flex-shrink-0"></i>
                     <span>{{ $compName }}</span>
                   </div>
                   @if(!empty($compGstin))
-                    <div class="text-[10px] font-mono text-slate-500 mt-0.5">GSTIN: {{ $compGstin }}</div>
+                    <div class="pms-text-10px font-monospace pms-text-slate-500 pms-mt-0-5">GSTIN: {{ $compGstin }}</div>
                   @endif
                 </td>
-                <td class="whitespace-nowrap">
-                  <div class="font-extrabold text-slate-900 text-xs">{{ $guestDisplayName }}</div>
-                  <div class="text-[10px] text-slate-500 mt-0.5 flex items-center gap-1.5 font-mono">
-                    <span class="text-indigo-600 font-bold">{{ $b->reserve_id ?: ('RES-' . $b->id) }}</span>
+                <td class="text-nowrap">
+                  <div class="fw-bold pms-text-slate-900 pms-text-xs">{{ $guestDisplayName }}</div>
+                  <div class="pms-text-10px pms-text-slate-500 pms-mt-0-5 d-flex align-items-center pms-gap-1-5 font-monospace">
+                    <span class="pms-text-indigo-600 fw-bold">{{ $b->reserve_id ?: ('RES-' . $b->id) }}</span>
                     @if($b->settle_number || $b->folio_number)
-                      <span class="text-slate-300">•</span>
+                      <span class="pms-text-slate-300">•</span>
                       <span>{{ $b->settle_number ?: $b->folio_number }}</span>
                     @endif
                   </div>
                 </td>
-                <td class="whitespace-nowrap">
-                  <div class="font-mono font-bold text-xs text-slate-800 inline-flex items-center gap-1">
-                    <i class="fa-solid fa-phone text-[10px] text-emerald-500"></i>
+                <td class="text-nowrap">
+                  <div class="font-monospace fw-bold pms-text-xs pms-text-slate-800 d-inline-flex align-items-center gap-1">
+                    <i class="fa-solid fa-phone pms-text-10px pms-text-emerald-500"></i>
                     <span>{{ $g?->mobile ?: 'N/A' }}</span>
                   </div>
                 </td>
-                <td class="whitespace-nowrap">
+                <td class="text-nowrap">
                   @if($rRoomDisplay)
-                    <span class="bg-indigo-50 text-indigo-700 border border-indigo-200 px-2 py-0.5 rounded-md font-extrabold text-xs font-mono">
-                      <i class="fa-solid fa-door-open text-[10px] mr-1"></i>{{ $rRoomDisplay }}
+                    <span class="pms-bg-indigo-50 pms-text-indigo-700 border pms-border-indigo-200 px-2 pms-py-0-5 rounded-1 fw-bold pms-text-xs font-monospace">
+                      <i class="fa-solid fa-door-open pms-text-10px me-1"></i>{{ $rRoomDisplay }}
                     </span>
-                    <div class="text-[10px] text-slate-500 font-bold mt-1">
+                    <div class="pms-text-10px pms-text-slate-500 fw-bold mt-1">
                       {{ $floorDisplay ? 'Floor ' . $floorDisplay : 'Floor 1' }}
                       @if($b->room?->categoryRelation?->name || $b->room?->category)
                         • {{ $b->room?->categoryRelation?->name ?? $b->room?->category }}
                       @endif
                     </div>
                   @else
-                    <span class="text-xs text-slate-400 italic"><i class="fa-solid fa-hourglass-half text-[10px]"></i> Unassigned</span>
+                    <span class="pms-text-xs pms-text-slate-400 fst-italic"><i class="fa-solid fa-hourglass-half pms-text-10px"></i> Unassigned</span>
                   @endif
                 </td>
-                <td class="whitespace-nowrap">
-                  <div class="font-bold text-slate-800 text-xs inline-flex items-center gap-1">
-                    <i class="fa-regular fa-calendar-check text-indigo-600 text-[11px]"></i>
+                <td class="text-nowrap">
+                  <div class="fw-bold pms-text-slate-800 pms-text-xs d-inline-flex align-items-center gap-1">
+                    <i class="fa-regular fa-calendar-check pms-text-indigo-600 pms-text-11px"></i>
                     <span>{{ $b->reserve_date ? \Carbon\Carbon::parse($b->reserve_date)->format('d M Y') : 'N/A' }}</span>
                   </div>
                   @if($b->reserve_time)
-                    <div class="text-[10px] text-slate-500 font-mono mt-0.5"><i class="fa-regular fa-clock text-[9px] text-slate-400"></i> {{ date('h:i A', strtotime($b->reserve_time)) }}</div>
+                    <div class="pms-text-10px pms-text-slate-500 font-monospace pms-mt-0-5"><i class="fa-regular fa-clock pms-text-9px pms-text-slate-400"></i> {{ date('h:i A', strtotime($b->reserve_time)) }}</div>
                   @endif
                 </td>
-                <td class="whitespace-nowrap">
-                  <div class="font-bold text-slate-800 text-xs inline-flex items-center gap-1">
-                    <i class="fa-regular fa-calendar-xmark text-rose-600 text-[11px]"></i>
+                <td class="text-nowrap">
+                  <div class="fw-bold pms-text-slate-800 pms-text-xs d-inline-flex align-items-center gap-1">
+                    <i class="fa-regular fa-calendar-xmark pms-text-rose-600 pms-text-11px"></i>
                     <span>{{ $b->checkout_date ? \Carbon\Carbon::parse($b->checkout_date)->format('d M Y') : 'N/A' }}</span>
                   </div>
                   @if($b->checkout_time)
-                    <div class="text-[10px] text-slate-500 font-mono mt-0.5"><i class="fa-regular fa-clock text-[9px] text-slate-400"></i> {{ date('h:i A', strtotime($b->checkout_time)) }}</div>
+                    <div class="pms-text-10px pms-text-slate-500 font-monospace pms-mt-0-5"><i class="fa-regular fa-clock pms-text-9px pms-text-slate-400"></i> {{ date('h:i A', strtotime($b->checkout_time)) }}</div>
                   @endif
                 </td>
-                <td class="text-right whitespace-nowrap">
-                  <div class="font-mono font-extrabold text-xs text-slate-900">₹ {{ number_format($payableVal, 0) }}</div>
+                <td class="text-end text-nowrap">
+                  <div class="font-monospace fw-bold pms-text-xs pms-text-slate-900">₹ {{ number_format($payableVal, 0) }}</div>
                   @if($balanceVal > 0)
-                    <div class="text-[10px] font-mono font-bold text-rose-600 mt-0.5">Due: ₹ {{ number_format($balanceVal, 0) }}</div>
+                    <div class="pms-text-10px font-monospace fw-bold pms-text-rose-600 pms-mt-0-5">Due: ₹ {{ number_format($balanceVal, 0) }}</div>
                   @else
-                    <div class="text-[10px] font-mono font-bold text-emerald-600 mt-0.5">Paid: ₹ {{ number_format($paidVal, 0) }}</div>
+                    <div class="pms-text-10px font-monospace fw-bold pms-text-emerald-600 pms-mt-0-5">Paid: ₹ {{ number_format($paidVal, 0) }}</div>
                   @endif
                 </td>
-                <td class="text-center whitespace-nowrap">
+                <td class="text-center text-nowrap">
                   <span class="status-badge {{ $statusClass }}">
                     @if(in_array($b->status, ['Settlement Done', 'Checked Out']))
-                      <i class="fa-solid fa-lock text-[8px]"></i>
+                      <i class="fa-solid fa-lock pms-text-8px"></i>
                     @else
-                      <i class="fa-solid fa-circle text-[6px]"></i>
+                      <i class="fa-solid fa-circle pms-text-6px"></i>
                     @endif
                     <span class="status-text">{{ $b->status ?? 'Confirmed' }}</span>
                   </span>
                 </td>
-                <td class="text-center whitespace-nowrap">
+                <td class="text-center text-nowrap">
                   <div class="action-flex-wrap">
                     @if($g)
                       <a href="{{ route('frontoffice.guest.edit', $g->id) }}"
-                         class="btn-action-edit inline-flex items-center justify-center no-underline"
+                         class="btn-action-edit d-inline-flex align-items-center justify-content-center text-decoration-none"
                          title="Edit Guest Details">
                         <i class="fa-solid fa-pen-to-square"></i>
                       </a>
                       <a href="{{ route('frontoffice.guest.view', $g->id) }}"
-                         class="btn-action-view inline-flex items-center justify-center no-underline"
+                         class="btn-action-view d-inline-flex align-items-center justify-content-center text-decoration-none"
                          title="View Complete Guest Dossier">
                         <i class="fa-solid fa-eye"></i>
                       </a>
                     @endif
                     <a href="{{ route('frontoffice.folio.view', $folioBid) }}"
-                       class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 no-underline text-xs"
+                       class="d-inline-flex align-items-center justify-content-center pms-w-7 pms-h-7 rounded-2 pms-bg-emerald-50 pms-text-emerald-700 border pms-border-emerald-200 pms-hover-bg-emerald-100 text-decoration-none pms-text-xs"
                        title="View Booking Folio">
                       <i class="fa-solid fa-file-invoice"></i>
                     </a>
@@ -475,10 +475,10 @@
               </tr>
             @empty
               <tr>
-                <td colspan="10" class="text-center text-slate-400 py-9 px-5">
-                  <div class="text-2xl text-slate-300 mb-2"><i class="fa-solid fa-building"></i></div>
-                  <div class="text-xs font-bold text-slate-500">No company guests found.</div>
-                  <div class="text-[11px] text-slate-400 mt-1">Try modifying your search query or filter options.</div>
+                <td colspan="10" class="text-center pms-text-slate-400 pms-py-9 pms-px-5">
+                  <div class="pms-text-2xl pms-text-slate-300 mb-2"><i class="fa-solid fa-building"></i></div>
+                  <div class="pms-text-xs fw-bold pms-text-slate-500">No company guests found.</div>
+                  <div class="pms-text-11px pms-text-slate-400 mt-1">Try modifying your search query or filter options.</div>
                 </td>
               </tr>
             @endforelse
@@ -488,16 +488,16 @@
         <table class="pms-table" id="guest-crm-table">
           <thead>
             <tr>
-              <th class="w-11 text-center whitespace-nowrap">SL</th>
-              <th class="min-w-[130px] text-left whitespace-nowrap">Registration Type</th>
-              <th class="min-w-[160px] whitespace-nowrap">Name</th>
-              <th class="min-w-[130px] whitespace-nowrap">Phone</th>
-              <th class="min-w-[130px] whitespace-nowrap">Room &amp; Floor</th>
-              <th class="min-w-[120px] text-center whitespace-nowrap">PAX Details</th>
-              <th class="min-w-[140px] whitespace-nowrap">Check-in</th>
-              <th class="min-w-[140px] whitespace-nowrap">Check-out</th>
-              <th class="min-w-[110px] text-center whitespace-nowrap">Status</th>
-              <th class="min-w-[160px] text-center whitespace-nowrap">Action</th>
+              <th class="pms-w-11 text-center text-nowrap">SL</th>
+              <th class="pms-min-w-130px text-start text-nowrap">Registration Type</th>
+              <th class="pms-min-w-160px text-nowrap">Name</th>
+              <th class="pms-min-w-130px text-nowrap">Phone</th>
+              <th class="pms-min-w-130px text-nowrap">Room &amp; Floor</th>
+              <th class="pms-min-w-120px text-center text-nowrap">PAX Details</th>
+              <th class="pms-min-w-140px text-nowrap">Check-in</th>
+              <th class="pms-min-w-140px text-nowrap">Check-out</th>
+              <th class="pms-min-w-110px text-center text-nowrap">Status</th>
+              <th class="pms-min-w-160px text-center text-nowrap">Action</th>
             </tr>
           </thead>
           <tbody id="guest-crm-tbody">
@@ -530,12 +530,12 @@
               @endphp
               <tr class="guest-row" id="row-guest-{{ $item->id }}">
                 <!-- SL Indexing -->
-                <td class="text-center font-mono font-extrabold text-slate-500 text-xs whitespace-nowrap">
+                <td class="text-center font-monospace fw-bold pms-text-slate-500 pms-text-xs text-nowrap">
                   {{ $sl }}
                 </td>
 
                 <!-- 1. Registration Type -->
-                <td class="text-left whitespace-nowrap">
+                <td class="text-start text-nowrap">
                   @php
                     $compBadgeName = $item->company?->name
                         ?: ($item->new_company_name
@@ -544,139 +544,139 @@
                         ?: ($item->latestBooking?->new_company_name
                         ?: $item->latestBooking?->company_name))));
                   @endphp
-                  <span class="text-[10px] py-1 px-2.5 rounded-md bg-slate-100 text-slate-700 font-bold border border-slate-200 inline-flex items-center gap-1 whitespace-nowrap">
-                    <i class="fa-solid fa-id-badge text-[9px] text-indigo-600"></i>
+                  <span class="pms-text-10px py-1 pms-px-2-5 rounded-1 pms-bg-slate-100 pms-text-slate-700 fw-bold border pms-border-slate-200 d-inline-flex align-items-center gap-1 text-nowrap">
+                    <i class="fa-solid fa-id-badge pms-text-9px pms-text-indigo-600"></i>
                     {{ $item->registrationType?->name ?? 'Regular' }}
                   </span>
                   @if(!empty($compBadgeName))
-                    <div class="text-[10px] font-bold text-indigo-700 mt-1 inline-flex items-center gap-1 max-w-[140px] truncate" title="{{ $compBadgeName }}">
-                      <i class="fa-solid fa-building text-[9px]"></i>
-                      <span class="truncate">{{ $compBadgeName }}</span>
+                    <div class="pms-text-10px fw-bold pms-text-indigo-700 mt-1 d-inline-flex align-items-center gap-1 pms-max-w-140px text-truncate" title="{{ $compBadgeName }}">
+                      <i class="fa-solid fa-building pms-text-9px"></i>
+                      <span class="text-truncate">{{ $compBadgeName }}</span>
                     </div>
                   @endif
                 </td>
 
                 <!-- 2. Name -->
-                <td class="whitespace-nowrap">
-                  <div id="guest-name-display-{{ $item->id }}" class="font-extrabold text-slate-900 text-xs whitespace-nowrap">
+                <td class="text-nowrap">
+                  <div id="guest-name-display-{{ $item->id }}" class="fw-bold pms-text-slate-900 pms-text-xs text-nowrap">
                     {{ ($item->title?->name ? $item->title->name . ' ' : '') . $item->guest_name }}
                   </div>
-                  <div class="text-[10px] text-slate-500 mt-0.5 flex items-center gap-1.5 font-mono">
-                    <span class="text-indigo-600 font-bold">{{ $item->reserve_id ?: ('RES-' . $item->id) }}</span>
-                    <span id="guest-city-wrap-{{ $item->id }}" class="{{ $item->city ? '' : 'hidden' }}">
-                      <span class="text-slate-300">•</span>
-                      <span class="text-slate-400"><i class="fa-solid fa-location-dot text-[9px]"></i> <span id="guest-city-display-{{ $item->id }}">{{ $item->city }}</span></span>
+                  <div class="pms-text-10px pms-text-slate-500 pms-mt-0-5 d-flex align-items-center pms-gap-1-5 font-monospace">
+                    <span class="pms-text-indigo-600 fw-bold">{{ $item->reserve_id ?: ('RES-' . $item->id) }}</span>
+                    <span id="guest-city-wrap-{{ $item->id }}" class="{{ $item->city ? '' : 'd-none' }}">
+                      <span class="pms-text-slate-300">•</span>
+                      <span class="pms-text-slate-400"><i class="fa-solid fa-location-dot pms-text-9px"></i> <span id="guest-city-display-{{ $item->id }}">{{ $item->city }}</span></span>
                     </span>
                   </div>
                 </td>
 
                 <!-- 3. Phone -->
-                <td class="whitespace-nowrap">
-                  <div class="font-mono font-bold text-xs text-slate-800 inline-flex items-center gap-1 whitespace-nowrap">
-                    <i class="fa-solid fa-phone text-[10px] text-emerald-500"></i>
+                <td class="text-nowrap">
+                  <div class="font-monospace fw-bold pms-text-xs pms-text-slate-800 d-inline-flex align-items-center gap-1 text-nowrap">
+                    <i class="fa-solid fa-phone pms-text-10px pms-text-emerald-500"></i>
                     <span id="guest-phone-display-{{ $item->id }}">{{ $item->mobile ?: 'N/A' }}</span>
                   </div>
                 </td>
 
                 <!-- 4. Room & Floor (Start from R then number) -->
-                <td class="whitespace-nowrap">
+                <td class="text-nowrap">
                   @if($rRoomDisplay)
-                    <div class="inline-flex items-center gap-1.5">
-                      <span class="bg-indigo-50 text-indigo-700 border border-indigo-200 px-2 py-0.5 rounded-md font-extrabold text-xs font-mono tracking-wide">
-                        <i class="fa-solid fa-door-open text-[10px] mr-1"></i>{{ $rRoomDisplay }}
+                    <div class="d-inline-flex align-items-center pms-gap-1-5">
+                      <span class="pms-bg-indigo-50 pms-text-indigo-700 border pms-border-indigo-200 px-2 pms-py-0-5 rounded-1 fw-bold pms-text-xs font-monospace pms-tracking-wide">
+                        <i class="fa-solid fa-door-open pms-text-10px me-1"></i>{{ $rRoomDisplay }}
                       </span>
                     </div>
-                    <div class="text-[10px] text-slate-500 font-bold mt-1 flex items-center gap-1">
-                      <i class="fa-solid fa-stairs text-[9px] text-slate-400"></i>
+                    <div class="pms-text-10px pms-text-slate-500 fw-bold mt-1 d-flex align-items-center gap-1">
+                      <i class="fa-solid fa-stairs pms-text-9px pms-text-slate-400"></i>
                       <span>{{ $floorDisplay ? 'Floor ' . $floorDisplay : 'Floor 1' }}</span>
                       @if($item->room?->categoryRelation?->name || $item->room?->category)
-                        <span class="text-slate-300">•</span>
-                        <span class="text-slate-400">{{ $item->room?->categoryRelation?->name ?? $item->room?->category }}</span>
+                        <span class="pms-text-slate-300">•</span>
+                        <span class="pms-text-slate-400">{{ $item->room?->categoryRelation?->name ?? $item->room?->category }}</span>
                       @endif
                     </div>
                   @else
-                    <span class="text-xs text-slate-400 italic">
-                      <i class="fa-solid fa-hourglass-half text-[10px]"></i> Unassigned
+                    <span class="pms-text-xs pms-text-slate-400 fst-italic">
+                      <i class="fa-solid fa-hourglass-half pms-text-10px"></i> Unassigned
                     </span>
                   @endif
                 </td>
 
                 <!-- PAX Details (Occupants in Room) -->
-                <td class="text-center whitespace-nowrap">
+                <td class="text-center text-nowrap">
                   @php
                     $pax = $item->pax_count ?? 1;
                     $occNames = $item->occupants_names ?? (($item->title?->name ? $item->title->name . ' ' : '') . $item->guest_name);
                   @endphp
                   @if($rRoomDisplay)
                     @if($pax > 1)
-                      <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-black text-xs bg-indigo-50 text-indigo-700 border border-indigo-200 shadow-2xs cursor-default" title="{{ $occNames }}">
-                        <i class="fa-solid fa-users text-indigo-600"></i> {{ $pax }} Pax
+                      <span class="d-inline-flex align-items-center pms-gap-1-5 pms-px-2-5 pms-py-0-5 rounded-pill fw-bolder pms-text-xs pms-bg-indigo-50 pms-text-indigo-700 border pms-border-indigo-200 shadow-sm pms-cursor-default" title="{{ $occNames }}">
+                        <i class="fa-solid fa-users pms-text-indigo-600"></i> {{ $pax }} Pax
                       </span>
-                      <div class="text-[10px] font-semibold text-slate-500 mt-1 max-w-[130px] truncate mx-auto" title="{{ $occNames }}">
+                      <div class="pms-text-10px fw-semibold pms-text-slate-500 mt-1 pms-max-w-130px text-truncate mx-auto" title="{{ $occNames }}">
                         {{ $occNames }}
                       </div>
                     @else
-                      <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-bold text-xs bg-slate-100 text-slate-700 border border-slate-200 cursor-default" title="1 Occupant in this room">
-                        <i class="fa-solid fa-user text-slate-400 text-[10px]"></i> 1 Pax
+                      <span class="d-inline-flex align-items-center gap-1 pms-px-2-5 pms-py-0-5 rounded-pill fw-bold pms-text-xs pms-bg-slate-100 pms-text-slate-700 border pms-border-slate-200 pms-cursor-default" title="1 Occupant in this room">
+                        <i class="fa-solid fa-user pms-text-slate-400 pms-text-10px"></i> 1 Pax
                       </span>
                     @endif
                   @else
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold text-slate-400 bg-slate-50 border border-slate-200">
+                    <span class="d-inline-flex align-items-center gap-1 px-2 pms-py-0-5 rounded-1 pms-text-11px fw-semibold pms-text-slate-400 pms-bg-slate-50 border pms-border-slate-200">
                       1 Pax (Unassigned)
                     </span>
                   @endif
                 </td>
 
                 <!-- 5. Checkin (date & time) -->
-                <td class="whitespace-nowrap">
-                  <div class="font-bold text-slate-800 text-xs inline-flex items-center gap-1 whitespace-nowrap">
-                    <i class="fa-regular fa-calendar-check text-indigo-600 text-[11px]"></i>
+                <td class="text-nowrap">
+                  <div class="fw-bold pms-text-slate-800 pms-text-xs d-inline-flex align-items-center gap-1 text-nowrap">
+                    <i class="fa-regular fa-calendar-check pms-text-indigo-600 pms-text-11px"></i>
                     <span>{{ $item->reserve_date ? \Carbon\Carbon::parse($item->reserve_date)->format('d M Y') : 'N/A' }}</span>
                   </div>
                   @if($item->reserve_time)
-                    <div class="text-[10px] text-slate-500 font-mono mt-0.5 whitespace-nowrap">
-                      <i class="fa-regular fa-clock text-[9px] text-slate-400"></i> {{ date('h:i A', strtotime($item->reserve_time)) }}
+                    <div class="pms-text-10px pms-text-slate-500 font-monospace pms-mt-0-5 text-nowrap">
+                      <i class="fa-regular fa-clock pms-text-9px pms-text-slate-400"></i> {{ date('h:i A', strtotime($item->reserve_time)) }}
                     </div>
                   @endif
                 </td>
 
                 <!-- 6. Checkout (date & time) -->
-                <td class="whitespace-nowrap">
-                  <div class="font-bold text-slate-800 text-xs inline-flex items-center gap-1 whitespace-nowrap">
-                    <i class="fa-regular fa-calendar-xmark text-rose-600 text-[11px]"></i>
+                <td class="text-nowrap">
+                  <div class="fw-bold pms-text-slate-800 pms-text-xs d-inline-flex align-items-center gap-1 text-nowrap">
+                    <i class="fa-regular fa-calendar-xmark pms-text-rose-600 pms-text-11px"></i>
                     <span>{{ $item->checkout_date ? \Carbon\Carbon::parse($item->checkout_date)->format('d M Y') : 'N/A' }}</span>
                   </div>
                   @if($item->checkout_time)
-                    <div class="text-[10px] text-slate-500 font-mono mt-0.5 whitespace-nowrap">
-                      <i class="fa-regular fa-clock text-[9px] text-slate-400"></i> {{ date('h:i A', strtotime($item->checkout_time)) }}
+                    <div class="pms-text-10px pms-text-slate-500 font-monospace pms-mt-0-5 text-nowrap">
+                      <i class="fa-regular fa-clock pms-text-9px pms-text-slate-400"></i> {{ date('h:i A', strtotime($item->checkout_time)) }}
                     </div>
                   @endif
                 </td>
 
                 <!-- Status -->
-                <td class="text-center whitespace-nowrap">
+                <td class="text-center text-nowrap">
                   <span id="badge-status-{{ $item->id }}" class="status-badge {{ $statusClass }}">
                     @if(in_array($item->status, ['Settlement Done', 'Checked Out']))
-                      <i class="fa-solid fa-lock text-[8px]"></i>
+                      <i class="fa-solid fa-lock pms-text-8px"></i>
                     @else
-                      <i class="fa-solid fa-circle text-[6px]"></i>
+                      <i class="fa-solid fa-circle pms-text-6px"></i>
                     @endif
                     <span class="status-text">{{ $item->status ?? 'Confirmed' }}</span>
                   </span>
                 </td>
 
                 <!-- Action: Edit Button (always available) + Eye View Button -->
-                <td class="text-center whitespace-nowrap">
+                <td class="text-center text-nowrap">
                   <div class="action-flex-wrap">
                     <a href="{{ route('frontoffice.guest.edit', $item->id) }}"
-                       class="btn-action-edit inline-flex items-center justify-center no-underline"
+                       class="btn-action-edit d-inline-flex align-items-center justify-content-center text-decoration-none"
                        id="btn-edit-guest-{{ $item->id }}"
                        title="Edit Guest Details">
                       <i class="fa-solid fa-pen-to-square"></i>
                     </a>
 
                     <a href="{{ route('frontoffice.guest.view', $item->id) }}"
-                       class="btn-action-view inline-flex items-center justify-center no-underline"
+                       class="btn-action-view d-inline-flex align-items-center justify-content-center text-decoration-none"
                        title="View Complete Guest Dossier">
                       <i class="fa-solid fa-eye"></i>
                     </a>
@@ -685,10 +685,10 @@
               </tr>
             @empty
               <tr>
-                <td colspan="9" class="text-center text-slate-400 py-9 px-5">
-                  <div class="text-2xl text-slate-300 mb-2"><i class="fa-solid fa-users-slash"></i></div>
-                  <div class="text-xs font-bold text-slate-500">No matching guests found.</div>
-                  <div class="text-[11px] text-slate-400 mt-1">Try modifying your search query or filter options.</div>
+                <td colspan="9" class="text-center pms-text-slate-400 pms-py-9 pms-px-5">
+                  <div class="pms-text-2xl pms-text-slate-300 mb-2"><i class="fa-solid fa-users-slash"></i></div>
+                  <div class="pms-text-xs fw-bold pms-text-slate-500">No matching guests found.</div>
+                  <div class="pms-text-11px pms-text-slate-400 mt-1">Try modifying your search query or filter options.</div>
                 </td>
               </tr>
             @endforelse
@@ -697,15 +697,15 @@
         @endif
 
         <!-- Backend Table Pagination Footer -->
-        <div class="pms-table-pagination flex justify-between items-center py-3 px-4.5 border-t border-slate-200 bg-white flex-wrap gap-2.5">
-          <div class="pms-pagination-info text-xs font-semibold text-slate-500">
+        <div class="pms-table-pagination d-flex justify-content-between align-items-center pms-py-3 pms-px-4-5 border-top pms-border-slate-200 bg-white flex-wrap pms-gap-2-5">
+          <div class="pms-pagination-info pms-text-xs fw-semibold pms-text-slate-500">
             Showing {{ $activePaginator->firstItem() ?? 0 }} to {{ $activePaginator->lastItem() ?? 0 }} of {{ $activePaginator->total() }} records
           </div>
           <div class="pms-page-nav">
             @if ($activePaginator->hasPages())
               {{-- Previous Page Link --}}
               @if ($activePaginator->onFirstPage())
-                <span class="pms-page-btn opacity-40 cursor-not-allowed"><i class="fa-solid fa-chevron-left"></i></span>
+                <span class="pms-page-btn pms-opacity-40 pms-cursor-not-allowed"><i class="fa-solid fa-chevron-left"></i></span>
               @else
                 <a href="{{ $activePaginator->previousPageUrl() }}" class="pms-page-btn" title="Previous Page"><i class="fa-solid fa-chevron-left"></i></a>
               @endif
@@ -723,7 +723,7 @@
               @if ($activePaginator->hasMorePages())
                 <a href="{{ $activePaginator->nextPageUrl() }}" class="pms-page-btn" title="Next Page"><i class="fa-solid fa-chevron-right"></i></a>
               @else
-                <span class="pms-page-btn opacity-40 cursor-not-allowed"><i class="fa-solid fa-chevron-right"></i></span>
+                <span class="pms-page-btn pms-opacity-40 pms-cursor-not-allowed"><i class="fa-solid fa-chevron-right"></i></span>
               @endif
             @endif
           </div>
@@ -735,19 +735,19 @@
 </main>
 
 <!-- Bottom Summary Bar -->
-<footer class="bg-white border-t border-slate-200 px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-2xs z-30 shrink-0 pms-bottom-bar">
-  <div class="text-[11px] font-bold text-slate-500 flex items-center gap-3.5 flex-wrap">
-    <span><i class="fa-solid fa-users text-indigo-600"></i> Total Guests: <strong class="text-slate-800">{{ $stats['total'] ?? 0 }}</strong></span>
-    <span class="text-slate-300">•</span>
-    <span><i class="fa-solid fa-key text-cyan-600"></i> Checked In: <strong class="text-slate-800">{{ $stats['checked_in'] ?? 0 }}</strong></span>
-    <span class="text-slate-300">•</span>
-    <span><i class="fa-solid fa-circle-check text-indigo-700"></i> Confirmed: <strong class="text-slate-800">{{ $stats['confirmed'] ?? 0 }}</strong></span>
-    <span class="text-slate-300">•</span>
-    <span><i class="fa-solid fa-bed text-amber-600"></i> Stay Over: <strong class="text-slate-800">{{ $stats['stay_over'] ?? 0 }}</strong></span>
-    <span class="text-slate-300">•</span>
-    <span><i class="fa-solid fa-gem text-amber-500"></i> VIP / Privilege: <strong class="text-slate-800">{{ $stats['vip'] ?? 0 }}</strong></span>
-    <span class="text-slate-300">•</span>
-    <span><i class="fa-solid fa-building text-emerald-600"></i> Corporate: <strong class="text-slate-800">{{ $stats['corporate'] ?? 0 }}</strong></span>
+<footer class="bg-white border-top pms-border-slate-200 px-3 pms-sm-px-6 pms-py-2-5 d-flex flex-wrap align-items-center justify-content-between pms-gap-3 shadow-sm pms-z-30 flex-shrink-0 pms-bottom-bar">
+  <div class="pms-text-11px fw-bold pms-text-slate-500 d-flex align-items-center pms-gap-3-5 flex-wrap">
+    <span><i class="fa-solid fa-users pms-text-indigo-600"></i> Total Guests: <strong class="pms-text-slate-800">{{ $stats['total'] ?? 0 }}</strong></span>
+    <span class="pms-text-slate-300">•</span>
+    <span><i class="fa-solid fa-key pms-text-cyan-600"></i> Checked In: <strong class="pms-text-slate-800">{{ $stats['checked_in'] ?? 0 }}</strong></span>
+    <span class="pms-text-slate-300">•</span>
+    <span><i class="fa-solid fa-circle-check pms-text-indigo-700"></i> Confirmed: <strong class="pms-text-slate-800">{{ $stats['confirmed'] ?? 0 }}</strong></span>
+    <span class="pms-text-slate-300">•</span>
+    <span><i class="fa-solid fa-bed pms-text-amber-600"></i> Stay Over: <strong class="pms-text-slate-800">{{ $stats['stay_over'] ?? 0 }}</strong></span>
+    <span class="pms-text-slate-300">•</span>
+    <span><i class="fa-solid fa-gem pms-text-amber-500"></i> VIP / Privilege: <strong class="pms-text-slate-800">{{ $stats['vip'] ?? 0 }}</strong></span>
+    <span class="pms-text-slate-300">•</span>
+    <span><i class="fa-solid fa-building pms-text-emerald-600"></i> Corporate: <strong class="pms-text-slate-800">{{ $stats['corporate'] ?? 0 }}</strong></span>
   </div>
 </footer>
 
@@ -755,56 +755,56 @@
 <!-- UNIFORM GUEST & RESERVATION DETAILS MODAL  -->
 <!-- ========================================== -->
 <div class="modal-backdrop" id="guest-crm-details-modal">
-  <div class="modal-window max-w-4xl w-full max-h-[92vh] flex flex-col rounded-2xl overflow-hidden shadow-2xl border border-slate-200">
+  <div class="modal-window pms-max-w-4xl w-100 pms-max-h-92vh d-flex flex-column rounded-4 overflow-hidden shadow-lg border pms-border-slate-200">
     
     <!-- Modal Header -->
-    <div class="modal-top bg-gradient-to-r from-indigo-600 to-indigo-800 text-white px-5 py-3.5 flex justify-between items-center border-b border-indigo-500/30">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center text-base text-white flex-shrink-0">
+    <div class="modal-top pms-bg-gradient-to-r pms-from-indigo-600 pms-to-indigo-800 text-white pms-px-5 pms-py-3-5 d-flex justify-content-between align-items-center border-bottom pms-border-indigo-500-30">
+      <div class="d-flex align-items-center pms-gap-3">
+        <div class="pms-w-9 pms-h-9 rounded-3 pms-bg-white-20 d-flex align-items-center justify-content-center pms-text-base text-white flex-shrink-0">
           <i class="fa-solid fa-id-card-clip"></i>
         </div>
         <div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <h3 id="crm-mdl-guest-name" class="m-0 text-base font-extrabold text-white">Guest Profile Dossier</h3>
-            <span id="crm-mdl-status-badge" class="status-badge bg-white text-indigo-700 font-extrabold shadow-xs">Confirmed</span>
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <h3 id="crm-mdl-guest-name" class="m-0 pms-text-base fw-bold text-white">Guest Profile Dossier</h3>
+            <span id="crm-mdl-status-badge" class="status-badge bg-white pms-text-indigo-700 fw-bold shadow-sm">Confirmed</span>
           </div>
-          <div class="text-[11px] text-indigo-100 font-mono mt-0.5">
-            Reserve Ref: <span id="crm-mdl-reserve-id" class="font-bold">-</span> &nbsp;|&nbsp; Folio: <span id="crm-mdl-folio-number" class="font-bold">-</span>
+          <div class="pms-text-11px pms-text-indigo-100 font-monospace pms-mt-0-5">
+            Reserve Ref: <span id="crm-mdl-reserve-id" class="fw-bold">-</span> &nbsp;|&nbsp; Folio: <span id="crm-mdl-folio-number" class="fw-bold">-</span>
           </div>
         </div>
       </div>
-      <button type="button" class="modal-close bg-white/20 hover:bg-white/30 text-white w-8 h-8 rounded-full text-lg cursor-pointer flex items-center justify-center transition border-none" onclick="closeModal('guest-crm-details-modal')">&times;</button>
+      <button type="button" class="modal-close pms-bg-white-20 pms-hover-bg-white-30 text-white pms-w-8 pms-h-8 rounded-pill pms-text-lg pms-cursor-pointer d-flex align-items-center justify-content-center pms-transition pms-border-none" onclick="closeModal('guest-crm-details-modal')">&times;</button>
     </div>
 
     <!-- Modal Body Area -->
-    <div class="modal-content-area p-5 bg-slate-50 overflow-y-auto max-h-[calc(92vh-130px)]">
+    <div class="modal-content-area pms-p-5 pms-bg-slate-50 overflow-y-auto pms-max-h-calc-92vh-130px">
       
       <!-- Top Highlight Banner -->
-      <div class="dossier-highlight-box bg-gradient-to-r from-slate-50 to-slate-100 border border-slate-200 rounded-xl p-3.5 mb-4 flex justify-between items-center flex-wrap gap-3">
-        <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-xl flex-shrink-0">
+      <div class="dossier-highlight-box pms-bg-gradient-to-r pms-from-slate-50 pms-to-slate-100 border pms-border-slate-200 rounded-3 pms-p-3-5 mb-3 d-flex justify-content-between align-items-center flex-wrap pms-gap-3">
+        <div class="d-flex align-items-center pms-gap-3">
+          <div class="pms-w-11 pms-h-11 rounded-3 pms-bg-indigo-100 pms-text-indigo-700 d-flex align-items-center justify-content-center pms-text-xl flex-shrink-0">
             <i class="fa-solid fa-door-open"></i>
           </div>
           <div>
-            <div class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">Allotted Room &amp; Category</div>
-            <div class="text-base font-black text-slate-900 mt-0.5">
+            <div class="pms-text-10px fw-bold pms-text-slate-500 text-uppercase pms-tracking-wider">Allotted Room &amp; Category</div>
+            <div class="pms-text-base fw-bolder pms-text-slate-900 pms-mt-0-5">
               Room <span id="crm-mdl-room-number">-</span> • <span id="crm-mdl-room-category">-</span>
             </div>
           </div>
         </div>
 
-        <div class="flex gap-2 items-center flex-wrap">
-          <span class="text-xs font-extrabold bg-white border border-slate-300 px-2.5 py-1 rounded-md text-slate-700 inline-flex items-center gap-1.5 shadow-2xs">
-            <i class="fa-solid fa-stairs text-indigo-600"></i> Floor <span id="crm-mdl-room-floor">-</span>
+        <div class="d-flex gap-2 align-items-center flex-wrap">
+          <span class="pms-text-xs fw-bold bg-white border pms-border-slate-300 pms-px-2-5 py-1 rounded-1 pms-text-slate-700 d-inline-flex align-items-center pms-gap-1-5 shadow-sm">
+            <i class="fa-solid fa-stairs pms-text-indigo-600"></i> Floor <span id="crm-mdl-room-floor">-</span>
           </span>
-          <span class="text-xs font-extrabold bg-white border border-slate-300 px-2.5 py-1 rounded-md text-slate-700 inline-flex items-center gap-1.5 shadow-2xs">
-            <i class="fa-solid fa-bed text-indigo-600"></i> <span id="crm-mdl-room-bedding">-</span>
+          <span class="pms-text-xs fw-bold bg-white border pms-border-slate-300 pms-px-2-5 py-1 rounded-1 pms-text-slate-700 d-inline-flex align-items-center pms-gap-1-5 shadow-sm">
+            <i class="fa-solid fa-bed pms-text-indigo-600"></i> <span id="crm-mdl-room-bedding">-</span>
           </span>
-          <span class="text-xs font-extrabold bg-orange-50 border border-orange-200 px-2.5 py-1 rounded-md text-orange-800 inline-flex items-center gap-1.5 shadow-2xs">
-            <i class="fa-solid fa-utensils text-orange-600"></i> <span id="crm-mdl-meal-plan">-</span>
+          <span class="pms-text-xs fw-bold pms-bg-orange-50 border pms-border-orange-200 pms-px-2-5 py-1 rounded-1 pms-text-orange-800 d-inline-flex align-items-center pms-gap-1-5 shadow-sm">
+            <i class="fa-solid fa-utensils pms-text-orange-600"></i> <span id="crm-mdl-meal-plan">-</span>
           </span>
-          <span class="text-xs font-extrabold bg-indigo-50 border border-indigo-200 px-2.5 py-1 rounded-md text-indigo-800 inline-flex items-center gap-1.5 shadow-2xs">
-            <i class="fa-solid fa-moon text-indigo-600"></i> <span id="crm-mdl-total-nights">1</span> Night(s) Stay
+          <span class="pms-text-xs fw-bold pms-bg-indigo-50 border pms-border-indigo-200 pms-px-2-5 py-1 rounded-1 pms-text-indigo-800 d-inline-flex align-items-center pms-gap-1-5 shadow-sm">
+            <i class="fa-solid fa-moon pms-text-indigo-600"></i> <span id="crm-mdl-total-nights">1</span> Night(s) Stay
           </span>
         </div>
       </div>
@@ -825,7 +825,7 @@
 
           <div class="dossier-field-row">
             <span class="dossier-label">Registration Type</span>
-            <span class="dossier-val text-indigo-700 font-extrabold" id="crm-mdl-card-regtype">-</span>
+            <span class="dossier-val pms-text-indigo-700 fw-bold" id="crm-mdl-card-regtype">-</span>
           </div>
 
           <div class="dossier-field-row">
@@ -845,7 +845,7 @@
 
           <div class="dossier-field-row">
             <span class="dossier-label">Full Address</span>
-            <span class="dossier-val max-w-[220px] whitespace-normal" id="crm-mdl-card-address">-</span>
+            <span class="dossier-val pms-max-w-220px text-wrap" id="crm-mdl-card-address">-</span>
           </div>
 
           <div class="dossier-field-row">
@@ -862,15 +862,15 @@
           <div class="dossier-field-row" id="crm-mdl-card-docs-row">
             <span class="dossier-label">KYC Documents</span>
             <span class="dossier-val" id="crm-mdl-card-docs-val">
-              <button type="button" onclick="openCurrentGuestDocsModal()" class="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-2 py-0.5 rounded-lg transition cursor-pointer">
-                <i class="fa-solid fa-images text-indigo-600"></i> View Document Images (<span class="crm-docs-count-pill">0</span>)
+              <button type="button" onclick="openCurrentGuestDocsModal()" class="d-inline-flex align-items-center pms-gap-1-5 pms-text-xs fw-bold pms-text-indigo-700 pms-bg-indigo-50 pms-hover-bg-indigo-100 border pms-border-indigo-200 px-2 pms-py-0-5 rounded-2 pms-transition pms-cursor-pointer">
+                <i class="fa-solid fa-images pms-text-indigo-600"></i> View Document Images (<span class="crm-docs-count-pill">0</span>)
               </button>
             </span>
           </div>
 
-          <div class="dossier-field-row hidden" id="crm-mdl-card-privilege-row">
+          <div class="dossier-field-row d-none" id="crm-mdl-card-privilege-row">
             <span class="dossier-label">Privilege / VIP Card</span>
-            <span class="dossier-val mono text-amber-700 font-bold" id="crm-mdl-card-privilege">-</span>
+            <span class="dossier-val mono pms-text-amber-700 fw-bold" id="crm-mdl-card-privilege">-</span>
           </div>
         </div>
 
@@ -882,12 +882,12 @@
 
           <div class="dossier-field-row">
             <span class="dossier-label">Check-In (Arrival)</span>
-            <span class="dossier-val mono text-indigo-600" id="crm-mdl-card-checkin">-</span>
+            <span class="dossier-val mono pms-text-indigo-600" id="crm-mdl-card-checkin">-</span>
           </div>
 
           <div class="dossier-field-row">
             <span class="dossier-label">Check-Out (Departure)</span>
-            <span class="dossier-val mono text-emerald-600" id="crm-mdl-card-checkout">-</span>
+            <span class="dossier-val mono pms-text-emerald-600" id="crm-mdl-card-checkout">-</span>
           </div>
 
           <div class="dossier-field-row">
@@ -902,22 +902,22 @@
 
           <div class="dossier-field-row">
             <span class="dossier-label">Meal Plan</span>
-            <span class="dossier-val text-orange-700 font-extrabold" id="crm-mdl-card-mealplan">-</span>
+            <span class="dossier-val pms-text-orange-700 fw-bold" id="crm-mdl-card-mealplan">-</span>
           </div>
 
           <div class="dossier-field-row">
             <span class="dossier-label">Room Occupancy (PAX)</span>
-            <span class="dossier-val text-indigo-700 font-extrabold" id="crm-mdl-card-pax">-</span>
+            <span class="dossier-val pms-text-indigo-700 fw-bold" id="crm-mdl-card-pax">-</span>
           </div>
 
           <!-- Corporate Account Block -->
-          <div id="crm-mdl-corporate-card-section" class="mt-2.5 p-2.5 rounded-lg bg-indigo-50/50 border border-indigo-200 hidden">
-            <div class="text-[10px] font-extrabold text-indigo-700 uppercase mb-1.5 flex items-center gap-1.5">
+          <div id="crm-mdl-corporate-card-section" class="pms-mt-2-5 pms-p-2-5 rounded-2 pms-bg-indigo-50-50 border pms-border-indigo-200 d-none">
+            <div class="pms-text-10px fw-bold pms-text-indigo-700 text-uppercase pms-mb-1-5 d-flex align-items-center pms-gap-1-5">
               <i class="fa-solid fa-building"></i> Corporate Account
             </div>
             <div class="dossier-field-row py-1">
               <span class="dossier-label">Company Name</span>
-              <span class="dossier-val text-indigo-700 font-bold" id="crm-mdl-company-name">-</span>
+              <span class="dossier-val pms-text-indigo-700 fw-bold" id="crm-mdl-company-name">-</span>
             </div>
             <div class="dossier-field-row py-1">
               <span class="dossier-label">Company GSTIN</span>
@@ -925,7 +925,7 @@
             </div>
             <div class="dossier-field-row py-1">
               <span class="dossier-label">Corporate Discount</span>
-              <span class="dossier-val text-emerald-600 font-bold" id="crm-mdl-company-discount">-</span>
+              <span class="dossier-val pms-text-emerald-600 fw-bold" id="crm-mdl-company-discount">-</span>
             </div>
           </div>
         </div>
@@ -938,35 +938,35 @@
           <i class="fa-solid fa-door-open"></i> Allotted Room &amp; Accommodation Details
         </div>
 
-        <div id="crm-mdl-rooms-container" class="flex flex-col gap-2">
+        <div id="crm-mdl-rooms-container" class="d-flex flex-column gap-2">
           <!-- Dynamically populated room entries -->
         </div>
 
         <!-- Remarks / Special Requests Box -->
-        <div id="crm-mdl-remarks-box" class="mt-3 p-2.5 px-3.5 bg-white border border-dashed border-slate-300 rounded-lg hidden">
-          <div class="text-[10px] font-extrabold text-slate-500 uppercase mb-1 flex items-center gap-1.5">
-            <i class="fa-regular fa-comment-dots text-indigo-500"></i> Special Requests &amp; Booking Remarks
+        <div id="crm-mdl-remarks-box" class="pms-mt-3 pms-p-2-5 pms-px-3-5 bg-white border pms-border-dashed pms-border-slate-300 rounded-2 d-none">
+          <div class="pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1 d-flex align-items-center pms-gap-1-5">
+            <i class="fa-regular fa-comment-dots pms-text-indigo-500"></i> Special Requests &amp; Booking Remarks
           </div>
-          <div id="crm-mdl-remarks-text" class="text-xs text-slate-700 font-semibold">-</div>
+          <div id="crm-mdl-remarks-text" class="pms-text-xs pms-text-slate-700 fw-semibold">-</div>
         </div>
       </div>
 
     </div>
 
     <!-- Modal Footer Actions -->
-    <div class="modal-bot px-5.5 py-3 bg-white border-t border-slate-200 flex justify-between items-center flex-wrap gap-2.5">
-      <div class="text-xs text-slate-500 font-semibold flex items-center gap-1.5">
-        <i class="fa-solid fa-clock-rotate-left text-slate-400"></i> Record Registered: <span id="crm-mdl-registered-at">-</span>
+    <div class="modal-bot pms-px-5-5 pms-py-3 bg-white border-top pms-border-slate-200 d-flex justify-content-between align-items-center flex-wrap pms-gap-2-5">
+      <div class="pms-text-xs pms-text-slate-500 fw-semibold d-flex align-items-center pms-gap-1-5">
+        <i class="fa-solid fa-clock-rotate-left pms-text-slate-400"></i> Record Registered: <span id="crm-mdl-registered-at">-</span>
       </div>
 
-      <div class="flex gap-2 items-center flex-wrap">
-        <button type="button" id="crm-mdl-footer-btn-docs" class="btn-ui-secondary px-3.5 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50/80 text-xs font-bold text-indigo-700 hover:bg-indigo-100 inline-flex items-center gap-1.5 cursor-pointer shadow-2xs transition" onclick="openCurrentGuestDocsModal()">
-          <i class="fa-solid fa-images text-indigo-600"></i> View Document Images (<span class="crm-docs-count-pill">0</span>)
+      <div class="d-flex gap-2 align-items-center flex-wrap">
+        <button type="button" id="crm-mdl-footer-btn-docs" class="btn-ui-secondary pms-px-3-5 pms-py-1-5 rounded-2 border pms-border-indigo-200 pms-bg-indigo-50-80 pms-text-xs fw-bold pms-text-indigo-700 pms-hover-bg-indigo-100 d-inline-flex align-items-center pms-gap-1-5 pms-cursor-pointer shadow-sm pms-transition" onclick="openCurrentGuestDocsModal()">
+          <i class="fa-solid fa-images pms-text-indigo-600"></i> View Document Images (<span class="crm-docs-count-pill">0</span>)
         </button>
-        <button type="button" class="btn-ui-secondary px-4 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50 inline-flex items-center gap-1.5 cursor-pointer shadow-2xs transition" onclick="printCrmGuestDossier()">
+        <button type="button" class="btn-ui-secondary px-3 pms-py-1-5 rounded-2 border pms-border-slate-300 bg-white pms-text-xs fw-bold pms-text-slate-700 pms-hover-bg-slate-50 d-inline-flex align-items-center pms-gap-1-5 pms-cursor-pointer shadow-sm pms-transition" onclick="printCrmGuestDossier()">
           <i class="fa-solid fa-print"></i> Print Dossier
         </button>
-        <button type="button" class="btn-ui-secondary px-4 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-500 hover:text-slate-700 hover:bg-slate-50 cursor-pointer shadow-2xs transition" onclick="closeModal('guest-crm-details-modal')">
+        <button type="button" class="btn-ui-secondary px-3 pms-py-1-5 rounded-2 border pms-border-slate-300 bg-white pms-text-xs fw-bold pms-text-slate-500 pms-hover-text-slate-700 pms-hover-bg-slate-50 pms-cursor-pointer shadow-sm pms-transition" onclick="closeModal('guest-crm-details-modal')">
           Close
         </button>
       </div>
@@ -979,40 +979,40 @@
 <!-- GUEST DOCUMENT IMAGES VIEWER MODAL -->
 <!-- ========================================== -->
 <div class="modal-backdrop" id="guest-documents-viewer-modal" style="z-index: 999999 !important;">
-  <div class="modal-window max-w-4xl w-full max-h-[92vh] flex flex-col rounded-2xl overflow-hidden shadow-2xl border border-slate-200 bg-white" style="z-index: 1000000 !important;">
+  <div class="modal-window pms-max-w-4xl w-100 pms-max-h-92vh d-flex flex-column rounded-4 overflow-hidden shadow-lg border pms-border-slate-200 bg-white" style="z-index: 1000000 !important;">
     <!-- Header -->
-    <div class="bg-linear-to-r from-indigo-600 to-indigo-700 text-white px-5 py-3.5 flex justify-between items-center shrink-0">
-      <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center text-sm shadow-xs">
-          <i class="fa-solid fa-images text-amber-300"></i>
+    <div class="pms-bg-linear-to-r pms-from-indigo-600 pms-to-indigo-700 text-white pms-px-5 pms-py-3-5 d-flex justify-content-between align-items-center flex-shrink-0">
+      <div class="d-flex align-items-center pms-gap-2-5">
+        <div class="pms-w-8 pms-h-8 rounded-2 pms-bg-white-20 d-flex align-items-center justify-content-center pms-text-sm shadow-sm">
+          <i class="fa-solid fa-images pms-text-amber-300"></i>
         </div>
         <div>
-          <h3 class="m-0 text-sm font-black text-white" id="doc-viewer-modal-title">Guest Document Images</h3>
-          <p class="m-0 text-[11px] text-indigo-100 font-medium" id="doc-viewer-modal-subtitle">KYC &amp; Verification Documents</p>
+          <h3 class="m-0 pms-text-sm fw-bolder text-white" id="doc-viewer-modal-title">Guest Document Images</h3>
+          <p class="m-0 pms-text-11px pms-text-indigo-100 fw-medium" id="doc-viewer-modal-subtitle">KYC &amp; Verification Documents</p>
         </div>
       </div>
-      <button type="button" class="modal-close bg-white/20 hover:bg-white/30 text-white w-8 h-8 rounded-full text-lg cursor-pointer flex items-center justify-center transition border-none" onclick="closeModal('guest-documents-viewer-modal')">&times;</button>
+      <button type="button" class="modal-close pms-bg-white-20 pms-hover-bg-white-30 text-white pms-w-8 pms-h-8 rounded-pill pms-text-lg pms-cursor-pointer d-flex align-items-center justify-content-center pms-transition pms-border-none" onclick="closeModal('guest-documents-viewer-modal')">&times;</button>
     </div>
 
     <!-- Content Area -->
-    <div class="p-5 overflow-y-auto flex-1 bg-slate-50" id="doc-viewer-content-area">
+    <div class="pms-p-5 overflow-y-auto pms-flex-1 pms-bg-slate-50" id="doc-viewer-content-area">
       <!-- Grid of document cards or empty state injected dynamically -->
-      <div id="doc-viewer-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5"></div>
-      <div id="doc-viewer-empty" class="hidden py-12 text-center">
-        <div class="w-16 h-16 mx-auto bg-slate-100 text-slate-400 rounded-2xl flex items-center justify-center text-2xl mb-3">
+      <div id="doc-viewer-grid" class="bs-grid pms-grid-cols-1 pms-sm-grid-cols-2 pms-md-grid-cols-3 pms-gap-3-5"></div>
+      <div id="doc-viewer-empty" class="d-none py-5 text-center">
+        <div class="pms-w-16 pms-h-16 mx-auto pms-bg-slate-100 pms-text-slate-400 rounded-4 d-flex align-items-center justify-content-center pms-text-2xl pms-mb-3">
           <i class="fa-solid fa-folder-open"></i>
         </div>
-        <div class="text-sm font-extrabold text-slate-700">No Document Images Uploaded</div>
-        <p class="text-xs text-slate-500 mt-1 max-w-xs mx-auto">No photos or identity document scans have been uploaded for this guest yet.</p>
+        <div class="pms-text-sm fw-bold pms-text-slate-700">No Document Images Uploaded</div>
+        <p class="pms-text-xs pms-text-slate-500 mt-1 pms-max-w-xs mx-auto">No photos or identity document scans have been uploaded for this guest yet.</p>
       </div>
     </div>
 
     <!-- Footer -->
-    <div class="px-5 py-3 bg-white border-t border-slate-200 flex justify-between items-center shrink-0">
-      <span class="text-xs font-bold text-slate-600 flex items-center gap-1.5">
-        <i class="fa-solid fa-circle-check text-emerald-600"></i> Total Documents: <strong id="doc-viewer-total-count" class="text-slate-900">0</strong>
+    <div class="pms-px-5 pms-py-3 bg-white border-top pms-border-slate-200 d-flex justify-content-between align-items-center flex-shrink-0">
+      <span class="pms-text-xs fw-bold pms-text-slate-600 d-flex align-items-center pms-gap-1-5">
+        <i class="fa-solid fa-circle-check pms-text-emerald-600"></i> Total Documents: <strong id="doc-viewer-total-count" class="pms-text-slate-900">0</strong>
       </span>
-      <button type="button" class="btn-ui-secondary px-4 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer shadow-2xs" onclick="closeModal('guest-documents-viewer-modal')">
+      <button type="button" class="btn-ui-secondary px-3 pms-py-1-5 rounded-2 border pms-border-slate-300 bg-white pms-text-xs fw-bold pms-text-slate-600 pms-hover-bg-slate-100 pms-cursor-pointer shadow-sm" onclick="closeModal('guest-documents-viewer-modal')">
         Close
       </button>
     </div>
@@ -1023,60 +1023,60 @@
 <!-- UNIFORM GUEST EDIT MODAL (GUEST DETAILS ONLY) -->
 <!-- ========================================== -->
 <div class="modal-backdrop" id="guest-crm-edit-modal">
-  <div class="modal-window max-w-3xl w-full max-h-[92vh] flex flex-col rounded-2xl overflow-hidden shadow-2xl border border-slate-200">
+  <div class="modal-window pms-max-w-3xl w-100 pms-max-h-92vh d-flex flex-column rounded-4 overflow-hidden shadow-lg border pms-border-slate-200">
     
     <!-- Modal Header -->
-    <div class="modal-top bg-gradient-to-r from-blue-600 to-blue-700 text-white px-5 py-3.5 flex justify-between items-center border-b border-blue-500/30">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center text-base text-white flex-shrink-0">
+    <div class="modal-top pms-bg-gradient-to-r pms-from-blue-600 pms-to-blue-700 text-white pms-px-5 pms-py-3-5 d-flex justify-content-between align-items-center border-bottom pms-border-blue-500-30">
+      <div class="d-flex align-items-center pms-gap-3">
+        <div class="pms-w-9 pms-h-9 rounded-3 pms-bg-white-20 d-flex align-items-center justify-content-center pms-text-base text-white flex-shrink-0">
           <i class="fa-solid fa-user-pen"></i>
         </div>
         <div>
-          <h3 class="m-0 text-base font-extrabold text-white">Edit Guest Profile Details</h3>
-          <div class="text-[11px] text-blue-100 mt-0.5">
-            Guest: <strong id="edit-mdl-guest-title-name">-</strong> &nbsp;|&nbsp; Ref: <span id="edit-mdl-reserve-ref" class="font-mono font-bold">-</span>
+          <h3 class="m-0 pms-text-base fw-bold text-white">Edit Guest Profile Details</h3>
+          <div class="pms-text-11px pms-text-blue-100 pms-mt-0-5">
+            Guest: <strong id="edit-mdl-guest-title-name">-</strong> &nbsp;|&nbsp; Ref: <span id="edit-mdl-reserve-ref" class="font-monospace fw-bold">-</span>
           </div>
         </div>
       </div>
-      <button type="button" class="modal-close bg-white/20 hover:bg-white/30 text-white w-8 h-8 rounded-full text-lg cursor-pointer flex items-center justify-center transition border-none" onclick="closeModal('guest-crm-edit-modal')">&times;</button>
+      <button type="button" class="modal-close pms-bg-white-20 pms-hover-bg-white-30 text-white pms-w-8 pms-h-8 rounded-pill pms-text-lg pms-cursor-pointer d-flex align-items-center justify-content-center pms-transition pms-border-none" onclick="closeModal('guest-crm-edit-modal')">&times;</button>
     </div>
 
     <!-- Modal Form Body -->
-    <form id="guest-crm-edit-form" onsubmit="submitGuestEdit(event)" class="flex flex-col flex-1 overflow-hidden m-0">
+    <form id="guest-crm-edit-form" onsubmit="submitGuestEdit(event)" class="d-flex flex-column pms-flex-1 overflow-hidden m-0">
       <input type="hidden" id="edit-guest-id" name="id">
 
-      <div class="modal-content-area p-5 bg-slate-50 overflow-y-auto max-h-[calc(92vh-130px)]">
+      <div class="modal-content-area pms-p-5 pms-bg-slate-50 overflow-y-auto pms-max-h-calc-92vh-130px">
         
         <!-- Context Alert Banner -->
-        <div class="text-xs text-blue-800 bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4 flex items-center gap-2.5 leading-relaxed">
-          <i class="fa-solid fa-circle-info text-blue-600 text-sm flex-shrink-0"></i>
+        <div class="pms-text-xs pms-text-blue-800 pms-bg-blue-50 border pms-border-blue-200 rounded-2 pms-p-3 mb-3 d-flex align-items-center pms-gap-2-5 lh-lg">
+          <i class="fa-solid fa-circle-info pms-text-blue-600 pms-text-sm flex-shrink-0"></i>
           <span>Modify personal information, contact credentials, identity proof, and corporate account for this guest only. Room allotment, dates, and billing amounts are preserved and managed separately.</span>
         </div>
 
         <!-- SECTION 1: Personal Profile Details -->
-        <div class="bg-white border border-slate-200 rounded-xl p-3.5 mb-3.5 shadow-2xs">
-          <div class="text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-3 flex items-center gap-2 border-b border-slate-100 pb-2">
-            <i class="fa-solid fa-id-card text-blue-600"></i> Personal Details
+        <div class="bg-white border pms-border-slate-200 rounded-3 pms-p-3-5 pms-mb-3-5 shadow-sm">
+          <div class="pms-text-xs fw-bold text-uppercase pms-tracking-wider pms-text-slate-600 pms-mb-3 d-flex align-items-center gap-2 border-bottom pms-border-slate-100 pb-2">
+            <i class="fa-solid fa-id-card pms-text-blue-600"></i> Personal Details
           </div>
 
           <!-- Title + Full Name + Nationality -->
-          <div class="flex gap-3 mb-3 flex-wrap">
-            <div class="w-24 flex-shrink-0">
-              <label class="block text-[10px] font-extrabold mb-1 text-slate-500 uppercase tracking-wider">Title</label>
-              <select name="title_id" id="edit-title-id" class="pms-filter-select w-full h-[38px] text-xs bg-white">
+          <div class="d-flex pms-gap-3 pms-mb-3 flex-wrap">
+            <div class="pms-w-24 flex-shrink-0">
+              <label class="d-block pms-text-10px fw-bold mb-1 pms-text-slate-500 text-uppercase pms-tracking-wider">Title</label>
+              <select name="title_id" id="edit-title-id" class="pms-filter-select w-100 pms-h-38px pms-text-xs bg-white">
                 <option value="">Select</option>
                 @foreach($titles ?? \App\Models\Title::where('status', 'Active')->get() as $t)
                   <option value="{{ $t->id }}">{{ $t->name }}</option>
                 @endforeach
               </select>
             </div>
-            <div class="flex-1 min-w-[220px]">
-              <label class="block text-[10px] font-extrabold mb-1 text-slate-500 uppercase tracking-wider">Guest Full Name <span class="text-red-500">*</span></label>
-              <input type="text" name="guest_name" id="edit-guest-name" required placeholder="First and Last Name" class="w-full h-[38px] px-3 text-xs font-semibold border border-slate-300 rounded-lg bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
+            <div class="pms-flex-1 pms-min-w-220px">
+              <label class="d-block pms-text-10px fw-bold mb-1 pms-text-slate-500 text-uppercase pms-tracking-wider">Guest Full Name <span class="pms-text-red-500">*</span></label>
+              <input type="text" name="guest_name" id="edit-guest-name" required placeholder="First and Last Name" class="w-100 pms-h-38px pms-px-3 pms-text-xs fw-semibold border pms-border-slate-300 rounded-2 bg-white pms-text-slate-900 pms-focus-outline-none pms-focus-ring-2 pms-focus-ring-blue-500-20 pms-focus-border-blue-500 pms-transition">
             </div>
-            <div class="w-40 min-w-[140px] flex-shrink-0">
-              <label class="block text-[10px] font-extrabold mb-1 text-slate-500 uppercase tracking-wider">Nationality</label>
-              <select name="nationality_id" id="edit-nationality-id" class="pms-filter-select w-full h-[38px] text-xs bg-white">
+            <div class="pms-w-40 pms-min-w-140px flex-shrink-0">
+              <label class="d-block pms-text-10px fw-bold mb-1 pms-text-slate-500 text-uppercase pms-tracking-wider">Nationality</label>
+              <select name="nationality_id" id="edit-nationality-id" class="pms-filter-select w-100 pms-h-38px pms-text-xs bg-white">
                 @foreach($nationalities ?? \App\Models\Nationality::where('status', 'Active')->get() as $nat)
                   <option value="{{ $nat->id }}">{{ $nat->name }}</option>
                 @endforeach
@@ -1086,45 +1086,45 @@
         </div>
 
         <!-- SECTION 2: Contact Information -->
-        <div class="bg-white border border-slate-200 rounded-xl p-3.5 mb-3.5 shadow-2xs">
-          <div class="text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-3 flex items-center gap-2 border-b border-slate-100 pb-2">
-            <i class="fa-solid fa-address-book text-emerald-500"></i> Contact &amp; Location
+        <div class="bg-white border pms-border-slate-200 rounded-3 pms-p-3-5 pms-mb-3-5 shadow-sm">
+          <div class="pms-text-xs fw-bold text-uppercase pms-tracking-wider pms-text-slate-600 pms-mb-3 d-flex align-items-center gap-2 border-bottom pms-border-slate-100 pb-2">
+            <i class="fa-solid fa-address-book pms-text-emerald-500"></i> Contact &amp; Location
           </div>
 
           <!-- Phone + Email + City -->
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
+          <div class="bs-grid pms-grid-cols-1 pms-md-grid-cols-3 pms-gap-3 pms-mb-3">
             <div>
-              <label class="block text-[10px] font-extrabold mb-1 text-slate-500 uppercase tracking-wider">Mobile Phone <span class="text-red-500">*</span></label>
-              <input type="text" name="mobile" id="edit-mobile" required placeholder="+91 9876543210" class="w-full h-[38px] px-3 text-xs font-bold font-mono border border-slate-300 rounded-lg bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
+              <label class="d-block pms-text-10px fw-bold mb-1 pms-text-slate-500 text-uppercase pms-tracking-wider">Mobile Phone <span class="pms-text-red-500">*</span></label>
+              <input type="text" name="mobile" id="edit-mobile" required placeholder="+91 9876543210" class="w-100 pms-h-38px pms-px-3 pms-text-xs fw-bold font-monospace border pms-border-slate-300 rounded-2 bg-white pms-text-slate-900 pms-focus-outline-none pms-focus-ring-2 pms-focus-ring-blue-500-20 pms-focus-border-blue-500 pms-transition">
             </div>
             <div>
-              <label class="block text-[10px] font-extrabold mb-1 text-slate-500 uppercase tracking-wider">Email Address</label>
-              <input type="email" name="email" id="edit-email" placeholder="guest@example.com" class="w-full h-[38px] px-3 text-xs border border-slate-300 rounded-lg bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
+              <label class="d-block pms-text-10px fw-bold mb-1 pms-text-slate-500 text-uppercase pms-tracking-wider">Email Address</label>
+              <input type="email" name="email" id="edit-email" placeholder="guest@example.com" class="w-100 pms-h-38px pms-px-3 pms-text-xs border pms-border-slate-300 rounded-2 bg-white pms-text-slate-900 pms-focus-outline-none pms-focus-ring-2 pms-focus-ring-blue-500-20 pms-focus-border-blue-500 pms-transition">
             </div>
             <div>
-              <label class="block text-[10px] font-extrabold mb-1 text-slate-500 uppercase tracking-wider">City / Town</label>
-              <input type="text" name="city" id="edit-city" placeholder="e.g. Kolkata" class="w-full h-[38px] px-3 text-xs border border-slate-300 rounded-lg bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
+              <label class="d-block pms-text-10px fw-bold mb-1 pms-text-slate-500 text-uppercase pms-tracking-wider">City / Town</label>
+              <input type="text" name="city" id="edit-city" placeholder="e.g. Kolkata" class="w-100 pms-h-38px pms-px-3 pms-text-xs border pms-border-slate-300 rounded-2 bg-white pms-text-slate-900 pms-focus-outline-none pms-focus-ring-2 pms-focus-ring-blue-500-20 pms-focus-border-blue-500 pms-transition">
             </div>
           </div>
 
           <!-- Full Address -->
           <div>
-            <label class="block text-[10px] font-extrabold mb-1 text-slate-500 uppercase tracking-wider">Full Postal Address</label>
-            <input type="text" name="guest_address" id="edit-address" placeholder="Flat / House No, Street, Landmark, Pin code" class="w-full h-[38px] px-3 text-xs border border-slate-300 rounded-lg bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
+            <label class="d-block pms-text-10px fw-bold mb-1 pms-text-slate-500 text-uppercase pms-tracking-wider">Full Postal Address</label>
+            <input type="text" name="guest_address" id="edit-address" placeholder="Flat / House No, Street, Landmark, Pin code" class="w-100 pms-h-38px pms-px-3 pms-text-xs border pms-border-slate-300 rounded-2 bg-white pms-text-slate-900 pms-focus-outline-none pms-focus-ring-2 pms-focus-ring-blue-500-20 pms-focus-border-blue-500 pms-transition">
           </div>
         </div>
 
         <!-- SECTION 3: Identity & VIP Privileges -->
-        <div class="bg-white border border-slate-200 rounded-xl p-3.5 mb-3.5 shadow-2xs">
-          <div class="text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-3 flex items-center gap-2 border-b border-slate-100 pb-2">
-            <i class="fa-solid fa-passport text-indigo-500"></i> Identity Proof &amp; VIP Privilege
+        <div class="bg-white border pms-border-slate-200 rounded-3 pms-p-3-5 pms-mb-3-5 shadow-sm">
+          <div class="pms-text-xs fw-bold text-uppercase pms-tracking-wider pms-text-slate-600 pms-mb-3 d-flex align-items-center gap-2 border-bottom pms-border-slate-100 pb-2">
+            <i class="fa-solid fa-passport pms-text-indigo-500"></i> Identity Proof &amp; VIP Privilege
           </div>
 
           <!-- ID Card Type + ID Card Number -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
+          <div class="bs-grid pms-grid-cols-1 pms-md-grid-cols-2 pms-gap-3 pms-mb-3">
             <div>
-              <label class="block text-[10px] font-extrabold mb-1 text-slate-500 uppercase tracking-wider">ID Proof Type</label>
-              <select name="id_card_type_id" id="edit-id-card-type-id" class="pms-filter-select w-full h-[38px] text-xs bg-white">
+              <label class="d-block pms-text-10px fw-bold mb-1 pms-text-slate-500 text-uppercase pms-tracking-wider">ID Proof Type</label>
+              <select name="id_card_type_id" id="edit-id-card-type-id" class="pms-filter-select w-100 pms-h-38px pms-text-xs bg-white">
                 <option value="">Select ID Proof</option>
                 @foreach($idCardTypes ?? \App\Models\IdCardType::where('status', 'Active')->get() as $idt)
                   <option value="{{ $idt->id }}">{{ $idt->name }}</option>
@@ -1132,32 +1132,32 @@
               </select>
             </div>
             <div>
-              <label class="block text-[10px] font-extrabold mb-1 text-slate-500 uppercase tracking-wider">ID Proof Number</label>
-              <input type="text" name="id_card_number" id="edit-id-card-number" placeholder="Aadhaar / Passport / Voter ID No" class="w-full h-[38px] px-3 text-xs font-mono font-bold border border-slate-300 rounded-lg bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
+              <label class="d-block pms-text-10px fw-bold mb-1 pms-text-slate-500 text-uppercase pms-tracking-wider">ID Proof Number</label>
+              <input type="text" name="id_card_number" id="edit-id-card-number" placeholder="Aadhaar / Passport / Voter ID No" class="w-100 pms-h-38px pms-px-3 pms-text-xs font-monospace fw-bold border pms-border-slate-300 rounded-2 bg-white pms-text-slate-900 pms-focus-outline-none pms-focus-ring-2 pms-focus-ring-blue-500-20 pms-focus-border-blue-500 pms-transition">
             </div>
           </div>
 
           <!-- VIP Privilege Card Checkbox & Number -->
-          <div class="bg-amber-500/10 border border-amber-300/60 rounded-lg p-2.5">
-            <label class="inline-flex items-center gap-2 font-extrabold text-xs cursor-pointer text-amber-800 mb-1.5">
-              <input type="checkbox" name="has_privilege_card" id="edit-has-privilege-card" onchange="toggleEditPrivilegeInput(this.checked)" class="w-4 h-4 accent-amber-600 cursor-pointer rounded">
+          <div class="pms-bg-amber-500-10 border pms-border-amber-300-60 rounded-2 pms-p-2-5">
+            <label class="d-inline-flex align-items-center gap-2 fw-bold pms-text-xs pms-cursor-pointer pms-text-amber-800 pms-mb-1-5">
+              <input type="checkbox" name="has_privilege_card" id="edit-has-privilege-card" onchange="toggleEditPrivilegeInput(this.checked)" class="pms-w-4 pms-h-4 pms-accent-amber-600 pms-cursor-pointer rounded-1">
               <i class="fa-solid fa-gem"></i> Guest has Privilege / VIP Card
             </label>
-            <div id="edit-privilege-card-wrap" class="hidden mt-1.5">
-              <input type="text" name="privilege_card_no" id="edit-privilege-card-no" placeholder="Enter Privilege Card Number" class="w-full max-w-xs h-[34px] px-2.5 text-xs font-bold font-mono border border-amber-400 rounded-md bg-white text-amber-900 focus:outline-none focus:ring-2 focus:ring-amber-500/20">
+            <div id="edit-privilege-card-wrap" class="d-none pms-mt-1-5">
+              <input type="text" name="privilege_card_no" id="edit-privilege-card-no" placeholder="Enter Privilege Card Number" class="w-100 pms-max-w-xs pms-h-34px pms-px-2-5 pms-text-xs fw-bold font-monospace border pms-border-amber-400 rounded-1 bg-white pms-text-amber-900 pms-focus-outline-none pms-focus-ring-2 pms-focus-ring-amber-500-20">
             </div>
           </div>
         </div>
 
         <!-- SECTION 4: Corporate / Company Details -->
-        <div class="bg-white border border-slate-200 rounded-xl p-3.5 mb-0 shadow-2xs">
-          <div class="text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-3 flex items-center gap-2 border-b border-slate-100 pb-2">
-            <i class="fa-solid fa-building text-indigo-600"></i> Corporate Account Affiliation
+        <div class="bg-white border pms-border-slate-200 rounded-3 pms-p-3-5 mb-0 shadow-sm">
+          <div class="pms-text-xs fw-bold text-uppercase pms-tracking-wider pms-text-slate-600 pms-mb-3 d-flex align-items-center gap-2 border-bottom pms-border-slate-100 pb-2">
+            <i class="fa-solid fa-building pms-text-indigo-600"></i> Corporate Account Affiliation
           </div>
 
-          <div class="mb-3">
-            <label class="block text-[10px] font-extrabold mb-1 text-slate-500 uppercase tracking-wider">Company Affiliation</label>
-            <select name="company_id" id="edit-company-id" onchange="onEditCompanyChange(this.value)" class="pms-filter-select w-full h-[38px] text-xs bg-white">
+          <div class="pms-mb-3">
+            <label class="d-block pms-text-10px fw-bold mb-1 pms-text-slate-500 text-uppercase pms-tracking-wider">Company Affiliation</label>
+            <select name="company_id" id="edit-company-id" onchange="onEditCompanyChange(this.value)" class="pms-filter-select w-100 pms-h-38px pms-text-xs bg-white">
               <option value="">Individual / None</option>
               @foreach($companies ?? \App\Models\Company::where('status', 'Active')->get() as $comp)
                 <option value="{{ $comp->id }}">{{ $comp->name }} (GSTIN: {{ $comp->gstin ?: 'N/A' }})</option>
@@ -1167,25 +1167,25 @@
           </div>
 
           <!-- Custom Company Fields -->
-          <div id="edit-new-company-section" class="hidden p-3 bg-slate-50 border border-dashed border-indigo-200 rounded-lg mt-2.5">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-2.5">
+          <div id="edit-new-company-section" class="d-none pms-p-3 pms-bg-slate-50 border pms-border-dashed pms-border-indigo-200 rounded-2 pms-mt-2-5">
+            <div class="bs-grid pms-grid-cols-1 pms-md-grid-cols-2 pms-gap-3 pms-mb-2-5">
               <div>
-                <label class="block text-[10px] font-extrabold mb-1 text-slate-500 uppercase">Company Name</label>
-                <input type="text" name="new_company_name" id="edit-new-company-name" placeholder="Company Name" class="w-full h-[34px] px-2.5 text-xs border border-slate-300 rounded-md bg-white text-slate-800">
+                <label class="d-block pms-text-10px fw-bold mb-1 pms-text-slate-500 text-uppercase">Company Name</label>
+                <input type="text" name="new_company_name" id="edit-new-company-name" placeholder="Company Name" class="w-100 pms-h-34px pms-px-2-5 pms-text-xs border pms-border-slate-300 rounded-1 bg-white pms-text-slate-800">
               </div>
               <div>
-                <label class="block text-[10px] font-extrabold mb-1 text-slate-500 uppercase">Company GSTIN</label>
-                <input type="text" name="new_company_gstin" id="edit-new-company-gstin" placeholder="GSTIN" class="w-full h-[34px] px-2.5 text-xs font-mono border border-slate-300 rounded-md bg-white text-slate-800">
+                <label class="d-block pms-text-10px fw-bold mb-1 pms-text-slate-500 text-uppercase">Company GSTIN</label>
+                <input type="text" name="new_company_gstin" id="edit-new-company-gstin" placeholder="GSTIN" class="w-100 pms-h-34px pms-px-2-5 pms-text-xs font-monospace border pms-border-slate-300 rounded-1 bg-white pms-text-slate-800">
               </div>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="bs-grid pms-grid-cols-1 pms-md-grid-cols-2 pms-gap-3">
               <div>
-                <label class="block text-[10px] font-extrabold mb-1 text-slate-500 uppercase">Company Phone</label>
-                <input type="text" name="new_company_phone" id="edit-new-company-phone" placeholder="Office Phone" class="w-full h-[34px] px-2.5 text-xs border border-slate-300 rounded-md bg-white text-slate-800">
+                <label class="d-block pms-text-10px fw-bold mb-1 pms-text-slate-500 text-uppercase">Company Phone</label>
+                <input type="text" name="new_company_phone" id="edit-new-company-phone" placeholder="Office Phone" class="w-100 pms-h-34px pms-px-2-5 pms-text-xs border pms-border-slate-300 rounded-1 bg-white pms-text-slate-800">
               </div>
               <div>
-                <label class="block text-[10px] font-extrabold mb-1 text-slate-500 uppercase">Company Address</label>
-                <input type="text" name="new_company_address" id="edit-new-company-address" placeholder="Address" class="w-full h-[34px] px-2.5 text-xs border border-slate-300 rounded-md bg-white text-slate-800">
+                <label class="d-block pms-text-10px fw-bold mb-1 pms-text-slate-500 text-uppercase">Company Address</label>
+                <input type="text" name="new_company_address" id="edit-new-company-address" placeholder="Address" class="w-100 pms-h-34px pms-px-2-5 pms-text-xs border pms-border-slate-300 rounded-1 bg-white pms-text-slate-800">
               </div>
             </div>
           </div>
@@ -1195,15 +1195,15 @@
       </div>
 
       <!-- Modal Footer -->
-      <div class="modal-bot px-5.5 py-3 bg-white border-t border-slate-200 flex justify-between items-center gap-2.5 flex-wrap">
-        <span class="text-xs text-slate-500 font-semibold flex items-center gap-1.5">
-          <i class="fa-solid fa-shield-halved text-emerald-500"></i> Updates apply strictly to this guest record.
+      <div class="modal-bot pms-px-5-5 pms-py-3 bg-white border-top pms-border-slate-200 d-flex justify-content-between align-items-center pms-gap-2-5 flex-wrap">
+        <span class="pms-text-xs pms-text-slate-500 fw-semibold d-flex align-items-center pms-gap-1-5">
+          <i class="fa-solid fa-shield-halved pms-text-emerald-500"></i> Updates apply strictly to this guest record.
         </span>
-        <div class="flex gap-2 items-center">
-          <button type="button" class="btn-ui-secondary px-4 py-2 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-500 hover:text-slate-700 hover:bg-slate-50 cursor-pointer shadow-2xs transition" onclick="closeModal('guest-crm-edit-modal')">
+        <div class="d-flex gap-2 align-items-center">
+          <button type="button" class="btn-ui-secondary px-3 py-2 rounded-2 border pms-border-slate-300 bg-white pms-text-xs fw-bold pms-text-slate-500 pms-hover-text-slate-700 pms-hover-bg-slate-50 pms-cursor-pointer shadow-sm pms-transition" onclick="closeModal('guest-crm-edit-modal')">
             Cancel
           </button>
-          <button type="submit" id="btn-save-guest-edit" class="btn-ui-primary px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white border-none text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-sm transition">
+          <button type="submit" id="btn-save-guest-edit" class="btn-ui-primary pms-px-5 py-2 rounded-2 pms-bg-blue-600 pms-hover-bg-blue-700 text-white pms-border-none pms-text-xs fw-bold d-inline-flex align-items-center pms-gap-1-5 pms-cursor-pointer shadow-sm pms-transition">
             <i class="fa-solid fa-floppy-disk"></i> Save Changes
           </button>
         </div>
@@ -1214,7 +1214,7 @@
 </div>
 
 <!-- Hidden Clean Print Template Area -->
-<div id="print-area" class="hidden"></div>
+<div id="print-area" class="d-none"></div>
 
 @endsection
 
@@ -1267,7 +1267,7 @@
     const isLocked = guest.is_locked || ['settlement done', 'checked out', 'settled'].includes((guest.status || '').toLowerCase());
 
     if (statusBadge) {
-      statusBadge.innerHTML = (isLocked ? '<i class="fa-solid fa-lock text-[8px]"></i> ' : '<i class="fa-solid fa-circle text-[6px]"></i> ') + escapeHtml(guest.status || 'Confirmed');
+      statusBadge.innerHTML = (isLocked ? '<i class="fa-solid fa-lock pms-text-8px"></i> ' : '<i class="fa-solid fa-circle pms-text-6px"></i> ') + escapeHtml(guest.status || 'Confirmed');
       statusBadge.className = `status-badge ${getStatusBadgeColor(guest.status)}`;
     }
 
@@ -1326,7 +1326,7 @@
     let mealPlanHtml = escapeHtml(rawPlanName);
     if (!isNonePlanCrm) {
       if (rawPlanOrigPrice > rawPlanPrice) {
-        mealPlanHtml = `${escapeHtml(rawPlanName)} (+<span class="line-through opacity-65 mr-1">₹${rawPlanOrigPrice.toLocaleString('en-IN')}</span><strong>₹${rawPlanPrice.toLocaleString('en-IN')}</strong>)`;
+        mealPlanHtml = `${escapeHtml(rawPlanName)} (+<span class="text-decoration-line-through pms-opacity-65 me-1">₹${rawPlanOrigPrice.toLocaleString('en-IN')}</span><strong>₹${rawPlanPrice.toLocaleString('en-IN')}</strong>)`;
       } else if (rawPlanPrice > 0) {
         mealPlanHtml = `${escapeHtml(rawPlanName)} (+₹${rawPlanPrice.toLocaleString('en-IN')})`;
       }
@@ -1375,30 +1375,30 @@
 
       roomsList.forEach(rm => {
         const item = document.createElement('div');
-        item.className = 'flex justify-between items-center bg-white border border-slate-200 rounded-lg px-3.5 py-2.5 flex-wrap gap-2.5 shadow-2xs';
+        item.className = 'd-flex justify-content-between align-items-center bg-white border pms-border-slate-200 rounded-2 pms-px-3-5 pms-py-2-5 flex-wrap pms-gap-2-5 shadow-sm';
         item.innerHTML = `
-          <div class="flex items-center gap-3">
-            <div class="min-w-11 h-[38px] px-2 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-extrabold text-xs font-mono">
+          <div class="d-flex align-items-center pms-gap-3">
+            <div class="pms-min-w-11 pms-h-38px px-2 rounded-2 pms-bg-indigo-600 text-white d-flex align-items-center justify-content-center fw-bold pms-text-xs font-monospace">
               ${escapeHtml(rm.room_number)}
             </div>
             <div>
-              <div class="text-xs font-extrabold text-slate-900 flex items-center gap-1.5 flex-wrap">
+              <div class="pms-text-xs fw-bold pms-text-slate-900 d-flex align-items-center pms-gap-1-5 flex-wrap">
                 <span>Floor ${escapeHtml(rm.floor)} • ${escapeHtml(rm.category)}</span>
-                <span class="text-[11px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded">
-                  <i class="fa-solid fa-bed text-indigo-500"></i> ${escapeHtml(rm.bedding)}
+                <span class="pms-text-11px fw-bold pms-text-indigo-700 pms-bg-indigo-50 border pms-border-indigo-200 px-2 pms-py-0-5 rounded-1">
+                  <i class="fa-solid fa-bed pms-text-indigo-500"></i> ${escapeHtml(rm.bedding)}
                 </span>
-                <span class="text-[10px] font-extrabold text-indigo-800 bg-indigo-100 border border-indigo-200 px-2 py-0.5 rounded-full">
-                  <i class="fa-solid fa-users text-indigo-600"></i> ${escapeHtml(rm.pax_count || 1)} Pax
+                <span class="pms-text-10px fw-bold pms-text-indigo-800 pms-bg-indigo-100 border pms-border-indigo-200 px-2 pms-py-0-5 rounded-pill">
+                  <i class="fa-solid fa-users pms-text-indigo-600"></i> ${escapeHtml(rm.pax_count || 1)} Pax
                 </span>
               </div>
-              <div class="text-[11px] text-slate-500 mt-0.5 flex items-center gap-1.5 flex-wrap">
-                <span><i class="fa-solid fa-user text-slate-400"></i> Occupant(s): <strong class="text-slate-700">${escapeHtml(rm.occupants_names || rm.occupant_name)}</strong></span>
-                ${rm.occupant_phone && rm.occupant_phone !== 'N/A' ? ` • <span class="font-mono"><i class="fa-solid fa-phone text-[9px] text-slate-400"></i> ${escapeHtml(rm.occupant_phone)}</span>` : ''}
+              <div class="pms-text-11px pms-text-slate-500 pms-mt-0-5 d-flex align-items-center pms-gap-1-5 flex-wrap">
+                <span><i class="fa-solid fa-user pms-text-slate-400"></i> Occupant(s): <strong class="pms-text-slate-700">${escapeHtml(rm.occupants_names || rm.occupant_name)}</strong></span>
+                ${rm.occupant_phone && rm.occupant_phone !== 'N/A' ? ` • <span class="font-monospace"><i class="fa-solid fa-phone pms-text-9px pms-text-slate-400"></i> ${escapeHtml(rm.occupant_phone)}</span>` : ''}
               </div>
             </div>
           </div>
-          <div class="flex items-center gap-2">
-            <span class="status-badge ${getStatusBadgeColor(rm.status || guest.status)} text-[11px]">
+          <div class="d-flex align-items-center gap-2">
+            <span class="status-badge ${getStatusBadgeColor(rm.status || guest.status)} pms-text-11px">
               ${escapeHtml(rm.status || guest.status || 'Confirmed')}
             </span>
           </div>
@@ -1463,9 +1463,9 @@
 
     if (docs.length === 0) {
       grid.innerHTML = '';
-      empty.classList.remove('hidden');
+      empty.classList.remove('d-none');
     } else {
-      empty.classList.add('hidden');
+      empty.classList.add('d-none');
       grid.innerHTML = docs.map((doc, idx) => {
         const rawUrl = doc.url || '';
         const imgUrl = (typeof window.resolveAppAsset === 'function')
@@ -1475,27 +1475,27 @@
               : (("{{ rtrim(config('app.image_path') ?: asset(''), '/') }}/") + rawUrl.replace(/^\/+/, '')));
 
         return `
-        <div class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs flex flex-col group hover:border-indigo-300 transition">
-          <div class="relative bg-slate-900/5 aspect-4/3 overflow-hidden flex items-center justify-center p-2">
-            <a href="${imgUrl}" target="_blank" title="Click to view full image in new tab" class="block w-full h-full flex items-center justify-center">
-              <img src="${imgUrl}" alt="${escapeHtml(doc.name || 'Document')}" class="max-h-full max-w-full object-contain group-hover:scale-105 transition duration-300 rounded">
+        <div class="bg-white border pms-border-slate-200 rounded-3 overflow-hidden shadow-sm d-flex flex-column group pms-hover-border-indigo-300 pms-transition">
+          <div class="position-relative pms-bg-slate-900-5 pms-aspect-4-3 overflow-hidden d-flex align-items-center justify-content-center p-2">
+            <a href="${imgUrl}" target="_blank" title="Click to view full image in new tab" class="d-block w-100 h-100 d-flex align-items-center justify-content-center">
+              <img src="${imgUrl}" alt="${escapeHtml(doc.name || 'Document')}" class="pms-max-h-full mw-100 pms-object-contain pms-group-hover-scale-105 pms-transition pms-duration-300 rounded-1">
             </a>
-            <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-black/75 text-white backdrop-blur-xs">
+            <span class="position-absolute pms-top-2 pms-left-2 px-2 pms-py-0-5 rounded-1 pms-text-10px fw-bolder text-uppercase pms-tracking-wider pms-bg-black-75 text-white pms-backdrop-blur-xs">
               ${escapeHtml(doc.type || 'Document')}
             </span>
           </div>
-          <div class="p-3 bg-white border-t border-slate-100 flex-1 flex flex-col justify-between">
+          <div class="pms-p-3 bg-white border-top pms-border-slate-100 pms-flex-1 d-flex flex-column justify-content-between">
             <div>
-              <div class="text-xs font-black text-slate-800 truncate" title="${escapeHtml(doc.name || 'Document Image')}">${escapeHtml(doc.name || 'Document Image')}</div>
-              <div class="text-[10px] text-slate-400 mt-0.5 flex items-center gap-1 font-mono">
-                <i class="fa-regular fa-clock text-[9px]"></i> ${doc.uploaded_at ? new Date(doc.uploaded_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : 'Verified KYC'}
+              <div class="pms-text-xs fw-bolder pms-text-slate-800 text-truncate" title="${escapeHtml(doc.name || 'Document Image')}">${escapeHtml(doc.name || 'Document Image')}</div>
+              <div class="pms-text-10px pms-text-slate-400 pms-mt-0-5 d-flex align-items-center gap-1 font-monospace">
+                <i class="fa-regular fa-clock pms-text-9px"></i> ${doc.uploaded_at ? new Date(doc.uploaded_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : 'Verified KYC'}
               </div>
             </div>
-            <div class="flex items-center gap-2 mt-2.5 pt-2 border-t border-slate-100">
-              <a href="${imgUrl}" target="_blank" class="flex-1 py-1 px-2 text-[10px] font-bold text-center bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-md transition flex items-center justify-center gap-1">
+            <div class="d-flex align-items-center gap-2 pms-mt-2-5 pt-2 border-top pms-border-slate-100">
+              <a href="${imgUrl}" target="_blank" class="pms-flex-1 py-1 px-2 pms-text-10px fw-bold text-center pms-bg-indigo-50 pms-hover-bg-indigo-100 pms-text-indigo-700 rounded-1 pms-transition d-flex align-items-center justify-content-center gap-1">
                 <i class="fa-solid fa-arrow-up-right-from-square"></i> Open Full View
               </a>
-              <a href="${imgUrl}" download="${escapeHtml(doc.name || 'document')}" class="py-1 px-2.5 text-[10px] font-bold bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-md transition" title="Download Image">
+              <a href="${imgUrl}" download="${escapeHtml(doc.name || 'document')}" class="py-1 pms-px-2-5 pms-text-10px fw-bold pms-bg-slate-50 pms-hover-bg-slate-100 pms-text-slate-700 border pms-border-slate-200 rounded-1 pms-transition" title="Download Image">
                 <i class="fa-solid fa-download"></i>
               </a>
             </div>
@@ -1649,9 +1649,9 @@
         Swal.fire({
           icon: 'warning',
           title: 'Outstanding Balance Due',
-          html: `<div class="text-xs text-slate-600 leading-relaxed">Cannot check out with outstanding balance of <strong class="text-rose-600 font-extrabold">${formatINR(g.balance)}</strong>.<br><br>Please complete folio settlement first before checkout.</div>`,
+          html: `<div class="pms-text-xs pms-text-slate-600 lh-lg">Cannot check out with outstanding balance of <strong class="pms-text-rose-600 fw-bold">${formatINR(g.balance)}</strong>.<br><br>Please complete folio settlement first before checkout.</div>`,
           confirmButtonColor: '#e11d48',
-          confirmButtonText: '<i class="fa-solid fa-calculator mr-1.5"></i> Settle Folio Now',
+          confirmButtonText: '<i class="fa-solid fa-calculator pms-mr-1-5"></i> Settle Folio Now',
           showCancelButton: true,
           cancelButtonText: 'Dismiss',
           heightAuto: false,
@@ -1670,36 +1670,36 @@
     let isConfirmed = false;
     if (typeof Swal !== 'undefined') {
       const companyNoticeHtml = (isCompanyGuest && Number(g.balance || 0) > 0.01)
-        ? `<div class="bg-fuchsia-50 border border-fuchsia-300 text-fuchsia-800 p-2 px-2.5 rounded-lg text-xs font-bold mb-2.5"><i class="fa-solid fa-building mr-1"></i> Company Account: Outstanding balance of ${formatINR(g.balance)} will be retained on company account without pre-settlement.</div>`
+        ? `<div class="pms-bg-fuchsia-50 border pms-border-fuchsia-300 pms-text-fuchsia-800 p-2 pms-px-2-5 rounded-2 pms-text-xs fw-bold pms-mb-2-5"><i class="fa-solid fa-building me-1"></i> Company Account: Outstanding balance of ${formatINR(g.balance)} will be retained on company account without pre-settlement.</div>`
         : '';
       const result = await Swal.fire({
         title: 'Confirm Guest Check-Out',
         html: `
-          <div class="text-xs text-slate-700 leading-relaxed text-left p-1">
+          <div class="pms-text-xs pms-text-slate-700 lh-lg text-start p-1">
             ${companyNoticeHtml}
-            <p class="m-0 mb-3 text-xs text-slate-600">Are you sure you want to proceed with checking out this guest?</p>
-            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 px-3.5 mb-3">
-              <div class="flex justify-between items-center mb-1.5">
-                <span class="text-slate-500 text-[11px] font-bold uppercase tracking-wider">Guest Name</span>
-                <strong class="text-slate-900 text-xs">${escapeHtml(g.guest_name)}</strong>
+            <p class="m-0 pms-mb-3 pms-text-xs pms-text-slate-600">Are you sure you want to proceed with checking out this guest?</p>
+            <div class="pms-bg-slate-50 border pms-border-slate-200 rounded-3 pms-p-3 pms-px-3-5 pms-mb-3">
+              <div class="d-flex justify-content-between align-items-center pms-mb-1-5">
+                <span class="pms-text-slate-500 pms-text-11px fw-bold text-uppercase pms-tracking-wider">Guest Name</span>
+                <strong class="pms-text-slate-900 pms-text-xs">${escapeHtml(g.guest_name)}</strong>
               </div>
-              <div class="flex justify-between items-center mb-1.5">
-                <span class="text-slate-500 text-[11px] font-bold uppercase tracking-wider">Room & Category</span>
-                <span class="text-indigo-600 font-extrabold text-xs">${escapeHtml(g.room_number || '-')} (${escapeHtml(g.room_category || 'Standard')})</span>
+              <div class="d-flex justify-content-between align-items-center pms-mb-1-5">
+                <span class="pms-text-slate-500 pms-text-11px fw-bold text-uppercase pms-tracking-wider">Room & Category</span>
+                <span class="pms-text-indigo-600 fw-bold pms-text-xs">${escapeHtml(g.room_number || '-')} (${escapeHtml(g.room_category || 'Standard')})</span>
               </div>
-              <div class="flex justify-between items-center mb-1.5">
-                <span class="text-slate-500 text-[11px] font-bold uppercase tracking-wider">Folio / Reserve ID</span>
-                <span class="font-mono text-xs font-bold text-slate-700">${escapeHtml(g.reserve_id || '-')}</span>
+              <div class="d-flex justify-content-between align-items-center pms-mb-1-5">
+                <span class="pms-text-slate-500 pms-text-11px fw-bold text-uppercase pms-tracking-wider">Folio / Reserve ID</span>
+                <span class="font-monospace pms-text-xs fw-bold pms-text-slate-700">${escapeHtml(g.reserve_id || '-')}</span>
               </div>
-              <div class="flex justify-between items-center border-t border-dashed border-slate-300 pt-1.5">
-                <span class="text-slate-500 text-[11px] font-bold uppercase tracking-wider">Billing Status</span>
-                <span class="text-emerald-600 font-extrabold text-[11px] inline-flex items-center gap-1">
+              <div class="d-flex justify-content-between align-items-center border-top pms-border-dashed pms-border-slate-300 pms-pt-1-5">
+                <span class="pms-text-slate-500 pms-text-11px fw-bold text-uppercase pms-tracking-wider">Billing Status</span>
+                <span class="pms-text-emerald-600 fw-bold pms-text-11px d-inline-flex align-items-center gap-1">
                   <i class="fa-solid fa-circle-check"></i> Fully Settled (₹ 0.00 Due)
                 </span>
               </div>
             </div>
-            <div class="flex items-center gap-2 text-[11px] text-amber-800 bg-amber-50 p-2.5 px-3 rounded-lg border border-amber-200">
-              <i class="fa-solid fa-triangle-exclamation text-amber-600 text-sm"></i>
+            <div class="d-flex align-items-center gap-2 pms-text-11px pms-text-amber-800 pms-bg-amber-50 pms-p-2-5 pms-px-3 rounded-2 border pms-border-amber-200">
+              <i class="fa-solid fa-triangle-exclamation pms-text-amber-600 pms-text-sm"></i>
               <span>Status will be marked as <strong>'Checked Out'</strong> and room scheduled for housekeeping.</span>
             </div>
           </div>
@@ -1708,7 +1708,7 @@
         showCancelButton: true,
         confirmButtonColor: '#4f46e5',
         cancelButtonColor: '#94a3b8',
-        confirmButtonText: '<i class="fa-solid fa-right-from-bracket mr-1.5"></i> Yes, Check Out',
+        confirmButtonText: '<i class="fa-solid fa-right-from-bracket pms-mr-1-5"></i> Yes, Check Out',
         cancelButtonText: 'Cancel',
         reverseButtons: true,
         focusCancel: false,
@@ -1808,7 +1808,7 @@
     const paidCell = row.children[7];
     if (paidCell) {
       paidCell.innerHTML = `
-        <div class="font-mono font-extrabold text-xs text-emerald-600">
+        <div class="font-monospace fw-bold pms-text-xs pms-text-emerald-600">
           ₹ ${Number(paid || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
         </div>
       `;
@@ -1819,13 +1819,13 @@
     if (remCell) {
       const isDue = Number(balance || 0) > 0;
       remCell.innerHTML = `
-        <div class="font-mono font-extrabold text-xs ${isDue ? 'text-rose-600' : 'text-emerald-600'}">
+        <div class="font-monospace fw-bold pms-text-xs ${isDue ? 'pms-text-rose-600' : 'pms-text-emerald-600'}">
           ₹ ${Number(balance || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
         </div>
-        <div class="text-[10px] font-bold mt-0.5">
+        <div class="pms-text-10px fw-bold pms-mt-0-5">
           ${isDue 
-            ? '<span class="text-rose-700 bg-rose-100 px-1.5 py-0.5 rounded text-[9px] font-extrabold">Due</span>' 
-            : '<span class="text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded text-[9px] font-extrabold">Cleared</span>'}
+            ? '<span class="pms-text-rose-700 pms-bg-rose-100 pms-px-1-5 pms-py-0-5 rounded-1 pms-text-9px fw-bold">Due</span>' 
+            : '<span class="pms-text-emerald-700 pms-bg-emerald-100 pms-px-1-5 pms-py-0-5 rounded-1 pms-text-9px fw-bold">Cleared</span>'}
         </div>
       `;
     }
@@ -1840,7 +1840,7 @@
     const statusCell = row.children[9];
     if (statusCell) {
       const isLocked = ['settlement done', 'checked out', 'settled'].includes((newStatus || '').toLowerCase());
-      const icon = isLocked ? '<i class="fa-solid fa-lock text-[8px]"></i>' : '<i class="fa-solid fa-circle text-[6px]"></i>';
+      const icon = isLocked ? '<i class="fa-solid fa-lock pms-text-8px"></i>' : '<i class="fa-solid fa-circle pms-text-6px"></i>';
       statusCell.innerHTML = `
         <span class="status-badge ${getStatusBadgeColor(newStatus)}">
           ${icon}
@@ -2091,96 +2091,96 @@
     if (!printArea) return;
 
     printArea.innerHTML = `
-      <div class="font-sans p-8 text-slate-800 max-w-4xl mx-auto">
-        <div class="flex justify-between items-start border-b-2 border-indigo-600 pb-4 mb-5">
+      <div class="pms-font-sans pms-p-8 pms-text-slate-800 pms-max-w-4xl mx-auto">
+        <div class="d-flex justify-content-between align-items-start pms-border-b-2 pms-border-indigo-600 pb-3 pms-mb-5">
           <div>
-            <h1 class="m-0 text-2xl text-slate-900 font-black">HOTEL SAGAR SONNET</h1>
-            <div class="text-xs text-slate-500 mt-1">Luxury Living & Hospitality • Guest Master CRM Record</div>
+            <h1 class="m-0 pms-text-2xl pms-text-slate-900 fw-bolder">HOTEL SAGAR SONNET</h1>
+            <div class="pms-text-xs pms-text-slate-500 mt-1">Luxury Living & Hospitality • Guest Master CRM Record</div>
           </div>
-          <div class="text-right">
-            <div class="text-sm font-extrabold text-indigo-600">DOSSIER REF: ${escapeHtml(g.reserve_id)}</div>
-            <div class="text-xs text-slate-500 mt-0.5">Folio: ${escapeHtml(g.folio_number)}</div>
-            <div class="text-xs text-slate-500">Printed: ${new Date().toLocaleString()}</div>
+          <div class="text-end">
+            <div class="pms-text-sm fw-bold pms-text-indigo-600">DOSSIER REF: ${escapeHtml(g.reserve_id)}</div>
+            <div class="pms-text-xs pms-text-slate-500 pms-mt-0-5">Folio: ${escapeHtml(g.folio_number)}</div>
+            <div class="pms-text-xs pms-text-slate-500">Printed: ${new Date().toLocaleString()}</div>
           </div>
         </div>
 
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 mb-5">
-          <h2 class="m-0 mb-2.5 text-xs font-black text-slate-700 uppercase tracking-wider">1. Guest Profile</h2>
-          <table class="w-full text-xs border-collapse">
+        <div class="pms-bg-slate-50 border pms-border-slate-200 rounded-3 pms-p-3-5 pms-mb-5">
+          <h2 class="m-0 pms-mb-2-5 pms-text-xs fw-bolder pms-text-slate-700 text-uppercase pms-tracking-wider">1. Guest Profile</h2>
+          <table class="w-100 pms-text-xs pms-border-collapse">
             <tr>
-              <td class="py-1 w-1/4 font-semibold text-slate-500">Full Name:</td>
-              <td class="py-1 w-1/4 font-bold text-slate-900">${escapeHtml(g.guest_name)}</td>
-              <td class="py-1 w-1/4 font-semibold text-slate-500">Mobile:</td>
-              <td class="py-1 w-1/4 font-bold text-slate-900">${escapeHtml(g.mobile)}</td>
+              <td class="py-1 w-25 fw-semibold pms-text-slate-500">Full Name:</td>
+              <td class="py-1 w-25 fw-bold pms-text-slate-900">${escapeHtml(g.guest_name)}</td>
+              <td class="py-1 w-25 fw-semibold pms-text-slate-500">Mobile:</td>
+              <td class="py-1 w-25 fw-bold pms-text-slate-900">${escapeHtml(g.mobile)}</td>
             </tr>
             <tr>
-              <td class="py-1 font-semibold text-slate-500">Registration Type:</td>
-              <td class="py-1 font-bold text-indigo-600">${escapeHtml(g.registration_type)}</td>
-              <td class="py-1 font-semibold text-slate-500">City / Nationality:</td>
-              <td class="py-1 font-bold text-slate-900">${escapeHtml(g.city)} / ${escapeHtml(g.nationality)}</td>
+              <td class="py-1 fw-semibold pms-text-slate-500">Registration Type:</td>
+              <td class="py-1 fw-bold pms-text-indigo-600">${escapeHtml(g.registration_type)}</td>
+              <td class="py-1 fw-semibold pms-text-slate-500">City / Nationality:</td>
+              <td class="py-1 fw-bold pms-text-slate-900">${escapeHtml(g.city)} / ${escapeHtml(g.nationality)}</td>
             </tr>
             <tr>
-              <td class="py-1 font-semibold text-slate-500">Email:</td>
-              <td class="py-1 text-slate-900" colspan="3">${escapeHtml(g.email)}</td>
+              <td class="py-1 fw-semibold pms-text-slate-500">Email:</td>
+              <td class="py-1 pms-text-slate-900" colspan="3">${escapeHtml(g.email)}</td>
             </tr>
             <tr>
-              <td class="py-1 font-semibold text-slate-500">Address:</td>
-              <td class="py-1 text-slate-900" colspan="3">${escapeHtml(g.guest_address)}</td>
+              <td class="py-1 fw-semibold pms-text-slate-500">Address:</td>
+              <td class="py-1 pms-text-slate-900" colspan="3">${escapeHtml(g.guest_address)}</td>
             </tr>
             <tr>
-              <td class="py-1 font-semibold text-slate-500">Identity Proof:</td>
-              <td class="py-1 text-slate-900">${escapeHtml(g.id_card_type)}: ${escapeHtml(g.id_card_number)}</td>
-              <td class="py-1 font-semibold text-slate-500">VIP Card:</td>
-              <td class="py-1 text-slate-900">${g.has_privilege_card ? escapeHtml(g.privilege_card_no) : 'None'}</td>
+              <td class="py-1 fw-semibold pms-text-slate-500">Identity Proof:</td>
+              <td class="py-1 pms-text-slate-900">${escapeHtml(g.id_card_type)}: ${escapeHtml(g.id_card_number)}</td>
+              <td class="py-1 fw-semibold pms-text-slate-500">VIP Card:</td>
+              <td class="py-1 pms-text-slate-900">${g.has_privilege_card ? escapeHtml(g.privilege_card_no) : 'None'}</td>
             </tr>
           </table>
         </div>
 
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 mb-5">
-          <h2 class="m-0 mb-2.5 text-xs font-black text-slate-700 uppercase tracking-wider">2. Accommodation & Stay Schedule</h2>
-          <table class="w-full text-xs border-collapse">
+        <div class="pms-bg-slate-50 border pms-border-slate-200 rounded-3 pms-p-3-5 pms-mb-5">
+          <h2 class="m-0 pms-mb-2-5 pms-text-xs fw-bolder pms-text-slate-700 text-uppercase pms-tracking-wider">2. Accommodation & Stay Schedule</h2>
+          <table class="w-100 pms-text-xs pms-border-collapse">
             <tr>
-              <td class="py-1 w-1/4 font-semibold text-slate-500">Allotted Room:</td>
-              <td class="py-1 w-1/4 font-bold text-slate-900">Room #${escapeHtml(g.room_number)} (Floor ${escapeHtml(g.room_floor)})</td>
-              <td class="py-1 w-1/4 font-semibold text-slate-500">Category & Bedding:</td>
-              <td class="py-1 w-1/4 font-bold text-slate-900">${escapeHtml(g.room_category)} (${escapeHtml(g.room_bedding)})</td>
+              <td class="py-1 w-25 fw-semibold pms-text-slate-500">Allotted Room:</td>
+              <td class="py-1 w-25 fw-bold pms-text-slate-900">Room #${escapeHtml(g.room_number)} (Floor ${escapeHtml(g.room_floor)})</td>
+              <td class="py-1 w-25 fw-semibold pms-text-slate-500">Category & Bedding:</td>
+              <td class="py-1 w-25 fw-bold pms-text-slate-900">${escapeHtml(g.room_category)} (${escapeHtml(g.room_bedding)})</td>
             </tr>
             <tr>
-              <td class="py-1 font-semibold text-slate-500">Check-In Date/Time:</td>
-              <td class="py-1 text-slate-900">${escapeHtml(g.reserve_date)} at ${escapeHtml(g.reserve_time)}</td>
-              <td class="py-1 font-semibold text-slate-500">Check-Out Date/Time:</td>
-              <td class="py-1 text-slate-900">${escapeHtml(g.checkout_date)} at ${escapeHtml(g.checkout_time)}</td>
+              <td class="py-1 fw-semibold pms-text-slate-500">Check-In Date/Time:</td>
+              <td class="py-1 pms-text-slate-900">${escapeHtml(g.reserve_date)} at ${escapeHtml(g.reserve_time)}</td>
+              <td class="py-1 fw-semibold pms-text-slate-500">Check-Out Date/Time:</td>
+              <td class="py-1 pms-text-slate-900">${escapeHtml(g.checkout_date)} at ${escapeHtml(g.checkout_time)}</td>
             </tr>
             <tr>
-              <td class="py-1 font-semibold text-slate-500">Duration of Stay:</td>
-              <td class="py-1 text-slate-900">${g.total_nights} Night(s)</td>
-              <td class="py-1 font-semibold text-slate-500">Reservation Mode:</td>
-              <td class="py-1 text-slate-900">${escapeHtml(g.reservation_mode)}</td>
+              <td class="py-1 fw-semibold pms-text-slate-500">Duration of Stay:</td>
+              <td class="py-1 pms-text-slate-900">${g.total_nights} Night(s)</td>
+              <td class="py-1 fw-semibold pms-text-slate-500">Reservation Mode:</td>
+              <td class="py-1 pms-text-slate-900">${escapeHtml(g.reservation_mode)}</td>
             </tr>
             <tr>
-              <td class="py-1 font-semibold text-slate-500">Meal Plan:</td>
-              <td class="py-1 font-bold text-orange-700" colspan="3">${escapeHtml(g.plan_name || 'Room Only (EP)')}</td>
+              <td class="py-1 fw-semibold pms-text-slate-500">Meal Plan:</td>
+              <td class="py-1 fw-bold pms-text-orange-700" colspan="3">${escapeHtml(g.plan_name || 'Room Only (EP)')}</td>
             </tr>
             ${g.company ? `
             <tr>
-              <td class="py-1 font-semibold text-slate-500">Corporate Account:</td>
-              <td class="py-1 text-slate-900" colspan="3"><strong>${escapeHtml(g.company.name)}</strong> (GSTIN: ${escapeHtml(g.company.gstin)})</td>
+              <td class="py-1 fw-semibold pms-text-slate-500">Corporate Account:</td>
+              <td class="py-1 pms-text-slate-900" colspan="3"><strong>${escapeHtml(g.company.name)}</strong> (GSTIN: ${escapeHtml(g.company.gstin)})</td>
             </tr>
             ` : ''}
           </table>
         </div>
 
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 mb-6">
-          <h2 class="m-0 mb-2.5 text-xs font-black text-slate-700 uppercase tracking-wider">3. Room Allocations &amp; Occupant Details</h2>
-          <table class="w-full text-xs border-collapse">
+        <div class="pms-bg-slate-50 border pms-border-slate-200 rounded-3 pms-p-3-5 mb-4">
+          <h2 class="m-0 pms-mb-2-5 pms-text-xs fw-bolder pms-text-slate-700 text-uppercase pms-tracking-wider">3. Room Allocations &amp; Occupant Details</h2>
+          <table class="w-100 pms-text-xs pms-border-collapse">
             <thead>
-              <tr class="border-b border-slate-300 text-left text-slate-500 text-[11px] uppercase">
-                <th class="py-1.5 px-1">Room</th>
-                <th class="py-1.5 px-1">Floor &amp; Category</th>
-                <th class="py-1.5 px-1">Bedding</th>
-                <th class="py-1.5 px-1 text-center">PAX</th>
-                <th class="py-1.5 px-1">Assigned Occupants</th>
-                <th class="py-1.5 px-1">Status</th>
+              <tr class="border-bottom pms-border-slate-300 text-start pms-text-slate-500 pms-text-11px text-uppercase">
+                <th class="pms-py-1-5 px-1">Room</th>
+                <th class="pms-py-1-5 px-1">Floor &amp; Category</th>
+                <th class="pms-py-1-5 px-1">Bedding</th>
+                <th class="pms-py-1-5 px-1 text-center">PAX</th>
+                <th class="pms-py-1-5 px-1">Assigned Occupants</th>
+                <th class="pms-py-1-5 px-1">Status</th>
               </tr>
             </thead>
             <tbody>
@@ -2195,29 +2195,29 @@
                 occupant_phone: g.mobile || 'N/A',
                 status: g.status || 'Confirmed'
               }]).map(rm => `
-                <tr class="border-b border-slate-200">
-                  <td class="py-1.5 px-1 font-bold text-indigo-700 font-mono">${escapeHtml(rm.room_number)}</td>
-                  <td class="py-1.5 px-1 font-bold text-slate-900">Floor ${escapeHtml(rm.floor)} • ${escapeHtml(rm.category)}</td>
-                  <td class="py-1.5 px-1 text-slate-700">${escapeHtml(rm.bedding)}</td>
-                  <td class="py-1.5 px-1 text-center font-bold text-indigo-800">${escapeHtml(rm.pax_count || 1)} Pax</td>
-                  <td class="py-1.5 px-1 text-slate-700">${escapeHtml(rm.occupants_names || rm.occupant_name)} ${rm.occupant_phone && rm.occupant_phone !== 'N/A' ? `(${escapeHtml(rm.occupant_phone)})` : ''}</td>
-                  <td class="py-1.5 px-1 font-bold text-emerald-600">${escapeHtml(rm.status || g.status || 'Confirmed')}</td>
+                <tr class="border-bottom pms-border-slate-200">
+                  <td class="pms-py-1-5 px-1 fw-bold pms-text-indigo-700 font-monospace">${escapeHtml(rm.room_number)}</td>
+                  <td class="pms-py-1-5 px-1 fw-bold pms-text-slate-900">Floor ${escapeHtml(rm.floor)} • ${escapeHtml(rm.category)}</td>
+                  <td class="pms-py-1-5 px-1 pms-text-slate-700">${escapeHtml(rm.bedding)}</td>
+                  <td class="pms-py-1-5 px-1 text-center fw-bold pms-text-indigo-800">${escapeHtml(rm.pax_count || 1)} Pax</td>
+                  <td class="pms-py-1-5 px-1 pms-text-slate-700">${escapeHtml(rm.occupants_names || rm.occupant_name)} ${rm.occupant_phone && rm.occupant_phone !== 'N/A' ? `(${escapeHtml(rm.occupant_phone)})` : ''}</td>
+                  <td class="pms-py-1-5 px-1 fw-bold pms-text-emerald-600">${escapeHtml(rm.status || g.status || 'Confirmed')}</td>
                 </tr>
               `).join('')}
             </tbody>
           </table>
           ${(g.remarks || g.payment_remarks) && (g.remarks || g.payment_remarks).toLowerCase() !== 'none' ? `
-            <div class="mt-2.5 text-[11px] text-slate-500">
+            <div class="pms-mt-2-5 pms-text-11px pms-text-slate-500">
               <strong>Remarks:</strong> ${escapeHtml(g.remarks || g.payment_remarks)}
             </div>
           ` : ''}
         </div>
 
-        <div class="flex justify-between mt-10 text-xs text-slate-500">
-          <div class="border-t border-slate-300 w-48 text-center pt-1.5">
+        <div class="d-flex justify-content-between pms-mt-10 pms-text-xs pms-text-slate-500">
+          <div class="border-top pms-border-slate-300 pms-w-48 text-center pms-pt-1-5">
             Guest Signature
           </div>
-          <div class="border-t border-slate-300 w-48 text-center pt-1.5">
+          <div class="border-top pms-border-slate-300 pms-w-48 text-center pms-pt-1-5">
             Duty Manager Signature
           </div>
         </div>

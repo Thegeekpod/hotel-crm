@@ -3,61 +3,61 @@
 @section('title', 'Restaurant Report & Sales Register - Hotel Sagar Sonnet PMS')
 
 @section('content')
-<main class="flex-1 w-full p-3 sm:p-4 lg:p-5 flex flex-col gap-4 pms-main-viewport">
-  <div class="w-full flex flex-col gap-4 pms-page-container">
+<main class="pms-flex-1 w-100 pms-p-3 pms-sm-p-4 pms-lg-p-5 d-flex flex-column gap-3 pms-main-viewport">
+  <div class="w-100 d-flex flex-column gap-3 pms-page-container">
 
     <!-- Top Header Card -->
-    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5">
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-2xl bg-linear-to-br from-amber-500 to-orange-600 flex items-center justify-center text-white shadow-xs shrink-0">
-            <i class="fa-solid fa-file-invoice-dollar text-base"></i>
+    <div class="bg-white rounded-4 border pms-border-slate-200-80 shadow-sm pms-p-5">
+      <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
+        <div class="d-flex align-items-center pms-gap-3">
+          <div class="pms-w-10 pms-h-10 rounded-4 pms-bg-linear-to-br pms-from-amber-500 pms-to-orange-600 d-flex align-items-center justify-content-center text-white shadow-sm flex-shrink-0">
+            <i class="fa-solid fa-file-invoice-dollar pms-text-base"></i>
           </div>
           <div>
-            <div class="flex items-center gap-2.5 flex-wrap">
-              <h1 class="text-base font-extrabold text-slate-900 tracking-tight m-0">Restaurant Report</h1>
-              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200/80">
+            <div class="d-flex align-items-center pms-gap-2-5 flex-wrap">
+              <h1 class="pms-text-base fw-bold pms-text-slate-900 pms-tracking-tight m-0">Restaurant Report</h1>
+              <span class="pms-px-2-5 pms-py-0-5 rounded-pill pms-text-xs fw-bold pms-bg-amber-50 pms-text-amber-800 border pms-border-amber-200-80">
                 {{ $restaurantBills->count() + $roomServiceBills->count() }} Bills
               </span>
             </div>
-            <p class="text-xs text-slate-500 font-medium mt-0.5 m-0">
+            <p class="pms-text-xs pms-text-slate-500 fw-medium pms-mt-0-5 m-0">
               Latest bills shown first &bull; Restaurant (<strong>/RF</strong>) and Room Service (<strong>/RMF</strong>) settled food register with instant Room Transfer.
             </p>
           </div>
         </div>
 
-        <div class="flex items-center gap-2 flex-wrap">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
           
-          <a href="{{ request()->fullUrlWithQuery(['export' => 'excel']) }}" class="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 rounded-xl transition-all shadow-xs cursor-pointer" title="Export RF & RMF Bills to Excel">
-            <i class="fa-solid fa-file-excel text-emerald-600"></i> Export Excel
+          <a href="{{ request()->fullUrlWithQuery(['export' => 'excel']) }}" class="d-inline-flex align-items-center pms-gap-1-5 pms-h-9 pms-px-3-5 pms-text-xs fw-bold pms-text-emerald-700 pms-bg-emerald-50 pms-hover-bg-emerald-100 border pms-border-emerald-200-80 rounded-3 pms-transition-all shadow-sm pms-cursor-pointer" title="Export RF & RMF Bills to Excel">
+            <i class="fa-solid fa-file-excel pms-text-emerald-600"></i> Export Excel
           </a>
         </div>
       </div>
     </div>
 
     <!-- Filter Toolbar -->
-    <div class="bg-white border border-slate-200/80 rounded-2xl p-3.5 sm:p-4 shadow-xs print:hidden">
-      <form method="GET" action="{{ route('pos.restaurant-report') }}" id="food-settlement-filter-form" class="flex flex-wrap items-center gap-2.5">
-        <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 text-xs font-bold text-slate-700 cursor-pointer hover:bg-slate-100">
-          <input type="checkbox" name="zero_only" value="1" {{ $zeroOnly ? 'checked' : '' }} onchange="this.form.submit()" class="accent-rose-600 w-3.5 h-3.5 cursor-pointer">
+    <div class="bg-white border pms-border-slate-200-80 rounded-4 pms-p-3-5 pms-sm-p-4 shadow-sm d-print-none">
+      <form method="GET" action="{{ route('pos.restaurant-report') }}" id="food-settlement-filter-form" class="d-flex flex-wrap align-items-center pms-gap-2-5">
+        <label class="d-inline-flex align-items-center gap-2 pms-px-3 py-2 rounded-3 border pms-border-slate-200 pms-bg-slate-50-70 pms-text-xs fw-bold pms-text-slate-700 pms-cursor-pointer pms-hover-bg-slate-100">
+          <input type="checkbox" name="zero_only" value="1" {{ $zeroOnly ? 'checked' : '' }} onchange="this.form.submit()" class="pms-accent-rose-600 pms-w-3-5 pms-h-3-5 pms-cursor-pointer">
           <span>Zero / Cancelled Only</span>
         </label>
 
-        <select name="outlet" id="fs-outlet-select" onchange="this.form.submit()" class="h-9 px-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 focus:outline-none focus:border-indigo-500">
+        <select name="outlet" id="fs-outlet-select" onchange="this.form.submit()" class="pms-h-9 pms-px-3 rounded-3 border pms-border-slate-200 pms-bg-slate-50 pms-text-xs fw-bold pms-text-slate-700 pms-focus-outline-none pms-focus-border-indigo-500">
           <option value="all" {{ $outlet === 'all' ? 'selected' : '' }}>All Outlets (RF &amp; RMF)</option>
           <option value="RF" {{ $outlet === 'RF' ? 'selected' : '' }}>Restaurant (/RF)</option>
           <option value="RMF" {{ $outlet === 'RMF' ? 'selected' : '' }}>Room Service (/RMF)</option>
           <option value="TAKEAWAY" {{ $outlet === 'TAKEAWAY' ? 'selected' : '' }}>Takeaway Sale</option>
         </select>
 
-        <select name="billing_type" onchange="this.form.submit()" class="h-9 px-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 focus:outline-none focus:border-indigo-500">
+        <select name="billing_type" onchange="this.form.submit()" class="pms-h-9 pms-px-3 rounded-3 border pms-border-slate-200 pms-bg-slate-50 pms-text-xs fw-bold pms-text-slate-700 pms-focus-outline-none pms-focus-border-indigo-500">
           <option value="all" {{ $billingType === 'all' ? 'selected' : '' }}>All Payment Modes</option>
           <option value="Charged to Room Folio" {{ $billingType === 'Charged to Room Folio' ? 'selected' : '' }}>Charged to Room Folio</option>
           <option value="Cash Paid" {{ $billingType === 'Cash Paid' ? 'selected' : '' }}>Cash Paid</option>
           <option value="Digital UPI / Card Paid" {{ $billingType === 'Digital UPI / Card Paid' ? 'selected' : '' }}>Digital UPI / Card Paid</option>
         </select>
 
-        <select name="preset" onchange="onFoodSettlePresetChange(this)" class="h-9 px-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 focus:outline-none focus:border-indigo-500">
+        <select name="preset" onchange="onFoodSettlePresetChange(this)" class="pms-h-9 pms-px-3 rounded-3 border pms-border-slate-200 pms-bg-slate-50 pms-text-xs fw-bold pms-text-slate-700 pms-focus-outline-none pms-focus-border-indigo-500">
           <option value="today" {{ $preset === 'today' ? 'selected' : '' }}>Today</option>
           <option value="yesterday" {{ $preset === 'yesterday' ? 'selected' : '' }}>Yesterday</option>
           <option value="this_week" {{ $preset === 'this_week' ? 'selected' : '' }}>This Week</option>
@@ -68,67 +68,67 @@
           @endif
         </select>
 
-        <div class="inline-flex items-center gap-1.5 h-9 px-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs">
-          <span class="font-bold text-slate-500">From:</span>
-          <input type="date" name="from_date" id="fs-from-date" value="{{ $fromDate }}" class="bg-transparent border-none font-mono font-bold text-xs text-slate-800 focus:outline-none">
+        <div class="d-inline-flex align-items-center pms-gap-1-5 pms-h-9 pms-px-2-5 rounded-3 border pms-border-slate-200 pms-bg-slate-50 pms-text-xs">
+          <span class="fw-bold pms-text-slate-500">From:</span>
+          <input type="date" name="from_date" id="fs-from-date" value="{{ $fromDate }}" class="bg-transparent pms-border-none font-monospace fw-bold pms-text-xs pms-text-slate-800 pms-focus-outline-none">
         </div>
 
-        <div class="inline-flex items-center gap-1.5 h-9 px-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs">
-          <span class="font-bold text-slate-500">To:</span>
-          <input type="date" name="to_date" id="fs-to-date" value="{{ $toDate }}" class="bg-transparent border-none font-mono font-bold text-xs text-slate-800 focus:outline-none">
+        <div class="d-inline-flex align-items-center pms-gap-1-5 pms-h-9 pms-px-2-5 rounded-3 border pms-border-slate-200 pms-bg-slate-50 pms-text-xs">
+          <span class="fw-bold pms-text-slate-500">To:</span>
+          <input type="date" name="to_date" id="fs-to-date" value="{{ $toDate }}" class="bg-transparent pms-border-none font-monospace fw-bold pms-text-xs pms-text-slate-800 pms-focus-outline-none">
         </div>
 
-        <div class="relative flex-1 min-w-[200px]">
-          <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
-          <input type="text" name="search" value="{{ $search }}" placeholder="Search Bill #, Table, Room, Guest..." class="w-full h-9 pl-8 pr-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:outline-none text-xs font-medium">
+        <div class="position-relative pms-flex-1 pms-min-w-200px">
+          <i class="fa-solid fa-magnifying-glass position-absolute pms-left-3 pms-top-1-2 pms-neg-translate-y-1-2 pms-text-slate-400 pms-text-xs pe-none"></i>
+          <input type="text" name="search" value="{{ $search }}" placeholder="Search Bill #, Table, Room, Guest..." class="w-100 pms-h-9 pms-pl-8 pms-pr-3 rounded-3 border pms-border-slate-200 pms-bg-slate-50 pms-focus-bg-white pms-focus-border-indigo-500 pms-focus-outline-none pms-text-xs fw-medium">
         </div>
 
-        <button type="submit" class="h-9 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs shadow-xs transition-all cursor-pointer">
+        <button type="submit" class="pms-h-9 px-3 rounded-3 pms-bg-amber-500 pms-hover-bg-amber-600 pms-text-slate-950 fw-bold pms-text-xs shadow-sm pms-transition-all pms-cursor-pointer">
           SHOW
         </button>
 
-        <a href="{{ route('pos.restaurant-report') }}" class="h-9 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs inline-flex items-center gap-1">
-          <i class="fa-solid fa-rotate-left text-[10px]"></i> Reset
+        <a href="{{ route('pos.restaurant-report') }}" class="pms-h-9 pms-px-3 rounded-3 border pms-border-slate-200 bg-white pms-hover-bg-slate-50 pms-text-slate-700 fw-bold pms-text-xs d-inline-flex align-items-center gap-1">
+          <i class="fa-solid fa-rotate-left pms-text-10px"></i> Reset
         </a>
       </form>
     </div>
 
     <!-- Summary KPI Strip (Clickable to filter table) -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
-      <div onclick="filterByFoodSettlementKpi('RF')" class="bg-white rounded-2xl p-4 shadow-xs flex items-center justify-between cursor-pointer transition-all hover:shadow-md {{ $outlet === 'RF' ? 'border-2 border-indigo-500 ring-2 ring-indigo-200' : 'border border-indigo-100 hover:border-indigo-300' }}" title="Click to filter Restaurant (/RF) bills">
+    <div class="bs-grid pms-grid-cols-1 pms-sm-grid-cols-2 pms-xl-grid-cols-4 pms-gap-3">
+      <div onclick="filterByFoodSettlementKpi('RF')" class="bg-white rounded-4 p-3 shadow-sm d-flex align-items-center justify-content-between pms-cursor-pointer pms-transition-all pms-hover-shadow-md {{ $outlet === 'RF' ? 'border border-2 pms-border-indigo-500 pms-ring-2 pms-ring-indigo-200' : 'border pms-border-indigo-100 pms-hover-border-indigo-300' }}" title="Click to filter Restaurant (/RF) bills">
         <div>
-          <div class="text-[11px] font-bold uppercase text-indigo-500">Restaurant (/RF)</div>
-          <div class="text-lg font-black font-mono text-indigo-700 mt-0.5">₹ {{ number_format(round($kpiRfBillTotal ?? $restaurantBillTotal), 0) }}</div>
-          <div class="text-[11px] text-slate-500">{{ $kpiRfCount ?? $restaurantBills->count() }} Bill(s) &bull; Net: ₹{{ number_format(round($kpiRfNetTotal ?? $restaurantNetTotal), 0) }}</div>
+          <div class="pms-text-11px fw-bold text-uppercase pms-text-indigo-500">Restaurant (/RF)</div>
+          <div class="pms-text-lg fw-bolder font-monospace pms-text-indigo-700 pms-mt-0-5">₹ {{ number_format(round($kpiRfBillTotal ?? $restaurantBillTotal), 0) }}</div>
+          <div class="pms-text-11px pms-text-slate-500">{{ $kpiRfCount ?? $restaurantBills->count() }} Bill(s) &bull; Net: ₹{{ number_format(round($kpiRfNetTotal ?? $restaurantNetTotal), 0) }}</div>
         </div>
-        <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center"><i class="fa-solid fa-chair"></i></div>
+        <div class="pms-w-10 pms-h-10 rounded-3 pms-bg-indigo-50 pms-text-indigo-600 d-flex align-items-center justify-content-center"><i class="fa-solid fa-chair"></i></div>
       </div>
 
-      <div onclick="filterByFoodSettlementKpi('RMF')" class="bg-white rounded-2xl p-4 shadow-xs flex items-center justify-between cursor-pointer transition-all hover:shadow-md {{ $outlet === 'RMF' ? 'border-2 border-emerald-500 ring-2 ring-emerald-200' : 'border border-emerald-100 hover:border-emerald-300' }}" title="Click to filter Room Service (/RMF) bills">
+      <div onclick="filterByFoodSettlementKpi('RMF')" class="bg-white rounded-4 p-3 shadow-sm d-flex align-items-center justify-content-between pms-cursor-pointer pms-transition-all pms-hover-shadow-md {{ $outlet === 'RMF' ? 'border border-2 pms-border-emerald-500 pms-ring-2 pms-ring-emerald-200' : 'border pms-border-emerald-100 pms-hover-border-emerald-300' }}" title="Click to filter Room Service (/RMF) bills">
         <div>
-          <div class="text-[11px] font-bold uppercase text-emerald-600">Room Service (/RMF)</div>
-          <div class="text-lg font-black font-mono text-emerald-700 mt-0.5">₹ {{ number_format(round($kpiRmfBillTotal ?? $roomBillTotal), 0) }}</div>
-          <div class="text-[11px] text-slate-500">{{ $kpiRmfCount ?? $roomServiceBills->count() }} Bill(s) &bull; Net: ₹{{ number_format(round($kpiRmfNetTotal ?? $roomNetTotal), 0) }}</div>
+          <div class="pms-text-11px fw-bold text-uppercase pms-text-emerald-600">Room Service (/RMF)</div>
+          <div class="pms-text-lg fw-bolder font-monospace pms-text-emerald-700 pms-mt-0-5">₹ {{ number_format(round($kpiRmfBillTotal ?? $roomBillTotal), 0) }}</div>
+          <div class="pms-text-11px pms-text-slate-500">{{ $kpiRmfCount ?? $roomServiceBills->count() }} Bill(s) &bull; Net: ₹{{ number_format(round($kpiRmfNetTotal ?? $roomNetTotal), 0) }}</div>
         </div>
-        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-bell-concierge"></i></div>
+        <div class="pms-w-10 pms-h-10 rounded-3 pms-bg-emerald-50 pms-text-emerald-600 d-flex align-items-center justify-content-center"><i class="fa-solid fa-bell-concierge"></i></div>
       </div>
 
-      <div onclick="filterByFoodSettlementKpi('TAKEAWAY')" class="bg-white rounded-2xl p-4 shadow-xs flex items-center justify-between cursor-pointer transition-all hover:shadow-md {{ $outlet === 'TAKEAWAY' ? 'border-2 border-orange-500 ring-2 ring-orange-200' : 'border border-orange-200/80 hover:border-orange-300' }}" title="Click to filter Takeaway Sale bills">
+      <div onclick="filterByFoodSettlementKpi('TAKEAWAY')" class="bg-white rounded-4 p-3 shadow-sm d-flex align-items-center justify-content-between pms-cursor-pointer pms-transition-all pms-hover-shadow-md {{ $outlet === 'TAKEAWAY' ? 'border border-2 pms-border-orange-500 pms-ring-2 pms-ring-orange-200' : 'border pms-border-orange-200-80 pms-hover-border-orange-300' }}" title="Click to filter Takeaway Sale bills">
         <div>
-          <div class="text-[11px] font-bold uppercase text-orange-600">Takeaway Sale</div>
-          <div class="text-lg font-black font-mono text-orange-700 mt-0.5">₹ {{ number_format(round($takeawayBillTotal ?? 0), 0) }}</div>
-          <div class="text-[11px] text-slate-500">{{ $takeawayCount ?? 0 }} Bill(s) &bull; Net: ₹{{ number_format(round($takeawayNetTotal ?? 0), 0) }}</div>
+          <div class="pms-text-11px fw-bold text-uppercase pms-text-orange-600">Takeaway Sale</div>
+          <div class="pms-text-lg fw-bolder font-monospace pms-text-orange-700 pms-mt-0-5">₹ {{ number_format(round($takeawayBillTotal ?? 0), 0) }}</div>
+          <div class="pms-text-11px pms-text-slate-500">{{ $takeawayCount ?? 0 }} Bill(s) &bull; Net: ₹{{ number_format(round($takeawayNetTotal ?? 0), 0) }}</div>
         </div>
-        <div class="w-10 h-10 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center"><i class="fa-solid fa-bag-shopping"></i></div>
+        <div class="pms-w-10 pms-h-10 rounded-3 pms-bg-orange-50 pms-text-orange-600 d-flex align-items-center justify-content-center"><i class="fa-solid fa-bag-shopping"></i></div>
       </div>
 
-      <div onclick="filterByFoodSettlementKpi('all')" class="bg-white rounded-2xl p-4 shadow-xs flex items-center justify-between cursor-pointer transition-all hover:shadow-md {{ $outlet === 'all' ? 'border-2 border-amber-500 ring-2 ring-amber-200' : 'border border-amber-200 hover:border-amber-300' }}" title="Click to show all RF + RMF bills">
+      <div onclick="filterByFoodSettlementKpi('all')" class="bg-white rounded-4 p-3 shadow-sm d-flex align-items-center justify-content-between pms-cursor-pointer pms-transition-all pms-hover-shadow-md {{ $outlet === 'all' ? 'border border-2 pms-border-amber-500 pms-ring-2 pms-ring-amber-200' : 'border pms-border-amber-200 pms-hover-border-amber-300' }}" title="Click to show all RF + RMF bills">
         <div>
-          <div class="text-[11px] font-bold uppercase text-amber-600">Grand Bill Amount</div>
-          <div class="text-lg font-black font-mono text-amber-700 mt-0.5">₹ {{ number_format(round($kpiGrandBillTotal ?? $grandBillTotal), 0) }}</div>
-          <div class="text-[11px] text-slate-500">Combined RF + RMF Total</div>
+          <div class="pms-text-11px fw-bold text-uppercase pms-text-amber-600">Grand Bill Amount</div>
+          <div class="pms-text-lg fw-bolder font-monospace pms-text-amber-700 pms-mt-0-5">₹ {{ number_format(round($kpiGrandBillTotal ?? $grandBillTotal), 0) }}</div>
+          <div class="pms-text-11px pms-text-slate-500">Combined RF + RMF Total</div>
         </div>
-        <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+        <div class="pms-w-10 pms-h-10 rounded-3 pms-bg-amber-50 pms-text-amber-600 d-flex align-items-center justify-content-center"><i class="fa-solid fa-indian-rupee-sign"></i></div>
       </div>
     </div>
 
@@ -143,89 +143,89 @@
 
     {{-- SECTION 1: RESTAURANT (/RF) / TAKEAWAY --}}
     @if($outlet === 'all' || $outlet === 'RF' || $outlet === 'TAKEAWAY')
-      <div class="bg-white border border-indigo-200/80 rounded-2xl shadow-xs overflow-hidden">
-        <div class="bg-gradient-to-r from-indigo-50 to-white px-4 py-3 border-b border-indigo-100 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs"><i class="fa-solid {{ $outlet === 'TAKEAWAY' ? 'fa-bag-shopping' : 'fa-chair' }}"></i></span>
+      <div class="bg-white border pms-border-indigo-200-80 rounded-4 shadow-sm overflow-hidden">
+        <div class="pms-bg-gradient-to-r pms-from-indigo-50 pms-to-white px-3 pms-py-3 border-bottom pms-border-indigo-100 d-flex flex-wrap align-items-center justify-content-between gap-2">
+          <div class="d-flex align-items-center gap-2">
+            <span class="pms-w-7 pms-h-7 rounded-2 pms-bg-indigo-600 text-white d-flex align-items-center justify-content-center pms-text-xs"><i class="fa-solid {{ $outlet === 'TAKEAWAY' ? 'fa-bag-shopping' : 'fa-chair' }}"></i></span>
             <div>
-              <h2 class="text-xs sm:text-sm font-black text-indigo-950 m-0 uppercase tracking-wide">{{ $outlet === 'TAKEAWAY' ? 'Takeaway Sale (/RF)' : 'Restaurant (/RF)' }}</h2>
-              <p class="text-[11px] text-indigo-600/80 m-0 font-medium">{{ $outlet === 'TAKEAWAY' ? 'Takeaway Bills Only • Transfer to Guest Room if requested' : 'Table Dine-In & Takeaway Bills • Transfer to Guest Room if requested' }}</p>
+              <h2 class="pms-text-xs pms-sm-text-sm fw-bolder pms-text-indigo-950 m-0 text-uppercase pms-tracking-wide">{{ $outlet === 'TAKEAWAY' ? 'Takeaway Sale (/RF)' : 'Restaurant (/RF)' }}</h2>
+              <p class="pms-text-11px pms-text-indigo-600-80 m-0 fw-medium">{{ $outlet === 'TAKEAWAY' ? 'Takeaway Bills Only • Transfer to Guest Room if requested' : 'Table Dine-In & Takeaway Bills • Transfer to Guest Room if requested' }}</p>
             </div>
           </div>
-          <div class="text-xs font-mono font-black text-indigo-800 bg-white px-3 py-1 rounded-xl border border-indigo-200">
+          <div class="pms-text-xs font-monospace fw-bolder pms-text-indigo-800 bg-white pms-px-3 py-1 rounded-3 border pms-border-indigo-200">
             Subtotal: ₹ {{ number_format(round($restaurantBillTotal), 0) }} ({{ $restaurantBills->count() }} Bills)
           </div>
         </div>
 
-        <div class="overflow-x-auto p-3">
-          <table class="w-full text-left border-collapse text-xs border border-slate-200 rounded-xl overflow-hidden">
+        <div class="overflow-x-auto pms-p-3">
+          <table class="w-100 text-start pms-border-collapse pms-text-xs border pms-border-slate-200 rounded-3 overflow-hidden">
             <thead>
-              <tr class="bg-slate-100/90 text-[11px] font-extrabold text-slate-600 uppercase tracking-wider">
-                <th class="py-2.5 px-3.5 border border-slate-200 whitespace-nowrap">Bill No</th>
-                <th class="py-2.5 px-3.5 border border-slate-200 whitespace-nowrap">Date &amp; Time</th>
-                <th class="py-2.5 px-3.5 border border-slate-200 whitespace-nowrap">Table</th>
-                <th class="py-2.5 px-3.5 border border-slate-200 whitespace-nowrap">Guest &amp; Payment</th>
-                <th class="py-2.5 px-3.5 border border-slate-200 min-w-[180px]">Remarks</th>
-                <th class="py-2.5 px-3.5 border border-slate-200 text-right whitespace-nowrap">Net Amount</th>
-                <th class="py-2.5 px-3.5 border border-slate-200 text-right whitespace-nowrap">Bill Amount</th>
-                <th class="py-2.5 px-3.5 border border-slate-200 text-center whitespace-nowrap print:hidden">Action</th>
+              <tr class="pms-bg-slate-100-90 pms-text-11px fw-bold pms-text-slate-600 text-uppercase pms-tracking-wider">
+                <th class="pms-py-2-5 pms-px-3-5 border pms-border-slate-200 text-nowrap">Bill No</th>
+                <th class="pms-py-2-5 pms-px-3-5 border pms-border-slate-200 text-nowrap">Date &amp; Time</th>
+                <th class="pms-py-2-5 pms-px-3-5 border pms-border-slate-200 text-nowrap">Table</th>
+                <th class="pms-py-2-5 pms-px-3-5 border pms-border-slate-200 text-nowrap">Guest &amp; Payment</th>
+                <th class="pms-py-2-5 pms-px-3-5 border pms-border-slate-200 pms-min-w-180px">Remarks</th>
+                <th class="pms-py-2-5 pms-px-3-5 border pms-border-slate-200 text-end text-nowrap">Net Amount</th>
+                <th class="pms-py-2-5 pms-px-3-5 border pms-border-slate-200 text-end text-nowrap">Bill Amount</th>
+                <th class="pms-py-2-5 pms-px-3-5 border pms-border-slate-200 text-center text-nowrap d-print-none">Action</th>
               </tr>
             </thead>
             <tbody>
               @forelse($restaurantBills as $row)
-                <tr class="even:bg-slate-50/40 hover:bg-indigo-50/30 transition-colors {{ $row->is_zero ? 'bg-rose-50/50 text-rose-600' : 'text-slate-800' }}">
-                  <td class="py-2.5 px-3.5 border border-slate-200 font-mono font-black whitespace-nowrap">
+                <tr class="pms-even-bg-slate-50-40 pms-hover-bg-indigo-50-30 pms-transition-colors {{ $row->is_zero ? 'pms-bg-rose-50-50 pms-text-rose-600' : 'pms-text-slate-800' }}">
+                  <td class="pms-py-2-5 pms-px-3-5 border pms-border-slate-200 font-monospace fw-bolder text-nowrap">
                     {{ $row->bill_no }}
                     @if($row->is_zero)
-                      <span class="ml-1 px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[9px] font-black uppercase">Cancelled</span>
+                      <span class="ms-1 pms-px-1-5 pms-py-0-5 rounded-1 pms-bg-rose-100 pms-text-rose-700 pms-text-9px fw-bolder text-uppercase">Cancelled</span>
                     @endif
                   </td>
-                  <td class="py-2.5 px-3.5 border border-slate-200 font-mono whitespace-nowrap">
-                    <div class="font-bold">{{ $row->bill_date }}</div>
-                    <div class="text-[10px] opacity-75">{{ $row->bill_time }}</div>
+                  <td class="pms-py-2-5 pms-px-3-5 border pms-border-slate-200 font-monospace text-nowrap">
+                    <div class="fw-bold">{{ $row->bill_date }}</div>
+                    <div class="pms-text-10px opacity-75">{{ $row->bill_time }}</div>
                   </td>
-                  <td class="py-2.5 px-3.5 border border-slate-200 font-bold whitespace-nowrap">{{ $row->table_or_room }}</td>
-                  <td class="py-2.5 px-3.5 border border-slate-200 whitespace-nowrap">
-                    <div class="font-bold">{{ $row->guest_name }}</div>
-                    <span class="inline-block mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold {{ $row->is_zero ? 'bg-rose-100 text-rose-700 border border-rose-200' : 'bg-slate-100 text-slate-600 border border-slate-200' }}">
+                  <td class="pms-py-2-5 pms-px-3-5 border pms-border-slate-200 fw-bold text-nowrap">{{ $row->table_or_room }}</td>
+                  <td class="pms-py-2-5 pms-px-3-5 border pms-border-slate-200 text-nowrap">
+                    <div class="fw-bold">{{ $row->guest_name }}</div>
+                    <span class="d-inline-block pms-mt-0-5 px-2 pms-py-0-5 rounded-pill pms-text-10px fw-bold {{ $row->is_zero ? 'pms-bg-rose-100 pms-text-rose-700 border pms-border-rose-200' : 'pms-bg-slate-100 pms-text-slate-600 border pms-border-slate-200' }}">
                       {{ $row->is_transferred ? 'Transferred to Room' : $row->billing_type }}
                     </span>
                   </td>
-                  <td class="py-2.5 px-3.5 border border-slate-200 text-[11px] font-medium {{ $row->is_zero ? 'text-rose-600 font-bold' : 'text-slate-500' }}">
+                  <td class="pms-py-2-5 pms-px-3-5 border pms-border-slate-200 pms-text-11px fw-medium {{ $row->is_zero ? 'pms-text-rose-600 fw-bold' : 'pms-text-slate-500' }}">
                     {{ $row->remarks ?: '-' }}
                   </td>
-                  <td class="py-2.5 px-3.5 border border-slate-200 text-right font-mono font-bold whitespace-nowrap">₹ {{ number_format(round($row->net_amount), 0) }}</td>
-                  <td class="py-2.5 px-3.5 border border-slate-200 text-right font-mono font-black whitespace-nowrap">₹ {{ number_format(round($row->bill_amount), 0) }}</td>
-                  <td class="py-2.5 px-3.5 border border-slate-200 text-center whitespace-nowrap print:hidden">
-                    <div class="inline-flex items-center justify-center gap-1.5">
+                  <td class="pms-py-2-5 pms-px-3-5 border pms-border-slate-200 text-end font-monospace fw-bold text-nowrap">₹ {{ number_format(round($row->net_amount), 0) }}</td>
+                  <td class="pms-py-2-5 pms-px-3-5 border pms-border-slate-200 text-end font-monospace fw-bolder text-nowrap">₹ {{ number_format(round($row->bill_amount), 0) }}</td>
+                  <td class="pms-py-2-5 pms-px-3-5 border pms-border-slate-200 text-center text-nowrap d-print-none">
+                    <div class="d-inline-flex align-items-center justify-content-center pms-gap-1-5">
                       @if(!$row->is_zero)
                         <button type="button"
                                 onclick="printFoodSettlementA4Bill({{ $row->id }})"
-                                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 text-[11px] font-extrabold transition-all cursor-pointer shadow-2xs"
+                                class="d-inline-flex align-items-center gap-1 pms-px-2-5 pms-py-1-5 rounded-3 pms-bg-emerald-50 pms-hover-bg-emerald-600 pms-text-emerald-700 pms-hover-text-white border pms-border-emerald-200 pms-text-11px fw-bold pms-transition-all pms-cursor-pointer shadow-sm"
                                 title="Print A4 Original & Duplicate Food Bill">
                           <i class="fa-solid fa-print"></i>
                           <span>Bill</span>
                         </button>
                       @endif
                       @if($row->is_zero)
-                        <span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-700 text-[10px] font-black uppercase">Cancelled</span>
+                        <span class="px-2 pms-py-0-5 rounded-1 pms-bg-rose-100 pms-text-rose-700 pms-text-10px fw-bolder text-uppercase">Cancelled</span>
                       @elseif($row->can_transfer_to_room)
                         <button type="button"
                                 onclick="openTransferToRoomModal({{ $row->id }}, @js($row->bill_no), {{ $row->bill_amount }}, @js($row->table_or_room), {{ $row->room_id ?: 'null' }})"
-                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white border border-indigo-200 text-[11px] font-extrabold transition-all cursor-pointer shadow-2xs"
+                                class="d-inline-flex align-items-center pms-gap-1-5 pms-px-3 pms-py-1-5 rounded-3 pms-bg-indigo-50 pms-hover-bg-indigo-600 pms-text-indigo-700 pms-hover-text-white border pms-border-indigo-200 pms-text-11px fw-bold pms-transition-all pms-cursor-pointer shadow-sm"
                                 title="Attach this Restaurant bill to a Guest's Room Folio & Room Tariff">
                           <i class="fa-solid fa-door-open"></i>
                           <span>Attach to Room</span>
                         </button>
                       @elseif($row->billing_type === 'Charged to Room Folio')
-                        <span class="text-[10px] font-bold text-indigo-600">In Room Folio</span>
+                        <span class="pms-text-10px fw-bold pms-text-indigo-600">In Room Folio</span>
                       @endif
                     </div>
                   </td>
                 </tr>
               @empty
                 <tr>
-                  <td colspan="8" class="py-8 px-4 text-center text-slate-400 italic">No Restaurant (/RF) bills found for this filter.</td>
+                  <td colspan="8" class="pms-py-8 px-3 text-center pms-text-slate-400 fst-italic">No Restaurant (/RF) bills found for this filter.</td>
                 </tr>
               @endforelse
             </tbody>
@@ -236,78 +236,78 @@
 
     {{-- SECTION 2: ROOM SERVICE (/RMF) --}}
     @if($outlet === 'all' || $outlet === 'RMF')
-      <div class="bg-white border border-emerald-200/80 rounded-2xl shadow-xs overflow-hidden">
-        <div class="bg-gradient-to-r from-emerald-50 to-white px-4 py-3 border-b border-emerald-100 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs"><i class="fa-solid fa-bell-concierge"></i></span>
+      <div class="bg-white border pms-border-emerald-200-80 rounded-4 shadow-sm overflow-hidden">
+        <div class="pms-bg-gradient-to-r pms-from-emerald-50 pms-to-white px-3 pms-py-3 border-bottom pms-border-emerald-100 d-flex flex-wrap align-items-center justify-content-between gap-2">
+          <div class="d-flex align-items-center gap-2">
+            <span class="pms-w-7 pms-h-7 rounded-2 pms-bg-emerald-600 text-white d-flex align-items-center justify-content-center pms-text-xs"><i class="fa-solid fa-bell-concierge"></i></span>
             <div>
-              <h2 class="text-xs sm:text-sm font-black text-emerald-950 m-0 uppercase tracking-wide">Room Service (/RMF)</h2>
-              <p class="text-[11px] text-emerald-700/80 m-0 font-medium">In-Room Dining &amp; Transferred Room Folio Food Bills</p>
+              <h2 class="pms-text-xs pms-sm-text-sm fw-bolder pms-text-emerald-950 m-0 text-uppercase pms-tracking-wide">Room Service (/RMF)</h2>
+              <p class="pms-text-11px pms-text-emerald-700-80 m-0 fw-medium">In-Room Dining &amp; Transferred Room Folio Food Bills</p>
             </div>
           </div>
-          <div class="text-xs font-mono font-black text-emerald-800 bg-white px-3 py-1 rounded-xl border border-emerald-200">
+          <div class="pms-text-xs font-monospace fw-bolder pms-text-emerald-800 bg-white pms-px-3 py-1 rounded-3 border pms-border-emerald-200">
             Subtotal: ₹ {{ number_format(round($roomBillTotal), 0) }} ({{ $roomServiceBills->count() }} Bills)
           </div>
         </div>
 
-        <div class="overflow-x-auto p-3">
-          <table class="w-full text-left border-collapse text-xs border border-slate-200 rounded-xl overflow-hidden">
+        <div class="overflow-x-auto pms-p-3">
+          <table class="w-100 text-start pms-border-collapse pms-text-xs border pms-border-slate-200 rounded-3 overflow-hidden">
             <thead>
-              <tr class="bg-slate-100/90 text-[11px] font-extrabold text-slate-600 uppercase tracking-wider">
-                <th class="py-2.5 px-3.5 border border-slate-200 whitespace-nowrap">Bill No</th>
-                <th class="py-2.5 px-3.5 border border-slate-200 whitespace-nowrap">Date &amp; Time</th>
-                <th class="py-2.5 px-3.5 border border-slate-200 whitespace-nowrap">Room</th>
-                <th class="py-2.5 px-3.5 border border-slate-200 whitespace-nowrap">Guest &amp; Payment</th>
-                <th class="py-2.5 px-3.5 border border-slate-200 min-w-[180px]">Remarks</th>
-                <th class="py-2.5 px-3.5 border border-slate-200 text-right whitespace-nowrap">Net Amount</th>
-                <th class="py-2.5 px-3.5 border border-slate-200 text-right whitespace-nowrap">Bill Amount</th>
-                <th class="py-2.5 px-3.5 border border-slate-200 text-center whitespace-nowrap print:hidden">Action</th>
+              <tr class="pms-bg-slate-100-90 pms-text-11px fw-bold pms-text-slate-600 text-uppercase pms-tracking-wider">
+                <th class="pms-py-2-5 pms-px-3-5 border pms-border-slate-200 text-nowrap">Bill No</th>
+                <th class="pms-py-2-5 pms-px-3-5 border pms-border-slate-200 text-nowrap">Date &amp; Time</th>
+                <th class="pms-py-2-5 pms-px-3-5 border pms-border-slate-200 text-nowrap">Room</th>
+                <th class="pms-py-2-5 pms-px-3-5 border pms-border-slate-200 text-nowrap">Guest &amp; Payment</th>
+                <th class="pms-py-2-5 pms-px-3-5 border pms-border-slate-200 pms-min-w-180px">Remarks</th>
+                <th class="pms-py-2-5 pms-px-3-5 border pms-border-slate-200 text-end text-nowrap">Net Amount</th>
+                <th class="pms-py-2-5 pms-px-3-5 border pms-border-slate-200 text-end text-nowrap">Bill Amount</th>
+                <th class="pms-py-2-5 pms-px-3-5 border pms-border-slate-200 text-center text-nowrap d-print-none">Action</th>
               </tr>
             </thead>
             <tbody>
               @forelse($roomServiceBills as $row)
-                <tr class="even:bg-slate-50/40 hover:bg-emerald-50/30 transition-colors {{ $row->is_zero ? 'bg-rose-50/50 text-rose-600' : 'text-slate-800' }}">
-                  <td class="py-2.5 px-3.5 border border-slate-200 font-mono font-black whitespace-nowrap">
+                <tr class="pms-even-bg-slate-50-40 pms-hover-bg-emerald-50-30 pms-transition-colors {{ $row->is_zero ? 'pms-bg-rose-50-50 pms-text-rose-600' : 'pms-text-slate-800' }}">
+                  <td class="pms-py-2-5 pms-px-3-5 border pms-border-slate-200 font-monospace fw-bolder text-nowrap">
                     {{ $row->bill_no }}
                     @if($row->is_zero)
-                      <span class="ml-1 px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[9px] font-black uppercase">Cancelled</span>
+                      <span class="ms-1 pms-px-1-5 pms-py-0-5 rounded-1 pms-bg-rose-100 pms-text-rose-700 pms-text-9px fw-bolder text-uppercase">Cancelled</span>
                     @endif
                   </td>
-                  <td class="py-2.5 px-3.5 border border-slate-200 font-mono whitespace-nowrap">
-                    <div class="font-bold">{{ $row->bill_date }}</div>
-                    <div class="text-[10px] opacity-75">{{ $row->bill_time }}</div>
+                  <td class="pms-py-2-5 pms-px-3-5 border pms-border-slate-200 font-monospace text-nowrap">
+                    <div class="fw-bold">{{ $row->bill_date }}</div>
+                    <div class="pms-text-10px opacity-75">{{ $row->bill_time }}</div>
                   </td>
-                  <td class="py-2.5 px-3.5 border border-slate-200 font-bold whitespace-nowrap">
-                    <span class="px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-mono">R{{ $row->table_or_room }}</span>
+                  <td class="pms-py-2-5 pms-px-3-5 border pms-border-slate-200 fw-bold text-nowrap">
+                    <span class="px-2 pms-py-0-5 rounded-2 pms-bg-emerald-50 pms-text-emerald-800 border pms-border-emerald-200 font-monospace">R{{ $row->table_or_room }}</span>
                   </td>
-                  <td class="py-2.5 px-3.5 border border-slate-200 whitespace-nowrap">
-                    <div class="font-bold">{{ $row->guest_name }}</div>
-                    <span class="inline-block mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold {{ $row->is_zero ? 'bg-rose-100 text-rose-700 border border-rose-200' : 'bg-indigo-50 text-indigo-700 border border-indigo-200' }}">
+                  <td class="pms-py-2-5 pms-px-3-5 border pms-border-slate-200 text-nowrap">
+                    <div class="fw-bold">{{ $row->guest_name }}</div>
+                    <span class="d-inline-block pms-mt-0-5 px-2 pms-py-0-5 rounded-pill pms-text-10px fw-bold {{ $row->is_zero ? 'pms-bg-rose-100 pms-text-rose-700 border pms-border-rose-200' : 'pms-bg-indigo-50 pms-text-indigo-700 border pms-border-indigo-200' }}">
                       {{ $row->is_transferred ? $row->payment_status : $row->billing_type }}
                     </span>
                   </td>
-                  <td class="py-2.5 px-3.5 border border-slate-200 text-[11px] font-medium {{ $row->is_zero ? 'text-rose-600 font-bold' : 'text-slate-600' }}">
+                  <td class="pms-py-2-5 pms-px-3-5 border pms-border-slate-200 pms-text-11px fw-medium {{ $row->is_zero ? 'pms-text-rose-600 fw-bold' : 'pms-text-slate-600' }}">
                     {{ $row->remarks ?: '-' }}
                   </td>
-                  <td class="py-2.5 px-3.5 border border-slate-200 text-right font-mono font-bold whitespace-nowrap">₹ {{ number_format(round($row->net_amount), 0) }}</td>
-                  <td class="py-2.5 px-3.5 border border-slate-200 text-right font-mono font-black whitespace-nowrap">₹ {{ number_format(round($row->bill_amount), 0) }}</td>
-                  <td class="py-2.5 px-3.5 border border-slate-200 text-center whitespace-nowrap print:hidden">
-                    <div class="inline-flex items-center justify-center gap-1.5">
+                  <td class="pms-py-2-5 pms-px-3-5 border pms-border-slate-200 text-end font-monospace fw-bold text-nowrap">₹ {{ number_format(round($row->net_amount), 0) }}</td>
+                  <td class="pms-py-2-5 pms-px-3-5 border pms-border-slate-200 text-end font-monospace fw-bolder text-nowrap">₹ {{ number_format(round($row->bill_amount), 0) }}</td>
+                  <td class="pms-py-2-5 pms-px-3-5 border pms-border-slate-200 text-center text-nowrap d-print-none">
+                    <div class="d-inline-flex align-items-center justify-content-center pms-gap-1-5">
                       @if(!$row->is_zero)
                         <button type="button"
                                 onclick="printFoodSettlementA4Bill({{ $row->id }})"
-                                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 text-[11px] font-extrabold transition-all cursor-pointer shadow-2xs"
+                                class="d-inline-flex align-items-center gap-1 pms-px-2-5 pms-py-1-5 rounded-3 pms-bg-emerald-50 pms-hover-bg-emerald-600 pms-text-emerald-700 pms-hover-text-white border pms-border-emerald-200 pms-text-11px fw-bold pms-transition-all pms-cursor-pointer shadow-sm"
                                 title="Print A4 Original & Duplicate Food Bill">
                           <i class="fa-solid fa-print"></i>
                           <span>Bill</span>
                         </button>
                       @endif
                       @if($row->is_zero)
-                        <span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-700 text-[10px] font-black uppercase">Cancelled</span>
+                        <span class="px-2 pms-py-0-5 rounded-1 pms-bg-rose-100 pms-text-rose-700 pms-text-10px fw-bolder text-uppercase">Cancelled</span>
                       @elseif($row->can_transfer_to_rf)
                         <button type="button"
                                 onclick="openTransferToRfModal({{ $row->id }}, @js($row->bill_no), {{ $row->bill_amount }}, @js($row->table_or_room))"
-                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-600 text-amber-800 hover:text-white border border-amber-200 text-[11px] font-extrabold transition-all cursor-pointer shadow-2xs"
+                                class="d-inline-flex align-items-center pms-gap-1-5 pms-px-3 pms-py-1-5 rounded-3 pms-bg-amber-50 pms-hover-bg-amber-600 pms-text-amber-800 pms-hover-text-white border pms-border-amber-200 pms-text-11px fw-bold pms-transition-all pms-cursor-pointer shadow-sm"
                                 title="Transfer this Room Service (/RMF) bill to Restaurant (/RF)">
                           <i class="fa-solid fa-utensils"></i>
                           <span>Transfer to /RF</span>
@@ -318,7 +318,7 @@
                 </tr>
               @empty
                 <tr>
-                  <td colspan="8" class="py-8 px-4 text-center text-slate-400 italic">No Room Service (/RMF) bills found for this filter.</td>
+                  <td colspan="8" class="pms-py-8 px-3 text-center pms-text-slate-400 fst-italic">No Room Service (/RMF) bills found for this filter.</td>
                 </tr>
               @endforelse
             </tbody>
@@ -331,32 +331,32 @@
 </main>
 
 <!-- TRANSFER TO ROOM CONFIRMATION MODAL -->
-<div id="transfer-to-room-modal" class="fixed inset-0 z-[65] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 hidden">
-  <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-    <div class="bg-gradient-to-r from-indigo-600 to-violet-700 text-white px-5 py-3.5 flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center text-sm">
+<div id="transfer-to-room-modal" class="position-fixed pms-inset-0 pms-z-65 pms-bg-slate-900-60 pms-backdrop-blur-xs d-flex align-items-center justify-content-center pms-p-3 pms-sm-p-4 d-none">
+  <div class="bg-white rounded-4 shadow-lg border pms-border-slate-200 w-100 pms-max-w-md overflow-hidden pms-animate-in pms-fade-in pms-zoom-in pms-duration-150">
+    <div class="pms-bg-gradient-to-r pms-from-indigo-600 pms-to-violet-700 text-white pms-px-5 pms-py-3-5 d-flex align-items-center justify-content-between">
+      <div class="d-flex align-items-center pms-gap-2-5">
+        <div class="pms-w-8 pms-h-8 rounded-3 pms-bg-white-20 d-flex align-items-center justify-content-center pms-text-sm">
           <i class="fa-solid fa-door-open"></i>
         </div>
         <div>
-          <h3 class="text-sm font-black text-white m-0">Attach Bill to Room Folio</h3>
-          <div class="text-[11px] text-indigo-100 font-mono" id="trm-bill-subtitle">Bill #</div>
+          <h3 class="pms-text-sm fw-bolder text-white m-0">Attach Bill to Room Folio</h3>
+          <div class="pms-text-11px pms-text-indigo-100 font-monospace" id="trm-bill-subtitle">Bill #</div>
         </div>
       </div>
-      <button type="button" onclick="closeTransferToRoomModal()" class="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-lg cursor-pointer border-none">&times;</button>
+      <button type="button" onclick="closeTransferToRoomModal()" class="pms-w-7 pms-h-7 rounded-pill pms-bg-white-15 pms-hover-bg-white-25 text-white d-flex align-items-center justify-content-center pms-text-lg pms-cursor-pointer pms-border-none">&times;</button>
     </div>
 
-    <div class="p-4 sm:p-5 space-y-3.5 text-xs">
-      <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 font-medium leading-relaxed">
-        <i class="fa-solid fa-circle-info text-amber-600 mr-1"></i>
+    <div class="p-3 pms-sm-p-5 pms-space-y-3-5 pms-text-xs">
+      <div class="pms-p-3 rounded-3 pms-bg-amber-50 border pms-border-amber-200 pms-text-amber-900 fw-medium lh-lg">
+        <i class="fa-solid fa-circle-info pms-text-amber-600 me-1"></i>
         This bill will be attached to the selected guest's room bill. A new <strong>Room Service (/RMF)</strong> entry will be created, and the original <strong>/RF</strong> bill will be marked cancelled (<strong>₹ 0.00</strong>).
       </div>
 
       <div>
-        <label class="block text-[11px] font-extrabold text-slate-600 uppercase mb-1">
-          Select Residing Guest Room <span class="text-rose-500">*</span>
+        <label class="d-block pms-text-11px fw-bold pms-text-slate-600 text-uppercase mb-1">
+          Select Residing Guest Room <span class="pms-text-rose-500">*</span>
         </label>
-        <select id="trm-room-select" onchange="onTrmRoomSelectChange(this)" class="w-full h-10 px-3 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:border-indigo-500">
+        <select id="trm-room-select" onchange="onTrmRoomSelectChange(this)" class="w-100 pms-h-10 pms-px-3 rounded-3 border pms-border-slate-300 bg-white pms-text-xs fw-bold pms-text-slate-800 pms-focus-outline-none pms-focus-border-indigo-500">
           <option value="">-- Choose Room Number --</option>
           @foreach($activeRooms as $rm)
             <option value="{{ $rm->id }}" data-room="{{ $rm->room_number }}">Room {{ $rm->room_number }} - {{ $rm->guest_name }}</option>
@@ -365,18 +365,18 @@
       </div>
 
       <div>
-        <label class="block text-[11px] font-extrabold text-slate-600 uppercase mb-1">
+        <label class="d-block pms-text-11px fw-bold pms-text-slate-600 text-uppercase mb-1">
           Transfer Remarks
         </label>
-        <input type="text" id="trm-remarks" class="w-full h-9.5 px-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:border-indigo-500" placeholder="Auto-filled when room is selected...">
+        <input type="text" id="trm-remarks" class="w-100 pms-h-9-5 pms-px-3 rounded-3 border pms-border-slate-200 pms-bg-slate-50 pms-text-xs fw-semibold pms-text-slate-800 pms-focus-bg-white pms-focus-outline-none pms-focus-border-indigo-500" placeholder="Auto-filled when room is selected...">
       </div>
     </div>
 
-    <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2">
-      <button type="button" onclick="closeTransferToRoomModal()" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer">
+    <div class="pms-px-5 pms-py-3 pms-bg-slate-50 border-top pms-border-slate-200 d-flex align-items-center justify-content-end gap-2">
+      <button type="button" onclick="closeTransferToRoomModal()" class="pms-px-3-5 py-2 rounded-3 border pms-border-slate-200 bg-white pms-hover-bg-slate-100 pms-text-slate-700 pms-text-xs fw-bold pms-cursor-pointer">
         Cancel
       </button>
-      <button type="button" id="trm-confirm-btn" onclick="submitTransferToRoom()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-xs cursor-pointer flex items-center gap-1.5">
+      <button type="button" id="trm-confirm-btn" onclick="submitTransferToRoom()" class="px-3 py-2 rounded-3 pms-bg-indigo-600 pms-hover-bg-indigo-700 text-white pms-text-xs fw-bold shadow-sm pms-cursor-pointer d-flex align-items-center pms-gap-1-5">
         <i class="fa-solid fa-check"></i>
         <span>Confirm Transfer to Room</span>
       </button>
@@ -385,42 +385,42 @@
 </div>
 
 <!-- TRANSFER RMF TO RF CONFIRMATION MODAL -->
-<div id="transfer-to-rf-modal" class="fixed inset-0 z-[65] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 hidden">
-  <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
-    <div class="bg-gradient-to-r from-amber-600 to-orange-600 text-white px-5 py-3.5 flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center text-sm">
+<div id="transfer-to-rf-modal" class="position-fixed pms-inset-0 pms-z-65 pms-bg-slate-900-60 pms-backdrop-blur-xs d-flex align-items-center justify-content-center pms-p-3 pms-sm-p-4 d-none">
+  <div class="bg-white rounded-4 shadow-lg border pms-border-slate-200 w-100 pms-max-w-md overflow-hidden">
+    <div class="pms-bg-gradient-to-r pms-from-amber-600 pms-to-orange-600 text-white pms-px-5 pms-py-3-5 d-flex align-items-center justify-content-between">
+      <div class="d-flex align-items-center pms-gap-2-5">
+        <div class="pms-w-8 pms-h-8 rounded-3 pms-bg-white-20 d-flex align-items-center justify-content-center pms-text-sm">
           <i class="fa-solid fa-utensils"></i>
         </div>
         <div>
-          <h3 class="text-sm font-black text-white m-0">Transfer Room Service (/RMF) to Restaurant (/RF)</h3>
-          <div class="text-[11px] text-amber-100 font-mono" id="trf-bill-subtitle">Bill #</div>
+          <h3 class="pms-text-sm fw-bolder text-white m-0">Transfer Room Service (/RMF) to Restaurant (/RF)</h3>
+          <div class="pms-text-11px pms-text-amber-100 font-monospace" id="trf-bill-subtitle">Bill #</div>
         </div>
       </div>
-      <button type="button" onclick="closeTransferToRfModal()" class="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-lg cursor-pointer border-none">&times;</button>
+      <button type="button" onclick="closeTransferToRfModal()" class="pms-w-7 pms-h-7 rounded-pill pms-bg-white-15 pms-hover-bg-white-25 text-white d-flex align-items-center justify-content-center pms-text-lg pms-cursor-pointer pms-border-none">&times;</button>
     </div>
 
-    <div class="p-4 sm:p-5 space-y-3.5 text-xs">
-      <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 font-medium leading-relaxed">
-        <i class="fa-solid fa-circle-info text-amber-600 mr-1"></i>
+    <div class="p-3 pms-sm-p-5 pms-space-y-3-5 pms-text-xs">
+      <div class="pms-p-3 rounded-3 pms-bg-amber-50 border pms-border-amber-200 pms-text-amber-900 fw-medium lh-lg">
+        <i class="fa-solid fa-circle-info pms-text-amber-600 me-1"></i>
         The original <strong>/RMF</strong> bill will be marked <strong>Cancelled (₹ 0)</strong> (removed from Room Folio/Tariff), and a new separate <strong>Restaurant (/RF)</strong> bill will be generated.
       </div>
 
       <div>
-        <label class="block text-[11px] font-extrabold text-slate-600 uppercase mb-1">
-          Payment Mode <span class="text-rose-500">*</span>
+        <label class="d-block pms-text-11px fw-bold pms-text-slate-600 text-uppercase mb-1">
+          Payment Mode <span class="pms-text-rose-500">*</span>
         </label>
-        <select id="trf-billing-type" class="w-full h-10 px-3 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:border-amber-500">
+        <select id="trf-billing-type" class="w-100 pms-h-10 pms-px-3 rounded-3 border pms-border-slate-300 bg-white pms-text-xs fw-bold pms-text-slate-800 pms-focus-outline-none pms-focus-border-amber-500">
           <option value="Cash Paid">Cash Paid</option>
           <option value="Digital UPI / Card Paid">Digital UPI / Card Paid</option>
         </select>
       </div>
 
       <div>
-        <label class="block text-[11px] font-extrabold text-slate-600 uppercase mb-1">
+        <label class="d-block pms-text-11px fw-bold pms-text-slate-600 text-uppercase mb-1">
           Restaurant Table (Optional)
         </label>
-        <select id="trf-table-id" class="w-full h-10 px-3 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:border-amber-500">
+        <select id="trf-table-id" class="w-100 pms-h-10 pms-px-3 rounded-3 border pms-border-slate-300 bg-white pms-text-xs fw-bold pms-text-slate-800 pms-focus-outline-none pms-focus-border-amber-500">
           <option value="">-- Takeaway / Restaurant Desk --</option>
           @foreach($tables ?? [] as $tbl)
             <option value="{{ $tbl->id }}">{{ $tbl->table_number }} ({{ $tbl->table_name }})</option>
@@ -429,18 +429,18 @@
       </div>
 
       <div>
-        <label class="block text-[11px] font-extrabold text-slate-600 uppercase mb-1">
+        <label class="d-block pms-text-11px fw-bold pms-text-slate-600 text-uppercase mb-1">
           Transfer Remarks
         </label>
-        <input type="text" id="trf-remarks" class="w-full h-9.5 px-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:border-amber-500" placeholder="Reason or notes...">
+        <input type="text" id="trf-remarks" class="w-100 pms-h-9-5 pms-px-3 rounded-3 border pms-border-slate-200 pms-bg-slate-50 pms-text-xs fw-semibold pms-text-slate-800 pms-focus-bg-white pms-focus-outline-none pms-focus-border-amber-500" placeholder="Reason or notes...">
       </div>
     </div>
 
-    <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2">
-      <button type="button" onclick="closeTransferToRfModal()" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer">
+    <div class="pms-px-5 pms-py-3 pms-bg-slate-50 border-top pms-border-slate-200 d-flex align-items-center justify-content-end gap-2">
+      <button type="button" onclick="closeTransferToRfModal()" class="pms-px-3-5 py-2 rounded-3 border pms-border-slate-200 bg-white pms-hover-bg-slate-100 pms-text-slate-700 pms-text-xs fw-bold pms-cursor-pointer">
         Cancel
       </button>
-      <button type="button" id="trf-confirm-btn" onclick="submitTransferToRf()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold shadow-xs cursor-pointer flex items-center gap-1.5">
+      <button type="button" id="trf-confirm-btn" onclick="submitTransferToRf()" class="px-3 py-2 rounded-3 pms-bg-amber-600 pms-hover-bg-amber-700 text-white pms-text-xs fw-bold shadow-sm pms-cursor-pointer d-flex align-items-center pms-gap-1-5">
         <i class="fa-solid fa-check"></i>
         <span>Confirm Transfer to /RF</span>
       </button>
@@ -472,11 +472,11 @@
     if (sel.value) {
       onTrmRoomSelectChange(sel);
     }
-    document.getElementById('transfer-to-room-modal').classList.remove('hidden');
+    document.getElementById('transfer-to-room-modal').classList.remove('d-none');
   }
 
   function closeTransferToRoomModal() {
-    document.getElementById('transfer-to-room-modal').classList.add('hidden');
+    document.getElementById('transfer-to-room-modal').classList.add('d-none');
   }
 
   function onTrmRoomSelectChange(sel) {
@@ -539,11 +539,11 @@
     trfOrderId = orderId;
     document.getElementById('trf-bill-subtitle').textContent = `${billNo} • Room ${roomNo} • ₹ ${Math.round(Number(amount || 0)).toLocaleString('en-IN')}`;
     document.getElementById('trf-remarks').value = `Transferred from Room #${roomNo} (${billNo}) to Restaurant (/RF)`;
-    document.getElementById('transfer-to-rf-modal').classList.remove('hidden');
+    document.getElementById('transfer-to-rf-modal').classList.remove('d-none');
   }
 
   function closeTransferToRfModal() {
-    document.getElementById('transfer-to-rf-modal').classList.add('hidden');
+    document.getElementById('transfer-to-rf-modal').classList.add('d-none');
   }
 
   async function submitTransferToRf() {

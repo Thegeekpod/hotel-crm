@@ -3,32 +3,32 @@
 @section('title', 'Inward Raw Stock - Restaurant Store')
 
 @section('content')
-<main class="flex-1 w-full p-3 sm:p-4 lg:p-5 flex flex-col gap-4 pms-main-viewport">
-  <div class="w-full max-w-3xl mx-auto flex flex-col gap-4 pms-page-container">
+<main class="pms-flex-1 w-100 pms-p-3 pms-sm-p-4 pms-lg-p-5 d-flex flex-column gap-3 pms-main-viewport">
+  <div class="w-100 pms-max-w-3xl mx-auto d-flex flex-column gap-3 pms-page-container">
 
-    <div class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <a href="{{ route('stores.index') }}" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition-colors">
+    <div class="bg-white border pms-border-slate-200-80 rounded-4 p-3 pms-sm-p-5 shadow-sm d-flex align-items-center justify-content-between pms-gap-3">
+      <div class="d-flex align-items-center pms-gap-3">
+        <a href="{{ route('stores.index') }}" class="pms-w-9 pms-h-9 rounded-3 pms-bg-slate-100 pms-hover-bg-slate-200 pms-text-slate-700 d-flex align-items-center justify-content-center pms-transition-colors">
           <i class="fa-solid fa-arrow-left"></i>
         </a>
         <div>
-          <h1 class="text-base sm:text-lg font-extrabold text-slate-900 m-0 flex items-center gap-2">
-            <i class="fa-solid fa-truck-ramp-box text-amber-600"></i>
+          <h1 class="pms-text-base pms-sm-text-lg fw-bold pms-text-slate-900 m-0 d-flex align-items-center gap-2">
+            <i class="fa-solid fa-truck-ramp-box pms-text-amber-600"></i>
             Inward Raw Stock Receiving ("Item Duklo")
           </h1>
-          <p class="text-xs text-slate-500 m-0 mt-0.5">Add purchased raw food materials to kitchen stock. Linked menu plate counts update automatically.</p>
+          <p class="pms-text-xs pms-text-slate-500 m-0 pms-mt-0-5">Add purchased raw food materials to kitchen stock. Linked menu plate counts update automatically.</p>
         </div>
       </div>
-      <a href="{{ route('stores.raw.create') }}" class="inline-flex items-center gap-1.5 h-9 px-3 text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-xl transition-all">
+      <a href="{{ route('stores.raw.create') }}" class="d-inline-flex align-items-center pms-gap-1-5 pms-h-9 pms-px-3 pms-text-xs fw-bold pms-text-indigo-700 pms-bg-indigo-50 pms-hover-bg-indigo-100 border pms-border-indigo-200 rounded-3 pms-transition-all">
         <i class="fa-solid fa-plus"></i> New Raw Material
       </a>
     </div>
 
-    <div class="bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-6 shadow-xs">
-      <form onsubmit="submitInwardStockPage(event)" class="space-y-4">
+    <div class="bg-white border pms-border-slate-200-80 rounded-4 pms-p-5 pms-sm-p-6 shadow-sm">
+      <form onsubmit="submitInwardStockPage(event)" class="pms-space-y-4">
         <div>
-          <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Select Raw Food Material *</label>
-          <select id="inward-raw-id" class="h-10 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-indigo-500 w-full cursor-pointer" required onchange="onInwardRawSelected()">
+          <label class="d-block pms-text-xs fw-bold pms-text-slate-600 text-uppercase pms-tracking-wider mb-1">Select Raw Food Material *</label>
+          <select id="inward-raw-id" class="pms-h-10 pms-px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white pms-focus-outline-none pms-focus-border-indigo-500 w-100 pms-cursor-pointer" required onchange="onInwardRawSelected()">
             <option value="">-- Choose Raw Material --</option>
             @foreach($rawMaterials as $rm)
               <option value="{{ $rm->id }}"
@@ -41,44 +41,44 @@
           </select>
         </div>
 
-        <div class="bg-slate-50/70 border border-slate-200/80 rounded-2xl p-4 space-y-3">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="pms-bg-slate-50-70 border pms-border-slate-200-80 rounded-4 p-3 pms-space-y-3">
+          <div class="bs-grid pms-grid-cols-1 pms-sm-grid-cols-2 pms-gap-3">
             <div>
-              <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1" id="lbl-inward-qty">Inward Quantity *</label>
-              <input type="number" id="inward-raw-qty" class="h-10 px-3 text-sm font-mono font-bold rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-indigo-500 w-full" required min="0.001" step="any" placeholder="e.g. 10">
+              <label class="d-block pms-text-xs fw-bold pms-text-slate-600 text-uppercase pms-tracking-wider mb-1" id="lbl-inward-qty">Inward Quantity *</label>
+              <input type="number" id="inward-raw-qty" class="pms-h-10 pms-px-3 pms-text-sm font-monospace fw-bold rounded-3 border pms-border-slate-200 bg-white pms-focus-outline-none pms-focus-border-indigo-500 w-100" required min="0.001" step="any" placeholder="e.g. 10">
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">
-                Purchase Price (₹) <span class="text-[10px] text-slate-400 font-normal">(Optional)</span>
+              <label class="d-block pms-text-xs fw-bold pms-text-slate-600 text-uppercase pms-tracking-wider mb-1">
+                Purchase Price (₹) <span class="pms-text-10px pms-text-slate-400 fw-normal">(Optional)</span>
               </label>
-              <div class="relative">
-                <span class="absolute left-3 top-1/2 -translate-y-1/2 font-bold text-slate-400 text-xs">₹</span>
-                <input type="number" id="inward-purchase-price" class="h-10 pl-7 pr-3 text-xs font-mono rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-indigo-500 w-full" min="0" step="any" placeholder="e.g. 2400">
+              <div class="position-relative">
+                <span class="position-absolute pms-left-3 pms-top-1-2 pms-neg-translate-y-1-2 fw-bold pms-text-slate-400 pms-text-xs">₹</span>
+                <input type="number" id="inward-purchase-price" class="pms-h-10 pms-pl-7 pms-pr-3 pms-text-xs font-monospace rounded-3 border pms-border-slate-200 bg-white pms-focus-outline-none pms-focus-border-indigo-500 w-100" min="0" step="any" placeholder="e.g. 2400">
               </div>
             </div>
           </div>
-          <div id="inward-stock-info" class="text-[11px] text-slate-500">Select a raw material to see its current stock and unit.</div>
+          <div id="inward-stock-info" class="pms-text-11px pms-text-slate-500">Select a raw material to see its current stock and unit.</div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="bs-grid pms-grid-cols-1 pms-sm-grid-cols-2 pms-gap-3">
           <div>
-            <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Vendor / Supplier Name</label>
-            <input type="text" id="inward-vendor" class="h-10 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-indigo-500 w-full" placeholder="e.g. Fresh Chicken Mart">
+            <label class="d-block pms-text-xs fw-bold pms-text-slate-600 text-uppercase pms-tracking-wider mb-1">Vendor / Supplier Name</label>
+            <input type="text" id="inward-vendor" class="pms-h-10 pms-px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white pms-focus-outline-none pms-focus-border-indigo-500 w-100" placeholder="e.g. Fresh Chicken Mart">
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Invoice / Challan No</label>
-            <input type="text" id="inward-invoice" class="h-10 px-3 text-xs font-mono rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-indigo-500 w-full" placeholder="INV-2026-901">
+            <label class="d-block pms-text-xs fw-bold pms-text-slate-600 text-uppercase pms-tracking-wider mb-1">Invoice / Challan No</label>
+            <input type="text" id="inward-invoice" class="pms-h-10 pms-px-3 pms-text-xs font-monospace rounded-3 border pms-border-slate-200 bg-white pms-focus-outline-none pms-focus-border-indigo-500 w-100" placeholder="INV-2026-901">
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Remarks (Optional)</label>
-          <input type="text" id="inward-remarks" class="h-10 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-indigo-500 w-full" placeholder="Morning fresh stock received...">
+          <label class="d-block pms-text-xs fw-bold pms-text-slate-600 text-uppercase pms-tracking-wider mb-1">Remarks (Optional)</label>
+          <input type="text" id="inward-remarks" class="pms-h-10 pms-px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white pms-focus-outline-none pms-focus-border-indigo-500 w-100" placeholder="Morning fresh stock received...">
         </div>
 
-        <div class="flex justify-end items-center gap-2 pt-3 border-t border-slate-200">
-          <a href="{{ route('stores.index') }}" class="inline-flex items-center h-9.5 px-4 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-xs">Cancel</a>
-          <button type="submit" id="btn-save-inward" class="inline-flex items-center gap-1.5 h-9.5 px-5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition-all shadow-xs cursor-pointer">
+        <div class="d-flex justify-content-end align-items-center gap-2 pms-pt-3 border-top pms-border-slate-200">
+          <a href="{{ route('stores.index') }}" class="d-inline-flex align-items-center pms-h-9-5 px-3 pms-text-xs fw-bold pms-text-slate-700 bg-white pms-hover-bg-slate-50 border pms-border-slate-200-80 rounded-3 pms-transition-all shadow-sm">Cancel</a>
+          <button type="submit" id="btn-save-inward" class="d-inline-flex align-items-center pms-gap-1-5 pms-h-9-5 pms-px-5 pms-text-xs fw-bold text-white pms-bg-emerald-600 pms-hover-bg-emerald-700 rounded-3 pms-transition-all shadow-sm pms-cursor-pointer">
             <i class="fa-solid fa-check"></i> Replenish Raw Stock
           </button>
         </div>

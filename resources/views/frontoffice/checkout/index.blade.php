@@ -4,61 +4,61 @@
 
 
 @section('content')
-<main class="flex-1 w-full p-3 sm:p-4 lg:p-5 flex flex-col gap-4 pms-main-viewport">
-  <div class="w-full flex flex-col gap-4 pms-page-container">
+<main class="pms-flex-1 w-100 pms-p-3 pms-sm-p-4 pms-lg-p-5 d-flex flex-column gap-3 pms-main-viewport">
+  <div class="w-100 d-flex flex-column gap-3 pms-page-container">
 
     <!-- Clean Header Card (like guest CRM) -->
-    <div class="folio-header-card bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs mb-4">
-      <div class="flex justify-between items-center flex-wrap gap-3">
+    <div class="folio-header-card bg-white border pms-border-slate-200-80 rounded-4 p-3 pms-sm-p-5 shadow-sm mb-3">
+      <div class="d-flex justify-content-between align-items-center flex-wrap pms-gap-3">
         <div>
-          <h2 class="m-0 text-lg font-extrabold text-slate-800 flex items-center gap-2.5 flex-wrap">
-            <i class="fa-solid fa-person-walking-dashed-line-arrow-right text-rose-500"></i> 
+          <h2 class="m-0 pms-text-lg fw-bold pms-text-slate-800 d-flex align-items-center pms-gap-2-5 flex-wrap">
+            <i class="fa-solid fa-person-walking-dashed-line-arrow-right pms-text-rose-500"></i> 
             Checkout Management
-            <span class="text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-200 px-2.5 py-0.5 rounded-full">
+            <span class="pms-text-11px fw-bold pms-bg-rose-100 pms-text-rose-800 border pms-border-rose-200 pms-px-2-5 pms-py-0-5 rounded-pill">
               {{ $folios->total() }} Records
             </span>
             @if(!empty($fromDate) && !empty($toDate) && $fromDate === $toDate)
-              <span class="text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+              <span class="pms-text-11px fw-bold pms-bg-emerald-50 pms-text-emerald-700 border pms-border-emerald-200 pms-px-2-5 pms-py-0-5 rounded-pill">
                 <i class="fa-regular fa-calendar-check"></i> {{ $fromDate === $today ? "Today's Check-ins (" . \Carbon\Carbon::parse($fromDate)->format('d M Y') . ")" : "Check-in: " . \Carbon\Carbon::parse($fromDate)->format('d M Y') }}
               </span>
             @elseif(!empty($fromDate) || !empty($toDate))
-              <span class="text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+              <span class="pms-text-11px fw-bold pms-bg-emerald-50 pms-text-emerald-700 border pms-border-emerald-200 pms-px-2-5 pms-py-0-5 rounded-pill">
                 <i class="fa-regular fa-calendar-check"></i> Check-in: {{ !empty($fromDate) ? \Carbon\Carbon::parse($fromDate)->format('d M Y') : 'Start' }} &rarr; {{ !empty($toDate) ? \Carbon\Carbon::parse($toDate)->format('d M Y') : 'End' }}
               </span>
             @else
-              <span class="text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200 px-2.5 py-0.5 rounded-full">
+              <span class="pms-text-11px fw-bold pms-bg-slate-100 pms-text-slate-600 border pms-border-slate-200 pms-px-2-5 pms-py-0-5 rounded-pill">
                 <i class="fa-regular fa-calendar"></i> All Check-in Dates
               </span>
             @endif
           </h2>
-          <div class="text-xs text-slate-500 mt-1">
+          <div class="pms-text-xs pms-text-slate-500 mt-1">
             @if(!empty($fromDate) && !empty($toDate) && $fromDate === $toDate)
-              Showing checkout records with check-in on <strong class="text-slate-700">{{ \Carbon\Carbon::parse($fromDate)->format('D, d F Y') }}</strong> ({{ $fromDate === $today ? 'Today' : 'Selected Date' }}).
+              Showing checkout records with check-in on <strong class="pms-text-slate-700">{{ \Carbon\Carbon::parse($fromDate)->format('D, d F Y') }}</strong> ({{ $fromDate === $today ? 'Today' : 'Selected Date' }}).
             @elseif(!empty($fromDate) || !empty($toDate))
-              Showing checkout records with check-in between <strong class="text-slate-700">{{ !empty($fromDate) ? \Carbon\Carbon::parse($fromDate)->format('d M Y') : 'Start' }}</strong> and <strong class="text-slate-700">{{ !empty($toDate) ? \Carbon\Carbon::parse($toDate)->format('d M Y') : 'End' }}</strong>.
+              Showing checkout records with check-in between <strong class="pms-text-slate-700">{{ !empty($fromDate) ? \Carbon\Carbon::parse($fromDate)->format('d M Y') : 'Start' }}</strong> and <strong class="pms-text-slate-700">{{ !empty($toDate) ? \Carbon\Carbon::parse($toDate)->format('d M Y') : 'End' }}</strong>.
             @else
               Guest departures and check-out directory with room status, settlement verification, and checkout control.
             @endif
           </div>
         </div>
-        <div class="flex items-center gap-2 shrink-0 flex-wrap">
+        <div class="d-flex align-items-center gap-2 flex-shrink-0 flex-wrap">
           <button type="button"
                   onclick="exportCheckoutExcel()"
-                  class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-xs font-extrabold shadow-2xs transition-all cursor-pointer active:scale-[0.98]"
+                  class="d-inline-flex align-items-center gap-2 px-3 pms-py-2-5 rounded-3 pms-bg-emerald-50 pms-hover-bg-emerald-100 border pms-border-emerald-200 pms-text-emerald-700 pms-text-xs fw-bold shadow-sm pms-transition-all pms-cursor-pointer pms-active-scale-0-98"
                   title="Export filtered checkout list to Excel">
-            <i class="fa-solid fa-file-excel text-emerald-600"></i>
+            <i class="fa-solid fa-file-excel pms-text-emerald-600"></i>
             <span>Export Excel</span>
           </button>
           <button type="button"
                   id="btn-print-all-checkouts"
                   onclick="printAllCheckoutsReport()"
-                  class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-extrabold shadow-2xs transition-all cursor-pointer active:scale-[0.98]"
+                  class="d-inline-flex align-items-center gap-2 px-3 pms-py-2-5 rounded-3 bg-white pms-hover-bg-slate-50 border pms-border-slate-200 pms-text-slate-700 pms-text-xs fw-bold shadow-sm pms-transition-all pms-cursor-pointer pms-active-scale-0-98"
                   title="Print Black & White PDF Checkout Register with Staff Details">
-            <i class="fa-solid fa-print text-slate-500"></i>
+            <i class="fa-solid fa-print pms-text-slate-500"></i>
             <span>Print</span>
           </button>
           <a href="{{ route('frontoffice.checkout.direct') }}"
-             class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-700 hover:to-rose-800 text-white text-xs font-extrabold shadow-sm hover:shadow transition-all cursor-pointer active:scale-[0.98] no-underline">
+             class="d-inline-flex align-items-center gap-2 px-3 pms-py-2-5 rounded-3 pms-bg-gradient-to-r pms-from-rose-600 pms-to-rose-700 pms-hover-from-rose-700 pms-hover-to-rose-800 text-white pms-text-xs fw-bold shadow-sm pms-hover-shadow pms-transition-all pms-cursor-pointer pms-active-scale-0-98 text-decoration-none">
             <i class="fa-solid fa-bolt"></i>
             <span>Direct Checkout</span>
           </a>
@@ -69,61 +69,61 @@
     <!-- ========================================== -->
     <!-- Search & Filter Controls Toolbar (like guest) -->
     <!-- ========================================== -->
-    <form method="GET" action="{{ route('frontoffice.checkout') }}" id="folio-filter-form" class="folio-toolbar bg-white border border-slate-200/80 rounded-2xl p-3 sm:p-4 shadow-xs mb-4">
-      <div class="flex justify-between items-center flex-wrap gap-3 w-full">
-        <div class="flex gap-3 items-center flex-1 flex-wrap">
+    <form method="GET" action="{{ route('frontoffice.checkout') }}" id="folio-filter-form" class="folio-toolbar bg-white border pms-border-slate-200-80 rounded-4 pms-p-3 pms-sm-p-4 shadow-sm mb-3">
+      <div class="d-flex justify-content-between align-items-center flex-wrap pms-gap-3 w-100">
+        <div class="d-flex pms-gap-3 align-items-center pms-flex-1 flex-wrap">
           
           <!-- Search Box with Clear Button -->
-          <div class="search-box-wrap relative min-w-[280px] max-w-md flex-1">
-            <i class="fa-solid fa-magnifying-glass search-icon absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+          <div class="search-box-wrap position-relative pms-min-w-280px pms-max-w-md pms-flex-1">
+            <i class="fa-solid fa-magnifying-glass search-icon position-absolute pms-left-3 pms-top-1-2 pms-neg-translate-y-1-2 pms-text-slate-400 pms-text-xs"></i>
             <input type="text" 
                    name="search" 
                    id="folio-search-input"
                    value="{{ request('search') }}" 
                    placeholder="Search by Booking #, Settlement #, Guest, Phone, Room..." 
-                   class="w-full pl-8 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-800 placeholder-slate-400 focus:bg-white focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-hidden transition-all"
+                   class="w-100 pms-pl-8 pms-pr-8 py-2 pms-bg-slate-50 border pms-border-slate-200 rounded-2 pms-text-xs fw-medium pms-text-slate-800 pms-placeholder-slate-400 pms-focus-bg-white pms-focus-border-indigo-500 pms-focus-ring-1 pms-focus-ring-indigo-500 pms-focus-outline-hidden pms-transition-all"
                    onkeydown="if(event.key==='Enter'){this.form.submit();}"
                    autocomplete="off">
             @if(request()->filled('search'))
               <a href="{{ route('frontoffice.checkout', request()->except('search', 'page')) }}" 
                  title="Clear search" 
-                 class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs">
+                 class="position-absolute pms-right-3 pms-top-1-2 pms-neg-translate-y-1-2 pms-text-slate-400 pms-hover-text-slate-600 pms-text-xs">
                 <i class="fa-solid fa-xmark"></i>
               </a>
             @endif
           </div>
 
           <!-- Date Range: From & To Date Filter -->
-          <div class="inline-flex items-center gap-1.5">
-            <label for="folio-from-date" class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider whitespace-nowrap">
-              <i class="fa-regular fa-calendar-days text-indigo-500"></i> Check-in From:
+          <div class="d-inline-flex align-items-center pms-gap-1-5">
+            <label for="folio-from-date" class="pms-text-11px fw-bold pms-text-slate-500 text-uppercase pms-tracking-wider text-nowrap">
+              <i class="fa-regular fa-calendar-days pms-text-indigo-500"></i> Check-in From:
             </label>
             <input type="date" 
                    name="from_date" 
                    id="folio-from-date"
-                   class="pms-filter-date text-xs py-1.5 px-2 bg-slate-50 border border-slate-200 rounded-lg font-medium text-slate-700 focus:bg-white focus:border-indigo-500 focus:outline-hidden" 
+                   class="pms-filter-date pms-text-xs pms-py-1-5 px-2 pms-bg-slate-50 border pms-border-slate-200 rounded-2 fw-medium pms-text-slate-700 pms-focus-bg-white pms-focus-border-indigo-500 pms-focus-outline-hidden" 
                    value="{{ $fromDate ?? '' }}" 
                    onchange="this.form.submit()"
                    title="Filter by Check-in Date From">
 
-            <label for="folio-to-date" class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider whitespace-nowrap">
+            <label for="folio-to-date" class="pms-text-11px fw-bold pms-text-slate-500 text-uppercase pms-tracking-wider text-nowrap">
               To:
             </label>
             <input type="date" 
                    name="to_date" 
                    id="folio-to-date"
-                   class="pms-filter-date text-xs py-1.5 px-2 bg-slate-50 border border-slate-200 rounded-lg font-medium text-slate-700 focus:bg-white focus:border-indigo-500 focus:outline-hidden" 
+                   class="pms-filter-date pms-text-xs pms-py-1-5 px-2 pms-bg-slate-50 border pms-border-slate-200 rounded-2 fw-medium pms-text-slate-700 pms-focus-bg-white pms-focus-border-indigo-500 pms-focus-outline-hidden" 
                    value="{{ $toDate ?? '' }}" 
                    onchange="this.form.submit()"
                    title="Filter by Check-in Date To">
           </div>
 
           <!-- Status Filter Dropdown (Guest Status & Settlement Status) -->
-          <div class="inline-flex items-center gap-1.5">
-            <label for="folio-status-filter" class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider whitespace-nowrap">
-              <i class="fa-solid fa-filter text-indigo-500"></i> Status:
+          <div class="d-inline-flex align-items-center pms-gap-1-5">
+            <label for="folio-status-filter" class="pms-text-11px fw-bold pms-text-slate-500 text-uppercase pms-tracking-wider text-nowrap">
+              <i class="fa-solid fa-filter pms-text-indigo-500"></i> Status:
             </label>
-            <select name="status" id="folio-status-filter" class="pms-filter-select text-xs py-1.5 px-2.5 bg-slate-50 border border-slate-200 rounded-lg font-medium text-slate-700 focus:bg-white focus:border-indigo-500 focus:outline-hidden" onchange="this.form.submit()">
+            <select name="status" id="folio-status-filter" class="pms-filter-select pms-text-xs pms-py-1-5 pms-px-2-5 pms-bg-slate-50 border pms-border-slate-200 rounded-2 fw-medium pms-text-slate-700 pms-focus-bg-white pms-focus-border-indigo-500 pms-focus-outline-hidden" onchange="this.form.submit()">
               <option value="all" {{ request('status') === 'all' || !request()->filled('status') ? 'selected' : '' }}>All Statuses</option>
               <optgroup label="Guest / Reservation Status">
                 <option value="Checked In" {{ request('status') === 'Checked In' ? 'selected' : '' }}>Checked In</option>
@@ -142,11 +142,11 @@
           </div>
 
           <!-- Registration Type Filter -->
-          <div class="inline-flex items-center gap-1.5">
-            <label for="folio-regtype-filter" class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider whitespace-nowrap">
-              <i class="fa-solid fa-id-badge text-indigo-500"></i> Reg Type:
+          <div class="d-inline-flex align-items-center pms-gap-1-5">
+            <label for="folio-regtype-filter" class="pms-text-11px fw-bold pms-text-slate-500 text-uppercase pms-tracking-wider text-nowrap">
+              <i class="fa-solid fa-id-badge pms-text-indigo-500"></i> Reg Type:
             </label>
-            <select name="registration_type" id="folio-regtype-filter" class="pms-filter-select text-xs py-1.5 px-2.5 bg-slate-50 border border-slate-200 rounded-lg font-medium text-slate-700 focus:bg-white focus:border-indigo-500 focus:outline-hidden" onchange="this.form.submit()">
+            <select name="registration_type" id="folio-regtype-filter" class="pms-filter-select pms-text-xs pms-py-1-5 pms-px-2-5 pms-bg-slate-50 border pms-border-slate-200 rounded-2 fw-medium pms-text-slate-700 pms-focus-bg-white pms-focus-border-indigo-500 pms-focus-outline-hidden" onchange="this.form.submit()">
               <option value="all" {{ request('registration_type') === 'all' || !request()->filled('registration_type') ? 'selected' : '' }}>All Reg Types</option>
               @foreach($registrationTypes ?? [] as $rt)
                 <option value="{{ $rt->name }}" {{ request('registration_type') === $rt->name ? 'selected' : '' }}>{{ $rt->name }}</option>
@@ -157,7 +157,7 @@
           <!-- All Dates Quick Button (if date filter active) -->
           @if(!empty($fromDate) || !empty($toDate))
             <a href="{{ route('frontoffice.checkout', array_merge(request()->except(['from_date', 'to_date', 'page']), ['all_dates' => 1])) }}" 
-               class="btn-ui-secondary text-xs font-bold py-1.5 px-3 bg-white border border-slate-200 rounded-lg text-slate-600 hover:bg-slate-50 hover:border-slate-300 inline-flex items-center gap-1.5 transition-colors" 
+               class="btn-ui-secondary pms-text-xs fw-bold pms-py-1-5 pms-px-3 bg-white border pms-border-slate-200 rounded-2 pms-text-slate-600 pms-hover-bg-slate-50 pms-hover-border-slate-300 d-inline-flex align-items-center pms-gap-1-5 pms-transition-colors" 
                title="View all records without date restrictions">
               <i class="fa-regular fa-calendar"></i> All Dates
             </a>
@@ -165,17 +165,17 @@
 
           <!-- Today / Reset Button (resets to today's data) -->
           <a href="{{ route('frontoffice.checkout') }}" 
-             class="btn-ui-secondary text-xs font-bold py-1.5 px-3 bg-white border border-slate-200 rounded-lg text-slate-600 hover:bg-slate-50 hover:border-slate-300 inline-flex items-center gap-1.5 transition-colors" 
+             class="btn-ui-secondary pms-text-xs fw-bold pms-py-1-5 pms-px-3 bg-white border pms-border-slate-200 rounded-2 pms-text-slate-600 pms-hover-bg-slate-50 pms-hover-border-slate-300 d-inline-flex align-items-center pms-gap-1-5 pms-transition-colors" 
              title="Reset filters to today's check-ins">
             <i class="fa-solid fa-rotate-left"></i> Today / Reset
           </a>
         </div>
 
         <!-- Page Size Selector -->
-        <div class="flex gap-3 items-center">
-          <div class="pms-per-page-wrap flex items-center gap-1.5 text-xs text-slate-500 font-medium">
+        <div class="d-flex pms-gap-3 align-items-center">
+          <div class="pms-per-page-wrap d-flex align-items-center pms-gap-1-5 pms-text-xs pms-text-slate-500 fw-medium">
             <span>Show</span>
-            <select name="per_page" class="pms-per-page-select text-xs py-1 px-2 bg-slate-50 border border-slate-200 rounded-md font-semibold text-slate-700 focus:bg-white focus:outline-hidden" id="folio-per-page-select" onchange="this.form.submit()">
+            <select name="per_page" class="pms-per-page-select pms-text-xs py-1 px-2 pms-bg-slate-50 border pms-border-slate-200 rounded-1 fw-semibold pms-text-slate-700 pms-focus-bg-white pms-focus-outline-hidden" id="folio-per-page-select" onchange="this.form.submit()">
               <option value="10" {{ request('per_page') == '10' || !request()->filled('per_page') ? 'selected' : '' }}>10</option>
               <option value="25" {{ request('per_page') == '25' ? 'selected' : '' }}>25</option>
               <option value="50" {{ request('per_page') == '50' ? 'selected' : '' }}>50</option>
@@ -190,21 +190,21 @@
 
     <!-- Main Settlement Master Table with SL Indexing -->
     <div class="pms-page-content">
-      <div class="pms-table-box bg-white border border-slate-200/80 rounded-2xl shadow-xs overflow-x-auto">
-        <table class="pms-table w-full text-left border-collapse" id="folio-master-table">
+      <div class="pms-table-box bg-white border pms-border-slate-200-80 rounded-4 shadow-sm overflow-x-auto">
+        <table class="pms-table w-100 text-start pms-border-collapse" id="folio-master-table">
           <thead>
-            <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">
-              <th class="w-[45px] text-center whitespace-nowrap py-3 px-2">SL</th>
-              <th class="min-w-[160px] whitespace-nowrap py-3 px-3">Room(s) &amp; Floor</th>
-              <th class="min-w-[140px] text-left whitespace-nowrap py-3 px-3">Booking Number</th>
-              <th class="min-w-[180px] whitespace-nowrap py-3 px-3">Primary Guest Details</th>
-              <th class="min-w-[130px] whitespace-nowrap py-3 px-3">Mobile / Phone</th>
-              {{-- <th class="min-w-[120px] text-right whitespace-nowrap py-3 px-3">Paid Amount</th>
-              <th class="min-w-[130px] text-right whitespace-nowrap py-3 px-3">Remaining Amount</th> --}}
-              <th class="min-w-[135px] whitespace-nowrap py-3 px-3">Check-in</th>
-              <th class="min-w-[135px] whitespace-nowrap py-3 px-3">Check-out</th>
-              <th class="min-w-[100px] text-center whitespace-nowrap py-3 px-3">Status</th>
-              <th class="min-w-[175px] text-center whitespace-nowrap py-3 px-3">Actions</th>
+            <tr class="pms-bg-slate-50 border-bottom pms-border-slate-200 pms-text-11px fw-bold pms-text-slate-500 text-uppercase pms-tracking-wider">
+              <th class="pms-w-45px text-center text-nowrap pms-py-3 px-2">SL</th>
+              <th class="pms-min-w-160px text-nowrap pms-py-3 pms-px-3">Room(s) &amp; Floor</th>
+              <th class="pms-min-w-140px text-start text-nowrap pms-py-3 pms-px-3">Booking Number</th>
+              <th class="pms-min-w-180px text-nowrap pms-py-3 pms-px-3">Primary Guest Details</th>
+              <th class="pms-min-w-130px text-nowrap pms-py-3 pms-px-3">Mobile / Phone</th>
+              {{-- <th class="pms-min-w-120px text-end text-nowrap pms-py-3 pms-px-3">Paid Amount</th>
+              <th class="pms-min-w-130px text-end text-nowrap pms-py-3 pms-px-3">Remaining Amount</th> --}}
+              <th class="pms-min-w-135px text-nowrap pms-py-3 pms-px-3">Check-in</th>
+              <th class="pms-min-w-135px text-nowrap pms-py-3 pms-px-3">Check-out</th>
+              <th class="pms-min-w-100px text-center text-nowrap pms-py-3 pms-px-3">Status</th>
+              <th class="pms-min-w-175px text-center text-nowrap pms-py-3 pms-px-3">Actions</th>
             </tr>
           </thead>
           <tbody id="folio-table-tbody">
@@ -237,17 +237,17 @@
                 $cOutDate = $item->checkout_date;
                 $cOutTime = $item->checkout_time;
               @endphp
-              <tr class="folio-row hover:bg-slate-50/70 border-b border-slate-100 transition-colors" id="row-folio-{{ $item->id }}" data-booking-id="{{ $item->id }}" data-room-numbers="{{ $uniqueRooms->pluck('room_number')->join(',') }}">
+              <tr class="folio-row pms-hover-bg-slate-50-70 border-bottom pms-border-slate-100 pms-transition-colors" id="row-folio-{{ $item->id }}" data-booking-id="{{ $item->id }}" data-room-numbers="{{ $uniqueRooms->pluck('room_number')->join(',') }}">
                 
                 <!-- 0. SL -->
-                <td class="text-center font-mono font-extrabold text-slate-500 text-[11px] py-3 px-2">
+                <td class="text-center font-monospace fw-bold pms-text-slate-500 pms-text-11px pms-py-3 px-2">
                   {{ $sl }}
                 </td>
 
                 <!-- 1. Room(s) & Floor (First) -->
-                <td class="whitespace-nowrap py-3 px-3">
+                <td class="text-nowrap pms-py-3 pms-px-3">
                   @if($uniqueRooms->isNotEmpty())
-                    <div class="flex flex-col gap-1">
+                    <div class="d-flex flex-column gap-1">
                       @foreach($uniqueRooms as $uRoom)
                         @php
                           $cleanRNum = preg_replace('/^r[-_\s]?/i', '', trim($uRoom->room_number));
@@ -255,104 +255,104 @@
                           $flrDisp = $uRoom->floorRelation?->floor ?? ($uRoom->floor ?? '1');
                           $catDisp = $uRoom->categoryRelation?->name ?? ($uRoom->category ?? 'Standard');
                         @endphp
-                        <div class="inline-flex items-center gap-1.5 flex-row">
-                          <span class="room-tag inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono font-extrabold text-xs bg-indigo-50 text-indigo-700 border border-indigo-200">
-                            <i class="fa-solid fa-door-open text-[10px]"></i>
+                        <div class="d-inline-flex align-items-center pms-gap-1-5 flex-row">
+                          <span class="room-tag d-inline-flex align-items-center gap-1 px-2 pms-py-0-5 rounded-1 font-monospace fw-bold pms-text-xs pms-bg-indigo-50 pms-text-indigo-700 border pms-border-indigo-200">
+                            <i class="fa-solid fa-door-open pms-text-10px"></i>
                             {{ $rDisp }}
                           </span>
-                          <span class="text-[10px] text-slate-500 font-bold ml-0.5">
+                          <span class="pms-text-10px pms-text-slate-500 fw-bold pms-ml-0-5">
                             Floor {{ $flrDisp }}
                           </span>
                         </div>
                       @endforeach
                     </div>
                   @else
-                    <span class="text-[11px] text-slate-400 italic">
-                      <i class="fa-solid fa-hourglass-half text-[10px]"></i> Unassigned
+                    <span class="pms-text-11px pms-text-slate-400 fst-italic">
+                      <i class="fa-solid fa-hourglass-half pms-text-10px"></i> Unassigned
                     </span>
                   @endif
                 </td>
 
                 <!-- 2. Booking Number (Then Booking Number) -->
-                <td class="whitespace-nowrap py-3 px-3">
-                  <a href="{{ route('frontoffice.folio.view', ['id' => $item->id, 'back' => 'checkout']) }}" class="folio-id-text text-xs font-mono font-extrabold text-indigo-600 hover:text-indigo-800 cursor-pointer block no-underline" data-booking-id="{{ $item->id }}" title="Click to open Settlement Dossier Page">
-                    <i class="fa-solid fa-receipt text-indigo-500 mr-1 text-[11px] pointer-events-none"></i>
+                <td class="text-nowrap pms-py-3 pms-px-3">
+                  <a href="{{ route('frontoffice.folio.view', ['id' => $item->id, 'back' => 'checkout']) }}" class="folio-id-text pms-text-xs font-monospace fw-bold pms-text-indigo-600 pms-hover-text-indigo-800 pms-cursor-pointer d-block text-decoration-none" data-booking-id="{{ $item->id }}" title="Click to open Settlement Dossier Page">
+                    <i class="fa-solid fa-receipt pms-text-indigo-500 me-1 pms-text-11px pe-none"></i>
                     {{ $item->reserve_id ?: ('RES-' . $item->id) }}
                   </a>
-                  <a href="{{ route('frontoffice.folio.view', ['id' => $item->id, 'back' => 'checkout']) }}" class="folio-number-sub text-[10px] font-mono text-slate-400 cursor-pointer mt-0.5 block no-underline" data-booking-id="{{ $item->id }}" title="Click to open Settlement Dossier Page">
+                  <a href="{{ route('frontoffice.folio.view', ['id' => $item->id, 'back' => 'checkout']) }}" class="folio-number-sub pms-text-10px font-monospace pms-text-slate-400 pms-cursor-pointer pms-mt-0-5 d-block text-decoration-none" data-booking-id="{{ $item->id }}" title="Click to open Settlement Dossier Page">
                     Settlement: {{ $item->folio_number ?: '-' }}
                   </a>
                 </td>
 
                 <!-- 3. Primary Guest Details with Dynamic +N persons and Settled / Unsettled Badge -->
-                <td class="whitespace-nowrap py-3 px-3">
-                  <div class="font-extrabold text-slate-900 text-xs inline-flex items-center gap-1.5 flex-wrap">
+                <td class="text-nowrap pms-py-3 pms-px-3">
+                  <div class="fw-bold pms-text-slate-900 pms-text-xs d-inline-flex align-items-center pms-gap-1-5 flex-wrap">
                     <span>{{ $primaryGuestName }}</span>
                     @if($extraCount > 0)
                       <span class="badge-extra-guests" title="{{ $extraCount }} additional person(s) registered under this booking">
-                        <i class="fa-solid fa-user-plus text-[9px]"></i>
+                        <i class="fa-solid fa-user-plus pms-text-9px"></i>
                         +{{ $extraCount }} {{ $extraCount === 1 ? 'person' : 'persons' }}
                       </span>
                     @endif
                     @if($isSettled)
                       <span class="badge-settle-pill settled" title="Settled: All payments cleared (Balance ₹0.00)">
-                        <i class="fa-solid fa-circle-check text-[8px]"></i>
+                        <i class="fa-solid fa-circle-check pms-text-8px"></i>
                         <span>Settled</span>
                       </span>
                     @else
                       <span class="badge-settle-pill unsettled" title="Unsettled: Pending balance ₹{{ number_format($balanceVal, 2) }}">
-                        <i class="fa-solid fa-clock text-[8px]"></i>
+                        <i class="fa-solid fa-clock pms-text-8px"></i>
                         <span>Unsettled</span>
                       </span>
                     @endif
                   </div>
-                  <div class="text-[10px] text-slate-500 mt-0.5 flex items-center gap-1.5">
+                  <div class="pms-text-10px pms-text-slate-500 pms-mt-0-5 d-flex align-items-center pms-gap-1-5">
                     @if($item->registrationType?->name)
-                      <span class="bg-slate-100 px-1.5 py-0.5 rounded font-bold text-slate-600">
+                      <span class="pms-bg-slate-100 pms-px-1-5 pms-py-0-5 rounded-1 fw-bold pms-text-slate-600">
                         {{ $item->registrationType->name }}
                       </span>
                     @endif
                     @if($item->guest?->city)
-                      <span class="text-slate-300">•</span>
-                      <span class="text-slate-400"><i class="fa-solid fa-location-dot text-[9px]"></i> {{ $item->guest->city }}</span>
+                      <span class="pms-text-slate-300">•</span>
+                      <span class="pms-text-slate-400"><i class="fa-solid fa-location-dot pms-text-9px"></i> {{ $item->guest->city }}</span>
                     @endif
                   </div>
                 </td>
 
                 <!-- 4. Primary Mobile / Phone -->
-                <td class="whitespace-nowrap py-3 px-3">
-                  <div class="font-mono font-bold text-xs text-slate-700 inline-flex items-center gap-1.5">
-                    <i class="fa-solid fa-phone text-[10px] text-emerald-500"></i>
+                <td class="text-nowrap pms-py-3 pms-px-3">
+                  <div class="font-monospace fw-bold pms-text-xs pms-text-slate-700 d-inline-flex align-items-center pms-gap-1-5">
+                    <i class="fa-solid fa-phone pms-text-10px pms-text-emerald-500"></i>
                     <span>{{ $item->guest?->mobile ?: 'N/A' }}</span>
                   </div>
                 </td>
 
                 {{-- 5. Paid Amount & 6. Remaining Amount (Commented out)
-                <td class="text-right whitespace-nowrap py-3 px-3">
-                  <div class="font-mono font-extrabold text-xs text-emerald-600">
+                <td class="text-end text-nowrap pms-py-3 pms-px-3">
+                  <div class="font-monospace fw-bold pms-text-xs pms-text-emerald-600">
                     ₹ {{ number_format($totalPaid, 2) }}
                   </div>
-                  <div class="text-[10px] text-slate-500 mt-0.5">
+                  <div class="pms-text-10px pms-text-slate-500 pms-mt-0-5">
                     @if($settleAmount > 0)
-                      <span class="text-indigo-600 font-bold">(Incl. ₹{{ number_format($settleAmount, 0) }} Settle)</span>
+                      <span class="pms-text-indigo-600 fw-bold">(Incl. ₹{{ number_format($settleAmount, 0) }} Settle)</span>
                     @else
                       <span>Advance Deposit</span>
                     @endif
                   </div>
                 </td>
 
-                <td class="text-right whitespace-nowrap py-3 px-3">
-                  <div class="font-mono font-extrabold text-xs {{ $balanceVal > 0 ? 'text-rose-600' : 'text-emerald-600' }}">
+                <td class="text-end text-nowrap pms-py-3 pms-px-3">
+                  <div class="font-monospace fw-bold pms-text-xs {{ $balanceVal > 0 ? 'pms-text-rose-600' : 'pms-text-emerald-600' }}">
                     ₹ {{ number_format($balanceVal, 2) }}
                   </div>
-                  <div class="mt-0.5">
+                  <div class="pms-mt-0-5">
                     @if($balanceVal > 0)
-                      <span class="text-rose-700 bg-rose-50 border border-rose-200 px-1.5 py-0.5 rounded text-[9px] font-extrabold inline-flex items-center gap-0.5">
-                        <i class="fa-solid fa-triangle-exclamation text-[8px]"></i> Due
+                      <span class="pms-text-rose-700 pms-bg-rose-50 border pms-border-rose-200 pms-px-1-5 pms-py-0-5 rounded-1 pms-text-9px fw-bold d-inline-flex align-items-center pms-gap-0-5">
+                        <i class="fa-solid fa-triangle-exclamation pms-text-8px"></i> Due
                       </span>
                     @else
-                      <span class="text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded text-[9px] font-extrabold inline-flex items-center gap-0.5">
-                        <i class="fa-solid fa-check text-[8px]"></i> Cleared
+                      <span class="pms-text-emerald-700 pms-bg-emerald-50 border pms-border-emerald-200 pms-px-1-5 pms-py-0-5 rounded-1 pms-text-9px fw-bold d-inline-flex align-items-center pms-gap-0-5">
+                        <i class="fa-solid fa-check pms-text-8px"></i> Cleared
                       </span>
                     @endif
                   </div>
@@ -360,33 +360,33 @@
                 --}}
 
                 <!-- 7. Check-in Date & Time -->
-                <td class="whitespace-nowrap py-3 px-3">
-                  <div class="font-bold text-slate-800 text-xs inline-flex items-center gap-1">
-                    <i class="fa-regular fa-calendar-check text-indigo-500 text-[11px]"></i>
+                <td class="text-nowrap pms-py-3 pms-px-3">
+                  <div class="fw-bold pms-text-slate-800 pms-text-xs d-inline-flex align-items-center gap-1">
+                    <i class="fa-regular fa-calendar-check pms-text-indigo-500 pms-text-11px"></i>
                     <span>{{ $cInDate ? \Carbon\Carbon::parse($cInDate)->format('d M Y') : 'N/A' }}</span>
                   </div>
                   @if($cInTime)
-                    <div class="text-[10px] text-slate-400 font-mono mt-0.5">
-                      <i class="fa-regular fa-clock text-[9px] text-slate-400"></i> {{ date('h:i A', strtotime($cInTime)) }}
+                    <div class="pms-text-10px pms-text-slate-400 font-monospace pms-mt-0-5">
+                      <i class="fa-regular fa-clock pms-text-9px pms-text-slate-400"></i> {{ date('h:i A', strtotime($cInTime)) }}
                     </div>
                   @endif
                 </td>
 
                 <!-- 8. Check-out Date & Time -->
-                <td class="whitespace-nowrap py-3 px-3">
-                  <div class="font-bold text-slate-800 text-xs inline-flex items-center gap-1">
-                    <i class="fa-regular fa-calendar-xmark text-rose-500 text-[11px]"></i>
+                <td class="text-nowrap pms-py-3 pms-px-3">
+                  <div class="fw-bold pms-text-slate-800 pms-text-xs d-inline-flex align-items-center gap-1">
+                    <i class="fa-regular fa-calendar-xmark pms-text-rose-500 pms-text-11px"></i>
                     <span>{{ $cOutDate ? \Carbon\Carbon::parse($cOutDate)->format('d M Y') : 'N/A' }}</span>
                   </div>
                   @if($cOutTime)
-                    <div class="text-[10px] text-slate-400 font-mono mt-0.5">
-                      <i class="fa-regular fa-clock text-[9px] text-slate-400"></i> {{ date('h:i A', strtotime($cOutTime)) }}
+                    <div class="pms-text-10px pms-text-slate-400 font-monospace pms-mt-0-5">
+                      <i class="fa-regular fa-clock pms-text-9px pms-text-slate-400"></i> {{ date('h:i A', strtotime($cOutTime)) }}
                     </div>
                   @endif
                 </td>
 
                 <!-- 9. Actual Guest / Reservation Status -->
-                <td class="text-center whitespace-nowrap py-3 px-3">
+                <td class="text-center text-nowrap pms-py-3 pms-px-3">
                   @php
                     $guestStatusNormalized = strtolower($item->status ?? 'confirmed');
                     $guestStatusClass = match($guestStatusNormalized) {
@@ -402,38 +402,38 @@
                   @endphp
                   <span class="status-badge {{ $guestStatusClass }}">
                     @if(in_array($guestStatusNormalized, ['checked out', 'checked-out', 'checkedout']))
-                      <i class="fa-solid fa-right-from-bracket text-[8px]"></i>
+                      <i class="fa-solid fa-right-from-bracket pms-text-8px"></i>
                     @elseif(in_array($guestStatusNormalized, ['checked in', 'checked-in', 'checkedin']))
-                      <i class="fa-solid fa-key text-[8px]"></i>
+                      <i class="fa-solid fa-key pms-text-8px"></i>
                     @elseif(in_array($guestStatusNormalized, ['settlement done', 'settled']))
-                      <i class="fa-solid fa-lock text-[8px]"></i>
+                      <i class="fa-solid fa-lock pms-text-8px"></i>
                     @elseif(in_array($guestStatusNormalized, ['arrived']))
-                      <i class="fa-solid fa-plane-arrival text-[8px]"></i>
+                      <i class="fa-solid fa-plane-arrival pms-text-8px"></i>
                     @elseif(in_array($guestStatusNormalized, ['stay over', 'stayover']))
-                      <i class="fa-solid fa-bed text-[8px]"></i>
+                      <i class="fa-solid fa-bed pms-text-8px"></i>
                     @elseif(in_array($guestStatusNormalized, ['cancelled']))
-                      <i class="fa-solid fa-ban text-[8px]"></i>
+                      <i class="fa-solid fa-ban pms-text-8px"></i>
                     @else
-                      <i class="fa-solid fa-circle text-[6px]"></i>
+                      <i class="fa-solid fa-circle pms-text-6px"></i>
                     @endif
                     <span>{{ $item->status ?? 'Confirmed' }}</span>
                   </span>
                 </td>
 
                 <!-- 10. Actions: Quick Check-Out & Early Check-Out (View Button Commented) -->
-                <td class="text-center whitespace-nowrap py-3 px-3">
-                  <div class="inline-flex items-center gap-1.5 justify-center">
+                <td class="text-center text-nowrap pms-py-3 pms-px-3">
+                  <div class="d-inline-flex align-items-center pms-gap-1-5 justify-content-center">
 
                     <button type="button" 
-                            class="w-7 h-7 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 flex items-center justify-center text-xs transition cursor-pointer shadow-2xs" 
+                            class="pms-w-7 pms-h-7 rounded-2 pms-bg-indigo-50 pms-hover-bg-indigo-100 pms-text-indigo-700 border pms-border-indigo-200 d-flex align-items-center justify-content-center pms-text-xs pms-transition pms-cursor-pointer shadow-sm" 
                             onclick="promptPrintBillModal({{ $item->id }})" 
                             title="Print Customer Bill (Combined / Room / Food)">
-                      <i class="fa-solid fa-print pointer-events-none"></i>
+                      <i class="fa-solid fa-print pe-none"></i>
                     </button>
                     <a href="{{ route('frontoffice.folio.view', ['id' => $item->id, 'back' => 'checkout']) }}" 
-                       class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 flex items-center justify-center text-xs transition cursor-pointer shadow-2xs no-underline" 
+                       class="pms-w-7 pms-h-7 rounded-2 pms-bg-slate-100 pms-hover-bg-slate-200 pms-text-slate-700 border pms-border-slate-200 d-flex align-items-center justify-content-center pms-text-xs pms-transition pms-cursor-pointer shadow-sm text-decoration-none" 
                        title="View Full Settlement Dossier Page">
-                      <i class="fa-solid fa-eye pointer-events-none"></i>
+                      <i class="fa-solid fa-eye pe-none"></i>
                     </a>
 
                     <!-- Quick Checkout Button -->
@@ -475,13 +475,13 @@
               </tr>
             @empty
               <tr>
-                <td colspan="11" class="text-center text-slate-400 py-10 px-4">
-                  <div class="text-3xl text-slate-300 mb-2"><i class="fa-solid fa-person-walking-dashed-line-arrow-right"></i></div>
-                  <div class="text-sm font-bold text-slate-600">No matching checkout records found for this filter.</div>
-                  <div class="text-xs text-slate-400 mt-1">
+                <td colspan="11" class="text-center pms-text-slate-400 pms-py-10 px-3">
+                  <div class="pms-text-3xl pms-text-slate-300 mb-2"><i class="fa-solid fa-person-walking-dashed-line-arrow-right"></i></div>
+                  <div class="pms-text-sm fw-bold pms-text-slate-600">No matching checkout records found for this filter.</div>
+                  <div class="pms-text-xs pms-text-slate-400 mt-1">
                     Showing check-ins for {{ $fromDate ? \Carbon\Carbon::parse($fromDate)->format('d M Y') : 'selected dates' }}. 
                     @if(!empty($fromDate) || !empty($toDate))
-                      <a href="{{ route('frontoffice.checkout', ['all_dates' => 1]) }}" class="text-indigo-600 font-extrabold underline hover:text-indigo-800">Click here to view All Dates</a>.
+                      <a href="{{ route('frontoffice.checkout', ['all_dates' => 1]) }}" class="pms-text-indigo-600 fw-bold text-decoration-underline pms-hover-text-indigo-800">Click here to view All Dates</a>.
                     @endif
                   </div>
                 </td>
@@ -491,15 +491,15 @@
         </table>
 
         <!-- Backend Table Pagination Footer -->
-        <div class="pms-table-pagination flex justify-between items-center px-4 py-3 border-t border-slate-200/80 bg-white flex-wrap gap-2.5">
-          <div class="pms-pagination-info text-xs font-semibold text-slate-500">
+        <div class="pms-table-pagination d-flex justify-content-between align-items-center px-3 pms-py-3 border-top pms-border-slate-200-80 bg-white flex-wrap pms-gap-2-5">
+          <div class="pms-pagination-info pms-text-xs fw-semibold pms-text-slate-500">
             Showing {{ $folios->firstItem() ?? 0 }} to {{ $folios->lastItem() ?? 0 }} of {{ $folios->total() }} records
           </div>
-          <div class="pms-page-nav flex items-center gap-1">
+          <div class="pms-page-nav d-flex align-items-center gap-1">
             @if ($folios->hasPages())
               {{-- Previous Page Link --}}
               @if ($folios->onFirstPage())
-                <span class="pms-page-btn opacity-40 cursor-not-allowed" title="First Page"><i class="fa-solid fa-chevron-left"></i></span>
+                <span class="pms-page-btn pms-opacity-40 pms-cursor-not-allowed" title="First Page"><i class="fa-solid fa-chevron-left"></i></span>
               @else
                 <a href="{{ $folios->previousPageUrl() }}" class="pms-page-btn" title="Previous Page"><i class="fa-solid fa-chevron-left"></i></a>
               @endif
@@ -517,7 +517,7 @@
               @if ($folios->hasMorePages())
                 <a href="{{ $folios->nextPageUrl() }}" class="pms-page-btn" title="Next Page"><i class="fa-solid fa-chevron-right"></i></a>
               @else
-                <span class="pms-page-btn opacity-40 cursor-not-allowed" title="Last Page"><i class="fa-solid fa-chevron-right"></i></span>
+                <span class="pms-page-btn pms-opacity-40 pms-cursor-not-allowed" title="Last Page"><i class="fa-solid fa-chevron-right"></i></span>
               @endif
             @endif
           </div>
@@ -529,19 +529,19 @@
 </main>
 
 <!-- Bottom Summary Bar (like guest CRM) -->
-<footer class="bg-white border-t border-slate-200 px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-2xs z-30 shrink-0 pms-bottom-bar">
-  <div class="text-[11px] font-bold text-slate-500 flex items-center gap-3.5 flex-wrap">
-    <span><i class="fa-solid fa-receipt text-indigo-500"></i> Total Settlements: <strong class="text-slate-800">{{ $stats['total_folios'] ?? 0 }}</strong></span>
-    <span class="text-slate-300">•</span>
-    <span><i class="fa-solid fa-file-invoice text-cyan-600"></i> Total Receivable: <strong class="text-slate-800">₹ {{ number_format($stats['total_receivable'] ?? 0, 2) }}</strong></span>
-    <span class="text-slate-300">•</span>
-    <span><i class="fa-solid fa-circle-check text-emerald-600"></i> Total Paid: <strong class="text-slate-800">₹ {{ number_format($stats['total_paid'] ?? 0, 2) }}</strong></span>
-    <span class="text-slate-300">•</span>
-    <span><i class="fa-solid fa-triangle-exclamation {{ ($stats['total_outstanding'] ?? 0) > 0 ? 'text-rose-600' : 'text-emerald-600' }}"></i> Remaining Due: <strong class="text-slate-800">₹ {{ number_format($stats['total_outstanding'] ?? 0, 2) }}</strong></span>
-    <span class="text-slate-300">•</span>
-    <span><i class="fa-solid fa-circle-check text-emerald-600"></i> Settled: <strong class="text-slate-800">{{ $stats['settled_count'] ?? 0 }}</strong></span>
-    <span class="text-slate-300">•</span>
-    <span><i class="fa-solid fa-clock text-rose-500"></i> Unsettled: <strong class="text-slate-800">{{ $stats['pending_settle_count'] ?? 0 }}</strong></span>
+<footer class="bg-white border-top pms-border-slate-200 px-3 pms-sm-px-6 pms-py-2-5 d-flex flex-wrap align-items-center justify-content-between pms-gap-3 shadow-sm pms-z-30 flex-shrink-0 pms-bottom-bar">
+  <div class="pms-text-11px fw-bold pms-text-slate-500 d-flex align-items-center pms-gap-3-5 flex-wrap">
+    <span><i class="fa-solid fa-receipt pms-text-indigo-500"></i> Total Settlements: <strong class="pms-text-slate-800">{{ $stats['total_folios'] ?? 0 }}</strong></span>
+    <span class="pms-text-slate-300">•</span>
+    <span><i class="fa-solid fa-file-invoice pms-text-cyan-600"></i> Total Receivable: <strong class="pms-text-slate-800">₹ {{ number_format($stats['total_receivable'] ?? 0, 2) }}</strong></span>
+    <span class="pms-text-slate-300">•</span>
+    <span><i class="fa-solid fa-circle-check pms-text-emerald-600"></i> Total Paid: <strong class="pms-text-slate-800">₹ {{ number_format($stats['total_paid'] ?? 0, 2) }}</strong></span>
+    <span class="pms-text-slate-300">•</span>
+    <span><i class="fa-solid fa-triangle-exclamation {{ ($stats['total_outstanding'] ?? 0) > 0 ? 'pms-text-rose-600' : 'pms-text-emerald-600' }}"></i> Remaining Due: <strong class="pms-text-slate-800">₹ {{ number_format($stats['total_outstanding'] ?? 0, 2) }}</strong></span>
+    <span class="pms-text-slate-300">•</span>
+    <span><i class="fa-solid fa-circle-check pms-text-emerald-600"></i> Settled: <strong class="pms-text-slate-800">{{ $stats['settled_count'] ?? 0 }}</strong></span>
+    <span class="pms-text-slate-300">•</span>
+    <span><i class="fa-solid fa-clock pms-text-rose-500"></i> Unsettled: <strong class="pms-text-slate-800">{{ $stats['pending_settle_count'] ?? 0 }}</strong></span>
   </div>
 </footer>
 
@@ -549,162 +549,162 @@
 <!-- EXTENSIVE SETTLEMENT DOSSIER MODAL (Design matching guest CRM)             -->
 <!-- ========================================================================= -->
 <div class="modal-backdrop" id="folio-details-modal">
-  <div class="modal-window large w-[900px] max-w-[95vw] max-h-[92vh] flex flex-col rounded-2xl overflow-hidden shadow-2xl border border-slate-200/80 box-border bg-white">
+  <div class="modal-window large pms-w-900px pms-max-w-95vw pms-max-h-92vh d-flex flex-column rounded-4 overflow-hidden shadow-lg border pms-border-slate-200-80 pms-box-border bg-white">
     
     <!-- Modal Header (Gradient style matching guest CRM) -->
-    <div class="modal-top bg-gradient-to-r from-indigo-600 to-indigo-700 p-4 sm:p-5 flex justify-between items-center text-white shrink-0">
-      <div class="flex items-center gap-3">
-        <div class="w-9.5 h-9.5 rounded-xl bg-white/20 flex items-center justify-center text-base text-white">
+    <div class="modal-top pms-bg-gradient-to-r pms-from-indigo-600 pms-to-indigo-700 p-3 pms-sm-p-5 d-flex justify-content-between align-items-center text-white flex-shrink-0">
+      <div class="d-flex align-items-center pms-gap-3">
+        <div class="pms-w-9-5 pms-h-9-5 rounded-3 pms-bg-white-20 d-flex align-items-center justify-content-center pms-text-base text-white">
           <i class="fa-solid fa-receipt"></i>
         </div>
         <div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <h3 id="fmdl-guest-name" class="m-0 text-base font-extrabold text-white">Guest Profile &amp; Settlement Dossier</h3>
-            <span id="fmdl-status-badge" class="status-badge bg-white text-indigo-700 font-extrabold text-xs px-2.5 py-0.5 rounded-full">Confirmed</span>
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <h3 id="fmdl-guest-name" class="m-0 pms-text-base fw-bold text-white">Guest Profile &amp; Settlement Dossier</h3>
+            <span id="fmdl-status-badge" class="status-badge bg-white pms-text-indigo-700 fw-bold pms-text-xs pms-px-2-5 pms-py-0-5 rounded-pill">Confirmed</span>
           </div>
-          <div class="text-xs opacity-85 mt-0.5 font-mono text-indigo-100">
-            Booking Ref: <span id="fmdl-reserve-id" class="font-bold">-</span> &nbsp;|&nbsp; Settlement: <span id="fmdl-folio-number" class="font-bold">-</span>
+          <div class="pms-text-xs pms-opacity-85 pms-mt-0-5 font-monospace pms-text-indigo-100">
+            Booking Ref: <span id="fmdl-reserve-id" class="fw-bold">-</span> &nbsp;|&nbsp; Settlement: <span id="fmdl-folio-number" class="fw-bold">-</span>
           </div>
         </div>
       </div>
-      <button type="button" class="modal-close bg-white/20 hover:bg-white/30 text-white w-8 h-8 rounded-full flex items-center justify-center text-lg transition-colors cursor-pointer border-none" onclick="closeFolioModal()">&times;</button>
+      <button type="button" class="modal-close pms-bg-white-20 pms-hover-bg-white-30 text-white pms-w-8 pms-h-8 rounded-pill d-flex align-items-center justify-content-center pms-text-lg pms-transition-colors pms-cursor-pointer pms-border-none" onclick="closeFolioModal()">&times;</button>
     </div>
 
     <!-- Modal Content Area -->
-    <div class="modal-content-area p-4 sm:p-5 overflow-y-auto flex-1 bg-slate-50" id="folio-modal-body">
+    <div class="modal-content-area p-3 pms-sm-p-5 overflow-y-auto pms-flex-1 pms-bg-slate-50" id="folio-modal-body">
       
       <!-- Top Highlight Banner (like guest CRM) -->
-      <div class="dossier-highlight-box bg-white border border-slate-200/80 rounded-xl p-3.5 sm:p-4 mb-4 shadow-2xs flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl">
+      <div class="dossier-highlight-box bg-white border pms-border-slate-200-80 rounded-3 pms-p-3-5 pms-sm-p-4 mb-3 shadow-sm d-flex flex-wrap align-items-center justify-content-between pms-gap-3">
+        <div class="d-flex align-items-center pms-gap-3">
+          <div class="pms-w-11 pms-h-11 rounded-3 pms-bg-indigo-50 pms-text-indigo-600 d-flex align-items-center justify-content-center pms-text-xl">
             <i class="fa-solid fa-door-open"></i>
           </div>
           <div>
-            <div class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">Allotted Room(s) &amp; Status</div>
-            <div class="text-base font-black text-slate-900 mt-0.5" id="fmdl-highlight-rooms">
+            <div class="pms-text-10px fw-bold pms-text-slate-500 text-uppercase pms-tracking-wider">Allotted Room(s) &amp; Status</div>
+            <div class="pms-text-base fw-bolder pms-text-slate-900 pms-mt-0-5" id="fmdl-highlight-rooms">
               -
             </div>
           </div>
         </div>
 
-        <div class="flex gap-2 items-center flex-wrap">
-          <span class="text-xs font-bold bg-white border border-slate-200 px-2.5 py-1 rounded-lg text-slate-700 inline-flex items-center gap-1.5">
-            <i class="fa-solid fa-users text-indigo-500"></i> <span id="fmdl-total-guests-count">1 Person</span>
+        <div class="d-flex gap-2 align-items-center flex-wrap">
+          <span class="pms-text-xs fw-bold bg-white border pms-border-slate-200 pms-px-2-5 py-1 rounded-2 pms-text-slate-700 d-inline-flex align-items-center pms-gap-1-5">
+            <i class="fa-solid fa-users pms-text-indigo-500"></i> <span id="fmdl-total-guests-count">1 Person</span>
           </span>
-          <span class="text-xs font-bold bg-orange-50 border border-orange-200 px-2.5 py-1 rounded-lg text-orange-700 inline-flex items-center gap-1.5">
-            <i class="fa-solid fa-utensils text-orange-500"></i> <span id="fmdl-plan-name">EP</span>
+          <span class="pms-text-xs fw-bold pms-bg-orange-50 border pms-border-orange-200 pms-px-2-5 py-1 rounded-2 pms-text-orange-700 d-inline-flex align-items-center pms-gap-1-5">
+            <i class="fa-solid fa-utensils pms-text-orange-500"></i> <span id="fmdl-plan-name">EP</span>
           </span>
-          <span class="text-xs font-bold bg-indigo-50 border border-indigo-200 px-2.5 py-1 rounded-lg text-indigo-700 inline-flex items-center gap-1.5">
+          <span class="pms-text-xs fw-bold pms-bg-indigo-50 border pms-border-indigo-200 pms-px-2-5 py-1 rounded-2 pms-text-indigo-700 d-inline-flex align-items-center pms-gap-1-5">
             <i class="fa-solid fa-moon"></i> <span id="fmdl-nights-sched">1 Night(s) Stay</span>
           </span>
-          <span class="text-xs font-bold bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg text-emerald-700 inline-flex items-center gap-1.5">
-            <i class="fa-solid fa-headset text-emerald-600"></i> <span id="fmdl-reservation-mode">Front Desk</span>
+          <span class="pms-text-xs fw-bold pms-bg-emerald-50 border pms-border-emerald-200 pms-px-2-5 py-1 rounded-2 pms-text-emerald-700 d-inline-flex align-items-center pms-gap-1-5">
+            <i class="fa-solid fa-headset pms-text-emerald-600"></i> <span id="fmdl-reservation-mode">Front Desk</span>
           </span>
         </div>
       </div>
 
       <!-- 2-Column Uniform Dossier Grid (like guest CRM) -->
-      <div class="dossier-grid grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+      <div class="dossier-grid bs-grid pms-grid-cols-1 pms-md-grid-cols-2 gap-3 mb-3">
         
         <!-- CARD 1: Primary Guest Profile Details -->
-        <div class="dossier-card bg-white border border-slate-200/80 rounded-xl p-4 shadow-2xs">
-          <div class="dossier-card-title text-xs font-extrabold text-slate-800 uppercase tracking-wider mb-3 flex items-center gap-2 pb-2 border-b border-slate-100">
-            <i class="fa-solid fa-user-check text-indigo-500"></i> Primary Guest Profile Details
+        <div class="dossier-card bg-white border pms-border-slate-200-80 rounded-3 p-3 shadow-sm">
+          <div class="dossier-card-title pms-text-xs fw-bold pms-text-slate-800 text-uppercase pms-tracking-wider pms-mb-3 d-flex align-items-center gap-2 pb-2 border-bottom pms-border-slate-100">
+            <i class="fa-solid fa-user-check pms-text-indigo-500"></i> Primary Guest Profile Details
           </div>
 
-          <div class="dossier-field-row flex justify-between items-center py-1.5 border-b border-slate-50 text-xs">
-            <span class="dossier-label text-slate-500 font-medium">Full Name</span>
-            <span class="dossier-val font-semibold text-slate-800 text-right" id="fmdl-card-name">-</span>
+          <div class="dossier-field-row d-flex justify-content-between align-items-center pms-py-1-5 border-bottom pms-border-slate-50 pms-text-xs">
+            <span class="dossier-label pms-text-slate-500 fw-medium">Full Name</span>
+            <span class="dossier-val fw-semibold pms-text-slate-800 text-end" id="fmdl-card-name">-</span>
           </div>
 
-          <div class="dossier-field-row flex justify-between items-center py-1.5 border-b border-slate-50 text-xs">
-            <span class="dossier-label text-slate-500 font-medium">Registration Type</span>
-            <span class="dossier-val text-indigo-600 font-extrabold text-right" id="fmdl-card-regtype">-</span>
+          <div class="dossier-field-row d-flex justify-content-between align-items-center pms-py-1-5 border-bottom pms-border-slate-50 pms-text-xs">
+            <span class="dossier-label pms-text-slate-500 fw-medium">Registration Type</span>
+            <span class="dossier-val pms-text-indigo-600 fw-bold text-end" id="fmdl-card-regtype">-</span>
           </div>
 
-          <div class="dossier-field-row flex justify-between items-center py-1.5 border-b border-slate-50 text-xs">
-            <span class="dossier-label text-slate-500 font-medium">Mobile Number</span>
-            <span class="dossier-val mono font-mono font-semibold text-slate-800 text-right" id="fmdl-guest-mobile">-</span>
+          <div class="dossier-field-row d-flex justify-content-between align-items-center pms-py-1-5 border-bottom pms-border-slate-50 pms-text-xs">
+            <span class="dossier-label pms-text-slate-500 fw-medium">Mobile Number</span>
+            <span class="dossier-val mono font-monospace fw-semibold pms-text-slate-800 text-end" id="fmdl-guest-mobile">-</span>
           </div>
 
-          <div class="dossier-field-row flex justify-between items-center py-1.5 border-b border-slate-50 text-xs">
-            <span class="dossier-label text-slate-500 font-medium">Email Address</span>
-            <span class="dossier-val font-semibold text-slate-800 text-right" id="fmdl-guest-email">-</span>
+          <div class="dossier-field-row d-flex justify-content-between align-items-center pms-py-1-5 border-bottom pms-border-slate-50 pms-text-xs">
+            <span class="dossier-label pms-text-slate-500 fw-medium">Email Address</span>
+            <span class="dossier-val fw-semibold pms-text-slate-800 text-end" id="fmdl-guest-email">-</span>
           </div>
 
-          <div class="dossier-field-row flex justify-between items-center py-1.5 border-b border-slate-50 text-xs">
-            <span class="dossier-label text-slate-500 font-medium">City / Location</span>
-            <span class="dossier-val font-semibold text-slate-800 text-right" id="fmdl-guest-city">-</span>
+          <div class="dossier-field-row d-flex justify-content-between align-items-center pms-py-1-5 border-bottom pms-border-slate-50 pms-text-xs">
+            <span class="dossier-label pms-text-slate-500 fw-medium">City / Location</span>
+            <span class="dossier-val fw-semibold pms-text-slate-800 text-end" id="fmdl-guest-city">-</span>
           </div>
 
-          <div class="dossier-field-row flex justify-between items-center py-1.5 border-b border-slate-50 text-xs">
-            <span class="dossier-label text-slate-500 font-medium">Full Address</span>
-            <span class="dossier-val font-semibold text-slate-800 text-right max-w-[220px] whitespace-normal" id="fmdl-guest-address">-</span>
+          <div class="dossier-field-row d-flex justify-content-between align-items-center pms-py-1-5 border-bottom pms-border-slate-50 pms-text-xs">
+            <span class="dossier-label pms-text-slate-500 fw-medium">Full Address</span>
+            <span class="dossier-val fw-semibold pms-text-slate-800 text-end pms-max-w-220px text-wrap" id="fmdl-guest-address">-</span>
           </div>
 
-          <div class="dossier-field-row flex justify-between items-center py-1.5 border-b border-slate-50 text-xs">
-            <span class="dossier-label text-slate-500 font-medium">Nationality</span>
-            <span class="dossier-val font-semibold text-slate-800 text-right" id="fmdl-guest-nationality">-</span>
+          <div class="dossier-field-row d-flex justify-content-between align-items-center pms-py-1-5 border-bottom pms-border-slate-50 pms-text-xs">
+            <span class="dossier-label pms-text-slate-500 fw-medium">Nationality</span>
+            <span class="dossier-val fw-semibold pms-text-slate-800 text-end" id="fmdl-guest-nationality">-</span>
           </div>
 
-          <div class="dossier-field-row flex justify-between items-center py-1.5 border-b border-slate-50 text-xs">
-            <span class="dossier-label text-slate-500 font-medium">Identity Proof</span>
-            <span class="dossier-val font-semibold text-slate-800 text-right" id="fmdl-guest-idproof">-</span>
+          <div class="dossier-field-row d-flex justify-content-between align-items-center pms-py-1-5 border-bottom pms-border-slate-50 pms-text-xs">
+            <span class="dossier-label pms-text-slate-500 fw-medium">Identity Proof</span>
+            <span class="dossier-val fw-semibold pms-text-slate-800 text-end" id="fmdl-guest-idproof">-</span>
           </div>
 
-          <div class="dossier-field-row flex justify-between items-center py-1.5 border-b border-slate-50 text-xs hidden" id="fmdl-card-privilege-row">
-            <span class="dossier-label text-slate-500 font-medium">Privilege / VIP Card</span>
-            <span class="dossier-val mono font-mono font-bold text-amber-700 text-right" id="fmdl-card-privilege">-</span>
+          <div class="dossier-field-row d-flex justify-content-between align-items-center pms-py-1-5 border-bottom pms-border-slate-50 pms-text-xs d-none" id="fmdl-card-privilege-row">
+            <span class="dossier-label pms-text-slate-500 fw-medium">Privilege / VIP Card</span>
+            <span class="dossier-val mono font-monospace fw-bold pms-text-amber-700 text-end" id="fmdl-card-privilege">-</span>
           </div>
         </div>
 
         <!-- CARD 2: Stay Schedule & Corporate Account -->
-        <div class="dossier-card bg-white border border-slate-200/80 rounded-xl p-4 shadow-2xs">
-          <div class="dossier-card-title text-xs font-extrabold text-slate-800 uppercase tracking-wider mb-3 flex items-center gap-2 pb-2 border-b border-slate-100">
-            <i class="fa-solid fa-calendar-days text-indigo-500"></i> Stay &amp; Corporate Details
+        <div class="dossier-card bg-white border pms-border-slate-200-80 rounded-3 p-3 shadow-sm">
+          <div class="dossier-card-title pms-text-xs fw-bold pms-text-slate-800 text-uppercase pms-tracking-wider pms-mb-3 d-flex align-items-center gap-2 pb-2 border-bottom pms-border-slate-100">
+            <i class="fa-solid fa-calendar-days pms-text-indigo-500"></i> Stay &amp; Corporate Details
           </div>
 
-          <div class="dossier-field-row flex justify-between items-center py-1.5 border-b border-slate-50 text-xs">
-            <span class="dossier-label text-slate-500 font-medium">Check-In (Arrival)</span>
-            <span class="dossier-val mono font-mono font-bold text-indigo-600 text-right" id="fmdl-checkin-sched">-</span>
+          <div class="dossier-field-row d-flex justify-content-between align-items-center pms-py-1-5 border-bottom pms-border-slate-50 pms-text-xs">
+            <span class="dossier-label pms-text-slate-500 fw-medium">Check-In (Arrival)</span>
+            <span class="dossier-val mono font-monospace fw-bold pms-text-indigo-600 text-end" id="fmdl-checkin-sched">-</span>
           </div>
 
-          <div class="dossier-field-row flex justify-between items-center py-1.5 border-b border-slate-50 text-xs">
-            <span class="dossier-label text-slate-500 font-medium">Check-Out (Departure)</span>
-            <span class="dossier-val mono font-mono font-bold text-emerald-600 text-right" id="fmdl-checkout-sched">-</span>
+          <div class="dossier-field-row d-flex justify-content-between align-items-center pms-py-1-5 border-bottom pms-border-slate-50 pms-text-xs">
+            <span class="dossier-label pms-text-slate-500 fw-medium">Check-Out (Departure)</span>
+            <span class="dossier-val mono font-monospace fw-bold pms-text-emerald-600 text-end" id="fmdl-checkout-sched">-</span>
           </div>
 
-          <div class="dossier-field-row flex justify-between items-center py-1.5 border-b border-slate-50 text-xs">
-            <span class="dossier-label text-slate-500 font-medium">Duration of Stay</span>
-            <span class="dossier-val font-semibold text-slate-800 text-right" id="fmdl-duration-stay">-</span>
+          <div class="dossier-field-row d-flex justify-content-between align-items-center pms-py-1-5 border-bottom pms-border-slate-50 pms-text-xs">
+            <span class="dossier-label pms-text-slate-500 fw-medium">Duration of Stay</span>
+            <span class="dossier-val fw-semibold pms-text-slate-800 text-end" id="fmdl-duration-stay">-</span>
           </div>
 
-          <div class="dossier-field-row flex justify-between items-center py-1.5 border-b border-slate-50 text-xs">
-            <span class="dossier-label text-slate-500 font-medium">Reservation Mode</span>
-            <span class="dossier-val font-semibold text-slate-800 text-right" id="fmdl-resmode-val">-</span>
+          <div class="dossier-field-row d-flex justify-content-between align-items-center pms-py-1-5 border-bottom pms-border-slate-50 pms-text-xs">
+            <span class="dossier-label pms-text-slate-500 fw-medium">Reservation Mode</span>
+            <span class="dossier-val fw-semibold pms-text-slate-800 text-end" id="fmdl-resmode-val">-</span>
           </div>
 
-          <div class="dossier-field-row flex justify-between items-center py-1.5 border-b border-slate-50 text-xs">
-            <span class="dossier-label text-slate-500 font-medium">Meal Plan</span>
-            <span class="dossier-val text-orange-700 font-extrabold text-right" id="fmdl-mealplan-val">-</span>
+          <div class="dossier-field-row d-flex justify-content-between align-items-center pms-py-1-5 border-bottom pms-border-slate-50 pms-text-xs">
+            <span class="dossier-label pms-text-slate-500 fw-medium">Meal Plan</span>
+            <span class="dossier-val pms-text-orange-700 fw-bold text-end" id="fmdl-mealplan-val">-</span>
           </div>
 
           <!-- Corporate Account Block -->
-          <div id="fmdl-company-row" class="mt-2.5 p-2.5 rounded-lg bg-indigo-50/50 border border-indigo-100 hidden">
-            <div class="text-[10px] font-extrabold text-indigo-700 uppercase mb-1.5 flex items-center gap-1.5">
+          <div id="fmdl-company-row" class="pms-mt-2-5 pms-p-2-5 rounded-2 pms-bg-indigo-50-50 border pms-border-indigo-100 d-none">
+            <div class="pms-text-10px fw-bold pms-text-indigo-700 text-uppercase pms-mb-1-5 d-flex align-items-center pms-gap-1-5">
               <i class="fa-solid fa-building"></i> Corporate Account
             </div>
-            <div class="dossier-field-row flex justify-between items-center py-1 text-xs">
-              <span class="dossier-label text-slate-500 font-medium">Company Name</span>
-              <span class="dossier-val font-bold text-indigo-700 text-right" id="fmdl-company-name">-</span>
+            <div class="dossier-field-row d-flex justify-content-between align-items-center py-1 pms-text-xs">
+              <span class="dossier-label pms-text-slate-500 fw-medium">Company Name</span>
+              <span class="dossier-val fw-bold pms-text-indigo-700 text-end" id="fmdl-company-name">-</span>
             </div>
-            <div class="dossier-field-row flex justify-between items-center py-1 text-xs">
-              <span class="dossier-label text-slate-500 font-medium">Company GSTIN</span>
-              <span class="dossier-val mono font-mono font-semibold text-slate-800 text-right" id="fmdl-company-gstin">-</span>
+            <div class="dossier-field-row d-flex justify-content-between align-items-center py-1 pms-text-xs">
+              <span class="dossier-label pms-text-slate-500 fw-medium">Company GSTIN</span>
+              <span class="dossier-val mono font-monospace fw-semibold pms-text-slate-800 text-end" id="fmdl-company-gstin">-</span>
             </div>
-            <div class="dossier-field-row flex justify-between items-center py-1 text-xs">
-              <span class="dossier-label text-slate-500 font-medium">Phone</span>
-              <span class="dossier-val mono font-mono font-semibold text-slate-800 text-right" id="fmdl-company-phone">-</span>
+            <div class="dossier-field-row d-flex justify-content-between align-items-center py-1 pms-text-xs">
+              <span class="dossier-label pms-text-slate-500 fw-medium">Phone</span>
+              <span class="dossier-val mono font-monospace fw-semibold pms-text-slate-800 text-end" id="fmdl-company-phone">-</span>
             </div>
           </div>
         </div>
@@ -712,9 +712,9 @@
       </div>
 
       <!-- CARD 3: Allocated Rooms & Registered Occupants Details -->
-      <div class="dossier-card bg-white border border-slate-200/80 rounded-xl p-4 shadow-2xs mb-4">
-        <div class="dossier-card-title text-xs font-extrabold text-slate-800 uppercase tracking-wider mb-3 flex items-center gap-2 pb-2 border-b border-slate-100">
-          <i class="fa-solid fa-bed text-indigo-500"></i> Allocated Rooms &amp; Registered Occupants
+      <div class="dossier-card bg-white border pms-border-slate-200-80 rounded-3 p-3 shadow-sm mb-3">
+        <div class="dossier-card-title pms-text-xs fw-bold pms-text-slate-800 text-uppercase pms-tracking-wider pms-mb-3 d-flex align-items-center gap-2 pb-2 border-bottom pms-border-slate-100">
+          <i class="fa-solid fa-bed pms-text-indigo-500"></i> Allocated Rooms &amp; Registered Occupants
         </div>
         <div id="fmdl-rooms-container">
           <!-- Room cards & occupant badges populated dynamically -->
@@ -722,141 +722,141 @@
       </div>
 
       <!-- CARD 4: Pricing & Billing Breakdown (like guest CRM) -->
-      <div class="dossier-card bg-white border border-slate-200/80 rounded-xl p-4 shadow-2xs">
+      <div class="dossier-card bg-white border pms-border-slate-200-80 rounded-3 p-3 shadow-sm">
         
         <!-- Customer Bill Presentation & Print Bar (Age Bill Berobe) -->
-        <div class="bg-indigo-50/80 border border-indigo-200 rounded-xl p-3 mb-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5">
+        <div class="pms-bg-indigo-50-80 border pms-border-indigo-200 rounded-3 pms-p-3 pms-mb-3-5 d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between pms-gap-2-5">
           <div>
-            <div class="text-xs font-extrabold text-indigo-950 flex items-center gap-1.5">
-              <i class="fa-solid fa-file-invoice text-indigo-600"></i> Customer Bill Presentation &amp; Print
+            <div class="pms-text-xs fw-bold pms-text-indigo-950 d-flex align-items-center pms-gap-1-5">
+              <i class="fa-solid fa-file-invoice pms-text-indigo-600"></i> Customer Bill Presentation &amp; Print
             </div>
-            <div class="text-[11px] text-indigo-700/80 font-medium mt-0.5">
+            <div class="pms-text-11px pms-text-indigo-700-80 fw-medium pms-mt-0-5">
               Present bill to customer before payment settlement. Choose combined or split format:
             </div>
           </div>
-          <div class="flex items-center gap-1.5 flex-wrap">
+          <div class="d-flex align-items-center pms-gap-1-5 flex-wrap">
             <button type="button" 
                     onclick="printFolioInvoice('combined')" 
-                    class="py-1.5 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs inline-flex items-center gap-1.5 shadow-xs transition cursor-pointer border-none"
+                    class="pms-py-1-5 pms-px-3 rounded-2 pms-bg-indigo-600 pms-hover-bg-indigo-700 text-white fw-bold pms-text-xs d-inline-flex align-items-center pms-gap-1-5 shadow-sm pms-transition pms-cursor-pointer pms-border-none"
                     title="Print Combined Room + Food Bill (All-in-One)">
-              <i class="fa-solid fa-receipt text-indigo-200"></i> Combined Bill
+              <i class="fa-solid fa-receipt pms-text-indigo-200"></i> Combined Bill
             </button>
             <button type="button" 
                     onclick="printFolioInvoice('room')" 
-                    class="py-1.5 px-3 rounded-lg text-white font-extrabold text-xs inline-flex items-center gap-1.5 shadow-xs transition cursor-pointer border-none hover:opacity-90"
+                    class="pms-py-1-5 pms-px-3 rounded-2 text-white fw-bold pms-text-xs d-inline-flex align-items-center pms-gap-1-5 shadow-sm pms-transition pms-cursor-pointer pms-border-none pms-hover-opacity-90"
                     style="background-color: #0284c7 !important; color: #ffffff !important;"
                     title="Print Room Stay Bill Only">
-              <i class="fa-solid fa-bed text-sky-100"></i> Room Bill Only
+              <i class="fa-solid fa-bed pms-text-sky-100"></i> Room Bill Only
             </button>
             <button type="button" 
                     id="fmdl-bar-print-food"
                     onclick="printFolioInvoice('food')" 
-                    class="py-1.5 px-3 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-xs inline-flex items-center gap-1.5 shadow-xs transition cursor-pointer border-none"
+                    class="pms-py-1-5 pms-px-3 rounded-2 pms-bg-amber-600 pms-hover-bg-amber-700 text-white fw-bold pms-text-xs d-inline-flex align-items-center pms-gap-1-5 shadow-sm pms-transition pms-cursor-pointer pms-border-none"
                     title="Print Food &amp; Dining Bill Only">
-              <i class="fa-solid fa-utensils text-amber-200"></i> Food Bill Only
+              <i class="fa-solid fa-utensils pms-text-amber-200"></i> Food Bill Only
             </button>
             <button type="button" 
                     onclick="printFolioInvoice('extra')" 
-                    class="py-1.5 px-3 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-extrabold text-xs inline-flex items-center gap-1.5 shadow-xs transition cursor-pointer border-none"
+                    class="pms-py-1-5 pms-px-3 rounded-2 pms-bg-slate-800 pms-hover-bg-slate-900 text-white fw-bold pms-text-xs d-inline-flex align-items-center pms-gap-1-5 shadow-sm pms-transition pms-cursor-pointer pms-border-none"
                     title="Print Extra Services Bill Only">
-              <i class="fa-solid fa-bell-concierge text-slate-300"></i> Extra Services Bill
+              <i class="fa-solid fa-bell-concierge pms-text-slate-300"></i> Extra Services Bill
             </button>
           </div>
         </div>
 
-        <div class="dossier-card-title text-xs font-extrabold text-slate-800 uppercase tracking-wider mb-3 flex items-center gap-2 pb-2 border-b border-slate-100">
-          <i class="fa-solid fa-file-invoice-dollar text-indigo-500"></i> Pricing &amp; Billing Breakdown
+        <div class="dossier-card-title pms-text-xs fw-bold pms-text-slate-800 text-uppercase pms-tracking-wider pms-mb-3 d-flex align-items-center gap-2 pb-2 border-bottom pms-border-slate-100">
+          <i class="fa-solid fa-file-invoice-dollar pms-text-indigo-500"></i> Pricing &amp; Billing Breakdown
         </div>
 
         <!-- 4-Stat Metric Summary Cards with Distinct Colors -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-3.5">
-          <div class="bg-sky-50 border border-sky-200 rounded-xl p-2.5 text-center shadow-xs">
-            <div class="text-[10px] font-black uppercase text-sky-800 tracking-wider mb-0.5">Daily Room Rate</div>
-            <div class="font-mono text-sm font-black text-sky-950" id="fmdl-bill-rate">₹ 0.00</div>
+        <div class="bs-grid pms-grid-cols-2 pms-sm-grid-cols-4 pms-gap-2-5 pms-mb-3-5">
+          <div class="pms-bg-sky-50 border pms-border-sky-200 rounded-3 pms-p-2-5 text-center shadow-sm">
+            <div class="pms-text-10px fw-bolder text-uppercase pms-text-sky-800 pms-tracking-wider pms-mb-0-5">Daily Room Rate</div>
+            <div class="font-monospace pms-text-sm fw-bolder pms-text-sky-950" id="fmdl-bill-rate">₹ 0.00</div>
           </div>
 
-          <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-2.5 text-center shadow-xs">
-            <div class="text-[10px] font-black uppercase text-indigo-800 tracking-wider mb-0.5">Gross Amount</div>
-            <div class="font-mono text-sm font-black text-indigo-950" id="fmdl-gross-amount">₹ 0.00</div>
+          <div class="pms-bg-indigo-50 border pms-border-indigo-200 rounded-3 pms-p-2-5 text-center shadow-sm">
+            <div class="pms-text-10px fw-bolder text-uppercase pms-text-indigo-800 pms-tracking-wider pms-mb-0-5">Gross Amount</div>
+            <div class="font-monospace pms-text-sm fw-bolder pms-text-indigo-950" id="fmdl-gross-amount">₹ 0.00</div>
           </div>
 
-          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-center shadow-xs">
-            <div class="text-[10px] font-black uppercase text-emerald-800 tracking-wider mb-0.5">Total Amount Paid</div>
-            <div class="font-mono text-sm font-black text-emerald-700" id="fmdl-totalpaid-amount">₹ 0.00</div>
+          <div class="pms-bg-emerald-50 border pms-border-emerald-200 rounded-3 pms-p-2-5 text-center shadow-sm">
+            <div class="pms-text-10px fw-bolder text-uppercase pms-text-emerald-800 pms-tracking-wider pms-mb-0-5">Total Amount Paid</div>
+            <div class="font-monospace pms-text-sm fw-bolder pms-text-emerald-700" id="fmdl-totalpaid-amount">₹ 0.00</div>
           </div>
 
-          <div class="bg-rose-50 border border-rose-200 rounded-xl p-2.5 text-center shadow-xs" id="fmdl-balance-box">
-            <div class="text-[10px] font-black uppercase text-rose-800 tracking-wider mb-0.5" id="fmdl-balance-label">Balance Due</div>
-            <div class="font-mono text-sm font-black text-rose-600" id="fmdl-balance-amount">₹ 0.00</div>
+          <div class="pms-bg-rose-50 border pms-border-rose-200 rounded-3 pms-p-2-5 text-center shadow-sm" id="fmdl-balance-box">
+            <div class="pms-text-10px fw-bolder text-uppercase pms-text-rose-800 pms-tracking-wider pms-mb-0-5" id="fmdl-balance-label">Balance Due</div>
+            <div class="font-monospace pms-text-sm fw-bolder pms-text-rose-600" id="fmdl-balance-amount">₹ 0.00</div>
           </div>
         </div>
 
         <!-- 3 Distinct Colored Section Boxes (Room, Food, Extra Services) followed by Grand Total -->
-        <div id="fmdl-billing-sections-container" class="mt-3.5 space-y-3">
+        <div id="fmdl-billing-sections-container" class="pms-mt-3-5 pms-space-y-3">
           <!-- Dynamically populated via renderBillingsLedger(folio) with high visibility and distinct colors -->
         </div>
 
         <!-- Room Service & Restaurant Dining Orders Box -->
-        <div class="mt-3.5 hidden" id="fmdl-room-services-box">
-          <div class="text-[11px] font-extrabold text-amber-700 uppercase tracking-wider mb-1.5 flex justify-between items-center">
+        <div class="pms-mt-3-5 d-none" id="fmdl-room-services-box">
+          <div class="pms-text-11px fw-bold pms-text-amber-700 text-uppercase pms-tracking-wider pms-mb-1-5 d-flex justify-content-between align-items-center">
             <span><i class="fa-solid fa-bell-concierge"></i> Restaurant &amp; In-Room Dining Bills (<span id="fmdl-services-count">0</span> Orders)</span>
-            <span class="text-[10px] text-slate-500 normal-case font-semibold">Billing Breakdown</span>
+            <span class="pms-text-10px pms-text-slate-500 pms-normal-case fw-semibold">Billing Breakdown</span>
           </div>
-          <div id="fmdl-room-services-list" class="text-xs">
+          <div id="fmdl-room-services-list" class="pms-text-xs">
             <!-- Populated via JS -->
           </div>
         </div>
 
         <!-- Settlement Receipts History List -->
-        <div class="mt-3.5" id="fmdl-settle-history-box">
-          <div class="text-[11px] font-extrabold text-slate-600 uppercase tracking-wider mb-1.5">
+        <div class="pms-mt-3-5" id="fmdl-settle-history-box">
+          <div class="pms-text-11px fw-bold pms-text-slate-600 text-uppercase pms-tracking-wider pms-mb-1-5">
             <i class="fa-solid fa-clock-rotate-left"></i> Settlement Receipts History
           </div>
-          <div id="fmdl-settle-history-list" class="text-xs">
+          <div id="fmdl-settle-history-list" class="pms-text-xs">
             <!-- Populated via JS -->
           </div>
         </div>
 
         <!-- Interactive Inline Settlement Panel -->
-        <div id="fmdl-settlement-interactive-panel" class="settlement-panel bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 mt-3.5 hidden">
-          <div class="flex justify-between items-center mb-2.5 flex-wrap gap-2">
-            <div class="text-xs font-extrabold text-emerald-800 uppercase tracking-wider flex items-center gap-1.5">
+        <div id="fmdl-settlement-interactive-panel" class="settlement-panel pms-bg-emerald-50-70 border pms-border-emerald-200 rounded-3 pms-p-3-5 pms-mt-3-5 d-none">
+          <div class="d-flex justify-content-between align-items-center pms-mb-2-5 flex-wrap gap-2">
+            <div class="pms-text-xs fw-bold pms-text-emerald-800 text-uppercase pms-tracking-wider d-flex align-items-center pms-gap-1-5">
               <i class="fa-solid fa-calculator"></i> Process Settlement &amp; Checkout
             </div>
-            <div class="flex items-center gap-1.5 flex-wrap text-[11px]">
-              <span class="text-slate-500 font-medium">Quick Fill:</span>
-              <button type="button" onclick="setFullFolioSettlementAmount()" class="px-2 py-0.5 rounded-md bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold border border-emerald-300 cursor-pointer transition">
+            <div class="d-flex align-items-center pms-gap-1-5 flex-wrap pms-text-11px">
+              <span class="pms-text-slate-500 fw-medium">Quick Fill:</span>
+              <button type="button" onclick="setFullFolioSettlementAmount()" class="px-2 pms-py-0-5 rounded-1 pms-bg-emerald-100 pms-hover-bg-emerald-200 pms-text-emerald-800 fw-bold border pms-border-emerald-300 pms-cursor-pointer pms-transition">
                 Full Due: <span id="fmdl-btn-payfull-val">₹ 0.00</span>
               </button>
-              <button type="button" id="fmdl-btn-payroom" onclick="setRoomFolioSettlementAmount()" class="hidden px-2 py-0.5 rounded-md bg-sky-100 hover:bg-sky-200 text-sky-800 font-bold border border-sky-300 cursor-pointer transition">
+              <button type="button" id="fmdl-btn-payroom" onclick="setRoomFolioSettlementAmount()" class="d-none px-2 pms-py-0-5 rounded-1 pms-bg-sky-100 pms-hover-bg-sky-200 pms-text-sky-800 fw-bold border pms-border-sky-300 pms-cursor-pointer pms-transition">
                 Room: <span id="fmdl-btn-payroom-val">₹ 0.00</span>
               </button>
-              <button type="button" id="fmdl-btn-payfood" onclick="setFoodFolioSettlementAmount()" class="hidden px-2 py-0.5 rounded-md bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold border border-amber-300 cursor-pointer transition">
+              <button type="button" id="fmdl-btn-payfood" onclick="setFoodFolioSettlementAmount()" class="d-none px-2 pms-py-0-5 rounded-1 pms-bg-amber-100 pms-hover-bg-amber-200 pms-text-amber-800 fw-bold border pms-border-amber-300 pms-cursor-pointer pms-transition">
                 Food: <span id="fmdl-btn-payfood-val">₹ 0.00</span>
               </button>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-2.5">
+          <div class="bs-grid pms-grid-cols-1 pms-sm-grid-cols-3 pms-gap-2-5 pms-mb-2-5">
             <div>
-              <label class="block text-[11px] font-extrabold text-slate-800 mb-1">
-                Settlement Amount (₹) <span class="text-rose-600">*</span>
+              <label class="d-block pms-text-11px fw-bold pms-text-slate-800 mb-1">
+                Settlement Amount (₹) <span class="pms-text-rose-600">*</span>
               </label>
-              <div class="relative">
-                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 font-extrabold text-slate-400 text-xs">₹</span>
+              <div class="position-relative">
+                <span class="position-absolute pms-left-2-5 pms-top-1-2 pms-neg-translate-y-1-2 fw-bold pms-text-slate-400 pms-text-xs">₹</span>
                 <input type="number" 
                        step="0.01" 
                        min="0.01" 
                        id="fmdl-input-settle-amount" 
-                       class="w-full pl-6 pr-2.5 py-1.5 rounded-lg border border-emerald-300 text-xs font-extrabold font-mono text-slate-900 bg-white focus:outline-hidden focus:ring-1 focus:ring-emerald-500">
+                       class="w-100 ps-4 pms-pr-2-5 pms-py-1-5 rounded-2 border pms-border-emerald-300 pms-text-xs fw-bold font-monospace pms-text-slate-900 bg-white pms-focus-outline-hidden pms-focus-ring-1 pms-focus-ring-emerald-500">
               </div>
             </div>
 
             <div>
-              <label class="block text-[11px] font-extrabold text-slate-800 mb-1">
-                Payment Method <span class="text-rose-600">*</span>
+              <label class="d-block pms-text-11px fw-bold pms-text-slate-800 mb-1">
+                Payment Method <span class="pms-text-rose-600">*</span>
               </label>
-              <select id="fmdl-select-settle-mode" class="w-full px-2.5 py-1.5 rounded-lg border border-emerald-300 text-xs font-bold text-slate-800 bg-white focus:outline-hidden focus:ring-1 focus:ring-emerald-500">
+              <select id="fmdl-select-settle-mode" class="w-100 pms-px-2-5 pms-py-1-5 rounded-2 border pms-border-emerald-300 pms-text-xs fw-bold pms-text-slate-800 bg-white pms-focus-outline-hidden pms-focus-ring-1 pms-focus-ring-emerald-500">
                 @foreach($paymentModes ?? [] as $pm)
                   <option value="{{ $pm->id }}" {{ strtolower($pm->name) === 'cash' ? 'selected' : '' }}>{{ $pm->name }}</option>
                 @endforeach
@@ -864,59 +864,59 @@
             </div>
 
             <div>
-              <label class="block text-[11px] font-extrabold text-slate-800 mb-1">
+              <label class="d-block pms-text-11px fw-bold pms-text-slate-800 mb-1">
                 Txn / Reference ID (Optional)
               </label>
               <input type="text" 
                      id="fmdl-input-settle-txn" 
                      placeholder="e.g. UPI-998234, CARD-1049" 
-                     class="w-full px-2.5 py-1.5 rounded-lg border border-emerald-300 text-xs font-mono text-slate-800 bg-white focus:outline-hidden focus:ring-1 focus:ring-emerald-500">
+                     class="w-100 pms-px-2-5 pms-py-1-5 rounded-2 border pms-border-emerald-300 pms-text-xs font-monospace pms-text-slate-800 bg-white pms-focus-outline-hidden pms-focus-ring-1 pms-focus-ring-emerald-500">
             </div>
           </div>
 
-          <div class="mb-2.5">
-            <label class="block text-[11px] font-extrabold text-slate-800 mb-1">
+          <div class="pms-mb-2-5">
+            <label class="d-block pms-text-11px fw-bold pms-text-slate-800 mb-1">
               Settlement Notes / Remarks
             </label>
             <input type="text" 
                    id="fmdl-input-settle-remarks" 
                    placeholder="e.g. Counter settlement finalized with primary guest." 
-                   class="w-full px-2.5 py-1.5 rounded-lg border border-emerald-300 text-xs text-slate-800 bg-white focus:outline-hidden focus:ring-1 focus:ring-emerald-500">
+                   class="w-100 pms-px-2-5 pms-py-1-5 rounded-2 border pms-border-emerald-300 pms-text-xs pms-text-slate-800 bg-white pms-focus-outline-hidden pms-focus-ring-1 pms-focus-ring-emerald-500">
           </div>
 
-          <div class="mb-3 p-2 bg-emerald-100/60 border border-emerald-200 rounded-lg">
-            <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-bold text-emerald-900 select-none">
-              <input type="checkbox" id="fmdl-check-auto-checkout" checked class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-emerald-300 cursor-pointer">
+          <div class="pms-mb-3 p-2 pms-bg-emerald-100-60 border pms-border-emerald-200 rounded-2">
+            <label class="d-inline-flex align-items-center gap-2 pms-cursor-pointer pms-text-xs fw-bold pms-text-emerald-900 user-select-none">
+              <input type="checkbox" id="fmdl-check-auto-checkout" checked class="pms-w-4 pms-h-4 rounded-1 pms-text-emerald-600 pms-focus-ring-emerald-500 pms-border-emerald-300 pms-cursor-pointer">
               <span>Automatically complete Check-Out when balance is fully cleared</span>
             </label>
           </div>
 
-          <div class="flex justify-between items-center gap-2 flex-wrap">
-            <div class="flex items-center gap-1.5 flex-wrap">
+          <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap">
+            <div class="d-flex align-items-center pms-gap-1-5 flex-wrap">
               <button type="button" 
                       onclick="printFolioInvoice('combined')" 
-                      class="py-1.5 px-3 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-extrabold text-xs inline-flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+                      class="pms-py-1-5 pms-px-3 rounded-2 pms-bg-indigo-50 pms-hover-bg-indigo-100 pms-text-indigo-700 border pms-border-indigo-200 fw-bold pms-text-xs d-inline-flex align-items-center pms-gap-1-5 shadow-sm pms-transition-colors pms-cursor-pointer"
                       title="Print combined A4 bill (Room + Food)">
-                <i class="fa-solid fa-receipt text-indigo-600"></i> Combined Bill
+                <i class="fa-solid fa-receipt pms-text-indigo-600"></i> Combined Bill
               </button>
               <button type="button" 
                       onclick="printFolioInvoice('room')" 
-                      class="py-1.5 px-3 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 font-extrabold text-xs inline-flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+                      class="pms-py-1-5 pms-px-3 rounded-2 pms-bg-sky-50 pms-hover-bg-sky-100 pms-text-sky-700 border pms-border-sky-200 fw-bold pms-text-xs d-inline-flex align-items-center pms-gap-1-5 shadow-sm pms-transition-colors pms-cursor-pointer"
                       title="Print room stay bill only">
-                <i class="fa-solid fa-bed text-sky-600"></i> Room Bill
+                <i class="fa-solid fa-bed pms-text-sky-600"></i> Room Bill
               </button>
               <button type="button" 
                       id="fmdl-settle-print-food"
                       onclick="printFolioInvoice('food')" 
-                      class="py-1.5 px-3 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 font-extrabold text-xs inline-flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+                      class="pms-py-1-5 pms-px-3 rounded-2 pms-bg-amber-50 pms-hover-bg-amber-100 pms-text-amber-700 border pms-border-amber-200 fw-bold pms-text-xs d-inline-flex align-items-center pms-gap-1-5 shadow-sm pms-transition-colors pms-cursor-pointer"
                       title="Print food &amp; dining bill only">
-                <i class="fa-solid fa-utensils text-amber-600"></i> Food Bill
+                <i class="fa-solid fa-utensils pms-text-amber-600"></i> Food Bill
               </button>
             </div>
             <button type="button" 
                     id="fmdl-btn-confirm-settlement" 
                     onclick="executeFolioSettlement()" 
-                    class="py-2 px-5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs inline-flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer border-none">
+                    class="py-2 pms-px-5 rounded-2 pms-bg-emerald-600 pms-hover-bg-emerald-700 text-white fw-bold pms-text-xs d-inline-flex align-items-center pms-gap-1-5 shadow-sm pms-transition-colors pms-cursor-pointer pms-border-none">
               <i class="fa-solid fa-check-circle"></i> Settle Payment &amp; Check Out
             </button>
           </div>
@@ -926,17 +926,17 @@
     </div>
 
     <!-- Modal Footer Actions (matches guest CRM) -->
-    <div class="modal-bot bg-white border-t border-slate-200/80 px-4 py-3 flex justify-between items-center flex-wrap gap-2.5 shrink-0">
-      <div class="text-xs text-slate-500 font-medium">
+    <div class="modal-bot bg-white border-top pms-border-slate-200-80 px-3 pms-py-3 d-flex justify-content-between align-items-center flex-wrap pms-gap-2-5 flex-shrink-0">
+      <div class="pms-text-xs pms-text-slate-500 fw-medium">
         <i class="fa-solid fa-clock-rotate-left"></i> Record Registered: <span id="fmdl-created-at">-</span>
       </div>
 
-      <div class="flex gap-2 items-center flex-wrap">
+      <div class="d-flex gap-2 align-items-center flex-wrap">
         <!-- Settle Balance Button -->
         <button type="button" 
                 id="fmdl-action-btn-settle" 
                 onclick="toggleFolioSettlementPanel()" 
-                class="py-1.5 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs inline-flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer border-none">
+                class="pms-py-1-5 px-3 rounded-2 pms-bg-emerald-600 pms-hover-bg-emerald-700 text-white fw-bold pms-text-xs d-inline-flex align-items-center pms-gap-1-5 shadow-sm pms-transition-colors pms-cursor-pointer pms-border-none">
           <i class="fa-solid fa-calculator"></i> Settle Balance
         </button>
 
@@ -944,34 +944,34 @@
         <button type="button" 
                 id="fmdl-action-btn-checkout" 
                 onclick="executeFolioCheckout()" 
-                class="py-1.5 px-4 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs inline-flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer border-none hidden">
+                class="pms-py-1-5 px-3 rounded-2 pms-bg-indigo-600 pms-hover-bg-indigo-700 text-white fw-bold pms-text-xs d-inline-flex align-items-center pms-gap-1-5 shadow-sm pms-transition-colors pms-cursor-pointer pms-border-none d-none">
           <i class="fa-solid fa-right-from-bracket"></i> Check Out
         </button>
 
         <!-- Locked Badge -->
         <div id="fmdl-badge-locked" 
-             class="hidden py-1.5 px-3 rounded-lg bg-slate-100 border border-slate-200 text-slate-600 text-xs font-extrabold items-center gap-1.5">
-          <i class="fa-solid fa-lock text-slate-500"></i> Stay Finalized &amp; Checked Out (Locked)
+             class="d-none pms-py-1-5 pms-px-3 rounded-2 pms-bg-slate-100 border pms-border-slate-200 pms-text-slate-600 pms-text-xs fw-bold align-items-center pms-gap-1-5">
+          <i class="fa-solid fa-lock pms-text-slate-500"></i> Stay Finalized &amp; Checked Out (Locked)
         </div>
 
         <!-- Print Buttons -->
-        <div class="inline-flex items-center gap-1">
-          <button type="button" class="btn-ui-secondary py-1.5 px-2.5 rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 font-bold text-xs inline-flex items-center gap-1 cursor-pointer" onclick="printFolioInvoice('combined')" title="Print Combined Room + Food Bill">
+        <div class="d-inline-flex align-items-center gap-1">
+          <button type="button" class="btn-ui-secondary pms-py-1-5 pms-px-2-5 rounded-2 border pms-border-indigo-200 pms-bg-indigo-50 pms-text-indigo-700 pms-hover-bg-indigo-100 fw-bold pms-text-xs d-inline-flex align-items-center gap-1 pms-cursor-pointer" onclick="printFolioInvoice('combined')" title="Print Combined Room + Food Bill">
             <i class="fa-solid fa-receipt"></i> Combined Bill
           </button>
-          <button type="button" class="btn-ui-secondary py-1.5 px-2.5 rounded-lg border border-sky-200 bg-sky-50 text-sky-700 hover:bg-sky-100 font-bold text-xs inline-flex items-center gap-1 cursor-pointer" onclick="printFolioInvoice('room')" title="Print Room Stay Bill Only">
+          <button type="button" class="btn-ui-secondary pms-py-1-5 pms-px-2-5 rounded-2 border pms-border-sky-200 pms-bg-sky-50 pms-text-sky-700 pms-hover-bg-sky-100 fw-bold pms-text-xs d-inline-flex align-items-center gap-1 pms-cursor-pointer" onclick="printFolioInvoice('room')" title="Print Room Stay Bill Only">
             <i class="fa-solid fa-bed"></i> Room Bill
           </button>
-          <button type="button" id="fmdl-footer-print-food" class="btn-ui-secondary py-1.5 px-2.5 rounded-lg border border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100 font-bold text-xs inline-flex items-center gap-1 cursor-pointer" onclick="printFolioInvoice('food')" title="Print Food Bill Only">
+          <button type="button" id="fmdl-footer-print-food" class="btn-ui-secondary pms-py-1-5 pms-px-2-5 rounded-2 border pms-border-amber-200 pms-bg-amber-50 pms-text-amber-700 pms-hover-bg-amber-100 fw-bold pms-text-xs d-inline-flex align-items-center gap-1 pms-cursor-pointer" onclick="printFolioInvoice('food')" title="Print Food Bill Only">
             <i class="fa-solid fa-utensils"></i> Food Bill
           </button>
-          <button type="button" class="btn-ui-secondary py-1.5 px-2.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 font-bold text-xs inline-flex items-center gap-1 cursor-pointer" onclick="printFolioInvoice('extra')" title="Print Extra Services Bill Only">
+          <button type="button" class="btn-ui-secondary pms-py-1-5 pms-px-2-5 rounded-2 border pms-border-slate-200 pms-bg-slate-50 pms-text-slate-700 pms-hover-bg-slate-100 fw-bold pms-text-xs d-inline-flex align-items-center gap-1 pms-cursor-pointer" onclick="printFolioInvoice('extra')" title="Print Extra Services Bill Only">
             <i class="fa-solid fa-bell-concierge"></i> Extra Services
           </button>
         </div>
 
         <!-- Close Button -->
-        <button type="button" class="btn-ui-secondary py-1.5 px-3.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 font-bold text-xs cursor-pointer" onclick="closeFolioModal()">
+        <button type="button" class="btn-ui-secondary pms-py-1-5 pms-px-3-5 rounded-2 border pms-border-slate-200 bg-white pms-text-slate-600 pms-hover-bg-slate-50 fw-bold pms-text-xs pms-cursor-pointer" onclick="closeFolioModal()">
           Close
         </button>
       </div>
@@ -984,42 +984,42 @@
 <!-- MODAL: EARLY CHECK-OUT (ROOM & FLOOR WISE OCCUPANTS)                     -->
 <!-- ========================================================================= -->
 <div class="modal-backdrop" id="early-checkout-rooms-modal">
-  <div class="modal-window large w-[820px] max-w-[95vw] max-h-[90vh] flex flex-col rounded-2xl overflow-hidden shadow-2xl border border-slate-200/80 box-border bg-white">
+  <div class="modal-window large pms-w-820px pms-max-w-95vw pms-max-h-90vh d-flex flex-column rounded-4 overflow-hidden shadow-lg border pms-border-slate-200-80 pms-box-border bg-white">
     
     <!-- Modal Top Header -->
-    <div class="bg-gradient-to-r from-orange-500 to-orange-600 p-4 sm:p-5 flex justify-between items-center text-white shrink-0">
-      <div class="flex items-center gap-3">
-        <div class="w-9.5 h-9.5 rounded-xl bg-white/20 flex items-center justify-center text-base text-white">
+    <div class="pms-bg-gradient-to-r pms-from-orange-500 pms-to-orange-600 p-3 pms-sm-p-5 d-flex justify-content-between align-items-center text-white flex-shrink-0">
+      <div class="d-flex align-items-center pms-gap-3">
+        <div class="pms-w-9-5 pms-h-9-5 rounded-3 pms-bg-white-20 d-flex align-items-center justify-content-center pms-text-base text-white">
           <i class="fa-solid fa-person-walking-arrow-right"></i>
         </div>
         <div>
-          <div class="flex items-center gap-2">
-            <h3 class="m-0 text-base font-extrabold text-white">Early Check-Out Manager</h3>
-            <span id="ecrm-status-badge" class="badge-settle-pill settled text-[10px]">Settled</span>
+          <div class="d-flex align-items-center gap-2">
+            <h3 class="m-0 pms-text-base fw-bold text-white">Early Check-Out Manager</h3>
+            <span id="ecrm-status-badge" class="badge-settle-pill settled pms-text-10px">Settled</span>
           </div>
-          <div class="text-xs opacity-95 text-orange-100 mt-0.5">
-            Reservation <strong id="ecrm-reserve-id" class="font-mono text-white">-</strong> 
+          <div class="pms-text-xs pms-opacity-95 pms-text-orange-100 pms-mt-0-5">
+            Reservation <strong id="ecrm-reserve-id" class="font-monospace text-white">-</strong> 
             • Primary Guest: <strong id="ecrm-primary-guest" class="text-white">-</strong>
           </div>
         </div>
       </div>
-      <button type="button" onclick="closeEarlyCheckoutRoomsModal()" class="bg-white/20 hover:bg-white/30 text-white w-7.5 h-7.5 rounded-full text-lg cursor-pointer flex items-center justify-center transition-colors border-none" title="Close Modal">&times;</button>
+      <button type="button" onclick="closeEarlyCheckoutRoomsModal()" class="pms-bg-white-20 pms-hover-bg-white-30 text-white pms-w-7-5 pms-h-7-5 rounded-pill pms-text-lg pms-cursor-pointer d-flex align-items-center justify-content-center pms-transition-colors pms-border-none" title="Close Modal">&times;</button>
     </div>
 
     <!-- Modal Body: Scrollable -->
-    <div class="p-4 sm:p-5 overflow-y-auto flex-1 bg-slate-50">
+    <div class="p-3 pms-sm-p-5 overflow-y-auto pms-flex-1 pms-bg-slate-50">
       
       <!-- Notice Bar -->
-      <div id="ecrm-settle-notice" class="mb-3.5 p-3 rounded-xl text-xs flex items-center justify-between gap-2.5">
+      <div id="ecrm-settle-notice" class="pms-mb-3-5 pms-p-3 rounded-3 pms-text-xs d-flex align-items-center justify-content-between pms-gap-2-5">
       </div>
 
       <!-- Rooms and Occupants Grid -->
       <div>
-        <div class="text-xs font-extrabold text-slate-600 uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
-          <i class="fa-solid fa-door-closed text-orange-500"></i> Allocated Room(s), Floor &amp; Occupants
+        <div class="pms-text-xs fw-bold pms-text-slate-600 text-uppercase pms-tracking-wider pms-mb-2-5 d-flex align-items-center pms-gap-1-5">
+          <i class="fa-solid fa-door-closed pms-text-orange-500"></i> Allocated Room(s), Floor &amp; Occupants
         </div>
         
-        <div id="ecrm-rooms-card-grid" class="rooms-alloc-grid flex flex-col gap-3">
+        <div id="ecrm-rooms-card-grid" class="rooms-alloc-grid d-flex flex-column pms-gap-3">
           <!-- Dynamically populated via JS -->
         </div>
       </div>
@@ -1027,11 +1027,11 @@
     </div>
 
     <!-- Modal Footer -->
-    <div class="p-3 sm:px-5 bg-white border-t border-slate-200 flex justify-between items-center shrink-0">
-      <div class="text-xs text-slate-500">
-        <i class="fa-solid fa-circle-info text-indigo-500"></i> Individual occupants checked out early will schedule their respective room for housekeeping when vacated.
+    <div class="pms-p-3 pms-sm-px-5 bg-white border-top pms-border-slate-200 d-flex justify-content-between align-items-center flex-shrink-0">
+      <div class="pms-text-xs pms-text-slate-500">
+        <i class="fa-solid fa-circle-info pms-text-indigo-500"></i> Individual occupants checked out early will schedule their respective room for housekeeping when vacated.
       </div>
-      <button type="button" onclick="closeEarlyCheckoutRoomsModal()" class="btn-ui-secondary py-1.5 px-4 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 font-bold text-xs cursor-pointer">
+      <button type="button" onclick="closeEarlyCheckoutRoomsModal()" class="btn-ui-secondary pms-py-1-5 px-3 rounded-2 border pms-border-slate-200 bg-white pms-text-slate-600 pms-hover-bg-slate-50 fw-bold pms-text-xs pms-cursor-pointer">
         Close
       </button>
     </div>
@@ -1043,64 +1043,64 @@
 <!-- CONFIRMATION MODAL: EARLY CHECK-OUT INDIVIDUAL GUEST                     -->
 <!-- ========================================================================= -->
 <div class="modal-backdrop" id="early-checkout-confirm-modal">
-  <div class="modal-window w-[480px] max-w-[95vw] rounded-2xl overflow-hidden shadow-2xl border border-slate-200/80 bg-white">
+  <div class="modal-window pms-w-480px pms-max-w-95vw rounded-4 overflow-hidden shadow-lg border pms-border-slate-200-80 bg-white">
     
-    <div class="bg-gradient-to-r from-rose-500 to-rose-700 p-4 flex justify-between items-center text-white">
-      <div class="flex items-center gap-2.5">
-        <div class="w-8.5 h-8.5 rounded-lg bg-white/20 flex items-center justify-center text-sm text-white">
+    <div class="pms-bg-gradient-to-r pms-from-rose-500 pms-to-rose-700 p-3 d-flex justify-content-between align-items-center text-white">
+      <div class="d-flex align-items-center pms-gap-2-5">
+        <div class="pms-w-8-5 pms-h-8-5 rounded-2 pms-bg-white-20 d-flex align-items-center justify-content-center pms-text-sm text-white">
           <i class="fa-solid fa-person-walking-arrow-right"></i>
         </div>
         <div>
-          <h4 class="m-0 text-sm font-extrabold text-white">Early Check-Out Confirmation</h4>
-          <div class="text-[10px] opacity-90 text-rose-100">Individual Occupant Check-Out</div>
+          <h4 class="m-0 pms-text-sm fw-bold text-white">Early Check-Out Confirmation</h4>
+          <div class="pms-text-10px pms-opacity-90 pms-text-rose-100">Individual Occupant Check-Out</div>
         </div>
       </div>
-      <button type="button" onclick="closeEarlyCheckoutConfirmModal()" class="bg-white/20 hover:bg-white/30 text-white w-7 h-7 rounded-full text-base cursor-pointer flex items-center justify-center transition-colors border-none">&times;</button>
+      <button type="button" onclick="closeEarlyCheckoutConfirmModal()" class="pms-bg-white-20 pms-hover-bg-white-30 text-white pms-w-7 pms-h-7 rounded-pill pms-text-base pms-cursor-pointer d-flex align-items-center justify-content-center pms-transition-colors pms-border-none">&times;</button>
     </div>
 
-    <div class="p-5 bg-white">
-      <div class="flex gap-3.5 items-start mb-4">
-        <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center text-lg shrink-0">
+    <div class="pms-p-5 bg-white">
+      <div class="d-flex pms-gap-3-5 align-items-start mb-3">
+        <div class="pms-w-10 pms-h-10 rounded-pill pms-bg-rose-100 pms-text-rose-600 d-flex align-items-center justify-content-center pms-text-lg flex-shrink-0">
           <i class="fa-solid fa-triangle-exclamation"></i>
         </div>
         <div>
-          <div class="text-sm font-extrabold text-slate-900 mb-1">
+          <div class="pms-text-sm fw-bold pms-text-slate-900 mb-1">
             Are you sure you want to early check-out this guest?
           </div>
-          <div class="text-xs text-slate-500 leading-relaxed">
+          <div class="pms-text-xs pms-text-slate-500 lh-lg">
             Only this particular occupant will be marked as checked out. Other occupants and room billing stay active.
           </div>
         </div>
       </div>
 
       <!-- Guest and Checkout Info Box -->
-      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs flex flex-col gap-2">
-        <div class="flex justify-between items-center">
-          <span class="text-slate-500 font-semibold">Guest Name:</span>
-          <strong id="eccm-guest-name" class="text-slate-900 font-bold text-sm">-</strong>
+      <div class="pms-bg-slate-50 border pms-border-slate-200 rounded-3 pms-p-3-5 pms-text-xs d-flex flex-column gap-2">
+        <div class="d-flex justify-content-between align-items-center">
+          <span class="pms-text-slate-500 fw-semibold">Guest Name:</span>
+          <strong id="eccm-guest-name" class="pms-text-slate-900 fw-bold pms-text-sm">-</strong>
         </div>
-        <div class="flex justify-between items-center border-t border-dashed border-slate-200 pt-2">
-          <span class="text-slate-500 font-semibold">Allotted Room:</span>
-          <strong id="eccm-room-no" class="text-indigo-600 font-extrabold">-</strong>
+        <div class="d-flex justify-content-between align-items-center border-top pms-border-dashed pms-border-slate-200 pt-2">
+          <span class="pms-text-slate-500 fw-semibold">Allotted Room:</span>
+          <strong id="eccm-room-no" class="pms-text-indigo-600 fw-bold">-</strong>
         </div>
-        <div class="flex justify-between items-center border-t border-dashed border-slate-200 pt-2">
-          <span class="text-slate-500 font-semibold">Check-Out Date:</span>
-          <span id="eccm-checkout-date" class="font-mono font-extrabold text-emerald-700">-</span>
+        <div class="d-flex justify-content-between align-items-center border-top pms-border-dashed pms-border-slate-200 pt-2">
+          <span class="pms-text-slate-500 fw-semibold">Check-Out Date:</span>
+          <span id="eccm-checkout-date" class="font-monospace fw-bold pms-text-emerald-700">-</span>
         </div>
-        <div class="flex justify-between items-center border-t border-dashed border-slate-200 pt-2">
-          <span class="text-slate-500 font-semibold">Check-Out Time:</span>
-          <span id="eccm-checkout-time" class="font-mono font-extrabold text-emerald-700">-</span>
+        <div class="d-flex justify-content-between align-items-center border-top pms-border-dashed pms-border-slate-200 pt-2">
+          <span class="pms-text-slate-500 fw-semibold">Check-Out Time:</span>
+          <span id="eccm-checkout-time" class="font-monospace fw-bold pms-text-emerald-700">-</span>
         </div>
       </div>
 
       <input type="hidden" id="eccm-booking-id" value="">
     </div>
 
-    <div class="py-3 px-5 bg-slate-50 border-t border-slate-200 flex justify-end gap-2.5 items-center">
-      <button type="button" onclick="closeEarlyCheckoutConfirmModal()" class="btn-ui-secondary py-1.5 px-4 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 font-bold text-xs cursor-pointer">
+    <div class="pms-py-3 pms-px-5 pms-bg-slate-50 border-top pms-border-slate-200 d-flex justify-content-end pms-gap-2-5 align-items-center">
+      <button type="button" onclick="closeEarlyCheckoutConfirmModal()" class="btn-ui-secondary pms-py-1-5 px-3 rounded-2 border pms-border-slate-200 bg-white pms-text-slate-600 pms-hover-bg-slate-50 fw-bold pms-text-xs pms-cursor-pointer">
         Cancel
       </button>
-      <button type="button" id="eccm-btn-confirm" onclick="executeEarlyCheckout()" class="py-1.5 px-5 rounded-lg border-none bg-gradient-to-r from-rose-500 to-rose-600 hover:from-rose-600 hover:to-rose-700 text-white text-xs font-extrabold cursor-pointer inline-flex items-center gap-1.5 shadow-sm transition-all">
+      <button type="button" id="eccm-btn-confirm" onclick="executeEarlyCheckout()" class="pms-py-1-5 pms-px-5 rounded-2 pms-border-none pms-bg-gradient-to-r pms-from-rose-500 pms-to-rose-600 pms-hover-from-rose-600 pms-hover-to-rose-700 text-white pms-text-xs fw-bold pms-cursor-pointer d-inline-flex align-items-center pms-gap-1-5 shadow-sm pms-transition-all">
         <i class="fa-solid fa-check"></i> Yes, Early Check Out
       </button>
     </div>
@@ -1109,7 +1109,7 @@
 </div>
 
 <!-- Hidden Clean Print Template Area -->
-<div id="folio-print-area" class="hidden"></div>
+<div id="folio-print-area" class="d-none"></div>
 
 @include('frontoffice.includes.extend-stay-modal')
 @include('frontoffice.includes.direct-checkout-modal')
@@ -1236,7 +1236,7 @@
         }
         const esc = typeof escapeHtml === 'function' ? escapeHtml(clean) : clean;
         if (original > effPrice) {
-          return `${esc} (+<span class="line-through opacity-65 mr-1">₹${original.toLocaleString('en-IN')}</span><strong>₹${effPrice.toLocaleString('en-IN')}</strong>)`;
+          return `${esc} (+<span class="text-decoration-line-through pms-opacity-65 me-1">₹${original.toLocaleString('en-IN')}</span><strong>₹${effPrice.toLocaleString('en-IN')}</strong>)`;
         }
         if (effPrice > 0) {
           return `${esc} (+₹${effPrice.toLocaleString('en-IN')})`;
@@ -1352,7 +1352,7 @@
   function renderRoomsOccupants(rooms) {
     const container = document.getElementById('fmdl-rooms-container');
     if (!rooms || rooms.length === 0) {
-      container.innerHTML = '<div class="text-slate-400 text-[11px] italic">No specific room allocated.</div>';
+      container.innerHTML = '<div class="pms-text-slate-400 pms-text-11px fst-italic">No specific room allocated.</div>';
       return;
     }
 
@@ -1370,32 +1370,32 @@
     rooms.forEach(r => {
       const isVacated = r.is_vacated === true;
       const roomStatusBadge = isVacated
-        ? `<span class="bg-rose-50 text-rose-600 border border-rose-200 text-[10px] font-extrabold px-2 py-0.5 rounded-md inline-flex items-center gap-1"><i class="fa-solid fa-broom"></i> Vacated (Housekeeping Dirty)</span>`
-        : `<span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold px-2 py-0.5 rounded-md inline-flex items-center gap-1"><i class="fa-solid fa-bed"></i> Reserved / Occupied</span>`;
+        ? `<span class="pms-bg-rose-50 pms-text-rose-600 border pms-border-rose-200 pms-text-10px fw-bold px-2 pms-py-0-5 rounded-1 d-inline-flex align-items-center gap-1"><i class="fa-solid fa-broom"></i> Vacated (Housekeeping Dirty)</span>`
+        : `<span class="pms-bg-emerald-50 pms-text-emerald-700 border pms-border-emerald-200 pms-text-10px fw-bold px-2 pms-py-0-5 rounded-1 d-inline-flex align-items-center gap-1"><i class="fa-solid fa-bed"></i> Reserved / Occupied</span>`;
 
       html += `
-        <div class="room-alloc-card bg-slate-50/70 border border-slate-200/80 rounded-xl p-3 mb-2.5">
-          <div class="room-alloc-header flex justify-between items-center pb-2 mb-2 border-b border-slate-200/60 flex-wrap gap-2">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="room-tag inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono font-extrabold text-xs bg-indigo-50 text-indigo-700 border border-indigo-200">
-                <i class="fa-solid fa-door-open text-[10px]"></i> ${escapeHtml(r.room_number)}
+        <div class="room-alloc-card pms-bg-slate-50-70 border pms-border-slate-200-80 rounded-3 pms-p-3 pms-mb-2-5">
+          <div class="room-alloc-header d-flex justify-content-between align-items-center pb-2 mb-2 border-bottom pms-border-slate-200-60 flex-wrap gap-2">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+              <span class="room-tag d-inline-flex align-items-center gap-1 px-2 pms-py-0-5 rounded-1 font-monospace fw-bold pms-text-xs pms-bg-indigo-50 pms-text-indigo-700 border pms-border-indigo-200">
+                <i class="fa-solid fa-door-open pms-text-10px"></i> ${escapeHtml(r.room_number)}
               </span>
-              <span class="text-xs font-extrabold text-slate-900">Floor ${escapeHtml(r.floor)}</span>
-              <span class="text-slate-300">•</span>
-              <span class="text-[11px] text-slate-500 font-semibold">${escapeHtml(r.category)}</span>
-              <span class="text-slate-300">•</span>
-              <span class="text-[11px] text-slate-500">${escapeHtml(r.bedding)}</span>
+              <span class="pms-text-xs fw-bold pms-text-slate-900">Floor ${escapeHtml(r.floor)}</span>
+              <span class="pms-text-slate-300">•</span>
+              <span class="pms-text-11px pms-text-slate-500 fw-semibold">${escapeHtml(r.category)}</span>
+              <span class="pms-text-slate-300">•</span>
+              <span class="pms-text-11px pms-text-slate-500">${escapeHtml(r.bedding)}</span>
               ${roomStatusBadge}
             </div>
-            <div class="text-[11px] font-mono font-extrabold text-indigo-600">
+            <div class="pms-text-11px font-monospace fw-bold pms-text-indigo-600">
               ${formatINR(r.rate)} / night
             </div>
           </div>
           <div>
-            <div class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider mb-1.5">
+            <div class="pms-text-10px fw-bold pms-text-slate-500 text-uppercase pms-tracking-wider pms-mb-1-5">
               Registered Occupants in this Room:
             </div>
-            <div class="flex flex-col gap-1.5">
+            <div class="d-flex flex-column pms-gap-1-5">
       `;
 
       if (r.occupants && r.occupants.length > 0) {
@@ -1410,8 +1410,8 @@
               if (occ.checkout_time) dtParts.push(occ.checkout_time);
               const dtText = dtParts.join(' ');
               actionMarkup = `
-                <span class="badge-checked-out-occupant text-[10px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md inline-flex items-center gap-1" title="This occupant is checked out">
-                  <i class="fa-solid fa-circle-check text-emerald-500"></i> Checked Out ${dtText ? '(' + escapeHtml(dtText) + ')' : ''}
+                <span class="badge-checked-out-occupant pms-text-10px fw-bold pms-text-emerald-700 pms-bg-emerald-50 border pms-border-emerald-200 px-2 pms-py-0-5 rounded-1 d-inline-flex align-items-center gap-1" title="This occupant is checked out">
+                  <i class="fa-solid fa-circle-check pms-text-emerald-500"></i> Checked Out ${dtText ? '(' + escapeHtml(dtText) + ')' : ''}
                 </span>
               `;
             } else if (isSettled && activeFolioData && activeFolioData.status !== 'Checked Out' && activeFolioData.status !== 'Cancelled') {
@@ -1430,22 +1430,22 @@
             if (occ.checkout_time) dtParts.push(occ.checkout_time);
             const dtText = dtParts.join(' ');
             actionMarkup = `
-              <span class="badge-checked-out-occupant text-[10px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md inline-flex items-center gap-1" title="This occupant is checked out">
-                <i class="fa-solid fa-circle-check text-emerald-500"></i> Checked Out ${dtText ? '(' + escapeHtml(dtText) + ')' : ''}
+              <span class="badge-checked-out-occupant pms-text-10px fw-bold pms-text-emerald-700 pms-bg-emerald-50 border pms-border-emerald-200 px-2 pms-py-0-5 rounded-1 d-inline-flex align-items-center gap-1" title="This occupant is checked out">
+                <i class="fa-solid fa-circle-check pms-text-emerald-500"></i> Checked Out ${dtText ? '(' + escapeHtml(dtText) + ')' : ''}
               </span>
             `;
           }
 
           html += `
-            <div class="occupant-badge-row flex items-center justify-between py-1.5 px-2.5 bg-white border border-slate-200/80 rounded-lg text-xs ${isCheckedOut ? 'opacity-70 bg-slate-50' : ''}">
-              <div class="flex items-center gap-1.5">
-                <i class="fa-solid ${occ.is_primary ? 'fa-star text-amber-500' : 'fa-user text-indigo-500'}"></i>
-                <strong class="${isCheckedOut ? 'text-slate-500 line-through' : 'text-slate-800'} font-bold">${escapeHtml(occ.name)}</strong>
-                ${occ.is_primary ? '<span class="bg-amber-100 text-amber-800 text-[9px] font-extrabold px-1.5 py-0.5 rounded">Primary</span>' : ''}
+            <div class="occupant-badge-row d-flex align-items-center justify-content-between pms-py-1-5 pms-px-2-5 bg-white border pms-border-slate-200-80 rounded-2 pms-text-xs ${isCheckedOut ? 'pms-opacity-70 pms-bg-slate-50' : ''}">
+              <div class="d-flex align-items-center pms-gap-1-5">
+                <i class="fa-solid ${occ.is_primary ? 'fa-star pms-text-amber-500' : 'fa-user pms-text-indigo-500'}"></i>
+                <strong class="${isCheckedOut ? 'pms-text-slate-500 text-decoration-line-through' : 'pms-text-slate-800'} fw-bold">${escapeHtml(occ.name)}</strong>
+                ${occ.is_primary ? '<span class="pms-bg-amber-100 pms-text-amber-800 pms-text-9px fw-bold pms-px-1-5 pms-py-0-5 rounded-1">Primary</span>' : ''}
               </div>
-              <div class="flex items-center gap-2.5 text-slate-500 font-mono text-[11px]">
-                <span><i class="fa-solid fa-phone text-[9px] text-emerald-500"></i> ${escapeHtml(occ.mobile)}</span>
-                <span class="text-slate-300">•</span>
+              <div class="d-flex align-items-center pms-gap-2-5 pms-text-slate-500 font-monospace pms-text-11px">
+                <span><i class="fa-solid fa-phone pms-text-9px pms-text-emerald-500"></i> ${escapeHtml(occ.mobile)}</span>
+                <span class="pms-text-slate-300">•</span>
                 <span>${escapeHtml(occ.id_card_type)}: ${escapeHtml(occ.id_card_number)}</span>
                 ${actionMarkup}
               </div>
@@ -1453,7 +1453,7 @@
           `;
         });
       } else {
-        html += '<div class="text-[11px] text-slate-400">No occupants assigned yet.</div>';
+        html += '<div class="pms-text-11px pms-text-slate-400">No occupants assigned yet.</div>';
       }
 
       html += `
@@ -1533,183 +1533,183 @@
     if (container) {
       container.innerHTML = `
         <!-- BOX 1: Room Stay Charges (Sky/Blue) -->
-        <div class="bg-sky-50/80 border border-sky-300 rounded-xl p-3.5 shadow-xs">
-          <div class="flex items-center justify-between pb-2 mb-2 border-b border-sky-200">
-            <span class="text-xs font-black text-sky-950 uppercase tracking-wide flex items-center gap-1.5">
-              <i class="fa-solid fa-bed text-sky-600"></i> 1. Room Stay Charges
+        <div class="pms-bg-sky-50-80 border pms-border-sky-300 rounded-3 pms-p-3-5 shadow-sm">
+          <div class="d-flex align-items-center justify-content-between pb-2 mb-2 border-bottom pms-border-sky-200">
+            <span class="pms-text-xs fw-bolder pms-text-sky-950 text-uppercase pms-tracking-wide d-flex align-items-center pms-gap-1-5">
+              <i class="fa-solid fa-bed pms-text-sky-600"></i> 1. Room Stay Charges
             </span>
-            <span class="text-[10px] font-black bg-sky-200 text-sky-900 px-2.5 py-0.5 rounded-full border border-sky-300">
+            <span class="pms-text-10px fw-bolder pms-bg-sky-200 pms-text-sky-900 pms-px-2-5 pms-py-0-5 rounded-pill border pms-border-sky-300">
               ${folio.total_nights || 1} Night${(folio.total_nights || 1) > 1 ? 's' : ''} Stay
             </span>
           </div>
-          <div class="space-y-1.5 text-xs">
-            <div class="flex justify-between items-center text-slate-700">
-              <span class="font-medium">Room Rate &times; Nights:</span>
-              <span class="font-mono font-bold text-slate-900">${formatINR(folio.room_rate)} &times; ${folio.total_nights || 1}N = ${formatINR(roomGross)}</span>
+          <div class="pms-space-y-1-5 pms-text-xs">
+            <div class="d-flex justify-content-between align-items-center pms-text-slate-700">
+              <span class="fw-medium">Room Rate &times; Nights:</span>
+              <span class="font-monospace fw-bold pms-text-slate-900">${formatINR(folio.room_rate)} &times; ${folio.total_nights || 1}N = ${formatINR(roomGross)}</span>
             </div>
             ${roomDiscountAmt > 0 ? `
-            <div class="flex justify-between items-center text-emerald-700 font-semibold">
+            <div class="d-flex justify-content-between align-items-center pms-text-emerald-700 fw-semibold">
               <span>Less: Room Special Discount (${folio.discount_percentage}%):</span>
-              <span class="font-mono font-bold">- ${formatINR(roomDiscountAmt)}</span>
+              <span class="font-monospace fw-bold">- ${formatINR(roomDiscountAmt)}</span>
             </div>` : ''}
             ${roomGstAmt > 0 ? `
-            <div class="flex justify-between items-center text-indigo-700 font-semibold">
+            <div class="d-flex justify-content-between align-items-center pms-text-indigo-700 fw-semibold">
               <span>Room GST / Tax (${folio.gst_percentage}% ${escapeHtml(folio.gst_type || 'exclusive')}):</span>
-              <span class="font-mono font-bold">+ ${formatINR(roomGstAmt)}</span>
+              <span class="font-monospace fw-bold">+ ${formatINR(roomGstAmt)}</span>
             </div>` : ''}
-            <div class="flex justify-between items-center pt-1.5 mt-1 border-t border-sky-200/80 font-bold text-sky-950">
+            <div class="d-flex justify-content-between align-items-center pms-pt-1-5 mt-1 border-top pms-border-sky-200-80 fw-bold pms-text-sky-950">
               <span>Net Room Tariff Payable:</span>
-              <span class="font-mono font-black text-sky-900 text-[13px]">${formatINR(roomPayable)}</span>
+              <span class="font-monospace fw-bolder pms-text-sky-900 pms-text-13px">${formatINR(roomPayable)}</span>
             </div>
             ${advancePaid > 0 ? `
-            <div class="flex justify-between items-center text-emerald-700 font-semibold">
+            <div class="d-flex justify-content-between align-items-center pms-text-emerald-700 fw-semibold">
               <span>Less: Check-in Advance Deposit Paid:</span>
-              <span class="font-mono font-bold">- ${formatINR(advancePaid)}</span>
+              <span class="font-monospace fw-bold">- ${formatINR(advancePaid)}</span>
             </div>` : ''}
-            <div class="flex justify-between items-center pt-1 mt-1 border-t border-dashed border-sky-300 font-black text-sky-900">
+            <div class="d-flex justify-content-between align-items-center pt-1 mt-1 border-top pms-border-dashed pms-border-sky-300 fw-bolder pms-text-sky-900">
               <span>Room Balance Outstanding:</span>
-              <span class="font-mono font-black text-sky-950">${formatINR(roomBalance)}</span>
+              <span class="font-monospace fw-bolder pms-text-sky-950">${formatINR(roomBalance)}</span>
             </div>
           </div>
         </div>
 
         <!-- BOX 2: Restaurant POS & Dining (Amber/Orange) -->
-        <div class="bg-amber-50/80 border border-amber-300 rounded-xl p-3.5 shadow-xs">
-          <div class="flex items-center justify-between pb-2 mb-2 border-b border-amber-200">
-            <span class="text-xs font-black text-amber-950 uppercase tracking-wide flex items-center gap-1.5">
-              <i class="fa-solid fa-utensils text-amber-600"></i> 2. Restaurant POS &amp; Dining Charges
+        <div class="pms-bg-amber-50-80 border pms-border-amber-300 rounded-3 pms-p-3-5 shadow-sm">
+          <div class="d-flex align-items-center justify-content-between pb-2 mb-2 border-bottom pms-border-amber-200">
+            <span class="pms-text-xs fw-bolder pms-text-amber-950 text-uppercase pms-tracking-wide d-flex align-items-center pms-gap-1-5">
+              <i class="fa-solid fa-utensils pms-text-amber-600"></i> 2. Restaurant POS &amp; Dining Charges
             </span>
-            <span class="text-[10px] font-black bg-amber-200 text-amber-900 px-2.5 py-0.5 rounded-full border border-amber-300">
+            <span class="pms-text-10px fw-bolder pms-bg-amber-200 pms-text-amber-900 pms-px-2-5 pms-py-0-5 rounded-pill border pms-border-amber-300">
               ${foodOrders.length} Food Order${foodOrders.length === 1 ? '' : 's'}
             </span>
           </div>
-          <div class="space-y-1.5 text-xs">
+          <div class="pms-space-y-1-5 pms-text-xs">
             ${foodOrders.length > 0 ? `
-            <div class="flex justify-between items-center text-slate-700">
-              <span class="font-medium">Total Restaurant Food Consumed:</span>
-              <span class="font-mono font-bold text-slate-900">${formatINR(totalFoodGross)}</span>
+            <div class="d-flex justify-content-between align-items-center pms-text-slate-700">
+              <span class="fw-medium">Total Restaurant Food Consumed:</span>
+              <span class="font-monospace fw-bold pms-text-slate-900">${formatINR(totalFoodGross)}</span>
             </div>
             ` : `
-            <div class="text-[11px] text-amber-800/70 italic py-0.5">No restaurant food orders charged to this room folio.</div>
+            <div class="pms-text-11px pms-text-amber-800-70 fst-italic pms-py-0-5">No restaurant food orders charged to this room folio.</div>
             `}
 
             ${(fa && fa.has_food_advance) ? `
-            <div class="bg-amber-100/70 border border-amber-200/90 rounded-lg p-2.5 my-1 text-[11px] text-amber-950 space-y-1">
-              <div class="flex justify-between font-bold">
-                <span><i class="fa-solid fa-receipt text-amber-700"></i> Company Pre-Allocated Food Allowance:</span>
-                <span class="font-mono">${formatINR(fa.advance_amount)}</span>
+            <div class="pms-bg-amber-100-70 border pms-border-amber-200-90 rounded-2 pms-p-2-5 my-1 pms-text-11px pms-text-amber-950 pms-space-y-1">
+              <div class="d-flex justify-content-between fw-bold">
+                <span><i class="fa-solid fa-receipt pms-text-amber-700"></i> Company Pre-Allocated Food Allowance:</span>
+                <span class="font-monospace">${formatINR(fa.advance_amount)}</span>
               </div>
-              <div class="flex justify-between text-emerald-800 font-semibold">
+              <div class="d-flex justify-content-between pms-text-emerald-800 fw-semibold">
                 <span>Covered by Food Advance:</span>
-                <span class="font-mono font-bold">- ${formatINR(fa.used_amount)}</span>
+                <span class="font-monospace fw-bold">- ${formatINR(fa.used_amount)}</span>
               </div>
               ${fa.excess_food > 0 ? `
-              <div class="flex justify-between text-amber-900 font-black pt-1 border-t border-amber-200">
+              <div class="d-flex justify-content-between pms-text-amber-900 fw-bolder pt-1 border-top pms-border-amber-200">
                 <span>Excess Food (+CGST 2.5% [${formatINR(faCgst)}], SGST 2.5% [${formatINR(faSgst)}]):</span>
-                <span class="font-mono font-black">+ ${formatINR(fa.excess_total)}</span>
+                <span class="font-monospace fw-bolder">+ ${formatINR(fa.excess_total)}</span>
               </div>` : `
-              <div class="flex justify-between text-emerald-800 font-black pt-1 border-t border-amber-200">
+              <div class="d-flex justify-content-between pms-text-emerald-800 fw-bolder pt-1 border-top pms-border-amber-200">
                 <span>Unused Food Credit Adjustment:</span>
-                <span class="font-mono font-black">- ${formatINR(fa.unused_advance)}</span>
+                <span class="font-monospace fw-bolder">- ${formatINR(fa.unused_advance)}</span>
               </div>`}
             </div>
             ` : ''}
 
             ${(cfd && cfd.has_discount) ? `
-            <div class="flex justify-between items-center bg-emerald-100/80 border border-emerald-300 rounded-lg px-2.5 py-1.5 text-emerald-900 font-bold">
-              <span><i class="fa-solid fa-tag text-emerald-700 mr-1"></i> Less: Corporate Food Discount (${escapeHtml(cfd.label)} on overall dining):</span>
-              <span class="font-mono font-black text-emerald-800 text-[12.5px]">- ${formatINR(cfd.amount)}</span>
+            <div class="d-flex justify-content-between align-items-center pms-bg-emerald-100-80 border pms-border-emerald-300 rounded-2 pms-px-2-5 pms-py-1-5 pms-text-emerald-900 fw-bold">
+              <span><i class="fa-solid fa-tag pms-text-emerald-700 me-1"></i> Less: Corporate Food Discount (${escapeHtml(cfd.label)} on overall dining):</span>
+              <span class="font-monospace fw-bolder pms-text-emerald-800 pms-text-12-5px">- ${formatINR(cfd.amount)}</span>
             </div>` : ''}
 
-            <div class="flex justify-between items-center pt-1.5 mt-1 border-t border-amber-200/90 font-black text-amber-950">
+            <div class="d-flex justify-content-between align-items-center pms-pt-1-5 mt-1 border-top pms-border-amber-200-90 fw-bolder pms-text-amber-950">
               <span>Net Food Charges Due:</span>
-              <span class="font-mono font-black text-amber-900 text-[13px]">${formatINR(foodBalance)}</span>
+              <span class="font-monospace fw-bolder pms-text-amber-900 pms-text-13px">${formatINR(foodBalance)}</span>
             </div>
           </div>
         </div>
 
         <!-- BOX 3: Hotel Extra Services & Amenities (Purple/Violet) -->
-        <div class="bg-purple-50/80 border border-purple-300 rounded-xl p-3.5 shadow-xs">
-          <div class="flex items-center justify-between pb-2 mb-2 border-b border-purple-200">
-            <span class="text-xs font-black text-purple-950 uppercase tracking-wide flex items-center gap-1.5">
-              <i class="fa-solid fa-bell-concierge text-purple-600"></i> 3. Hotel Extra Services &amp; Amenities
+        <div class="pms-bg-purple-50-80 border pms-border-purple-300 rounded-3 pms-p-3-5 shadow-sm">
+          <div class="d-flex align-items-center justify-content-between pb-2 mb-2 border-bottom pms-border-purple-200">
+            <span class="pms-text-xs fw-bolder pms-text-purple-950 text-uppercase pms-tracking-wide d-flex align-items-center pms-gap-1-5">
+              <i class="fa-solid fa-bell-concierge pms-text-purple-600"></i> 3. Hotel Extra Services &amp; Amenities
             </span>
-            <span class="text-[10px] font-black bg-purple-200 text-purple-900 px-2.5 py-0.5 rounded-full border border-purple-300">
+            <span class="pms-text-10px fw-bolder pms-bg-purple-200 pms-text-purple-900 pms-px-2-5 pms-py-0-5 rounded-pill border pms-border-purple-300">
               ${extraOrders.length} Service${extraOrders.length === 1 ? '' : 's'}
             </span>
           </div>
-          <div class="space-y-1.5 text-xs">
+          <div class="pms-space-y-1-5 pms-text-xs">
             ${extraOrders.length > 0 ? `
-            <div class="flex justify-between items-center text-slate-700">
-              <span class="font-medium">Extra Services Subtotal (${extraOrders.length} services):</span>
-              <span class="font-mono font-bold text-slate-900">${formatINR(extraSubtotal)}</span>
+            <div class="d-flex justify-content-between align-items-center pms-text-slate-700">
+              <span class="fw-medium">Extra Services Subtotal (${extraOrders.length} services):</span>
+              <span class="font-monospace fw-bold pms-text-slate-900">${formatINR(extraSubtotal)}</span>
             </div>
             ${extraTax > 0 ? `
-            <div class="flex justify-between items-center text-purple-800 font-semibold">
+            <div class="d-flex justify-content-between align-items-center pms-text-purple-800 fw-semibold">
               <span>CGST (${extraHalfRateModalStr}%) &amp; SGST (${extraHalfRateModalStr}%):</span>
-              <span class="font-mono font-bold">+ ${formatINR(extraTax)}</span>
+              <span class="font-monospace fw-bold">+ ${formatINR(extraTax)}</span>
             </div>` : ''}
-            <div class="flex justify-between items-center pt-1.5 mt-1 border-t border-purple-200 font-black text-purple-950">
+            <div class="d-flex justify-content-between align-items-center pms-pt-1-5 mt-1 border-top pms-border-purple-200 fw-bolder pms-text-purple-950">
               <span>Net Extra Services Due:</span>
-              <span class="font-mono font-black text-purple-900 text-[13px]">${formatINR(extraBalance)}</span>
+              <span class="font-monospace fw-bolder pms-text-purple-900 pms-text-13px">${formatINR(extraBalance)}</span>
             </div>
             ` : `
-            <div class="text-[11px] text-purple-800/70 italic py-0.5">No extra hotel services recorded (Laundry, Spa, Tour, etc.)</div>
+            <div class="pms-text-11px pms-text-purple-800-70 fst-italic pms-py-0-5">No extra hotel services recorded (Laundry, Spa, Tour, etc.)</div>
             `}
           </div>
         </div>
 
         <!-- BOX 4: Final Grand Total & Net Balance Due (Emerald/Teal) -->
-        <div class="bg-gradient-to-br from-emerald-50 via-teal-50 to-white border-2 border-emerald-400 rounded-xl p-3.5 shadow-sm">
-          <div class="flex items-center justify-between pb-2 mb-2.5 border-b border-emerald-300">
-            <span class="text-xs font-black text-emerald-950 uppercase tracking-wide flex items-center gap-1.5">
-              <i class="fa-solid fa-receipt text-emerald-700"></i> 4. Final Grand Total &amp; Balance Breakdown
+        <div class="pms-bg-gradient-to-br pms-from-emerald-50 pms-via-teal-50 pms-to-white border border-2 pms-border-emerald-400 rounded-3 pms-p-3-5 shadow-sm">
+          <div class="d-flex align-items-center justify-content-between pb-2 pms-mb-2-5 border-bottom pms-border-emerald-300">
+            <span class="pms-text-xs fw-bolder pms-text-emerald-950 text-uppercase pms-tracking-wide d-flex align-items-center pms-gap-1-5">
+              <i class="fa-solid fa-receipt pms-text-emerald-700"></i> 4. Final Grand Total &amp; Balance Breakdown
             </span>
-            <span class="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full ${balanceDue > 0.01 ? 'bg-rose-100 text-rose-800 border border-rose-200' : 'bg-emerald-100 text-emerald-800 border border-emerald-200'}">
+            <span class="pms-text-10px fw-bolder text-uppercase pms-px-2-5 pms-py-0-5 rounded-pill ${balanceDue > 0.01 ? 'pms-bg-rose-100 pms-text-rose-800 border pms-border-rose-200' : 'pms-bg-emerald-100 pms-text-emerald-800 border pms-border-emerald-200'}">
               ${balanceDue > 0.01 ? 'Payment Due' : 'Fully Settled'}
             </span>
           </div>
 
-          <div class="space-y-1.5 text-xs">
-            <div class="flex justify-between items-center text-slate-800 font-extrabold text-[12.5px]">
+          <div class="pms-space-y-1-5 pms-text-xs">
+            <div class="d-flex justify-content-between align-items-center pms-text-slate-800 fw-bold pms-text-12-5px">
               <span>Grand Total Net Payable:</span>
-              <span class="font-mono font-black text-slate-950">${formatINR(netPayableTotal)}</span>
+              <span class="font-monospace fw-bolder pms-text-slate-950">${formatINR(netPayableTotal)}</span>
             </div>
-            <div class="text-[10.5px] text-slate-500 pl-2 bg-slate-50/80 p-1.5 rounded border border-slate-200/80 font-mono">
+            <div class="pms-text-10-5px pms-text-slate-500 ps-2 pms-bg-slate-50-80 pms-p-1-5 rounded-1 border pms-border-slate-200-80 font-monospace">
               Room: <strong>${formatINR(roomPayable)}</strong>
-              + Food: <strong class="text-amber-800">${formatINR(foodBalance)}</strong>
-              ${extraBalance > 0 ? `+ Services: <strong class="text-purple-800">${formatINR(extraBalance)}</strong>` : ''}
+              + Food: <strong class="pms-text-amber-800">${formatINR(foodBalance)}</strong>
+              ${extraBalance > 0 ? `+ Services: <strong class="pms-text-purple-800">${formatINR(extraBalance)}</strong>` : ''}
             </div>
 
             ${advancePaid > 0 ? `
-            <div class="flex justify-between items-center text-emerald-800 font-semibold pt-1">
+            <div class="d-flex justify-content-between align-items-center pms-text-emerald-800 fw-semibold pt-1">
               <span>Less: Check-in Advance Deposit Paid:</span>
-              <span class="font-mono font-bold">- ${formatINR(advancePaid)}</span>
+              <span class="font-monospace fw-bold">- ${formatINR(advancePaid)}</span>
             </div>` : ''}
 
             ${settlePaid > 0 ? `
-            <div class="flex justify-between items-center text-indigo-700 font-semibold">
+            <div class="d-flex justify-content-between align-items-center pms-text-indigo-700 fw-semibold">
               <span>Less: Previous Settlements Paid:</span>
-              <span class="font-mono font-bold">- ${formatINR(settlePaid)}</span>
+              <span class="font-monospace fw-bold">- ${formatINR(settlePaid)}</span>
             </div>` : ''}
 
-            <div class="flex justify-between items-center pt-1 font-bold text-emerald-900 border-t border-emerald-200/70">
+            <div class="d-flex justify-content-between align-items-center pt-1 fw-bold pms-text-emerald-900 border-top pms-border-emerald-200-70">
               <span>Total Amount Paid So Far:</span>
-              <span class="font-mono font-black text-emerald-700">${formatINR(totalPaid)}</span>
+              <span class="font-monospace fw-bolder pms-text-emerald-700">${formatINR(totalPaid)}</span>
             </div>
 
-            <div class="flex justify-between items-center bg-white p-3 rounded-xl border-2 border-emerald-400 mt-2 shadow-xs">
-              <span class="text-xs font-black text-slate-900 uppercase tracking-wide">
-                <i class="fa-solid fa-cash-register text-emerald-600 mr-1"></i> Net Outstanding Balance Due:
+            <div class="d-flex justify-content-between align-items-center bg-white pms-p-3 rounded-3 border border-2 pms-border-emerald-400 mt-2 shadow-sm">
+              <span class="pms-text-xs fw-bolder pms-text-slate-900 text-uppercase pms-tracking-wide">
+                <i class="fa-solid fa-cash-register pms-text-emerald-600 me-1"></i> Net Outstanding Balance Due:
               </span>
-              <span class="font-mono text-lg font-black ${balanceDue > 0.01 ? 'text-rose-600' : 'text-emerald-600'}">
+              <span class="font-monospace pms-text-lg fw-bolder ${balanceDue > 0.01 ? 'pms-text-rose-600' : 'pms-text-emerald-600'}">
                 ${formatINR(balanceDue)}
               </span>
             </div>
 
-            <div class="pt-2 mt-2 border-t border-emerald-200/70 flex justify-between items-center text-[11px] text-slate-600 flex-wrap gap-2">
-              <span><i class="fa-solid fa-wallet text-slate-400"></i> Mode: <strong class="text-slate-800">${escapeHtml(folio.payment_mode || 'Cash / Direct')}</strong></span>
-              <span>Remarks: <strong class="text-slate-800">${escapeHtml(folio.payment_remarks || 'None')}</strong></span>
+            <div class="pt-2 mt-2 border-top pms-border-emerald-200-70 d-flex justify-content-between align-items-center pms-text-11px pms-text-slate-600 flex-wrap gap-2">
+              <span><i class="fa-solid fa-wallet pms-text-slate-400"></i> Mode: <strong class="pms-text-slate-800">${escapeHtml(folio.payment_mode || 'Cash / Direct')}</strong></span>
+              <span>Remarks: <strong class="pms-text-slate-800">${escapeHtml(folio.payment_remarks || 'None')}</strong></span>
             </div>
           </div>
         </div>
@@ -1733,15 +1733,15 @@
         .reduce((sum, ro) => sum + Number(ro.total_amount || 0), 0);
 
       let ordHtml = `
-        <table class="w-full border-collapse bg-white border border-amber-200 rounded-lg overflow-hidden mb-1">
+        <table class="w-100 pms-border-collapse bg-white border pms-border-amber-200 rounded-2 overflow-hidden mb-1">
           <thead>
-            <tr class="bg-amber-50 border-b border-amber-200 text-left">
-              <th class="py-1.5 px-2 text-[10px] text-amber-800 w-[35px] text-center font-bold">SL</th>
-              <th class="py-1.5 px-2.5 text-[10px] text-amber-800 font-bold">Order #</th>
-              <th class="py-1.5 px-2.5 text-[10px] text-amber-800 font-bold">Date &amp; Time</th>
-              <th class="py-1.5 px-2.5 text-[10px] text-amber-800 font-bold">Ordered Items</th>
-              <th class="py-1.5 px-2.5 text-[10px] text-amber-800 text-center font-bold">Status</th>
-              <th class="py-1.5 px-2.5 text-[10px] text-amber-800 text-right font-bold">Bill Amount</th>
+            <tr class="pms-bg-amber-50 border-bottom pms-border-amber-200 text-start">
+              <th class="pms-py-1-5 px-2 pms-text-10px pms-text-amber-800 pms-w-35px text-center fw-bold">SL</th>
+              <th class="pms-py-1-5 pms-px-2-5 pms-text-10px pms-text-amber-800 fw-bold">Order #</th>
+              <th class="pms-py-1-5 pms-px-2-5 pms-text-10px pms-text-amber-800 fw-bold">Date &amp; Time</th>
+              <th class="pms-py-1-5 pms-px-2-5 pms-text-10px pms-text-amber-800 fw-bold">Ordered Items</th>
+              <th class="pms-py-1-5 pms-px-2-5 pms-text-10px pms-text-amber-800 text-center fw-bold">Status</th>
+              <th class="pms-py-1-5 pms-px-2-5 pms-text-10px pms-text-amber-800 text-end fw-bold">Bill Amount</th>
             </tr>
           </thead>
           <tbody>
@@ -1756,47 +1756,47 @@
         let amountCol = '';
 
         if (isPaid) {
-          statusBadge = `<span class="inline-flex items-center gap-1 py-0.5 px-1.5 rounded text-[10px] font-extrabold bg-emerald-100 text-emerald-700 border border-emerald-200"><i class="fa-solid fa-circle-check"></i> PAID (${escapeHtml(ro.payment_status)})</span>`;
-          amountCol = `<div class="font-mono font-extrabold text-emerald-600 text-[11px]">${formatINR(ro.total_amount)}</div><span class="text-[9px] text-emerald-600 font-bold">(Settled Direct)</span>`;
+          statusBadge = `<span class="d-inline-flex align-items-center gap-1 pms-py-0-5 pms-px-1-5 rounded-1 pms-text-10px fw-bold pms-bg-emerald-100 pms-text-emerald-700 border pms-border-emerald-200"><i class="fa-solid fa-circle-check"></i> PAID (${escapeHtml(ro.payment_status)})</span>`;
+          amountCol = `<div class="font-monospace fw-bold pms-text-emerald-600 pms-text-11px">${formatINR(ro.total_amount)}</div><span class="pms-text-9px pms-text-emerald-600 fw-bold">(Settled Direct)</span>`;
         } else if (isFolio) {
-          statusBadge = `<span class="inline-flex items-center gap-1 py-0.5 px-1.5 rounded text-[10px] font-extrabold bg-amber-100 text-amber-800 border border-amber-200"><i class="fa-solid fa-clock"></i> UNPAID (Charged to Room)</span>`;
-          amountCol = `<div class="font-mono font-extrabold text-orange-600 text-[11px]">+ ${formatINR(ro.total_amount)}</div><span class="text-[9px] text-orange-700 font-bold">(Due at Checkout)</span>`;
+          statusBadge = `<span class="d-inline-flex align-items-center gap-1 pms-py-0-5 pms-px-1-5 rounded-1 pms-text-10px fw-bold pms-bg-amber-100 pms-text-amber-800 border pms-border-amber-200"><i class="fa-solid fa-clock"></i> UNPAID (Charged to Room)</span>`;
+          amountCol = `<div class="font-monospace fw-bold pms-text-orange-600 pms-text-11px">+ ${formatINR(ro.total_amount)}</div><span class="pms-text-9px pms-text-orange-700 fw-bold">(Due at Checkout)</span>`;
         } else {
-          statusBadge = `<span class="inline-block py-0.5 px-1.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600">${escapeHtml(ro.payment_status || ro.order_status || 'Pending')}</span>`;
-          amountCol = `<span class="font-mono font-extrabold text-slate-600">${formatINR(ro.total_amount)}</span>`;
+          statusBadge = `<span class="d-inline-block pms-py-0-5 pms-px-1-5 rounded-1 pms-text-10px fw-bold pms-bg-slate-100 pms-text-slate-600">${escapeHtml(ro.payment_status || ro.order_status || 'Pending')}</span>`;
+          amountCol = `<span class="font-monospace fw-bold pms-text-slate-600">${formatINR(ro.total_amount)}</span>`;
         }
 
         ordHtml += `
-          <tr class="border-b border-orange-100">
-            <td class="py-1.5 px-2 text-center font-extrabold font-mono text-amber-800 text-[10px]">${oIdx + 1}</td>
-            <td class="py-1.5 px-2.5 font-mono font-bold text-orange-700">
+          <tr class="border-bottom pms-border-orange-100">
+            <td class="pms-py-1-5 px-2 text-center fw-bold font-monospace pms-text-amber-800 pms-text-10px">${oIdx + 1}</td>
+            <td class="pms-py-1-5 pms-px-2-5 font-monospace fw-bold pms-text-orange-700">
               ${escapeHtml(ro.order_number)}
-              ${ro.table_number ? `<span class="text-[9px] bg-indigo-100 text-indigo-700 border border-indigo-200 py-px px-1.5 rounded font-bold ml-1 font-sans inline-flex items-center gap-0.5"><i class="fa-solid fa-chair text-[8px]"></i> ${escapeHtml(ro.table_number)}</span>` : ''}
-              ${Number(ro.discount_amount || 0) > 0 ? `<div class="text-[9px] text-emerald-700 font-bold mt-0.5"><i class="fa-solid fa-tag"></i> Food Disc: -${formatINR(ro.discount_amount)} (${ro.discount_type === 'percentage' ? ro.discount_percentage + '%' : 'Flat'})</div>` : ''}
+              ${ro.table_number ? `<span class="pms-text-9px pms-bg-indigo-100 pms-text-indigo-700 border pms-border-indigo-200 pms-py-px pms-px-1-5 rounded-1 fw-bold ms-1 pms-font-sans d-inline-flex align-items-center pms-gap-0-5"><i class="fa-solid fa-chair pms-text-8px"></i> ${escapeHtml(ro.table_number)}</span>` : ''}
+              ${Number(ro.discount_amount || 0) > 0 ? `<div class="pms-text-9px pms-text-emerald-700 fw-bold pms-mt-0-5"><i class="fa-solid fa-tag"></i> Food Disc: -${formatINR(ro.discount_amount)} (${ro.discount_type === 'percentage' ? ro.discount_percentage + '%' : 'Flat'})</div>` : ''}
             </td>
-            <td class="py-1.5 px-2.5 text-slate-600 whitespace-nowrap">
-              <i class="fa-regular fa-calendar-days text-[9px] text-amber-600"></i> ${escapeHtml(ro.date)}
+            <td class="pms-py-1-5 pms-px-2-5 pms-text-slate-600 text-nowrap">
+              <i class="fa-regular fa-calendar-days pms-text-9px pms-text-amber-600"></i> ${escapeHtml(ro.date)}
             </td>
-            <td class="py-1.5 px-2.5 text-slate-800 text-[10.5px]">${itemsDetail || escapeHtml(ro.items_summary) || 'Room Dining Service'}</td>
-            <td class="py-1.5 px-2.5 text-center">
+            <td class="pms-py-1-5 pms-px-2-5 pms-text-slate-800 pms-text-10-5px">${itemsDetail || escapeHtml(ro.items_summary) || 'Room Dining Service'}</td>
+            <td class="pms-py-1-5 pms-px-2-5 text-center">
               ${statusBadge}
             </td>
-            <td class="py-1.5 px-2.5 text-right whitespace-nowrap">${amountCol}</td>
+            <td class="pms-py-1-5 pms-px-2-5 text-end text-nowrap">${amountCol}</td>
           </tr>
         `;
       });
       ordHtml += `
           </tbody>
           <tfoot>
-            <tr class="bg-amber-50 font-extrabold border-t-[1.5px] border-amber-200">
-              <td colspan="4" class="p-2 text-[10px] text-amber-900">
+            <tr class="pms-bg-amber-50 fw-bold pms-border-t-1-5px pms-border-amber-200">
+              <td colspan="4" class="p-2 pms-text-10px pms-text-amber-900">
                 <strong>TOTAL DINING &amp; EXTRA SERVICES: ${folio.room_service_orders.length} ORDER(S)</strong>
-                ${totalDirectPaid > 0 ? `<span class="ml-2.5 text-[9.5px] text-emerald-700 font-extrabold bg-emerald-100 py-0.5 px-1.5 rounded"><i class="fa-solid fa-circle-check"></i> Direct Settled: ${formatINR(totalDirectPaid)}</span>` : ''}
+                ${totalDirectPaid > 0 ? `<span class="pms-ml-2-5 pms-text-9-5px pms-text-emerald-700 fw-bold pms-bg-emerald-100 pms-py-0-5 pms-px-1-5 rounded-1"><i class="fa-solid fa-circle-check"></i> Direct Settled: ${formatINR(totalDirectPaid)}</span>` : ''}
               </td>
-              <td class="p-2 text-center text-[10px] text-amber-900 uppercase">
+              <td class="p-2 text-center pms-text-10px pms-text-amber-900 text-uppercase">
                 Folio Due:
               </td>
-              <td class="p-2 text-right font-mono text-orange-700 text-[11.5px] whitespace-nowrap">
+              <td class="p-2 text-end font-monospace pms-text-orange-700 pms-text-11-5px text-nowrap">
                 + ${formatINR(totalFolioCharged)}
               </td>
             </tr>
@@ -1815,26 +1815,26 @@
     if (folio.settlements_history && folio.settlements_history.length > 0) {
       historyBox.style.display = 'block';
       let hHtml = `
-        <table class="w-full border-collapse bg-white border border-slate-200 rounded-lg overflow-hidden text-xs">
+        <table class="w-100 pms-border-collapse bg-white border pms-border-slate-200 rounded-2 overflow-hidden pms-text-xs">
           <thead>
-            <tr class="bg-slate-50 border-b border-slate-200 text-left">
-              <th class="py-1.5 px-2.5 text-[10px] text-slate-500 font-bold">Receipt #</th>
-              <th class="py-1.5 px-2.5 text-[10px] text-slate-500 font-bold">Date &amp; Time</th>
-              <th class="py-1.5 px-2.5 text-[10px] text-slate-500 font-bold">Method</th>
-              <th class="py-1.5 px-2.5 text-[10px] text-slate-500 text-right font-bold">Amount Paid</th>
-              <th class="py-1.5 px-2.5 text-[10px] text-slate-500 font-bold">Remarks</th>
+            <tr class="pms-bg-slate-50 border-bottom pms-border-slate-200 text-start">
+              <th class="pms-py-1-5 pms-px-2-5 pms-text-10px pms-text-slate-500 fw-bold">Receipt #</th>
+              <th class="pms-py-1-5 pms-px-2-5 pms-text-10px pms-text-slate-500 fw-bold">Date &amp; Time</th>
+              <th class="pms-py-1-5 pms-px-2-5 pms-text-10px pms-text-slate-500 fw-bold">Method</th>
+              <th class="pms-py-1-5 pms-px-2-5 pms-text-10px pms-text-slate-500 text-end fw-bold">Amount Paid</th>
+              <th class="pms-py-1-5 pms-px-2-5 pms-text-10px pms-text-slate-500 fw-bold">Remarks</th>
             </tr>
           </thead>
           <tbody>
       `;
       folio.settlements_history.forEach(sh => {
         hHtml += `
-          <tr class="border-b border-slate-100">
-            <td class="py-1.5 px-2.5 font-mono font-bold text-indigo-600">${escapeHtml(sh.settlement_number)}</td>
-            <td class="py-1.5 px-2.5 text-slate-700">${escapeHtml(sh.date)} ${escapeHtml(sh.time)}</td>
-            <td class="py-1.5 px-2.5 font-bold text-slate-900">${escapeHtml(sh.payment_mode)}</td>
-            <td class="py-1.5 px-2.5 text-right font-mono font-extrabold text-emerald-600">${formatINR(sh.amount)}</td>
-            <td class="py-1.5 px-2.5 text-slate-500">${escapeHtml(sh.remarks)}</td>
+          <tr class="border-bottom pms-border-slate-100">
+            <td class="pms-py-1-5 pms-px-2-5 font-monospace fw-bold pms-text-indigo-600">${escapeHtml(sh.settlement_number)}</td>
+            <td class="pms-py-1-5 pms-px-2-5 pms-text-slate-700">${escapeHtml(sh.date)} ${escapeHtml(sh.time)}</td>
+            <td class="pms-py-1-5 pms-px-2-5 fw-bold pms-text-slate-900">${escapeHtml(sh.payment_mode)}</td>
+            <td class="pms-py-1-5 pms-px-2-5 text-end font-monospace fw-bold pms-text-emerald-600">${formatINR(sh.amount)}</td>
+            <td class="pms-py-1-5 pms-px-2-5 pms-text-slate-500">${escapeHtml(sh.remarks)}</td>
           </tr>
         `;
       });
@@ -1861,14 +1861,14 @@
     const hasFood = foodOrders.length > 0 || Number(folio.total_food_amount || 0) > 0;
     ['fmdl-bar-print-food', 'fmdl-settle-print-food', 'fmdl-footer-print-food'].forEach(id => {
       const el = document.getElementById(id);
-      if (el) el.style.display = hasFood ? 'inline-flex' : 'none';
+      if (el) el.style.display = hasFood ? 'd-inline-flex' : 'none';
     });
 
     if (isCheckedOut) {
       btnSettle.style.display = 'none';
       btnCheckout.style.display = 'none';
       badgeLocked.style.display = 'inline-flex';
-      badgeLocked.innerHTML = '<i class="fa-solid fa-lock text-slate-500"></i> Stay Finalized &amp; Checked Out (Locked)';
+      badgeLocked.innerHTML = '<i class="fa-solid fa-lock pms-text-slate-500"></i> Stay Finalized &amp; Checked Out (Locked)';
     } else if (folio.balance > 0.01) {
       // Balance Due: Show Settle Button, Hide Checkout
       btnSettle.style.display = 'inline-flex';
@@ -1899,10 +1899,10 @@
         const valRoom = document.getElementById('fmdl-btn-payroom-val');
         if (btnRoom && valRoom) {
           if (roomBal > 0.01 && foodBal > 0.01) {
-            btnRoom.classList.remove('hidden');
+            btnRoom.classList.remove('d-none');
             valRoom.textContent = formatINR(roomBal);
           } else {
-            btnRoom.classList.add('hidden');
+            btnRoom.classList.add('d-none');
           }
         }
 
@@ -1910,10 +1910,10 @@
         const valFood = document.getElementById('fmdl-btn-payfood-val');
         if (btnFood && valFood) {
           if (foodBal > 0.01 && roomBal > 0.01) {
-            btnFood.classList.remove('hidden');
+            btnFood.classList.remove('d-none');
             valFood.textContent = formatINR(foodBal);
           } else {
-            btnFood.classList.add('hidden');
+            btnFood.classList.add('d-none');
           }
         }
       }
@@ -2065,7 +2065,7 @@
       Swal.fire({
         icon: 'warning',
         title: 'Outstanding Balance Due',
-        html: `Cannot check out reservation with outstanding balance of <strong class="text-rose-600 font-extrabold">${formatINR(activeFolioData.balance)}</strong>.<br><br>Please complete settlement first before checking out.`,
+        html: `Cannot check out reservation with outstanding balance of <strong class="pms-text-rose-600 fw-bold">${formatINR(activeFolioData.balance)}</strong>.<br><br>Please complete settlement first before checking out.`,
         confirmButtonColor: '#4f46e5',
         confirmButtonText: 'OK'
       });
@@ -2073,14 +2073,14 @@
     }
 
     const companyNote = (isCompanyFolio && activeFolioData.balance > 0.01)
-      ? `<div class="bg-fuchsia-50 border border-fuchsia-300 text-fuchsia-800 p-2 px-2.5 rounded-lg text-xs font-bold mb-2.5 text-left"><i class="fa-solid fa-building mr-1"></i> Company Billing Account: Outstanding balance of ${formatINR(activeFolioData.balance)} will remain on corporate ledger without pre-settlement.</div>`
+      ? `<div class="pms-bg-fuchsia-50 border pms-border-fuchsia-300 pms-text-fuchsia-800 p-2 pms-px-2-5 rounded-2 pms-text-xs fw-bold pms-mb-2-5 text-start"><i class="fa-solid fa-building me-1"></i> Company Billing Account: Outstanding balance of ${formatINR(activeFolioData.balance)} will remain on corporate ledger without pre-settlement.</div>`
       : '';
 
     Swal.fire({
       title: 'Confirm Room Check-Out',
       html: `
         ${companyNote}
-        Are you sure you want to Check Out Booking <strong>#${escapeHtml(activeFolioData.reserve_id)}</strong> for <strong>${escapeHtml(activeFolioData.primary_guest?.name || 'Guest')}</strong>?<br><br><span class="text-xs text-slate-500">The room status will be automatically scheduled for Housekeeping.</span>
+        Are you sure you want to Check Out Booking <strong>#${escapeHtml(activeFolioData.reserve_id)}</strong> for <strong>${escapeHtml(activeFolioData.primary_guest?.name || 'Guest')}</strong>?<br><br><span class="pms-text-xs pms-text-slate-500">The room status will be automatically scheduled for Housekeeping.</span>
       `,
       icon: 'question',
       showCancelButton: true,
@@ -2292,9 +2292,9 @@
       Swal.fire({
         title: 'Review Bill & Settle',
         html: `
-          <div class="text-left text-xs text-slate-600 mb-3 leading-relaxed">
-            Guest <strong>${escapeHtml(primaryGuestName)}</strong> has an outstanding balance of <strong class="text-rose-600 text-sm font-extrabold font-mono">${formatINR(balanceVal)}</strong>.
-            <div class="mt-2 text-slate-500">
+          <div class="text-start pms-text-xs pms-text-slate-600 pms-mb-3 lh-lg">
+            Guest <strong>${escapeHtml(primaryGuestName)}</strong> has an outstanding balance of <strong class="pms-text-rose-600 pms-text-sm fw-bold font-monospace">${formatINR(balanceVal)}</strong>.
+            <div class="mt-2 pms-text-slate-500">
               Customer needs to verify the bill before payment. You can print the bill (Combined, Room or Food) or open the settlement counter to review &amp; auto-checkout.
             </div>
           </div>
@@ -2319,14 +2319,14 @@
     }
 
     const companyNote = (isCompany && balanceVal > 0.01)
-      ? `<div class="bg-fuchsia-50 border border-fuchsia-300 text-fuchsia-800 p-2 px-2.5 rounded-lg text-xs font-bold mb-2.5 text-left"><i class="fa-solid fa-building mr-1"></i> Company Billing: Balance of ${formatINR(balanceVal)} will remain on corporate ledger.</div>`
+      ? `<div class="pms-bg-fuchsia-50 border pms-border-fuchsia-300 pms-text-fuchsia-800 p-2 pms-px-2-5 rounded-2 pms-text-xs fw-bold pms-mb-2-5 text-start"><i class="fa-solid fa-building me-1"></i> Company Billing: Balance of ${formatINR(balanceVal)} will remain on corporate ledger.</div>`
       : 'Guest payments are fully settled.<br><br>';
 
     Swal.fire({
       title: 'Confirm Room Check-Out',
       html: `
         ${companyNote}Proceed to check out Booking <strong>#${escapeHtml(reserveId)}</strong> for <strong>${escapeHtml(primaryGuestName)}</strong>?<br><br>
-        <span class="text-xs text-slate-500">You can print the final customer receipt or check out immediately. All assigned room(s) will be automatically scheduled for Housekeeping.</span>
+        <span class="pms-text-xs pms-text-slate-500">You can print the final customer receipt or check out immediately. All assigned room(s) will be automatically scheduled for Housekeeping.</span>
       `,
       icon: 'question',
       showCancelButton: true,
@@ -2448,25 +2448,25 @@
 
     if (isSettled) {
       statusBadge.className = 'badge-settle-pill settled';
-      statusBadge.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-500"></i> Settled (Clear)';
-      noticeEl.className = 'mb-3.5 p-3 rounded-xl text-xs flex items-center justify-between gap-2.5 bg-emerald-50 border border-emerald-200 text-emerald-800';
-      noticeEl.innerHTML = '<div><i class="fa-solid fa-check-circle text-emerald-600"></i> <strong>Payments Cleared:</strong> All dues are settled. You can early check-out individual occupants below.</div>';
+      statusBadge.innerHTML = '<i class="fa-solid fa-circle-check pms-text-emerald-500"></i> Settled (Clear)';
+      noticeEl.className = 'pms-mb-3-5 pms-p-3 rounded-3 pms-text-xs d-flex align-items-center justify-content-between pms-gap-2-5 pms-bg-emerald-50 border pms-border-emerald-200 pms-text-emerald-800';
+      noticeEl.innerHTML = '<div><i class="fa-solid fa-check-circle pms-text-emerald-600"></i> <strong>Payments Cleared:</strong> All dues are settled. You can early check-out individual occupants below.</div>';
     } else if (isCompanyFolio) {
-      statusBadge.className = 'badge-settle-pill bg-fuchsia-50 text-fuchsia-800 border border-fuchsia-200';
-      statusBadge.innerHTML = `<i class="fa-solid fa-building text-fuchsia-600"></i> Company Account (₹ ${Number(folio.balance).toFixed(2)} Billed)`;
-      noticeEl.className = 'mb-3.5 p-3 rounded-xl text-xs flex items-center justify-between gap-2.5 bg-fuchsia-50 border border-fuchsia-200 text-fuchsia-800';
-      noticeEl.innerHTML = `<div><i class="fa-solid fa-building text-fuchsia-600"></i> <strong>Company Corporate Account:</strong> Outstanding balance of <strong>₹ ${Number(folio.balance).toFixed(2)}</strong> is retained on corporate ledger. Occupants can early check-out without pre-settlement.</div>`;
+      statusBadge.className = 'badge-settle-pill pms-bg-fuchsia-50 pms-text-fuchsia-800 border pms-border-fuchsia-200';
+      statusBadge.innerHTML = `<i class="fa-solid fa-building pms-text-fuchsia-600"></i> Company Account (₹ ${Number(folio.balance).toFixed(2)} Billed)`;
+      noticeEl.className = 'pms-mb-3-5 pms-p-3 rounded-3 pms-text-xs d-flex align-items-center justify-content-between pms-gap-2-5 pms-bg-fuchsia-50 border pms-border-fuchsia-200 pms-text-fuchsia-800';
+      noticeEl.innerHTML = `<div><i class="fa-solid fa-building pms-text-fuchsia-600"></i> <strong>Company Corporate Account:</strong> Outstanding balance of <strong>₹ ${Number(folio.balance).toFixed(2)}</strong> is retained on corporate ledger. Occupants can early check-out without pre-settlement.</div>`;
     } else {
       statusBadge.className = 'badge-settle-pill unsettled';
-      statusBadge.innerHTML = `<i class="fa-solid fa-clock text-rose-500"></i> Unsettled (₹ ${Number(folio.balance).toFixed(2)} Due)`;
-      noticeEl.className = 'mb-3.5 p-3 rounded-xl text-xs flex items-center justify-between gap-2.5 bg-rose-50 border border-rose-200 text-rose-800';
-      noticeEl.innerHTML = `<div><i class="fa-solid fa-triangle-exclamation text-rose-600"></i> <strong>Payment Due:</strong> Outstanding balance of <strong>₹ ${Number(folio.balance).toFixed(2)}</strong> is not settled yet. Complete settlement before early check-out.</div>`;
+      statusBadge.innerHTML = `<i class="fa-solid fa-clock pms-text-rose-500"></i> Unsettled (₹ ${Number(folio.balance).toFixed(2)} Due)`;
+      noticeEl.className = 'pms-mb-3-5 pms-p-3 rounded-3 pms-text-xs d-flex align-items-center justify-content-between pms-gap-2-5 pms-bg-rose-50 border pms-border-rose-200 pms-text-rose-800';
+      noticeEl.innerHTML = `<div><i class="fa-solid fa-triangle-exclamation pms-text-rose-600"></i> <strong>Payment Due:</strong> Outstanding balance of <strong>₹ ${Number(folio.balance).toFixed(2)}</strong> is not settled yet. Complete settlement before early check-out.</div>`;
     }
 
     const grid = document.getElementById('ecrm-rooms-card-grid');
     const rooms = folio.rooms || [];
     if (rooms.length === 0) {
-      grid.innerHTML = '<div class="text-slate-400 text-xs italic p-2.5">No allocated rooms found for this booking.</div>';
+      grid.innerHTML = '<div class="pms-text-slate-400 pms-text-xs fst-italic pms-p-2-5">No allocated rooms found for this booking.</div>';
     } else {
       let totalOccupants = 0;
       rooms.forEach(r => totalOccupants += (r.occupants ? r.occupants.length : 0));
@@ -2476,32 +2476,32 @@
       rooms.forEach(r => {
         const isVacated = r.is_vacated === true;
         const roomStatusBadge = isVacated
-          ? `<span class="bg-rose-50 text-rose-600 border border-rose-200 text-[10px] font-extrabold px-2 py-0.5 rounded-md inline-flex items-center gap-1"><i class="fa-solid fa-broom"></i> Vacated (Housekeeping Dirty)</span>`
-          : `<span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold px-2 py-0.5 rounded-md inline-flex items-center gap-1"><i class="fa-solid fa-bed"></i> Reserved / Occupied</span>`;
+          ? `<span class="pms-bg-rose-50 pms-text-rose-600 border pms-border-rose-200 pms-text-10px fw-bold px-2 pms-py-0-5 rounded-1 d-inline-flex align-items-center gap-1"><i class="fa-solid fa-broom"></i> Vacated (Housekeeping Dirty)</span>`
+          : `<span class="pms-bg-emerald-50 pms-text-emerald-700 border pms-border-emerald-200 pms-text-10px fw-bold px-2 pms-py-0-5 rounded-1 d-inline-flex align-items-center gap-1"><i class="fa-solid fa-bed"></i> Reserved / Occupied</span>`;
 
         html += `
-          <div class="room-alloc-card bg-white border border-slate-200 rounded-xl p-3.5 mb-3 shadow-2xs">
-            <div class="room-alloc-header flex justify-between items-center border-b border-slate-100 pb-2.5 mb-2.5 flex-wrap gap-2">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="room-tag inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono font-extrabold text-xs bg-indigo-50 text-indigo-700 border border-indigo-200">
-                  <i class="fa-solid fa-door-open text-[10px]"></i> ${escapeHtml(r.room_number)}
+          <div class="room-alloc-card bg-white border pms-border-slate-200 rounded-3 pms-p-3-5 pms-mb-3 shadow-sm">
+            <div class="room-alloc-header d-flex justify-content-between align-items-center border-bottom pms-border-slate-100 pms-pb-2-5 pms-mb-2-5 flex-wrap gap-2">
+              <div class="d-flex align-items-center gap-2 flex-wrap">
+                <span class="room-tag d-inline-flex align-items-center gap-1 px-2 pms-py-0-5 rounded-1 font-monospace fw-bold pms-text-xs pms-bg-indigo-50 pms-text-indigo-700 border pms-border-indigo-200">
+                  <i class="fa-solid fa-door-open pms-text-10px"></i> ${escapeHtml(r.room_number)}
                 </span>
-                <span class="text-xs font-extrabold text-slate-900">Floor ${escapeHtml(r.floor)}</span>
-                <span class="text-slate-300">•</span>
-                <span class="text-[11px] text-slate-500 font-semibold">${escapeHtml(r.category)}</span>
-                <span class="text-slate-300">•</span>
-                <span class="text-[11px] text-slate-500">${escapeHtml(r.bedding)}</span>
+                <span class="pms-text-xs fw-bold pms-text-slate-900">Floor ${escapeHtml(r.floor)}</span>
+                <span class="pms-text-slate-300">•</span>
+                <span class="pms-text-11px pms-text-slate-500 fw-semibold">${escapeHtml(r.category)}</span>
+                <span class="pms-text-slate-300">•</span>
+                <span class="pms-text-11px pms-text-slate-500">${escapeHtml(r.bedding)}</span>
                 ${roomStatusBadge}
               </div>
-              <div class="text-[11px] font-mono font-extrabold text-indigo-600">
+              <div class="pms-text-11px font-monospace fw-bold pms-text-indigo-600">
                 ${formatINR(r.rate)} / night
               </div>
             </div>
             <div>
-              <div class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider mb-1.5">
+              <div class="pms-text-10px fw-bold pms-text-slate-500 text-uppercase pms-tracking-wider pms-mb-1-5">
                 Registered Occupants in this Room:
               </div>
-              <div class="flex flex-col gap-1.5">
+              <div class="d-flex flex-column pms-gap-1-5">
         `;
 
         if (r.occupants && r.occupants.length > 0) {
@@ -2515,14 +2515,14 @@
               if (occ.checkout_time) dtParts.push(occ.checkout_time);
               const dtText = dtParts.join(' ');
               actionMarkup = `
-                <span class="badge-checked-out-occupant text-[10px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md inline-flex items-center gap-1" title="This occupant is checked out">
-                  <i class="fa-solid fa-circle-check text-emerald-500"></i> Checked Out ${dtText ? '(' + escapeHtml(dtText) + ')' : ''}
+                <span class="badge-checked-out-occupant pms-text-10px fw-bold pms-text-emerald-700 pms-bg-emerald-50 border pms-border-emerald-200 px-2 pms-py-0-5 rounded-1 d-inline-flex align-items-center gap-1" title="This occupant is checked out">
+                  <i class="fa-solid fa-circle-check pms-text-emerald-500"></i> Checked Out ${dtText ? '(' + escapeHtml(dtText) + ')' : ''}
                 </span>
               `;
             } else if (!canEarlyCheckout) {
               actionMarkup = `
                 <button type="button" 
-                        class="btn-early-checkout bg-slate-100 text-slate-500 border-slate-300 cursor-not-allowed" 
+                        class="btn-early-checkout pms-bg-slate-100 pms-text-slate-500 pms-border-slate-300 pms-cursor-not-allowed" 
                         onclick="Swal.fire({icon: 'warning', title: 'Not Settled Yet', html: 'Cannot early check out this occupant. Reservation balance of <strong>₹ ${Number(folio.balance).toFixed(2)}</strong> is not settled yet.<br><br>Please settle all dues first.', confirmButtonColor: '#4f46e5'})" 
                         title="Dues not settled yet">
                   <i class="fa-solid fa-lock"></i> Settle Dues First
@@ -2540,7 +2540,7 @@
             } else {
               actionMarkup = `
                 <button type="button" 
-                        class="btn-early-checkout bg-rose-50 text-rose-600 border-rose-300 hover:bg-rose-600 hover:text-white hover:border-rose-600" 
+                        class="btn-early-checkout pms-bg-rose-50 pms-text-rose-600 pms-border-rose-300 pms-hover-bg-rose-600 pms-hover-text-white pms-hover-border-rose-600" 
                         onclick="closeEarlyCheckoutRoomsModal(); handleRowCheckout(${folio.id}, true, 0, '${escapeHtml(occ.name).replace(/'/g, "\\'")}', '${escapeHtml(folio.reserve_id).replace(/'/g, "\\'")}', '${escapeHtml(folio.status).replace(/'/g, "\\'")}')" 
                         title="Check out this single-occupant reservation">
                   <i class="fa-solid fa-right-from-bracket"></i> Check Out
@@ -2549,15 +2549,15 @@
             }
 
             html += `
-              <div class="occupant-badge-row flex items-center justify-between py-1.5 px-2.5 bg-slate-50 border border-slate-200/80 rounded-lg text-xs ${isCheckedOut ? 'opacity-70' : ''}">
-                <div class="flex items-center gap-1.5">
-                  <i class="fa-solid ${occ.is_primary ? 'fa-star text-amber-500' : 'fa-user text-indigo-500'}"></i>
-                  <strong class="${isCheckedOut ? 'text-slate-500 line-through' : 'text-slate-800'} font-bold">${escapeHtml(occ.name)}</strong>
-                  ${occ.is_primary ? '<span class="bg-amber-100 text-amber-800 text-[9px] font-extrabold px-1.5 py-0.5 rounded">Primary</span>' : ''}
+              <div class="occupant-badge-row d-flex align-items-center justify-content-between pms-py-1-5 pms-px-2-5 pms-bg-slate-50 border pms-border-slate-200-80 rounded-2 pms-text-xs ${isCheckedOut ? 'pms-opacity-70' : ''}">
+                <div class="d-flex align-items-center pms-gap-1-5">
+                  <i class="fa-solid ${occ.is_primary ? 'fa-star pms-text-amber-500' : 'fa-user pms-text-indigo-500'}"></i>
+                  <strong class="${isCheckedOut ? 'pms-text-slate-500 text-decoration-line-through' : 'pms-text-slate-800'} fw-bold">${escapeHtml(occ.name)}</strong>
+                  ${occ.is_primary ? '<span class="pms-bg-amber-100 pms-text-amber-800 pms-text-9px fw-bold pms-px-1-5 pms-py-0-5 rounded-1">Primary</span>' : ''}
                 </div>
-                <div class="flex items-center gap-2.5 text-slate-500 font-mono text-[11px]">
-                  <span><i class="fa-solid fa-phone text-[9px] text-emerald-500"></i> ${escapeHtml(occ.mobile || 'N/A')}</span>
-                  <span class="text-slate-300">•</span>
+                <div class="d-flex align-items-center pms-gap-2-5 pms-text-slate-500 font-monospace pms-text-11px">
+                  <span><i class="fa-solid fa-phone pms-text-9px pms-text-emerald-500"></i> ${escapeHtml(occ.mobile || 'N/A')}</span>
+                  <span class="pms-text-slate-300">•</span>
                   <span>${escapeHtml(occ.id_card_type || 'ID')}: ${escapeHtml(occ.id_card_number || 'N/A')}</span>
                   ${actionMarkup}
                 </div>
@@ -2565,7 +2565,7 @@
             `;
           });
         } else {
-          html += '<div class="text-[11px] text-slate-400">No occupants assigned yet.</div>';
+          html += '<div class="pms-text-11px pms-text-slate-400">No occupants assigned yet.</div>';
         }
 
         html += `
@@ -2758,25 +2758,25 @@
       const roomTotal = roomRate * nights;
       roomRowsHtml += `
         <tr>
-          <td class="p-2 border border-slate-200 font-bold">${escapeHtml(r.room_number)} (Floor ${escapeHtml(r.floor)})</td>
-          <td class="p-2 border border-slate-200">${escapeHtml(r.category)} &bull; ${escapeHtml(r.bedding)}</td>
-          <td class="p-2 border border-slate-200">${escapeHtml(occupantNames || pg.name || 'Primary Guest')}</td>
-          <td class="p-2 border border-slate-200 text-right font-mono">${formatINR(roomRate)} &times; ${nights}N</td>
-          <td class="p-2 border border-slate-200 text-right font-mono font-bold">${formatINR(roomTotal)}</td>
+          <td class="p-2 border pms-border-slate-200 fw-bold">${escapeHtml(r.room_number)} (Floor ${escapeHtml(r.floor)})</td>
+          <td class="p-2 border pms-border-slate-200">${escapeHtml(r.category)} &bull; ${escapeHtml(r.bedding)}</td>
+          <td class="p-2 border pms-border-slate-200">${escapeHtml(occupantNames || pg.name || 'Primary Guest')}</td>
+          <td class="p-2 border pms-border-slate-200 text-end font-monospace">${formatINR(roomRate)} &times; ${nights}N</td>
+          <td class="p-2 border pms-border-slate-200 text-end font-monospace fw-bold">${formatINR(roomTotal)}</td>
         </tr>
       `;
     });
 
     let roomTableHtml = `
       <div class="section-title">1. Room Stay Charges</div>
-      <table class="data-table mb-3">
+      <table class="data-table pms-mb-3">
         <thead>
           <tr>
             <th>Room / Floor</th>
             <th>Category &amp; Bedding</th>
             <th>Occupants</th>
-            <th class="text-right">Tariff &times; Nights</th>
-            <th class="text-right">Room Total</th>
+            <th class="text-end">Tariff &times; Nights</th>
+            <th class="text-end">Room Total</th>
           </tr>
         </thead>
         <tbody class="bill-table">${roomRowsHtml}</tbody>
@@ -2799,11 +2799,11 @@
         const discBadge = roDisc > 0 ? `<div style="font-size: 9.5px; color: #047857; font-weight: bold; margin-top: 2px;"><i class="fa-solid fa-tag"></i> Corporate Food Discount: -${formatINR(roDisc)} (${ro.discount_type === 'percentage' ? ro.discount_percentage + '%' : 'Flat'})</div>` : '';
         serviceRowsHtml += `
           <tr>
-            <td class="p-1.5 px-2 border border-slate-200 font-mono font-bold text-slate-800">${escapeHtml(ro.order_number)}</td>
-            <td class="p-1.5 px-2 border border-slate-200 text-slate-600">${escapeHtml(ro.date || '-')}</td>
-            <td class="p-1.5 px-2 border border-slate-200 font-semibold text-slate-700">${dest}</td>
-            <td class="p-1.5 px-2 border border-slate-200 text-slate-800">${itemsList || 'Service Provision'}${discBadge}</td>
-            <td class="p-1.5 px-2 border border-slate-200 text-right font-mono font-bold">${formatINR(roTotal)}</td>
+            <td class="pms-p-1-5 px-2 border pms-border-slate-200 font-monospace fw-bold pms-text-slate-800">${escapeHtml(ro.order_number)}</td>
+            <td class="pms-p-1-5 px-2 border pms-border-slate-200 pms-text-slate-600">${escapeHtml(ro.date || '-')}</td>
+            <td class="pms-p-1-5 px-2 border pms-border-slate-200 fw-semibold pms-text-slate-700">${dest}</td>
+            <td class="pms-p-1-5 px-2 border pms-border-slate-200 pms-text-slate-800">${itemsList || 'Service Provision'}${discBadge}</td>
+            <td class="pms-p-1-5 px-2 border pms-border-slate-200 text-end font-monospace fw-bold">${formatINR(roTotal)}</td>
           </tr>
         `;
       });
@@ -2814,14 +2814,14 @@
 
       serviceTableHtml = `
         <div class="section-title">${secTitle} (${targetOrders.length} Order(s))</div>
-        <table class="data-table mb-3">
+        <table class="data-table pms-mb-3">
           <thead>
             <tr>
               <th style="width: 110px;">Order #</th>
               <th style="width: 130px;">Date &amp; Time</th>
               <th style="width: 120px;">${mode === 'extra' ? 'Service Desk / Room' : 'Destination'}</th>
               <th>Ordered Items &amp; Rate</th>
-              <th style="width: 110px;" class="text-right">Amount</th>
+              <th style="width: 110px;" class="text-end">Amount</th>
             </tr>
           </thead>
           <tbody>${serviceRowsHtml}</tbody>
@@ -2868,11 +2868,11 @@
         <div class="food-adv-card">
           <div class="food-adv-header">
             <strong><i class="fa-solid fa-utensils"></i> Company Pre-Allocated Food Advance Allowance</strong>
-            <span class="font-mono font-bold">${formatINR(fa.advance_amount)}</span>
+            <span class="font-monospace fw-bold">${formatINR(fa.advance_amount)}</span>
           </div>
           <div class="food-adv-body">
             <div>Total Food Consumed: <strong>${formatINR(fa.total_food_subtotal)}</strong></div>
-            <div>Covered by Food Advance: <strong class="text-emerald-700 font-mono">- ${formatINR(fa.used_amount)}</strong></div>
+            <div>Covered by Food Advance: <strong class="pms-text-emerald-700 font-monospace">- ${formatINR(fa.used_amount)}</strong></div>
             ${fa.unused_advance > 0 ? `<div class="food-adv-note credit">✓ Unused Food Advance Credit of <strong>${formatINR(fa.unused_advance)}</strong> will be deducted from remaining settlement bill.</div>` : ''}
             ${fa.excess_total > 0 ? `<div class="food-adv-note excess">! Excess Food of ${formatINR(fa.excess_food)} + CGST 2.5% (${formatINR(faCgst)}) &amp; SGST 2.5% (${formatINR(faSgst)}) = <strong>+ ${formatINR(fa.excess_total)}</strong> added to Room Folio.</div>` : ''}
           </div>
@@ -2901,24 +2901,24 @@
       f.settlements_history.forEach(s => {
         sRows += `
           <tr>
-            <td class="p-1 px-2 border border-slate-200 font-mono font-bold">${escapeHtml(s.settlement_number || s.id)}</td>
-            <td class="p-1 px-2 border border-slate-200">${escapeHtml(s.date || '')} ${escapeHtml(s.time || '')}</td>
-            <td class="p-1 px-2 border border-slate-200">${escapeHtml(s.payment_mode || 'Cash')}</td>
-            <td class="p-1 px-2 border border-slate-200 font-mono">${escapeHtml(s.txn_id || '-')}</td>
-            <td class="p-1 px-2 border border-slate-200 text-right font-mono font-bold">${formatINR(s.amount || s.paid_amount)}</td>
+            <td class="p-1 px-2 border pms-border-slate-200 font-monospace fw-bold">${escapeHtml(s.settlement_number || s.id)}</td>
+            <td class="p-1 px-2 border pms-border-slate-200">${escapeHtml(s.date || '')} ${escapeHtml(s.time || '')}</td>
+            <td class="p-1 px-2 border pms-border-slate-200">${escapeHtml(s.payment_mode || 'Cash')}</td>
+            <td class="p-1 px-2 border pms-border-slate-200 font-monospace">${escapeHtml(s.txn_id || '-')}</td>
+            <td class="p-1 px-2 border pms-border-slate-200 text-end font-monospace fw-bold">${formatINR(s.amount || s.paid_amount)}</td>
           </tr>
         `;
       });
       settlementsHtml = `
         <div class="section-title">Settlement &amp; Partial Payment History</div>
-        <table class="data-table mb-3">
+        <table class="data-table pms-mb-3">
           <thead>
             <tr>
               <th style="width: 120px;">Settlement #</th>
               <th style="width: 140px;">Date &amp; Time</th>
               <th style="width: 120px;">Payment Mode</th>
               <th>Txn Reference</th>
-              <th style="width: 120px;" class="text-right">Amount Paid</th>
+              <th style="width: 120px;" class="text-end">Amount Paid</th>
             </tr>
           </thead>
           <tbody>${sRows}</tbody>
@@ -2938,34 +2938,34 @@
               <tr class="s-head"><td colspan="2">Room Stay Financial Summary</td></tr>
               <tr>
                 <td>Gross Room Tariff (${f.total_nights || 1} Night(s))</td>
-                <td class="text-right font-mono">${formatINR(grossRoom)}</td>
+                <td class="text-end font-monospace">${formatINR(grossRoom)}</td>
               </tr>
               ${discAmt > 0 ? `
               <tr style="color: #059669;">
                 <td>Less: Room Discount (${discPct}%)</td>
-                <td class="text-right font-mono">- ${formatINR(discAmt)}</td>
+                <td class="text-end font-monospace">- ${formatINR(discAmt)}</td>
               </tr>` : ''}
               ${gstAmt > 0 ? `
               <tr style="color: #4338ca;">
                 <td>Room GST (${gstPct}%)</td>
-                <td class="text-right font-mono">+ ${formatINR(gstAmt)}</td>
+                <td class="text-end font-monospace">+ ${formatINR(gstAmt)}</td>
               </tr>` : ''}
               <tr class="s-total">
                 <td>Net Room Tariff Payable</td>
-                <td class="text-right font-mono font-bold">${formatINR(roomPayable)}</td>
+                <td class="text-end font-monospace fw-bold">${formatINR(roomPayable)}</td>
               </tr>
               <tr class="s-paid">
                 <td>Less: Advance Deposit Paid (Check-in)</td>
-                <td class="text-right font-mono">- ${formatINR(advancePaid)}</td>
+                <td class="text-end font-monospace">- ${formatINR(advancePaid)}</td>
               </tr>
               ${roomSettledPortion > 0 ? `
               <tr class="s-paid">
                 <td>Less: Room Settlements Applied</td>
-                <td class="text-right font-mono">- ${formatINR(roomSettledPortion)}</td>
+                <td class="text-end font-monospace">- ${formatINR(roomSettledPortion)}</td>
               </tr>` : ''}
               <tr class="s-bal">
                 <td>Net Room Balance Due</td>
-                <td class="text-right font-mono font-black">${formatINR(roomBalance)}</td>
+                <td class="text-end font-monospace fw-bolder">${formatINR(roomBalance)}</td>
               </tr>
             </table>
           </div>
@@ -2994,24 +2994,24 @@
               <tr class="s-head"><td colspan="2">Hotel Extra Services Financial Summary</td></tr>
               <tr>
                 <td>Total Extra Services Subtotal (${extraOrders.length} Service(s))</td>
-                <td class="text-right font-mono">${formatINR(extraSubtotal)}</td>
+                <td class="text-end font-monospace">${formatINR(extraSubtotal)}</td>
               </tr>
               ${extraTax > 0 ? `
               <tr style="color: #4338ca;">
                 <td>CGST (${extraHalfRateStr}%)</td>
-                <td class="text-right font-mono">+ ${formatINR(extraCgst)}</td>
+                <td class="text-end font-monospace">+ ${formatINR(extraCgst)}</td>
               </tr>
               <tr style="color: #4338ca;">
                 <td>SGST (${extraHalfRateStr}%)</td>
-                <td class="text-right font-mono">+ ${formatINR(extraSgst)}</td>
+                <td class="text-end font-monospace">+ ${formatINR(extraSgst)}</td>
               </tr>` : ''}
               <tr class="s-total">
                 <td>Net Extra Services Payable</td>
-                <td class="text-right font-mono font-bold">${formatINR(extraBalance)}</td>
+                <td class="text-end font-monospace fw-bold">${formatINR(extraBalance)}</td>
               </tr>
               <tr class="s-bal">
                 <td>Net Extra Services Balance Due</td>
-                <td class="text-right font-mono font-black">${formatINR(extraBalance)}</td>
+                <td class="text-end font-monospace fw-bolder">${formatINR(extraBalance)}</td>
               </tr>
             </table>
           </div>
@@ -3031,42 +3031,42 @@
               <tr class="s-head"><td colspan="2">Food &amp; Dining Financial Summary</td></tr>
               <tr>
                 <td>Total Food / Dining Subtotal (${foodOrders.length} Order(s))</td>
-                <td class="text-right font-mono">${formatINR(foodSubtotal || rawServiceChrg)}</td>
+                <td class="text-end font-monospace">${formatINR(foodSubtotal || rawServiceChrg)}</td>
               </tr>
               ${foodDiscount > 0 ? `
               <tr style="color: #047857; font-weight: bold;">
                 <td>Less: Corporate Food Discount (${escapeHtml(cfd.label || '')})</td>
-                <td class="text-right font-mono">- ${formatINR(foodDiscount)}</td>
+                <td class="text-end font-monospace">- ${formatINR(foodDiscount)}</td>
               </tr>` : ''}
               ${faUsed > 0 ? `
               <tr style="color: #047857; font-weight: bold;">
                 <td>Less: Company Food Advance Covered</td>
-                <td class="text-right font-mono">- ${formatINR(faUsed)}</td>
+                <td class="text-end font-monospace">- ${formatINR(faUsed)}</td>
               </tr>` : ''}
               ${(fa && fa.has_food_advance && fa.excess_food > 0) ? `
               <tr style="color: #4338ca;">
                 <td>CGST (2.5% on Excess Food)</td>
-                <td class="text-right font-mono">+ ${formatINR(faCgst)}</td>
+                <td class="text-end font-monospace">+ ${formatINR(faCgst)}</td>
               </tr>
               <tr style="color: #4338ca;">
                 <td>SGST (2.5% on Excess Food)</td>
-                <td class="text-right font-mono">+ ${formatINR(faSgst)}</td>
+                <td class="text-end font-monospace">+ ${formatINR(faSgst)}</td>
               </tr>` : (foodOrdersTax > 0 ? `
               <tr style="color: #4338ca;">
                 <td>Food CGST (${foodHalfRateStr}%)</td>
-                <td class="text-right font-mono">+ ${formatINR(foodOrdersCgst)}</td>
+                <td class="text-end font-monospace">+ ${formatINR(foodOrdersCgst)}</td>
               </tr>
               <tr style="color: #4338ca;">
                 <td>Food SGST (${foodHalfRateStr}%)</td>
-                <td class="text-right font-mono">+ ${formatINR(foodOrdersSgst)}</td>
+                <td class="text-end font-monospace">+ ${formatINR(foodOrdersSgst)}</td>
               </tr>` : '')}
               <tr class="s-total">
                 <td>Net Food Charges Payable</td>
-                <td class="text-right font-mono font-bold">${formatINR(netFoodDue)}</td>
+                <td class="text-end font-monospace fw-bold">${formatINR(netFoodDue)}</td>
               </tr>
               <tr class="s-bal">
                 <td>Net Food Balance Due</td>
-                <td class="text-right font-mono font-black">${formatINR(foodBalance)}</td>
+                <td class="text-end font-monospace fw-bolder">${formatINR(foodBalance)}</td>
               </tr>
             </table>
           </div>
@@ -3083,58 +3083,58 @@
               <tr class="s-head"><td colspan="2">Financial Summary Breakdown</td></tr>
               <tr>
                 <td>Gross Room Tariff</td>
-                <td class="text-right font-mono">${formatINR(grossRoom)}</td>
+                <td class="text-end font-monospace">${formatINR(grossRoom)}</td>
               </tr>
               ${serviceChrg > 0 ? `
               <tr>
                 <td>In-Room Dining &amp; Restaurant Services</td>
-                <td class="text-right font-mono">+ ${formatINR(rawServiceChrg)}</td>
+                <td class="text-end font-monospace">+ ${formatINR(rawServiceChrg)}</td>
               </tr>` : ''}
               ${allFoodDiscount > 0 ? `
               <tr style="color: #047857; font-weight: bold;">
                 <td>Less: Corporate Food Discount (${escapeHtml(cfd.label || '')})</td>
-                <td class="text-right font-mono">- ${formatINR(allFoodDiscount)}</td>
+                <td class="text-end font-monospace">- ${formatINR(allFoodDiscount)}</td>
               </tr>` : ''}
               ${f.food_advance && f.food_advance.has_food_advance && f.food_advance.used_amount > 0 ? `
               <tr style="color: #047857; font-weight: bold;">
                 <td>Less: Company Food Advance Covered</td>
-                <td class="text-right font-mono">- ${formatINR(f.food_advance.used_amount)}</td>
+                <td class="text-end font-monospace">- ${formatINR(f.food_advance.used_amount)}</td>
               </tr>` : ''}
               ${f.food_advance && f.food_advance.has_food_advance && f.food_advance.unused_advance > 0 ? `
               <tr style="color: #047857; font-weight: bold;">
                 <td>Less: Unused Food Credit Adjustment</td>
-                <td class="text-right font-mono">- ${formatINR(f.food_advance.unused_advance)}</td>
+                <td class="text-end font-monospace">- ${formatINR(f.food_advance.unused_advance)}</td>
               </tr>` : ''}
               ${discAmt > 0 ? `
               <tr style="color: #059669;">
                 <td>Less: Special Discount (${discPct}%)</td>
-                <td class="text-right font-mono">- ${formatINR(discAmt)}</td>
+                <td class="text-end font-monospace">- ${formatINR(discAmt)}</td>
               </tr>` : ''}
               ${gstAmt > 0 ? `
               <tr style="color: #4338ca;">
                 <td>Taxes (Room GST ${gstPct}%)</td>
-                <td class="text-right font-mono">+ ${formatINR(gstAmt)}</td>
+                <td class="text-end font-monospace">+ ${formatINR(gstAmt)}</td>
               </tr>` : ''}
               <tr class="s-total">
                 <td>Net Payable Amount</td>
-                <td class="text-right font-mono font-bold">${formatINR(netPayable)}</td>
+                <td class="text-end font-monospace fw-bold">${formatINR(netPayable)}</td>
               </tr>
               <tr class="s-paid">
                 <td>Less: Advance Deposit Paid (Check-in)</td>
-                <td class="text-right font-mono">- ${formatINR(advancePaid)}</td>
+                <td class="text-end font-monospace">- ${formatINR(advancePaid)}</td>
               </tr>
               ${settlePaid > 0 ? `
               <tr class="s-paid">
                 <td>Less: Previous Settlements Paid</td>
-                <td class="text-right font-mono">- ${formatINR(settlePaid)}</td>
+                <td class="text-end font-monospace">- ${formatINR(settlePaid)}</td>
               </tr>` : ''}
               <tr class="s-paid">
                 <td>Total Amount Paid So Far</td>
-                <td class="text-right font-mono font-bold">${formatINR(totalPaid)}</td>
+                <td class="text-end font-monospace fw-bold">${formatINR(totalPaid)}</td>
               </tr>
               <tr class="s-bal">
                 <td>Net Balance Due (To Pay)</td>
-                <td class="text-right font-mono font-black">${formatINR(balance)}</td>
+                <td class="text-end font-monospace fw-bolder">${formatINR(balance)}</td>
               </tr>
             </table>
           </div>
@@ -3244,8 +3244,8 @@
       .data-table thead tr { background: #f1f5f9; }
       .data-table th { padding: 6px 8px; border: 1px solid #cbd5e1; text-align: left; font-size: 10px; font-weight: 800; color: #334155; text-transform: uppercase; }
       .data-table td { padding: 5px 8px; border: 1px solid #e2e8f0; }
-      .text-right { text-align: right; }
-      .font-mono { font-family: monospace, Courier, monospace; }
+      .text-end { text-align: right; }
+      .font-monospace { font-family: monospace, Courier, monospace; }
       .food-adv-card { background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 8px; padding: 8px 12px; margin-bottom: 10px; font-size: 10.5px; page-break-inside: avoid; }
       .food-adv-header { display: flex; justify-content: space-between; font-size: 11px; color: #065f46; border-bottom: 1px dashed #6ee7b7; padding-bottom: 4px; margin-bottom: 6px; }
       .food-adv-body { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; color: #047857; }
@@ -3348,69 +3348,69 @@
       Swal.fire({
         title: 'Choose Bill Format to Print',
         html: `
-          <div class="text-left text-xs text-slate-600 mb-4">
+          <div class="text-start pms-text-xs pms-text-slate-600 mb-3">
             Guest: <strong>${escapeHtml(f.primary_guest?.name || 'Guest')}</strong> &bull; Booking: <strong>#${escapeHtml(f.reserve_id)}</strong>
-            <div class="mt-1 text-slate-500">Choose which bill format you would like to generate &amp; print:</div>
+            <div class="mt-1 pms-text-slate-500">Choose which bill format you would like to generate &amp; print:</div>
           </div>
 
-          <div class="flex flex-col gap-2.5 text-left">
-            <button type="button" id="swal-btn-print-combined" class="p-3 rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 flex items-center justify-between cursor-pointer transition text-indigo-950">
-              <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-xs shadow-xs"><i class="fa-solid fa-receipt"></i></div>
+          <div class="d-flex flex-column pms-gap-2-5 text-start">
+            <button type="button" id="swal-btn-print-combined" class="pms-p-3 rounded-3 border pms-border-indigo-200 pms-bg-indigo-50-70 pms-hover-bg-indigo-100 d-flex align-items-center justify-content-between pms-cursor-pointer pms-transition pms-text-indigo-950">
+              <div class="d-flex align-items-center pms-gap-2-5">
+                <div class="pms-w-8 pms-h-8 rounded-2 pms-bg-indigo-600 text-white d-flex align-items-center justify-content-center fw-bold pms-text-xs shadow-sm"><i class="fa-solid fa-receipt"></i></div>
                 <div>
-                  <div class="font-extrabold text-xs">Combined Bill (All-in-One)</div>
-                  <div id="swal-combined-bill-desc" class="text-[10.5px] text-indigo-700">${attachFlagInit ? 'Food merged into Room Tariff • KOTs hidden' : 'Consolidated Room + Food &amp; Dining + Extra Services in single bill'}</div>
+                  <div class="fw-bold pms-text-xs">Combined Bill (All-in-One)</div>
+                  <div id="swal-combined-bill-desc" class="pms-text-10-5px pms-text-indigo-700">${attachFlagInit ? 'Food merged into Room Tariff • KOTs hidden' : 'Consolidated Room + Food &amp; Dining + Extra Services in single bill'}</div>
                 </div>
               </div>
-              <div class="text-right">
-                <div class="font-mono font-extrabold text-xs text-indigo-800">${formatINR(combinedTotal)}</div>
-                ${isSettled ? '<div class="text-[9.5px] font-bold text-emerald-600">Settled (₹ 0 Due)</div>' : '<div class="text-[9.5px] font-bold text-rose-500">Due: ' + formatINR(f.balance) + '</div>'}
+              <div class="text-end">
+                <div class="font-monospace fw-bold pms-text-xs pms-text-indigo-800">${formatINR(combinedTotal)}</div>
+                ${isSettled ? '<div class="pms-text-9-5px fw-bold pms-text-emerald-600">Settled (₹ 0 Due)</div>' : '<div class="pms-text-9-5px fw-bold pms-text-rose-500">Due: ' + formatINR(f.balance) + '</div>'}
               </div>
             </button>
 
-            <button type="button" id="swal-btn-print-room" class="p-3 rounded-xl border border-sky-200 bg-sky-50/70 hover:bg-sky-100 flex items-center justify-between cursor-pointer transition text-sky-950">
-              <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-lg text-white flex items-center justify-center font-bold text-xs shadow-xs" style="background-color: #0284c7 !important;"><i class="fa-solid fa-bed"></i></div>
+            <button type="button" id="swal-btn-print-room" class="pms-p-3 rounded-3 border pms-border-sky-200 pms-bg-sky-50-70 pms-hover-bg-sky-100 d-flex align-items-center justify-content-between pms-cursor-pointer pms-transition pms-text-sky-950">
+              <div class="d-flex align-items-center pms-gap-2-5">
+                <div class="pms-w-8 pms-h-8 rounded-2 text-white d-flex align-items-center justify-content-center fw-bold pms-text-xs shadow-sm" style="background-color: #0284c7 !important;"><i class="fa-solid fa-bed"></i></div>
                 <div>
-                  <div class="font-extrabold text-xs">Room Bill Only</div>
-                  <div id="swal-room-bill-desc" class="text-[10.5px] text-sky-700">${attachFlagInit ? 'Room Stay Tariff + Merged Food Bill (KOTs hidden)' : 'Room Stay Tariff, GST, Advance &amp; Room charges'}</div>
+                  <div class="fw-bold pms-text-xs">Room Bill Only</div>
+                  <div id="swal-room-bill-desc" class="pms-text-10-5px pms-text-sky-700">${attachFlagInit ? 'Room Stay Tariff + Merged Food Bill (KOTs hidden)' : 'Room Stay Tariff, GST, Advance &amp; Room charges'}</div>
                 </div>
               </div>
-              <div class="text-right">
-                <div id="swal-room-bill-amt" class="font-mono font-extrabold text-xs text-sky-800">${formatINR(initRoomDispTotal)}</div>
-                ${isSettled ? '<div class="text-[9.5px] font-bold text-emerald-600">Settled (₹ 0 Due)</div>' : '<div class="text-[9.5px] font-semibold text-slate-500">Gross Tariff &amp; Tax</div>'}
+              <div class="text-end">
+                <div id="swal-room-bill-amt" class="font-monospace fw-bold pms-text-xs pms-text-sky-800">${formatINR(initRoomDispTotal)}</div>
+                ${isSettled ? '<div class="pms-text-9-5px fw-bold pms-text-emerald-600">Settled (₹ 0 Due)</div>' : '<div class="pms-text-9-5px fw-semibold pms-text-slate-500">Gross Tariff &amp; Tax</div>'}
               </div>
             </button>
 
-            <button type="button" id="swal-btn-print-food" class="p-3 rounded-xl border border-amber-200 bg-amber-50/70 hover:bg-amber-100 flex items-center justify-between cursor-pointer transition text-amber-950">
-              <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-lg bg-amber-600 text-white flex items-center justify-center font-bold text-xs shadow-xs"><i class="fa-solid fa-utensils"></i></div>
+            <button type="button" id="swal-btn-print-food" class="pms-p-3 rounded-3 border pms-border-amber-200 pms-bg-amber-50-70 pms-hover-bg-amber-100 d-flex align-items-center justify-content-between pms-cursor-pointer pms-transition pms-text-amber-950">
+              <div class="d-flex align-items-center pms-gap-2-5">
+                <div class="pms-w-8 pms-h-8 rounded-2 pms-bg-amber-600 text-white d-flex align-items-center justify-content-center fw-bold pms-text-xs shadow-sm"><i class="fa-solid fa-utensils"></i></div>
                 <div>
-                  <div class="font-extrabold text-xs">Food Bill Only (${foodCount} Orders)</div>
-                  <div class="text-[10.5px] text-amber-700">Restaurant POS &amp; In-Room Dining items and food total</div>
+                  <div class="fw-bold pms-text-xs">Food Bill Only (${foodCount} Orders)</div>
+                  <div class="pms-text-10-5px pms-text-amber-700">Restaurant POS &amp; In-Room Dining items and food total</div>
                 </div>
               </div>
-              <div class="text-right">
-                <div class="font-mono font-extrabold text-xs text-amber-800">${formatINR(foodTotal)}</div>
-                ${foodTotal <= 0.01 ? '<div class="text-[9.5px] text-slate-400">0 Items</div>' : (isSettled ? '<div class="text-[9.5px] font-bold text-emerald-600">Settled</div>' : '<div class="text-[9.5px] font-semibold text-slate-500">' + foodCount + ' Order(s)</div>')}
+              <div class="text-end">
+                <div class="font-monospace fw-bold pms-text-xs pms-text-amber-800">${formatINR(foodTotal)}</div>
+                ${foodTotal <= 0.01 ? '<div class="pms-text-9-5px pms-text-slate-400">0 Items</div>' : (isSettled ? '<div class="pms-text-9-5px fw-bold pms-text-emerald-600">Settled</div>' : '<div class="pms-text-9-5px fw-semibold pms-text-slate-500">' + foodCount + ' Order(s)</div>')}
               </div>
             </button>
 
-            <button type="button" id="swal-btn-print-extra" class="p-3 rounded-xl border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 flex items-center justify-between cursor-pointer transition text-emerald-950">
-              <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold text-xs shadow-xs"><i class="fa-solid fa-bell-concierge"></i></div>
+            <button type="button" id="swal-btn-print-extra" class="pms-p-3 rounded-3 border pms-border-emerald-200 pms-bg-emerald-50-70 pms-hover-bg-emerald-100 d-flex align-items-center justify-content-between pms-cursor-pointer pms-transition pms-text-emerald-950">
+              <div class="d-flex align-items-center pms-gap-2-5">
+                <div class="pms-w-8 pms-h-8 rounded-2 pms-bg-emerald-600 text-white d-flex align-items-center justify-content-center fw-bold pms-text-xs shadow-sm"><i class="fa-solid fa-bell-concierge"></i></div>
                 <div>
-                  <div class="font-extrabold text-xs">Extra Services Bill Only (${extraCount} Services)</div>
-                  <div class="text-[10.5px] text-emerald-700">Laundry, Spa, Paid Amenities &amp; Services separate bill</div>
+                  <div class="fw-bold pms-text-xs">Extra Services Bill Only (${extraCount} Services)</div>
+                  <div class="pms-text-10-5px pms-text-emerald-700">Laundry, Spa, Paid Amenities &amp; Services separate bill</div>
                 </div>
               </div>
-              <div class="text-right">
-                <div class="font-mono font-extrabold text-xs text-emerald-800">${formatINR(extraTotal)}</div>
-                ${extraTotal <= 0.01 ? '<div class="text-[9.5px] text-slate-400">0 Services</div>' : (isSettled ? '<div class="text-[9.5px] font-bold text-emerald-600">Settled</div>' : '<div class="text-[9.5px] font-semibold text-slate-500">' + extraCount + ' Service(s)</div>')}
+              <div class="text-end">
+                <div class="font-monospace fw-bold pms-text-xs pms-text-emerald-800">${formatINR(extraTotal)}</div>
+                ${extraTotal <= 0.01 ? '<div class="pms-text-9-5px pms-text-slate-400">0 Services</div>' : (isSettled ? '<div class="pms-text-9-5px fw-bold pms-text-emerald-600">Settled</div>' : '<div class="pms-text-9-5px fw-semibold pms-text-slate-500">' + extraCount + ' Service(s)</div>')}
               </div>
             </button>
           </div>
-          <div id="swal-print-status" class="mt-3.5 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold text-center hidden"></div>
+          <div id="swal-print-status" class="pms-mt-3-5 pms-p-2-5 rounded-3 pms-bg-emerald-50 border pms-border-emerald-200 pms-text-emerald-800 pms-text-xs fw-semibold text-center d-none"></div>
         `,
         showConfirmButton: false,
         showCancelButton: true,
@@ -3426,8 +3426,8 @@
               food_bill_atatch_service_charge: f.food_bill_atatch_service_charge || 0,
             });
             if (statusDiv) {
-              statusDiv.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600"></i> <strong>${label}</strong> print preview generated! You may print another format or click <strong>Done &amp; Close</strong> below.`;
-              statusDiv.classList.remove('hidden');
+              statusDiv.innerHTML = `<i class="fa-solid fa-circle-check pms-text-emerald-600"></i> <strong>${label}</strong> print preview generated! You may print another format or click <strong>Done &amp; Close</strong> below.`;
+              statusDiv.classList.remove('d-none');
             }
           };
 

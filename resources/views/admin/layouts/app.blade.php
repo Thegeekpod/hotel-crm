@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="h-full bg-slate-100">
+<html lang="en" class="h-100 pms-bg-slate-100">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -28,8 +28,8 @@
         vertical-align: middle !important;
         border: 1px solid #cbd5e1 !important;
       }
-      main table:not(.no-table-border):not(.a4-no-border) td.flex > i:first-child,
-      .admin-content-area table:not(.no-table-border):not(.a4-no-border) td.flex > i:first-child {
+      main table:not(.no-table-border):not(.a4-no-border) td.d-flex > i:first-child,
+      .admin-content-area table:not(.no-table-border):not(.a4-no-border) td.d-flex > i:first-child {
         margin-right: 0.45rem;
       }
       main table:not(.no-table-border):not(.a4-no-border) thead th,
@@ -39,30 +39,30 @@
     }
   </style>
 </head>
-<body class="min-h-full flex flex-col font-sans text-slate-800 bg-slate-100 antialiased overflow-x-hidden">
+<body class="min-vh-100 d-flex flex-column pms-font-sans pms-text-slate-800 pms-bg-slate-100 pms-antialiased overflow-x-hidden">
 
   <!-- Top PMS App Header & Navigation -->
   @include('admin.includes.header')
 
   <!-- Main Content Area -->
-  <div class="flex-1 flex flex-col min-w-0">
+  <div class="pms-flex-1 d-flex flex-column pms-min-w-0">
     @yield('content')
   </div>
 
   <!-- Bottom App Bar -->
-  <footer class="h-11 bg-white/95 backdrop-blur-md border-t border-slate-200/90 flex items-center justify-between px-6 shrink-0 z-30 shadow-2xs pms-bottom-bar">
-    <div class="text-[11px] font-bold text-slate-600 flex items-center gap-1.5">
-      <i class="fa-solid fa-code-branch text-indigo-600"></i>
+  <footer class="pms-h-11 pms-bg-white-95 pms-backdrop-blur-md border-top pms-border-slate-200-90 d-flex align-items-center justify-content-between px-4 flex-shrink-0 pms-z-30 shadow-sm pms-bottom-bar">
+    <div class="pms-text-11px fw-bold pms-text-slate-600 d-flex align-items-center pms-gap-1-5">
+      <i class="fa-solid fa-code-branch pms-text-indigo-600"></i>
       <span>Hotel Sagar Sonnet PMS v2026.1 • Enterprise Administrator Engine</span>
     </div>
-    <div class="text-[11px] font-semibold text-slate-400 hidden sm:block">
+    <div class="pms-text-11px fw-semibold pms-text-slate-400 d-none d-sm-block">
       Active Modules: Front Office &amp; Room Management
     </div>
   </footer>
 
   <!-- Toast Notification Feedback -->
-  <div class="fixed bottom-14 right-6 bg-slate-900 text-white px-5 py-3 rounded-xl text-xs font-bold flex items-center gap-2.5 shadow-2xl z-50 transition-all duration-300 translate-y-24 opacity-0 pointer-events-none toast-popup" id="app-toast">
-    <i class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+  <div class="position-fixed pms-bottom-14 pms-right-6 pms-bg-slate-900 text-white pms-px-5 pms-py-3 rounded-3 pms-text-xs fw-bold d-flex align-items-center pms-gap-2-5 shadow-lg pms-z-50 pms-transition-all pms-duration-300 pms-translate-y-24 opacity-0 pe-none toast-popup" id="app-toast">
+    <i class="fa-solid fa-circle-check pms-text-emerald-400 pms-text-base"></i>
     <span id="toast-msg">Action completed successfully!</span>
   </div>
 
@@ -91,7 +91,7 @@
           }
         });
       },
-      confirm: function(title = 'Are you sure?', text = '', confirmText = '<i class="fa-solid fa-check mr-1.5"></i> Yes, Confirm', icon = 'question') {
+      confirm: function(title = 'Are you sure?', text = '', confirmText = '<i class="fa-solid fa-check pms-mr-1-5"></i> Yes, Confirm', icon = 'question') {
         return Swal.fire({
           title: title,
           text: text,
@@ -118,7 +118,7 @@
           text: text,
           icon: 'warning',
           showCancelButton: true,
-          confirmButtonText: '<i class="fa-solid fa-trash-can text-white mr-1.5"></i> Yes, Delete',
+          confirmButtonText: '<i class="fa-solid fa-trash-can text-white pms-mr-1-5"></i> Yes, Delete',
           cancelButtonText: 'Cancel',
           heightAuto: false,
           scrollbarPadding: false,
@@ -176,7 +176,7 @@
       const m = document.getElementById(id);
       if (m) {
         m.classList.add('open', 'active', 'show');
-        m.classList.remove('hidden');
+        m.classList.remove('d-none');
         m.style.display = 'flex';
       }
     }
@@ -185,7 +185,7 @@
       const m = document.getElementById(id);
       if (m) {
         m.classList.remove('open', 'active', 'show');
-        m.classList.add('hidden');
+        m.classList.add('d-none');
         m.style.display = 'none';
       }
     }

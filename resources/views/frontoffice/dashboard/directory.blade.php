@@ -22,95 +22,95 @@
   ];
 @endphp
 
-<main class="flex-1 w-full p-3 sm:p-4 lg:p-5 flex flex-col gap-3.5 pms-main-viewport">
-  <div class="w-full flex flex-col gap-3.5 pms-page-container">
+<main class="pms-flex-1 w-100 pms-p-3 pms-sm-p-4 pms-lg-p-5 d-flex flex-column pms-gap-3-5 pms-main-viewport">
+  <div class="w-100 d-flex flex-column pms-gap-3-5 pms-page-container">
 
     <!-- Top Header & Filters -->
-    <div class="bg-white border border-slate-200 rounded-xl p-4 flex flex-col gap-3">
+    <div class="bg-white border pms-border-slate-200 rounded-3 p-3 d-flex flex-column pms-gap-3">
       <!-- Row 1: Title & Room Rack -->
-      <div class="flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
+      <div class="d-flex align-items-center justify-content-between pms-gap-3">
+        <div class="d-flex align-items-center pms-gap-3 pms-min-w-0">
           <a href="{{ route('frontoffice.dashboard', ['date' => $selectedDate]) }}"
-             class="w-9 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition-colors shrink-0"
+             class="pms-w-9 pms-h-9 rounded-2 pms-bg-slate-100 pms-hover-bg-slate-200 pms-text-slate-700 d-flex align-items-center justify-content-center pms-transition-colors flex-shrink-0"
              title="Back to Front Office Dashboard">
-            <i class="fa-solid fa-arrow-left text-xs"></i>
+            <i class="fa-solid fa-arrow-left pms-text-xs"></i>
           </a>
-          <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <h1 class="text-sm sm:text-base md:text-lg font-bold text-slate-900 m-0 tracking-tight truncate">{{ $title }}</h1>
-              <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 text-xs font-mono font-bold shrink-0">
+          <div class="pms-min-w-0">
+            <div class="d-flex align-items-center gap-2">
+              <h1 class="pms-text-sm pms-sm-text-base pms-md-text-lg fw-bold pms-text-slate-900 m-0 pms-tracking-tight text-truncate">{{ $title }}</h1>
+              <span class="px-2 pms-py-0-5 rounded-1 pms-bg-slate-100 pms-text-slate-700 border pms-border-slate-200 pms-text-xs font-monospace fw-bold flex-shrink-0">
                 <span id="dir-showing-count">{{ count($items) }}</span>
               </span>
             </div>
-            <p class="text-xs text-slate-500 mt-0.5 m-0 truncate">{{ $subtitle }}</p>
+            <p class="pms-text-xs pms-text-slate-500 pms-mt-0-5 m-0 text-truncate">{{ $subtitle }}</p>
           </div>
         </div>
 
-        <div class="flex items-center gap-2 shrink-0">
+        <div class="d-flex align-items-center gap-2 flex-shrink-0">
           <a id="dir-export-excel-btn"
              href="{{ route('frontoffice.directory', ['type' => $type, 'date' => $selectedDate, 'end_date' => $endDate ?? $selectedDate, 'export' => 'excel']) }}"
              data-base-url="{{ route('frontoffice.directory', ['type' => $type, 'date' => $selectedDate, 'end_date' => $endDate ?? $selectedDate, 'export' => 'excel']) }}"
-             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition-colors whitespace-nowrap shrink-0"
+             class="d-inline-flex align-items-center pms-gap-1-5 pms-px-3 pms-py-1-5 rounded-2 pms-bg-emerald-50 pms-hover-bg-emerald-100 pms-text-emerald-800 border pms-border-emerald-200 pms-text-xs fw-bold pms-transition-colors text-nowrap flex-shrink-0"
              title="Export current filtered data to Excel">
-            <i class="fa-solid fa-file-excel text-emerald-600"></i>
+            <i class="fa-solid fa-file-excel pms-text-emerald-600"></i>
             <span>Export Excel</span>
           </a>
           <a href="{{ route('frontoffice.dashboard', ['date' => $selectedDate]) }}"
-             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-slate-700 hover:bg-slate-50 border border-slate-200 text-xs font-semibold transition-colors whitespace-nowrap shrink-0">
-            <i class="fa-solid fa-table-cells-large text-slate-500"></i>
+             class="d-inline-flex align-items-center pms-gap-1-5 pms-px-3 pms-py-1-5 rounded-2 bg-white pms-text-slate-700 pms-hover-bg-slate-50 border pms-border-slate-200 pms-text-xs fw-semibold pms-transition-colors text-nowrap flex-shrink-0">
+            <i class="fa-solid fa-table-cells-large pms-text-slate-500"></i>
             <span>Room Rack</span>
           </a>
         </div>
       </div>
 
       <!-- Row 2: Search & Date Range Toolbar -->
-      <div class="pt-3 border-t border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+      <div class="pms-pt-3 border-top pms-border-slate-100 d-flex flex-column flex-md-row align-items-md-center justify-content-between pms-gap-2-5">
         <!-- Search Filter -->
-        <div class="relative w-full md:w-80">
-          <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
+        <div class="position-relative w-100 pms-md-w-80">
+          <i class="fa-solid fa-magnifying-glass position-absolute pms-left-3 pms-top-1-2 pms-neg-translate-y-1-2 pms-text-slate-400 pms-text-xs pe-none"></i>
           <input type="text"
                  id="dir-search-input"
                  oninput="filterDirectoryRows(this.value)"
                  placeholder="Search room #, guest name, phone, ref..."
-                 class="w-full pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-slate-400 text-xs font-medium transition-colors">
+                 class="w-100 pms-pl-8 pms-pr-3 pms-py-1-5 rounded-2 border pms-border-slate-200 pms-bg-slate-50 pms-focus-bg-white pms-focus-outline-none pms-focus-border-slate-400 pms-text-xs fw-medium pms-transition-colors">
         </div>
 
         <!-- Date to End Date Filter -->
-        <form method="GET" action="{{ route('frontoffice.directory') }}" class="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full md:w-auto">
+        <form method="GET" action="{{ route('frontoffice.directory') }}" class="d-flex flex-wrap flex-sm-nowrap align-items-center gap-2 w-100 pms-md-w-auto">
           <input type="hidden" name="type" value="{{ $type }}">
-          <div class="inline-flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs flex-1 sm:flex-none">
-            <span class="text-[11px] font-semibold text-slate-400 shrink-0">From</span>
+          <div class="d-inline-flex align-items-center pms-gap-1-5 pms-bg-slate-50 border pms-border-slate-200 rounded-2 pms-px-2-5 pms-py-1-5 pms-text-xs pms-flex-1 pms-sm-flex-none">
+            <span class="pms-text-11px fw-semibold pms-text-slate-400 flex-shrink-0">From</span>
             <input type="date"
                    name="date"
                    value="{{ $selectedDate }}"
                    onchange="this.form.submit()"
-                   class="bg-transparent border-none text-slate-700 font-mono font-semibold text-xs focus:outline-none cursor-pointer w-full sm:w-auto">
+                   class="bg-transparent pms-border-none pms-text-slate-700 font-monospace fw-semibold pms-text-xs pms-focus-outline-none pms-cursor-pointer w-100 pms-sm-w-auto">
           </div>
-          <span class="text-slate-400 text-xs font-medium shrink-0">to</span>
-          <div class="inline-flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs flex-1 sm:flex-none">
-            <span class="text-[11px] font-semibold text-slate-400 shrink-0">To</span>
+          <span class="pms-text-slate-400 pms-text-xs fw-medium flex-shrink-0">to</span>
+          <div class="d-inline-flex align-items-center pms-gap-1-5 pms-bg-slate-50 border pms-border-slate-200 rounded-2 pms-px-2-5 pms-py-1-5 pms-text-xs pms-flex-1 pms-sm-flex-none">
+            <span class="pms-text-11px fw-semibold pms-text-slate-400 flex-shrink-0">To</span>
             <input type="date"
                    name="end_date"
                    value="{{ $endDate ?? $selectedDate }}"
                    min="{{ $selectedDate }}"
                    onchange="this.form.submit()"
-                   class="bg-transparent border-none text-slate-700 font-mono font-semibold text-xs focus:outline-none cursor-pointer w-full sm:w-auto">
+                   class="bg-transparent pms-border-none pms-text-slate-700 font-monospace fw-semibold pms-text-xs pms-focus-outline-none pms-cursor-pointer w-100 pms-sm-w-auto">
           </div>
         </form>
       </div>
     </div>
 
     <!-- Category Navigation Tabs -->
-    <div class="bg-white border border-slate-200 rounded-xl p-2 flex items-center gap-1.5 overflow-x-auto scrollbar-none touch-pan-x">
+    <div class="bg-white border pms-border-slate-200 rounded-3 p-2 d-flex align-items-center pms-gap-1-5 overflow-x-auto scrollbar-none touch-pan-x">
       @foreach($tabs as $t)
         @php
           $isActive = ($type === $t['key']) || ($type === 'occ' && $t['key'] === 'occupied') || ($type === 'block' && $t['key'] === 'blocked') || ($type === 'today_in' && $t['key'] === 'checked_in') || ($type === 'today_out' && $t['key'] === 'checked_out');
         @endphp
         <a href="{{ route('frontoffice.directory', ['type' => $t['key'], 'date' => $selectedDate, 'end_date' => $endDate ?? $selectedDate]) }}"
-           class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors {{ $isActive ? 'bg-slate-800 text-white' : 'bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-slate-200/80' }}">
-          <i class="fa-solid {{ $t['icon'] }} {{ $isActive ? 'text-white' : 'text-slate-400' }} text-[11px]"></i>
+           class="flex-shrink-0 d-inline-flex align-items-center pms-gap-1-5 pms-px-3 pms-py-1-5 rounded-2 pms-text-xs fw-semibold text-nowrap pms-transition-colors {{ $isActive ? 'pms-bg-slate-800 text-white' : 'bg-white pms-text-slate-600 pms-hover-bg-slate-100 pms-hover-text-slate-900 border pms-border-slate-200-80' }}">
+          <i class="fa-solid {{ $t['icon'] }} {{ $isActive ? 'text-white' : 'pms-text-slate-400' }} pms-text-11px"></i>
           <span>{{ $t['label'] }}</span>
-          <span class="ml-0.5 px-1.5 py-0.2 rounded font-mono text-[10px] {{ $isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600' }}">
+          <span class="pms-ml-0-5 pms-px-1-5 pms-py-0-2 rounded-1 font-monospace pms-text-10px {{ $isActive ? 'pms-bg-white-20 text-white' : 'pms-bg-slate-100 pms-text-slate-600' }}">
             {{ $t['count'] }}
           </span>
         </a>
@@ -118,31 +118,31 @@
     </div>
 
     <!-- Records Table -->
-    <div id="dir-records-list" class="bg-white border border-slate-200 rounded-xl overflow-hidden">
+    <div id="dir-records-list" class="bg-white border pms-border-slate-200 rounded-3 overflow-hidden">
       @if(count($items) === 0)
-        <div class="py-14 px-4 text-center">
-          <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 mx-auto flex items-center justify-center text-xl mb-3">
+        <div class="pms-py-14 px-3 text-center">
+          <div class="pms-w-12 pms-h-12 rounded-pill pms-bg-slate-100 pms-text-slate-400 mx-auto d-flex align-items-center justify-content-center pms-text-xl pms-mb-3">
             <i class="fa-solid fa-inbox"></i>
           </div>
-          <h3 class="text-sm font-bold text-slate-700 m-0">No records found</h3>
-          <p class="text-xs text-slate-400 mt-1 m-0">There are currently no items under this category for {{ \Carbon\Carbon::parse($selectedDate)->format('d M, Y') }}.</p>
+          <h3 class="pms-text-sm fw-bold pms-text-slate-700 m-0">No records found</h3>
+          <p class="pms-text-xs pms-text-slate-400 mt-1 m-0">There are currently no items under this category for {{ \Carbon\Carbon::parse($selectedDate)->format('d M, Y') }}.</p>
         </div>
       @elseif($viewMode === 'room')
         <div class="overflow-x-auto">
-          <table class="w-full min-w-[820px] text-left border-collapse text-xs">
+          <table class="w-100 pms-min-w-820px text-start pms-border-collapse pms-text-xs">
             <thead>
-              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                <th class="py-2.5 px-3 w-10 text-center whitespace-nowrap">#</th>
-                <th class="py-2.5 px-3.5 whitespace-nowrap">Room</th>
-                <th class="py-2.5 px-3.5 whitespace-nowrap">Category &amp; Bedding</th>
-                <th class="py-2.5 px-3.5 whitespace-nowrap text-right">Rate / Night</th>
-                <th class="py-2.5 px-3.5 whitespace-nowrap">Housekeeping</th>
-                <th class="py-2.5 px-3.5 whitespace-nowrap">Status</th>
-                <th class="py-2.5 px-3.5 whitespace-nowrap">Guest &amp; Stay</th>
-                <th class="py-2.5 px-3.5 whitespace-nowrap text-right">Due</th>
+              <tr class="pms-bg-slate-50 border-bottom pms-border-slate-200 pms-text-11px fw-bold text-uppercase pms-tracking-wider pms-text-slate-500">
+                <th class="pms-py-2-5 pms-px-3 pms-w-10 text-center text-nowrap">#</th>
+                <th class="pms-py-2-5 pms-px-3-5 text-nowrap">Room</th>
+                <th class="pms-py-2-5 pms-px-3-5 text-nowrap">Category &amp; Bedding</th>
+                <th class="pms-py-2-5 pms-px-3-5 text-nowrap text-end">Rate / Night</th>
+                <th class="pms-py-2-5 pms-px-3-5 text-nowrap">Housekeeping</th>
+                <th class="pms-py-2-5 pms-px-3-5 text-nowrap">Status</th>
+                <th class="pms-py-2-5 pms-px-3-5 text-nowrap">Guest &amp; Stay</th>
+                <th class="pms-py-2-5 pms-px-3-5 text-nowrap text-end">Due</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-100 text-slate-700">
+            <tbody class="pms-divide-y pms-divide-slate-100 pms-text-slate-700">
               @foreach($items as $rm)
                 @php
                   $isOcc = !empty($rm['is_occupied']) || ($rm['status'] ?? '') === 'occupied';
@@ -151,36 +151,36 @@
                   $statusLabel = $isOcc ? 'Occupied' : ($isDirty ? 'Dirty' : ($isBlocked ? 'Blocked' : 'Available'));
                   $searchText = strtolower(($rm['room_number'] ?? '') . ' ' . ($rm['category'] ?? '') . ' ' . ($rm['floor'] ?? '') . ' ' . ($rm['guest_name'] ?? '') . ' ' . ($rm['guest_mobile'] ?? '') . ' ' . ($rm['reserve_id'] ?? ''));
                 @endphp
-                <tr class="dir-row-item hover:bg-slate-50/80 transition-colors" data-search="{{ $searchText }}">
-                  <td class="py-2.5 px-3 text-center font-mono text-slate-400 dir-row-index">{{ $loop->iteration }}</td>
-                  <td class="py-2.5 px-3.5 whitespace-nowrap">
-                    <div class="font-mono font-bold text-slate-900">{{ $rm['room_number'] }}</div>
-                    <div class="text-[11px] text-slate-400">{{ $rm['floor'] ?? '-' }}</div>
+                <tr class="dir-row-item pms-hover-bg-slate-50-80 pms-transition-colors" data-search="{{ $searchText }}">
+                  <td class="pms-py-2-5 pms-px-3 text-center font-monospace pms-text-slate-400 dir-row-index">{{ $loop->iteration }}</td>
+                  <td class="pms-py-2-5 pms-px-3-5 text-nowrap">
+                    <div class="font-monospace fw-bold pms-text-slate-900">{{ $rm['room_number'] }}</div>
+                    <div class="pms-text-11px pms-text-slate-400">{{ $rm['floor'] ?? '-' }}</div>
                   </td>
-                  <td class="py-2.5 px-3.5">
-                    <div class="font-semibold text-slate-800">{{ $rm['category'] ?? '-' }}</div>
-                    <div class="text-[11px] text-slate-400">{{ $rm['bedding'] ?? '-' }}</div>
+                  <td class="pms-py-2-5 pms-px-3-5">
+                    <div class="fw-semibold pms-text-slate-800">{{ $rm['category'] ?? '-' }}</div>
+                    <div class="pms-text-11px pms-text-slate-400">{{ $rm['bedding'] ?? '-' }}</div>
                   </td>
-                  <td class="py-2.5 px-3.5 whitespace-nowrap text-right font-mono font-semibold text-slate-700">
+                  <td class="pms-py-2-5 pms-px-3-5 text-nowrap text-end font-monospace fw-semibold pms-text-slate-700">
                     ₹ {{ number_format($rm['rate'] ?? 0, 2) }}
                   </td>
-                  <td class="py-2.5 px-3.5 whitespace-nowrap text-slate-600">
+                  <td class="pms-py-2-5 pms-px-3-5 text-nowrap pms-text-slate-600">
                     {{ $rm['housekeeping_status'] ?? '-' }}
                   </td>
-                  <td class="py-2.5 px-3.5 whitespace-nowrap">
-                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold border {{ $isOcc ? 'bg-slate-100 text-slate-800 border-slate-300' : ($isDirty ? 'bg-slate-50 text-slate-700 border-slate-300' : ($isBlocked ? 'bg-slate-200/70 text-slate-700 border-slate-300' : 'bg-white text-slate-600 border-slate-200')) }}">
+                  <td class="pms-py-2-5 pms-px-3-5 text-nowrap">
+                    <span class="d-inline-flex align-items-center px-2 pms-py-0-5 rounded-1 pms-text-11px fw-semibold border {{ $isOcc ? 'pms-bg-slate-100 pms-text-slate-800 pms-border-slate-300' : ($isDirty ? 'pms-bg-slate-50 pms-text-slate-700 pms-border-slate-300' : ($isBlocked ? 'pms-bg-slate-200-70 pms-text-slate-700 pms-border-slate-300' : 'bg-white pms-text-slate-600 pms-border-slate-200')) }}">
                       {{ $statusLabel }}
                     </span>
                   </td>
-                  <td class="py-2.5 px-3.5">
+                  <td class="pms-py-2-5 pms-px-3-5">
                     @if($isOcc && !empty($rm['guest_name']))
-                      <div class="font-semibold text-slate-800">
+                      <div class="fw-semibold pms-text-slate-800">
                         {{ $rm['guest_name'] }}
                         @if(($rm['pax_count'] ?? 1) > 1)
-                          <span class="text-[11px] font-normal text-slate-500">({{ $rm['pax_count'] }} Pax)</span>
+                          <span class="pms-text-11px fw-normal pms-text-slate-500">({{ $rm['pax_count'] }} Pax)</span>
                         @endif
                       </div>
-                      <div class="text-[11px] text-slate-500 font-mono">
+                      <div class="pms-text-11px pms-text-slate-500 font-monospace">
                         {{ $rm['guest_mobile'] ?? '-' }}
                         @if(!empty($rm['reserve_id']))
                           &bull; {{ $rm['reserve_id'] }}
@@ -188,10 +188,10 @@
                         &bull; {{ $rm['checkin_date'] ?? 'Today' }} → {{ $rm['checkout_date'] ?? 'Tomorrow' }}
                       </div>
                     @else
-                      <span class="text-slate-400">-</span>
+                      <span class="pms-text-slate-400">-</span>
                     @endif
                   </td>
-                  <td class="py-2.5 px-3.5 whitespace-nowrap text-right font-mono font-semibold {{ ($rm['balance'] ?? 0) > 0.01 ? 'text-slate-900' : 'text-slate-400' }}">
+                  <td class="pms-py-2-5 pms-px-3-5 text-nowrap text-end font-monospace fw-semibold {{ ($rm['balance'] ?? 0) > 0.01 ? 'pms-text-slate-900' : 'pms-text-slate-400' }}">
                     @if($isOcc)
                       ₹ {{ number_format($rm['balance'] ?? 0, 2) }}
                     @else
@@ -205,21 +205,21 @@
         </div>
       @else
         <div class="overflow-x-auto">
-          <table class="w-full min-w-[820px] text-left border-collapse text-xs">
+          <table class="w-100 pms-min-w-820px text-start pms-border-collapse pms-text-xs">
             <thead>
-              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                <th class="py-2.5 px-3 w-10 text-center whitespace-nowrap">#</th>
-                <th class="py-2.5 px-3.5 whitespace-nowrap">Room</th>
-                <th class="py-2.5 px-3.5 whitespace-nowrap">Guest Name</th>
-                <th class="py-2.5 px-3.5 whitespace-nowrap">Contact &amp; City</th>
-                <th class="py-2.5 px-3.5 whitespace-nowrap">Booking Ref</th>
-                <th class="py-2.5 px-3.5 whitespace-nowrap">Stay Dates</th>
-                <th class="py-2.5 px-3.5 whitespace-nowrap text-center">Pax</th>
-                <th class="py-2.5 px-3.5 whitespace-nowrap">Status</th>
-                <th class="py-2.5 px-3.5 whitespace-nowrap text-right">Advance / Due</th>
+              <tr class="pms-bg-slate-50 border-bottom pms-border-slate-200 pms-text-11px fw-bold text-uppercase pms-tracking-wider pms-text-slate-500">
+                <th class="pms-py-2-5 pms-px-3 pms-w-10 text-center text-nowrap">#</th>
+                <th class="pms-py-2-5 pms-px-3-5 text-nowrap">Room</th>
+                <th class="pms-py-2-5 pms-px-3-5 text-nowrap">Guest Name</th>
+                <th class="pms-py-2-5 pms-px-3-5 text-nowrap">Contact &amp; City</th>
+                <th class="pms-py-2-5 pms-px-3-5 text-nowrap">Booking Ref</th>
+                <th class="pms-py-2-5 pms-px-3-5 text-nowrap">Stay Dates</th>
+                <th class="pms-py-2-5 pms-px-3-5 text-nowrap text-center">Pax</th>
+                <th class="pms-py-2-5 pms-px-3-5 text-nowrap">Status</th>
+                <th class="pms-py-2-5 pms-px-3-5 text-nowrap text-end">Advance / Due</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-100 text-slate-700">
+            <tbody class="pms-divide-y pms-divide-slate-100 pms-text-slate-700">
               @foreach($items as $g)
                 @php
                   $isHold = ($type === 'arrival_hold') || (($g['room_number'] ?? '') === 'Unassigned (Hold)');
@@ -227,48 +227,48 @@
                   $gName = $g['guest_name'] ?? ($g['primary_guest'] ?? 'Guest');
                   $searchText = strtolower(($g['room_number'] ?? '') . ' ' . $gName . ' ' . ($g['mobile'] ?? '') . ' ' . ($g['reserve_id'] ?? '') . ' ' . ($g['category'] ?? '') . ' ' . ($g['city'] ?? ''));
                 @endphp
-                <tr class="dir-row-item hover:bg-slate-50/80 transition-colors" data-search="{{ $searchText }}">
-                  <td class="py-2.5 px-3 text-center font-mono text-slate-400 dir-row-index">{{ $loop->iteration }}</td>
-                  <td class="py-2.5 px-3.5 whitespace-nowrap font-mono font-bold text-slate-900">
+                <tr class="dir-row-item pms-hover-bg-slate-50-80 pms-transition-colors" data-search="{{ $searchText }}">
+                  <td class="pms-py-2-5 pms-px-3 text-center font-monospace pms-text-slate-400 dir-row-index">{{ $loop->iteration }}</td>
+                  <td class="pms-py-2-5 pms-px-3-5 text-nowrap font-monospace fw-bold pms-text-slate-900">
                     {{ $isHold ? 'HOLD' : ('R' . ($g['room_number'] ?? '-')) }}
                   </td>
-                  <td class="py-2.5 px-3.5">
-                    <div class="font-semibold text-slate-800">{{ $gName }}</div>
+                  <td class="pms-py-2-5 pms-px-3-5">
+                    <div class="fw-semibold pms-text-slate-800">{{ $gName }}</div>
                     @if(!empty($g['additional_guests']) && count($g['additional_guests']) > 0)
-                      <div class="text-[11px] text-slate-400">
+                      <div class="pms-text-11px pms-text-slate-400">
                         + {{ collect($g['additional_guests'])->pluck('name')->filter()->implode(', ') ?: (count($g['additional_guests']) . ' Extra Pax') }}
                       </div>
                     @endif
                   </td>
-                  <td class="py-2.5 px-3.5">
-                    <div class="font-mono text-slate-700">{{ $g['mobile'] ?? '-' }}</div>
+                  <td class="pms-py-2-5 pms-px-3-5">
+                    <div class="font-monospace pms-text-slate-700">{{ $g['mobile'] ?? '-' }}</div>
                     @if(!empty($g['city']))
-                      <div class="text-[11px] text-slate-400">{{ $g['city'] }}</div>
+                      <div class="pms-text-11px pms-text-slate-400">{{ $g['city'] }}</div>
                     @endif
                   </td>
-                  <td class="py-2.5 px-3.5">
-                    <div class="font-mono font-semibold text-slate-700">{{ $g['reserve_id'] ?? '-' }}</div>
-                    <div class="text-[11px] text-slate-400">{{ $g['category'] ?? '-' }}</div>
+                  <td class="pms-py-2-5 pms-px-3-5">
+                    <div class="font-monospace fw-semibold pms-text-slate-700">{{ $g['reserve_id'] ?? '-' }}</div>
+                    <div class="pms-text-11px pms-text-slate-400">{{ $g['category'] ?? '-' }}</div>
                   </td>
-                  <td class="py-2.5 px-3.5 whitespace-nowrap font-mono text-slate-600">
+                  <td class="pms-py-2-5 pms-px-3-5 text-nowrap font-monospace pms-text-slate-600">
                     <div>{{ $g['checkin_date'] ?? '-' }} → {{ $g['checkout_date'] ?? '-' }}</div>
                     @if(!empty($g['nights']))
-                      <div class="text-[11px] text-slate-400">{{ $g['nights'] }} Night(s)</div>
+                      <div class="pms-text-11px pms-text-slate-400">{{ $g['nights'] }} Night(s)</div>
                     @endif
                   </td>
-                  <td class="py-2.5 px-3.5 whitespace-nowrap text-center font-mono text-slate-700">
+                  <td class="pms-py-2-5 pms-px-3-5 text-nowrap text-center font-monospace pms-text-slate-700">
                     {{ $g['pax_count'] ?? 1 }}
                   </td>
-                  <td class="py-2.5 px-3.5 whitespace-nowrap">
-                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+                  <td class="pms-py-2-5 pms-px-3-5 text-nowrap">
+                    <span class="d-inline-flex align-items-center px-2 pms-py-0-5 rounded-1 pms-text-11px fw-semibold pms-bg-slate-100 pms-text-slate-700 border pms-border-slate-200">
                       {{ $g['status'] ?? '-' }}
                     </span>
                   </td>
-                  <td class="py-2.5 px-3.5 whitespace-nowrap text-right font-mono">
+                  <td class="pms-py-2-5 pms-px-3-5 text-nowrap text-end font-monospace">
                     @if(($g['advance'] ?? 0) > 0)
-                      <div class="text-[11px] text-slate-500">Adv: ₹ {{ number_format($g['advance'], 2) }}</div>
+                      <div class="pms-text-11px pms-text-slate-500">Adv: ₹ {{ number_format($g['advance'], 2) }}</div>
                     @endif
-                    <div class="font-semibold {{ ($g['balance'] ?? 0) > 0.01 ? 'text-slate-900' : 'text-slate-500' }}">
+                    <div class="fw-semibold {{ ($g['balance'] ?? 0) > 0.01 ? 'pms-text-slate-900' : 'pms-text-slate-500' }}">
                       {{ ($g['balance'] ?? 0) > 0.01 ? ('Due: ₹ ' . number_format($g['balance'], 2)) : 'Settled' }}
                     </div>
                   </td>
@@ -281,12 +281,12 @@
     </div>
 
     <!-- Search Empty Fallback -->
-    <div id="dir-search-empty" class="hidden bg-white border border-slate-200/80 rounded-2xl py-12 px-4 text-center shadow-xs">
-      <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 mx-auto flex items-center justify-center text-xl mb-2">
+    <div id="dir-search-empty" class="d-none bg-white border pms-border-slate-200-80 rounded-4 py-5 px-3 text-center shadow-sm">
+      <div class="pms-w-12 pms-h-12 rounded-pill pms-bg-slate-100 pms-text-slate-400 mx-auto d-flex align-items-center justify-content-center pms-text-xl mb-2">
         <i class="fa-solid fa-magnifying-glass"></i>
       </div>
-      <h4 class="text-sm font-bold text-slate-700 m-0">No matching records</h4>
-      <p class="text-xs text-slate-400 mt-1 m-0">Try another room number, guest name, or phone number.</p>
+      <h4 class="pms-text-sm fw-bold pms-text-slate-700 m-0">No matching records</h4>
+      <p class="pms-text-xs pms-text-slate-400 mt-1 m-0">Try another room number, guest name, or phone number.</p>
     </div>
 
   </div>
@@ -306,7 +306,7 @@
     rows.forEach(row => {
       const hay = row.getAttribute('data-search') || '';
       const match = !q || hay.includes(q);
-      row.classList.toggle('hidden', !match);
+      row.classList.toggle('d-none', !match);
       if (match) {
         visibleCount++;
         const idxEl = row.querySelector('.dir-row-index');
@@ -319,7 +319,7 @@
 
     const emptyEl = document.getElementById('dir-search-empty');
     if (emptyEl && rows.length > 0) {
-      emptyEl.classList.toggle('hidden', visibleCount > 0);
+      emptyEl.classList.toggle('d-none', visibleCount > 0);
     }
 
     const expBtn = document.getElementById('dir-export-excel-btn');

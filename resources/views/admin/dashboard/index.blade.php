@@ -3,92 +3,92 @@
 @section('title', 'Administrator Master - Hotel Sagar Sonnet PMS')
 
 @section('content')
-<main class="flex-1 p-4 lg:p-6 space-y-6">
+<main class="pms-flex-1 p-3 pms-lg-p-6 pms-space-y-6">
 
   <!-- Page Title Header -->
-  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
-    <div class="flex items-center gap-3">
-      <div class="w-2.5 h-8 bg-indigo-600 rounded-full"></div>
+  <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 bg-white pms-p-5 rounded-4 border pms-border-slate-200-80 shadow-sm">
+    <div class="d-flex align-items-center pms-gap-3">
+      <div class="pms-w-2-5 pms-h-8 pms-bg-indigo-600 rounded-pill"></div>
       <div>
-        <h1 class="text-xl font-black text-slate-800 tracking-tight">Enterprise System Administrator</h1>
-        <p class="text-xs font-semibold text-slate-400 mt-0.5">Configure Core Master Datasets, Front Office Channels, Room Masters & Entity Workflows</p>
+        <h1 class="pms-text-xl fw-bolder pms-text-slate-800 pms-tracking-tight">Enterprise System Administrator</h1>
+        <p class="pms-text-xs fw-semibold pms-text-slate-400 pms-mt-0-5">Configure Core Master Datasets, Front Office Channels, Room Masters & Entity Workflows</p>
       </div>
     </div>
-    <div class="flex items-center gap-2.5">
-      <button type="button" class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-bold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 hover:text-indigo-600 rounded-xl shadow-xs transition-all cursor-pointer" onclick="exportDatabaseJSON()">
-        <i class="fa-solid fa-download text-indigo-500"></i> Export Master JSON
+    <div class="d-flex align-items-center pms-gap-2-5">
+      <button type="button" class="d-inline-flex align-items-center gap-2 pms-px-3-5 py-2 pms-text-xs fw-bold pms-text-slate-700 bg-white border pms-border-slate-300 pms-hover-bg-slate-50 pms-hover-text-indigo-600 rounded-3 shadow-sm pms-transition-all pms-cursor-pointer" onclick="exportDatabaseJSON()">
+        <i class="fa-solid fa-download pms-text-indigo-500"></i> Export Master JSON
       </button>
     </div>
   </div>
 
   <!-- Admin Split Layout: Sidebar + Dynamic Content -->
-  <div class="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-6 items-start">
+  <div class="bs-grid pms-grid-cols-1 pms-lg-grid-cols-280px_1fr gap-4 align-items-start">
 
     <!-- Include Sidebar -->
     @include('admin.includes.sidebar')
 
     <!-- Dynamic Content Pane -->
-    <section class="min-w-0 space-y-6">
+    <section class="pms-min-w-0 pms-space-y-6">
 
       <!-- Active CRUD View Container -->
-      <div id="crud-view-container" class="bg-white border border-slate-200/80 rounded-2xl shadow-xs overflow-hidden">
+      <div id="crud-view-container" class="bg-white border pms-border-slate-200-80 rounded-4 shadow-sm overflow-hidden">
         <!-- Header Card -->
-        <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="pms-p-5 border-bottom pms-border-slate-100 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
           <div>
-            <div class="flex items-center gap-2.5">
-              <h2 class="text-base font-extrabold text-slate-800" id="view-title">Mode of Reserve</h2>
-              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200" id="view-count">4 Records</span>
+            <div class="d-flex align-items-center pms-gap-2-5">
+              <h2 class="pms-text-base fw-bold pms-text-slate-800" id="view-title">Mode of Reserve</h2>
+              <span class="d-inline-flex align-items-center pms-px-2-5 pms-py-0-5 rounded-pill pms-text-xs fw-bold pms-bg-indigo-50 pms-text-indigo-700 border pms-border-indigo-200" id="view-count">4 Records</span>
             </div>
-            <p class="text-xs text-slate-500 mt-1" id="view-desc">
+            <p class="pms-text-xs pms-text-slate-500 mt-1" id="view-desc">
               Manage reservation booking modes (Phone Call, Physical, Website, Online).
             </p>
           </div>
-          <button type="button" class="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm transition-all cursor-pointer" onclick="openCurrentAddModal()">
+          <button type="button" class="d-inline-flex align-items-center gap-2 px-3 py-2 pms-text-xs fw-bold text-white pms-bg-indigo-600 pms-hover-bg-indigo-700 rounded-3 shadow-sm pms-transition-all pms-cursor-pointer" onclick="openCurrentAddModal()">
             <i class="fa-solid fa-plus"></i> <span id="btn-add-label">Add Entry</span>
           </button>
         </div>
 
         <!-- Toolbar -->
-        <div class="p-4 bg-slate-50/50 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="flex-1 max-w-md">
-            <div class="relative">
-              <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-              <input type="text" id="table-search" class="w-full pl-9 pr-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all placeholder:text-slate-400" placeholder="Search active records..." oninput="handleSearch(this.value)">
+        <div class="p-3 pms-bg-slate-50-50 border-bottom pms-border-slate-100 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between pms-gap-3">
+          <div class="pms-flex-1 pms-max-w-md">
+            <div class="position-relative">
+              <i class="fa-solid fa-magnifying-glass position-absolute pms-left-3-5 pms-top-1-2 pms-neg-translate-y-1-2 pms-text-slate-400 pms-text-xs"></i>
+              <input type="text" id="table-search" class="w-100 pms-pl-9 pms-pr-3-5 py-2 pms-text-xs fw-medium pms-text-slate-700 bg-white border pms-border-slate-200 rounded-3 pms-focus-outline-none pms-focus-ring-2 pms-focus-ring-indigo-500-20 pms-focus-border-indigo-500 pms-transition-all pms-placeholder-text-slate-400" placeholder="Search active records..." oninput="handleSearch(this.value)">
             </div>
           </div>
-          <div class="flex items-center gap-2">
-            <button type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 hover:text-indigo-600 rounded-xl shadow-xs transition-all cursor-pointer" onclick="exportCurrentTableCSV()">
-              <i class="fa-solid fa-file-csv text-emerald-600"></i> Export CSV
+          <div class="d-flex align-items-center gap-2">
+            <button type="button" class="d-inline-flex align-items-center pms-gap-1-5 pms-px-3 py-2 pms-text-xs fw-bold pms-text-slate-600 bg-white border pms-border-slate-200 pms-hover-bg-slate-50 pms-hover-text-indigo-600 rounded-3 shadow-sm pms-transition-all pms-cursor-pointer" onclick="exportCurrentTableCSV()">
+              <i class="fa-solid fa-file-csv pms-text-emerald-600"></i> Export CSV
             </button>
-            <button type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 hover:text-indigo-600 rounded-xl shadow-xs transition-all cursor-pointer" onclick="renderCurrentTable()">
-              <i class="fa-solid fa-rotate text-indigo-500"></i> Refresh
+            <button type="button" class="d-inline-flex align-items-center pms-gap-1-5 pms-px-3 py-2 pms-text-xs fw-bold pms-text-slate-600 bg-white border pms-border-slate-200 pms-hover-bg-slate-50 pms-hover-text-indigo-600 rounded-3 shadow-sm pms-transition-all pms-cursor-pointer" onclick="renderCurrentTable()">
+              <i class="fa-solid fa-rotate pms-text-indigo-500"></i> Refresh
             </button>
           </div>
         </div>
 
         <!-- Table Container -->
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse" id="main-crud-table">
+          <table class="w-100 text-start pms-border-collapse" id="main-crud-table">
             <!-- Dynamically rendered -->
           </table>
         </div>
 
         <!-- Pagination & Rows Controls -->
-        <div class="p-4 border-t border-slate-100 bg-slate-50/30 flex flex-col sm:flex-row items-center justify-between gap-4" id="table-pagination-bar">
-          <div class="text-xs font-semibold text-slate-500" id="pagination-info">
+        <div class="p-3 border-top pms-border-slate-100 pms-bg-slate-50-30 d-flex flex-column flex-sm-row align-items-center justify-content-between gap-3" id="table-pagination-bar">
+          <div class="pms-text-xs fw-semibold pms-text-slate-500" id="pagination-info">
             Showing 0 to 0 of 0 records
           </div>
-          <div class="flex items-center gap-4">
-            <div class="flex items-center gap-2 text-xs font-bold text-slate-500">
+          <div class="d-flex align-items-center gap-3">
+            <div class="d-flex align-items-center gap-2 pms-text-xs fw-bold pms-text-slate-500">
               <span>Rows:</span>
-              <select id="rows-per-page" class="px-2.5 py-1 text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 cursor-pointer" onchange="handlePageSizeChange(this.value)">
+              <select id="rows-per-page" class="pms-px-2-5 py-1 pms-text-xs fw-bold pms-text-slate-700 bg-white border pms-border-slate-200 rounded-2 pms-focus-outline-none pms-focus-ring-2 pms-focus-ring-indigo-500-20 pms-focus-border-indigo-500 pms-cursor-pointer" onchange="handlePageSizeChange(this.value)">
                 <option value="10" selected>10</option>
                 <option value="20">20</option>
                 <option value="100">100</option>
                 <option value="all">All</option>
               </select>
             </div>
-            <div class="flex items-center gap-1" id="pagination-nav">
+            <div class="d-flex align-items-center gap-1" id="pagination-nav">
               <!-- Injected via JavaScript -->
             </div>
           </div>
@@ -96,15 +96,15 @@
       </div>
 
       <!-- Pending / Under Review Container -->
-      <div id="pending-view-container" class="hidden bg-white border border-slate-200/80 rounded-2xl shadow-xs text-center py-16 px-6">
-        <div class="w-16 h-16 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center mx-auto mb-4 text-2xl text-emerald-600">
+      <div id="pending-view-container" class="d-none bg-white border pms-border-slate-200-80 rounded-4 shadow-sm text-center pms-py-16 px-4">
+        <div class="pms-w-16 pms-h-16 rounded-pill pms-bg-slate-50 border pms-border-slate-200 d-flex align-items-center justify-content-center mx-auto mb-3 pms-text-2xl pms-text-emerald-600">
           <i id="pending-icon" class="fa-solid fa-utensils"></i>
         </div>
-        <h3 id="pending-title" class="text-lg font-black text-slate-800 mb-2">POS Sales</h3>
-        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200 mb-3">
+        <h3 id="pending-title" class="pms-text-lg fw-bolder pms-text-slate-800 mb-2">POS Sales</h3>
+        <div class="d-inline-flex align-items-center pms-gap-1-5 pms-px-3 py-1 rounded-pill pms-text-11px fw-bold pms-bg-amber-50 pms-text-amber-700 border pms-border-amber-200 pms-mb-3">
           <i class="fa-solid fa-clock"></i> Module Settings Queued for Client Review
         </div>
-        <p class="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
+        <p class="pms-text-xs pms-text-slate-500 pms-max-w-md mx-auto lh-lg">
           This module's configuration parameters and workflow schemas will be integrated after discussion and sign-off with the client.
         </p>
       </div>
@@ -114,24 +114,24 @@
 </main>
 
 <!-- UNIVERSAL CRUD MODAL -->
-<div class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden" id="admin-crud-modal">
-  <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-[580px] overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-    <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
-      <h3 class="text-sm font-extrabold text-slate-800 flex items-center gap-2">
-        <i class="fa-solid fa-pen-to-square text-indigo-600"></i>
+<div class="position-fixed pms-inset-0 pms-z-50 pms-bg-slate-900-60 pms-backdrop-blur-xs d-flex align-items-center justify-content-center p-3 d-none" id="admin-crud-modal">
+  <div class="bg-white rounded-4 shadow-lg border pms-border-slate-200 w-100 pms-max-w-580px overflow-hidden pms-animate-in pms-fade-in pms-zoom-in pms-duration-150">
+    <div class="px-4 py-3 border-bottom pms-border-slate-100 d-flex justify-content-between align-items-center pms-bg-slate-50-50">
+      <h3 class="pms-text-sm fw-bold pms-text-slate-800 d-flex align-items-center gap-2">
+        <i class="fa-solid fa-pen-to-square pms-text-indigo-600"></i>
         <span id="modal-title">Add Record</span>
       </h3>
-      <button type="button" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-all cursor-pointer text-lg leading-none" onclick="closeModal('admin-crud-modal')">&times;</button>
+      <button type="button" class="pms-w-8 pms-h-8 rounded-2 d-flex align-items-center justify-content-center pms-text-slate-400 pms-hover-text-slate-700 pms-hover-bg-slate-100 pms-transition-all pms-cursor-pointer pms-text-lg lh-1" onclick="closeModal('admin-crud-modal')">&times;</button>
     </div>
     <form onsubmit="handleSaveCrud(event)">
       <input type="hidden" id="crud-id">
       <input type="hidden" id="crud-entity">
-      <div class="p-6 bg-slate-50/30 max-h-[70vh] overflow-y-auto space-y-4" id="modal-form-fields">
+      <div class="p-4 pms-bg-slate-50-30 pms-max-h-70vh overflow-y-auto pms-space-y-4" id="modal-form-fields">
         <!-- Dynamically generated fields based on active entity -->
       </div>
-      <div class="px-6 py-4 bg-white border-t border-slate-100 flex justify-end gap-2.5">
-        <button type="button" class="px-4 py-2 text-xs font-bold text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl transition-all cursor-pointer" onclick="closeModal('admin-crud-modal')">Cancel</button>
-        <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm transition-all cursor-pointer">
+      <div class="px-4 py-3 bg-white border-top pms-border-slate-100 d-flex justify-content-end pms-gap-2-5">
+        <button type="button" class="px-3 py-2 pms-text-xs fw-bold pms-text-slate-600 bg-white border pms-border-slate-200 pms-hover-bg-slate-50 rounded-3 pms-transition-all pms-cursor-pointer" onclick="closeModal('admin-crud-modal')">Cancel</button>
+        <button type="submit" class="d-inline-flex align-items-center pms-gap-1-5 px-3 py-2 pms-text-xs fw-bold text-white pms-bg-indigo-600 pms-hover-bg-indigo-700 rounded-3 shadow-sm pms-transition-all pms-cursor-pointer">
           <i class="fa-solid fa-floppy-disk"></i> Save Entry
         </button>
       </div>
@@ -290,15 +290,15 @@
   function toggleNavGroup(headerElem) {
     const subList = headerElem.nextElementSibling;
     if (subList && subList.tagName === 'UL') {
-      const isHidden = subList.classList.contains('hidden');
+      const isHidden = subList.classList.contains('d-none');
       if (isHidden) {
-        subList.classList.remove('hidden');
+        subList.classList.remove('d-none');
       } else {
-        subList.classList.add('hidden');
+        subList.classList.add('d-none');
       }
       const icon = headerElem.querySelector('.fa-chevron-down, .fa-chevron-right');
       if (icon) {
-        icon.className = isHidden ? 'fa-solid fa-chevron-down text-[10px] text-slate-400' : 'fa-solid fa-chevron-right text-[10px] text-slate-400';
+        icon.className = isHidden ? 'fa-solid fa-chevron-down pms-text-10px pms-text-slate-400' : 'fa-solid fa-chevron-right pms-text-10px pms-text-slate-400';
       }
     }
   }
@@ -313,8 +313,8 @@
 
     const pendingCont = document.getElementById('pending-view-container');
     const crudCont = document.getElementById('crud-view-container');
-    if (pendingCont) pendingCont.classList.add('hidden');
-    if (crudCont) crudCont.classList.remove('hidden');
+    if (pendingCont) pendingCont.classList.add('d-none');
+    if (crudCont) crudCont.classList.remove('d-none');
 
     document.getElementById('view-title').textContent = title;
     document.getElementById('view-desc').textContent = entityDescriptions[entityKey] || 'Configure and manage master records.';
@@ -332,8 +332,8 @@
 
     const pendingCont = document.getElementById('pending-view-container');
     const crudCont = document.getElementById('crud-view-container');
-    if (crudCont) crudCont.classList.add('hidden');
-    if (pendingCont) pendingCont.classList.remove('hidden');
+    if (crudCont) crudCont.classList.add('d-none');
+    if (pendingCont) pendingCont.classList.remove('d-none');
 
     const pendingIcon = document.getElementById('pending-icon');
     if (pendingIcon) pendingIcon.className = `fa-solid ${iconClass}`;
@@ -382,52 +382,52 @@
     document.getElementById('view-count').textContent = `${records.length} Record${records.length === 1 ? '' : 's'}`;
 
     if (schema.length === 0 || (records.length === 0 && !searchQuery)) {
-      table.innerHTML = `<tr><td colspan="6" class="text-center py-12 px-4 text-xs font-semibold text-slate-400"><i class="fa-solid fa-inbox text-3xl mb-2.5 block text-slate-300"></i>No records found. Click "+ Add Entry" to create one.</td></tr>`;
+      table.innerHTML = `<tr><td colspan="6" class="text-center py-5 px-3 pms-text-xs fw-semibold pms-text-slate-400"><i class="fa-solid fa-inbox pms-text-3xl pms-mb-2-5 d-block pms-text-slate-300"></i>No records found. Click "+ Add Entry" to create one.</td></tr>`;
       document.getElementById('pagination-info').textContent = 'Showing 0 to 0 of 0 records';
       renderPaginationNav(1);
       return;
     }
 
-    let thead = '<thead><tr class="bg-slate-50/80 border-b border-slate-200/80">';
-    thead += '<th class="w-12 px-4 py-3 text-xs font-bold text-slate-500 uppercase tracking-wider">#</th>';
+    let thead = '<thead><tr class="pms-bg-slate-50-80 border-bottom pms-border-slate-200-80">';
+    thead += '<th class="pms-w-12 px-3 pms-py-3 pms-text-xs fw-bold pms-text-slate-500 text-uppercase pms-tracking-wider">#</th>';
     schema.forEach(col => {
       let thClass = col.key === 'icon' ? 'w-20 ' : '';
-      thead += `<th class="${thClass}px-4 py-3 text-xs font-bold text-slate-500 uppercase tracking-wider">${col.label}</th>`;
+      thead += `<th class="${thClass}px-3 pms-py-3 pms-text-xs fw-bold pms-text-slate-500 text-uppercase pms-tracking-wider">${col.label}</th>`;
     });
-    thead += '<th class="w-28 px-4 py-3 text-xs font-bold text-slate-500 uppercase tracking-wider text-right">Actions</th>';
+    thead += '<th class="pms-w-28 px-3 pms-py-3 pms-text-xs fw-bold pms-text-slate-500 text-uppercase pms-tracking-wider text-end">Actions</th>';
     thead += '</tr></thead>';
 
     let tbody = '<tbody>';
     if (filtered.length === 0) {
-      tbody += `<tr><td colspan="${schema.length + 2}" class="text-center py-8 px-4 text-xs font-semibold text-slate-400">No records match your search query "${searchQuery}".</td></tr>`;
+      tbody += `<tr><td colspan="${schema.length + 2}" class="text-center pms-py-8 px-3 pms-text-xs fw-semibold pms-text-slate-400">No records match your search query "${searchQuery}".</td></tr>`;
     } else {
       pageItems.forEach((row, idx) => {
         const rowNumber = startIdx + idx + 1;
-        tbody += '<tr class="border-b border-slate-100 hover:bg-slate-50/60 transition-colors">';
-        tbody += `<td class="px-4 py-3 font-mono text-[11px] font-bold text-slate-400">${rowNumber}</td>`;
+        tbody += '<tr class="border-bottom pms-border-slate-100 pms-hover-bg-slate-50-60 pms-transition-colors">';
+        tbody += `<td class="px-3 pms-py-3 font-monospace pms-text-11px fw-bold pms-text-slate-400">${rowNumber}</td>`;
         schema.forEach(col => {
           let val = row[col.key] || '-';
           let formattedVal = val;
           if (col.key === 'status') {
             let isAct = (val === 'Active' || val === 'Online' || val === 'Available');
             formattedVal = isAct 
-              ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200"><i class="fa-solid fa-circle-check text-[8px]"></i>${val}</span>`
-              : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">${val}</span>`;
+              ? `<span class="d-inline-flex align-items-center gap-1 pms-px-2-5 pms-py-0-5 rounded-pill pms-text-11px fw-bold pms-bg-emerald-50 pms-text-emerald-700 border pms-border-emerald-200"><i class="fa-solid fa-circle-check pms-text-8px"></i>${val}</span>`
+              : `<span class="d-inline-flex align-items-center gap-1 pms-px-2-5 pms-py-0-5 rounded-pill pms-text-11px fw-bold pms-bg-amber-50 pms-text-amber-700 border pms-border-amber-200">${val}</span>`;
           } else if (col.key === 'priority') {
             let isCrit = (val === 'Immediate' || val === 'High');
             formattedVal = isCrit
-              ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-rose-50 text-rose-700 border border-rose-200">${val}</span>`
-              : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-indigo-50 text-indigo-700 border border-indigo-200">${val}</span>`;
+              ? `<span class="d-inline-flex align-items-center px-2 pms-py-0-5 rounded-pill pms-text-10px fw-bold text-uppercase pms-bg-rose-50 pms-text-rose-700 border pms-border-rose-200">${val}</span>`
+              : `<span class="d-inline-flex align-items-center px-2 pms-py-0-5 rounded-pill pms-text-10px fw-bold text-uppercase pms-bg-indigo-50 pms-text-indigo-700 border pms-border-indigo-200">${val}</span>`;
           } else if (col.key === 'icon') {
-            formattedVal = `<div class="w-8 h-8 rounded-lg bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 text-sm"><i class="fa-solid ${val}"></i></div>`;
+            formattedVal = `<div class="pms-w-8 pms-h-8 rounded-2 pms-bg-indigo-50 border pms-border-indigo-100 d-flex align-items-center justify-content-center pms-text-indigo-600 pms-text-sm"><i class="fa-solid ${val}"></i></div>`;
           }
-          tbody += `<td class="px-4 py-3 text-xs font-medium text-slate-700">${formattedVal}</td>`;
+          tbody += `<td class="px-3 pms-py-3 pms-text-xs fw-medium pms-text-slate-700">${formattedVal}</td>`;
         });
         tbody += `
-          <td class="px-4 py-3 text-right">
-            <div class="inline-flex items-center gap-1 justify-end">
-              <button type="button" class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition-all cursor-pointer" onclick="openEditModal('${row.id}')" title="Edit Record"><i class="fa-solid fa-pen text-xs"></i></button>
-              <button type="button" class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-all cursor-pointer" onclick="deleteCrudItem('${row.id}')" title="Delete Record"><i class="fa-solid fa-trash text-xs"></i></button>
+          <td class="px-3 pms-py-3 text-end">
+            <div class="d-inline-flex align-items-center gap-1 justify-content-end">
+              <button type="button" class="pms-w-7 pms-h-7 rounded-2 d-flex align-items-center justify-content-center pms-text-slate-500 pms-hover-text-indigo-600 pms-hover-bg-indigo-50 pms-transition-all pms-cursor-pointer" onclick="openEditModal('${row.id}')" title="Edit Record"><i class="fa-solid fa-pen pms-text-xs"></i></button>
+              <button type="button" class="pms-w-7 pms-h-7 rounded-2 d-flex align-items-center justify-content-center pms-text-slate-500 pms-hover-text-rose-600 pms-hover-bg-rose-50 pms-transition-all pms-cursor-pointer" onclick="deleteCrudItem('${row.id}')" title="Delete Record"><i class="fa-solid fa-trash pms-text-xs"></i></button>
             </div>
           </td>
         `;
@@ -442,7 +442,7 @@
     if (totalCount === 0) {
       infoEl.textContent = 'Showing 0 to 0 of 0 records';
     } else {
-      infoEl.innerHTML = `Showing <strong class="text-slate-800">${startIdx + 1}</strong> to <strong class="text-slate-800">${endIdx}</strong> of <strong class="text-slate-800">${totalCount}</strong> records${totalCount !== records.length ? ' (filtered from ' + records.length + ' total)' : ''}`;
+      infoEl.innerHTML = `Showing <strong class="pms-text-slate-800">${startIdx + 1}</strong> to <strong class="pms-text-slate-800">${endIdx}</strong> of <strong class="pms-text-slate-800">${totalCount}</strong> records${totalCount !== records.length ? ' (filtered from ' + records.length + ' total)' : ''}`;
     }
 
     renderPaginationNav(totalPages);
@@ -454,15 +454,15 @@
 
     if (totalPages <= 1) {
       nav.innerHTML = `
-        <button class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold transition-all text-slate-400 opacity-40 cursor-not-allowed" disabled><i class="fa-solid fa-chevron-left"></i></button>
-        <button class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-extrabold transition-all bg-indigo-600 text-white shadow-xs">1</button>
-        <button class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold transition-all text-slate-400 opacity-40 cursor-not-allowed" disabled><i class="fa-solid fa-chevron-right"></i></button>
+        <button class="pms-w-8 pms-h-8 rounded-2 d-flex align-items-center justify-content-center pms-text-xs fw-bold pms-transition-all pms-text-slate-400 pms-opacity-40 pms-cursor-not-allowed" disabled><i class="fa-solid fa-chevron-left"></i></button>
+        <button class="pms-w-8 pms-h-8 rounded-2 d-flex align-items-center justify-content-center pms-text-xs fw-bold pms-transition-all pms-bg-indigo-600 text-white shadow-sm">1</button>
+        <button class="pms-w-8 pms-h-8 rounded-2 d-flex align-items-center justify-content-center pms-text-xs fw-bold pms-transition-all pms-text-slate-400 pms-opacity-40 pms-cursor-not-allowed" disabled><i class="fa-solid fa-chevron-right"></i></button>
       `;
       return;
     }
 
     let html = '';
-    html += `<button class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold transition-all text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer" onclick="goToPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''} title="Previous Page"><i class="fa-solid fa-chevron-left"></i></button>`;
+    html += `<button class="pms-w-8 pms-h-8 rounded-2 d-flex align-items-center justify-content-center pms-text-xs fw-bold pms-transition-all pms-text-slate-600 pms-hover-bg-slate-100 pms-disabled-opacity-40 pms-disabled-cursor-not-allowed pms-cursor-pointer" onclick="goToPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''} title="Previous Page"><i class="fa-solid fa-chevron-left"></i></button>`;
 
     const delta = 1;
     const range = [];
@@ -489,17 +489,17 @@
 
     rangeWithDots.forEach(page => {
       if (page === '...') {
-        html += `<span class="w-8 h-8 flex items-center justify-center text-xs font-bold text-slate-400">...</span>`;
+        html += `<span class="pms-w-8 pms-h-8 d-flex align-items-center justify-content-center pms-text-xs fw-bold pms-text-slate-400">...</span>`;
       } else {
         const isActive = page === currentPage;
         const btnClass = isActive 
-          ? 'bg-indigo-600 text-white shadow-xs font-extrabold' 
-          : 'text-slate-600 hover:bg-slate-100 font-bold';
-        html += `<button class="w-8 h-8 rounded-lg flex items-center justify-center text-xs transition-all cursor-pointer ${btnClass}" onclick="goToPage(${page})">${page}</button>`;
+          ? 'pms-bg-indigo-600 text-white shadow-sm fw-bold' 
+          : 'pms-text-slate-600 pms-hover-bg-slate-100 fw-bold';
+        html += `<button class="pms-w-8 pms-h-8 rounded-2 d-flex align-items-center justify-content-center pms-text-xs pms-transition-all pms-cursor-pointer ${btnClass}" onclick="goToPage(${page})">${page}</button>`;
       }
     });
 
-    html += `<button class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold transition-all text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer" onclick="goToPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''} title="Next Page"><i class="fa-solid fa-chevron-right"></i></button>`;
+    html += `<button class="pms-w-8 pms-h-8 rounded-2 d-flex align-items-center justify-content-center pms-text-xs fw-bold pms-transition-all pms-text-slate-600 pms-hover-bg-slate-100 pms-disabled-opacity-40 pms-disabled-cursor-not-allowed pms-cursor-pointer" onclick="goToPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''} title="Next Page"><i class="fa-solid fa-chevron-right"></i></button>`;
 
     nav.innerHTML = html;
   }
@@ -513,15 +513,15 @@
     let formHtml = '';
     schema.forEach(field => {
       formHtml += `<div>`;
-      formHtml += `<label class="block text-xs font-bold text-slate-700 mb-1.5">${field.label}</label>`;
+      formHtml += `<label class="d-block pms-text-xs fw-bold pms-text-slate-700 pms-mb-1-5">${field.label}</label>`;
       if (field.type === 'select') {
-        formHtml += `<select id="f_${field.key}" class="w-full px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">`;
+        formHtml += `<select id="f_${field.key}" class="w-100 pms-px-3 py-2 pms-text-xs fw-medium pms-text-slate-700 bg-white border pms-border-slate-200 rounded-3 pms-focus-outline-none pms-focus-ring-2 pms-focus-ring-indigo-500-20 pms-focus-border-indigo-500">`;
         field.options.forEach(opt => {
           formHtml += `<option value="${opt}">${opt}</option>`;
         });
         formHtml += `</select>`;
       } else {
-        formHtml += `<input type="${field.type || 'text'}" id="f_${field.key}" class="w-full px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 placeholder:text-slate-400" placeholder="${field.placeholder || ''}" required>`;
+        formHtml += `<input type="${field.type || 'text'}" id="f_${field.key}" class="w-100 pms-px-3 py-2 pms-text-xs fw-medium pms-text-slate-700 bg-white border pms-border-slate-200 rounded-3 pms-focus-outline-none pms-focus-ring-2 pms-focus-ring-indigo-500-20 pms-focus-border-indigo-500 pms-placeholder-text-slate-400" placeholder="${field.placeholder || ''}" required>`;
       }
       formHtml += `</div>`;
     });
@@ -545,9 +545,9 @@
     let formHtml = '';
     schema.forEach(field => {
       formHtml += `<div>`;
-      formHtml += `<label class="block text-xs font-bold text-slate-700 mb-1.5">${field.label}</label>`;
+      formHtml += `<label class="d-block pms-text-xs fw-bold pms-text-slate-700 pms-mb-1-5">${field.label}</label>`;
       if (field.type === 'select') {
-        formHtml += `<select id="f_${field.key}" class="w-full px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">`;
+        formHtml += `<select id="f_${field.key}" class="w-100 pms-px-3 py-2 pms-text-xs fw-medium pms-text-slate-700 bg-white border pms-border-slate-200 rounded-3 pms-focus-outline-none pms-focus-ring-2 pms-focus-ring-indigo-500-20 pms-focus-border-indigo-500">`;
         field.options.forEach(opt => {
           const isSel = (String(record[field.key]) === String(opt)) ? 'selected' : '';
           formHtml += `<option value="${opt}" ${isSel}>${opt}</option>`;
@@ -555,7 +555,7 @@
         formHtml += `</select>`;
       } else {
         const val = record[field.key] || '';
-        formHtml += `<input type="${field.type || 'text'}" id="f_${field.key}" class="w-full px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" value="${val}" required>`;
+        formHtml += `<input type="${field.type || 'text'}" id="f_${field.key}" class="w-100 pms-px-3 py-2 pms-text-xs fw-medium pms-text-slate-700 bg-white border pms-border-slate-200 rounded-3 pms-focus-outline-none pms-focus-ring-2 pms-focus-ring-indigo-500-20 pms-focus-border-indigo-500" value="${val}" required>`;
       }
       formHtml += `</div>`;
     });
@@ -650,16 +650,16 @@
   function openModal(id) {
     const m = document.getElementById(id);
     if (m) {
-      m.classList.remove('hidden');
-      m.classList.add('flex');
+      m.classList.remove('d-none');
+      m.classList.add('d-flex');
     }
   }
 
   function closeModal(id) {
     const m = document.getElementById(id);
     if (m) {
-      m.classList.add('hidden');
-      m.classList.remove('flex');
+      m.classList.add('d-none');
+      m.classList.remove('d-flex');
     }
   }
 

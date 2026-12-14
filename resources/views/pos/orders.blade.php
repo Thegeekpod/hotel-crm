@@ -3,51 +3,51 @@
 @section('title', 'KOT History - Hotel Sagar Sonnet PMS')
 
 @section('content')
-<main class="flex-1 w-full p-3 sm:p-4 lg:p-5 flex flex-col gap-4 pms-main-viewport">
-  <div class="w-full flex flex-col gap-4 pms-page-container">
+<main class="pms-flex-1 w-100 pms-p-3 pms-sm-p-4 pms-lg-p-5 d-flex flex-column gap-3 pms-main-viewport">
+  <div class="w-100 d-flex flex-column gap-3 pms-page-container">
 
     <!-- 1. Header Card -->
-    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5">
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-2xl bg-linear-to-br from-cyan-500 to-indigo-600 flex items-center justify-center text-white shadow-xs">
-            <i class="fa-solid fa-clock-rotate-left text-base"></i>
+    <div class="bg-white rounded-4 border pms-border-slate-200-80 shadow-sm pms-p-5">
+      <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
+        <div class="d-flex align-items-center pms-gap-3">
+          <div class="pms-w-10 pms-h-10 rounded-4 pms-bg-linear-to-br pms-from-cyan-500 pms-to-indigo-600 d-flex align-items-center justify-content-center text-white shadow-sm">
+            <i class="fa-solid fa-clock-rotate-left pms-text-base"></i>
           </div>
           <div>
-            <div class="flex items-center gap-2.5">
-              <h1 class="text-base font-extrabold text-slate-900 tracking-tight">KOT History</h1>
-              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-cyan-50 text-cyan-700 border border-cyan-200/80">
+            <div class="d-flex align-items-center pms-gap-2-5">
+              <h1 class="pms-text-base fw-bold pms-text-slate-900 pms-tracking-tight">KOT History</h1>
+              <span class="pms-px-2-5 pms-py-0-5 rounded-pill pms-text-xs fw-bold pms-bg-cyan-50 pms-text-cyan-700 border pms-border-cyan-200-80">
                 Live Kitchen Tickets
               </span>
             </div>
-            <p class="text-xs text-slate-500 font-medium mt-0.5">
+            <p class="pms-text-xs pms-text-slate-500 fw-medium pms-mt-0-5">
               Track real-time kitchen order tickets (KOT), dining destinations, and reprint thermal KOT slips.
             </p>
           </div>
         </div>
 
-        <div class="flex items-center gap-2 flex-wrap">
-          <button type="button" class="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 rounded-xl transition-all shadow-xs cursor-pointer" onclick="exportKotHistoryExcel()">
-            <i class="fa-solid fa-file-excel text-emerald-600"></i> Export Excel
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <button type="button" class="d-inline-flex align-items-center pms-gap-1-5 pms-h-9 pms-px-3-5 pms-text-xs fw-bold pms-text-emerald-700 pms-bg-emerald-50 pms-hover-bg-emerald-100 border pms-border-emerald-200-80 rounded-3 pms-transition-all shadow-sm pms-cursor-pointer" onclick="exportKotHistoryExcel()">
+            <i class="fa-solid fa-file-excel pms-text-emerald-600"></i> Export Excel
           </button>
         </div>
       </div>
     </div>
 
     <!-- 2. Filter & Search Toolbar -->
-    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4">
-      <form method="GET" action="{{ route('pos.orders.index') }}" id="pos-orders-filter-form" class="flex flex-wrap items-center justify-between gap-3">
+    <div class="bg-white rounded-4 border pms-border-slate-200-80 shadow-sm p-3">
+      <form method="GET" action="{{ route('pos.orders.index') }}" id="pos-orders-filter-form" class="d-flex flex-wrap align-items-center justify-content-between pms-gap-3">
         <input type="hidden" name="per_page" id="pos-filter-per-page" value="{{ request('per_page', 10) }}">
         <input type="hidden" name="nature" id="pos-filter-nature" value="{{ $nature ?? request('nature', 'kot') }}">
-        <div class="flex flex-wrap items-center gap-2.5 flex-1 min-w-[280px]">
+        <div class="d-flex flex-wrap align-items-center pms-gap-2-5 pms-flex-1 pms-min-w-280px">
           <!-- Search -->
-          <div class="relative flex-1 min-w-[220px] max-w-md">
-            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-            <input type="text" name="search" class="h-9.5 pl-8 pr-3 text-xs font-medium rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-indigo-500 w-full" placeholder="Search order #, guest, room, table, item..." value="{{ request('search') }}">
+          <div class="position-relative pms-flex-1 pms-min-w-220px pms-max-w-md">
+            <i class="fa-solid fa-magnifying-glass position-absolute pms-left-3 pms-top-1-2 pms-neg-translate-y-1-2 pms-text-slate-400 pms-text-xs"></i>
+            <input type="text" name="search" class="pms-h-9-5 pms-pl-8 pms-pr-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white pms-focus-outline-none pms-focus-border-indigo-500 w-100" placeholder="Search order #, guest, room, table, item..." value="{{ request('search') }}">
           </div>
 
           <!-- Order Type -->
-          <select name="type" class="h-9.5 pl-3.5 pr-8.5 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-slate-700 focus:outline-none focus:border-indigo-500 cursor-pointer">
+          <select name="type" class="pms-h-9-5 pms-pl-3-5 pms-pr-8-5 pms-text-xs fw-semibold rounded-3 border pms-border-slate-200 bg-white pms-text-slate-700 pms-focus-outline-none pms-focus-border-indigo-500 pms-cursor-pointer">
             <option value="all" {{ request('type', 'all') === 'all' ? 'selected' : '' }}>All Order Types</option>
             <option value="Room Dining" {{ request('type') === 'Room Dining' ? 'selected' : '' }}>Room Dining</option>
             <option value="Table Dine-in" {{ request('type') === 'Table Dine-in' ? 'selected' : '' }}>Table Dine-in</option>
@@ -55,7 +55,7 @@
           </select>
 
           <!-- Status -->
-          <select name="status" class="h-9.5 pl-3.5 pr-8.5 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-slate-700 focus:outline-none focus:border-indigo-500 cursor-pointer">
+          <select name="status" class="pms-h-9-5 pms-pl-3-5 pms-pr-8-5 pms-text-xs fw-semibold rounded-3 border pms-border-slate-200 bg-white pms-text-slate-700 pms-focus-outline-none pms-focus-border-indigo-500 pms-cursor-pointer">
             <option value="all" {{ request('status', 'all') === 'all' ? 'selected' : '' }}>All Statuses</option>
             <option value="Received" {{ request('status') === 'Received' ? 'selected' : '' }}>Received</option>
             <option value="In Kitchen" {{ request('status') === 'In Kitchen' ? 'selected' : '' }}>In Kitchen</option>
@@ -64,7 +64,7 @@
           </select>
 
           <!-- Billing Mode -->
-          <select name="billing_type" class="h-9.5 pl-3.5 pr-8.5 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-slate-700 focus:outline-none focus:border-indigo-500 cursor-pointer">
+          <select name="billing_type" class="pms-h-9-5 pms-pl-3-5 pms-pr-8-5 pms-text-xs fw-semibold rounded-3 border pms-border-slate-200 bg-white pms-text-slate-700 pms-focus-outline-none pms-focus-border-indigo-500 pms-cursor-pointer">
             <option value="all" {{ request('billing_type', 'all') === 'all' ? 'selected' : '' }}>All Billing Modes</option>
             <option value="Charged to Room Folio" {{ request('billing_type') === 'Charged to Room Folio' ? 'selected' : '' }}>Charged to Room Folio</option>
             <option value="Cash Paid" {{ request('billing_type') === 'Cash Paid' ? 'selected' : '' }}>Cash Paid</option>
@@ -72,14 +72,14 @@
           </select>
 
           <!-- Date -->
-          <input type="date" name="date" class="h-9.5 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-indigo-500 cursor-pointer" value="{{ request('date') }}" title="Filter by Order Date">
+          <input type="date" name="date" class="pms-h-9-5 pms-px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white pms-focus-outline-none pms-focus-border-indigo-500 pms-cursor-pointer" value="{{ request('date') }}" title="Filter by Order Date">
         </div>
 
-        <div class="flex items-center gap-2">
-          <button type="submit" class="inline-flex items-center gap-1.5 h-9.5 px-4 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition-all shadow-xs cursor-pointer">
+        <div class="d-flex align-items-center gap-2">
+          <button type="submit" class="d-inline-flex align-items-center pms-gap-1-5 pms-h-9-5 px-3 pms-text-xs fw-bold text-white pms-bg-indigo-600 pms-hover-bg-indigo-700 rounded-3 pms-transition-all shadow-sm pms-cursor-pointer">
             <i class="fa-solid fa-filter"></i> Apply Filters
           </button>
-          <a href="{{ route('pos.orders.index') }}" class="inline-flex items-center gap-1.5 h-9.5 px-3.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-xs cursor-pointer">
+          <a href="{{ route('pos.orders.index') }}" class="d-inline-flex align-items-center pms-gap-1-5 pms-h-9-5 pms-px-3-5 pms-text-xs fw-bold pms-text-slate-700 bg-white pms-hover-bg-slate-50 border pms-border-slate-200-80 rounded-3 pms-transition-all shadow-sm pms-cursor-pointer">
             <i class="fa-solid fa-rotate-left"></i> Reset
           </a>
         </div>
@@ -87,39 +87,39 @@
     </div>
 
     <!-- 4. Orders Data Table Card -->
-    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden flex flex-col">
-      <div class="px-5 py-4 border-b border-slate-200/80 flex items-center justify-between flex-wrap gap-3">
+    <div class="bg-white rounded-4 border pms-border-slate-200-80 shadow-sm overflow-hidden d-flex flex-column">
+      <div class="pms-px-5 py-3 border-bottom pms-border-slate-200-80 d-flex align-items-center justify-content-between flex-wrap pms-gap-3">
         @php
           $activeNature = $nature ?? 'kot';
           $isBillTab = in_array($activeNature, ['rmf', 'rf', 'bill'], true);
         @endphp
-        <div class="flex items-center gap-2">
-          <div class="inline-flex p-1 bg-slate-100 rounded-xl gap-1">
+        <div class="d-flex align-items-center gap-2">
+          <div class="d-inline-flex p-1 pms-bg-slate-100 rounded-3 gap-1">
             <button type="button"
                     onclick="switchOrdersNatureTab('kot')"
-                    class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer inline-flex items-center gap-1.5 {{ $activeNature === 'kot' ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-600 hover:text-slate-900' }}">
-              <i class="fa-solid fa-kitchen-set text-amber-600"></i>
+                    class="pms-px-3-5 pms-py-1-5 rounded-2 pms-text-xs fw-bold pms-transition-all pms-cursor-pointer d-inline-flex align-items-center pms-gap-1-5 {{ $activeNature === 'kot' ? 'bg-white pms-text-indigo-700 shadow-sm' : 'pms-text-slate-600 pms-hover-text-slate-900' }}">
+              <i class="fa-solid fa-kitchen-set pms-text-amber-600"></i>
               <span>KOT</span>
-              <span class="px-1.5 py-0.2 rounded-md text-[10px] font-black {{ $activeNature === 'kot' ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-200 text-slate-700' }}">{{ $kotCount ?? $orders->total() }}</span>
+              <span class="pms-px-1-5 pms-py-0-2 rounded-1 pms-text-10px fw-bolder {{ $activeNature === 'kot' ? 'pms-bg-indigo-100 pms-text-indigo-800' : 'pms-bg-slate-200 pms-text-slate-700' }}">{{ $kotCount ?? $orders->total() }}</span>
             </button>
             <button type="button"
                     onclick="switchOrdersNatureTab('rmf')"
-                    class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer inline-flex items-center gap-1.5 {{ $activeNature === 'rmf' ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-600 hover:text-slate-900' }}">
-              <i class="fa-solid fa-door-open text-indigo-600"></i>
+                    class="pms-px-3-5 pms-py-1-5 rounded-2 pms-text-xs fw-bold pms-transition-all pms-cursor-pointer d-inline-flex align-items-center pms-gap-1-5 {{ $activeNature === 'rmf' ? 'bg-white pms-text-indigo-700 shadow-sm' : 'pms-text-slate-600 pms-hover-text-slate-900' }}">
+              <i class="fa-solid fa-door-open pms-text-indigo-600"></i>
               <span>RMF</span>
-              <span class="px-1.5 py-0.2 rounded-md text-[10px] font-black {{ $activeNature === 'rmf' ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-200 text-slate-700' }}">{{ $rmfCount ?? 0 }}</span>
+              <span class="pms-px-1-5 pms-py-0-2 rounded-1 pms-text-10px fw-bolder {{ $activeNature === 'rmf' ? 'pms-bg-indigo-100 pms-text-indigo-800' : 'pms-bg-slate-200 pms-text-slate-700' }}">{{ $rmfCount ?? 0 }}</span>
             </button>
             <button type="button"
                     onclick="switchOrdersNatureTab('rf')"
-                    class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-all cursor-pointer inline-flex items-center gap-1.5 {{ $activeNature === 'rf' ? 'bg-white text-emerald-700 shadow-xs' : 'text-slate-600 hover:text-slate-900' }}">
-              <i class="fa-solid fa-utensils text-emerald-600"></i>
+                    class="pms-px-3-5 pms-py-1-5 rounded-2 pms-text-xs fw-bold pms-transition-all pms-cursor-pointer d-inline-flex align-items-center pms-gap-1-5 {{ $activeNature === 'rf' ? 'bg-white pms-text-emerald-700 shadow-sm' : 'pms-text-slate-600 pms-hover-text-slate-900' }}">
+              <i class="fa-solid fa-utensils pms-text-emerald-600"></i>
               <span>RF</span>
-              <span class="px-1.5 py-0.2 rounded-md text-[10px] font-black {{ $activeNature === 'rf' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700' }}">{{ $rfCount ?? 0 }}</span>
+              <span class="pms-px-1-5 pms-py-0-2 rounded-1 pms-text-10px fw-bolder {{ $activeNature === 'rf' ? 'pms-bg-emerald-100 pms-text-emerald-800' : 'pms-bg-slate-200 pms-text-slate-700' }}">{{ $rfCount ?? 0 }}</span>
             </button>
           </div>
         </div>
         
-        <div class="flex items-center gap-3">
+        <div class="d-flex align-items-center pms-gap-3">
           <div class="pms-per-page-wrap">
             <span>Show</span>
             <select name="per_page" class="pms-per-page-select" id="pos-orders-per-page" onchange="changePosPerPage(this.value)">
@@ -131,20 +131,20 @@
             </select>
             <span>entries</span>
           </div>
-          <span class="text-xs text-slate-400 font-medium">Page {{ $orders->currentPage() }} of {{ $orders->lastPage() ?: 1 }}</span>
+          <span class="pms-text-xs pms-text-slate-400 fw-medium">Page {{ $orders->currentPage() }} of {{ $orders->lastPage() ?: 1 }}</span>
         </div>
       </div>
 
-      <div class="overflow-x-auto p-3">
-        <table class="w-full text-left border-collapse border border-slate-300 text-xs" id="pos-orders-table">
+      <div class="overflow-x-auto pms-p-3">
+        <table class="w-100 text-start pms-border-collapse border pms-border-slate-300 pms-text-xs" id="pos-orders-table">
           <thead>
-            <tr class="bg-slate-100/90 text-slate-600 uppercase tracking-wider text-[11px] font-bold">
-              <th class="px-3.5 py-3 text-center w-12 border border-slate-300">SL</th>
-              <th class="px-4 py-3 border border-slate-300">{{ $isBillTab ? 'Bill # & Time' : 'KOT # & Time' }}</th>
-              <th class="px-4 py-3 border border-slate-300">Destination / Type</th>
-              <th class="px-4 py-3 border border-slate-300">Guest / Customer</th>
-              <th class="px-4 py-3 text-right border border-slate-300">{{ $isBillTab ? 'Total Bill' : 'Items' }}</th>
-              <th class="px-4 py-3 text-center border border-slate-300">Action</th>
+            <tr class="pms-bg-slate-100-90 pms-text-slate-600 text-uppercase pms-tracking-wider pms-text-11px fw-bold">
+              <th class="pms-px-3-5 pms-py-3 text-center pms-w-12 border pms-border-slate-300">SL</th>
+              <th class="px-3 pms-py-3 border pms-border-slate-300">{{ $isBillTab ? 'Bill # & Time' : 'KOT # & Time' }}</th>
+              <th class="px-3 pms-py-3 border pms-border-slate-300">Destination / Type</th>
+              <th class="px-3 pms-py-3 border pms-border-slate-300">Guest / Customer</th>
+              <th class="px-3 pms-py-3 text-end border pms-border-slate-300">{{ $isBillTab ? 'Total Bill' : 'Items' }}</th>
+              <th class="px-3 pms-py-3 text-center border pms-border-slate-300">Action</th>
             </tr>
           </thead>
           <tbody>
@@ -158,96 +158,96 @@
                     }
                 }
               @endphp
-              <tr class="{{ $isCancelledOrder ? 'bg-rose-50/50 hover:bg-rose-50/80' : 'hover:bg-slate-50/70' }} transition-colors">
+              <tr class="{{ $isCancelledOrder ? 'pms-bg-rose-50-50 pms-hover-bg-rose-50-80' : 'pms-hover-bg-slate-50-70' }} pms-transition-colors">
                 <!-- SL -->
-                <td class="px-3.5 py-3 text-center font-mono font-bold text-slate-500 text-xs border border-slate-200">
+                <td class="pms-px-3-5 pms-py-3 text-center font-monospace fw-bold pms-text-slate-500 pms-text-xs border pms-border-slate-200">
                   {{ ($orders->firstItem() ?? 1) + $loop->index }}
                 </td>
 
                 <!-- Order Number & Timestamp -->
-                <td class="px-4 py-3 border border-slate-200">
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="font-mono font-black {{ $isCancelledOrder ? 'text-rose-700 line-through' : 'text-indigo-700' }} text-xs">
+                <td class="px-3 pms-py-3 border pms-border-slate-200">
+                  <div class="d-flex align-items-center pms-gap-1-5 flex-wrap">
+                    <span class="font-monospace fw-bolder {{ $isCancelledOrder ? 'pms-text-rose-700 text-decoration-line-through' : 'pms-text-indigo-700' }} pms-text-xs">
                       {{ $order->order_number }}
                     </span>
                     @if($isCancelledOrder)
-                      <span class="px-1.5 py-0.5 rounded text-[9.5px] font-black bg-rose-100 text-rose-700 border border-rose-300 uppercase inline-flex items-center gap-1">
-                        <i class="fa-solid fa-ban text-[8px]"></i> Cancelled
+                      <span class="pms-px-1-5 pms-py-0-5 rounded-1 pms-text-9-5px fw-bolder pms-bg-rose-100 pms-text-rose-700 border pms-border-rose-300 text-uppercase d-inline-flex align-items-center gap-1">
+                        <i class="fa-solid fa-ban pms-text-8px"></i> Cancelled
                       </span>
                     @endif
                     @if($order->is_kot && $order->parentOrder)
-                      <span class="px-1.5 py-0.5 rounded text-[9.5px] font-black bg-amber-100 text-amber-800 border border-amber-300">
+                      <span class="pms-px-1-5 pms-py-0-5 rounded-1 pms-text-9-5px fw-bolder pms-bg-amber-100 pms-text-amber-800 border pms-border-amber-300">
                         {{ $order->parentOrder->order_number }}
                       </span>
                     @endif
                   </div>
                   @if($cancelReasonBadge)
-                    <div class="text-[10px] font-bold text-rose-700 mt-0.5 truncate max-w-[240px]" title="{{ $cancelReasonBadge }}">
+                    <div class="pms-text-10px fw-bold pms-text-rose-700 pms-mt-0-5 text-truncate pms-max-w-240px" title="{{ $cancelReasonBadge }}">
                       Reason: {{ $cancelReasonBadge }}
                     </div>
                   @endif
                   
-                  <div class="text-[11px] text-slate-400 font-medium mt-0.5 flex items-center gap-1">
-                    <i class="fa-regular fa-clock text-[10px]"></i>
+                  <div class="pms-text-11px pms-text-slate-400 fw-medium pms-mt-0-5 d-flex align-items-center gap-1">
+                    <i class="fa-regular fa-clock pms-text-10px"></i>
                     {{ $order->created_at->format('d M Y, h:i A') }}
                   </div>
                 </td>
 
                 <!-- Type / Destination -->
-                <td class="px-4 py-3 border border-slate-200">
+                <td class="px-3 pms-py-3 border pms-border-slate-200">
                   @if($order->order_type === 'Room Dining')
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80">
-                      <i class="fa-solid fa-door-open text-[10px]"></i> Room {{ $order->room_number }}
+                    <span class="d-inline-flex align-items-center pms-gap-1-5 pms-px-2-5 py-1 rounded-2 pms-text-xs fw-bold pms-bg-indigo-50 pms-text-indigo-700 border pms-border-indigo-200-80">
+                      <i class="fa-solid fa-door-open pms-text-10px"></i> Room {{ $order->room_number }}
                     </span>
                   @elseif($order->order_type === 'Table Dine-in')
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
-                      <i class="fa-solid fa-chair text-[10px]"></i> {{ $order->table_number ?: 'Table Dine-in' }}
+                    <span class="d-inline-flex align-items-center pms-gap-1-5 pms-px-2-5 py-1 rounded-2 pms-text-xs fw-bold pms-bg-emerald-50 pms-text-emerald-700 border pms-border-emerald-200-80">
+                      <i class="fa-solid fa-chair pms-text-10px"></i> {{ $order->table_number ?: 'Table Dine-in' }}
                     </span>
                     @if($order->room_number)
-                      <div class="text-[10px] text-indigo-600 font-bold mt-1 flex items-center gap-1">
-                        <i class="fa-solid fa-door-open text-[9px]"></i> Room {{ $order->room_number }}
+                      <div class="pms-text-10px pms-text-indigo-600 fw-bold mt-1 d-flex align-items-center gap-1">
+                        <i class="fa-solid fa-door-open pms-text-9px"></i> Room {{ $order->room_number }}
                       </div>
                     @endif
                   @else
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200/80">
-                      <i class="fa-solid fa-bag-shopping text-[10px]"></i> Takeaway
+                    <span class="d-inline-flex align-items-center pms-gap-1-5 pms-px-2-5 py-1 rounded-2 pms-text-xs fw-bold pms-bg-amber-50 pms-text-amber-700 border pms-border-amber-200-80">
+                      <i class="fa-solid fa-bag-shopping pms-text-10px"></i> Takeaway
                     </span>
                     @if($order->table_number)
-                      <div class="text-[10px] text-emerald-700 font-bold mt-1 flex items-center gap-1">
-                        <i class="fa-solid fa-chair text-[9px]"></i> {{ $order->table_number }}
+                      <div class="pms-text-10px pms-text-emerald-700 fw-bold mt-1 d-flex align-items-center gap-1">
+                        <i class="fa-solid fa-chair pms-text-9px"></i> {{ $order->table_number }}
                       </div>
                     @endif
                   @endif
                 </td>
 
                 <!-- Customer Details -->
-                <td class="px-4 py-3 border border-slate-200" id="order-customer-cell-{{ $order->id }}">
-                  <strong class="text-slate-800 block">{{ $order->customer_name ?: 'Walk-in Guest' }}</strong>
+                <td class="px-3 pms-py-3 border pms-border-slate-200" id="order-customer-cell-{{ $order->id }}">
+                  <strong class="pms-text-slate-800 d-block">{{ $order->customer_name ?: 'Walk-in Guest' }}</strong>
                   @if(!empty($order->company_name))
-                    <div class="text-[10.5px] text-indigo-700 font-bold mt-0.5 flex items-center gap-1">
-                      <i class="fa-solid fa-building text-[9px]"></i> {{ $order->company_name }}
+                    <div class="pms-text-10-5px pms-text-indigo-700 fw-bold pms-mt-0-5 d-flex align-items-center gap-1">
+                      <i class="fa-solid fa-building pms-text-9px"></i> {{ $order->company_name }}
                     </div>
                   @endif
                   @if($order->customer_phone)
-                    <div class="text-[11px] text-slate-400 font-mono mt-0.5 flex items-center gap-1">
-                      <i class="fa-solid fa-phone text-[9px]"></i> {{ $order->customer_phone }}
+                    <div class="pms-text-11px pms-text-slate-400 font-monospace pms-mt-0-5 d-flex align-items-center gap-1">
+                      <i class="fa-solid fa-phone pms-text-9px"></i> {{ $order->customer_phone }}
                     </div>
                   @endif
                   @if(!empty($order->customer_gstin))
-                    <div class="text-[10px] text-amber-700 font-mono font-bold mt-0.5 flex items-center gap-1">
-                      <i class="fa-solid fa-file-invoice text-[9px]"></i> GSTIN: {{ $order->customer_gstin }}
+                    <div class="pms-text-10px pms-text-amber-700 font-monospace fw-bold pms-mt-0-5 d-flex align-items-center gap-1">
+                      <i class="fa-solid fa-file-invoice pms-text-9px"></i> GSTIN: {{ $order->customer_gstin }}
                     </div>
                   @endif
                 </td>
 
                 <!-- Total Amount -->
-                <td class="px-4 py-3 text-right border border-slate-200">
+                <td class="px-3 pms-py-3 text-end border pms-border-slate-200">
                   @if($order->is_kot)
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold {{ $isCancelledOrder ? 'bg-rose-100 text-rose-800 border border-rose-200 line-through' : 'bg-amber-50 text-amber-800 border border-amber-200' }}">
-                      <i class="fa-solid fa-kitchen-set text-[10px]"></i> KOT ({{ $order->items->sum('quantity') }} items)
+                    <span class="d-inline-flex align-items-center pms-gap-1-5 pms-px-2-5 py-1 rounded-2 pms-text-xs fw-bold {{ $isCancelledOrder ? 'pms-bg-rose-100 pms-text-rose-800 border pms-border-rose-200 text-decoration-line-through' : 'pms-bg-amber-50 pms-text-amber-800 border pms-border-amber-200' }}">
+                      <i class="fa-solid fa-kitchen-set pms-text-10px"></i> KOT ({{ $order->items->sum('quantity') }} items)
                     </span>
                   @else
-                    <div class="font-mono font-black text-slate-900 text-sm">
+                    <div class="font-monospace fw-bolder pms-text-slate-900 pms-text-sm">
                       ₹ {{ number_format($order->total_amount, 2) }}
                     </div>
                     @if(!empty($order->special_instructions) && str_contains($order->special_instructions, 'Food Advance:'))
@@ -256,8 +256,8 @@
                         $faNote = $fam[1] ?? 'Cut from Food Advance';
                       @endphp
                       <div class="mt-1">
-                        <span class="inline-flex items-center gap-1 text-[9.5px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded px-1.5 py-0.5 whitespace-nowrap" title="{{ $order->special_instructions }}">
-                          <i class="fa-solid fa-utensils text-[8px] text-emerald-600"></i> {{ $faNote }}
+                        <span class="d-inline-flex align-items-center gap-1 pms-text-9-5px fw-bold pms-text-emerald-800 pms-bg-emerald-50 border pms-border-emerald-200 rounded-1 pms-px-1-5 pms-py-0-5 text-nowrap" title="{{ $order->special_instructions }}">
+                          <i class="fa-solid fa-utensils pms-text-8px pms-text-emerald-600"></i> {{ $faNote }}
                         </span>
                       </div>
                     @endif
@@ -265,10 +265,10 @@
                 </td>
 
                 <!-- Action Buttons (View, Edit Guest/GST & KOT/Bill) -->
-                <td class="px-4 py-3 text-center border border-slate-200">
-                  <div class="inline-flex items-center justify-center gap-1.5">
-                    <button type="button" class="inline-flex items-center gap-1 h-8 px-2.5 text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-xl transition-all shadow-2xs cursor-pointer" onclick="openOrderDetailsModal({{ $order->id }})" title="View Details">
-                      <i class="fa-solid fa-eye text-[11px]"></i> View
+                <td class="px-3 pms-py-3 text-center border pms-border-slate-200">
+                  <div class="d-inline-flex align-items-center justify-content-center pms-gap-1-5">
+                    <button type="button" class="d-inline-flex align-items-center gap-1 pms-h-8 pms-px-2-5 pms-text-xs fw-bold pms-text-indigo-700 pms-bg-indigo-50 pms-hover-bg-indigo-100 border pms-border-indigo-200 rounded-3 pms-transition-all shadow-sm pms-cursor-pointer" onclick="openOrderDetailsModal({{ $order->id }})" title="View Details">
+                      <i class="fa-solid fa-eye pms-text-11px"></i> View
                     </button>
                     @if(!$isCancelledOrder)
                       <button type="button"
@@ -279,17 +279,17 @@
                               data-company-name="{{ $order->company_name ?? '' }}"
                               data-customer-gstin="{{ $order->customer_gstin ?? '' }}"
                               onclick="openEditOrderGuestModal({{ $order->id }}, this)"
-                              class="inline-flex items-center gap-1 h-8 px-2.5 text-xs font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl transition-all shadow-2xs cursor-pointer"
+                              class="d-inline-flex align-items-center gap-1 pms-h-8 pms-px-2-5 pms-text-xs fw-bold pms-text-amber-700 pms-bg-amber-50 pms-hover-bg-amber-100 border pms-border-amber-200 rounded-3 pms-transition-all shadow-sm pms-cursor-pointer"
                               title="Edit Guest Name &amp; GST Details">
-                        <i class="fa-solid fa-pen-to-square text-[11px]"></i> Edit
+                        <i class="fa-solid fa-pen-to-square pms-text-11px"></i> Edit
                       </button>
                       @if($order->is_kot)
-                        <button type="button" class="inline-flex items-center gap-1 h-8 px-2.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-2xs hover:border-slate-300 cursor-pointer" onclick="reprintOrderKot({{ $order->id }}, 'kitchen')" title="Print Kitchen KOT Copy">
-                          <i class="fa-solid fa-print text-indigo-600"></i> KOT
+                        <button type="button" class="d-inline-flex align-items-center gap-1 pms-h-8 pms-px-2-5 pms-text-xs fw-bold pms-text-slate-700 bg-white pms-hover-bg-slate-50 border pms-border-slate-200-80 rounded-3 pms-transition-all shadow-sm pms-hover-border-slate-300 pms-cursor-pointer" onclick="reprintOrderKot({{ $order->id }}, 'kitchen')" title="Print Kitchen KOT Copy">
+                          <i class="fa-solid fa-print pms-text-indigo-600"></i> KOT
                         </button>
                       @else
-                        <button type="button" class="inline-flex items-center gap-1 h-8 px-2.5 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition-all shadow-2xs cursor-pointer" onclick="reprintOrderKot({{ $order->id }}, 'guest')" title="Print Guest Bill Copy">
-                          <i class="fa-solid fa-print text-emerald-600"></i> Bill
+                        <button type="button" class="d-inline-flex align-items-center gap-1 pms-h-8 pms-px-2-5 pms-text-xs fw-bold pms-text-emerald-700 pms-bg-emerald-50 pms-hover-bg-emerald-100 border pms-border-emerald-200 rounded-3 pms-transition-all shadow-sm pms-cursor-pointer" onclick="reprintOrderKot({{ $order->id }}, 'guest')" title="Print Guest Bill Copy">
+                          <i class="fa-solid fa-print pms-text-emerald-600"></i> Bill
                         </button>
                       @endif
                     @endif
@@ -298,8 +298,8 @@
               </tr>
             @empty
               <tr>
-                <td colspan="6" class="text-center text-slate-400 py-16 text-xs font-medium">
-                  <i class="fa-solid fa-receipt text-3xl mb-2 block text-slate-300"></i>
+                <td colspan="6" class="text-center pms-text-slate-400 pms-py-16 pms-text-xs fw-medium">
+                  <i class="fa-solid fa-receipt pms-text-3xl mb-2 d-block pms-text-slate-300"></i>
                   No POS orders or KOT tickets found matching the selected criteria.
                 </td>
               </tr>
@@ -309,16 +309,16 @@
       </div>
 
       <!-- Pagination Footer -->
-      <div class="px-5 py-3.5 bg-slate-50/70 border-t border-slate-200/80 flex items-center justify-between flex-wrap gap-3">
-        <div class="text-xs text-slate-500 font-medium">
-          Showing <span class="font-bold text-slate-800">{{ $orders->firstItem() ?? ($orders->total() > 0 ? 1 : 0) }}</span> to <span class="font-bold text-slate-800">{{ $orders->lastItem() ?? $orders->total() }}</span> of <span class="font-bold text-slate-800">{{ $orders->total() }}</span> orders
+      <div class="pms-px-5 pms-py-3-5 pms-bg-slate-50-70 border-top pms-border-slate-200-80 d-flex align-items-center justify-content-between flex-wrap pms-gap-3">
+        <div class="pms-text-xs pms-text-slate-500 fw-medium">
+          Showing <span class="fw-bold pms-text-slate-800">{{ $orders->firstItem() ?? ($orders->total() > 0 ? 1 : 0) }}</span> to <span class="fw-bold pms-text-slate-800">{{ $orders->lastItem() ?? $orders->total() }}</span> of <span class="fw-bold pms-text-slate-800">{{ $orders->total() }}</span> orders
         </div>
 
-        <div class="pms-page-nav flex items-center gap-1">
+        <div class="pms-page-nav d-flex align-items-center gap-1">
           @if ($orders->hasPages())
             {{-- Previous Page Link --}}
             @if ($orders->onFirstPage())
-              <span class="pms-page-btn opacity-40 cursor-not-allowed" title="Previous Page"><i class="fa-solid fa-chevron-left"></i></span>
+              <span class="pms-page-btn pms-opacity-40 pms-cursor-not-allowed" title="Previous Page"><i class="fa-solid fa-chevron-left"></i></span>
             @else
               <a href="{{ $orders->previousPageUrl() }}" class="pms-page-btn" title="Previous Page"><i class="fa-solid fa-chevron-left"></i></a>
             @endif
@@ -331,7 +331,7 @@
             @if ($start > 1)
               <a href="{{ $orders->url(1) }}" class="pms-page-btn">1</a>
               @if ($start > 2)
-                <span class="pms-page-btn border-none cursor-default bg-transparent text-slate-400">...</span>
+                <span class="pms-page-btn pms-border-none pms-cursor-default bg-transparent pms-text-slate-400">...</span>
               @endif
             @endif
 
@@ -346,7 +346,7 @@
 
             @if ($end < $orders->lastPage())
               @if ($end < $orders->lastPage() - 1)
-                <span class="pms-page-btn border-none cursor-default bg-transparent text-slate-400">...</span>
+                <span class="pms-page-btn pms-border-none pms-cursor-default bg-transparent pms-text-slate-400">...</span>
               @endif
               <a href="{{ $orders->url($orders->lastPage()) }}" class="pms-page-btn">{{ $orders->lastPage() }}</a>
             @endif
@@ -355,12 +355,12 @@
             @if ($orders->hasMorePages())
               <a href="{{ $orders->nextPageUrl() }}" class="pms-page-btn" title="Next Page"><i class="fa-solid fa-chevron-right"></i></a>
             @else
-              <span class="pms-page-btn opacity-40 cursor-not-allowed" title="Next Page"><i class="fa-solid fa-chevron-right"></i></span>
+              <span class="pms-page-btn pms-opacity-40 pms-cursor-not-allowed" title="Next Page"><i class="fa-solid fa-chevron-right"></i></span>
             @endif
           @else
-            <span class="pms-page-btn opacity-40 cursor-not-allowed"><i class="fa-solid fa-chevron-left"></i></span>
+            <span class="pms-page-btn pms-opacity-40 pms-cursor-not-allowed"><i class="fa-solid fa-chevron-left"></i></span>
             <span class="pms-page-btn active">1</span>
-            <span class="pms-page-btn opacity-40 cursor-not-allowed"><i class="fa-solid fa-chevron-right"></i></span>
+            <span class="pms-page-btn pms-opacity-40 pms-cursor-not-allowed"><i class="fa-solid fa-chevron-right"></i></span>
           @endif
         </div>
       </div>
@@ -370,37 +370,37 @@
 </main>
 
 <!-- Thermal KOT Ticket Modal -->
-<div class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 hidden" id="kot-modal">
-  <div class="bg-white w-full max-w-lg max-h-[92vh] rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
-    <div class="bg-slate-900 text-white px-4 sm:px-5 py-3 flex items-center justify-between shrink-0">
+<div class="position-fixed pms-inset-0 pms-z-50 pms-bg-slate-900-60 pms-backdrop-blur-xs d-flex align-items-center justify-content-center pms-p-3 pms-sm-p-4 d-none" id="kot-modal">
+  <div class="bg-white w-100 pms-max-w-lg pms-max-h-92vh rounded-4 shadow-lg border pms-border-slate-200 overflow-hidden d-flex flex-column">
+    <div class="pms-bg-slate-900 text-white px-3 pms-sm-px-5 pms-py-3 d-flex align-items-center justify-content-between flex-shrink-0">
       <div>
-        <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
-          <i class="fa-solid fa-print text-indigo-400"></i> KOT Ticket &amp; POS Guest Bill
+        <h3 class="pms-text-sm fw-bold text-white d-flex align-items-center gap-2">
+          <i class="fa-solid fa-print pms-text-indigo-400"></i> KOT Ticket &amp; POS Guest Bill
         </h3>
-        <p class="text-[11px] text-slate-400 mt-0.5">Thermal Receipt Preview</p>
+        <p class="pms-text-11px pms-text-slate-400 pms-mt-0-5">Thermal Receipt Preview</p>
       </div>
-      <button type="button" onclick="closeKotModal()" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-base cursor-pointer transition-colors">&times;</button>
+      <button type="button" onclick="closeKotModal()" class="pms-w-7 pms-h-7 rounded-2 pms-bg-white-10 pms-hover-bg-white-20 text-white d-flex align-items-center justify-content-center pms-text-base pms-cursor-pointer pms-transition-colors">&times;</button>
     </div>
 
     <!-- Copy Filter Switcher -->
-    <div id="kot-preview-switcher-bar" class="flex items-center justify-between px-4 sm:px-5 py-2 bg-slate-100 border-b border-slate-200 text-xs shrink-0">
-      <span class="font-bold text-slate-600"><i class="fa-solid fa-copy text-slate-400 mr-1"></i> Preview:</span>
-      <div class="inline-flex p-0.5 bg-white border border-slate-200 rounded-lg shadow-2xs">
-        <button type="button" id="tab-kot-guest" onclick="switchKotPreview('guest')" class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-indigo-600 text-white shadow-xs cursor-pointer transition-all">Guest Copy</button>
-        <button type="button" id="tab-kot-kitchen" onclick="switchKotPreview('kitchen')" class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-indigo-600 text-white shadow-xs cursor-pointer transition-all">Kitchen Copy</button>
+    <div id="kot-preview-switcher-bar" class="d-flex align-items-center justify-content-between px-3 pms-sm-px-5 py-2 pms-bg-slate-100 border-bottom pms-border-slate-200 pms-text-xs flex-shrink-0">
+      <span class="fw-bold pms-text-slate-600"><i class="fa-solid fa-copy pms-text-slate-400 me-1"></i> Preview:</span>
+      <div class="d-inline-flex pms-p-0-5 bg-white border pms-border-slate-200 rounded-2 shadow-sm">
+        <button type="button" id="tab-kot-guest" onclick="switchKotPreview('guest')" class="pms-px-2-5 py-1 rounded-1 pms-text-11px fw-bold pms-bg-indigo-600 text-white shadow-sm pms-cursor-pointer pms-transition-all">Guest Copy</button>
+        <button type="button" id="tab-kot-kitchen" onclick="switchKotPreview('kitchen')" class="pms-px-2-5 py-1 rounded-1 pms-text-11px fw-bold pms-bg-indigo-600 text-white shadow-sm pms-cursor-pointer pms-transition-all">Kitchen Copy</button>
       </div>
     </div>
 
-    <div class="p-3 sm:p-5 bg-slate-50 overflow-y-auto flex-1 min-h-0">
+    <div class="pms-p-3 pms-sm-p-5 pms-bg-slate-50 overflow-y-auto pms-flex-1 pms-min-h-0">
       @include('pos.includes.thermal-ticket-body')
     </div>
     
     <!-- Modal Footer Actions -->
-    <div class="px-4 sm:px-5 py-3 bg-white border-t border-slate-200 flex justify-between items-center flex-wrap gap-2 shrink-0">
-      <button type="button" class="inline-flex items-center h-9 px-4 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all shadow-xs cursor-pointer" onclick="closeKotModal()">Close</button>
+    <div class="px-3 pms-sm-px-5 pms-py-3 bg-white border-top pms-border-slate-200 d-flex justify-content-between align-items-center flex-wrap gap-2 flex-shrink-0">
+      <button type="button" class="d-inline-flex align-items-center pms-h-9 px-3 pms-text-xs fw-bold pms-text-slate-700 bg-white pms-hover-bg-slate-50 border pms-border-slate-200-80 rounded-3 pms-transition-all shadow-sm pms-cursor-pointer" onclick="closeKotModal()">Close</button>
       
-      <div class="flex items-center gap-2 flex-wrap">
-        <button type="button" id="btn-kot-modal-print" class="inline-flex items-center gap-1.5 h-9 px-4 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition-all shadow-xs cursor-pointer" onclick="printThermalTicket('kitchen')">
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <button type="button" id="btn-kot-modal-print" class="d-inline-flex align-items-center pms-gap-1-5 pms-h-9 px-3 pms-text-xs fw-bold text-white pms-bg-indigo-600 pms-hover-bg-indigo-700 rounded-3 pms-transition-all shadow-sm pms-cursor-pointer" onclick="printThermalTicket('kitchen')">
           <i class="fa-solid fa-kitchen-set"></i> Kitchen Copy
         </button>
       </div>
@@ -409,33 +409,33 @@
 </div>
 
 <!-- Order Full Details Modal -->
-<div class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 hidden" id="order-details-modal" onclick="if(event.target===this) closeOrderDetailsModal()">
-  <div class="bg-white rounded-2xl shadow-2xl border border-slate-200/80 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
-    <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between shrink-0">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <span class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center text-sm"><i class="fa-solid fa-receipt"></i></span>
-        <div class="min-w-0">
-          <div class="flex items-center gap-2 flex-wrap">
-            <h3 class="text-sm font-black m-0 truncate" id="odm-title">Order Details</h3>
-            <span id="odm-badge" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-white/20 text-white">-</span>
+<div class="position-fixed pms-inset-0 pms-z-50 pms-bg-slate-900-60 pms-backdrop-blur-xs d-flex align-items-center justify-content-center pms-p-3 pms-sm-p-4 d-none" id="order-details-modal" onclick="if(event.target===this) closeOrderDetailsModal()">
+  <div class="bg-white rounded-4 shadow-lg border pms-border-slate-200-80 w-100 pms-max-w-2xl pms-max-h-90vh d-flex flex-column overflow-hidden">
+    <div class="pms-bg-slate-900 text-white pms-px-5 pms-py-3-5 d-flex align-items-center justify-content-between flex-shrink-0">
+      <div class="d-flex align-items-center pms-gap-2-5 pms-min-w-0">
+        <span class="pms-w-8 pms-h-8 rounded-3 pms-bg-white-15 d-flex align-items-center justify-content-center pms-text-sm"><i class="fa-solid fa-receipt"></i></span>
+        <div class="pms-min-w-0">
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <h3 class="pms-text-sm fw-bolder m-0 text-truncate" id="odm-title">Order Details</h3>
+            <span id="odm-badge" class="px-2 pms-py-0-5 rounded-pill pms-text-10px fw-bolder pms-bg-white-20 text-white">-</span>
           </div>
-          <p class="text-[11px] text-slate-300 m-0 mt-0.5" id="odm-subtitle">-</p>
+          <p class="pms-text-11px pms-text-slate-300 m-0 pms-mt-0-5" id="odm-subtitle">-</p>
         </div>
       </div>
-      <button type="button" onclick="closeOrderDetailsModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-lg cursor-pointer">&times;</button>
+      <button type="button" onclick="closeOrderDetailsModal()" class="pms-w-8 pms-h-8 rounded-pill pms-bg-white-15 pms-hover-bg-white-25 text-white d-flex align-items-center justify-content-center pms-text-lg pms-cursor-pointer">&times;</button>
     </div>
 
-    <div class="p-4 sm:p-5 overflow-y-auto space-y-4 text-xs bg-slate-50/70" id="odm-body">
-      <div class="text-center py-8 text-slate-400 font-semibold">Loading order details...</div>
+    <div class="p-3 pms-sm-p-5 overflow-y-auto pms-space-y-4 pms-text-xs pms-bg-slate-50-70" id="odm-body">
+      <div class="text-center pms-py-8 pms-text-slate-400 fw-semibold">Loading order details...</div>
     </div>
 
-    <div class="px-5 py-3 bg-white border-t border-slate-200 flex items-center justify-between flex-wrap gap-2 shrink-0">
-      <button type="button" onclick="closeOrderDetailsModal()" class="h-9 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs cursor-pointer">Close</button>
-      <div class="flex items-center gap-2">
-        <button type="button" id="odm-btn-edit-guest" class="h-9 px-3.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer">
+    <div class="pms-px-5 pms-py-3 bg-white border-top pms-border-slate-200 d-flex align-items-center justify-content-between flex-wrap gap-2 flex-shrink-0">
+      <button type="button" onclick="closeOrderDetailsModal()" class="pms-h-9 px-3 rounded-3 border pms-border-slate-200 bg-white pms-hover-bg-slate-50 pms-text-slate-700 fw-bold pms-text-xs pms-cursor-pointer">Close</button>
+      <div class="d-flex align-items-center gap-2">
+        <button type="button" id="odm-btn-edit-guest" class="pms-h-9 pms-px-3-5 rounded-3 pms-bg-amber-50 pms-hover-bg-amber-100 pms-text-amber-800 border pms-border-amber-200 fw-bold pms-text-xs d-inline-flex align-items-center pms-gap-1-5 pms-cursor-pointer">
           <i class="fa-solid fa-pen-to-square"></i> Edit Guest / GST
         </button>
-        <button type="button" id="odm-btn-kot" class="h-9 px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer">
+        <button type="button" id="odm-btn-kot" class="pms-h-9 pms-px-3-5 rounded-3 pms-bg-indigo-600 pms-hover-bg-indigo-700 text-white fw-bold pms-text-xs d-inline-flex align-items-center pms-gap-1-5 pms-cursor-pointer">
           <i class="fa-solid fa-print"></i> Print KOT
         </button>
       </div>
@@ -444,50 +444,50 @@
 </div>
 
 <!-- Edit Guest Name & GST Modal -->
-<div class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 hidden" id="edit-order-guest-modal" onclick="if(event.target===this) closeEditOrderGuestModal()">
-  <div class="bg-white rounded-2xl shadow-2xl border border-slate-200/80 w-full max-w-md overflow-hidden flex flex-col">
-    <div class="bg-indigo-900 text-white px-5 py-3.5 flex items-center justify-between">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <span class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center text-sm shrink-0">
+<div class="position-fixed pms-inset-0 pms-z-50 pms-bg-slate-900-60 pms-backdrop-blur-xs d-flex align-items-center justify-content-center pms-p-3 pms-sm-p-4 d-none" id="edit-order-guest-modal" onclick="if(event.target===this) closeEditOrderGuestModal()">
+  <div class="bg-white rounded-4 shadow-lg border pms-border-slate-200-80 w-100 pms-max-w-md overflow-hidden d-flex flex-column">
+    <div class="pms-bg-indigo-900 text-white pms-px-5 pms-py-3-5 d-flex align-items-center justify-content-between">
+      <div class="d-flex align-items-center pms-gap-2-5 pms-min-w-0">
+        <span class="pms-w-8 pms-h-8 rounded-3 pms-bg-white-15 d-flex align-items-center justify-content-center pms-text-sm flex-shrink-0">
           <i class="fa-solid fa-user-pen"></i>
         </span>
-        <div class="min-w-0">
-          <h3 class="text-sm font-black m-0 truncate">Edit Guest &amp; GST Details</h3>
-          <p class="text-[11px] text-indigo-200 m-0 mt-0.5 font-mono" id="eog-order-number-label">-</p>
+        <div class="pms-min-w-0">
+          <h3 class="pms-text-sm fw-bolder m-0 text-truncate">Edit Guest &amp; GST Details</h3>
+          <p class="pms-text-11px pms-text-indigo-200 m-0 pms-mt-0-5 font-monospace" id="eog-order-number-label">-</p>
         </div>
       </div>
-      <button type="button" onclick="closeEditOrderGuestModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-lg cursor-pointer border-0">&times;</button>
+      <button type="button" onclick="closeEditOrderGuestModal()" class="pms-w-8 pms-h-8 rounded-pill pms-bg-white-15 pms-hover-bg-white-25 text-white d-flex align-items-center justify-content-center pms-text-lg pms-cursor-pointer border-0">&times;</button>
     </div>
 
-    <form id="edit-order-guest-form" onsubmit="submitEditOrderGuestForm(event)" class="p-5 space-y-3.5 bg-slate-50/70">
+    <form id="edit-order-guest-form" onsubmit="submitEditOrderGuestForm(event)" class="pms-p-5 pms-space-y-3-5 pms-bg-slate-50-70">
       <input type="hidden" id="eog-order-id" value="">
 
       <div>
-        <label for="eog-customer-name" class="block text-[10.5px] font-black text-slate-600 uppercase tracking-wider mb-1">
-          Guest / Customer Name <span class="text-slate-400 font-semibold normal-case">(Optional)</span>
+        <label for="eog-customer-name" class="d-block pms-text-10-5px fw-bolder pms-text-slate-600 text-uppercase pms-tracking-wider mb-1">
+          Guest / Customer Name <span class="pms-text-slate-400 fw-semibold pms-normal-case">(Optional)</span>
         </label>
-        <input type="text" id="eog-customer-name" maxlength="150" placeholder="Enter Guest / Customer Name" class="w-full h-10 px-3 text-xs font-bold rounded-xl border border-slate-300 bg-white text-slate-900 focus:border-indigo-500 outline-none">
+        <input type="text" id="eog-customer-name" maxlength="150" placeholder="Enter Guest / Customer Name" class="w-100 pms-h-10 pms-px-3 pms-text-xs fw-bold rounded-3 border pms-border-slate-300 bg-white pms-text-slate-900 pms-focus-border-indigo-500 pms-outline-none">
       </div>
 
       <div>
-        <label for="eog-company-name" class="block text-[10.5px] font-black text-slate-600 uppercase tracking-wider mb-1">
-          Company / Business Name <span class="text-slate-400 font-semibold normal-case">(Optional)</span>
+        <label for="eog-company-name" class="d-block pms-text-10-5px fw-bolder pms-text-slate-600 text-uppercase pms-tracking-wider mb-1">
+          Company / Business Name <span class="pms-text-slate-400 fw-semibold pms-normal-case">(Optional)</span>
         </label>
-        <input type="text" id="eog-company-name" maxlength="150" placeholder="e.g. ABC Enterprises Pvt Ltd" class="w-full h-10 px-3 text-xs font-semibold rounded-xl border border-slate-300 bg-white text-slate-900 focus:border-indigo-500 outline-none">
+        <input type="text" id="eog-company-name" maxlength="150" placeholder="e.g. ABC Enterprises Pvt Ltd" class="w-100 pms-h-10 pms-px-3 pms-text-xs fw-semibold rounded-3 border pms-border-slate-300 bg-white pms-text-slate-900 pms-focus-border-indigo-500 pms-outline-none">
       </div>
 
       <div>
-        <label for="eog-customer-gstin" class="block text-[10.5px] font-black text-slate-600 uppercase tracking-wider mb-1">
-          Customer GSTIN <span class="text-slate-400 font-semibold normal-case">(Optional)</span>
+        <label for="eog-customer-gstin" class="d-block pms-text-10-5px fw-bolder pms-text-slate-600 text-uppercase pms-tracking-wider mb-1">
+          Customer GSTIN <span class="pms-text-slate-400 fw-semibold pms-normal-case">(Optional)</span>
         </label>
-        <input type="text" id="eog-customer-gstin" maxlength="30" oninput="this.value = this.value.toUpperCase()" placeholder="e.g. 19ABCDE1234F1Z5" class="w-full h-10 px-3 text-xs font-mono font-bold uppercase rounded-xl border border-slate-300 bg-white text-slate-900 focus:border-indigo-500 outline-none">
+        <input type="text" id="eog-customer-gstin" maxlength="30" oninput="this.value = this.value.toUpperCase()" placeholder="e.g. 19ABCDE1234F1Z5" class="w-100 pms-h-10 pms-px-3 pms-text-xs font-monospace fw-bold text-uppercase rounded-3 border pms-border-slate-300 bg-white pms-text-slate-900 pms-focus-border-indigo-500 pms-outline-none">
       </div>
 
-      <div class="pt-2 border-t border-slate-200 flex items-center justify-end gap-2">
-        <button type="button" onclick="closeEditOrderGuestModal()" class="h-9 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-bold text-xs cursor-pointer">
+      <div class="pt-2 border-top pms-border-slate-200 d-flex align-items-center justify-content-end gap-2">
+        <button type="button" onclick="closeEditOrderGuestModal()" class="pms-h-9 px-3 rounded-3 border pms-border-slate-300 bg-white pms-hover-bg-slate-100 pms-text-slate-700 fw-bold pms-text-xs pms-cursor-pointer">
           Cancel
         </button>
-        <button type="submit" id="eog-submit-btn" class="h-9 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer shadow-xs">
+        <button type="submit" id="eog-submit-btn" class="pms-h-9 px-3 rounded-3 pms-bg-indigo-600 pms-hover-bg-indigo-700 text-white fw-bold pms-text-xs d-inline-flex align-items-center pms-gap-1-5 pms-cursor-pointer shadow-sm">
           <i class="fa-solid fa-check"></i> Save Details
         </button>
       </div>
@@ -555,7 +555,7 @@
 
   // 2. Order Details Modal (View Button)
   function closeOrderDetailsModal() {
-    document.getElementById('order-details-modal')?.classList.add('hidden');
+    document.getElementById('order-details-modal')?.classList.add('d-none');
   }
 
   async function openOrderDetailsModal(orderId) {
@@ -566,14 +566,14 @@
     document.getElementById('odm-title').textContent = 'Loading...';
     document.getElementById('odm-badge').textContent = '-';
     document.getElementById('odm-subtitle').textContent = '';
-    body.innerHTML = '<div class="text-center py-8 text-slate-400 font-semibold"><i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Loading order details...</div>';
-    modal.classList.remove('hidden');
+    body.innerHTML = '<div class="text-center pms-py-8 pms-text-slate-400 fw-semibold"><i class="fa-solid fa-spinner fa-spin pms-mr-1-5"></i> Loading order details...</div>';
+    modal.classList.remove('d-none');
 
     try {
       const res = await fetch(`{{ url('pos/orders') }}/${orderId}`, { headers: { 'Accept': 'application/json' } });
       const data = await res.json();
       if (!data.success || !data.order) {
-        body.innerHTML = '<div class="text-center py-8 text-rose-600 font-bold">Failed to load order details.</div>';
+        body.innerHTML = '<div class="text-center pms-py-8 pms-text-rose-600 fw-bold">Failed to load order details.</div>';
         return;
       }
 
@@ -601,8 +601,8 @@
       const badgeEl = document.getElementById('odm-badge');
       badgeEl.textContent = isCancelled ? (isKot ? 'Cancelled KOT' : 'Cancelled') : (isKot ? `KOT #${o.kot_sequence || 1}` : 'Final Bill');
       badgeEl.className = isCancelled
-        ? 'px-2 py-0.5 rounded text-[10px] font-black bg-rose-500 text-white uppercase'
-        : 'px-2 py-0.5 rounded text-[10px] font-black bg-indigo-500 text-white uppercase';
+        ? 'px-2 pms-py-0-5 rounded-1 pms-text-10px fw-bolder pms-bg-rose-500 text-white text-uppercase'
+        : 'px-2 pms-py-0-5 rounded-1 pms-text-10px fw-bolder pms-bg-indigo-500 text-white text-uppercase';
       document.getElementById('odm-subtitle').textContent = `${dest} • ${createdAt}`;
 
       const odmEditBtn = document.getElementById('odm-btn-edit-guest');
@@ -636,88 +636,88 @@
         const rate = Number(it.unit_price || 0);
         const line = Number(it.line_total || (q * rate));
         itemsRows += `
-          <tr class="border-b border-slate-100">
-            <td class="py-2 px-3">
-              <div class="font-bold text-slate-800">${escapeHtml(it.item_name)}</div>
-              ${it.instructions ? `<div class="text-[10px] text-slate-500 italic">${escapeHtml(it.instructions)}</div>` : ''}
+          <tr class="border-bottom pms-border-slate-100">
+            <td class="py-2 pms-px-3">
+              <div class="fw-bold pms-text-slate-800">${escapeHtml(it.item_name)}</div>
+              ${it.instructions ? `<div class="pms-text-10px pms-text-slate-500 fst-italic">${escapeHtml(it.instructions)}</div>` : ''}
             </td>
-            <td class="py-2 px-3 text-center font-mono font-bold text-indigo-700">${q}</td>
-            <td class="py-2 px-3 text-right font-mono text-slate-600">${isKot ? '-' : '₹ ' + fmt(rate)}</td>
-            <td class="py-2 px-3 text-right font-mono font-bold text-slate-900">${isKot ? '-' : '₹ ' + fmt(line)}</td>
+            <td class="py-2 pms-px-3 text-center font-monospace fw-bold pms-text-indigo-700">${q}</td>
+            <td class="py-2 pms-px-3 text-end font-monospace pms-text-slate-600">${isKot ? '-' : '₹ ' + fmt(rate)}</td>
+            <td class="py-2 pms-px-3 text-end font-monospace fw-bold pms-text-slate-900">${isKot ? '-' : '₹ ' + fmt(line)}</td>
           </tr>`;
       });
 
       body.innerHTML = `
         ${isCancelled ? `
-        <div class="bg-rose-50 border border-rose-300 rounded-xl p-3 flex items-start gap-2.5 text-rose-900">
-          <i class="fa-solid fa-ban text-rose-600 mt-0.5 text-sm"></i>
+        <div class="pms-bg-rose-50 border pms-border-rose-300 rounded-3 pms-p-3 d-flex align-items-start pms-gap-2-5 pms-text-rose-900">
+          <i class="fa-solid fa-ban pms-text-rose-600 pms-mt-0-5 pms-text-sm"></i>
           <div>
-            <div class="text-xs font-black uppercase tracking-wide text-rose-800">${isKot ? 'KOT Cancelled / Deleted' : 'Order Cancelled'}</div>
-            <div class="text-xs font-semibold text-rose-700 mt-0.5">
+            <div class="pms-text-xs fw-bolder text-uppercase pms-tracking-wide pms-text-rose-800">${isKot ? 'KOT Cancelled / Deleted' : 'Order Cancelled'}</div>
+            <div class="pms-text-xs fw-semibold pms-text-rose-700 pms-mt-0-5">
               Cancel Reason: ${escapeHtml(cancelReasonText || 'No remarks recorded')}
             </div>
           </div>
         </div>` : ''}
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="bg-white border border-slate-200/80 rounded-xl p-3 space-y-1.5">
-            <div class="text-[10px] font-black uppercase text-slate-400">Guest &amp; Destination</div>
-            <div><span class="text-slate-500">Guest:</span> <strong class="text-slate-900">${escapeHtml(o.customer_name || 'Walk-in Guest')}</strong></div>
-            ${o.company_name ? `<div><span class="text-slate-500">Company:</span> <strong class="text-indigo-700">${escapeHtml(o.company_name)}</strong></div>` : ''}
-            ${o.customer_phone ? `<div><span class="text-slate-500">Phone:</span> <span class="font-mono font-semibold">${escapeHtml(o.customer_phone)}</span></div>` : ''}
-            ${o.customer_gstin ? `<div><span class="text-slate-500">GSTIN:</span> <span class="font-mono font-bold text-amber-700">${escapeHtml(o.customer_gstin)}</span></div>` : ''}
-            <div><span class="text-slate-500">Destination:</span> <strong class="text-indigo-700">${escapeHtml(dest)}</strong></div>
+        <div class="bs-grid pms-grid-cols-1 pms-sm-grid-cols-2 pms-gap-3">
+          <div class="bg-white border pms-border-slate-200-80 rounded-3 pms-p-3 pms-space-y-1-5">
+            <div class="pms-text-10px fw-bolder text-uppercase pms-text-slate-400">Guest &amp; Destination</div>
+            <div><span class="pms-text-slate-500">Guest:</span> <strong class="pms-text-slate-900">${escapeHtml(o.customer_name || 'Walk-in Guest')}</strong></div>
+            ${o.company_name ? `<div><span class="pms-text-slate-500">Company:</span> <strong class="pms-text-indigo-700">${escapeHtml(o.company_name)}</strong></div>` : ''}
+            ${o.customer_phone ? `<div><span class="pms-text-slate-500">Phone:</span> <span class="font-monospace fw-semibold">${escapeHtml(o.customer_phone)}</span></div>` : ''}
+            ${o.customer_gstin ? `<div><span class="pms-text-slate-500">GSTIN:</span> <span class="font-monospace fw-bold pms-text-amber-700">${escapeHtml(o.customer_gstin)}</span></div>` : ''}
+            <div><span class="pms-text-slate-500">Destination:</span> <strong class="pms-text-indigo-700">${escapeHtml(dest)}</strong></div>
           </div>
 
-          <div class="bg-white border border-slate-200/80 rounded-xl p-3 space-y-1.5">
-            <div class="text-[10px] font-black uppercase text-slate-400">Billing &amp; Status</div>
-            <div><span class="text-slate-500">Billing Mode:</span> <strong class="text-slate-900">${escapeHtml(isCancelled ? 'Cancelled' : billingText)}</strong></div>
-            <div><span class="text-slate-500">Payment Status:</span> <span class="font-bold ${isCancelled ? 'text-rose-700' : 'text-emerald-700'}">${escapeHtml(o.payment_status || '-')}</span></div>
-            ${o.room_number ? `<div><span class="text-slate-500">Room Folio:</span> <span class="font-bold text-indigo-700">Room ${escapeHtml(o.room_number)}</span></div>` : ''}
-            ${o.parent_order ? `<div><span class="text-slate-500">Settled In:</span> <span class="font-mono font-bold text-indigo-700">${escapeHtml(o.parent_order.order_number)}</span></div>` : ''}
+          <div class="bg-white border pms-border-slate-200-80 rounded-3 pms-p-3 pms-space-y-1-5">
+            <div class="pms-text-10px fw-bolder text-uppercase pms-text-slate-400">Billing &amp; Status</div>
+            <div><span class="pms-text-slate-500">Billing Mode:</span> <strong class="pms-text-slate-900">${escapeHtml(isCancelled ? 'Cancelled' : billingText)}</strong></div>
+            <div><span class="pms-text-slate-500">Payment Status:</span> <span class="fw-bold ${isCancelled ? 'pms-text-rose-700' : 'pms-text-emerald-700'}">${escapeHtml(o.payment_status || '-')}</span></div>
+            ${o.room_number ? `<div><span class="pms-text-slate-500">Room Folio:</span> <span class="fw-bold pms-text-indigo-700">Room ${escapeHtml(o.room_number)}</span></div>` : ''}
+            ${o.parent_order ? `<div><span class="pms-text-slate-500">Settled In:</span> <span class="font-monospace fw-bold pms-text-indigo-700">${escapeHtml(o.parent_order.order_number)}</span></div>` : ''}
           </div>
         </div>
 
-        <div class="bg-white border border-slate-200/80 rounded-xl overflow-hidden">
-          <div class="px-3 py-2 bg-slate-50 border-b border-slate-200 text-[10px] font-black uppercase text-slate-500">Items Ordered</div>
-          <table class="w-full border-collapse text-xs">
+        <div class="bg-white border pms-border-slate-200-80 rounded-3 overflow-hidden">
+          <div class="pms-px-3 py-2 pms-bg-slate-50 border-bottom pms-border-slate-200 pms-text-10px fw-bolder text-uppercase pms-text-slate-500">Items Ordered</div>
+          <table class="w-100 pms-border-collapse pms-text-xs">
             <thead>
-              <tr class="border-b border-slate-200 text-[10px] uppercase text-slate-400">
-                <th class="py-2 px-3 text-left">Item</th>
-                <th class="py-2 px-3 text-center">Qty</th>
-                <th class="py-2 px-3 text-right">Rate</th>
-                <th class="py-2 px-3 text-right">Amount</th>
+              <tr class="border-bottom pms-border-slate-200 pms-text-10px text-uppercase pms-text-slate-400">
+                <th class="py-2 pms-px-3 text-start">Item</th>
+                <th class="py-2 pms-px-3 text-center">Qty</th>
+                <th class="py-2 pms-px-3 text-end">Rate</th>
+                <th class="py-2 pms-px-3 text-end">Amount</th>
               </tr>
             </thead>
-            <tbody>${itemsRows || '<tr><td colspan="4" class="py-4 text-center text-slate-400">No items</td></tr>'}</tbody>
+            <tbody>${itemsRows || '<tr><td colspan="4" class="py-3 text-center pms-text-slate-400">No items</td></tr>'}</tbody>
           </table>
         </div>
 
         ${!isKot ? `
-        <div class="bg-white border border-slate-200/80 rounded-xl p-3 space-y-1">
-          <div class="flex justify-between"><span class="text-slate-500">Subtotal</span><span class="font-mono font-semibold">₹ ${fmt(o.subtotal)}</span></div>
-          ${Number(o.discount_amount || 0) > 0 ? `<div class="flex justify-between text-rose-700 font-bold"><span>Discount</span><span class="font-mono">- ₹ ${fmt(o.discount_amount)}</span></div>` : ''}
+        <div class="bg-white border pms-border-slate-200-80 rounded-3 pms-p-3 pms-space-y-1">
+          <div class="d-flex justify-content-between"><span class="pms-text-slate-500">Subtotal</span><span class="font-monospace fw-semibold">₹ ${fmt(o.subtotal)}</span></div>
+          ${Number(o.discount_amount || 0) > 0 ? `<div class="d-flex justify-content-between pms-text-rose-700 fw-bold"><span>Discount</span><span class="font-monospace">- ₹ ${fmt(o.discount_amount)}</span></div>` : ''}
           ${Number(o.tax_amount || 0) > 0 ? `
-            <div class="flex justify-between text-slate-600"><span>CGST (${hRate}%)</span><span class="font-mono">₹ ${fmt(cgstAmt)}</span></div>
-            <div class="flex justify-between text-slate-600"><span>SGST (${hRate}%)</span><span class="font-mono">₹ ${fmt(sgstAmt)}</span></div>
+            <div class="d-flex justify-content-between pms-text-slate-600"><span>CGST (${hRate}%)</span><span class="font-monospace">₹ ${fmt(cgstAmt)}</span></div>
+            <div class="d-flex justify-content-between pms-text-slate-600"><span>SGST (${hRate}%)</span><span class="font-monospace">₹ ${fmt(sgstAmt)}</span></div>
           ` : ''}
-          <div class="flex justify-between pt-2 mt-1 border-t border-dashed border-slate-200 text-sm font-black text-slate-900">
+          <div class="d-flex justify-content-between pt-2 mt-1 border-top pms-border-dashed pms-border-slate-200 pms-text-sm fw-bolder pms-text-slate-900">
             <span>Total Bill</span>
-            <span class="font-mono">₹ ${fmt(o.total_amount)}</span>
+            <span class="font-monospace">₹ ${fmt(o.total_amount)}</span>
           </div>
         </div>` : `
-        <div class="${isCancelled ? 'bg-rose-50 border-rose-200 text-rose-800' : 'bg-amber-50 border-amber-200 text-amber-800'} border rounded-xl p-3 font-bold text-center">
+        <div class="${isCancelled ? 'pms-bg-rose-50 pms-border-rose-200 pms-text-rose-800' : 'pms-bg-amber-50 pms-border-amber-200 pms-text-amber-800'} border rounded-3 pms-p-3 fw-bold text-center">
           ${isCancelled ? 'Cancelled KOT &bull; Removed from Table / Room session and excluded from billing.' : 'Running / Linked KOT &bull; Item rates and GST are calculated on the Final Bill.'}
         </div>`}
 
         ${o.special_instructions ? `
-        <div class="bg-white border border-slate-200/80 rounded-xl p-3">
-          <div class="text-[10px] font-black uppercase text-slate-400 mb-1">Instructions / Remarks</div>
-          <div class="text-slate-700 font-medium">${escapeHtml(o.special_instructions)}</div>
+        <div class="bg-white border pms-border-slate-200-80 rounded-3 pms-p-3">
+          <div class="pms-text-10px fw-bolder text-uppercase pms-text-slate-400 mb-1">Instructions / Remarks</div>
+          <div class="pms-text-slate-700 fw-medium">${escapeHtml(o.special_instructions)}</div>
         </div>` : ''}
       `;
     } catch (e) {
-      body.innerHTML = '<div class="text-center py-8 text-rose-600 font-bold">Network error while loading order details.</div>';
+      body.innerHTML = '<div class="text-center pms-py-8 pms-text-rose-600 fw-bold">Network error while loading order details.</div>';
     }
   }
 
@@ -792,10 +792,10 @@
         guestItemsHtml += `
           <tr>
             <td class="py-1">
-              <div class="font-bold text-slate-900">${escapeHtml(it.item_name)}</div>
-              ${it.instructions ? `<div class="text-[9.5px] italic text-slate-500">${escapeHtml(it.instructions)}</div>` : ''}
+              <div class="fw-bold pms-text-slate-900">${escapeHtml(it.item_name)}</div>
+              ${it.instructions ? `<div class="pms-text-9-5px fst-italic pms-text-slate-500">${escapeHtml(it.instructions)}</div>` : ''}
             </td>
-            <td class="text-center font-bold font-mono py-1">${q}</td>
+            <td class="text-center fw-bold font-monospace py-1">${q}</td>
           </tr>
         `;
       }
@@ -803,10 +803,10 @@
       kitchenItemsHtml += `
         <tr>
           <td class="py-1">
-            <div class="font-bold text-slate-900">${escapeHtml(it.item_name)}</div>
-            ${it.instructions ? `<div class="text-[10px] font-bold text-rose-700 bg-rose-50 px-1 rounded inline-block mt-0.5">Note: ${escapeHtml(it.instructions)}</div>` : ''}
+            <div class="fw-bold pms-text-slate-900">${escapeHtml(it.item_name)}</div>
+            ${it.instructions ? `<div class="pms-text-10px fw-bold pms-text-rose-700 pms-bg-rose-50 px-1 rounded-1 d-inline-block pms-mt-0-5">Note: ${escapeHtml(it.instructions)}</div>` : ''}
           </td>
-          <td class="text-center font-black text-xs font-mono py-1 text-slate-900">${q}</td>
+          <td class="text-center fw-bolder pms-text-xs font-monospace py-1 pms-text-slate-900">${q}</td>
         </tr>
       `;
     });
@@ -860,23 +860,23 @@
         const lineAmt = Number(it.line_total ?? (rate * q));
         return `
           <tr>
-            <td class="py-0.5 font-semibold text-slate-900">
+            <td class="pms-py-0-5 fw-semibold pms-text-slate-900">
               ${escapeHtml(it.item_name)}
-              ${it.instructions ? `<div class="text-[9px] italic text-slate-500">${escapeHtml(it.instructions)}</div>` : ''}
+              ${it.instructions ? `<div class="pms-text-9px fst-italic pms-text-slate-500">${escapeHtml(it.instructions)}</div>` : ''}
             </td>
-            <td class="py-0.5 text-center font-mono">${q}</td>
-            <td class="py-0.5 text-right font-mono">${rate.toFixed(0)}</td>
-            <td class="py-0.5 text-right font-mono font-bold">${lineAmt.toFixed(0)}</td>
+            <td class="pms-py-0-5 text-center font-monospace">${q}</td>
+            <td class="pms-py-0-5 text-end font-monospace">${rate.toFixed(0)}</td>
+            <td class="pms-py-0-5 text-end font-monospace fw-bold">${lineAmt.toFixed(0)}</td>
           </tr>
         `;
       }).join('');
-      foodItemsSec.classList.remove('hidden');
+      foodItemsSec.classList.remove('d-none');
       foodItemsSec.style.display = 'block';
     } else {
       if (primaryTableWrap) primaryTableWrap.style.display = 'block';
       if (foodItemsTbody) foodItemsTbody.innerHTML = '';
       if (foodItemsSec) {
-        foodItemsSec.classList.add('hidden');
+        foodItemsSec.classList.add('d-none');
         foodItemsSec.style.display = 'none';
       }
     }
@@ -948,13 +948,13 @@
       const rowKotDisc = document.getElementById('row-kot-guest-discount');
       if (rowKotDisc) {
         if (discAmt > 0) {
-          rowKotDisc.classList.remove('hidden');
+          rowKotDisc.classList.remove('d-none');
           rowKotDisc.style.display = 'flex';
           const dLabel = order.discount_type === 'amount' ? `₹${discAmt.toLocaleString('en-IN')}` : `${Number(order.discount_percentage || 0)}%`;
           if (document.getElementById('kot-guest-discount-rate')) document.getElementById('kot-guest-discount-rate').textContent = dLabel;
           if (document.getElementById('kot-guest-discount-amount')) document.getElementById('kot-guest-discount-amount').textContent = discAmt.toLocaleString('en-IN');
         } else {
-          rowKotDisc.classList.add('hidden');
+          rowKotDisc.classList.add('d-none');
           rowKotDisc.style.display = 'none';
         }
       }
@@ -963,7 +963,7 @@
       const rowKotUnivDisc = document.getElementById('row-kot-guest-universal-discount');
       if (rowKotUnivDisc) {
         if (univDiscAmt > 0) {
-          rowKotUnivDisc.classList.remove('hidden');
+          rowKotUnivDisc.classList.remove('d-none');
           rowKotUnivDisc.style.display = 'flex';
           const uLabel = (order.universal_discount_type === 'percentage' && Number(order.universal_discount_value || 0) > 0)
             ? `${Number(order.universal_discount_value)}%`
@@ -971,7 +971,7 @@
           if (document.getElementById('kot-guest-universal-discount-rate')) document.getElementById('kot-guest-universal-discount-rate').textContent = uLabel;
           if (document.getElementById('kot-guest-universal-discount-amount')) document.getElementById('kot-guest-universal-discount-amount').textContent = univDiscAmt.toLocaleString('en-IN');
         } else {
-          rowKotUnivDisc.classList.add('hidden');
+          rowKotUnivDisc.classList.add('d-none');
           rowKotUnivDisc.style.display = 'none';
         }
       }
@@ -1018,7 +1018,7 @@
 
     const m = document.getElementById('kot-modal');
     if (m) {
-      m.classList.remove('hidden');
+      m.classList.remove('d-none');
       m.style.display = 'flex';
     }
   }
@@ -1032,32 +1032,32 @@
     const bKitchen = document.getElementById('tab-kot-kitchen');
 
     [bBoth, bGuest, bKitchen].forEach(b => {
-      if (b) b.className = 'px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-600 hover:text-slate-900 cursor-pointer transition-all';
+      if (b) b.className = 'pms-px-2-5 py-1 rounded-1 pms-text-11px fw-bold pms-text-slate-600 pms-hover-text-slate-900 pms-cursor-pointer pms-transition-all';
     });
 
     if (mode === 'guest') {
       if (tGuest) tGuest.style.display = 'block';
       if (tKitchen) tKitchen.style.display = 'none';
       if (strip) strip.style.display = 'none';
-      if (bGuest) bGuest.className = 'px-2.5 py-1 rounded-md text-[11px] font-bold bg-indigo-600 text-white shadow-xs cursor-pointer transition-all';
+      if (bGuest) bGuest.className = 'pms-px-2-5 py-1 rounded-1 pms-text-11px fw-bold pms-bg-indigo-600 text-white shadow-sm pms-cursor-pointer pms-transition-all';
     } else if (mode === 'kitchen') {
       if (tGuest) tGuest.style.display = 'none';
       if (tKitchen) tKitchen.style.display = 'block';
       if (strip) strip.style.display = 'none';
-      if (bKitchen) bKitchen.className = 'px-2.5 py-1 rounded-md text-[11px] font-bold bg-indigo-600 text-white shadow-xs cursor-pointer transition-all';
+      if (bKitchen) bKitchen.className = 'pms-px-2-5 py-1 rounded-1 pms-text-11px fw-bold pms-bg-indigo-600 text-white shadow-sm pms-cursor-pointer pms-transition-all';
     } else {
       // both
       if (tGuest) tGuest.style.display = 'block';
       if (tKitchen) tKitchen.style.display = 'block';
       if (strip) strip.style.display = 'block';
-      if (bBoth) bBoth.className = 'px-2.5 py-1 rounded-md text-[11px] font-bold bg-indigo-600 text-white shadow-xs cursor-pointer transition-all';
+      if (bBoth) bBoth.className = 'pms-px-2-5 py-1 rounded-1 pms-text-11px fw-bold pms-bg-indigo-600 text-white shadow-sm pms-cursor-pointer pms-transition-all';
     }
   }
 
   function closeKotModal() {
     const m = document.getElementById('kot-modal');
     if (m) {
-      m.classList.add('hidden');
+      m.classList.add('d-none');
       m.style.display = 'none';
     }
   }
@@ -1094,13 +1094,18 @@
       th, td { padding: 2.5px 0; vertical-align: top; }
       th { border-bottom: 1px dashed #000; font-weight: 700; }
       .text-center { text-align: center; }
-      .text-right { text-align: right; }
-      .font-bold, .font-black { font-weight: 700; }
-      .font-mono { font-family: monospace; }
-      .flex { display: flex; }
-      .justify-between { justify-content: space-between; }
-      .hidden { display: none !important; }
-      .leading-tight { line-height: 1.3; }
+      .text-end { text-align: right; }
+      .fw-bold, .fw-bolder { font-weight: 700; }
+      .font-monospace { font-family: monospace; }
+      .d-flex { display: flex; }
+      .justify-content-between { justify-content: space-between; }
+      .d-none { display: none !important; }
+      .leading-tight, .lh-sm { line-height: 1.3; }
+      .text-uppercase { text-transform: uppercase; }
+      .pms-space-y-0-5 > * + * { margin-top: 2px; }
+      .pms-space-y-1 > * + * { margin-top: 4px; }
+      .pms-w-10 { width: 40px; } .pms-w-14 { width: 56px; } .pms-w-16 { width: 64px; } .pms-w-20 { width: 80px; }
+      .pms-text-10px { font-size: 10px; } .pms-text-10-5px { font-size: 10.5px; } .pms-text-11px { font-size: 11px; } .pms-text-xs { font-size: 12px; }
       .print-cut-line { text-align: center; font-size: 9.5px; margin: 10px 0; page-break-after: always; padding: 6px 0; border-top: 1px dashed #000; border-bottom: 1px dashed #000; }
       .page-break { display: block; page-break-after: always !important; break-after: page !important; height: 0; margin: 0; padding: 0; border: none; }
     `;
@@ -1223,12 +1228,12 @@
     document.getElementById('eog-company-name').value = company;
     document.getElementById('eog-customer-gstin').value = gstin;
 
-    modal.classList.remove('hidden');
+    modal.classList.remove('d-none');
     setTimeout(() => document.getElementById('eog-customer-name')?.focus(), 50);
   }
 
   function closeEditOrderGuestModal() {
-    document.getElementById('edit-order-guest-modal')?.classList.add('hidden');
+    document.getElementById('edit-order-guest-modal')?.classList.add('d-none');
   }
 
   async function submitEditOrderGuestForm(e) {
@@ -1265,10 +1270,10 @@
         const cell = document.getElementById('order-customer-cell-' + orderId);
         if (cell) {
           cell.innerHTML = `
-            <strong class="text-slate-800 block">${escapeHtml(o.customer_name || 'Walk-in Guest')}</strong>
-            ${o.company_name ? `<div class="text-[10.5px] text-indigo-700 font-bold mt-0.5 flex items-center gap-1"><i class="fa-solid fa-building text-[9px]"></i> ${escapeHtml(o.company_name)}</div>` : ''}
-            ${o.customer_phone ? `<div class="text-[11px] text-slate-400 font-mono mt-0.5 flex items-center gap-1"><i class="fa-solid fa-phone text-[9px]"></i> ${escapeHtml(o.customer_phone)}</div>` : ''}
-            ${o.customer_gstin ? `<div class="text-[10px] text-amber-700 font-mono font-bold mt-0.5 flex items-center gap-1"><i class="fa-solid fa-file-invoice text-[9px]"></i> GSTIN: ${escapeHtml(o.customer_gstin)}</div>` : ''}
+            <strong class="pms-text-slate-800 d-block">${escapeHtml(o.customer_name || 'Walk-in Guest')}</strong>
+            ${o.company_name ? `<div class="pms-text-10-5px pms-text-indigo-700 fw-bold pms-mt-0-5 d-flex align-items-center gap-1"><i class="fa-solid fa-building pms-text-9px"></i> ${escapeHtml(o.company_name)}</div>` : ''}
+            ${o.customer_phone ? `<div class="pms-text-11px pms-text-slate-400 font-monospace pms-mt-0-5 d-flex align-items-center gap-1"><i class="fa-solid fa-phone pms-text-9px"></i> ${escapeHtml(o.customer_phone)}</div>` : ''}
+            ${o.customer_gstin ? `<div class="pms-text-10px pms-text-amber-700 font-monospace fw-bold pms-mt-0-5 d-flex align-items-center gap-1"><i class="fa-solid fa-file-invoice pms-text-9px"></i> GSTIN: ${escapeHtml(o.customer_gstin)}</div>` : ''}
           `;
         }
         const editBtn = document.getElementById('btn-edit-order-guest-' + orderId);

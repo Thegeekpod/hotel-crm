@@ -9,8 +9,8 @@
   <link rel="icon" href="{{ asset('favicon.svg') }}?v=2" type="image/svg+xml">
   <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}?v=2">
   
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Bootstrap 5 + PMS Theme -->
+  @vite(['resources/css/app.css', 'resources/js/app.js'])
   <!-- Font Awesome -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <!-- SweetAlert2 -->
@@ -32,25 +32,25 @@
     }
   </style>
 </head>
-<body class="bg-slate-100 min-h-screen text-slate-800 pb-12 antialiased">
+<body class="pms-bg-slate-100 min-vh-100 pms-text-slate-800 pb-5 pms-antialiased">
 
   <!-- Header Bar -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
-    <div class="max-w-md mx-auto px-4 py-3 flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-black shadow-sm text-sm">
+  <header class="bg-white border-bottom pms-border-slate-200 position-sticky top-0 pms-z-30 shadow-sm">
+    <div class="pms-max-w-md mx-auto px-3 pms-py-3 d-flex align-items-center justify-content-between">
+      <div class="d-flex align-items-center pms-gap-2-5">
+        <div class="pms-w-9 pms-h-9 rounded-3 pms-bg-indigo-600 text-white d-flex align-items-center justify-content-center fw-bolder shadow-sm pms-text-sm">
           <i class="fa-solid fa-hotel"></i>
         </div>
         <div>
-          <h1 class="text-xs font-black tracking-wider uppercase text-slate-900 leading-tight">Hotel Sagar Sonnet</h1>
-          <p class="text-[10px] font-bold text-indigo-600 tracking-wide uppercase">Guest Fast Check-In KYC</p>
+          <h1 class="pms-text-xs fw-bolder pms-tracking-wider text-uppercase pms-text-slate-900 lh-sm">Hotel Sagar Sonnet</h1>
+          <p class="pms-text-10px fw-bold pms-text-indigo-600 pms-tracking-wide text-uppercase">Guest Fast Check-In KYC</p>
         </div>
       </div>
       
       @if(!$isExpired && !$isCompleted)
       <!-- 5-Minute Expiry Countdown Ticker -->
-      <div id="countdown-badge" class="flex items-center gap-1.5 px-2.5 py-1 bg-amber-50 border border-amber-200 text-amber-800 rounded-full font-mono text-xs font-black shadow-2xs">
-        <i class="fa-regular fa-clock text-amber-600 animate-spin" style="animation-duration: 4s;"></i>
+      <div id="countdown-badge" class="d-flex align-items-center pms-gap-1-5 pms-px-2-5 py-1 pms-bg-amber-50 border pms-border-amber-200 pms-text-amber-800 rounded-pill font-monospace pms-text-xs fw-bolder shadow-sm">
+        <i class="fa-regular fa-clock pms-text-amber-600 fa-spin" style="animation-duration: 4s;"></i>
         <span id="countdown-timer">05:00</span>
       </div>
       @endif
@@ -58,41 +58,41 @@
   </header>
 
   <!-- Main Container -->
-  <main class="max-w-md mx-auto px-4 pt-4">
+  <main class="pms-max-w-md mx-auto px-3 pt-3">
 
     @if($isExpired)
       <!-- Expired Screen -->
-      <div class="bg-white rounded-2xl p-6 border border-red-200 shadow-sm text-center mt-6">
-        <div class="w-16 h-16 mx-auto bg-red-100 text-red-600 rounded-2xl flex items-center justify-center text-2xl mb-4">
+      <div class="bg-white rounded-4 p-4 border pms-border-red-200 shadow-sm text-center mt-4">
+        <div class="pms-w-16 pms-h-16 mx-auto pms-bg-red-100 pms-text-red-600 rounded-4 d-flex align-items-center justify-content-center pms-text-2xl mb-3">
           <i class="fa-solid fa-shield-halved"></i>
         </div>
-        <h2 class="text-lg font-black text-slate-900 mb-1">QR Code Expired</h2>
-        <div class="inline-block px-3 py-1 bg-red-50 text-red-700 text-xs font-bold rounded-full mb-3">
+        <h2 class="pms-text-lg fw-bolder pms-text-slate-900 mb-1">QR Code Expired</h2>
+        <div class="d-inline-block pms-px-3 py-1 pms-bg-red-50 pms-text-red-700 pms-text-xs fw-bold rounded-pill pms-mb-3">
           5-Minute Security Window Expired
         </div>
-        <p class="text-xs text-slate-600 leading-relaxed mb-5">
+        <p class="pms-text-xs pms-text-slate-600 lh-lg pms-mb-5">
           For guest privacy and security, this upload link is valid for only 5 minutes. 
           Please inform the front desk receptionist to refresh the QR code on their screen to generate a new active link.
         </p>
-        <div class="p-3 bg-slate-50 border border-dashed border-slate-200 rounded-xl text-[11px] text-slate-500 font-medium">
-          <i class="fa-solid fa-circle-info text-indigo-500 mr-1"></i> Front desk can click <strong>"Refresh"</strong> in the check-in modal to immediately produce a new scan pass.
+        <div class="pms-p-3 pms-bg-slate-50 border pms-border-dashed pms-border-slate-200 rounded-3 pms-text-11px pms-text-slate-500 fw-medium">
+          <i class="fa-solid fa-circle-info pms-text-indigo-500 me-1"></i> Front desk can click <strong>"Refresh"</strong> in the check-in modal to immediately produce a new scan pass.
         </div>
       </div>
 
     @elseif($isCompleted)
       <!-- Completed Screen -->
-      <div class="bg-white rounded-2xl p-6 border border-emerald-200 shadow-sm text-center mt-6">
-        <div class="w-16 h-16 mx-auto bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center text-3xl mb-4">
+      <div class="bg-white rounded-4 p-4 border pms-border-emerald-200 shadow-sm text-center mt-4">
+        <div class="pms-w-16 pms-h-16 mx-auto pms-bg-emerald-100 pms-text-emerald-600 rounded-4 d-flex align-items-center justify-content-center pms-text-3xl mb-3">
           <i class="fa-solid fa-circle-check"></i>
         </div>
-        <h2 class="text-lg font-black text-slate-900 mb-1">Upload Successful!</h2>
-        <div class="inline-block px-3 py-1 bg-emerald-50 text-emerald-700 text-xs font-bold rounded-full mb-3">
+        <h2 class="pms-text-lg fw-bolder pms-text-slate-900 mb-1">Upload Successful!</h2>
+        <div class="d-inline-block pms-px-3 py-1 pms-bg-emerald-50 pms-text-emerald-700 pms-text-xs fw-bold rounded-pill pms-mb-3">
           KYC Documents Received
         </div>
-        <p class="text-xs text-slate-600 leading-relaxed mb-5">
+        <p class="pms-text-xs pms-text-slate-600 lh-lg pms-mb-5">
           Thank you! Your documents have been securely transmitted to the front desk. The receptionist will complete your check-in right away.
         </p>
-        <div class="p-3 bg-indigo-50/70 border border-indigo-200 rounded-xl text-xs text-indigo-700 font-bold">
+        <div class="pms-p-3 pms-bg-indigo-50-70 border pms-border-indigo-200 rounded-3 pms-text-xs pms-text-indigo-700 fw-bold">
           You may now safely close this browser window.
         </div>
       </div>
@@ -102,22 +102,22 @@
       <form id="mobileUploadForm" onsubmit="handleMobileSubmit(event)">
         
         <!-- Guest Details Banner -->
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs mb-4">
-          <div class="flex items-center justify-between mb-2 pb-2 border-b border-slate-100">
-            <span class="text-[10px] font-black uppercase tracking-wider text-slate-400">Guest Verification</span>
-            <span class="text-[10px] font-extrabold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">
+        <div class="bg-white rounded-4 p-3 border pms-border-slate-200 shadow-sm mb-3">
+          <div class="d-flex align-items-center justify-content-between mb-2 pb-2 border-bottom pms-border-slate-100">
+            <span class="pms-text-10px fw-bolder text-uppercase pms-tracking-wider pms-text-slate-400">Guest Verification</span>
+            <span class="pms-text-10px fw-bold pms-text-indigo-600 pms-bg-indigo-50 px-2 pms-py-0-5 rounded-1">
               Room {{ $session->room_number ?? 'Auto-Assigned' }}
             </span>
           </div>
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-indigo-600 bg-gradient-to-br from-indigo-500 to-indigo-700 text-white flex items-center justify-center text-base font-bold shadow-xs">
+          <div class="d-flex align-items-center pms-gap-3">
+            <div class="pms-w-10 pms-h-10 rounded-3 pms-bg-indigo-600 pms-bg-gradient-to-br pms-from-indigo-500 pms-to-indigo-700 text-white d-flex align-items-center justify-content-center pms-text-base fw-bold shadow-sm">
               <i class="fa-solid fa-id-badge"></i>
             </div>
-            <div class="flex-1">
-              <div class="text-sm font-extrabold text-slate-900 leading-tight">
+            <div class="pms-flex-1">
+              <div class="pms-text-sm fw-bold pms-text-slate-900 lh-sm">
                 {{ $session->guest_name ?: 'Guest / Primary Occupant' }}
               </div>
-              <div class="text-xs text-slate-500 font-mono mt-0.5">
+              <div class="pms-text-xs pms-text-slate-500 font-monospace pms-mt-0-5">
                 {{ $session->mobile ?: 'Check-in Guest Verification' }}
               </div>
             </div>
@@ -125,17 +125,17 @@
         </div>
 
         <!-- Identity Information -->
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs mb-4">
-          <div class="text-xs font-black text-slate-800 uppercase tracking-wide flex items-center gap-2 mb-3">
-            <i class="fa-solid fa-address-card text-indigo-600"></i> Identity Document Details
+        <div class="bg-white rounded-4 p-3 border pms-border-slate-200 shadow-sm mb-3">
+          <div class="pms-text-xs fw-bolder pms-text-slate-800 text-uppercase pms-tracking-wide d-flex align-items-center gap-2 pms-mb-3">
+            <i class="fa-solid fa-address-card pms-text-indigo-600"></i> Identity Document Details
           </div>
 
-          <div class="space-y-3">
+          <div class="pms-space-y-3">
             <div>
-              <label class="block text-[11px] font-black uppercase tracking-wider text-slate-500 mb-1">
-                ID Document Type <span class="text-indigo-600">*</span>
+              <label class="d-block pms-text-11px fw-bolder text-uppercase pms-tracking-wider pms-text-slate-500 mb-1">
+                ID Document Type <span class="pms-text-indigo-600">*</span>
               </label>
-              <select name="id_card_type" id="id_card_type" required class="w-full text-xs font-bold text-slate-800 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:bg-white focus:border-indigo-600 focus:outline-none transition-all">
+              <select name="id_card_type" id="id_card_type" required class="w-100 pms-text-xs fw-bold pms-text-slate-800 pms-bg-slate-50 border pms-border-slate-200 rounded-3 pms-px-3 pms-py-2-5 pms-focus-bg-white pms-focus-border-indigo-600 pms-focus-outline-none pms-transition-all">
                 <option value="Aadhaar Card" {{ ($session->id_card_type == 'Aadhaar Card') ? 'selected' : '' }}>Aadhaar Card</option>
                 <option value="Passport" {{ ($session->id_card_type == 'Passport') ? 'selected' : '' }}>Passport</option>
                 <option value="Driving License" {{ ($session->id_card_type == 'Driving License') ? 'selected' : '' }}>Driving License</option>
@@ -146,94 +146,94 @@
             </div>
 
             <div>
-              <label class="block text-[11px] font-black uppercase tracking-wider text-slate-500 mb-1">
-                ID Card / Document Number <span class="text-slate-400 font-normal">(Optional)</span>
+              <label class="d-block pms-text-11px fw-bolder text-uppercase pms-tracking-wider pms-text-slate-500 mb-1">
+                ID Card / Document Number <span class="pms-text-slate-400 fw-normal">(Optional)</span>
               </label>
-              <input type="text" name="id_card_number" id="id_card_number" value="{{ $session->id_card_number }}" placeholder="e.g. 1234 5678 9012" class="w-full text-xs font-mono font-bold text-slate-800 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:bg-white focus:border-indigo-600 focus:outline-none transition-all">
+              <input type="text" name="id_card_number" id="id_card_number" value="{{ $session->id_card_number }}" placeholder="e.g. 1234 5678 9012" class="w-100 pms-text-xs font-monospace fw-bold pms-text-slate-800 pms-bg-slate-50 border pms-border-slate-200 rounded-3 pms-px-3 pms-py-2-5 pms-focus-bg-white pms-focus-border-indigo-600 pms-focus-outline-none pms-transition-all">
             </div>
           </div>
         </div>
 
         <!-- Document Capture Section -->
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs mb-4">
-          <div class="flex items-center justify-between mb-3">
-            <div class="text-xs font-black text-slate-800 uppercase tracking-wide flex items-center gap-2">
-              <i class="fa-solid fa-camera text-indigo-600"></i> Capture Documents
+        <div class="bg-white rounded-4 p-3 border pms-border-slate-200 shadow-sm mb-3">
+          <div class="d-flex align-items-center justify-content-between pms-mb-3">
+            <div class="pms-text-xs fw-bolder pms-text-slate-800 text-uppercase pms-tracking-wide d-flex align-items-center gap-2">
+              <i class="fa-solid fa-camera pms-text-indigo-600"></i> Capture Documents
             </div>
-            <span class="text-[10px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">
+            <span class="pms-text-10px fw-bold pms-text-emerald-700 pms-bg-emerald-50 border pms-border-emerald-200 px-2 pms-py-0-5 rounded-1">
               Multi-Upload Enabled
             </span>
           </div>
 
           <!-- Quick Capture Slots: Live Selfie + Front + Back -->
-          <div class="grid grid-cols-2 gap-2.5 mb-3">
+          <div class="bs-grid pms-grid-cols-2 pms-gap-2-5 pms-mb-3">
             
             <!-- Slot 1: Live Guest Photo (Front camera) -->
-            <div class="border-2 border-dashed border-slate-200 hover:border-indigo-400 rounded-xl p-3 bg-slate-50/60 text-center relative flex flex-col items-center justify-center min-h-[140px] transition-all cursor-pointer" onclick="document.getElementById('input-guest-selfie').click()">
-              <input type="file" id="input-guest-selfie" accept="image/*" capture="user" class="hidden" onchange="handleFileSelected(this, 'Guest Live Photo', 'selfie-preview')">
-              <div id="selfie-preview" class="w-full h-full flex flex-col items-center justify-center">
-                <div class="w-10 h-10 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-base mb-1.5">
+            <div class="border border-2 pms-border-dashed pms-border-slate-200 pms-hover-border-indigo-400 rounded-3 pms-p-3 pms-bg-slate-50-60 text-center position-relative d-flex flex-column align-items-center justify-content-center pms-min-h-140px pms-transition-all pms-cursor-pointer" onclick="document.getElementById('input-guest-selfie').click()">
+              <input type="file" id="input-guest-selfie" accept="image/*" capture="user" class="d-none" onchange="handleFileSelected(this, 'Guest Live Photo', 'selfie-preview')">
+              <div id="selfie-preview" class="w-100 h-100 d-flex flex-column align-items-center justify-content-center">
+                <div class="pms-w-10 pms-h-10 rounded-pill pms-bg-indigo-100 pms-text-indigo-600 d-flex align-items-center justify-content-center pms-text-base pms-mb-1-5">
                   <i class="fa-solid fa-user"></i>
                 </div>
-                <div class="text-[11px] font-black text-slate-800">Guest Photo</div>
-                <div class="text-[9px] font-bold text-indigo-600 mt-0.5"><i class="fa-solid fa-camera"></i> Front Camera</div>
+                <div class="pms-text-11px fw-bolder pms-text-slate-800">Guest Photo</div>
+                <div class="pms-text-9px fw-bold pms-text-indigo-600 pms-mt-0-5"><i class="fa-solid fa-camera"></i> Front Camera</div>
               </div>
             </div>
 
             <!-- Slot 2: ID Front Side (Rear camera) -->
-            <div class="border-2 border-dashed border-slate-200 hover:border-indigo-400 rounded-xl p-3 bg-slate-50/60 text-center relative flex flex-col items-center justify-center min-h-[140px] transition-all cursor-pointer" onclick="document.getElementById('input-id-front').click()">
-              <input type="file" id="input-id-front" accept="image/*" capture="environment" class="hidden" onchange="handleFileSelected(this, 'ID Front Side', 'front-preview')">
-              <div id="front-preview" class="w-full h-full flex flex-col items-center justify-center">
-                <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-base mb-1.5">
+            <div class="border border-2 pms-border-dashed pms-border-slate-200 pms-hover-border-indigo-400 rounded-3 pms-p-3 pms-bg-slate-50-60 text-center position-relative d-flex flex-column align-items-center justify-content-center pms-min-h-140px pms-transition-all pms-cursor-pointer" onclick="document.getElementById('input-id-front').click()">
+              <input type="file" id="input-id-front" accept="image/*" capture="environment" class="d-none" onchange="handleFileSelected(this, 'ID Front Side', 'front-preview')">
+              <div id="front-preview" class="w-100 h-100 d-flex flex-column align-items-center justify-content-center">
+                <div class="pms-w-10 pms-h-10 rounded-pill pms-bg-blue-100 pms-text-blue-600 d-flex align-items-center justify-content-center pms-text-base pms-mb-1-5">
                   <i class="fa-solid fa-id-card"></i>
                 </div>
-                <div class="text-[11px] font-black text-slate-800">ID Front Side</div>
-                <div class="text-[9px] font-bold text-blue-600 mt-0.5"><i class="fa-solid fa-camera"></i> Rear Camera</div>
+                <div class="pms-text-11px fw-bolder pms-text-slate-800">ID Front Side</div>
+                <div class="pms-text-9px fw-bold pms-text-blue-600 pms-mt-0-5"><i class="fa-solid fa-camera"></i> Rear Camera</div>
               </div>
             </div>
 
             <!-- Slot 3: ID Back Side (Rear camera) -->
-            <div class="border-2 border-dashed border-slate-200 hover:border-indigo-400 rounded-xl p-3 bg-slate-50/60 text-center relative flex flex-col items-center justify-center min-h-[140px] transition-all cursor-pointer" onclick="document.getElementById('input-id-back').click()">
-              <input type="file" id="input-id-back" accept="image/*" capture="environment" class="hidden" onchange="handleFileSelected(this, 'ID Back Side', 'back-preview')">
-              <div id="back-preview" class="w-full h-full flex flex-col items-center justify-center">
-                <div class="w-10 h-10 rounded-full bg-cyan-100 text-cyan-600 flex items-center justify-center text-base mb-1.5">
+            <div class="border border-2 pms-border-dashed pms-border-slate-200 pms-hover-border-indigo-400 rounded-3 pms-p-3 pms-bg-slate-50-60 text-center position-relative d-flex flex-column align-items-center justify-content-center pms-min-h-140px pms-transition-all pms-cursor-pointer" onclick="document.getElementById('input-id-back').click()">
+              <input type="file" id="input-id-back" accept="image/*" capture="environment" class="d-none" onchange="handleFileSelected(this, 'ID Back Side', 'back-preview')">
+              <div id="back-preview" class="w-100 h-100 d-flex flex-column align-items-center justify-content-center">
+                <div class="pms-w-10 pms-h-10 rounded-pill pms-bg-cyan-100 pms-text-cyan-600 d-flex align-items-center justify-content-center pms-text-base pms-mb-1-5">
                   <i class="fa-solid fa-address-card"></i>
                 </div>
-                <div class="text-[11px] font-black text-slate-800">ID Back Side</div>
-                <div class="text-[9px] font-bold text-cyan-600 mt-0.5"><i class="fa-solid fa-camera"></i> Rear Camera</div>
+                <div class="pms-text-11px fw-bolder pms-text-slate-800">ID Back Side</div>
+                <div class="pms-text-9px fw-bold pms-text-cyan-600 pms-mt-0-5"><i class="fa-solid fa-camera"></i> Rear Camera</div>
               </div>
             </div>
 
             <!-- Slot 4: Extra Document / Gallery Picker -->
-            <div class="border-2 border-dashed border-indigo-200 hover:border-indigo-500 bg-indigo-50/30 rounded-xl p-3 text-center relative flex flex-col items-center justify-center min-h-[140px] transition-all cursor-pointer" onclick="document.getElementById('input-extra-files').click()">
-              <input type="file" id="input-extra-files" accept="image/*" multiple class="hidden" onchange="handleMultipleFiles(this)">
-              <div class="w-10 h-10 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-base mb-1.5">
+            <div class="border border-2 pms-border-dashed pms-border-indigo-200 pms-hover-border-indigo-500 pms-bg-indigo-50-30 rounded-3 pms-p-3 text-center position-relative d-flex flex-column align-items-center justify-content-center pms-min-h-140px pms-transition-all pms-cursor-pointer" onclick="document.getElementById('input-extra-files').click()">
+              <input type="file" id="input-extra-files" accept="image/*" multiple class="d-none" onchange="handleMultipleFiles(this)">
+              <div class="pms-w-10 pms-h-10 rounded-pill pms-bg-indigo-100 pms-text-indigo-600 d-flex align-items-center justify-content-center pms-text-base pms-mb-1-5">
                 <i class="fa-solid fa-images"></i>
               </div>
-              <div class="text-[11px] font-black text-indigo-700">Add More Photos</div>
-              <div class="text-[9px] font-bold text-slate-500 mt-0.5"><i class="fa-solid fa-plus"></i> Gallery / Camera</div>
+              <div class="pms-text-11px fw-bolder pms-text-indigo-700">Add More Photos</div>
+              <div class="pms-text-9px fw-bold pms-text-slate-500 pms-mt-0-5"><i class="fa-solid fa-plus"></i> Gallery / Camera</div>
             </div>
 
           </div>
 
           <!-- Captured Documents List Preview -->
-          <div id="captured-files-container" class="space-y-2 mt-4 hidden">
-            <div class="flex items-center justify-between text-[11px] font-black uppercase tracking-wider text-slate-600 pb-1 border-b border-slate-100">
+          <div id="captured-files-container" class="pms-space-y-2 mt-3 d-none">
+            <div class="d-flex align-items-center justify-content-between pms-text-11px fw-bolder text-uppercase pms-tracking-wider pms-text-slate-600 pb-1 border-bottom pms-border-slate-100">
               <span>Attached Documents (<span id="total-attached-count">0</span>)</span>
-              <span class="text-[9px] text-indigo-600 font-bold">Tap to review</span>
+              <span class="pms-text-9px pms-text-indigo-600 fw-bold">Tap to review</span>
             </div>
-            <div id="captured-items-list" class="space-y-2"></div>
+            <div id="captured-items-list" class="pms-space-y-2"></div>
           </div>
 
           <!-- Add Another Document Custom Button -->
-          <button type="button" onclick="document.getElementById('input-extra-files').click()" class="w-full mt-3 py-2.5 px-3 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 font-bold text-xs rounded-xl flex items-center justify-center gap-2 transition-all">
-            <i class="fa-solid fa-plus text-indigo-600"></i> Add Another Document / Photo
+          <button type="button" onclick="document.getElementById('input-extra-files').click()" class="w-100 pms-mt-3 pms-py-2-5 pms-px-3 pms-bg-slate-50 pms-hover-bg-slate-100 border pms-border-slate-200 pms-text-slate-700 fw-bold pms-text-xs rounded-3 d-flex align-items-center justify-content-center gap-2 pms-transition-all">
+            <i class="fa-solid fa-plus pms-text-indigo-600"></i> Add Another Document / Photo
           </button>
         </div>
 
         <!-- Submit Button -->
-        <button type="submit" id="submit-btn" class="w-full bg-indigo-600 bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white font-black text-sm py-3.5 px-4 rounded-xl shadow-lg shadow-indigo-200 flex items-center justify-center gap-2 active:scale-98 transition-all cursor-pointer" style="background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%) !important; color: #ffffff !important;">
-          <i class="fa-solid fa-cloud-arrow-up text-base text-white"></i>
+        <button type="submit" id="submit-btn" class="w-100 pms-bg-indigo-600 pms-bg-gradient-to-r pms-from-indigo-600 pms-to-indigo-700 pms-hover-from-indigo-700 pms-hover-to-indigo-800 text-white fw-bolder pms-text-sm pms-py-3-5 px-3 rounded-3 shadow-lg pms-shadow-indigo-200 d-flex align-items-center justify-content-center gap-2 pms-active-scale-98 pms-transition-all pms-cursor-pointer" style="background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%) !important; color: #ffffff !important;">
+          <i class="fa-solid fa-cloud-arrow-up pms-text-base text-white"></i>
           <span id="submit-btn-text" class="text-white">Submit KYC Documents</span>
         </button>
 
@@ -262,7 +262,7 @@
         });
         if (submitBtn) {
           submitBtn.disabled = true;
-          submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+          submitBtn.classList.add('opacity-50', 'pms-cursor-not-allowed');
         }
         return;
       }
@@ -290,12 +290,12 @@
       const container = document.getElementById(previewContainerId);
       if (container) {
         container.innerHTML = `
-          <div class="relative w-full h-full flex flex-col items-center justify-center">
-            <img src="${previewUrl}" class="w-full h-24 object-cover rounded-lg border border-slate-200">
-            <div class="absolute bottom-1 bg-black/70 text-white text-[9px] font-bold px-1.5 py-0.5 rounded truncate max-w-[90%]">
+          <div class="position-relative w-100 h-100 d-flex flex-column align-items-center justify-content-center">
+            <img src="${previewUrl}" class="w-100 pms-h-24 pms-object-cover rounded-2 border pms-border-slate-200">
+            <div class="position-absolute pms-bottom-1 pms-bg-black-70 text-white pms-text-9px fw-bold pms-px-1-5 pms-py-0-5 rounded-1 text-truncate pms-max-w-90">
               ${defaultType}
             </div>
-            <div class="absolute top-1 right-1 w-5 h-5 bg-emerald-600 text-white rounded-full flex items-center justify-center text-[10px] shadow">
+            <div class="position-absolute pms-top-1 pms-right-1 pms-w-5 pms-h-5 pms-bg-emerald-600 text-white rounded-pill d-flex align-items-center justify-content-center pms-text-10px shadow">
               <i class="fa-solid fa-check"></i>
             </div>
           </div>
@@ -346,23 +346,23 @@
       if (!container || !list) return;
 
       if (uploadItems.length === 0) {
-        container.classList.add('hidden');
+        container.classList.add('d-none');
         return;
       }
 
-      container.classList.remove('hidden');
+      container.classList.remove('d-none');
       if (countLabel) countLabel.textContent = uploadItems.length;
 
       list.innerHTML = uploadItems.map((item, idx) => `
-        <div class="flex items-center justify-between p-2 bg-slate-50 border border-slate-200 rounded-xl gap-2">
-          <div class="flex items-center gap-2.5 overflow-hidden">
-            <img src="${item.previewUrl}" class="w-10 h-10 object-cover rounded-lg border border-slate-300 shrink-0">
-            <div class="truncate">
-              <div class="text-xs font-bold text-slate-800 truncate">${item.type}</div>
-              <div class="text-[10px] text-slate-400 font-mono truncate">${item.name}</div>
+        <div class="d-flex align-items-center justify-content-between p-2 pms-bg-slate-50 border pms-border-slate-200 rounded-3 gap-2">
+          <div class="d-flex align-items-center pms-gap-2-5 overflow-hidden">
+            <img src="${item.previewUrl}" class="pms-w-10 pms-h-10 pms-object-cover rounded-2 border pms-border-slate-300 flex-shrink-0">
+            <div class="text-truncate">
+              <div class="pms-text-xs fw-bold pms-text-slate-800 text-truncate">${item.type}</div>
+              <div class="pms-text-10px pms-text-slate-400 font-monospace text-truncate">${item.name}</div>
             </div>
           </div>
-          <button type="button" onclick="removeUploadItem('${item.id}')" class="text-slate-400 hover:text-red-500 p-1.5 text-xs transition-colors">
+          <button type="button" onclick="removeUploadItem('${item.id}')" class="pms-text-slate-400 pms-hover-text-red-500 pms-p-1-5 pms-text-xs pms-transition-colors">
             <i class="fa-solid fa-trash-can"></i>
           </button>
         </div>

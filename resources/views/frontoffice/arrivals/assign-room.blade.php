@@ -7,52 +7,52 @@
     $d = $assignData;
     $hasPriv = !empty($d['has_privilege_card']) || !empty($d['privilege_card_no']);
   @endphp
-  <main class="flex-1 w-full p-3 sm:p-5 flex flex-col gap-4 pms-main-viewport">
-    <div class="w-full mx-auto flex flex-col gap-4 pms-page-container">
+  <main class="pms-flex-1 w-100 pms-p-3 pms-sm-p-5 d-flex flex-column gap-3 pms-main-viewport">
+    <div class="w-100 mx-auto d-flex flex-column gap-3 pms-page-container">
 
       <!-- Page Header (Exact Match to Arrivals Add Form) -->
       <div
-        class="bg-linear-to-r from-indigo-600 to-indigo-700 text-white rounded-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
-        <div class="flex items-center gap-3 min-w-0">
+        class="pms-bg-linear-to-r pms-from-indigo-600 pms-to-indigo-700 text-white rounded-4 pms-px-5 py-3 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between pms-gap-3 shadow-sm">
+        <div class="d-flex align-items-center pms-gap-3 pms-min-w-0">
           <a href="{{ route('frontoffice.arrivals') }}"
-            class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors shrink-0 no-underline"
+            class="pms-w-9 pms-h-9 rounded-3 pms-bg-white-15 pms-hover-bg-white-25 text-white d-flex align-items-center justify-content-center pms-transition-colors flex-shrink-0 text-decoration-none"
             title="Back to Arrivals">
-            <i class="fa-solid fa-arrow-left text-xs"></i>
+            <i class="fa-solid fa-arrow-left pms-text-xs"></i>
           </a>
-          <div class="min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
-              <h1 class="m-0 text-base sm:text-lg font-black tracking-wide text-white truncate">Assign Room to Guest:
+          <div class="pms-min-w-0">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+              <h1 class="m-0 pms-text-base pms-sm-text-lg fw-bolder pms-tracking-wide text-white text-truncate">Assign Room to Guest:
                 {{ $d['guest_name'] ?? 'Guest' }}
               </h1>
               <span
-                class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-900 text-[10px] font-black uppercase">Arrival</span>
+                class="px-2 pms-py-0-5 rounded-pill pms-bg-amber-400 pms-text-slate-900 pms-text-10px fw-bolder text-uppercase">Arrival</span>
               <span
-                class="px-2 py-0.5 rounded-full bg-white/20 text-white text-[11px] font-mono font-bold">{{ $d['reserve_id'] ?? '-' }}</span>
+                class="px-2 pms-py-0-5 rounded-pill pms-bg-white-20 text-white pms-text-11px font-monospace fw-bold">{{ $d['reserve_id'] ?? '-' }}</span>
             </div>
-            <div class="text-[11px] text-indigo-100 font-medium">
+            <div class="pms-text-11px pms-text-indigo-100 fw-medium">
               Hotel Sagar Sonnet &bull; Stay: {{ $d['checkin_date'] ?? '' }} &rarr; {{ $d['checkout_date'] ?? '' }}
               ({{ $d['nights'] ?? 1 }} {{ ($d['nights'] ?? 1) == 1 ? 'Night' : 'Nights' }}) &bull; Folio: <span
-                class="font-mono">{{ $d['folio_number'] ?: '-' }}</span>
+                class="font-monospace">{{ $d['folio_number'] ?: '-' }}</span>
             </div>
           </div>
         </div>
 
-        <div class="flex items-center gap-2 self-start sm:self-auto shrink-0">
+        <div class="d-flex align-items-center gap-2 align-self-start align-self-sm-auto flex-shrink-0">
           @if(!empty($d['booking_id']))
             <a href="{{ route('frontoffice.folio.view', $d['booking_id']) }}"
-              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold shadow-xs transition-colors no-underline">
-              <i class="fa-solid fa-file-invoice text-[11px]"></i> View Folio / Generate Bill
+              class="d-inline-flex align-items-center pms-gap-1-5 pms-px-3-5 py-2 rounded-3 pms-bg-emerald-500 pms-hover-bg-emerald-600 text-white pms-text-xs fw-bold shadow-sm pms-transition-colors text-decoration-none">
+              <i class="fa-solid fa-file-invoice pms-text-11px"></i> View Folio / Generate Bill
             </a>
           @endif
           <a href="{{ route('frontoffice.arrivals') }}"
-            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition-colors no-underline">
-            <i class="fa-solid fa-arrow-left text-[10px]"></i> Back to Arrivals
+            class="d-inline-flex align-items-center pms-gap-1-5 pms-px-3-5 py-2 rounded-3 pms-bg-white-15 pms-hover-bg-white-25 text-white pms-text-xs fw-bold pms-transition-colors text-decoration-none">
+            <i class="fa-solid fa-arrow-left pms-text-10px"></i> Back to Arrivals
           </a>
         </div>
       </div>
 
       <!-- Full-Page Form Container (Exact Match to Arrivals Add Form) -->
-      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-xs space-y-4">
+      <div class="bg-white border pms-border-slate-200 rounded-4 p-3 pms-sm-p-6 shadow-sm pms-space-y-4">
 
         <input type="hidden" id="assign-booking-id" value="{{ $d['booking_id'] }}">
 
@@ -67,20 +67,20 @@
         @endphp
 
         <!-- Dynamic Registration Type Pills (Exact Match to Arrivals Add Form) -->
-        <div class="flex flex-wrap gap-2 p-2 bg-white border border-slate-200 rounded-xl shadow-2xs items-center">
-          <span class="text-[10px] font-black text-slate-500 uppercase tracking-wider mr-1.5">Guest Type:</span>
+        <div class="d-flex flex-wrap gap-2 p-2 bg-white border pms-border-slate-200 rounded-3 shadow-sm align-items-center">
+          <span class="pms-text-10px fw-bolder pms-text-slate-500 text-uppercase pms-tracking-wider pms-mr-1-5">Guest Type:</span>
           @foreach($d['registration_types'] ?? [] as $idx => $rt)
             @php
               $isActivePill = $curRegTypeId !== '' ? ($curRegTypeId === (string) $rt['id']) : ($idx === 0);
             @endphp
             <label
-              class="assign-res-type-pill inline-flex items-center gap-1.5 font-bold cursor-pointer text-xs px-3 py-1.5 rounded-lg transition-all {{ $isActivePill ? 'bg-indigo-50 text-indigo-700 border border-indigo-200' : 'bg-transparent text-slate-600 border border-transparent hover:bg-slate-50' }}">
+              class="assign-res-type-pill d-inline-flex align-items-center pms-gap-1-5 fw-bold pms-cursor-pointer pms-text-xs pms-px-3 pms-py-1-5 rounded-2 pms-transition-all {{ $isActivePill ? 'pms-bg-indigo-50 pms-text-indigo-700 border pms-border-indigo-200' : 'bg-transparent pms-text-slate-600 border pms-border-transparent pms-hover-bg-slate-50' }}">
               <input type="radio" name="assign_res_type" value="{{ $rt['id'] }}" data-name="{{ strtolower($rt['name']) }}"
                 {{ $isActivePill ? 'checked' : '' }} onchange="selectAssignGuestTypePill('{{ $rt['id'] }}')"
-                class="accent-indigo-600 m-0"> {{ $rt['name'] }}
+                class="pms-accent-indigo-600 m-0"> {{ $rt['name'] }}
             </label>
           @endforeach
-          <select id="assign-reg-type-select" onchange="onAssignGuestTypeChange()" class="hidden">
+          <select id="assign-reg-type-select" onchange="onAssignGuestTypeChange()" class="d-none">
             @foreach($d['registration_types'] ?? [] as $rt)
               <option value="{{ $rt['id'] }}" data-name="{{ strtolower($rt['name']) }}" {{ $curRegTypeId === (string) $rt['id'] ? 'selected' : '' }}>{{ $rt['name'] }}</option>
             @endforeach
@@ -88,118 +88,118 @@
         </div>
 
         <!-- Top Row: Stay Schedule & Quota (Left) + Company Section (Right when Company selected) -->
-        <div class="flex flex-col lg:flex-row gap-4 w-full items-stretch">
+        <div class="d-flex flex-column flex-lg-row gap-3 w-100 align-items-stretch">
 
           <!-- Stay Schedule & Booking Quota Card -->
           <div
-            class="flex-1 min-w-0 w-full bg-white p-4 sm:p-5 border border-slate-200 rounded-xl shadow-2xs flex flex-col gap-4">
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div class="min-w-0">
-                <label class="block text-[10px] font-black mb-1.5 text-slate-500 uppercase tracking-wider">Reserve
+            class="pms-flex-1 pms-min-w-0 w-100 bg-white p-3 pms-sm-p-5 border pms-border-slate-200 rounded-3 shadow-sm d-flex flex-column gap-3">
+            <div class="bs-grid pms-grid-cols-1 pms-sm-grid-cols-3 pms-gap-3">
+              <div class="pms-min-w-0">
+                <label class="d-block pms-text-10px fw-bolder pms-mb-1-5 pms-text-slate-500 text-uppercase pms-tracking-wider">Reserve
                   ID</label>
-                <input type="text" class="pms-input-field w-full font-mono font-bold text-indigo-600 bg-slate-50"
+                <input type="text" class="pms-input-field w-100 font-monospace fw-bold pms-text-indigo-600 pms-bg-slate-50"
                   value="{{ $d['reserve_id'] ?? '-' }}" readonly>
               </div>
-              <div class="min-w-0">
-                <label class="block text-[10px] font-black mb-1.5 text-slate-500 uppercase tracking-wider">Folio
+              <div class="pms-min-w-0">
+                <label class="d-block pms-text-10px fw-bolder pms-mb-1-5 pms-text-slate-500 text-uppercase pms-tracking-wider">Folio
                   Number</label>
-                <input type="text" class="pms-input-field w-full font-mono font-bold text-slate-700 bg-slate-50"
+                <input type="text" class="pms-input-field w-100 font-monospace fw-bold pms-text-slate-700 pms-bg-slate-50"
                   value="{{ $d['folio_number'] ?: '-' }}" readonly>
               </div>
-              <div class="min-w-0">
-                <label class="block text-[10px] font-black mb-1.5 text-slate-500 uppercase tracking-wider">Room
+              <div class="pms-min-w-0">
+                <label class="d-block pms-text-10px fw-bolder pms-mb-1-5 pms-text-slate-500 text-uppercase pms-tracking-wider">Room
                   Inventory</label>
-                <div class="pms-input-field w-full flex items-center justify-between bg-emerald-50/60 border-emerald-200">
-                  <span class="text-xs font-bold text-emerald-800">Available</span>
+                <div class="pms-input-field w-100 d-flex align-items-center justify-content-between pms-bg-emerald-50-60 pms-border-emerald-200">
+                  <span class="pms-text-xs fw-bold pms-text-emerald-800">Available</span>
                   <span id="assign-room-count-badge"
-                    class="text-[10px] text-emerald-700 bg-white border border-emerald-200 px-2 py-0.5 rounded-full font-bold">Loading...</span>
+                    class="pms-text-10px pms-text-emerald-700 bg-white border pms-border-emerald-200 px-2 pms-py-0-5 rounded-pill fw-bold">Loading...</span>
                 </div>
               </div>
             </div>
 
             <!-- Stay Schedule & Quota Box -->
-            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 sm:p-4">
-              <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
-                <span class="text-xs font-black text-slate-700 uppercase tracking-wide flex items-center gap-2">
-                  <i class="fa-solid fa-calendar-days text-indigo-600"></i> Stay Schedule &amp; Quota
+            <div class="pms-bg-slate-50 border pms-border-slate-200 rounded-3 pms-p-3-5 pms-sm-p-4">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pms-mb-3">
+                <span class="pms-text-xs fw-bolder pms-text-slate-700 text-uppercase pms-tracking-wide d-flex align-items-center gap-2">
+                  <i class="fa-solid fa-calendar-days pms-text-indigo-600"></i> Stay Schedule &amp; Quota
                 </span>
-                <div class="flex flex-wrap items-center gap-2">
+                <div class="d-flex flex-wrap align-items-center gap-2">
                   <span
-                    class="text-xs font-extrabold bg-amber-100 text-amber-800 border border-amber-300 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1.5">
+                    class="pms-text-xs fw-bold pms-bg-amber-100 pms-text-amber-800 border pms-border-amber-300 pms-px-2-5 pms-py-0-5 rounded-pill d-inline-flex align-items-center pms-gap-1-5">
                     <i class="fa-solid fa-users"></i> Checked In:
                     {{ $qData['checked_in_rooms_count'] }}/{{ $qData['requested_rooms'] }} Rooms &bull;
                     {{ $qData['checked_in_guests_count'] }}/{{ $qData['requested_guests'] }}
                     Guests{{ ($qData['requested_children'] ?? 0) > 0 ? ' + ' . $qData['requested_children'] . ' Child' : '' }}
                   </span>
                   <span
-                    class="text-xs font-extrabold bg-indigo-100 text-indigo-800 px-2.5 py-0.5 rounded-full border border-indigo-200 inline-flex items-center gap-1.5">
+                    class="pms-text-xs fw-bold pms-bg-indigo-100 pms-text-indigo-800 pms-px-2-5 pms-py-0-5 rounded-pill border pms-border-indigo-200 d-inline-flex align-items-center pms-gap-1-5">
                     <i class="fa-solid fa-moon"></i> {{ $d['nights'] ?? 1 }}
                     {{ ($d['nights'] ?? 1) == 1 ? 'Night' : 'Nights' }} Stay
                   </span>
                 </div>
               </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div class="bg-white border border-slate-200 rounded-lg p-2.5">
+              <div class="bs-grid pms-grid-cols-1 pms-sm-grid-cols-2 pms-gap-3">
+                <div class="bg-white border pms-border-slate-200 rounded-2 pms-p-2-5">
                   <label
-                    class="flex items-center gap-1.5 text-[10px] font-black text-indigo-600 mb-1 uppercase tracking-wide">
+                    class="d-flex align-items-center pms-gap-1-5 pms-text-10px fw-bolder pms-text-indigo-600 mb-1 text-uppercase pms-tracking-wide">
                     <i class="fa-solid fa-plane-arrival"></i> Check-in (Arrival)
                   </label>
-                  <div class="text-xs font-mono font-bold text-slate-800">{{ $d['checkin_date'] ?? '-' }}</div>
+                  <div class="pms-text-xs font-monospace fw-bold pms-text-slate-800">{{ $d['checkin_date'] ?? '-' }}</div>
                 </div>
-                <div class="bg-white border border-slate-200 rounded-lg p-2.5">
+                <div class="bg-white border pms-border-slate-200 rounded-2 pms-p-2-5">
                   <label
-                    class="flex items-center gap-1.5 text-[10px] font-black text-emerald-600 mb-1 uppercase tracking-wide">
+                    class="d-flex align-items-center pms-gap-1-5 pms-text-10px fw-bolder pms-text-emerald-600 mb-1 text-uppercase pms-tracking-wide">
                     <i class="fa-solid fa-plane-departure"></i> Check-out (Departure)
                   </label>
-                  <div class="text-xs font-mono font-bold text-slate-800">{{ $d['checkout_date'] ?? '-' }}</div>
+                  <div class="pms-text-xs font-monospace fw-bold pms-text-slate-800">{{ $d['checkout_date'] ?? '-' }}</div>
                 </div>
               </div>
 
               <!-- Group / Multi-Room & Guest Count Quota -->
-              <div class="mt-3 pt-3 border-t border-slate-200/80 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
-                <div class="bg-white border border-slate-200 rounded-lg p-2.5">
+              <div class="pms-mt-3 pms-pt-3 border-top pms-border-slate-200-80 bs-grid pms-grid-cols-1 pms-sm-grid-cols-3 pms-gap-3 align-items-end">
+                <div class="bg-white border pms-border-slate-200 rounded-2 pms-p-2-5">
                   <label for="assign-requested-guests"
-                    class="flex items-center gap-1.5 text-[10px] font-black text-indigo-700 mb-1 uppercase tracking-wide">
+                    class="d-flex align-items-center pms-gap-1-5 pms-text-10px fw-bolder pms-text-indigo-700 mb-1 text-uppercase pms-tracking-wide">
                     <i class="fa-solid fa-users"></i> Total Guests
                   </label>
                   <input type="number" id="assign-requested-guests" min="1"
                     value="{{ max(1, (int) $qData['requested_guests']) }}" oninput="onAssignGuestsCountChange(event)"
                     onchange="onAssignGuestsCountChange(event)" onkeyup="onAssignGuestsCountChange(event)"
-                    class="pms-input-field w-full font-mono font-bold text-slate-800">
+                    class="pms-input-field w-100 font-monospace fw-bold pms-text-slate-800">
                 </div>
-                <div class="bg-white border border-slate-200 rounded-lg p-2.5">
+                <div class="bg-white border pms-border-slate-200 rounded-2 pms-p-2-5">
                   <label for="assign-requested-children"
-                    class="flex items-center gap-1.5 text-[10px] font-black text-amber-700 mb-1 uppercase tracking-wide">
+                    class="d-flex align-items-center pms-gap-1-5 pms-text-10px fw-bolder pms-text-amber-700 mb-1 text-uppercase pms-tracking-wide">
                     <i class="fa-solid fa-child"></i> Total Child
                   </label>
                   <input type="number" id="assign-requested-children" min="0"
                     value="{{ max(0, (int) ($d['requested_children'] ?? ($qData['requested_children'] ?? 0))) }}"
-                    class="pms-input-field w-full font-mono font-bold text-amber-800">
+                    class="pms-input-field w-100 font-monospace fw-bold pms-text-amber-800">
                 </div>
-                <div class="bg-white border border-slate-200 rounded-lg p-2.5">
+                <div class="bg-white border pms-border-slate-200 rounded-2 pms-p-2-5">
                   <label for="assign-requested-rooms"
-                    class="flex items-center gap-1.5 text-[10px] font-black text-emerald-700 mb-1 uppercase tracking-wide">
+                    class="d-flex align-items-center pms-gap-1-5 pms-text-10px fw-bolder pms-text-emerald-700 mb-1 text-uppercase pms-tracking-wide">
                     <i class="fa-solid fa-bed"></i> Rooms Needed
                   </label>
                   <input type="number" id="assign-requested-rooms" min="1"
                     value="{{ max(1, (int) $qData['requested_rooms']) }}" oninput="validateAssignRoomsQuota()"
-                    class="pms-input-field w-full font-mono font-bold text-emerald-800">
+                    class="pms-input-field w-100 font-monospace fw-bold pms-text-emerald-800">
                 </div>
               </div>
 
               <div id="assign-quota-warning"
-                class="hidden mt-3 p-2.5 rounded-lg bg-rose-50 border border-rose-300 text-rose-800 text-[11px] font-bold flex items-center gap-1.5">
-                <i class="fa-solid fa-triangle-exclamation text-rose-600 shrink-0"></i>
+                class="d-none pms-mt-3 pms-p-2-5 rounded-2 pms-bg-rose-50 border pms-border-rose-300 pms-text-rose-800 pms-text-11px fw-bold d-flex align-items-center pms-gap-1-5">
+                <i class="fa-solid fa-triangle-exclamation pms-text-rose-600 flex-shrink-0"></i>
                 <span id="assign-quota-warning-text"></span>
               </div>
 
               @if(!empty($d['checked_in_rooms']))
-                <div class="mt-3 pt-2.5 border-t border-slate-200/80 flex flex-wrap items-center gap-1.5">
-                  <span class="text-[10px] font-black text-emerald-800 uppercase">Already Checked-In:</span>
+                <div class="pms-mt-3 pms-pt-2-5 border-top pms-border-slate-200-80 d-flex flex-wrap align-items-center pms-gap-1-5">
+                  <span class="pms-text-10px fw-bolder pms-text-emerald-800 text-uppercase">Already Checked-In:</span>
                   @foreach($d['checked_in_rooms'] as $cir)
                     <span
-                      class="text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-300 px-2 py-0.5 rounded-md">
+                      class="pms-text-10px fw-bold pms-bg-emerald-50 pms-text-emerald-800 border pms-border-emerald-300 px-2 pms-py-0-5 rounded-1">
                       R{{ $cir['room_number'] }}{{ !empty($cir['guest_names']) ? ' (' . $cir['guest_names'] . ')' : '' }}
                     </span>
                   @endforeach
@@ -229,21 +229,21 @@
 
           <!-- Regular Guest Search Card (Right Card when Guest Type = Regular, Exact Match to Arrivals Add Form) -->
           <div id="assign-regular-box"
-            class="{{ $isRegularInit ? '' : 'hidden' }} flex-1 min-w-0 w-full p-4 bg-indigo-50/50 border border-dashed border-indigo-300 rounded-xl flex flex-col justify-between gap-3">
-            <div class="space-y-3">
-              <div class="flex items-center justify-between border-b border-indigo-200/70 pb-2">
-                <span class="text-xs font-black text-indigo-700 uppercase tracking-wider flex items-center gap-1.5">
+            class="{{ $isRegularInit ? '' : 'd-none' }} pms-flex-1 pms-min-w-0 w-100 p-3 pms-bg-indigo-50-50 border pms-border-dashed pms-border-indigo-300 rounded-3 d-flex flex-column justify-content-between pms-gap-3">
+            <div class="pms-space-y-3">
+              <div class="d-flex align-items-center justify-content-between border-bottom pms-border-indigo-200-70 pb-2">
+                <span class="pms-text-xs fw-bolder pms-text-indigo-700 text-uppercase pms-tracking-wider d-flex align-items-center pms-gap-1-5">
                   <i class="fa-solid fa-user-check"></i> Regular Guest Search
                 </span>
                 <span
-                  class="text-[10px] font-bold text-indigo-600 bg-white border border-indigo-200 px-2 py-0.5 rounded-full">Search
+                  class="pms-text-10px fw-bold pms-text-indigo-600 bg-white border pms-border-indigo-200 px-2 pms-py-0-5 rounded-pill">Search
                   &amp; Add to Table</span>
               </div>
 
               <div>
-                <label class="block text-[10px] font-black mb-1 text-slate-600 uppercase tracking-wider">Filter by Company
+                <label class="d-block pms-text-10px fw-bolder mb-1 pms-text-slate-600 text-uppercase pms-tracking-wider">Filter by Company
                   / GST Business</label>
-                <select id="assign-regular-company-filter" class="pms-input-field w-full">
+                <select id="assign-regular-company-filter" class="pms-input-field w-100">
                   <option value="">-- All Companies &amp; Businesses --</option>
                   @foreach($d['companies'] ?? [] as $comp)
                     <option value="comp:{{ $comp['id'] }}" data-filter-type="company" data-company-id="{{ $comp['id'] }}">
@@ -259,10 +259,10 @@
               </div>
 
               <div>
-                <label class="block text-[10px] font-black mb-1 text-slate-600 uppercase tracking-wider">Search Regular
+                <label class="d-block pms-text-10px fw-bolder mb-1 pms-text-slate-600 text-uppercase pms-tracking-wider">Search Regular
                   Guest (Mobile / Name)</label>
                 <select id="assign-regular-guest-select" onchange="onAssignRegularGuestChange(this)"
-                  class="pms-input-field w-full font-semibold">
+                  class="pms-input-field w-100 fw-semibold">
                   <option value="">-- Search Mobile Number or Guest Name --</option>
                   @foreach($d['regular_guests'] ?? [] as $rg)
                     @php
@@ -298,25 +298,25 @@
               </div>
 
               <div
-                class="regular-history-bar hidden p-2.5 bg-white border border-indigo-200 rounded-lg flex flex-wrap items-center justify-between gap-2">
-                <div class="regular-history-summary text-[11px] font-bold text-indigo-900 flex items-center gap-1.5">
-                  <i class="fa-solid fa-clock-rotate-left text-indigo-600"></i>
+                class="regular-history-bar d-none pms-p-2-5 bg-white border pms-border-indigo-200 rounded-2 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div class="regular-history-summary pms-text-11px fw-bold pms-text-indigo-900 d-flex align-items-center pms-gap-1-5">
+                  <i class="fa-solid fa-clock-rotate-left pms-text-indigo-600"></i>
                   <span>Select a guest to view history</span>
                 </div>
                 <button type="button" onclick="openRegularGuestHistoryFromBlock(this)"
-                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold cursor-pointer">
+                  class="d-inline-flex align-items-center gap-1 pms-px-2-5 py-1 rounded-1 pms-bg-indigo-600 pms-hover-bg-indigo-700 text-white pms-text-11px fw-bold pms-cursor-pointer">
                   <i class="fa-solid fa-history"></i> History
                 </button>
               </div>
             </div>
 
-            <div class="flex items-center gap-2 pt-2 border-t border-indigo-200/70">
+            <div class="d-flex align-items-center gap-2 pt-2 border-top pms-border-indigo-200-70">
               <button type="button" onclick="addAssignRegularGuestToTable()"
-                class="flex-1 h-9 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-xs">
+                class="pms-flex-1 pms-h-9 pms-px-3 rounded-2 pms-bg-indigo-600 pms-hover-bg-indigo-700 text-white pms-text-xs fw-bold d-inline-flex align-items-center justify-content-center pms-gap-1-5 pms-cursor-pointer shadow-sm">
                 <i class="fa-solid fa-user-plus"></i> Add Guest to Table
               </button>
               <button type="button" onclick="clearAssignRegularGuestPicker()"
-                class="h-9 px-3 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-bold cursor-pointer">
+                class="pms-h-9 pms-px-3 rounded-2 bg-white pms-hover-bg-slate-100 border pms-border-slate-300 pms-text-slate-700 pms-text-xs fw-bold pms-cursor-pointer">
                 Clear
               </button>
             </div>
@@ -324,17 +324,17 @@
 
           <!-- Corporate Company Picker (Right Card when Guest Type = Corporate / Company) -->
           <div id="assign-corporate-box"
-            class="{{ $isCorporateInit ? '' : 'hidden' }} flex-1 min-w-0 w-full p-4 sm:p-5 bg-emerald-50/50 border border-dashed border-emerald-400 rounded-xl space-y-3">
+            class="{{ $isCorporateInit ? '' : 'd-none' }} pms-flex-1 pms-min-w-0 w-100 p-3 pms-sm-p-5 pms-bg-emerald-50-50 border pms-border-dashed pms-border-emerald-400 rounded-3 pms-space-y-3">
             <div>
-              <div class="flex items-center justify-between gap-2 mb-1.5">
-                <label class="block text-[10.5px] font-black text-emerald-800 uppercase tracking-wider">
-                  <i class="fa-solid fa-building mr-1"></i> Company Name
+              <div class="d-flex align-items-center justify-content-between gap-2 pms-mb-1-5">
+                <label class="d-block pms-text-10-5px fw-bolder pms-text-emerald-800 text-uppercase pms-tracking-wider">
+                  <i class="fa-solid fa-building me-1"></i> Company Name
                 </label>
                 <span id="assign-company-discount-notice"
-                  class="hidden text-[10px] font-extrabold text-emerald-700 bg-emerald-100 border border-emerald-300 px-2 py-0.5 rounded-full"></span>
+                  class="d-none pms-text-10px fw-bold pms-text-emerald-700 pms-bg-emerald-100 border pms-border-emerald-300 px-2 pms-py-0-5 rounded-pill"></span>
               </div>
               <select id="assign-company-select" onchange="onAssignCompanyChange(this)"
-                class="pms-input-field w-full font-semibold border-emerald-400">
+                class="pms-input-field w-100 fw-semibold pms-border-emerald-400">
                 <option value="">-- Select Corporate Account --</option>
                 @foreach($d['companies'] ?? [] as $comp)
                   <option value="{{ $comp['id'] }}" data-name="{{ $comp['name'] }}" data-gstin="{{ $comp['gstin'] ?? '' }}"
@@ -352,60 +352,60 @@
 
             <!-- New Company Registration Fields -->
             <div id="assign-new-company-fields"
-              class="{{ $isNewCompInit ? '' : 'hidden' }} border-t border-emerald-200 pt-3 space-y-2.5">
+              class="{{ $isNewCompInit ? '' : 'd-none' }} border-top pms-border-emerald-200 pms-pt-3 pms-space-y-2-5">
               <div>
-                <label class="block text-[10px] font-black mb-1 text-slate-600 uppercase tracking-wider">New Company
+                <label class="d-block pms-text-10px fw-bolder mb-1 pms-text-slate-600 text-uppercase pms-tracking-wider">New Company
                   Name</label>
                 <input type="text" id="assign-new-comp-name" value="{{ $d['new_company_name'] ?? '' }}"
-                  class="pms-input-field w-full" placeholder="Full Corporate Entity Name">
+                  class="pms-input-field w-100" placeholder="Full Corporate Entity Name">
               </div>
               <div>
-                <label class="block text-[10px] font-black mb-1 text-slate-600 uppercase tracking-wider">Company
+                <label class="d-block pms-text-10px fw-bolder mb-1 pms-text-slate-600 text-uppercase pms-tracking-wider">Company
                   Address</label>
                 <input type="text" id="assign-new-comp-address" value="{{ $d['new_company_address'] ?? '' }}"
-                  class="pms-input-field w-full" placeholder="Billing Address">
+                  class="pms-input-field w-100" placeholder="Billing Address">
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="bs-grid pms-grid-cols-1 pms-sm-grid-cols-2 pms-gap-2-5">
                 <div>
-                  <label class="block text-[10px] font-black mb-1 text-slate-600 uppercase tracking-wider">GSTIN</label>
+                  <label class="d-block pms-text-10px fw-bolder mb-1 pms-text-slate-600 text-uppercase pms-tracking-wider">GSTIN</label>
                   <input type="text" id="assign-new-comp-gstin" value="{{ $d['new_company_gstin'] ?? '' }}"
-                    class="pms-input-field w-full font-mono" placeholder="29ABCDE1234F1Z5">
+                    class="pms-input-field w-100 font-monospace" placeholder="29ABCDE1234F1Z5">
                 </div>
                 <div>
-                  <label class="block text-[10px] font-black mb-1 text-slate-600 uppercase tracking-wider">Corporate
+                  <label class="d-block pms-text-10px fw-bolder mb-1 pms-text-slate-600 text-uppercase pms-tracking-wider">Corporate
                     Phone</label>
                   <input type="text" id="assign-new-comp-phone" value="{{ $d['new_company_phone'] ?? '' }}"
-                    class="pms-input-field w-full" placeholder="Office / Mobile">
+                    class="pms-input-field w-100" placeholder="Office / Mobile">
                 </div>
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <div class="p-2.5 bg-white border border-emerald-300 rounded-lg">
-                  <label class="block text-[10px] font-black mb-1 text-emerald-700 uppercase tracking-wider">Corporate
+              <div class="bs-grid pms-grid-cols-1 pms-sm-grid-cols-2 pms-gap-2-5">
+                <div class="pms-p-2-5 bg-white border pms-border-emerald-300 rounded-2">
+                  <label class="d-block pms-text-10px fw-bolder mb-1 pms-text-emerald-700 text-uppercase pms-tracking-wider">Corporate
                     Room Discount</label>
-                  <div class="flex items-center gap-1.5">
+                  <div class="d-flex align-items-center pms-gap-1-5">
                     <select id="assign-new-comp-disc-type" onchange="syncNewCompanyAssignDiscount()"
-                      class="h-8 px-2 text-xs font-bold rounded-lg border border-slate-300 bg-white">
+                      class="pms-h-8 px-2 pms-text-xs fw-bold rounded-2 border pms-border-slate-300 bg-white">
                       <option value="percentage">%</option>
                       <option value="amount">₹</option>
                     </select>
                     <input type="number" id="assign-new-comp-disc-val" min="0" step="any"
                       oninput="syncNewCompanyAssignDiscount()"
-                      class="w-full h-8 px-2.5 text-xs font-mono font-bold rounded-lg border border-slate-300 bg-white"
+                      class="w-100 pms-h-8 pms-px-2-5 pms-text-xs font-monospace fw-bold rounded-2 border pms-border-slate-300 bg-white"
                       placeholder="e.g. 10">
                   </div>
                 </div>
-                <div class="p-2.5 bg-white border border-emerald-300 rounded-lg">
-                  <label class="block text-[10px] font-black mb-1 text-emerald-700 uppercase tracking-wider">Restaurant
+                <div class="pms-p-2-5 bg-white border pms-border-emerald-300 rounded-2">
+                  <label class="d-block pms-text-10px fw-bolder mb-1 pms-text-emerald-700 text-uppercase pms-tracking-wider">Restaurant
                     Food Discount</label>
-                  <div class="flex items-center gap-1.5">
+                  <div class="d-flex align-items-center pms-gap-1-5">
                     <select id="assign-new-comp-food-type" onchange="syncNewCompanyAssignFoodDiscount()"
-                      class="h-8 px-2 text-xs font-bold rounded-lg border border-slate-300 bg-white">
+                      class="pms-h-8 px-2 pms-text-xs fw-bold rounded-2 border pms-border-slate-300 bg-white">
                       <option value="percentage">%</option>
                       <option value="amount">₹</option>
                     </select>
                     <input type="number" id="assign-new-comp-food-val" min="0" step="any"
                       oninput="syncNewCompanyAssignFoodDiscount()"
-                      class="w-full h-8 px-2.5 text-xs font-mono font-bold rounded-lg border border-slate-300 bg-white"
+                      class="w-100 pms-h-8 pms-px-2-5 pms-text-xs font-monospace fw-bold rounded-2 border pms-border-slate-300 bg-white"
                       placeholder="e.g. 10">
                   </div>
                 </div>
@@ -413,29 +413,29 @@
             </div>
 
             <!-- Corporate Food Advance & Food Discount -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-              <div class="p-2.5 bg-white border border-emerald-300 rounded-lg">
-                <label class="block text-[10px] font-black text-emerald-800 uppercase tracking-wider mb-1">
-                  <i class="fa-solid fa-utensils text-emerald-600 mr-1"></i> Company Food Advance (₹)
+            <div class="bs-grid pms-grid-cols-1 pms-sm-grid-cols-2 pms-gap-2-5 pt-1">
+              <div class="pms-p-2-5 bg-white border pms-border-emerald-300 rounded-2">
+                <label class="d-block pms-text-10px fw-bolder pms-text-emerald-800 text-uppercase pms-tracking-wider mb-1">
+                  <i class="fa-solid fa-utensils pms-text-emerald-600 me-1"></i> Company Food Advance (₹)
                 </label>
                 <input type="number" id="assign-company-food-advance" min="0" step="any"
                   value="{{ (float) ($d['food_advance'] ?? 0) }}"
-                  class="w-full h-8 px-2.5 text-xs font-mono font-bold rounded-lg border border-slate-300 bg-white"
+                  class="w-100 pms-h-8 pms-px-2-5 pms-text-xs font-monospace fw-bold rounded-2 border pms-border-slate-300 bg-white"
                   placeholder="0">
               </div>
-              <div class="p-2.5 bg-white border border-emerald-300 rounded-lg">
-                <label class="block text-[10px] font-black text-emerald-800 uppercase tracking-wider mb-1">
-                  <i class="fa-solid fa-percent text-emerald-600 mr-1"></i> Company Food Discount
+              <div class="pms-p-2-5 bg-white border pms-border-emerald-300 rounded-2">
+                <label class="d-block pms-text-10px fw-bolder pms-text-emerald-800 text-uppercase pms-tracking-wider mb-1">
+                  <i class="fa-solid fa-percent pms-text-emerald-600 me-1"></i> Company Food Discount
                 </label>
-                <div class="flex items-center gap-1.5">
+                <div class="d-flex align-items-center pms-gap-1-5">
                   <select id="assign-company-food-discount-type"
-                    class="h-8 px-2 text-xs font-bold rounded-lg border border-slate-300 bg-white">
+                    class="pms-h-8 px-2 pms-text-xs fw-bold rounded-2 border pms-border-slate-300 bg-white">
                     <option value="percentage" {{ ($d['food_discount'] ?? 'percentage') === 'percentage' ? 'selected' : '' }}>%</option>
                     <option value="amount" {{ ($d['food_discount'] ?? '') === 'amount' ? 'selected' : '' }}>₹</option>
                   </select>
                   <input type="number" id="assign-company-food-discount-val" min="0" step="any"
                     value="{{ (float) ($d['food_value'] ?? 0) }}"
-                    class="w-full h-8 px-2.5 text-xs font-mono font-bold rounded-lg border border-slate-300 bg-white"
+                    class="w-100 pms-h-8 pms-px-2-5 pms-text-xs font-monospace fw-bold rounded-2 border pms-border-slate-300 bg-white"
                     placeholder="0">
                 </div>
               </div>
@@ -447,7 +447,7 @@
         <style>
           .assign-guest-excel-table {
             width: 100%;
-            min-width: 1320px;
+            min-width: 1586px;
             table-layout: fixed;
             border-collapse: collapse;
             font-size: 12px;
@@ -457,7 +457,8 @@
           .assign-guest-excel-table td {
             border: 1px solid #cbd5e1;
             padding: 7px 8px;
-            vertical-align: middle;
+            vertical-align: top;
+            box-sizing: border-box;
           }
 
           .assign-guest-excel-table thead th {
@@ -484,6 +485,9 @@
           .assign-guest-excel-table select {
             height: 34px !important;
             min-height: 34px;
+            width: 100%;
+            min-width: 0;
+            max-width: 100%;
             font-size: 12px !important;
             padding: 4px 8px !important;
             border: 1px solid #cbd5e1;
@@ -505,6 +509,7 @@
             flex-shrink: 0;
           }
 
+          .assign-guest-excel-table .bs-grid>*,
           .assign-guest-excel-table .grid>* {
             min-width: 0;
           }
@@ -515,23 +520,23 @@
             min-width: 0 !important;
           }
         </style>
-        <div class="bg-white border border-slate-200 rounded-xl shadow-2xs overflow-hidden">
+        <div class="bg-white border pms-border-slate-200 rounded-3 shadow-sm overflow-hidden">
           <div
-            class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
-            <h4 class="text-xs font-black text-slate-900 uppercase tracking-wider m-0 flex items-center gap-2">
-              <i class="fa-solid fa-users text-indigo-600"></i> Guest Details
+            class="px-3 pms-py-2-5 pms-bg-slate-50 border-bottom pms-border-slate-200 d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <h4 class="pms-text-xs fw-bolder pms-text-slate-900 text-uppercase pms-tracking-wider m-0 d-flex align-items-center gap-2">
+              <i class="fa-solid fa-users pms-text-indigo-600"></i> Guest Details
             </h4>
-            <div class="flex items-center gap-2 flex-wrap">
-              <div class="inline-flex flex-wrap items-center gap-1.5 bg-white border border-slate-200 rounded-lg p-1">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+              <div class="d-inline-flex flex-wrap align-items-center pms-gap-1-5 bg-white border pms-border-slate-200 rounded-2 p-1">
                 <select id="assign-universal-category-select" onchange="onAssignUniversalCategoryChange(this.value)"
-                  class="h-7 px-2 text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200 rounded focus:outline-none focus:border-indigo-500 max-w-[140px]">
+                  class="pms-h-7 px-2 pms-text-xs fw-semibold pms-text-slate-700 pms-bg-slate-50 border pms-border-slate-200 rounded-1 pms-focus-outline-none pms-focus-border-indigo-500 pms-max-w-140px">
                   <option value="">All Categories</option>
                   @foreach(($categories ?? \App\Models\RoomCategory::where('status', 'Active')->get()) as $cat)
                     <option value="{{ $cat->id }}">{{ $cat->name }}</option>
                   @endforeach
                 </select>
                 <select id="assign-universal-floor-select" onchange="onAssignUniversalFloorChange(this.value)"
-                  class="h-7 px-2 text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200 rounded focus:outline-none focus:border-indigo-500 max-w-[120px]">
+                  class="pms-h-7 px-2 pms-text-xs fw-semibold pms-text-slate-700 pms-bg-slate-50 border pms-border-slate-200 rounded-1 pms-focus-outline-none pms-focus-border-indigo-500 pms-max-w-120px">
                   <option value="">All Floors</option>
                   @foreach(($floors ?? \App\Models\Floor::where('status', 'Active')->orderBy('floor', 'asc')->get()) as $fl)
                     <option value="{{ $fl->id }}">Floor {{ $fl->floor }}</option>
@@ -539,34 +544,34 @@
                 </select>
                 <input type="number" id="assign-universal-tariff-input" min="0" step="any" placeholder="Tariff (₹)"
                   oninput="applyAssignUniversalTariff(true)"
-                  class="w-28 h-7 px-2 text-xs font-mono font-bold text-emerald-700 bg-slate-50 border border-slate-200 rounded focus:outline-none focus:border-emerald-500">
+                  class="pms-w-28 pms-h-7 px-2 pms-text-xs font-monospace fw-bold pms-text-emerald-700 pms-bg-slate-50 border pms-border-slate-200 rounded-1 pms-focus-outline-none pms-focus-border-emerald-500">
                 <button type="button" id="btn-assign-clear-guest-table" onclick="clearAssignGuestTableData()"
                   title="Clear all data in Guest Details table"
-                  class="px-2.5 h-7 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-extrabold inline-flex items-center gap-1 cursor-pointer transition-colors">
-                  <i class="fa-solid fa-eraser text-[10px]"></i> Clear
+                  class="pms-px-2-5 pms-h-7 rounded-1 pms-bg-rose-50 pms-hover-bg-rose-100 pms-text-rose-700 border pms-border-rose-200 pms-text-11px fw-bold d-inline-flex align-items-center gap-1 pms-cursor-pointer pms-transition-colors">
+                  <i class="fa-solid fa-eraser pms-text-10px"></i> Clear
                 </button>
               </div>
               <button type="button" id="btn-assign-add-guest" onclick="addAssignGuestRow()"
-                class="px-3 py-1.5 rounded-lg bg-white hover:bg-amber-50 border border-amber-400 text-slate-900 text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-45 disabled:cursor-not-allowed shadow-2xs">
-                <i class="fa-solid fa-user-plus text-[11px]"></i> Add Guest
+                class="pms-px-3 pms-py-1-5 rounded-2 bg-white pms-hover-bg-amber-50 border pms-border-amber-400 pms-text-slate-900 pms-text-xs fw-bold d-inline-flex align-items-center pms-gap-1-5 pms-cursor-pointer pms-transition-colors pms-disabled-opacity-45 pms-disabled-cursor-not-allowed shadow-sm">
+                <i class="fa-solid fa-user-plus pms-text-11px"></i> Add Guest
               </button>
             </div>
           </div>
 
-          <div class="overflow-x-auto w-full">
+          <div class="overflow-x-auto w-100">
             <table id="assign-guests-table" class="assign-guest-excel-table">
               <thead>
                 <tr>
-                  <th class="text-center w-10">SL</th>
-                  <th class="w-[170px]">Name <span class="text-rose-600">*</span></th>
-                  <th class="w-[170px]">Mobile / Email</th>
-                  <th class="w-[190px]">Address / Nationality / City</th>
-                  <th class="w-[185px]">Make / Has Priv.</th>
-                  <th class="w-[130px]">Has GST</th>
-                  <th class="w-[210px]">Room Cat. / Floor / No.</th>
-                  <th class="w-[95px]">Tariff (₹)</th>
-                  <th class="w-[195px]">ID Type / Number / QR</th>
-                  <th class="text-center w-14">Action</th>
+                  <th class="text-center" style="width: 44px;">SL</th>
+                  <th style="width: 180px;">Name <span class="pms-text-rose-600">*</span></th>
+                  <th style="width: 180px;">Mobile / Email</th>
+                  <th style="width: 200px;">Address / Nationality / City</th>
+                  <th style="width: 220px;">Room Cat. / Floor / No.</th>
+                  <th style="width: 100px;">Tariff (₹)</th>
+                  <th style="width: 226px;">ID Type / Number / QR</th>
+                  <th style="width: 200px;">Make / Has Priv.</th>
+                  <th style="width: 180px;">Has GST</th>
+                  <th class="text-center" style="width: 56px;">Action</th>
                 </tr>
               </thead>
               <tbody id="assign-guests-container"></tbody>
@@ -576,37 +581,37 @@
 
         <!-- Selected Company Details Preview (Below Guest Details, matching Arrivals Add Form) -->
         <div id="assign-regular-company-preview"
-          class="hidden p-3.5 bg-emerald-50/60 border border-emerald-300 rounded-xl text-xs space-y-1.5 shadow-2xs">
-          <div class="flex items-center justify-between gap-2 border-b border-emerald-200 pb-1.5">
-            <span class="font-extrabold text-emerald-900 flex items-center gap-1.5">
-              <i class="fa-solid fa-building text-emerald-600"></i>
+          class="d-none pms-p-3-5 pms-bg-emerald-50-60 border pms-border-emerald-300 rounded-3 pms-text-xs pms-space-y-1-5 shadow-sm">
+          <div class="d-flex align-items-center justify-content-between gap-2 border-bottom pms-border-emerald-200 pms-pb-1-5">
+            <span class="fw-bold pms-text-emerald-900 d-flex align-items-center pms-gap-1-5">
+              <i class="fa-solid fa-building pms-text-emerald-600"></i>
               <span id="assign-reg-comp-name">-</span>
             </span>
             <span id="assign-reg-comp-disc-badge"
-              class="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full"></span>
+              class="pms-text-10px fw-bold pms-bg-emerald-100 pms-text-emerald-800 px-2 pms-py-0-5 rounded-pill"></span>
           </div>
-          <div class="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-700">
-            <span><strong>GSTIN:</strong> <span id="assign-reg-comp-gstin" class="font-mono">-</span></span>
+          <div class="d-flex flex-wrap pms-gap-x-4 pms-gap-y-1 pms-text-11px pms-text-slate-700">
+            <span><strong>GSTIN:</strong> <span id="assign-reg-comp-gstin" class="font-monospace">-</span></span>
             <span><strong>Address:</strong> <span id="assign-reg-comp-addr">-</span></span>
           </div>
         </div>
 
         <!-- Bottom Section: Meal Plan, Extra Services, Billing & Settlement (Exact Match to Arrivals Add Form) -->
         <div
-          class="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-200 shadow-2xs flex flex-col gap-3 w-full min-w-0">
+          class="bg-white pms-p-3-5 pms-sm-p-4 rounded-3 border pms-border-slate-200 shadow-sm d-flex flex-column pms-gap-3 w-100 pms-min-w-0">
 
           <!-- Top Billing Row: Meal Plan, Extra Services, Tariff Summary (auto-fit responsive) -->
-          <div class="grid gap-3 items-start" style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));">
+          <div class="bs-grid pms-gap-3 align-items-start" style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));">
             <!-- Meal Plan Searchable Dropdown -->
-            <div class="bg-slate-50/70 border border-slate-200 rounded-xl p-2.5">
+            <div class="pms-bg-slate-50-70 border pms-border-slate-200 rounded-3 pms-p-2-5">
               <label for="assign-plan-select"
-                class="flex items-center justify-between text-[10px] font-black mb-1.5 text-slate-500 uppercase tracking-wider">
-                <span><i class="fa-solid fa-list-check text-indigo-500 mr-1"></i> Meal Plan</span>
-                <span id="assign-plan-rate-label" class="text-[9px] font-bold font-mono text-indigo-600">+₹ 0 /
+                class="d-flex align-items-center justify-content-between pms-text-10px fw-bolder pms-mb-1-5 pms-text-slate-500 text-uppercase pms-tracking-wider">
+                <span><i class="fa-solid fa-list-check pms-text-indigo-500 me-1"></i> Meal Plan</span>
+                <span id="assign-plan-rate-label" class="pms-text-9px fw-bold font-monospace pms-text-indigo-600">+₹ 0 /
                   night</span>
               </label>
               <select id="assign-plan-select" onchange="onAssignRateOrPlanChange()"
-                class="pms-input-field w-full font-bold cursor-pointer">
+                class="pms-input-field w-100 fw-bold pms-cursor-pointer">
                 <option value="" data-price="0">None / Room Only (EP) - ₹ 0</option>
                 @foreach($d['plans'] ?? [] as $pl)
                   <option value="{{ $pl['id'] }}" data-price="{{ (float) $pl['price'] }}" {{ (string) ($d['plan_id'] ?? '') === (string) $pl['id'] ? 'selected' : '' }}>
@@ -618,14 +623,14 @@
 
             <!-- Add Extra Services (Searchable Multi-Add) -->
             <div id="assign-extra-services-section"
-              class="bg-emerald-50/40 border border-emerald-200/80 rounded-xl p-2.5 space-y-2">
+              class="pms-bg-emerald-50-40 border pms-border-emerald-200-80 rounded-3 pms-p-2-5 pms-space-y-2">
               <label for="assign-extra-service-select"
-                class="flex items-center justify-between text-[10px] font-black text-emerald-800 uppercase tracking-wider">
-                <span><i class="fa-solid fa-bell-concierge text-emerald-600 mr-1"></i> Add Extra Services</span>
-                <span class="text-[9px] font-bold text-emerald-700 normal-case"><i
+                class="d-flex align-items-center justify-content-between pms-text-10px fw-bolder pms-text-emerald-800 text-uppercase pms-tracking-wider">
+                <span><i class="fa-solid fa-bell-concierge pms-text-emerald-600 me-1"></i> Add Extra Services</span>
+                <span class="pms-text-9px fw-bold pms-text-emerald-700 pms-normal-case"><i
                     class="fa-solid fa-magnifying-glass"></i> Searchable</span>
               </label>
-              <select id="assign-extra-service-select" class="pms-input-field w-full text-xs font-semibold">
+              <select id="assign-extra-service-select" class="pms-input-field w-100 pms-text-xs fw-semibold">
                 <option value="">-- Search &amp; Add Extra Service --</option>
                 @foreach($d['hotel_services'] ?? [] as $hs)
                   <option value="{{ $hs['id'] }}" data-name="{{ $hs['name'] }}" data-code="{{ $hs['code'] ?? '' }}"
@@ -635,66 +640,66 @@
                   </option>
                 @endforeach
               </select>
-              <div id="assign-extra-services-list" class="space-y-1.5 hidden"></div>
+              <div id="assign-extra-services-list" class="pms-space-y-1-5 d-none"></div>
             </div>
 
             <!-- Room Tariff, Meal Plan, Extra Services & Subtotal Summary -->
-            <div class="flex flex-col gap-2">
-              <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5">
+            <div class="d-flex flex-column gap-2">
+              <div class="pms-bg-slate-50 border pms-border-slate-200 rounded-2 pms-p-2-5">
                 <div
-                  class="flex justify-between items-center mb-0.5 text-[9px] font-black text-slate-500 uppercase tracking-wide">
+                  class="d-flex justify-content-between align-items-center pms-mb-0-5 pms-text-9px fw-bolder pms-text-slate-500 text-uppercase pms-tracking-wide">
                   <span>Room Tariff (<span id="assign-calc-nights">{{ $d['nights'] ?? 1 }}</span>N)</span>
-                  <span id="assign-calc-rate-label" class="font-mono text-slate-600">₹ 0 / night</span>
+                  <span id="assign-calc-rate-label" class="font-monospace pms-text-slate-600">₹ 0 / night</span>
                 </div>
-                <div class="flex justify-between items-baseline">
-                  <span class="text-xs font-bold text-slate-800">Total Room Tariff:</span>
-                  <span id="assign-calc-tariff" class="text-sm font-black text-slate-900 font-mono">₹ 0</span>
+                <div class="d-flex justify-content-between align-items-baseline">
+                  <span class="pms-text-xs fw-bold pms-text-slate-800">Total Room Tariff:</span>
+                  <span id="assign-calc-tariff" class="pms-text-sm fw-bolder pms-text-slate-900 font-monospace">₹ 0</span>
                 </div>
               </div>
 
-              <div class="bg-amber-50/70 border border-amber-200 rounded-lg p-2.5">
-                <div class="flex justify-between items-baseline">
-                  <span class="text-xs font-bold text-amber-900"><i class="fa-solid fa-utensils text-amber-600 mr-1"></i>
+              <div class="pms-bg-amber-50-70 border pms-border-amber-200 rounded-2 pms-p-2-5">
+                <div class="d-flex justify-content-between align-items-baseline">
+                  <span class="pms-text-xs fw-bold pms-text-amber-900"><i class="fa-solid fa-utensils pms-text-amber-600 me-1"></i>
                     Meal Plan (<span id="assign-calc-plan-name">None</span>):</span>
-                  <span id="assign-calc-meal" class="text-xs font-black text-amber-800 font-mono">+ ₹ 0</span>
+                  <span id="assign-calc-meal" class="pms-text-xs fw-bolder pms-text-amber-800 font-monospace">+ ₹ 0</span>
                 </div>
               </div>
 
               <div id="assign-calc-extra-services-row"
-                class="hidden bg-emerald-50/70 border border-emerald-200 rounded-lg p-2.5">
-                <div class="flex justify-between items-baseline">
-                  <span class="text-xs font-bold text-emerald-900"><i
-                      class="fa-solid fa-bell-concierge text-emerald-600 mr-1"></i> Extra Services (<span
+                class="d-none pms-bg-emerald-50-70 border pms-border-emerald-200 rounded-2 pms-p-2-5">
+                <div class="d-flex justify-content-between align-items-baseline">
+                  <span class="pms-text-xs fw-bold pms-text-emerald-900"><i
+                      class="fa-solid fa-bell-concierge pms-text-emerald-600 me-1"></i> Extra Services (<span
                       id="assign-calc-extra-services-count">0</span>):</span>
-                  <span id="assign-calc-extra-services-total" class="text-xs font-black text-emerald-700 font-mono">+ ₹
+                  <span id="assign-calc-extra-services-total" class="pms-text-xs fw-bolder pms-text-emerald-700 font-monospace">+ ₹
                     0</span>
                 </div>
               </div>
 
-              <div class="bg-slate-100 border border-slate-200 rounded-lg p-2 flex justify-between items-baseline">
-                <span class="text-[10px] font-black text-slate-600 uppercase tracking-wider">Subtotal (Room +
+              <div class="pms-bg-slate-100 border pms-border-slate-200 rounded-2 p-2 d-flex justify-content-between align-items-baseline">
+                <span class="pms-text-10px fw-bolder pms-text-slate-600 text-uppercase pms-tracking-wider">Subtotal (Room +
                   Meal):</span>
-                <span id="assign-calc-subtotal" class="text-xs font-black text-slate-900 font-mono">₹ 0</span>
+                <span id="assign-calc-subtotal" class="pms-text-xs fw-bolder pms-text-slate-900 font-monospace">₹ 0</span>
               </div>
             </div>
           </div>
 
           <!-- Privilege Club Discount Override (when applicable) -->
           <div id="assign-privilege-box"
-            class="{{ ($hasPriv || $isPrivilegeInit) ? '' : 'hidden' }} bg-emerald-50/60 border border-emerald-200 rounded-xl p-3 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-extrabold text-emerald-900 inline-flex items-center gap-1.5">
-                <i class="fa-solid fa-crown text-amber-500"></i> Privilege Club Discount Applied
+            class="{{ ($hasPriv || $isPrivilegeInit) ? '' : 'd-none' }} pms-bg-emerald-50-60 border pms-border-emerald-200 rounded-3 pms-p-3 pms-space-y-2">
+            <div class="d-flex align-items-center justify-content-between gap-2">
+              <span class="pms-text-xs fw-bold pms-text-emerald-900 d-inline-flex align-items-center pms-gap-1-5">
+                <i class="fa-solid fa-crown pms-text-amber-500"></i> Privilege Club Discount Applied
               </span>
               <span id="assign-priv-card-badge"
-                class="text-[10px] font-mono font-bold text-emerald-800 bg-white border border-emerald-200 px-2 py-0.5 rounded">{{ $d['privilege_card_no'] ?: 'Privilege' }}</span>
+                class="pms-text-10px font-monospace fw-bold pms-text-emerald-800 bg-white border pms-border-emerald-200 px-2 pms-py-0-5 rounded-1">{{ $d['privilege_card_no'] ?: 'Privilege' }}</span>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="bs-grid pms-grid-cols-1 pms-sm-grid-cols-2 pms-gap-2-5">
               <div>
-                <label class="block text-[10px] font-bold text-emerald-800 uppercase mb-1">Room Discount</label>
-                <div class="flex items-center gap-1.5">
+                <label class="d-block pms-text-10px fw-bold pms-text-emerald-800 text-uppercase mb-1">Room Discount</label>
+                <div class="d-flex align-items-center pms-gap-1-5">
                   <select id="assign-priv-room-type"
-                    class="h-8 px-2 text-xs font-bold rounded-lg border border-emerald-300 bg-white"
+                    class="pms-h-8 px-2 pms-text-xs fw-bold rounded-2 border pms-border-emerald-300 bg-white"
                     onchange="syncPrivilegeRoomDiscount()">
                     <option value="percentage" {{ ($d['privilege_room_discount_type'] ?? 'percentage') === 'percentage' ? 'selected' : '' }}>%</option>
                     <option value="amount" {{ ($d['privilege_room_discount_type'] ?? '') === 'amount' ? 'selected' : '' }}>₹
@@ -702,15 +707,15 @@
                   </select>
                   <input type="number" id="assign-priv-room-val" min="0" step="any"
                     value="{{ $d['privilege_room_discount_value'] ?? 0 }}"
-                    class="w-full h-8 px-2.5 text-xs font-mono font-bold rounded-lg border border-emerald-300 bg-white"
+                    class="w-100 pms-h-8 pms-px-2-5 pms-text-xs font-monospace fw-bold rounded-2 border pms-border-emerald-300 bg-white"
                     oninput="syncPrivilegeRoomDiscount()">
                 </div>
               </div>
               <div>
-                <label class="block text-[10px] font-bold text-emerald-800 uppercase mb-1">Food Discount</label>
-                <div class="flex items-center gap-1.5">
+                <label class="d-block pms-text-10px fw-bold pms-text-emerald-800 text-uppercase mb-1">Food Discount</label>
+                <div class="d-flex align-items-center pms-gap-1-5">
                   <select id="assign-priv-food-type"
-                    class="h-8 px-2 text-xs font-bold rounded-lg border border-emerald-300 bg-white"
+                    class="pms-h-8 px-2 pms-text-xs fw-bold rounded-2 border pms-border-emerald-300 bg-white"
                     onchange="calculateAssignBilling()">
                     <option value="percentage" {{ ($d['privilege_food_discount_type'] ?? 'percentage') === 'percentage' ? 'selected' : '' }}>%</option>
                     <option value="amount" {{ ($d['privilege_food_discount_type'] ?? '') === 'amount' ? 'selected' : '' }}>₹
@@ -718,7 +723,7 @@
                   </select>
                   <input type="number" id="assign-priv-food-val" min="0" step="any"
                     value="{{ $d['privilege_food_discount_value'] ?? 0 }}"
-                    class="w-full h-8 px-2.5 text-xs font-mono font-bold rounded-lg border border-emerald-300 bg-white"
+                    class="w-100 pms-h-8 pms-px-2-5 pms-text-xs font-monospace fw-bold rounded-2 border pms-border-emerald-300 bg-white"
                     oninput="calculateAssignBilling()">
                 </div>
               </div>
@@ -726,75 +731,75 @@
           </div>
 
           <!-- Dynamic Calculation & Billing Breakdown Panel (Auto-fit responsive row wrapping) -->
-          <div class="grid gap-3 items-start" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));">
+          <div class="bs-grid pms-gap-3 align-items-start" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));">
 
             <!-- Discount Configuration Panel -->
-            <div class="bg-white border border-slate-200 rounded-lg p-2.5">
-              <div class="flex justify-between items-center mb-2">
-                <label class="block text-[10px] font-black text-slate-600 uppercase tracking-wider m-0">
-                  <i class="fa-solid fa-tags text-indigo-500 mr-1"></i> Discount
+            <div class="bg-white border pms-border-slate-200 rounded-2 pms-p-2-5">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <label class="d-block pms-text-10px fw-bolder pms-text-slate-600 text-uppercase pms-tracking-wider m-0">
+                  <i class="fa-solid fa-tags pms-text-indigo-500 me-1"></i> Discount
                 </label>
-                <div id="assign-calc-disc-row" class="text-xs font-black text-emerald-700 font-mono hidden">
+                <div id="assign-calc-disc-row" class="pms-text-xs fw-bolder pms-text-emerald-700 font-monospace d-none">
                   <span id="assign-calc-discount">- ₹ 0</span>
                 </div>
               </div>
 
               @php $isPctInit = ($d['discount_percentage'] ?? 0) > 0 || (($d['discount_amount'] ?? 0) <= 0); @endphp
-              <div class="flex gap-2 mb-2">
+              <div class="d-flex gap-2 mb-2">
                 <label id="assign-disc-pct-pill"
-                  class="flex-1 flex items-center justify-center gap-1.5 p-1.5 rounded-md text-[11px] cursor-pointer select-none {{ $isPctInit ? 'bg-indigo-50 border border-indigo-400 font-extrabold text-indigo-700' : 'bg-white border border-slate-300 font-bold text-slate-600' }}">
+                  class="pms-flex-1 d-flex align-items-center justify-content-center pms-gap-1-5 pms-p-1-5 rounded-1 pms-text-11px pms-cursor-pointer user-select-none {{ $isPctInit ? 'pms-bg-indigo-50 border pms-border-indigo-400 fw-bold pms-text-indigo-700' : 'bg-white border pms-border-slate-300 fw-bold pms-text-slate-600' }}">
                   <input type="radio" name="assign_disc_radio" value="pct" {{ $isPctInit ? 'checked' : '' }}
-                    onchange="onAssignDiscModePillChange('pct')" class="accent-indigo-600 m-0 w-3.5 h-3.5">
+                    onchange="onAssignDiscModePillChange('pct')" class="pms-accent-indigo-600 m-0 pms-w-3-5 pms-h-3-5">
                   <span>%</span>
                 </label>
                 <label id="assign-disc-amt-pill"
-                  class="flex-1 flex items-center justify-center gap-1.5 p-1.5 rounded-md text-[11px] cursor-pointer select-none {{ !$isPctInit ? 'bg-indigo-50 border border-indigo-400 font-extrabold text-indigo-700' : 'bg-white border border-slate-300 font-bold text-slate-600' }}">
+                  class="pms-flex-1 d-flex align-items-center justify-content-center pms-gap-1-5 pms-p-1-5 rounded-1 pms-text-11px pms-cursor-pointer user-select-none {{ !$isPctInit ? 'pms-bg-indigo-50 border pms-border-indigo-400 fw-bold pms-text-indigo-700' : 'bg-white border pms-border-slate-300 fw-bold pms-text-slate-600' }}">
                   <input type="radio" name="assign_disc_radio" value="amt" {{ !$isPctInit ? 'checked' : '' }}
-                    onchange="onAssignDiscModePillChange('amt')" class="accent-indigo-600 m-0 w-3.5 h-3.5">
+                    onchange="onAssignDiscModePillChange('amt')" class="pms-accent-indigo-600 m-0 pms-w-3-5 pms-h-3-5">
                   <span>₹</span>
                 </label>
               </div>
-              <select id="assign-disc-mode" class="hidden" onchange="calculateAssignBilling()">
+              <select id="assign-disc-mode" class="d-none" onchange="calculateAssignBilling()">
                 <option value="pct" {{ $isPctInit ? 'selected' : '' }}>%</option>
                 <option value="amt" {{ !$isPctInit ? 'selected' : '' }}>₹</option>
               </select>
 
               <input type="number" id="assign-discount-input" min="0" step="any"
                 value="{{ ($d['discount_percentage'] ?? 0) > 0 ? $d['discount_percentage'] : round((float) ($d['discount_amount'] ?? 0)) }}"
-                class="pms-input-field w-full font-mono font-bold" oninput="calculateAssignBilling()">
+                class="pms-input-field w-100 font-monospace fw-bold" oninput="calculateAssignBilling()">
 
               <div id="assign-calc-food-priv-row"
-                class="hidden text-[10px] font-bold text-amber-700 mt-1.5 flex items-center justify-between">
-                <span><i class="fa-solid fa-crown text-amber-500 mr-1"></i> Food Priv:</span>
-                <strong id="assign-calc-food-priv" class="font-mono">-</strong>
+                class="d-none pms-text-10px fw-bold pms-text-amber-700 pms-mt-1-5 d-flex align-items-center justify-content-between">
+                <span><i class="fa-solid fa-crown pms-text-amber-500 me-1"></i> Food Priv:</span>
+                <strong id="assign-calc-food-priv" class="font-monospace">-</strong>
               </div>
             </div>
 
             <!-- GST / Tax Configuration Panel -->
-            <div class="bg-white border border-slate-200 rounded-lg p-2.5">
-              <div class="flex justify-between items-center mb-2">
-                <label class="block text-[10px] font-black text-slate-600 uppercase tracking-wider m-0">
-                  <i class="fa-solid fa-receipt text-indigo-500 mr-1"></i> GST / Tax (<span
+            <div class="bg-white border pms-border-slate-200 rounded-2 pms-p-2-5">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <label class="d-block pms-text-10px fw-bolder pms-text-slate-600 text-uppercase pms-tracking-wider m-0">
+                  <i class="fa-solid fa-receipt pms-text-indigo-500 me-1"></i> GST / Tax (<span
                     id="assign-calc-gst-pct">0</span>% <span id="assign-calc-gst-mode">Excl.</span>)
                 </label>
-                <span id="assign-calc-gst" class="text-xs font-black text-indigo-700 font-mono">+ ₹ 0</span>
+                <span id="assign-calc-gst" class="pms-text-xs fw-bolder pms-text-indigo-700 font-monospace">+ ₹ 0</span>
               </div>
 
               @php $isIncGstInit = ($d['gst_type'] ?? 'exclusive') === 'inclusive'; @endphp
-              <div class="flex gap-2 mb-2">
+              <div class="d-flex gap-2 mb-2">
                 <label id="assign-gst-inc-pill"
-                  class="flex-1 flex items-center justify-center gap-1.5 p-1.5 rounded-md text-[11px] cursor-pointer select-none {{ $isIncGstInit ? 'bg-indigo-50 border border-indigo-400 font-extrabold text-indigo-700' : 'bg-white border border-slate-300 font-bold text-slate-600' }}">
-                  <input type="radio" name="assign_gst_type" id="assign-gst-inc" value="inclusive" {{ $isIncGstInit ? 'checked' : '' }} onchange="onAssignGstPillChange()" class="accent-indigo-600 m-0 w-3.5 h-3.5">
+                  class="pms-flex-1 d-flex align-items-center justify-content-center pms-gap-1-5 pms-p-1-5 rounded-1 pms-text-11px pms-cursor-pointer user-select-none {{ $isIncGstInit ? 'pms-bg-indigo-50 border pms-border-indigo-400 fw-bold pms-text-indigo-700' : 'bg-white border pms-border-slate-300 fw-bold pms-text-slate-600' }}">
+                  <input type="radio" name="assign_gst_type" id="assign-gst-inc" value="inclusive" {{ $isIncGstInit ? 'checked' : '' }} onchange="onAssignGstPillChange()" class="pms-accent-indigo-600 m-0 pms-w-3-5 pms-h-3-5">
                   <span>Inc. GST</span>
                 </label>
                 <label id="assign-gst-excl-pill"
-                  class="flex-1 flex items-center justify-center gap-1.5 p-1.5 rounded-md text-[11px] cursor-pointer select-none {{ !$isIncGstInit ? 'bg-indigo-50 border border-indigo-400 font-extrabold text-indigo-700' : 'bg-white border border-slate-300 font-bold text-slate-600' }}">
-                  <input type="radio" name="assign_gst_type" id="assign-gst-excl" value="exclusive" {{ !$isIncGstInit ? 'checked' : '' }} onchange="onAssignGstPillChange()" class="accent-indigo-600 m-0 w-3.5 h-3.5">
+                  class="pms-flex-1 d-flex align-items-center justify-content-center pms-gap-1-5 pms-p-1-5 rounded-1 pms-text-11px pms-cursor-pointer user-select-none {{ !$isIncGstInit ? 'pms-bg-indigo-50 border pms-border-indigo-400 fw-bold pms-text-indigo-700' : 'bg-white border pms-border-slate-300 fw-bold pms-text-slate-600' }}">
+                  <input type="radio" name="assign_gst_type" id="assign-gst-excl" value="exclusive" {{ !$isIncGstInit ? 'checked' : '' }} onchange="onAssignGstPillChange()" class="pms-accent-indigo-600 m-0 pms-w-3-5 pms-h-3-5">
                   <span>Excl. GST</span>
                 </label>
               </div>
 
-              <select id="assign-gst-select" class="pms-input-field w-full font-mono font-bold cursor-pointer"
+              <select id="assign-gst-select" class="pms-input-field w-100 font-monospace fw-bold pms-cursor-pointer"
                 onchange="calculateAssignBilling()">
                 <option value="0" data-id="">0% GST (Exempt)</option>
                 @foreach($d['gst_percentages'] ?? [] as $g)
@@ -805,34 +810,34 @@
               </select>
 
               <div
-                class="flex justify-between items-center text-[10px] text-slate-500 mt-1.5 pt-1 border-t border-slate-100 font-mono">
+                class="d-flex justify-content-between align-items-center pms-text-10px pms-text-slate-500 pms-mt-1-5 pt-1 border-top pms-border-slate-100 font-monospace">
                 <span>CGST (<span id="assign-calc-cgst-pct">0</span>%): <strong id="assign-calc-cgst"
-                    class="text-indigo-700">+ ₹ 0</strong></span>
+                    class="pms-text-indigo-700">+ ₹ 0</strong></span>
                 <span>SGST (<span id="assign-calc-sgst-pct">0</span>%): <strong id="assign-calc-sgst"
-                    class="text-indigo-700">+ ₹ 0</strong></span>
+                    class="pms-text-indigo-700">+ ₹ 0</strong></span>
               </div>
             </div>
 
             <!-- Payable + Advance -->
-            <div class="bg-slate-50/70 border border-slate-200 rounded-lg p-2.5 flex flex-col gap-2">
+            <div class="pms-bg-slate-50-70 border pms-border-slate-200 rounded-2 pms-p-2-5 d-flex flex-column gap-2">
               <div
-                class="bg-linear-to-r from-indigo-50 to-emerald-50 border border-indigo-200 rounded-lg p-2 flex justify-between items-center">
-                <span class="text-[10px] font-black text-indigo-700 uppercase tracking-wider">Payable Amount:</span>
-                <span id="assign-calc-payable" class="text-sm font-black text-indigo-800 font-mono">₹ 0</span>
+                class="pms-bg-linear-to-r pms-from-indigo-50 pms-to-emerald-50 border pms-border-indigo-200 rounded-2 p-2 d-flex justify-content-between align-items-center">
+                <span class="pms-text-10px fw-bolder pms-text-indigo-700 text-uppercase pms-tracking-wider">Payable Amount:</span>
+                <span id="assign-calc-payable" class="pms-text-sm fw-bolder pms-text-indigo-800 font-monospace">₹ 0</span>
               </div>
-              <div class="grid grid-cols-2 gap-2">
+              <div class="bs-grid pms-grid-cols-2 gap-2">
                 <div>
-                  <label class="block text-[10px] font-black mb-1 text-slate-500 uppercase tracking-wider">Advance
+                  <label class="d-block pms-text-10px fw-bolder mb-1 pms-text-slate-500 text-uppercase pms-tracking-wider">Advance
                     (₹)</label>
                   <input type="number" id="assign-advance-input" min="0" step="1"
                     value="{{ round((float) ($d['advance_amount'] ?? 0)) }}"
-                    class="pms-input-field w-full font-mono font-bold" oninput="calculateAssignBilling()">
+                    class="pms-input-field w-100 font-monospace fw-bold" oninput="calculateAssignBilling()">
                 </div>
                 <div>
-                  <label class="block text-[10px] font-black mb-1 text-slate-500 uppercase tracking-wider">Less
+                  <label class="d-block pms-text-10px fw-bolder mb-1 pms-text-slate-500 text-uppercase pms-tracking-wider">Less
                     Advance</label>
                   <div
-                    class="pms-input-field w-full flex items-center justify-end font-mono font-bold text-emerald-700 bg-white">
+                    class="pms-input-field w-100 d-flex align-items-center justify-content-end font-monospace fw-bold pms-text-emerald-700 bg-white">
                     <span id="assign-calc-advance">- ₹ 0</span>
                   </div>
                 </div>
@@ -840,39 +845,39 @@
             </div>
 
             <!-- Balance + Remarks -->
-            <div class="bg-slate-50/70 border border-slate-200 rounded-lg p-2.5 flex flex-col gap-2">
-              <div class="bg-white border border-slate-200 rounded-lg p-2 flex justify-between items-center">
-                <span class="text-[10px] font-black text-slate-600 uppercase tracking-wider">Remaining Amount:</span>
-                <span id="assign-calc-balance" class="text-sm font-black text-rose-700 font-mono">₹ 0</span>
+            <div class="pms-bg-slate-50-70 border pms-border-slate-200 rounded-2 pms-p-2-5 d-flex flex-column gap-2">
+              <div class="bg-white border pms-border-slate-200 rounded-2 p-2 d-flex justify-content-between align-items-center">
+                <span class="pms-text-10px fw-bolder pms-text-slate-600 text-uppercase pms-tracking-wider">Remaining Amount:</span>
+                <span id="assign-calc-balance" class="pms-text-sm fw-bolder pms-text-rose-700 font-monospace">₹ 0</span>
               </div>
               <div>
-                <label class="block text-[10px] font-black mb-1 text-slate-500 uppercase tracking-wider">Remarks</label>
+                <label class="d-block pms-text-10px fw-bolder mb-1 pms-text-slate-500 text-uppercase pms-tracking-wider">Remarks</label>
                 <input type="text" id="assign-remarks-input" value="{{ $d['remarks'] ?? '' }}"
-                  class="pms-input-field w-full" placeholder="Transaction ID, UPI Ref, or Notes">
+                  class="pms-input-field w-100" placeholder="Transaction ID, UPI Ref, or Notes">
               </div>
             </div>
 
           </div>
 
           <!-- Info + Action Buttons Footer (Exact Match to Arrivals Add Form) -->
-          <div class="w-full pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2.5">
+          <div class="w-100 pms-pt-3 border-top pms-border-slate-100 d-flex flex-wrap align-items-center justify-content-between pms-gap-2-5">
             <div
-              class="text-[11px] text-indigo-900 bg-indigo-50/70 border border-indigo-200/80 rounded-lg px-3 py-1.5 flex items-center gap-2">
-              <i class="fa-solid fa-circle-info text-indigo-600 shrink-0"></i>
+              class="pms-text-11px pms-text-indigo-900 pms-bg-indigo-50-70 border pms-border-indigo-200-80 rounded-2 pms-px-3 pms-py-1-5 d-flex align-items-center gap-2">
+              <i class="fa-solid fa-circle-info pms-text-indigo-600 flex-shrink-0"></i>
               <span>Select only a <strong>Room Category</strong> to save pricing, or allocate a room and <strong>Assign
                   Room &amp; Check In</strong>.</span>
             </div>
-            <div class="flex flex-wrap items-center justify-end gap-2.5">
+            <div class="d-flex flex-wrap align-items-center justify-content-end pms-gap-2-5">
               <a href="{{ route('frontoffice.arrivals') }}"
-                class="btn-ui-secondary px-5 h-10 justify-center text-xs font-bold rounded-xl no-underline inline-flex items-center">
+                class="btn-ui-secondary pms-px-5 pms-h-10 justify-content-center pms-text-xs fw-bold rounded-3 text-decoration-none d-inline-flex align-items-center">
                 Cancel
               </a>
               <button type="button" id="btn-assign-room-only" onclick="submitRoomAssignmentPage('Confirmed')"
-                class="h-10 px-4 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer">
+                class="pms-h-10 px-3 rounded-3 border pms-border-indigo-200 pms-bg-indigo-50 pms-hover-bg-indigo-100 pms-text-indigo-700 pms-text-xs fw-bold d-inline-flex align-items-center pms-gap-1-5 pms-cursor-pointer">
                 <i class="fa-solid fa-save"></i> Save Category / Room Only
               </button>
               <button type="button" id="btn-assign-and-checkin" onclick="submitRoomAssignmentPage('Checked In')"
-                class="btn-ui-success px-6 h-10 justify-center text-xs font-black rounded-xl shadow-md inline-flex items-center gap-1.5 cursor-pointer {{ $autoCheckIn ? 'ring-2 ring-amber-400' : '' }}">
+                class="btn-ui-success px-4 pms-h-10 justify-content-center pms-text-xs fw-bolder rounded-3 shadow d-inline-flex align-items-center pms-gap-1-5 pms-cursor-pointer {{ $autoCheckIn ? 'pms-ring-2 pms-ring-amber-400' : '' }}">
                 <i class="fa-solid fa-door-open"></i> Assign Room &amp; Check In
               </button>
             </div>
@@ -886,78 +891,78 @@
 
   <!-- Guest QR Document Upload / View Modal -->
   <div id="assign-qr-modal" onclick="if (event.target === this) closeAssignQrModal()"
-    class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs items-center justify-center p-4">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden">
+    class="d-none position-fixed pms-inset-0 pms-z-50 pms-bg-slate-900-60 pms-backdrop-blur-xs align-items-center justify-content-center p-3">
+    <div class="bg-white rounded-4 border pms-border-slate-200 shadow-lg w-100 pms-max-w-md overflow-hidden">
       <div
-        class="px-5 py-3.5 bg-gradient-to-r from-indigo-700 to-indigo-900 text-white flex items-center justify-between">
-        <div class="flex items-center gap-2 min-w-0">
-          <i class="fa-solid fa-qrcode text-amber-300"></i>
-          <h3 id="assign-qr-modal-title" class="text-sm font-black m-0 truncate">Guest KYC / Documents</h3>
+        class="pms-px-5 pms-py-3-5 pms-bg-gradient-to-r pms-from-indigo-700 pms-to-indigo-900 text-white d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center gap-2 pms-min-w-0">
+          <i class="fa-solid fa-qrcode pms-text-amber-300"></i>
+          <h3 id="assign-qr-modal-title" class="pms-text-sm fw-bolder m-0 text-truncate">Guest KYC / Documents</h3>
         </div>
         <button type="button" onclick="closeAssignQrModal()"
-          class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 text-white border-0 cursor-pointer flex items-center justify-center text-sm font-bold">&times;</button>
+          class="pms-w-7 pms-h-7 rounded-2 pms-bg-white-15 pms-hover-bg-white-25 text-white border-0 pms-cursor-pointer d-flex align-items-center justify-content-center pms-text-sm fw-bold">&times;</button>
       </div>
 
-      <div class="p-4 space-y-4 max-h-[80vh] overflow-y-auto">
-        <div class="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-          Guest: <strong id="assign-qr-guest-label" class="text-slate-900">-</strong>
+      <div class="p-3 pms-space-y-4 pms-max-h-80vh overflow-y-auto">
+        <div class="pms-text-xs pms-text-slate-600 pms-bg-slate-50 border pms-border-slate-200 rounded-3 pms-px-3 py-2">
+          Guest: <strong id="assign-qr-guest-label" class="pms-text-slate-900">-</strong>
         </div>
 
         <!-- Uploaded Documents List -->
-        <div id="assign-qr-uploaded-section" class="hidden space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-black text-emerald-700 uppercase tracking-wider flex items-center gap-1.5">
+        <div id="assign-qr-uploaded-section" class="d-none pms-space-y-2-5">
+          <div class="d-flex align-items-center justify-content-between">
+            <span class="pms-text-xs fw-bolder pms-text-emerald-700 text-uppercase pms-tracking-wider d-flex align-items-center pms-gap-1-5">
               <i class="fa-solid fa-circle-check"></i> Uploaded Documents (<span id="assign-qr-docs-count">0</span>)
             </span>
             <button type="button" onclick="showAssignQrUploadSection()"
-              class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-bold cursor-pointer">
-              <i class="fa-solid fa-qrcode mr-1"></i> Upload More via QR
+              class="pms-px-2-5 py-1 rounded-2 pms-bg-indigo-50 pms-hover-bg-indigo-100 pms-text-indigo-700 border pms-border-indigo-200 pms-text-11px fw-bold pms-cursor-pointer">
+              <i class="fa-solid fa-qrcode me-1"></i> Upload More via QR
             </button>
           </div>
-          <div id="assign-qr-docs-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          <div id="assign-qr-docs-list" class="bs-grid pms-grid-cols-1 pms-sm-grid-cols-2 pms-gap-2-5"></div>
         </div>
 
         <!-- QR Code Upload Section -->
-        <div id="assign-qr-upload-section" class="space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-black text-indigo-800 uppercase tracking-wider">Scan QR from Mobile to Upload</span>
+        <div id="assign-qr-upload-section" class="pms-space-y-3">
+          <div class="d-flex align-items-center justify-content-between">
+            <span class="pms-text-xs fw-bolder pms-text-indigo-800 text-uppercase pms-tracking-wider">Scan QR from Mobile to Upload</span>
             <button type="button" id="assign-qr-back-to-docs-btn" onclick="showAssignQrDocsOnly()"
-              class="hidden px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold border border-slate-200 cursor-pointer">
+              class="d-none px-2 pms-py-0-5 rounded-1 pms-bg-slate-100 pms-hover-bg-slate-200 pms-text-slate-700 pms-text-11px fw-bold border pms-border-slate-200 pms-cursor-pointer">
               View Uploaded
             </button>
           </div>
 
-          <div id="assign-qr-loading" class="py-8 text-center text-xs font-bold text-slate-500">
-            <i class="fa-solid fa-spinner fa-spin mr-1.5 text-indigo-600"></i> Generating QR Code...
+          <div id="assign-qr-loading" class="pms-py-8 text-center pms-text-xs fw-bold pms-text-slate-500">
+            <i class="fa-solid fa-spinner fa-spin pms-mr-1-5 pms-text-indigo-600"></i> Generating QR Code...
           </div>
 
-          <div id="assign-qr-body" class="hidden flex flex-col items-center gap-3">
-            <div class="p-3 bg-white border-2 border-indigo-100 rounded-2xl shadow-xs">
-              <img id="assign-qr-img" src="" alt="QR Code" class="w-48 h-48 object-contain">
+          <div id="assign-qr-body" class="d-none d-flex flex-column align-items-center pms-gap-3">
+            <div class="pms-p-3 bg-white border border-2 pms-border-indigo-100 rounded-4 shadow-sm">
+              <img id="assign-qr-img" src="" alt="QR Code" class="pms-w-48 pms-h-48 pms-object-contain">
             </div>
             <div id="assign-qr-status-pill"
-              class="px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold flex items-center gap-1.5">
+              class="pms-px-3 py-1 rounded-pill pms-bg-amber-50 border pms-border-amber-200 pms-text-amber-800 pms-text-11px fw-bold d-flex align-items-center pms-gap-1-5">
               <i class="fa-solid fa-clock"></i> Waiting for guest upload...
             </div>
-            <div class="w-full flex items-center gap-1.5">
+            <div class="w-100 d-flex align-items-center pms-gap-1-5">
               <input type="text" id="assign-qr-link-input" readonly
-                class="flex-1 h-8 px-2.5 text-[11px] font-mono bg-slate-50 border border-slate-200 rounded-lg text-slate-600">
+                class="pms-flex-1 pms-h-8 pms-px-2-5 pms-text-11px font-monospace pms-bg-slate-50 border pms-border-slate-200 rounded-2 pms-text-slate-600">
               <button type="button" onclick="copyAssignQrLink()"
-                class="h-8 px-3 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-bold border-0 cursor-pointer shrink-0">
+                class="pms-h-8 pms-px-3 rounded-2 pms-bg-slate-800 pms-hover-bg-slate-900 text-white pms-text-11px fw-bold border-0 pms-cursor-pointer flex-shrink-0">
                 <i class="fa-regular fa-copy"></i> Copy
               </button>
             </div>
           </div>
 
           <div id="assign-qr-error"
-            class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold text-center">
+            class="d-none pms-p-3 rounded-3 pms-bg-rose-50 border pms-border-rose-200 pms-text-rose-700 pms-text-xs fw-bold text-center">
           </div>
         </div>
       </div>
 
-      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
+      <div class="pms-px-5 pms-py-3 pms-bg-slate-50 border-top pms-border-slate-200 d-flex justify-content-end">
         <button type="button" onclick="closeAssignQrModal()"
-          class="h-9 px-4 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-bold cursor-pointer">Close</button>
+          class="pms-h-9 px-3 rounded-3 bg-white pms-hover-bg-slate-100 border pms-border-slate-300 pms-text-slate-700 pms-text-xs fw-bold pms-cursor-pointer">Close</button>
       </div>
     </div>
   </div>
@@ -971,7 +976,7 @@
       const chk = document.getElementById('assign-has-privilege');
       const box = document.getElementById('assign-privilege-box');
       if (chk && box) {
-        box.classList.toggle('hidden', !chk.checked);
+        box.classList.toggle('d-none', !chk.checked);
       }
       calculateAssignBilling();
     }
@@ -1034,7 +1039,7 @@
       const fVal = parseFloat(row.querySelector('.assign-g-priv-food-val')?.value || 0) || 0;
 
       const privBox = document.getElementById('assign-privilege-box');
-      if (privBox) privBox.classList.remove('hidden');
+      if (privBox) privBox.classList.remove('d-none');
       const rtEl = document.getElementById('assign-priv-room-type');
       const rvEl = document.getElementById('assign-priv-room-val');
       const ftEl = document.getElementById('assign-priv-food-type');
@@ -1115,7 +1120,7 @@
 
     function createAssignGuestRowElement(guestData = {}, index = 0) {
       const tr = document.createElement('tr');
-      tr.className = 'assign-guest-row hover:bg-slate-50/70';
+      tr.className = 'assign-guest-row pms-hover-bg-slate-50-70';
       tr.dataset.bookingId = guestData.booking_id ? String(guestData.booking_id) : '';
       tr.dataset.guestId = guestData.guest_id ? String(guestData.guest_id) : '';
 
@@ -1139,102 +1144,105 @@
       } : null);
 
     tr.innerHTML = `
-      <td class="assign-sl-cell text-center font-mono font-bold text-slate-700">${index + 1}</td>
+      <td class="assign-sl-cell text-center font-monospace fw-bold pms-text-slate-700">${index + 1}</td>
       <td>
-        <div class="space-y-1.5 min-w-[165px]">
-          <select class="assign-g-title pms-input-field w-full px-1.5 rounded-lg border border-slate-300 bg-white font-semibold">${titleOpts}</select>
-          <input type="text" class="assign-g-name pms-input-field w-full px-2.5 rounded-lg border border-slate-300 bg-white font-bold" placeholder="Guest Name" value="${escAssignHtml(guestData.guest_name || '')}">
+        <div class="pms-space-y-1-5 w-100 pms-min-w-0">
+          <select class="assign-g-title pms-input-field w-100 pms-px-1-5 rounded-2 border pms-border-slate-300 bg-white fw-semibold">${titleOpts}</select>
+          <input type="text" class="assign-g-name pms-input-field w-100 pms-px-2-5 rounded-2 border pms-border-slate-300 bg-white fw-bold" placeholder="Guest Name" value="${escAssignHtml(guestData.guest_name || '')}">
         </div>
       </td>
       <td>
-        <div class="space-y-1.5 min-w-[160px]">
-          <input type="text" class="assign-g-mobile pms-input-field w-full px-2 rounded-lg border border-slate-300 bg-white font-mono" placeholder="+91 9876543210" value="${escAssignHtml(guestData.mobile || '')}">
-          <input type="email" class="assign-g-email pms-input-field w-full px-2 rounded-lg border border-slate-300 bg-white" placeholder="guest@email.com" value="${escAssignHtml(guestData.email || '')}">
+        <div class="pms-space-y-1-5 w-100 pms-min-w-0">
+          <input type="text" class="assign-g-mobile pms-input-field w-100 px-2 rounded-2 border pms-border-slate-300 bg-white font-monospace" placeholder="+91 9876543210" value="${escAssignHtml(guestData.mobile || '')}">
+          <input type="email" class="assign-g-email pms-input-field w-100 px-2 rounded-2 border pms-border-slate-300 bg-white" placeholder="guest@email.com" value="${escAssignHtml(guestData.email || '')}">
         </div>
       </td>
       <td>
-        <div class="space-y-1.5 min-w-[190px]">
-          <input type="text" class="assign-g-address pms-input-field w-full px-2 rounded-lg border border-slate-300 bg-white" placeholder="Address" value="${escAssignHtml(guestData.guest_address || '')}">
-          <div class="grid grid-cols-2 gap-1.5">
-            <select class="assign-g-nationality pms-input-field w-full px-2 rounded-lg border border-slate-300 bg-white font-semibold">${natOpts}</select>
-            <input type="text" class="assign-g-city pms-input-field w-full px-2 rounded-lg border border-slate-300 bg-white" placeholder="City" value="${escAssignHtml(guestData.city || '')}">
+        <div class="pms-space-y-1-5 w-100 pms-min-w-0">
+          <input type="text" class="assign-g-address pms-input-field w-100 px-2 rounded-2 border pms-border-slate-300 bg-white" placeholder="Address" value="${escAssignHtml(guestData.guest_address || '')}">
+          <div class="bs-grid pms-grid-cols-2 pms-gap-1-5">
+            <select class="assign-g-nationality pms-input-field w-100 px-2 rounded-2 border pms-border-slate-300 bg-white fw-semibold">${natOpts}</select>
+            <input type="text" class="assign-g-city pms-input-field w-100 px-2 rounded-2 border pms-border-slate-300 bg-white" placeholder="City" value="${escAssignHtml(guestData.city || '')}">
           </div>
         </div>
       </td>
       <td>
-        <div class="space-y-1 w-full min-w-0">
-          <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 cursor-pointer whitespace-nowrap">
-            <input type="checkbox" class="assign-g-priv-chk accent-emerald-600" ${hasPriv ? 'checked' : ''} onchange="toggleAssignRowPrivilege(this)">
+        <div class="pms-space-y-1-5 w-100 pms-min-w-0">
+          <div class="bs-grid pms-grid-cols-2 pms-gap-1-5">
+            <select class="assign-g-cat pms-input-field w-100 px-2 rounded-2 border pms-border-slate-300 bg-white fw-semibold" onchange="onAssignRowCatFloorChange(this)">${catOpts}</select>
+            <select class="assign-g-floor pms-input-field w-100 px-2 rounded-2 border pms-border-slate-300 bg-white fw-semibold" onchange="onAssignRowCatFloorChange(this)">${floorOpts}</select>
+          </div>
+          <select class="assign-g-room pms-input-field w-100 px-2 rounded-2 border pms-border-slate-300 bg-white fw-bold" onchange="onAssignRowRoomChange(this)">${roomOpts}</select>
+          <label class="assign-same-room-wrap ${isPrimary ? 'd-none' : 'd-inline-flex'} align-items-center gap-1 pms-text-10-5px fw-bold pms-text-indigo-700 pms-cursor-pointer">
+            <input type="checkbox" class="assign-g-same-room pms-accent-indigo-600" ${isSameRoom ? 'checked' : ''} onchange="toggleAssignRowSameRoom(this)">
+            <span>Same Room</span>
+          </label>
+        </div>
+      </td>
+      <td>
+        <input type="number" class="assign-rate-inp pms-input-field w-100 px-2 rounded-2 border pms-border-slate-300 bg-white font-monospace fw-bold pms-text-emerald-700" min="0" step="1" placeholder="0" value="${guestData.room_rate ? Math.round(Number(guestData.room_rate)) : 0}" oninput="calculateAssignBilling()">
+      </td>
+      <td>
+        <div class="d-flex align-items-center pms-gap-1-5 w-100 pms-min-w-0">
+          <div class="pms-space-y-1-5 pms-flex-1 pms-min-w-0">
+            <select class="assign-g-id-type pms-input-field w-100 px-2 rounded-2 border pms-border-slate-300 bg-white fw-semibold">${idTypeOpts}</select>
+            <input type="text" class="assign-g-id-num pms-input-field w-100 px-2 rounded-2 border pms-border-slate-300 bg-white font-monospace" placeholder="Card #" value="${escAssignHtml(guestData.id_card_number || '')}">
+          </div>
+          <button type="button" onclick="openAssignQrModal(this)" class="assign-qr-btn p-1 rounded-2 pms-bg-indigo-50 pms-hover-bg-indigo-100 border pms-border-indigo-200 pms-text-indigo-700 pms-text-9px fw-bold pms-cursor-pointer d-inline-flex flex-column align-items-center pms-gap-0-5 flex-shrink-0" title="View / Upload Guest Documents via QR"></button>
+        </div>
+      </td>
+      <td>
+        <div class="pms-space-y-1 w-100 pms-min-w-0">
+          <label class="d-inline-flex align-items-center pms-gap-1-5 pms-text-11px fw-bold pms-text-emerald-700 pms-cursor-pointer text-nowrap">
+            <input type="checkbox" class="assign-g-priv-chk pms-accent-emerald-600" ${hasPriv ? 'checked' : ''} onchange="toggleAssignRowPrivilege(this)">
             <span class="assign-g-priv-label">${(isPrivMode || !!guestData.has_privilege_card || !!guestData.privilege_card_no) ? 'Has Privilege Card' : 'Make Privilege'}</span>
           </label>
-          <div class="assign-g-priv-box ${hasPriv ? '' : 'hidden'} space-y-1.5 w-full">
-            <div class="flex items-center gap-1 w-full">
-              <input type="text" class="assign-g-priv-no pms-input-field flex-1 min-w-0 px-2 rounded-lg border border-emerald-300 bg-white font-mono uppercase text-[11px]" placeholder="${isPrivMode ? 'e.g. PRV-1001' : 'PRV-...'}" value="${escAssignHtml(guestData.privilege_card_no || '')}">
-              <button type="button" onclick="lookupAssignRowPrivilege(this)" class="assign-g-priv-go-btn h-[34px] px-2.5 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold border-0 cursor-pointer shrink-0 inline-flex items-center justify-center leading-none">Go</button>
+          <div class="assign-g-priv-box ${hasPriv ? '' : 'd-none'} pms-space-y-1-5 w-100 pms-min-w-0">
+            <div class="d-flex align-items-center gap-1 w-100">
+              <input type="text" class="assign-g-priv-no pms-input-field pms-flex-1 pms-min-w-0 px-2 rounded-2 border pms-border-emerald-300 bg-white font-monospace text-uppercase pms-text-11px" placeholder="${isPrivMode ? 'e.g. PRV-1001' : 'PRV-...'}" value="${escAssignHtml(guestData.privilege_card_no || '')}">
+              <button type="button" onclick="lookupAssignRowPrivilege(this)" class="assign-g-priv-go-btn pms-h-34px pms-px-2-5 rounded-1 pms-bg-indigo-600 pms-hover-bg-indigo-700 text-white pms-text-11px fw-bold border-0 pms-cursor-pointer flex-shrink-0 d-inline-flex align-items-center justify-content-center lh-1">Go</button>
             </div>
-            <div class="grid grid-cols-2 gap-1">
-              <div class="bg-indigo-50/70 border border-indigo-200 rounded p-1 min-w-0">
-                <div class="text-[9px] font-black text-indigo-800 uppercase mb-0.5 truncate">Room Disc.</div>
-                <div class="space-y-1">
-                  <select class="assign-g-priv-room-type pms-input-field w-full px-1.5 text-[11px] font-bold" onchange="onAssignRowPrivilegeDiscountChange(this)">
+            <div class="bs-grid pms-grid-cols-2 gap-1">
+              <div class="pms-bg-indigo-50-70 border pms-border-indigo-200 rounded-1 p-1 pms-min-w-0">
+                <div class="pms-text-9px fw-bolder pms-text-indigo-800 text-uppercase pms-mb-0-5 text-truncate">Room Disc.</div>
+                <div class="pms-space-y-1">
+                  <select class="assign-g-priv-room-type pms-input-field w-100 pms-px-1-5 pms-text-11px fw-bold" onchange="onAssignRowPrivilegeDiscountChange(this)">
                     <option value="percentage" ${(currentAssignData?.privilege_room_discount_type || 'percentage') === 'percentage' ? 'selected' : ''}>%</option>
                     <option value="amount" ${currentAssignData?.privilege_room_discount_type === 'amount' ? 'selected' : ''}>₹</option>
                   </select>
-                  <input type="number" min="0" step="any" value="${isPrimary ? (currentAssignData?.privilege_room_discount_value || 0) : 0}" class="assign-g-priv-room-val pms-input-field w-full font-mono text-[11px]" oninput="onAssignRowPrivilegeDiscountChange(this)">
+                  <input type="number" min="0" step="any" value="${isPrimary ? (currentAssignData?.privilege_room_discount_value || 0) : 0}" class="assign-g-priv-room-val pms-input-field w-100 font-monospace pms-text-11px" oninput="onAssignRowPrivilegeDiscountChange(this)">
                 </div>
               </div>
-              <div class="bg-rose-50/70 border border-rose-200 rounded p-1 min-w-0">
-                <div class="text-[9px] font-black text-rose-800 uppercase mb-0.5 truncate">Food (POS)</div>
-                <div class="space-y-1">
-                  <select class="assign-g-priv-food-type pms-input-field w-full px-1.5 text-[11px] font-bold" onchange="onAssignRowPrivilegeDiscountChange(this)">
+              <div class="pms-bg-rose-50-70 border pms-border-rose-200 rounded-1 p-1 pms-min-w-0">
+                <div class="pms-text-9px fw-bolder pms-text-rose-800 text-uppercase pms-mb-0-5 text-truncate">Food (POS)</div>
+                <div class="pms-space-y-1">
+                  <select class="assign-g-priv-food-type pms-input-field w-100 pms-px-1-5 pms-text-11px fw-bold" onchange="onAssignRowPrivilegeDiscountChange(this)">
                     <option value="percentage" ${(currentAssignData?.privilege_food_discount_type || 'percentage') === 'percentage' ? 'selected' : ''}>%</option>
                     <option value="amount" ${currentAssignData?.privilege_food_discount_type === 'amount' ? 'selected' : ''}>₹</option>
                   </select>
-                  <input type="number" min="0" step="any" value="${isPrimary ? (currentAssignData?.privilege_food_discount_value || 0) : 0}" class="assign-g-priv-food-val pms-input-field w-full font-mono text-[11px]" oninput="onAssignRowPrivilegeDiscountChange(this)">
-                </div>
-                <div class="assign-g-priv-msg text-[10px] font-bold hidden"></div>
-              </div>
-            </td>
-            <td>
-              <div class="space-y-1">
-                <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-indigo-700 cursor-pointer whitespace-nowrap">
-                  <input type="checkbox" class="assign-g-gst-chk accent-indigo-600" ${hasGst ? 'checked' : ''} onchange="toggleAssignRowGst(this)">
-                  <span>GST</span>
-                </label>
-                <div class="assign-g-gst-box ${hasGst ? 'space-y-1' : 'hidden'}">
-                  <input type="text" class="assign-g-gstin pms-input-field w-full px-2 rounded-lg border border-slate-300 bg-white font-mono uppercase text-[11px]" placeholder="GSTIN" value="${escAssignHtml(guestData.company_gst || '')}">
-                  <input type="text" class="assign-g-comp-name pms-input-field w-full px-2 rounded-lg border border-slate-300 bg-white text-[11px]" placeholder="Company Name" value="${escAssignHtml(guestData.company_name || '')}">
-                  <input type="text" class="assign-g-comp-addr pms-input-field w-full px-2 rounded-lg border border-slate-300 bg-white text-[11px]" placeholder="Company Address" value="${escAssignHtml(guestData.company_address || '')}">
+                  <input type="number" min="0" step="any" value="${isPrimary ? (currentAssignData?.privilege_food_discount_value || 0) : 0}" class="assign-g-priv-food-val pms-input-field w-100 font-monospace pms-text-11px" oninput="onAssignRowPrivilegeDiscountChange(this)">
                 </div>
               </div>
-            </td>
-            <td>
-              <div class="space-y-1.5 min-w-[205px]">
-                <div class="grid grid-cols-2 gap-1.5">
-                  <select class="assign-g-cat pms-input-field w-full px-2 rounded-lg border border-slate-300 bg-white font-semibold" onchange="onAssignRowCatFloorChange(this)">${catOpts}</select>
-                  <select class="assign-g-floor pms-input-field w-full px-2 rounded-lg border border-slate-300 bg-white font-semibold" onchange="onAssignRowCatFloorChange(this)">${floorOpts}</select>
-                </div>
-                <select class="assign-g-room pms-input-field w-full px-2 rounded-lg border border-slate-300 bg-white font-bold" onchange="onAssignRowRoomChange(this)">${roomOpts}</select>
-                <label class="assign-same-room-wrap ${isPrimary ? 'hidden' : 'inline-flex'} items-center gap-1 text-[10.5px] font-bold text-indigo-700 cursor-pointer">
-                  <input type="checkbox" class="assign-g-same-room accent-indigo-600" ${isSameRoom ? 'checked' : ''} onchange="toggleAssignRowSameRoom(this)">
-                  <span>Same Room</span>
-                </label>
-              </div>
-            </td>
-            <td>
-              <input type="number" class="assign-rate-inp pms-input-field w-full px-2 rounded-lg border border-slate-300 bg-white font-mono font-bold text-emerald-700" min="0" step="1" placeholder="0" value="${guestData.room_rate ? Math.round(Number(guestData.room_rate)) : 0}" oninput="calculateAssignBilling()">
-            </td>
-            <td>
-              <div class="flex items-center gap-1.5 w-full min-w-0">
-                <div class="space-y-1.5 flex-1 min-w-0">
-                  <select class="assign-g-id-type pms-input-field w-full px-2 rounded-lg border border-slate-300 bg-white font-semibold">${idTypeOpts}</select>
-                  <input type="text" class="assign-g-id-num pms-input-field w-full px-2 rounded-lg border border-slate-300 bg-white font-mono" placeholder="Card #" value="${escAssignHtml(guestData.id_card_number || '')}">
-                </div>
-                <button type="button" onclick="openAssignQrModal(this)" class="assign-qr-btn p-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-[9px] font-bold cursor-pointer inline-flex flex-col items-center gap-0.5 shrink-0" title="View / Upload Guest Documents via QR"></button>
-              </div>
-            </td>
-            <td class="assign-action-cell text-center">
-              ${isPrimary ? '<span class="text-slate-300 text-xs">-</span>' : '<button type="button" onclick="removeAssignGuestRow(this)" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 text-[10px] font-bold cursor-pointer" title="Remove Guest"><i class="fa-solid fa-trash"></i></button>'}
+            </div>
+            <div class="assign-g-priv-msg pms-text-10px fw-bold d-none"></div>
+          </div>
+        </div>
+      </td>
+      <td>
+        <div class="pms-space-y-1 w-100 pms-min-w-0">
+          <label class="d-inline-flex align-items-center pms-gap-1-5 pms-text-11px fw-bold pms-text-indigo-700 pms-cursor-pointer text-nowrap">
+            <input type="checkbox" class="assign-g-gst-chk pms-accent-indigo-600" ${hasGst ? 'checked' : ''} onchange="toggleAssignRowGst(this)">
+            <span>GST</span>
+          </label>
+          <div class="assign-g-gst-box pms-space-y-1 w-100 pms-min-w-0 ${hasGst ? '' : 'd-none'}">
+            <input type="text" class="assign-g-gstin pms-input-field w-100 px-2 rounded-2 border pms-border-slate-300 bg-white font-monospace text-uppercase pms-text-11px" placeholder="GSTIN" value="${escAssignHtml(guestData.company_gst || '')}">
+            <input type="text" class="assign-g-comp-name pms-input-field w-100 px-2 rounded-2 border pms-border-slate-300 bg-white pms-text-11px" placeholder="Company Name" value="${escAssignHtml(guestData.company_name || '')}">
+            <input type="text" class="assign-g-comp-addr pms-input-field w-100 px-2 rounded-2 border pms-border-slate-300 bg-white pms-text-11px" placeholder="Company Address" value="${escAssignHtml(guestData.company_address || '')}">
+          </div>
+        </div>
+      </td>
+      <td class="assign-action-cell text-center">
+              ${isPrimary ? '<span class="pms-text-slate-300 pms-text-xs">-</span>' : '<button type="button" onclick="removeAssignGuestRow(this)" class="px-2 py-1 rounded-1 pms-bg-rose-50 pms-hover-bg-rose-100 border pms-border-rose-200 pms-text-rose-600 pms-text-10px fw-bold pms-cursor-pointer" title="Remove Guest"><i class="fa-solid fa-trash"></i></button>'}
             </td>
           `;
 
@@ -1371,11 +1379,11 @@
       if (!row) return;
       const box = row.querySelector('.assign-g-priv-box');
       if (box) {
-        box.classList.toggle('hidden', !chk.checked);
+        box.classList.toggle('d-none', !chk.checked);
       }
       const anyPriv = !!document.querySelector('#assign-guests-container .assign-g-priv-chk:checked');
       const privBox = document.getElementById('assign-privilege-box');
-      if (privBox) privBox.classList.toggle('hidden', !anyPriv);
+      if (privBox) privBox.classList.toggle('d-none', !anyPriv);
       calculateAssignBilling();
     }
 
@@ -1384,7 +1392,7 @@
       if (!row) return;
       const box = row.querySelector('.assign-g-gst-box');
       if (box) {
-        box.classList.toggle('hidden', !chk.checked);
+        box.classList.toggle('d-none', !chk.checked);
       }
     }
 
@@ -1411,7 +1419,7 @@
           const mobInp = row.querySelector('.assign-g-mobile');
           if (mobInp && !mobInp.value.trim() && m.guest_phone) mobInp.value = m.guest_phone;
 
-          document.getElementById('assign-privilege-box')?.classList.remove('hidden');
+          document.getElementById('assign-privilege-box')?.classList.remove('d-none');
           const badge = document.getElementById('assign-priv-card-badge');
           if (badge) badge.textContent = m.privilege_number || code;
           document.getElementById('assign-priv-room-type').value = m.room_discount_type || 'percentage';
@@ -1431,14 +1439,14 @@
             document.getElementById('assign-discount-input').value = rVal;
           }
           if (msgEl) {
-            msgEl.className = 'assign-g-priv-msg text-[10px] font-bold text-emerald-700 block';
+            msgEl.className = 'assign-g-priv-msg pms-text-10px fw-bold pms-text-emerald-700 d-block';
             msgEl.textContent = `Applied: Room ${rVal}${rType === 'percentage' ? '%' : '₹'}`;
           }
           calculateAssignBilling();
           Swal.fire({ icon: 'success', title: 'Privilege Card Applied!', text: `Card ${m.privilege_number} verified & applied.`, timer: 1400, showConfirmButton: false });
         } else {
           if (msgEl) {
-            msgEl.className = 'assign-g-priv-msg text-[10px] font-bold text-rose-600 block';
+            msgEl.className = 'assign-g-priv-msg pms-text-10px fw-bold pms-text-rose-600 d-block';
             msgEl.textContent = data.message || 'Not found';
           }
           Swal.fire({ icon: 'info', title: 'Not Found', text: data.message || 'Privilege card not found or inactive.' });
@@ -1592,8 +1600,8 @@
         if (sl) sl.textContent = String(idx + 1);
         const sameWrap = row.querySelector('.assign-same-room-wrap');
         if (sameWrap) {
-          sameWrap.classList.toggle('hidden', idx === 0);
-          sameWrap.classList.toggle('inline-flex', idx > 0);
+          sameWrap.classList.toggle('d-none', idx === 0);
+          sameWrap.classList.toggle('d-inline-flex', idx > 0);
         }
       });
       updateAssignAddGuestButtonState();
@@ -1770,10 +1778,10 @@
 
       if (reqRooms > effectiveMax) {
         if (warnText) warnText.textContent = `Only ${effectiveMax} room(s) available for these dates! You requested ${reqRooms} room(s). Maximum you can take is ${effectiveMax} room(s).`;
-        warnBox?.classList.remove('hidden');
+        warnBox?.classList.remove('d-none');
         return false;
       }
-      warnBox?.classList.add('hidden');
+      warnBox?.classList.add('d-none');
       return true;
     }
 
@@ -1833,11 +1841,11 @@
       const extraSrvRow = document.getElementById('assign-calc-extra-services-row');
       if (extraSrvRow) {
         if (extraSrvTotal > 0 || (window.assignExtraServices && window.assignExtraServices.length > 0)) {
-          extraSrvRow.classList.remove('hidden');
+          extraSrvRow.classList.remove('d-none');
           document.getElementById('assign-calc-extra-services-count').textContent = (window.assignExtraServices || []).length;
           document.getElementById('assign-calc-extra-services-total').textContent = `+ ₹ ${extraSrvTotal.toLocaleString('en-IN')}`;
         } else {
-          extraSrvRow.classList.add('hidden');
+          extraSrvRow.classList.add('d-none');
         }
       }
 
@@ -1855,10 +1863,10 @@
       const discRow = document.getElementById('assign-calc-disc-row');
       if (discRow) {
         if (discount > 0) {
-          discRow.classList.remove('hidden');
+          discRow.classList.remove('d-none');
           document.getElementById('assign-calc-discount').textContent = `- ₹ ${discount.toLocaleString('en-IN')}`;
         } else {
-          discRow.classList.add('hidden');
+          discRow.classList.add('d-none');
         }
       }
 
@@ -1868,10 +1876,10 @@
       const fType = document.getElementById('assign-priv-food-type')?.value || 'percentage';
       if (foodPrivRow) {
         if (hasPriv && fVal > 0) {
-          foodPrivRow.classList.remove('hidden');
+          foodPrivRow.classList.remove('d-none');
           document.getElementById('assign-calc-food-priv').textContent = fType === 'percentage' ? `${fVal}% Off on Food` : `₹ ${Math.round(fVal)} Off on Food`;
         } else {
-          foodPrivRow.classList.add('hidden');
+          foodPrivRow.classList.add('d-none');
         }
       }
 
@@ -1895,7 +1903,7 @@
       document.querySelectorAll('.assign-res-type-pill').forEach(pill => {
         const radio = pill.querySelector('input[type="radio"]');
         const active = radio && String(radio.value) === String(regTypeId);
-        pill.className = `assign-res-type-pill inline-flex items-center gap-1.5 font-bold cursor-pointer text-xs px-3 py-1.5 rounded-lg transition-all ${active ? 'bg-indigo-50 text-indigo-700 border border-indigo-200' : 'bg-transparent text-slate-600 border border-transparent hover:bg-slate-50'}`;
+        pill.className = `assign-res-type-pill d-inline-flex align-items-center pms-gap-1-5 fw-bold pms-cursor-pointer pms-text-xs pms-px-3 pms-py-1-5 rounded-2 pms-transition-all ${active ? 'pms-bg-indigo-50 pms-text-indigo-700 border pms-border-indigo-200' : 'bg-transparent pms-text-slate-600 border pms-border-transparent pms-hover-bg-slate-50'}`;
       });
       onAssignGuestTypeChange();
     }
@@ -1906,10 +1914,10 @@
       const pctPill = document.getElementById('assign-disc-pct-pill');
       const amtPill = document.getElementById('assign-disc-amt-pill');
       if (pctPill) {
-        pctPill.className = `flex-1 flex items-center justify-center gap-1.5 p-1.5 rounded-md text-[11px] cursor-pointer select-none ${mode === 'pct' ? 'bg-indigo-50 border border-indigo-400 font-extrabold text-indigo-700' : 'bg-white border border-slate-300 font-bold text-slate-600'}`;
+        pctPill.className = `pms-flex-1 d-flex align-items-center justify-content-center pms-gap-1-5 pms-p-1-5 rounded-1 pms-text-11px pms-cursor-pointer user-select-none ${mode === 'pct' ? 'pms-bg-indigo-50 border pms-border-indigo-400 fw-bold pms-text-indigo-700' : 'bg-white border pms-border-slate-300 fw-bold pms-text-slate-600'}`;
       }
       if (amtPill) {
-        amtPill.className = `flex-1 flex items-center justify-center gap-1.5 p-1.5 rounded-md text-[11px] cursor-pointer select-none ${mode === 'amt' ? 'bg-indigo-50 border border-indigo-400 font-extrabold text-indigo-700' : 'bg-white border border-slate-300 font-bold text-slate-600'}`;
+        amtPill.className = `pms-flex-1 d-flex align-items-center justify-content-center pms-gap-1-5 pms-p-1-5 rounded-1 pms-text-11px pms-cursor-pointer user-select-none ${mode === 'amt' ? 'pms-bg-indigo-50 border pms-border-indigo-400 fw-bold pms-text-indigo-700' : 'bg-white border pms-border-slate-300 fw-bold pms-text-slate-600'}`;
       }
       calculateAssignBilling();
     }
@@ -1919,10 +1927,10 @@
       const incPill = document.getElementById('assign-gst-inc-pill');
       const exclPill = document.getElementById('assign-gst-excl-pill');
       if (incPill) {
-        incPill.className = `flex-1 flex items-center justify-center gap-1.5 p-1.5 rounded-md text-[11px] cursor-pointer select-none ${isInc ? 'bg-indigo-50 border border-indigo-400 font-extrabold text-indigo-700' : 'bg-white border border-slate-300 font-bold text-slate-600'}`;
+        incPill.className = `pms-flex-1 d-flex align-items-center justify-content-center pms-gap-1-5 pms-p-1-5 rounded-1 pms-text-11px pms-cursor-pointer user-select-none ${isInc ? 'pms-bg-indigo-50 border pms-border-indigo-400 fw-bold pms-text-indigo-700' : 'bg-white border pms-border-slate-300 fw-bold pms-text-slate-600'}`;
       }
       if (exclPill) {
-        exclPill.className = `flex-1 flex items-center justify-center gap-1.5 p-1.5 rounded-md text-[11px] cursor-pointer select-none ${!isInc ? 'bg-indigo-50 border border-indigo-400 font-extrabold text-indigo-700' : 'bg-white border border-slate-300 font-bold text-slate-600'}`;
+        exclPill.className = `pms-flex-1 d-flex align-items-center justify-content-center pms-gap-1-5 pms-p-1-5 rounded-1 pms-text-11px pms-cursor-pointer user-select-none ${!isInc ? 'pms-bg-indigo-50 border pms-border-indigo-400 fw-bold pms-text-indigo-700' : 'bg-white border pms-border-slate-300 fw-bold pms-text-slate-600'}`;
       }
       calculateAssignBilling();
     }
@@ -1947,9 +1955,9 @@
       const corpBox = document.getElementById('assign-corporate-box');
       const regCompPreview = document.getElementById('assign-regular-company-preview');
 
-      if (regBox) regBox.classList.toggle('hidden', !isRegular);
-      if (corpBox) corpBox.classList.toggle('hidden', !isCorporate);
-      if (!isRegular && regCompPreview) regCompPreview.classList.add('hidden');
+      if (regBox) regBox.classList.toggle('d-none', !isRegular);
+      if (corpBox) corpBox.classList.toggle('d-none', !isCorporate);
+      if (!isRegular && regCompPreview) regCompPreview.classList.add('d-none');
 
       initAssignSearchableSelects();
 
@@ -1957,7 +1965,7 @@
         onAssignCompanyChange(document.getElementById('assign-company-select'));
       } else {
         const notice = document.getElementById('assign-company-discount-notice');
-        if (notice) notice.classList.add('hidden');
+        if (notice) notice.classList.add('d-none');
       }
 
       // Apply Has Privilege / Make Privilege uniformly to ALL rows in the Guest Details table
@@ -1971,9 +1979,9 @@
         if (isPrivilege) {
           if (chk) chk.checked = true;
           if (lbl) lbl.textContent = 'Has Privilege Card';
-          if (box) { box.classList.remove('hidden'); }
+          if (box) { box.classList.remove('d-none'); }
           if (inp) inp.placeholder = 'e.g. PRV-1001';
-          if (goBtn) { goBtn.classList.remove('hidden'); goBtn.classList.add('inline-flex', 'items-center', 'justify-center'); }
+          if (goBtn) { goBtn.classList.remove('d-none'); goBtn.classList.add('d-inline-flex', 'align-items-center', 'justify-content-center'); }
         } else {
           const hasExistingCode = !!(inp && inp.value.trim());
           if (lbl) lbl.textContent = (chk && chk.checked && hasExistingCode) ? 'Has Privilege Card' : 'Make Privilege';
@@ -2025,7 +2033,7 @@
       const compId = opt?.dataset?.companyId || '';
       const compName = opt?.dataset?.companyNameRef || '';
       if (!compId || !compName) {
-        preview.classList.add('hidden');
+        preview.classList.add('d-none');
         return;
       }
       document.getElementById('assign-reg-comp-name').textContent = compName;
@@ -2037,14 +2045,14 @@
       if (badge) {
         badge.textContent = dVal > 0 ? (`Corp. Disc: ${dType === 'amount' ? '₹' + dVal : dVal + '%'}`) : 'Corporate Linked';
       }
-      preview.classList.remove('hidden');
+      preview.classList.remove('d-none');
     }
 
     function onAssignRegularGuestChange(sel) {
       const opt = sel && sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex] : null;
       const regBox = document.getElementById('assign-regular-box');
       if (!opt || !opt.value) {
-        if (regBox) regBox.querySelector('.regular-history-bar')?.classList.add('hidden');
+        if (regBox) regBox.querySelector('.regular-history-bar')?.classList.add('d-none');
         return;
       }
       if (typeof loadRegularGuestHistoryForScope === 'function') {
@@ -2105,8 +2113,8 @@
         if (typeof $ !== 'undefined' && $(sel).hasClass('select2-hidden-accessible')) $(sel).val('').trigger('change.select2');
         else sel.value = '';
       }
-      document.querySelector('#assign-regular-box .regular-history-bar')?.classList.add('hidden');
-      document.getElementById('assign-regular-company-preview')?.classList.add('hidden');
+      document.querySelector('#assign-regular-box .regular-history-bar')?.classList.add('d-none');
+      document.getElementById('assign-regular-company-preview')?.classList.add('d-none');
     }
 
     function syncNewCompanyAssignDiscount() {
@@ -2120,7 +2128,7 @@
       if (discInp) discInp.value = dVal;
       const notice = document.getElementById('assign-company-discount-notice');
       if (notice) {
-        notice.classList.remove('hidden');
+        notice.classList.remove('d-none');
         notice.textContent = `New Corporate Rate: ${dType === 'amount' ? '₹ ' + dVal : dVal + '%'}`;
       }
       calculateAssignBilling();
@@ -2147,7 +2155,7 @@
       if (opt.dataset.address && gstAddrInp && !gstAddrInp.value.trim()) gstAddrInp.value = opt.dataset.address;
       if ((opt.dataset.name || opt.dataset.gstin) && gstChk && gstFields) {
         gstChk.checked = true;
-        gstFields.classList.remove('hidden');
+        gstFields.classList.remove('d-none');
       }
     }
 
@@ -2157,16 +2165,16 @@
       const val = sel ? sel.value : '';
 
       if (val === 'new') {
-        if (newWrap) newWrap.classList.remove('hidden');
+        if (newWrap) newWrap.classList.remove('d-none');
         syncNewCompanyAssignDiscount();
         syncNewCompanyAssignFoodDiscount();
         return;
       }
 
-      if (newWrap) newWrap.classList.add('hidden');
+      if (newWrap) newWrap.classList.add('d-none');
       const opt = sel && sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex] : null;
       if (!opt || !opt.value) {
-        if (notice) notice.classList.add('hidden');
+        if (notice) notice.classList.add('d-none');
         return;
       }
 
@@ -2179,7 +2187,7 @@
       calculateAssignBilling();
 
       if (notice) {
-        notice.classList.remove('hidden');
+        notice.classList.remove('d-none');
         notice.textContent = `Corporate discount: ${opt.dataset.name || ''} (${dType === 'amount' ? '₹ ' + dVal : dVal + '%'})`;
       }
 
@@ -2201,7 +2209,7 @@
       if (opt.dataset.address && gstAddrInp && !gstAddrInp.value.trim()) gstAddrInp.value = opt.dataset.address;
       if ((opt.dataset.name || opt.dataset.gstin) && gstChk && gstFields) {
         gstChk.checked = true;
-        gstFields.classList.remove('hidden');
+        gstFields.classList.remove('d-none');
       }
     }
 
@@ -2543,21 +2551,21 @@
       if (!box) return;
       if (!window.assignExtraServices || window.assignExtraServices.length === 0) {
         box.innerHTML = '';
-        box.classList.add('hidden');
+        box.classList.add('d-none');
         return;
       }
-      box.classList.remove('hidden');
+      box.classList.remove('d-none');
       const esc = (typeof escapeHtml === 'function')
         ? escapeHtml
         : (str => String(str ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])));
       box.innerHTML = window.assignExtraServices.map((s, idx) => `
-            <div class="flex items-center justify-between gap-2 bg-white border border-emerald-200 rounded-lg px-2.5 py-2 text-xs">
-              <div class="min-w-0 flex-1 font-bold text-slate-800 truncate" title="${esc(s.service_name)}">${esc(s.service_name)}</div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <input type="number" min="1" value="${s.quantity}" onchange="updateAssignExtraServiceQty(${idx}, this.value)" class="w-12 h-7 px-1 text-center font-mono font-bold border border-slate-200 rounded text-xs" title="Qty">
-                <input type="number" min="0" step="any" value="${s.price}" onchange="updateAssignExtraServicePrice(${idx}, this.value)" class="w-20 h-7 px-1.5 text-right font-mono font-bold border border-slate-200 rounded text-xs" title="Price">
-                <span class="font-mono font-extrabold text-emerald-700 w-20 text-right shrink-0">₹${Number(s.total_amount || 0).toLocaleString('en-IN')}</span>
-                <button type="button" onclick="removeAssignExtraService(${idx})" class="text-rose-500 hover:text-rose-700 font-black px-1.5 cursor-pointer bg-transparent border-none text-sm">&times;</button>
+            <div class="d-flex align-items-center justify-content-between gap-2 bg-white border pms-border-emerald-200 rounded-2 pms-px-2-5 py-2 pms-text-xs">
+              <div class="pms-min-w-0 pms-flex-1 fw-bold pms-text-slate-800 text-truncate" title="${esc(s.service_name)}">${esc(s.service_name)}</div>
+              <div class="d-flex align-items-center pms-gap-1-5 flex-shrink-0">
+                <input type="number" min="1" value="${s.quantity}" onchange="updateAssignExtraServiceQty(${idx}, this.value)" class="pms-w-12 pms-h-7 px-1 text-center font-monospace fw-bold border pms-border-slate-200 rounded-1 pms-text-xs" title="Qty">
+                <input type="number" min="0" step="any" value="${s.price}" onchange="updateAssignExtraServicePrice(${idx}, this.value)" class="pms-w-20 pms-h-7 pms-px-1-5 text-end font-monospace fw-bold border pms-border-slate-200 rounded-1 pms-text-xs" title="Price">
+                <span class="font-monospace fw-bold pms-text-emerald-700 pms-w-20 text-end flex-shrink-0">₹${Number(s.total_amount || 0).toLocaleString('en-IN')}</span>
+                <button type="button" onclick="removeAssignExtraService(${idx})" class="pms-text-rose-500 pms-hover-text-rose-700 fw-bolder pms-px-1-5 pms-cursor-pointer bg-transparent pms-border-none pms-text-sm">&times;</button>
               </div>
             </div>
           `).join('');
@@ -2598,11 +2606,11 @@
       if (!btn) return;
       const docs = Array.isArray(tr._guestDocuments) ? tr._guestDocuments : [];
       if (docs.length > 0) {
-        btn.className = 'assign-qr-btn p-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-700 text-[9px] font-bold cursor-pointer inline-flex flex-col items-center justify-center gap-0.5 shrink-0 w-[54px] min-h-[64px]';
-        btn.innerHTML = `<i class="fa-solid fa-file-circle-check text-lg text-emerald-600"></i><span>Uploaded</span><span class="px-1.5 rounded-full bg-emerald-600 text-white text-[9px] leading-tight">${docs.length}</span>`;
+        btn.className = 'assign-qr-btn p-1 rounded-2 pms-bg-emerald-50 pms-hover-bg-emerald-100 border pms-border-emerald-300 pms-text-emerald-700 pms-text-9px fw-bold pms-cursor-pointer d-inline-flex flex-column align-items-center justify-content-center pms-gap-0-5 flex-shrink-0 pms-w-54px pms-min-h-64px';
+        btn.innerHTML = `<i class="fa-solid fa-file-circle-check pms-text-lg pms-text-emerald-600"></i><span>Uploaded</span><span class="pms-px-1-5 rounded-pill pms-bg-emerald-600 text-white pms-text-9px lh-sm">${docs.length}</span>`;
       } else {
-        btn.className = 'assign-qr-btn p-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-[9px] font-bold cursor-pointer inline-flex flex-col items-center gap-0.5 shrink-0';
-        btn.innerHTML = `<img class="w-11 h-11 rounded bg-white border border-slate-200 object-contain" src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=Guest" alt="QR"><span>Scan QR</span>`;
+        btn.className = 'assign-qr-btn p-1 rounded-2 pms-bg-indigo-50 pms-hover-bg-indigo-100 border pms-border-indigo-200 pms-text-indigo-700 pms-text-9px fw-bold pms-cursor-pointer d-inline-flex flex-column align-items-center pms-gap-0-5 flex-shrink-0';
+        btn.innerHTML = `<img class="pms-w-11 pms-h-11 rounded-1 bg-white border pms-border-slate-200 pms-object-contain" src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=Guest" alt="QR"><span>Scan QR</span>`;
       }
     }
 
@@ -2625,16 +2633,16 @@
 
       const modal = document.getElementById('assign-qr-modal');
       if (modal) {
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
+        modal.classList.remove('d-none');
+        modal.classList.add('d-flex');
       }
     }
 
     function closeAssignQrModal() {
       const modal = document.getElementById('assign-qr-modal');
       if (modal) {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
+        modal.classList.add('d-none');
+        modal.classList.remove('d-flex');
       }
       if (assignQrPollTimer) {
         clearInterval(assignQrPollTimer);
@@ -2646,8 +2654,8 @@
     function showAssignQrDocsOnly() {
       const uploadedSec = document.getElementById('assign-qr-uploaded-section');
       const uploadSec = document.getElementById('assign-qr-upload-section');
-      if (uploadedSec) uploadedSec.classList.remove('hidden');
-      if (uploadSec) uploadSec.classList.add('hidden');
+      if (uploadedSec) uploadedSec.classList.remove('d-none');
+      if (uploadSec) uploadSec.classList.add('d-none');
       if (assignQrPollTimer) {
         clearInterval(assignQrPollTimer);
         assignQrPollTimer = null;
@@ -2661,14 +2669,14 @@
       const backBtn = document.getElementById('assign-qr-back-to-docs-btn');
       const docs = Array.isArray(activeAssignQrRow?._guestDocuments) ? activeAssignQrRow._guestDocuments : [];
       if (docs.length > 0) {
-        uploadedSec?.classList.remove('hidden');
-        backBtn?.classList.remove('hidden');
+        uploadedSec?.classList.remove('d-none');
+        backBtn?.classList.remove('d-none');
         renderAssignQrDocs();
       } else {
-        uploadedSec?.classList.add('hidden');
-        backBtn?.classList.add('hidden');
+        uploadedSec?.classList.add('d-none');
+        backBtn?.classList.add('d-none');
       }
-      uploadSec?.classList.remove('hidden');
+      uploadSec?.classList.remove('d-none');
       initAssignQrUploadSession();
     }
 
@@ -2691,16 +2699,16 @@
         const isPdf = /\.pdf(\?|$)/i.test(url);
         return `
               <a href="${escAssignHtml(url)}" target="_blank" rel="noopener"
-                 class="group block border border-slate-200 hover:border-indigo-400 rounded-xl overflow-hidden bg-slate-50 transition-all no-underline">
-                <div class="h-28 bg-slate-100 flex items-center justify-center overflow-hidden">
+                 class="group d-block border pms-border-slate-200 pms-hover-border-indigo-400 rounded-3 overflow-hidden pms-bg-slate-50 pms-transition-all text-decoration-none">
+                <div class="pms-h-28 pms-bg-slate-100 d-flex align-items-center justify-content-center overflow-hidden">
                   ${isPdf
-            ? '<div class="flex flex-col items-center text-rose-600"><i class="fa-solid fa-file-pdf text-3xl"></i><span class="text-[10px] font-bold mt-1">PDF Document</span></div>'
-            : `<img src="${escAssignHtml(url)}" alt="${escAssignHtml(name)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform">`
+            ? '<div class="d-flex flex-column align-items-center pms-text-rose-600"><i class="fa-solid fa-file-pdf pms-text-3xl"></i><span class="pms-text-10px fw-bold mt-1">PDF Document</span></div>'
+            : `<img src="${escAssignHtml(url)}" alt="${escAssignHtml(name)}" class="w-100 h-100 pms-object-cover pms-group-hover-scale-105 pms-transition-transform">`
           }
                 </div>
-                <div class="px-2.5 py-1.5 bg-white border-t border-slate-200 flex items-center justify-between gap-1">
-                  <span class="text-[11px] font-bold text-slate-700 truncate">${escAssignHtml(name)}</span>
-                  <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-indigo-600 shrink-0"></i>
+                <div class="pms-px-2-5 pms-py-1-5 bg-white border-top pms-border-slate-200 d-flex align-items-center justify-content-between gap-1">
+                  <span class="pms-text-11px fw-bold pms-text-slate-700 text-truncate">${escAssignHtml(name)}</span>
+                  <i class="fa-solid fa-arrow-up-right-from-square pms-text-10px pms-text-indigo-600 flex-shrink-0"></i>
                 </div>
               </a>
             `;
@@ -2719,11 +2727,11 @@
       const errEl = document.getElementById('assign-qr-error');
       const statusPill = document.getElementById('assign-qr-status-pill');
 
-      loadingEl?.classList.remove('hidden');
-      bodyEl?.classList.add('hidden');
-      errEl?.classList.add('hidden');
+      loadingEl?.classList.remove('d-none');
+      bodyEl?.classList.add('d-none');
+      errEl?.classList.add('d-none');
       if (statusPill) {
-        statusPill.className = 'px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold flex items-center gap-1.5';
+        statusPill.className = 'pms-px-3 py-1 rounded-pill pms-bg-amber-50 border pms-border-amber-200 pms-text-amber-800 pms-text-11px fw-bold d-flex align-items-center pms-gap-1-5';
         statusPill.innerHTML = '<i class="fa-solid fa-clock"></i> Waiting for guest upload...';
       }
 
@@ -2754,15 +2762,15 @@
         if (qrImg) qrImg.src = data.qr_image_url;
         if (linkInp) linkInp.value = data.upload_url || '';
 
-        loadingEl?.classList.add('hidden');
-        bodyEl?.classList.remove('hidden');
+        loadingEl?.classList.add('d-none');
+        bodyEl?.classList.remove('d-none');
 
         assignQrPollTimer = setInterval(() => pollAssignQrStatus(data.token), 2500);
       } catch (e) {
-        loadingEl?.classList.add('hidden');
+        loadingEl?.classList.add('d-none');
         if (errEl) {
           errEl.textContent = e.message || 'Failed to generate QR code.';
-          errEl.classList.remove('hidden');
+          errEl.classList.remove('d-none');
         }
       }
     }
@@ -2825,7 +2833,7 @@
 
           const statusPill = document.getElementById('assign-qr-status-pill');
           if (statusPill) {
-            statusPill.className = 'px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold flex items-center gap-1.5';
+            statusPill.className = 'pms-px-3 py-1 rounded-pill pms-bg-emerald-50 border pms-border-emerald-200 pms-text-emerald-700 pms-text-11px fw-bold d-flex align-items-center pms-gap-1-5';
             statusPill.innerHTML = `<i class="fa-solid fa-circle-check"></i> ${data.documents.length} document(s) received!`;
           }
           showAssignQrDocsOnly();
@@ -2834,7 +2842,7 @@
           assignQrPollTimer = null;
           const statusPill = document.getElementById('assign-qr-status-pill');
           if (statusPill) {
-            statusPill.className = 'px-3 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-bold flex items-center gap-1.5';
+            statusPill.className = 'pms-px-3 py-1 rounded-pill pms-bg-rose-50 border pms-border-rose-200 pms-text-rose-700 pms-text-11px fw-bold d-flex align-items-center pms-gap-1-5';
             statusPill.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> QR Expired. Reopen to regenerate.';
           }
         }

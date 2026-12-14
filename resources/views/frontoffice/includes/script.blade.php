@@ -49,7 +49,7 @@
     const input = document.getElementById('top-room-search');
     const clearBtn = document.getElementById('top-search-clear-btn');
     if (input) input.value = '';
-    if (clearBtn) clearBtn.classList.add('hidden');
+    if (clearBtn) clearBtn.classList.add('d-none');
     const hiddenSearch = document.getElementById('filter-search-val');
     const hadSearch = hiddenSearch && hiddenSearch.value.trim().length > 0;
     if (hiddenSearch) hiddenSearch.value = '';
@@ -66,9 +66,9 @@
     const clearBtn = document.getElementById('top-search-clear-btn');
     if (clearBtn) {
       if (query && query.length > 0) {
-        clearBtn.classList.remove('hidden');
+        clearBtn.classList.remove('d-none');
       } else {
-        clearBtn.classList.add('hidden');
+        clearBtn.classList.add('d-none');
       }
     }
 
@@ -330,8 +330,8 @@
           // Lock fields since opened through a specific room
           const finalRoomNo = match ? match.room : preselectRoomNo;
           setRoomFieldsLocked(firstGuest, true, finalRoomNo);
-          document.querySelectorAll('.unassigned-room-notice').forEach(n => n.classList.add('hidden'));
-          document.querySelectorAll('.room-assignment-grid').forEach(g => g.classList.remove('hidden'));
+          document.querySelectorAll('.unassigned-room-notice').forEach(n => n.classList.add('d-none'));
+          document.querySelectorAll('.room-assignment-grid').forEach(g => g.classList.remove('d-none'));
         }
       } else {
         // General reservation: unlock fields so staff can choose room freely
@@ -346,8 +346,8 @@
           if (rmSel) rmSel.value = '';
           if (banner) banner.style.display = 'none';
         }
-        document.querySelectorAll('.unassigned-room-notice').forEach(n => n.classList.remove('hidden'));
-        document.querySelectorAll('.room-assignment-grid').forEach(g => g.classList.add('hidden'));
+        document.querySelectorAll('.unassigned-room-notice').forEach(n => n.classList.remove('d-none'));
+        document.querySelectorAll('.room-assignment-grid').forEach(g => g.classList.add('d-none'));
         if (typeof $ !== 'undefined' && $('#plan-id-select').length) {
           $('#plan-id-select').val('').trigger('change.select2');
         }
@@ -394,13 +394,13 @@
     const statusBadge = document.getElementById('reservation-status-badge');
 
     if (modalTitle) {
-      modalTitle.innerHTML = '<i class="fa-solid fa-plane-arrival mr-1.5 text-amber-300"></i> New Guest Arrival / Booking';
+      modalTitle.innerHTML = '<i class="fa-solid fa-plane-arrival pms-mr-1-5 pms-text-amber-300"></i> New Guest Arrival / Booking';
     }
     if (modalSub) {
       modalSub.innerHTML = 'Hotel Sagar Sonnet • Advance Arrival (Status: <strong>Confirmed</strong> • Room: <strong>Unassigned</strong>)';
     }
     if (statusBadge) {
-      statusBadge.className = 'px-2.5 py-1 rounded-full text-xs font-bold inline-flex items-center gap-1.5 bg-blue-50 text-blue-700 border border-blue-200';
+      statusBadge.className = 'pms-px-2-5 py-1 rounded-pill pms-text-xs fw-bold d-inline-flex align-items-center pms-gap-1-5 pms-bg-blue-50 pms-text-blue-700 border pms-border-blue-200';
       statusBadge.innerHTML = '<i class="fa-solid fa-calendar-check"></i> Status: Confirmed';
     }
     if (submitBtn && !submitBtn.disabled) {
@@ -417,9 +417,9 @@
       const flSel = block.querySelector('.select-room-floor');
       const banner = block.querySelector('.room-capacity-banner');
 
-      if (notice) notice.classList.add('hidden');
-      if (grid) grid.classList.remove('hidden');
-      if (lockInd) lockInd.classList.add('hidden');
+      if (notice) notice.classList.add('d-none');
+      if (grid) grid.classList.remove('d-none');
+      if (lockInd) lockInd.classList.add('d-none');
       if (banner) banner.style.display = 'none';
       if (catSel) catSel.value = '';
       if (flSel) flSel.value = '';
@@ -452,18 +452,18 @@
     const notice = section.querySelector('.unassigned-room-notice');
     const rmSel = section.querySelector('.select-room-no');
 
-    if (grid && grid.classList.contains('hidden')) {
-      grid.classList.remove('hidden');
-      if (notice) notice.classList.add('hidden');
-      btn.innerHTML = '<i class="fa-solid fa-xmark text-[10px]"></i> Keep Unassigned';
+    if (grid && grid.classList.contains('d-none')) {
+      grid.classList.remove('d-none');
+      if (notice) notice.classList.add('d-none');
+      btn.innerHTML = '<i class="fa-solid fa-xmark pms-text-10px"></i> Keep Unassigned';
     } else if (grid) {
-      grid.classList.add('hidden');
-      if (notice) notice.classList.remove('hidden');
+      grid.classList.add('d-none');
+      if (notice) notice.classList.remove('d-none');
       if (rmSel) {
         rmSel.value = '';
         if (typeof onRoomChange === 'function') onRoomChange(rmSel);
       }
-      btn.innerHTML = '<i class="fa-solid fa-hotel text-[10px]"></i> Choose Room (Optional)';
+      btn.innerHTML = '<i class="fa-solid fa-hotel pms-text-10px"></i> Choose Room (Optional)';
       if (typeof calculateReservationBilling === 'function') calculateReservationBilling();
     }
   }
@@ -496,8 +496,8 @@
     const fontSize = badgeText.length > 7 ? 'text-[7px]' : (badgeText.length > 5 ? 'text-[8px]' : 'text-[9.5px]');
 
     return `
-      <div class="rosette-reg-badge relative inline-flex items-center justify-center shrink-0 cursor-default select-none" style="width: ${size}px; height: ${size}px; filter: drop-shadow(0 3px 6px ${glowColor});" title="Guest Registration: ${badgeText}">
-        <svg viewBox="0 0 100 100" class="w-full h-full block overflow-visible">
+      <div class="rosette-reg-badge position-relative d-inline-flex align-items-center justify-content-center flex-shrink-0 pms-cursor-default user-select-none" style="width: ${size}px; height: ${size}px; filter: drop-shadow(0 3px 6px ${glowColor});" title="Guest Registration: ${badgeText}">
+        <svg viewBox="0 0 100 100" class="w-100 h-100 d-block overflow-visible">
           <defs>
             <linearGradient id="${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stop-color="${c1}"/>
@@ -508,7 +508,7 @@
           <path d="M 50 2 C 57 2 62 11 68 14 C 74 17 84 13 89 19 C 94 25 90 35 93 41 C 96 47 105 52 105 59 C 105 66 96 71 93 77 C 90 83 94 93 89 99 C 84 105 74 101 68 104 C 62 107 57 116 50 116 C 43 116 38 107 32 104 C 26 101 16 105 11 99 C 6 93 10 83 7 77 C 4 71 -5 66 -5 59 C -5 52 4 47 7 41 C 10 35 6 25 11 19 C 16 13 26 17 32 14 C 38 11 43 2 50 2 Z" transform="scale(0.83) translate(10, 0)" fill="url(#${uid})" stroke="#ffffff" stroke-width="2.2"/>
           <circle cx="50" cy="50" r="30" fill="none" stroke="rgba(255,255,255,0.45)" stroke-dasharray="3,2" stroke-width="1.2"/>
         </svg>
-        <span class="absolute text-white ${fontSize} font-black tracking-wider uppercase text-center leading-none pointer-events-none px-1 font-sans drop-shadow-sm">
+        <span class="position-absolute text-white ${fontSize} fw-bolder pms-tracking-wider text-uppercase text-center lh-1 pe-none px-1 pms-font-sans drop-shadow-sm">
           ${badgeText}
         </span>
       </div>
@@ -665,7 +665,7 @@
         return escapeHtml(clean);
       }
       if (original > effPrice) {
-        return `${escapeHtml(clean)} (+<span class="line-through opacity-65 mr-1 font-semibold">₹${original.toLocaleString('en-IN')}</span><strong class="text-inherit">₹${effPrice.toLocaleString('en-IN')}</strong>)`;
+        return `${escapeHtml(clean)} (+<span class="text-decoration-line-through pms-opacity-65 me-1 fw-semibold">₹${original.toLocaleString('en-IN')}</span><strong class="pms-text-inherit">₹${effPrice.toLocaleString('en-IN')}</strong>)`;
       }
       return `${escapeHtml(clean)} (+₹${effPrice.toLocaleString('en-IN')})`;
     }
@@ -680,44 +680,44 @@
     if (isOccupied) {
       const headerBadge = getRegistrationTypeRosetteBadgeHtml(guestRegType, 34);
       titleEl.innerHTML = `
-        <div class="flex items-center justify-between w-full flex-wrap gap-2">
-          <div class="flex items-center gap-2.5">
+        <div class="d-flex align-items-center justify-content-between w-100 flex-wrap gap-2">
+          <div class="d-flex align-items-center pms-gap-2-5">
             ${headerBadge}
-            <span class="text-sm font-extrabold text-white">Room Details • Room ${escapeHtml(roomNo)}</span>
+            <span class="pms-text-sm fw-bold text-white">Room Details • Room ${escapeHtml(roomNo)}</span>
           </div>
           ${(checkInDisplay || checkOutDisplay) ? `
-            <div class="flex items-center gap-2 text-[11px] font-bold mr-2 bg-black/20 px-3 py-1 rounded-full border border-white/20">
-              ${checkInDisplay ? `<span class="inline-flex items-center gap-1.5 text-white"><i class="fa-solid fa-plane-arrival text-emerald-400"></i> In: <span class="font-extrabold">${escapeHtml(checkInDisplay)}</span></span>` : ''}
-              ${checkInDisplay && checkOutDisplay ? `<span class="text-white/40">|</span>` : ''}
-              ${checkOutDisplay ? `<span class="inline-flex items-center gap-1.5 text-white"><i class="fa-solid fa-plane-departure text-rose-400"></i> Out: <span class="font-extrabold">${escapeHtml(checkOutDisplay)}</span></span>` : ''}
-              ${totalNights ? `<span class="bg-amber-400 text-amber-950 px-1.5 py-0.5 rounded-full text-[10px] font-black ml-0.5"><i class="fa-solid fa-moon"></i> ${totalNights}N</span>` : ''}
+            <div class="d-flex align-items-center gap-2 pms-text-11px fw-bold me-2 pms-bg-black-20 pms-px-3 py-1 rounded-pill border pms-border-white-20">
+              ${checkInDisplay ? `<span class="d-inline-flex align-items-center pms-gap-1-5 text-white"><i class="fa-solid fa-plane-arrival pms-text-emerald-400"></i> In: <span class="fw-bold">${escapeHtml(checkInDisplay)}</span></span>` : ''}
+              ${checkInDisplay && checkOutDisplay ? `<span class="pms-text-white-40">|</span>` : ''}
+              ${checkOutDisplay ? `<span class="d-inline-flex align-items-center pms-gap-1-5 text-white"><i class="fa-solid fa-plane-departure pms-text-rose-400"></i> Out: <span class="fw-bold">${escapeHtml(checkOutDisplay)}</span></span>` : ''}
+              ${totalNights ? `<span class="pms-bg-amber-400 pms-text-amber-950 pms-px-1-5 pms-py-0-5 rounded-pill pms-text-10px fw-bolder pms-ml-0-5"><i class="fa-solid fa-moon"></i> ${totalNights}N</span>` : ''}
             </div>
           ` : ''}
         </div>
       `;
     } else {
       titleEl.innerHTML = `
-        <div class="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center text-sm">
+        <div class="pms-w-8 pms-h-8 rounded-2 pms-bg-white-20 d-flex align-items-center justify-content-center pms-text-sm">
           <i class="fa-solid fa-door-open"></i>
         </div>
-        <span class="text-sm font-extrabold text-white">Room Details • Room ${escapeHtml(roomNo)}</span>
+        <span class="pms-text-sm fw-bold text-white">Room Details • Room ${escapeHtml(roomNo)}</span>
       `;
     }
 
     const topShareBtn = document.getElementById('btn-room-modal-share');
     if (topShareBtn) {
       if (isOccupied) {
-        topShareBtn.classList.remove('hidden');
-        topShareBtn.classList.add('inline-flex');
+        topShareBtn.classList.remove('d-none');
+        topShareBtn.classList.add('d-inline-flex');
       } else {
-        topShareBtn.classList.add('hidden');
-        topShareBtn.classList.remove('inline-flex');
+        topShareBtn.classList.add('d-none');
+        topShareBtn.classList.remove('d-inline-flex');
       }
     }
 
     const amenitiesHtml = amenities.map(amn => {
-      return `<span class="bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-bold px-2.5 py-1 rounded-full inline-flex items-center gap-1.5">
-        <i class="fa-solid fa-circle-check text-[9px] text-emerald-600"></i> ${escapeHtml(amn)}
+      return `<span class="pms-bg-indigo-50 pms-text-indigo-700 border pms-border-indigo-200 pms-text-11px fw-bold pms-px-2-5 py-1 rounded-pill d-inline-flex align-items-center pms-gap-1-5">
+        <i class="fa-solid fa-circle-check pms-text-9px pms-text-emerald-600"></i> ${escapeHtml(amn)}
       </span>`;
     }).join('');
 
@@ -741,15 +741,15 @@
       const overallState = primaryGuest.state || 'Confirmed';
 
       topReservationBadgeHtml = `
-        <span class="bg-indigo-50 text-indigo-700 border border-indigo-200 px-2 py-0.5 rounded-md font-mono text-[11px] font-extrabold inline-flex items-center gap-1" title="Reservation ID">
-          <i class="fa-solid fa-receipt text-indigo-500"></i> ${escapeHtml(reservationId)}
+        <span class="pms-bg-indigo-50 pms-text-indigo-700 border pms-border-indigo-200 px-2 pms-py-0-5 rounded-1 font-monospace pms-text-11px fw-bold d-inline-flex align-items-center gap-1" title="Reservation ID">
+          <i class="fa-solid fa-receipt pms-text-indigo-500"></i> ${escapeHtml(reservationId)}
         </span>
-        <span class="bg-orange-50 text-orange-700 border border-orange-200 px-2 py-0.5 rounded-md text-[11px] font-extrabold inline-flex items-center gap-1" title="Meal Plan: ${escapeHtml(mealPlanDisplay)}">
-          <i class="fa-solid fa-utensils text-orange-600 text-[10px]"></i> ${mealPlanDisplayHtml}
+        <span class="pms-bg-orange-50 pms-text-orange-700 border pms-border-orange-200 px-2 pms-py-0-5 rounded-1 pms-text-11px fw-bold d-inline-flex align-items-center gap-1" title="Meal Plan: ${escapeHtml(mealPlanDisplay)}">
+          <i class="fa-solid fa-utensils pms-text-orange-600 pms-text-10px"></i> ${mealPlanDisplayHtml}
         </span>
         ${extraServicesTotal > 0 ? `
-        <span class="bg-amber-50 text-amber-700 border border-amber-200 px-2 py-0.5 rounded-md text-[11px] font-extrabold inline-flex items-center gap-1" title="Extra Services Total">
-          <i class="fa-solid fa-bell-concierge text-amber-600 text-[10px]"></i> Services: +₹${extraServicesTotal.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
+        <span class="pms-bg-amber-50 pms-text-amber-700 border pms-border-amber-200 px-2 pms-py-0-5 rounded-1 pms-text-11px fw-bold d-inline-flex align-items-center gap-1" title="Extra Services Total">
+          <i class="fa-solid fa-bell-concierge pms-text-amber-600 pms-text-10px"></i> Services: +₹${extraServicesTotal.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
         </span>
         ` : ''}
       `;
@@ -771,20 +771,20 @@
           const itemsSummary = (ro.items || []).map(it => `${it.quantity}x ${escapeHtml(it.item_name)}`).join(', ') || 'Room Service & Amenity Items';
           const isPaid = (ro.payment_status && ro.payment_status !== 'Charged to Room Folio' && ro.payment_status !== 'Pending');
           return `
-            <div class="bg-white border border-orange-200 rounded-lg p-2 px-3 flex justify-between items-center gap-2.5 text-[11px]">
-              <div class="flex flex-col gap-0.5 min-w-0">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <strong class="text-orange-700 font-mono text-xs">#${escapeHtml(ro.order_number)}</strong>
-                  <span class="text-[9px] px-1.5 py-0.5 rounded font-bold ${isPaid ? 'bg-emerald-100 text-emerald-800' : 'bg-orange-100 text-orange-800'}">${escapeHtml(ro.payment_status || ro.order_status || 'Received')}</span>
-                  <span class="text-[10px] text-slate-500">${escapeHtml(ro.date)}</span>
+            <div class="bg-white border pms-border-orange-200 rounded-2 p-2 pms-px-3 d-flex justify-content-between align-items-center pms-gap-2-5 pms-text-11px">
+              <div class="d-flex flex-column pms-gap-0-5 pms-min-w-0">
+                <div class="d-flex align-items-center pms-gap-1-5 flex-wrap">
+                  <strong class="pms-text-orange-700 font-monospace pms-text-xs">#${escapeHtml(ro.order_number)}</strong>
+                  <span class="pms-text-9px pms-px-1-5 pms-py-0-5 rounded-1 fw-bold ${isPaid ? 'pms-bg-emerald-100 pms-text-emerald-800' : 'pms-bg-orange-100 pms-text-orange-800'}">${escapeHtml(ro.payment_status || ro.order_status || 'Received')}</span>
+                  <span class="pms-text-10px pms-text-slate-500">${escapeHtml(ro.date)}</span>
                 </div>
-                <div class="text-slate-700 text-[11px] truncate">${itemsSummary}</div>
+                <div class="pms-text-slate-700 pms-text-11px text-truncate">${itemsSummary}</div>
               </div>
-              <div class="text-right shrink-0">
-                <div class="font-mono font-black text-sm ${isPaid ? 'text-emerald-600' : 'text-orange-600'}">₹ ${Number(ro.total_amount || 0).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
+              <div class="text-end flex-shrink-0">
+                <div class="font-monospace fw-bolder pms-text-sm ${isPaid ? 'pms-text-emerald-600' : 'pms-text-orange-600'}">₹ ${Number(ro.total_amount || 0).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
                 ${isPaid 
-                  ? `<span class="text-[9px] text-emerald-600 font-bold"><i class="fa-solid fa-circle-check"></i> PAID (Direct)</span>`
-                  : `<span class="text-[9px] text-orange-600 font-bold"><i class="fa-solid fa-file-invoice"></i> Charged to Room</span>`
+                  ? `<span class="pms-text-9px pms-text-emerald-600 fw-bold"><i class="fa-solid fa-circle-check"></i> PAID (Direct)</span>`
+                  : `<span class="pms-text-9px pms-text-orange-600 fw-bold"><i class="fa-solid fa-file-invoice"></i> Charged to Room</span>`
                 }
               </div>
             </div>
@@ -792,16 +792,16 @@
         }).join('');
 
         servicesOrdersHtml = `
-          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 px-3.5 mb-3">
-            <div class="flex justify-between items-center mb-2 border-b border-dashed border-amber-300 pb-1.5">
-              <span class="text-[11px] font-extrabold text-amber-800 uppercase tracking-wide flex items-center gap-1.5">
+          <div class="pms-bg-amber-50 border pms-border-amber-200 rounded-3 pms-p-3 pms-px-3-5 pms-mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-2 border-bottom pms-border-dashed pms-border-amber-300 pms-pb-1-5">
+              <span class="pms-text-11px fw-bold pms-text-amber-800 text-uppercase pms-tracking-wide d-flex align-items-center pms-gap-1-5">
                 <i class="fa-solid fa-bell-concierge"></i> In-Room Dining &amp; Extra Services (${serviceOrders.length} Order${serviceOrders.length > 1 ? 's' : ''})
               </span>
-              <strong class="font-mono text-amber-800 text-sm font-black">
+              <strong class="font-monospace pms-text-amber-800 pms-text-sm fw-bolder">
                 Total: ₹ ${extraServicesTotal.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
               </strong>
             </div>
-            <div class="flex flex-col gap-1.5">
+            <div class="d-flex flex-column pms-gap-1-5">
               ${orderRows}
             </div>
           </div>
@@ -809,57 +809,57 @@
       }
 
       const topReservationSummaryBar = `
-        <div class="bg-linear-to-br from-slate-50 to-indigo-50/40 border border-indigo-100 rounded-xl p-3 px-3.5 mb-3 shadow-xs">
-          <div class="flex justify-between items-center flex-wrap gap-2.5 mb-2">
-            <div class="flex items-center gap-2.5">
-              <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs shadow-xs">
+        <div class="pms-bg-linear-to-br pms-from-slate-50 pms-to-indigo-50-40 border pms-border-indigo-100 rounded-3 pms-p-3 pms-px-3-5 pms-mb-3 shadow-sm">
+          <div class="d-flex justify-content-between align-items-center flex-wrap pms-gap-2-5 mb-2">
+            <div class="d-flex align-items-center pms-gap-2-5">
+              <div class="pms-w-8 pms-h-8 rounded-2 pms-bg-indigo-600 text-white d-flex align-items-center justify-content-center pms-text-xs shadow-sm">
                 <i class="fa-solid fa-receipt"></i>
               </div>
               <div>
-                <div class="text-[9px] font-extrabold text-slate-500 uppercase tracking-wider">Reservation ID</div>
-                <div class="font-mono text-sm font-black text-indigo-950 tracking-wider">${escapeHtml(reservationId)}</div>
+                <div class="pms-text-9px fw-bold pms-text-slate-500 text-uppercase pms-tracking-wider">Reservation ID</div>
+                <div class="font-monospace pms-text-sm fw-bolder pms-text-indigo-950 pms-tracking-wider">${escapeHtml(reservationId)}</div>
               </div>
             </div>
-            <div class="flex items-center gap-3">
-              <div class="text-right">
-                <div class="text-[9px] font-extrabold text-slate-500 uppercase tracking-wider">Advance Paid</div>
-                <div class="font-mono text-xs font-extrabold text-emerald-600 leading-tight">₹ ${advancePaid.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
+            <div class="d-flex align-items-center pms-gap-3">
+              <div class="text-end">
+                <div class="pms-text-9px fw-bold pms-text-slate-500 text-uppercase pms-tracking-wider">Advance Paid</div>
+                <div class="font-monospace pms-text-xs fw-bold pms-text-emerald-600 lh-sm">₹ ${advancePaid.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
               </div>
-              <div class="text-right border-l border-slate-200 pl-2.5">
-                <div class="text-[9px] font-extrabold text-slate-500 uppercase tracking-wider">Balance Due</div>
-                <div class="font-mono text-sm font-black ${totalBalance > 0 ? 'text-rose-600' : 'text-emerald-600'} leading-tight">₹ ${totalBalance.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
-                ${extraServicesTotal > 0 ? `<div class="text-[9px] font-bold text-orange-600 mt-0.5">(Extra Services: +₹${extraServicesTotal.toLocaleString('en-IN', {minimumFractionDigits: 2})})</div>` : ''}
+              <div class="text-end border-start pms-border-slate-200 pms-pl-2-5">
+                <div class="pms-text-9px fw-bold pms-text-slate-500 text-uppercase pms-tracking-wider">Balance Due</div>
+                <div class="font-monospace pms-text-sm fw-bolder ${totalBalance > 0 ? 'pms-text-rose-600' : 'pms-text-emerald-600'} lh-sm">₹ ${totalBalance.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
+                ${extraServicesTotal > 0 ? `<div class="pms-text-9px fw-bold pms-text-orange-600 pms-mt-0-5">(Extra Services: +₹${extraServicesTotal.toLocaleString('en-IN', {minimumFractionDigits: 2})})</div>` : ''}
               </div>
             </div>
           </div>
 
           <!-- Clean & Simple Billing Breakdown -->
-          <div class="pt-2 border-t border-dashed border-slate-200 flex flex-wrap items-stretch gap-2 text-[11px]">
-            <div class="flex-1 min-w-[70px] bg-white p-1.5 px-2 rounded-lg border border-slate-200">
-              <span class="text-[9px] font-bold text-slate-500 uppercase block">Gross</span>
-              <span class="font-extrabold text-slate-800 font-mono">₹ ${grossAmt > 0 ? grossAmt.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2}) : rate.toLocaleString('en-IN', {minimumFractionDigits: 2})}</span>
+          <div class="pt-2 border-top pms-border-dashed pms-border-slate-200 d-flex flex-wrap align-items-stretch gap-2 pms-text-11px">
+            <div class="pms-flex-1 pms-min-w-70px bg-white pms-p-1-5 px-2 rounded-2 border pms-border-slate-200">
+              <span class="pms-text-9px fw-bold pms-text-slate-500 text-uppercase d-block">Gross</span>
+              <span class="fw-bold pms-text-slate-800 font-monospace">₹ ${grossAmt > 0 ? grossAmt.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2}) : rate.toLocaleString('en-IN', {minimumFractionDigits: 2})}</span>
             </div>
-            <div class="flex-1 min-w-[70px] bg-white p-1.5 px-2 rounded-lg border border-slate-200">
-              <span class="text-[9px] font-bold text-emerald-600 uppercase block">Discount</span>
-              <span class="font-extrabold text-emerald-600 font-mono">${discAmt > 0 ? `- ₹ ${discAmt.toLocaleString('en-IN', {minimumFractionDigits: 2})} (${discPct}%)` : '₹ 0.00'}</span>
+            <div class="pms-flex-1 pms-min-w-70px bg-white pms-p-1-5 px-2 rounded-2 border pms-border-slate-200">
+              <span class="pms-text-9px fw-bold pms-text-emerald-600 text-uppercase d-block">Discount</span>
+              <span class="fw-bold pms-text-emerald-600 font-monospace">${discAmt > 0 ? `- ₹ ${discAmt.toLocaleString('en-IN', {minimumFractionDigits: 2})} (${discPct}%)` : '₹ 0.00'}</span>
             </div>
-            <div class="flex-1 min-w-[70px] bg-white p-1.5 px-2 rounded-lg border border-slate-200">
-              <span class="text-[9px] font-bold text-indigo-600 uppercase block">GST (${gstPct}%)</span>
-              <span class="font-extrabold text-indigo-600 font-mono">${gstAmt > 0 ? `${gstType === 'inclusive' ? 'Incl. ' : '+ '}₹ ${gstAmt.toLocaleString('en-IN', {minimumFractionDigits: 2})}` : '₹ 0.00'}</span>
+            <div class="pms-flex-1 pms-min-w-70px bg-white pms-p-1-5 px-2 rounded-2 border pms-border-slate-200">
+              <span class="pms-text-9px fw-bold pms-text-indigo-600 text-uppercase d-block">GST (${gstPct}%)</span>
+              <span class="fw-bold pms-text-indigo-600 font-monospace">${gstAmt > 0 ? `${gstType === 'inclusive' ? 'Incl. ' : '+ '}₹ ${gstAmt.toLocaleString('en-IN', {minimumFractionDigits: 2})}` : '₹ 0.00'}</span>
             </div>
             ${extraServicesTotal > 0 ? `
-            <div class="flex-1 min-w-[90px] bg-amber-50 p-1.5 px-2 rounded-lg border border-amber-200">
-              <span class="text-[9px] font-extrabold text-amber-800 uppercase block whitespace-nowrap"><i class="fa-solid fa-bell-concierge"></i> Extra Services</span>
-              <span class="font-black text-amber-800 font-mono whitespace-nowrap">+ ₹ ${extraServicesTotal.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
+            <div class="pms-flex-1 pms-min-w-90px pms-bg-amber-50 pms-p-1-5 px-2 rounded-2 border pms-border-amber-200">
+              <span class="pms-text-9px fw-bold pms-text-amber-800 text-uppercase d-block text-nowrap"><i class="fa-solid fa-bell-concierge"></i> Extra Services</span>
+              <span class="fw-bolder pms-text-amber-800 font-monospace text-nowrap">+ ₹ ${extraServicesTotal.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
             </div>
             ` : ''}
-            <div class="bg-orange-50 p-1.5 px-2.5 rounded-lg border border-orange-200 shrink-0 w-max min-w-max" style="width: max-content; min-width: max-content;">
-              <span class="text-[9px] font-extrabold text-orange-800 uppercase block whitespace-nowrap"><i class="fa-solid fa-utensils"></i> Meal Plan</span>
-              <span class="font-extrabold text-orange-900 text-[11px] whitespace-nowrap block" title="${escapeHtml(mealPlanDisplay)}">${mealPlanDisplayHtml}</span>
+            <div class="pms-bg-orange-50 pms-p-1-5 pms-px-2-5 rounded-2 border pms-border-orange-200 flex-shrink-0 pms-w-max pms-min-w-max" style="width: max-content; min-width: max-content;">
+              <span class="pms-text-9px fw-bold pms-text-orange-800 text-uppercase d-block text-nowrap"><i class="fa-solid fa-utensils"></i> Meal Plan</span>
+              <span class="fw-bold pms-text-orange-900 pms-text-11px text-nowrap d-block" title="${escapeHtml(mealPlanDisplay)}">${mealPlanDisplayHtml}</span>
             </div>
-            <div class="flex-1 min-w-[70px] bg-white p-1.5 px-2 rounded-lg border border-slate-200">
-              <span class="text-[9px] font-extrabold text-indigo-700 uppercase block">Payable</span>
-              <span class="font-black text-indigo-700 font-mono">₹ ${payableAmt.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
+            <div class="pms-flex-1 pms-min-w-70px bg-white pms-p-1-5 px-2 rounded-2 border pms-border-slate-200">
+              <span class="pms-text-9px fw-bold pms-text-indigo-700 text-uppercase d-block">Payable</span>
+              <span class="fw-bolder pms-text-indigo-700 font-monospace">₹ ${payableAmt.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
             </div>
           </div>
         </div>
@@ -870,16 +870,16 @@
         const g = primaryGuest;
 
         guestSectionHtml = `
-          <div class="bg-white border border-slate-200 rounded-xl p-3.5 sm:p-4 mb-3.5 shadow-xs">
-            <div class="flex justify-between items-center mb-2.5 border-b border-slate-100 pb-2">
-              <h4 class="m-0 text-xs font-black text-rose-600 uppercase tracking-wider flex items-center gap-1.5">
+          <div class="bg-white border pms-border-slate-200 rounded-3 pms-p-3-5 pms-sm-p-4 pms-mb-3-5 shadow-sm">
+            <div class="d-flex justify-content-between align-items-center pms-mb-2-5 border-bottom pms-border-slate-100 pb-2">
+              <h4 class="m-0 pms-text-xs fw-bolder pms-text-rose-600 text-uppercase pms-tracking-wider d-flex align-items-center pms-gap-1-5">
                 <i class="fa-solid fa-user-check"></i> Residing Guest Information
               </h4>
-              <div class="flex items-center gap-1.5">
-                <button type="button" class="btn-ui-secondary text-indigo-600 bg-indigo-50/80 hover:bg-indigo-100 border border-indigo-200 px-2.5 py-1 text-[11px] font-extrabold rounded-lg flex items-center gap-1 cursor-pointer transition-all" onclick="toggleAddOccupiedGuestForm(true)">
+              <div class="d-flex align-items-center pms-gap-1-5">
+                <button type="button" class="btn-ui-secondary pms-text-indigo-600 pms-bg-indigo-50-80 pms-hover-bg-indigo-100 border pms-border-indigo-200 pms-px-2-5 py-1 pms-text-11px fw-bold rounded-2 d-flex align-items-center gap-1 pms-cursor-pointer pms-transition-all" onclick="toggleAddOccupiedGuestForm(true)">
                   <i class="fa-solid fa-user-plus"></i> Add Guest
                 </button>
-                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">${escapeHtml(g.state || overallState)}</span>
+                <span class="pms-px-2-5 pms-py-0-5 rounded-pill pms-text-10px fw-bold pms-bg-emerald-50 pms-text-emerald-700 border pms-border-emerald-200">${escapeHtml(g.state || overallState)}</span>
               </div>
             </div>
             
@@ -887,29 +887,29 @@
 
             ${servicesOrdersHtml}
 
-            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 sm:p-3.5">
-              <div class="flex items-center gap-2 flex-wrap mb-2">
-                <div class="text-sm font-extrabold text-slate-900">${escapeHtml(g.name)}</div>
-                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">Primary Guest</span>
-                ${g.company ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-purple-50 text-purple-700 border border-purple-200"><i class="fa-solid fa-building"></i> ${escapeHtml(g.company)}</span>` : ''}
+            <div class="pms-bg-slate-50 border pms-border-slate-200 rounded-3 pms-p-3 pms-sm-p-3-5">
+              <div class="d-flex align-items-center gap-2 flex-wrap mb-2">
+                <div class="pms-text-sm fw-bold pms-text-slate-900">${escapeHtml(g.name)}</div>
+                <span class="pms-px-1-5 pms-py-0-5 rounded-1 pms-text-9px fw-bold pms-bg-indigo-50 pms-text-indigo-700 border pms-border-indigo-200">Primary Guest</span>
+                ${g.company ? `<span class="pms-px-1-5 pms-py-0-5 rounded-1 pms-text-9px fw-bold pms-bg-purple-50 pms-text-purple-700 border pms-border-purple-200"><i class="fa-solid fa-building"></i> ${escapeHtml(g.company)}</span>` : ''}
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-1.5 sm:gap-3 text-xs text-slate-500">
-                ${g.mobile ? `<div><strong class="text-slate-600"><i class="fa-solid fa-phone text-indigo-500 w-3.5"></i> Mobile:</strong> <span class="text-slate-800 font-semibold">${escapeHtml(g.mobile)}</span></div>` : ''}
-                ${g.email ? `<div><strong class="text-slate-600"><i class="fa-solid fa-envelope text-indigo-500 w-3.5"></i> Email:</strong> <span class="text-slate-800 font-semibold">${escapeHtml(g.email)}</span></div>` : ''}
-                ${g.id_card_number ? `<div><strong class="text-slate-600"><i class="fa-solid fa-id-card text-indigo-500 w-3.5"></i> ${escapeHtml(g.id_card_type || 'ID Card')}:</strong> <span class="font-mono font-bold text-slate-900">${escapeHtml(g.id_card_number)}</span></div>` : ''}
-                ${g.city || g.address ? `<div><strong class="text-slate-600"><i class="fa-solid fa-location-dot text-indigo-500 w-3.5"></i> City / Address:</strong> <span class="text-slate-800 font-semibold">${escapeHtml(g.city || g.address)}</span></div>` : ''}
-                <div class="col-span-1 sm:col-span-2 md:col-span-2 w-max max-w-full"><strong class="text-slate-600"><i class="fa-solid fa-utensils text-orange-600 w-3.5"></i> Meal Plan:</strong> <span class="text-orange-700 font-extrabold bg-orange-50 px-1.5 py-0.5 rounded border border-orange-200 inline-block whitespace-nowrap">${formatMealPlanDisplayHtml(g.plan_name, g.plan_price, g.plan_original_price)}</span></div>
-                ${g.has_privilege_card && g.privilege_card_no ? `<div><strong class="text-slate-600"><i class="fa-solid fa-star text-amber-500 w-3.5"></i> Privilege:</strong> <span class="text-amber-700 font-bold">${escapeHtml(g.privilege_card_no)}</span></div>` : ''}
+              <div class="bs-grid pms-grid-cols-1 pms-sm-grid-cols-2 pms-md-grid-cols-3 pms-gap-1-5 pms-sm-gap-3 pms-text-xs pms-text-slate-500">
+                ${g.mobile ? `<div><strong class="pms-text-slate-600"><i class="fa-solid fa-phone pms-text-indigo-500 pms-w-3-5"></i> Mobile:</strong> <span class="pms-text-slate-800 fw-semibold">${escapeHtml(g.mobile)}</span></div>` : ''}
+                ${g.email ? `<div><strong class="pms-text-slate-600"><i class="fa-solid fa-envelope pms-text-indigo-500 pms-w-3-5"></i> Email:</strong> <span class="pms-text-slate-800 fw-semibold">${escapeHtml(g.email)}</span></div>` : ''}
+                ${g.id_card_number ? `<div><strong class="pms-text-slate-600"><i class="fa-solid fa-id-card pms-text-indigo-500 pms-w-3-5"></i> ${escapeHtml(g.id_card_type || 'ID Card')}:</strong> <span class="font-monospace fw-bold pms-text-slate-900">${escapeHtml(g.id_card_number)}</span></div>` : ''}
+                ${g.city || g.address ? `<div><strong class="pms-text-slate-600"><i class="fa-solid fa-location-dot pms-text-indigo-500 pms-w-3-5"></i> City / Address:</strong> <span class="pms-text-slate-800 fw-semibold">${escapeHtml(g.city || g.address)}</span></div>` : ''}
+                <div class="pms-col-span-1 pms-sm-col-span-2 pms-md-col-span-2 pms-w-max mw-100"><strong class="pms-text-slate-600"><i class="fa-solid fa-utensils pms-text-orange-600 pms-w-3-5"></i> Meal Plan:</strong> <span class="pms-text-orange-700 fw-bold pms-bg-orange-50 pms-px-1-5 pms-py-0-5 rounded-1 border pms-border-orange-200 d-inline-block text-nowrap">${formatMealPlanDisplayHtml(g.plan_name, g.plan_price, g.plan_original_price)}</span></div>
+                ${g.has_privilege_card && g.privilege_card_no ? `<div><strong class="pms-text-slate-600"><i class="fa-solid fa-star pms-text-amber-500 pms-w-3-5"></i> Privilege:</strong> <span class="pms-text-amber-700 fw-bold">${escapeHtml(g.privilege_card_no)}</span></div>` : ''}
               </div>
             </div>
 
             <!-- Add Another Guest Button (like checkin form) -->
-            <button type="button" id="btn-show-add-occupied-guest" class="btn-ui-secondary w-full h-10 border-dashed border-indigo-400 text-indigo-600 bg-indigo-50/70 hover:bg-indigo-100/70 font-bold text-xs rounded-xl flex items-center justify-center gap-2 transition-all shadow-none mt-3.5 mb-1 cursor-pointer" onclick="toggleAddOccupiedGuestForm(true)">
+            <button type="button" id="btn-show-add-occupied-guest" class="btn-ui-secondary w-100 pms-h-10 pms-border-dashed pms-border-indigo-400 pms-text-indigo-600 pms-bg-indigo-50-70 pms-hover-bg-indigo-100-70 fw-bold pms-text-xs rounded-3 d-flex align-items-center justify-content-center gap-2 pms-transition-all shadow-none pms-mt-3-5 mb-1 pms-cursor-pointer" onclick="toggleAddOccupiedGuestForm(true)">
               <i class="fa-solid fa-user-plus"></i> Add Another Guest
             </button>
 
             <!-- Inline Add Guest Form Container (hidden by default) -->
-            <div id="add-occupied-guest-form-container" class="hidden mt-3.5">
+            <div id="add-occupied-guest-form-container" class="d-none pms-mt-3-5">
               ${renderAddOccupiedGuestFormHtml(roomNo, roomId, bookingId, Number((primaryGuest && primaryGuest.room_rate > 0) ? primaryGuest.room_rate : rate))}
             </div>
 
@@ -918,46 +918,46 @@
       } else {
         // Multiple Guests Layout (Rendered one by one)
         const guestCardsHtml = guestsList.map((g, idx) => `
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 sm:p-3.5 flex flex-col gap-1.5">
-            <div class="flex justify-between items-center border-b border-dashed border-slate-200 pb-1.5">
-              <div class="flex items-center gap-2.5">
-                <span class="w-5.5 h-5.5 rounded-full bg-indigo-100 text-indigo-700 text-[11px] font-black inline-flex items-center justify-center">${idx + 1}</span>
-                <span class="text-sm font-extrabold text-slate-900">${escapeHtml(g.name)}</span>
-                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${idx === 0 ? 'bg-indigo-50 text-indigo-700 border border-indigo-200' : 'bg-slate-100 text-slate-600 border border-slate-200'}">
+          <div class="pms-bg-slate-50 border pms-border-slate-200 rounded-3 pms-p-3 pms-sm-p-3-5 d-flex flex-column pms-gap-1-5">
+            <div class="d-flex justify-content-between align-items-center border-bottom pms-border-dashed pms-border-slate-200 pms-pb-1-5">
+              <div class="d-flex align-items-center pms-gap-2-5">
+                <span class="pms-w-5-5 pms-h-5-5 rounded-pill pms-bg-indigo-100 pms-text-indigo-700 pms-text-11px fw-bolder d-inline-flex align-items-center justify-content-center">${idx + 1}</span>
+                <span class="pms-text-sm fw-bold pms-text-slate-900">${escapeHtml(g.name)}</span>
+                <span class="pms-px-1-5 pms-py-0-5 rounded-1 pms-text-9px fw-bold ${idx === 0 ? 'pms-bg-indigo-50 pms-text-indigo-700 border pms-border-indigo-200' : 'pms-bg-slate-100 pms-text-slate-600 border pms-border-slate-200'}">
                   ${idx === 0 ? 'Primary Guest' : 'Additional Guest'}
                 </span>
-                ${g.company ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-purple-50 text-purple-700 border border-purple-200"><i class="fa-solid fa-building"></i> ${escapeHtml(g.company)}</span>` : ''}
+                ${g.company ? `<span class="pms-px-1-5 pms-py-0-5 rounded-1 pms-text-9px fw-bold pms-bg-purple-50 pms-text-purple-700 border pms-border-purple-200"><i class="fa-solid fa-building"></i> ${escapeHtml(g.company)}</span>` : ''}
               </div>
-              <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">${escapeHtml(g.state || overallState)}</span>
+              <span class="px-2 pms-py-0-5 rounded-pill pms-text-9px fw-bold pms-bg-emerald-50 pms-text-emerald-700 border pms-border-emerald-200">${escapeHtml(g.state || overallState)}</span>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-1.5 sm:gap-3 text-xs text-slate-500 mt-0.5">
-              ${g.mobile ? `<div><strong class="text-slate-600"><i class="fa-solid fa-phone text-indigo-500 w-3.5"></i> Mobile:</strong> <span class="font-semibold text-slate-800">${escapeHtml(g.mobile)}</span></div>` : ''}
-              ${g.email ? `<div><strong class="text-slate-600"><i class="fa-solid fa-envelope text-indigo-500 w-3.5"></i> Email:</strong> <span class="font-semibold text-slate-800">${escapeHtml(g.email)}</span></div>` : ''}
-              ${g.id_card_number ? `<div><strong class="text-slate-600"><i class="fa-solid fa-id-card text-indigo-500 w-3.5"></i> ${escapeHtml(g.id_card_type || 'ID Card')}:</strong> <span class="font-mono font-bold text-slate-900">${escapeHtml(g.id_card_number)}</span></div>` : ''}
-              ${g.city || g.address ? `<div><strong class="text-slate-600"><i class="fa-solid fa-location-dot text-indigo-500 w-3.5"></i> City / Address:</strong> <span class="font-semibold text-slate-800">${escapeHtml(g.city || g.address)}</span></div>` : ''}
-              <div class="col-span-1 sm:col-span-2 md:col-span-2 w-max max-w-full"><strong class="text-slate-600"><i class="fa-solid fa-utensils text-orange-600 w-3.5"></i> Meal Plan:</strong> <span class="text-orange-700 font-extrabold bg-orange-50 px-1.5 py-0.5 rounded border border-orange-200 inline-block whitespace-nowrap">${formatMealPlanDisplayHtml(g.plan_name, g.plan_price, g.plan_original_price)}</span></div>
-              ${g.has_privilege_card && g.privilege_card_no ? `<div><strong class="text-slate-600"><i class="fa-solid fa-star text-amber-500 w-3.5"></i> Privilege:</strong> <span class="text-amber-700 font-bold">${escapeHtml(g.privilege_card_no)}</span></div>` : ''}
+            <div class="bs-grid pms-grid-cols-1 pms-sm-grid-cols-2 pms-md-grid-cols-3 pms-gap-1-5 pms-sm-gap-3 pms-text-xs pms-text-slate-500 pms-mt-0-5">
+              ${g.mobile ? `<div><strong class="pms-text-slate-600"><i class="fa-solid fa-phone pms-text-indigo-500 pms-w-3-5"></i> Mobile:</strong> <span class="fw-semibold pms-text-slate-800">${escapeHtml(g.mobile)}</span></div>` : ''}
+              ${g.email ? `<div><strong class="pms-text-slate-600"><i class="fa-solid fa-envelope pms-text-indigo-500 pms-w-3-5"></i> Email:</strong> <span class="fw-semibold pms-text-slate-800">${escapeHtml(g.email)}</span></div>` : ''}
+              ${g.id_card_number ? `<div><strong class="pms-text-slate-600"><i class="fa-solid fa-id-card pms-text-indigo-500 pms-w-3-5"></i> ${escapeHtml(g.id_card_type || 'ID Card')}:</strong> <span class="font-monospace fw-bold pms-text-slate-900">${escapeHtml(g.id_card_number)}</span></div>` : ''}
+              ${g.city || g.address ? `<div><strong class="pms-text-slate-600"><i class="fa-solid fa-location-dot pms-text-indigo-500 pms-w-3-5"></i> City / Address:</strong> <span class="fw-semibold pms-text-slate-800">${escapeHtml(g.city || g.address)}</span></div>` : ''}
+              <div class="pms-col-span-1 pms-sm-col-span-2 pms-md-col-span-2 pms-w-max mw-100"><strong class="pms-text-slate-600"><i class="fa-solid fa-utensils pms-text-orange-600 pms-w-3-5"></i> Meal Plan:</strong> <span class="pms-text-orange-700 fw-bold pms-bg-orange-50 pms-px-1-5 pms-py-0-5 rounded-1 border pms-border-orange-200 d-inline-block text-nowrap">${formatMealPlanDisplayHtml(g.plan_name, g.plan_price, g.plan_original_price)}</span></div>
+              ${g.has_privilege_card && g.privilege_card_no ? `<div><strong class="pms-text-slate-600"><i class="fa-solid fa-star pms-text-amber-500 pms-w-3-5"></i> Privilege:</strong> <span class="pms-text-amber-700 fw-bold">${escapeHtml(g.privilege_card_no)}</span></div>` : ''}
             </div>
           </div>
         `).join('');
 
         guestSectionHtml = `
-          <div class="bg-white border border-slate-200 rounded-xl p-3.5 sm:p-4 mb-3.5 shadow-xs">
+          <div class="bg-white border pms-border-slate-200 rounded-3 pms-p-3-5 pms-sm-p-4 pms-mb-3-5 shadow-sm">
             
             <!-- Header with Guest Count Badge -->
-            <div class="flex justify-between items-center mb-2.5 border-b border-slate-100 pb-2">
-              <h4 class="m-0 text-xs font-black text-rose-600 uppercase tracking-wider flex items-center gap-1.5">
+            <div class="d-flex justify-content-between align-items-center pms-mb-2-5 border-bottom pms-border-slate-100 pb-2">
+              <h4 class="m-0 pms-text-xs fw-bolder pms-text-rose-600 text-uppercase pms-tracking-wider d-flex align-items-center pms-gap-1-5">
                 <i class="fa-solid fa-users"></i> Residing Guests (${guestsList.length} Guests)
               </h4>
-              <div class="flex items-center gap-1.5">
-                <button type="button" class="btn-ui-secondary text-indigo-600 bg-indigo-50/80 hover:bg-indigo-100 border border-indigo-200 px-2.5 py-1 text-[11px] font-extrabold rounded-lg flex items-center gap-1 cursor-pointer transition-all" onclick="toggleAddOccupiedGuestForm(true)">
+              <div class="d-flex align-items-center pms-gap-1-5">
+                <button type="button" class="btn-ui-secondary pms-text-indigo-600 pms-bg-indigo-50-80 pms-hover-bg-indigo-100 border pms-border-indigo-200 pms-px-2-5 py-1 pms-text-11px fw-bold rounded-2 d-flex align-items-center gap-1 pms-cursor-pointer pms-transition-all" onclick="toggleAddOccupiedGuestForm(true)">
                   <i class="fa-solid fa-user-plus"></i> Add Guest
                 </button>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-200">
-                  <i class="fa-solid fa-user-group mr-1"></i> ${guestsList.length} Guests
+                <span class="px-2 pms-py-0-5 rounded-pill pms-text-10px fw-bold pms-bg-purple-50 pms-text-purple-700 border pms-border-purple-200">
+                  <i class="fa-solid fa-user-group me-1"></i> ${guestsList.length} Guests
                 </span>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">${escapeHtml(overallState)}</span>
+                <span class="px-2 pms-py-0-5 rounded-pill pms-text-10px fw-bold pms-bg-emerald-50 pms-text-emerald-700 border pms-border-emerald-200">${escapeHtml(overallState)}</span>
               </div>
             </div>
 
@@ -967,17 +967,17 @@
             ${servicesOrdersHtml}
 
             <!-- List of All Guests One by One -->
-            <div class="flex flex-col gap-2">
+            <div class="d-flex flex-column gap-2">
               ${guestCardsHtml}
             </div>
 
             <!-- Add Another Guest Button (like checkin form) -->
-            <button type="button" id="btn-show-add-occupied-guest" class="btn-ui-secondary w-full h-10 border-dashed border-indigo-400 text-indigo-600 bg-indigo-50/70 hover:bg-indigo-100/70 font-bold text-xs rounded-xl flex items-center justify-center gap-2 transition-all shadow-none mt-3.5 mb-1 cursor-pointer" onclick="toggleAddOccupiedGuestForm(true)">
+            <button type="button" id="btn-show-add-occupied-guest" class="btn-ui-secondary w-100 pms-h-10 pms-border-dashed pms-border-indigo-400 pms-text-indigo-600 pms-bg-indigo-50-70 pms-hover-bg-indigo-100-70 fw-bold pms-text-xs rounded-3 d-flex align-items-center justify-content-center gap-2 pms-transition-all shadow-none pms-mt-3-5 mb-1 pms-cursor-pointer" onclick="toggleAddOccupiedGuestForm(true)">
               <i class="fa-solid fa-user-plus"></i> Add Another Guest
             </button>
 
             <!-- Inline Add Guest Form Container (hidden by default) -->
-            <div id="add-occupied-guest-form-container" class="hidden mt-3.5">
+            <div id="add-occupied-guest-form-container" class="d-none pms-mt-3-5">
               ${renderAddOccupiedGuestFormHtml(roomNo, roomId, bookingId, Number((primaryGuest && primaryGuest.room_rate > 0) ? primaryGuest.room_rate : rate))}
             </div>
 
@@ -988,58 +988,58 @@
 
     bodyEl.innerHTML = `
       <!-- Top Highlights Banner -->
-      <div class="bg-linear-to-br from-indigo-50/60 to-emerald-50/40 border border-indigo-100 rounded-2xl p-4 sm:p-5 mb-3.5 flex justify-between items-center flex-wrap gap-3.5">
-        <div class="flex items-center gap-3.5">
-          <div class="w-12 h-12 rounded-xl bg-linear-to-br from-indigo-600 to-indigo-700 text-white flex flex-col items-center justify-center font-mono font-black text-base shadow-sm">
-            <span class="text-[9px] opacity-85 font-sans font-bold leading-none">ROOM</span>
-            <span class="leading-tight">${escapeHtml(roomNo)}</span>
+      <div class="pms-bg-linear-to-br pms-from-indigo-50-60 pms-to-emerald-50-40 border pms-border-indigo-100 rounded-4 p-3 pms-sm-p-5 pms-mb-3-5 d-flex justify-content-between align-items-center flex-wrap pms-gap-3-5">
+        <div class="d-flex align-items-center pms-gap-3-5">
+          <div class="pms-w-12 pms-h-12 rounded-3 pms-bg-linear-to-br pms-from-indigo-600 pms-to-indigo-700 text-white d-flex flex-column align-items-center justify-content-center font-monospace fw-bolder pms-text-base shadow-sm">
+            <span class="pms-text-9px pms-opacity-85 pms-font-sans fw-bold lh-1">ROOM</span>
+            <span class="lh-sm">${escapeHtml(roomNo)}</span>
           </div>
           <div>
-            <div class="text-base font-extrabold text-slate-900 flex items-center gap-2 flex-wrap">
+            <div class="pms-text-base fw-bold pms-text-slate-900 d-flex align-items-center gap-2 flex-wrap">
               ${escapeHtml(category)}
-              <span class="px-2 py-0.5 rounded-md text-[10px] font-black uppercase ${statusBadgeClass}">${escapeHtml(statusBadgeText)}</span>
+              <span class="px-2 pms-py-0-5 rounded-1 pms-text-10px fw-bolder text-uppercase ${statusBadgeClass}">${escapeHtml(statusBadgeText)}</span>
               ${topReservationBadgeHtml}
             </div>
-            <div class="text-xs text-slate-500 font-semibold mt-1 flex items-center gap-1.5">
-              <i class="fa-solid fa-layer-group text-indigo-600"></i> ${escapeHtml(floorName)}
+            <div class="pms-text-xs pms-text-slate-500 fw-semibold mt-1 d-flex align-items-center pms-gap-1-5">
+              <i class="fa-solid fa-layer-group pms-text-indigo-600"></i> ${escapeHtml(floorName)}
             </div>
           </div>
         </div>
 
         <!-- Highlighted Right Side Price & State Card -->
-        <div class="flex flex-col items-end justify-center gap-1 bg-white p-2.5 px-4.5 rounded-xl border border-slate-200 shadow-xs">
-          <div class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">Base Tariff</div>
-          <div class="font-mono text-xl sm:text-2xl font-black text-indigo-600 leading-tight">
-            ₹ ${rate.toLocaleString()} <span class="text-xs font-semibold text-slate-400">/ night</span>
+        <div class="d-flex flex-column align-items-end justify-content-center gap-1 bg-white pms-p-2-5 pms-px-4-5 rounded-3 border pms-border-slate-200 shadow-sm">
+          <div class="pms-text-10px fw-bold pms-text-slate-500 text-uppercase pms-tracking-wider">Base Tariff</div>
+          <div class="font-monospace pms-text-xl pms-sm-text-2xl fw-bolder pms-text-indigo-600 lh-sm">
+            ₹ ${rate.toLocaleString()} <span class="pms-text-xs fw-semibold pms-text-slate-400">/ night</span>
           </div>
-          <div class="inline-flex items-center gap-1.5 ${isBlocked ? 'bg-rose-50 text-rose-700 border-rose-200' : (isOccupied ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200')} border px-2.5 py-0.5 rounded-full text-[11px] font-bold mt-0.5">
-            <span class="w-1.5 h-1.5 rounded-full ${isBlocked ? 'bg-rose-500' : (isOccupied ? 'bg-blue-500' : 'bg-emerald-500')} inline-block"></span>
+          <div class="d-inline-flex align-items-center pms-gap-1-5 ${isBlocked ? 'pms-bg-rose-50 pms-text-rose-700 pms-border-rose-200' : (isOccupied ? 'pms-bg-blue-50 pms-text-blue-700 pms-border-blue-200' : 'pms-bg-emerald-50 pms-text-emerald-700 pms-border-emerald-200')} border pms-px-2-5 pms-py-0-5 rounded-pill pms-text-11px fw-bold pms-mt-0-5">
+            <span class="pms-w-1-5 pms-h-1-5 rounded-pill ${isBlocked ? 'pms-bg-rose-500' : (isOccupied ? 'pms-bg-blue-500' : 'pms-bg-emerald-500')} d-inline-block"></span>
             ${escapeHtml(opDisplay)}
           </div>
         </div>
       </div>
 
       <!-- Uniform Specifications & Capacity 5-Grid (Including Meal Plan) -->
-      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 mb-3.5">
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 px-3">
-          <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider"><i class="fa-solid fa-bed text-indigo-600 mr-1"></i> Bedding</div>
-          <div class="text-xs font-extrabold text-slate-900 mt-1 truncate" title="${escapeHtml(bedding)}">${escapeHtml(bedding)}</div>
+      <div class="bs-grid pms-grid-cols-2 pms-sm-grid-cols-3 pms-lg-grid-cols-5 pms-gap-2-5 pms-mb-3-5">
+        <div class="pms-bg-slate-50 border pms-border-slate-200 rounded-3 pms-p-2-5 pms-px-3">
+          <div class="pms-text-10px fw-bold pms-text-slate-500 text-uppercase pms-tracking-wider"><i class="fa-solid fa-bed pms-text-indigo-600 me-1"></i> Bedding</div>
+          <div class="pms-text-xs fw-bold pms-text-slate-900 mt-1 text-truncate" title="${escapeHtml(bedding)}">${escapeHtml(bedding)}</div>
         </div>
-        <div class="bg-orange-50 border border-orange-200 rounded-xl p-2.5 px-3">
-          <div class="text-[10px] font-extrabold text-orange-700 uppercase tracking-wider"><i class="fa-solid fa-utensils text-orange-600 mr-1"></i> Meal Plan</div>
-          <div class="text-xs font-extrabold text-orange-900 mt-1" title="${escapeHtml(mealPlanDisplay)}">${mealPlanDisplayHtml}</div>
+        <div class="pms-bg-orange-50 border pms-border-orange-200 rounded-3 pms-p-2-5 pms-px-3">
+          <div class="pms-text-10px fw-bold pms-text-orange-700 text-uppercase pms-tracking-wider"><i class="fa-solid fa-utensils pms-text-orange-600 me-1"></i> Meal Plan</div>
+          <div class="pms-text-xs fw-bold pms-text-orange-900 mt-1" title="${escapeHtml(mealPlanDisplay)}">${mealPlanDisplayHtml}</div>
         </div>
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 px-3">
-          <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider"><i class="fa-solid fa-users text-emerald-600 mr-1"></i> Pax Capacity</div>
-          <div class="text-xs font-extrabold text-slate-900 mt-1">${maxAdults}A, ${maxChildren}C (${maxPax} Pax)</div>
+        <div class="pms-bg-slate-50 border pms-border-slate-200 rounded-3 pms-p-2-5 pms-px-3">
+          <div class="pms-text-10px fw-bold pms-text-slate-500 text-uppercase pms-tracking-wider"><i class="fa-solid fa-users pms-text-emerald-600 me-1"></i> Pax Capacity</div>
+          <div class="pms-text-xs fw-bold pms-text-slate-900 mt-1">${maxAdults}A, ${maxChildren}C (${maxPax} Pax)</div>
         </div>
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 px-3">
-          <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider"><i class="fa-solid fa-broom text-amber-500 mr-1"></i> Housekeeping</div>
-          <div class="text-xs font-extrabold ${isDirty ? 'text-amber-600' : 'text-emerald-600'} mt-1">${escapeHtml(hkDisplay)}</div>
+        <div class="pms-bg-slate-50 border pms-border-slate-200 rounded-3 pms-p-2-5 pms-px-3">
+          <div class="pms-text-10px fw-bold pms-text-slate-500 text-uppercase pms-tracking-wider"><i class="fa-solid fa-broom pms-text-amber-500 me-1"></i> Housekeeping</div>
+          <div class="pms-text-xs fw-bold ${isDirty ? 'pms-text-amber-600' : 'pms-text-emerald-600'} mt-1">${escapeHtml(hkDisplay)}</div>
         </div>
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 px-3 col-span-2 sm:col-span-1">
-          <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider"><i class="fa-solid fa-shield-halved text-indigo-600 mr-1"></i> Operational</div>
-          <div class="text-xs font-extrabold ${isBlocked ? 'text-rose-600' : 'text-indigo-600'} mt-1">${escapeHtml(opDisplay)}</div>
+        <div class="pms-bg-slate-50 border pms-border-slate-200 rounded-3 pms-p-2-5 pms-px-3 pms-col-span-2 pms-sm-col-span-1">
+          <div class="pms-text-10px fw-bold pms-text-slate-500 text-uppercase pms-tracking-wider"><i class="fa-solid fa-shield-halved pms-text-indigo-600 me-1"></i> Operational</div>
+          <div class="pms-text-xs fw-bold ${isBlocked ? 'pms-text-rose-600' : 'pms-text-indigo-600'} mt-1">${escapeHtml(opDisplay)}</div>
         </div>
       </div>
 
@@ -1047,11 +1047,11 @@
       ${guestSectionHtml}
 
       <!-- Amenities Section -->
-      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 sm:p-3.5">
-        <div class="text-[11px] font-extrabold text-slate-600 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-          <i class="fa-solid fa-wand-magic-sparkles text-amber-500"></i> Room Amenities & Services
+      <div class="pms-bg-slate-50 border pms-border-slate-200 rounded-3 pms-p-3 pms-sm-p-3-5">
+        <div class="pms-text-11px fw-bold pms-text-slate-600 text-uppercase pms-tracking-wider mb-2 d-flex align-items-center pms-gap-1-5">
+          <i class="fa-solid fa-wand-magic-sparkles pms-text-amber-500"></i> Room Amenities & Services
         </div>
-        <div class="flex flex-wrap gap-1.5">
+        <div class="d-flex flex-wrap pms-gap-1-5">
           ${amenitiesHtml}
         </div>
       </div>
@@ -1061,13 +1061,13 @@
     if (isOccupied && guestsList.length > 0) {
       footerEl.style.display = 'flex';
       footerEl.innerHTML = `
-        <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg shadow-xs transition-colors cursor-pointer" onclick="closeModal('room-modal')">Close</button>
+        <button type="button" class="d-inline-flex align-items-center pms-gap-1-5 pms-px-3-5 py-2 pms-text-xs fw-bold pms-text-slate-700 bg-white pms-hover-bg-slate-50 border pms-border-slate-200 rounded-2 shadow-sm pms-transition-colors pms-cursor-pointer" onclick="closeModal('room-modal')">Close</button>
       `;
     } else {
       footerEl.style.display = 'flex';
       footerEl.innerHTML = `
-        <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 rounded-lg shadow-xs transition-colors cursor-pointer" onclick="checkInFromRoomModal('${roomNo}')"><i class="fa-solid fa-key"></i> New Check-In</button>
-        <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg shadow-xs transition-colors cursor-pointer" onclick="closeModal('room-modal')">Close</button>
+        <button type="button" class="d-inline-flex align-items-center pms-gap-1-5 pms-px-3-5 py-2 pms-text-xs fw-bold text-white pms-bg-emerald-600 pms-hover-bg-emerald-700 pms-active-bg-emerald-800 rounded-2 shadow-sm pms-transition-colors pms-cursor-pointer" onclick="checkInFromRoomModal('${roomNo}')"><i class="fa-solid fa-key"></i> New Check-In</button>
+        <button type="button" class="d-inline-flex align-items-center pms-gap-1-5 pms-px-3-5 py-2 pms-text-xs fw-bold pms-text-slate-700 bg-white pms-hover-bg-slate-50 border pms-border-slate-200 rounded-2 shadow-sm pms-transition-colors pms-cursor-pointer" onclick="closeModal('room-modal')">Close</button>
       `;
     }
 
@@ -1084,82 +1084,82 @@
     const idTypesOptions = idTypes.map(it => `<option value="${it.id}">${escapeHtml(it.name)}</option>`).join('');
 
     return `
-      <div class="occupied-guest-block bg-white border border-indigo-200 rounded-xl p-3.5 flex flex-col gap-3">
-        <div class="flex justify-between items-center border-b border-indigo-100 pb-2">
-          <span class="occ-guest-block-title text-[11px] font-black text-indigo-700 uppercase tracking-wider flex items-center gap-1.5">
-            <i class="fa-solid fa-user-plus text-indigo-600"></i> New Guest #${guestIndex}
+      <div class="occupied-guest-block bg-white border pms-border-indigo-200 rounded-3 pms-p-3-5 d-flex flex-column pms-gap-3">
+        <div class="d-flex justify-content-between align-items-center border-bottom pms-border-indigo-100 pb-2">
+          <span class="occ-guest-block-title pms-text-11px fw-bolder pms-text-indigo-700 text-uppercase pms-tracking-wider d-flex align-items-center pms-gap-1-5">
+            <i class="fa-solid fa-user-plus pms-text-indigo-600"></i> New Guest #${guestIndex}
           </span>
-          ${guestIndex > 1 ? `<button type="button" onclick="this.closest('.occupied-guest-block').remove(); renumberOccupiedGuestBlocks();" class="text-[11px] font-extrabold text-rose-600 hover:text-rose-700 bg-transparent border-none cursor-pointer"><i class="fa-solid fa-trash"></i> Remove</button>` : ''}
+          ${guestIndex > 1 ? `<button type="button" onclick="this.closest('.occupied-guest-block').remove(); renumberOccupiedGuestBlocks();" class="pms-text-11px fw-bold pms-text-rose-600 pms-hover-text-rose-700 bg-transparent pms-border-none pms-cursor-pointer"><i class="fa-solid fa-trash"></i> Remove</button>` : ''}
         </div>
 
         <!-- Row 1: Title + Guest Name -->
-        <div class="flex gap-3">
-          <div class="w-28 shrink-0">
-            <label class="block text-[10px] font-black mb-1 text-slate-500 uppercase tracking-wider">Title</label>
-            <select name="title_id" class="pms-input-field w-full font-semibold text-xs h-9">
+        <div class="d-flex pms-gap-3">
+          <div class="pms-w-28 flex-shrink-0">
+            <label class="d-block pms-text-10px fw-bolder mb-1 pms-text-slate-500 text-uppercase pms-tracking-wider">Title</label>
+            <select name="title_id" class="pms-input-field w-100 fw-semibold pms-text-xs pms-h-9">
               ${titlesOptions}
             </select>
           </div>
-          <div class="flex-1 min-w-0">
-            <label class="block text-[10px] font-black mb-1 text-slate-500 uppercase tracking-wider">Guest Name <span class="text-rose-600">*</span></label>
-            <input type="text" name="guest_name" class="pms-input-field w-full text-xs h-9" placeholder="First and Last Name as per ID" required>
+          <div class="pms-flex-1 pms-min-w-0">
+            <label class="d-block pms-text-10px fw-bolder mb-1 pms-text-slate-500 text-uppercase pms-tracking-wider">Guest Name <span class="pms-text-rose-600">*</span></label>
+            <input type="text" name="guest_name" class="pms-input-field w-100 pms-text-xs pms-h-9" placeholder="First and Last Name as per ID" required>
           </div>
         </div>
 
         <!-- Row 2: Address -->
         <div>
-          <label class="block text-[10px] font-black mb-1 text-slate-500 uppercase tracking-wider">Guest Address</label>
-          <input type="text" name="guest_address" class="pms-input-field w-full text-xs h-9" placeholder="House No, Street, Landmark">
+          <label class="d-block pms-text-10px fw-bolder mb-1 pms-text-slate-500 text-uppercase pms-tracking-wider">Guest Address</label>
+          <input type="text" name="guest_address" class="pms-input-field w-100 pms-text-xs pms-h-9" placeholder="House No, Street, Landmark">
         </div>
 
         <!-- Row 3: Nationality + City -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="bs-grid pms-grid-cols-1 pms-sm-grid-cols-2 pms-gap-3">
           <div>
-            <label class="block text-[10px] font-black mb-1 text-slate-500 uppercase tracking-wider">Nationality</label>
-            <select name="nationality_id" class="pms-input-field w-full font-semibold text-xs h-9">
+            <label class="d-block pms-text-10px fw-bolder mb-1 pms-text-slate-500 text-uppercase pms-tracking-wider">Nationality</label>
+            <select name="nationality_id" class="pms-input-field w-100 fw-semibold pms-text-xs pms-h-9">
               ${natsOptions}
             </select>
           </div>
           <div>
-            <label class="block text-[10px] font-black mb-1 text-slate-500 uppercase tracking-wider">City</label>
-            <input type="text" name="city" class="pms-input-field w-full text-xs h-9" placeholder="e.g. Kolkata, Mumbai">
+            <label class="d-block pms-text-10px fw-bolder mb-1 pms-text-slate-500 text-uppercase pms-tracking-wider">City</label>
+            <input type="text" name="city" class="pms-input-field w-100 pms-text-xs pms-h-9" placeholder="e.g. Kolkata, Mumbai">
           </div>
         </div>
 
         <!-- Row 4: Mobile + Email -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="bs-grid pms-grid-cols-1 pms-sm-grid-cols-2 pms-gap-3">
           <div>
-            <label class="block text-[10px] font-black mb-1 text-slate-500 uppercase tracking-wider">Telephone / Mobile</label>
-            <input type="text" name="mobile" class="pms-input-field w-full font-mono text-xs h-9" placeholder="+91 9876543210">
+            <label class="d-block pms-text-10px fw-bolder mb-1 pms-text-slate-500 text-uppercase pms-tracking-wider">Telephone / Mobile</label>
+            <input type="text" name="mobile" class="pms-input-field w-100 font-monospace pms-text-xs pms-h-9" placeholder="+91 9876543210">
           </div>
           <div>
-            <label class="block text-[10px] font-black mb-1 text-slate-500 uppercase tracking-wider">Email ID</label>
-            <input type="email" name="email" class="pms-input-field w-full text-xs h-9" placeholder="guest@email.com">
+            <label class="d-block pms-text-10px fw-bolder mb-1 pms-text-slate-500 text-uppercase pms-tracking-wider">Email ID</label>
+            <input type="email" name="email" class="pms-input-field w-100 pms-text-xs pms-h-9" placeholder="guest@email.com">
           </div>
         </div>
 
         <!-- Row 5: ID Card Type + Card Number -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="bs-grid pms-grid-cols-1 pms-sm-grid-cols-2 pms-gap-3">
           <div>
-            <label class="block text-[10px] font-black mb-1 text-slate-500 uppercase tracking-wider">Identity Card Type</label>
-            <select name="id_card_type_id" class="pms-input-field w-full font-semibold text-xs h-9">
+            <label class="d-block pms-text-10px fw-bolder mb-1 pms-text-slate-500 text-uppercase pms-tracking-wider">Identity Card Type</label>
+            <select name="id_card_type_id" class="pms-input-field w-100 fw-semibold pms-text-xs pms-h-9">
               <option value="">Select ID Type</option>
               ${idTypesOptions}
             </select>
           </div>
           <div>
-            <label class="block text-[10px] font-black mb-1 text-slate-500 uppercase tracking-wider">Card Number</label>
-            <input type="text" name="id_card_number" class="pms-input-field w-full font-mono text-xs h-9" placeholder="ID Card Number">
+            <label class="d-block pms-text-10px fw-bolder mb-1 pms-text-slate-500 text-uppercase pms-tracking-wider">Card Number</label>
+            <input type="text" name="id_card_number" class="pms-input-field w-100 font-monospace pms-text-xs pms-h-9" placeholder="ID Card Number">
           </div>
         </div>
 
         <!-- Privilege Card Row -->
-        <div class="flex flex-col gap-2 p-2.5 bg-emerald-50/50 border border-emerald-200 rounded-lg">
-          <label class="flex items-center gap-2 font-bold text-xs cursor-pointer text-emerald-800">
-            <input type="checkbox" name="has_privilege_card" value="1" class="accent-emerald-600 cursor-pointer" onchange="const inp = this.closest('div').querySelector('.priv-input-wrap'); if(inp) inp.style.display = this.checked ? 'block' : 'none';"> Make Privilege
+        <div class="d-flex flex-column gap-2 pms-p-2-5 pms-bg-emerald-50-50 border pms-border-emerald-200 rounded-2">
+          <label class="d-flex align-items-center gap-2 fw-bold pms-text-xs pms-cursor-pointer pms-text-emerald-800">
+            <input type="checkbox" name="has_privilege_card" value="1" class="pms-accent-emerald-600 pms-cursor-pointer" onchange="const inp = this.closest('div').querySelector('.priv-input-wrap'); if(inp) inp.style.display = this.checked ? 'block' : 'none';"> Make Privilege
           </label>
-          <div class="priv-input-wrap hidden">
-            <input type="text" name="privilege_card_no" class="pms-input-field w-full text-xs h-9" placeholder="Privilege Card Number (Auto if blank)">
+          <div class="priv-input-wrap d-none">
+            <input type="text" name="privilege_card_no" class="pms-input-field w-100 pms-text-xs pms-h-9" placeholder="Privilege Card Number (Auto if blank)">
           </div>
         </div>
       </div>
@@ -1168,50 +1168,50 @@
 
   function renderAddOccupiedGuestFormHtml(roomNo, roomId, bookingId, currentTariff = 0) {
     return `
-      <div class="bg-indigo-50/50 border-2 border-indigo-300 border-dashed rounded-xl p-4 sm:p-5 shadow-xs">
-        <div class="flex justify-between items-center border-b border-indigo-200 pb-2.5 mb-3.5">
-          <h4 class="m-0 text-xs font-black text-indigo-700 uppercase tracking-wider flex items-center gap-2">
-            <i class="fa-solid fa-user-plus text-indigo-600"></i> Add Additional Guest(s) to Room ${escapeHtml(roomNo)}
+      <div class="pms-bg-indigo-50-50 border border-2 pms-border-indigo-300 pms-border-dashed rounded-3 p-3 pms-sm-p-5 shadow-sm">
+        <div class="d-flex justify-content-between align-items-center border-bottom pms-border-indigo-200 pms-pb-2-5 pms-mb-3-5">
+          <h4 class="m-0 pms-text-xs fw-bolder pms-text-indigo-700 text-uppercase pms-tracking-wider d-flex align-items-center gap-2">
+            <i class="fa-solid fa-user-plus pms-text-indigo-600"></i> Add Additional Guest(s) to Room ${escapeHtml(roomNo)}
           </h4>
-          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-100 text-indigo-800 border border-indigo-300">
-            <i class="fa-solid fa-bed mr-1"></i> Same Room (${escapeHtml(roomNo)})
+          <span class="pms-px-2-5 pms-py-0-5 rounded-pill pms-text-10px fw-bold pms-bg-indigo-100 pms-text-indigo-800 border pms-border-indigo-300">
+            <i class="fa-solid fa-bed me-1"></i> Same Room (${escapeHtml(roomNo)})
           </span>
         </div>
 
-        <form id="form-add-occupied-guest" onsubmit="submitAddOccupiedRoomGuest(event)" class="flex flex-col gap-3 m-0">
+        <form id="form-add-occupied-guest" onsubmit="submitAddOccupiedRoomGuest(event)" class="d-flex flex-column pms-gap-3 m-0">
           <input type="hidden" name="room_id" value="${escapeHtml(roomId)}">
           <input type="hidden" name="room_no" value="${escapeHtml(roomNo)}">
           <input type="hidden" name="booking_id" value="${escapeHtml(bookingId)}">
 
-          <div id="occupied-guest-blocks-list" class="flex flex-col gap-3">
+          <div id="occupied-guest-blocks-list" class="d-flex flex-column pms-gap-3">
             ${buildOccupiedGuestBlockFieldsHtml(roomNo, 1)}
           </div>
 
-          <button type="button" onclick="addAnotherOccupiedGuestBlock()" class="w-full h-9 border border-dashed border-indigo-400 text-indigo-700 bg-white hover:bg-indigo-50 font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-all">
+          <button type="button" onclick="addAnotherOccupiedGuestBlock()" class="w-100 pms-h-9 border pms-border-dashed pms-border-indigo-400 pms-text-indigo-700 bg-white pms-hover-bg-indigo-50 fw-bold pms-text-xs rounded-3 d-flex align-items-center justify-content-center pms-gap-1-5 pms-cursor-pointer pms-transition-all">
             <i class="fa-solid fa-user-plus"></i> Add Another Guest
           </button>
 
           <!-- Editable Room Tariff while Adding Guest -->
-          <div class="bg-white border border-emerald-200 rounded-xl p-3 flex items-center justify-between flex-wrap gap-2">
+          <div class="bg-white border pms-border-emerald-200 rounded-3 pms-p-3 d-flex align-items-center justify-content-between flex-wrap gap-2">
             <div>
-              <label for="add-guest-room-tariff-input" class="block text-[10.5px] font-black text-emerald-800 uppercase tracking-wider m-0">
-                <i class="fa-solid fa-indian-rupee-sign text-emerald-600 mr-1"></i> Room Tariff (Per Night)
+              <label for="add-guest-room-tariff-input" class="d-block pms-text-10-5px fw-bolder pms-text-emerald-800 text-uppercase pms-tracking-wider m-0">
+                <i class="fa-solid fa-indian-rupee-sign pms-text-emerald-600 me-1"></i> Room Tariff (Per Night)
               </label>
-              <div class="text-[10px] text-slate-500 font-medium">Earlier day(s) keep old tariff; new rate applies from next day</div>
+              <div class="pms-text-10px pms-text-slate-500 fw-medium">Earlier day(s) keep old tariff; new rate applies from next day</div>
             </div>
-            <div class="flex items-center gap-1.5">
-              <span class="font-mono text-sm font-black text-emerald-700">₹</span>
-              <input type="number" id="add-guest-room-tariff-input" name="room_rate" min="0" step="any" value="${Number(currentTariff || 0)}" class="w-32 h-9 px-2.5 text-right font-mono text-xs font-black text-emerald-800 border border-emerald-300 rounded-lg bg-emerald-50/40 focus:outline-none focus:border-emerald-600">
-              <span class="text-xs font-semibold text-slate-400">/ night</span>
+            <div class="d-flex align-items-center pms-gap-1-5">
+              <span class="font-monospace pms-text-sm fw-bolder pms-text-emerald-700">₹</span>
+              <input type="number" id="add-guest-room-tariff-input" name="room_rate" min="0" step="any" value="${Number(currentTariff || 0)}" class="pms-w-32 pms-h-9 pms-px-2-5 text-end font-monospace pms-text-xs fw-bolder pms-text-emerald-800 border pms-border-emerald-300 rounded-2 pms-bg-emerald-50-40 pms-focus-outline-none pms-focus-border-emerald-600">
+              <span class="pms-text-xs fw-semibold pms-text-slate-400">/ night</span>
             </div>
           </div>
 
           <!-- Actions -->
-          <div class="flex items-center justify-end gap-2 pt-2 border-t border-indigo-200 mt-1">
-            <button type="button" class="px-3.5 py-2 text-xs font-bold text-slate-600 hover:text-slate-800 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg cursor-pointer" onclick="toggleAddOccupiedGuestForm(false)">
+          <div class="d-flex align-items-center justify-content-end gap-2 pt-2 border-top pms-border-indigo-200 mt-1">
+            <button type="button" class="pms-px-3-5 py-2 pms-text-xs fw-bold pms-text-slate-600 pms-hover-text-slate-800 bg-white pms-hover-bg-slate-100 border pms-border-slate-200 rounded-2 pms-cursor-pointer" onclick="toggleAddOccupiedGuestForm(false)">
               Cancel
             </button>
-            <button type="submit" id="btn-submit-occupied-guest" class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 rounded-lg shadow-xs transition-colors cursor-pointer">
+            <button type="submit" id="btn-submit-occupied-guest" class="d-inline-flex align-items-center pms-gap-1-5 px-3 py-2 pms-text-xs fw-bold text-white pms-bg-emerald-600 pms-hover-bg-emerald-700 pms-active-bg-emerald-800 rounded-2 shadow-sm pms-transition-colors pms-cursor-pointer">
               <i class="fa-solid fa-check"></i> Save &amp; Add Guest(s)
             </button>
           </div>
@@ -1223,7 +1223,7 @@
   function renumberOccupiedGuestBlocks() {
     document.querySelectorAll('#occupied-guest-blocks-list .occupied-guest-block').forEach((blk, idx) => {
       const title = blk.querySelector('.occ-guest-block-title');
-      if (title) title.innerHTML = `<i class="fa-solid fa-user-plus text-indigo-600"></i> New Guest #${idx + 1}`;
+      if (title) title.innerHTML = `<i class="fa-solid fa-user-plus pms-text-indigo-600"></i> New Guest #${idx + 1}`;
     });
   }
 
@@ -1250,9 +1250,9 @@
     if (!container) return;
 
     if (show) {
-      const alreadyOpen = !container.classList.contains('hidden');
-      container.classList.remove('hidden');
-      if (btn) btn.classList.add('hidden');
+      const alreadyOpen = !container.classList.contains('d-none');
+      container.classList.remove('d-none');
+      if (btn) btn.classList.add('d-none');
       if (alreadyOpen) {
         addAnotherOccupiedGuestBlock();
       } else {
@@ -1263,8 +1263,8 @@
         }, 50);
       }
     } else {
-      container.classList.add('hidden');
-      if (btn) btn.classList.remove('hidden');
+      container.classList.add('d-none');
+      if (btn) btn.classList.remove('d-none');
     }
   }
 
@@ -1409,7 +1409,7 @@
     const roomNo = card.getAttribute('data-room') || '';
 
     // If popover is already open for this exact room, clicking the badge toggles it closed!
-    if (popover.dataset.roomNo === roomNo && popover.style.display !== 'none' && !popover.classList.contains('hidden')) {
+    if (popover.dataset.roomNo === roomNo && popover.style.display !== 'none' && !popover.classList.contains('d-none')) {
       closeRoomStatusPopover();
       return;
     }
@@ -1460,10 +1460,10 @@
     if (isOccupied) {
       if (badgeEl) {
         badgeEl.textContent = 'Occupied';
-        badgeEl.className = 'text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-rose-500 text-white';
+        badgeEl.className = 'pms-text-9px fw-bolder text-uppercase px-2 pms-py-0-5 rounded-pill pms-bg-rose-500 text-white';
       }
       if (occInfoEl) {
-        occInfoEl.classList.remove('hidden');
+        occInfoEl.classList.remove('d-none');
         const gNameEl = document.getElementById('rsp-guest-name');
         const nightsEl = document.getElementById('rsp-nights-badge');
         const stayEl = document.getElementById('rsp-stay-dates');
@@ -1473,17 +1473,17 @@
         if (stayEl) stayEl.textContent = `In: ${guestObj?.checkin_date || 'Today'}`;
         if (balEl) balEl.textContent = `Due: ₹ ${balance.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
       }
-      if (occActionsEl) occActionsEl.classList.remove('hidden');
-      if (vacActionsEl) vacActionsEl.classList.add('hidden');
+      if (occActionsEl) occActionsEl.classList.remove('d-none');
+      if (vacActionsEl) vacActionsEl.classList.add('d-none');
     } else {
       const statusText = card.getAttribute('data-status') || 'Vacant';
       if (badgeEl) {
         badgeEl.textContent = statusText.toUpperCase();
-        badgeEl.className = 'text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-emerald-500 text-white';
+        badgeEl.className = 'pms-text-9px fw-bolder text-uppercase px-2 pms-py-0-5 rounded-pill pms-bg-emerald-500 text-white';
       }
-      if (occInfoEl) occInfoEl.classList.add('hidden');
-      if (occActionsEl) occActionsEl.classList.add('hidden');
-      if (vacActionsEl) vacActionsEl.classList.remove('hidden');
+      if (occInfoEl) occInfoEl.classList.add('d-none');
+      if (occActionsEl) occActionsEl.classList.add('d-none');
+      if (vacActionsEl) vacActionsEl.classList.remove('d-none');
     }
 
     // Populate Housekeeping Dropdown (Front Office dashboard assigns cleaning tasks to HK team)
@@ -1511,8 +1511,8 @@
     }
 
     // Show Popover & Position it relative to the clicked badge trigger
-    popover.classList.remove('hidden');
-    popover.classList.add('flex');
+    popover.classList.remove('d-none');
+    popover.classList.add('d-flex');
     popover.style.display = 'flex';
     popover.style.flexDirection = 'column';
     popover.style.visibility = 'hidden';
@@ -1580,8 +1580,8 @@
     }
     const popover = document.getElementById('room-card-status-popover');
     if (popover) {
-      popover.classList.add('hidden');
-      popover.classList.remove('flex');
+      popover.classList.add('d-none');
+      popover.classList.remove('d-flex');
       popover.style.display = 'none';
       popover.style.visibility = 'hidden';
       popover.dataset.roomNo = '';
@@ -1670,32 +1670,32 @@
       Swal.fire({
         title: `Room ${roomNo} - Quick Balance`,
         html: `
-          <div class="text-left text-xs text-slate-700 space-y-2.5 p-1">
-            <div class="flex items-center justify-between pb-2 border-b border-slate-200">
-              <span class="font-bold text-slate-800">${escapeHtml(f.primary_guest?.name || guestName)}</span>
-              <span class="text-[10px] font-mono text-slate-500">Ref: ${escapeHtml(f.folio_number || f.reserve_id)}</span>
+          <div class="text-start pms-text-xs pms-text-slate-700 pms-space-y-2-5 p-1">
+            <div class="d-flex align-items-center justify-content-between pb-2 border-bottom pms-border-slate-200">
+              <span class="fw-bold pms-text-slate-800">${escapeHtml(f.primary_guest?.name || guestName)}</span>
+              <span class="pms-text-10px font-monospace pms-text-slate-500">Ref: ${escapeHtml(f.folio_number || f.reserve_id)}</span>
             </div>
-            <div class="grid grid-cols-2 gap-2 text-xs">
-              <div class="p-2 bg-slate-50 rounded-lg border border-slate-100">
-                <span class="text-[10px] text-slate-400 uppercase font-bold block">Room Tariff</span>
-                <span class="font-bold font-mono text-slate-800">${formatINR(f.room_total_amount || f.total_amount)}</span>
+            <div class="bs-grid pms-grid-cols-2 gap-2 pms-text-xs">
+              <div class="p-2 pms-bg-slate-50 rounded-2 border pms-border-slate-100">
+                <span class="pms-text-10px pms-text-slate-400 text-uppercase fw-bold d-block">Room Tariff</span>
+                <span class="fw-bold font-monospace pms-text-slate-800">${formatINR(f.room_total_amount || f.total_amount)}</span>
               </div>
-              <div class="p-2 bg-slate-50 rounded-lg border border-slate-100">
-                <span class="text-[10px] text-slate-400 uppercase font-bold block">Food & Dining POS</span>
-                <span class="font-bold font-mono text-slate-800">${formatINR(foodCharges)}</span>
+              <div class="p-2 pms-bg-slate-50 rounded-2 border pms-border-slate-100">
+                <span class="pms-text-10px pms-text-slate-400 text-uppercase fw-bold d-block">Food & Dining POS</span>
+                <span class="fw-bold font-monospace pms-text-slate-800">${formatINR(foodCharges)}</span>
               </div>
-              <div class="p-2 bg-slate-50 rounded-lg border border-slate-100">
-                <span class="text-[10px] text-slate-400 uppercase font-bold block">Advance Paid</span>
-                <span class="font-bold font-mono text-emerald-600">- ${formatINR(advancePaid)}</span>
+              <div class="p-2 pms-bg-slate-50 rounded-2 border pms-border-slate-100">
+                <span class="pms-text-10px pms-text-slate-400 text-uppercase fw-bold d-block">Advance Paid</span>
+                <span class="fw-bold font-monospace pms-text-emerald-600">- ${formatINR(advancePaid)}</span>
               </div>
-              <div class="p-2 bg-slate-50 rounded-lg border border-slate-100">
-                <span class="text-[10px] text-slate-400 uppercase font-bold block">Net Payable</span>
-                <span class="font-bold font-mono text-indigo-700">${formatINR(netPayable)}</span>
+              <div class="p-2 pms-bg-slate-50 rounded-2 border pms-border-slate-100">
+                <span class="pms-text-10px pms-text-slate-400 text-uppercase fw-bold d-block">Net Payable</span>
+                <span class="fw-bold font-monospace pms-text-indigo-700">${formatINR(netPayable)}</span>
               </div>
             </div>
-            <div class="p-3 ${balance > 0.01 ? 'bg-rose-50 border border-rose-200' : 'bg-emerald-50 border border-emerald-200'} rounded-xl flex items-center justify-between">
-              <span class="font-extrabold ${balance > 0.01 ? 'text-rose-900' : 'text-emerald-900'}">Outstanding Balance Due:</span>
-              <span class="text-base font-black font-mono ${balance > 0.01 ? 'text-rose-600' : 'text-emerald-600'}">${formatINR(balance)}</span>
+            <div class="pms-p-3 ${balance > 0.01 ? 'pms-bg-rose-50 border pms-border-rose-200' : 'pms-bg-emerald-50 border pms-border-emerald-200'} rounded-3 d-flex align-items-center justify-content-between">
+              <span class="fw-bold ${balance > 0.01 ? 'pms-text-rose-900' : 'pms-text-emerald-900'}">Outstanding Balance Due:</span>
+              <span class="pms-text-base fw-bolder font-monospace ${balance > 0.01 ? 'pms-text-rose-600' : 'pms-text-emerald-600'}">${formatINR(balance)}</span>
             </div>
           </div>
         `,
@@ -1705,8 +1705,8 @@
         confirmButtonColor: '#4f46e5',
         denyButtonColor: '#059669',
         cancelButtonColor: '#64748b',
-        confirmButtonText: '<i class="fa-solid fa-file-invoice-dollar mr-1"></i> Settle Folio',
-        denyButtonText: '<i class="fa-solid fa-share-nodes mr-1"></i> Share',
+        confirmButtonText: '<i class="fa-solid fa-file-invoice-dollar me-1"></i> Settle Folio',
+        denyButtonText: '<i class="fa-solid fa-share-nodes me-1"></i> Share',
         cancelButtonText: 'Close'
       }).then((result) => {
         if (result.isConfirmed) {
@@ -1989,7 +1989,7 @@
 
   window.addEventListener('scroll', function() {
     const pop = document.getElementById('room-card-status-popover');
-    if (pop && pop.style.display !== 'none' && !pop.classList.contains('hidden')) {
+    if (pop && pop.style.display !== 'none' && !pop.classList.contains('d-none')) {
       closeRoomStatusPopover();
     }
   }, { passive: true });
@@ -2025,26 +2025,26 @@
       Swal.fire({
         title: 'Confirm Room Check-Out',
         html: `
-          <div class="text-xs text-slate-600 leading-relaxed text-left p-1">
-            <p class="m-0 mb-2.5">Are you sure you want to check out this guest?</p>
-            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 px-3.5 mb-2">
-              <div class="flex justify-between mb-1">
-                <span class="text-slate-500 text-[11px] font-bold">Guest:</span>
-                <strong class="text-slate-900 text-xs">${escapeHtml(guestName)}</strong>
+          <div class="pms-text-xs pms-text-slate-600 lh-lg text-start p-1">
+            <p class="m-0 pms-mb-2-5">Are you sure you want to check out this guest?</p>
+            <div class="pms-bg-slate-50 border pms-border-slate-200 rounded-3 pms-p-2-5 pms-px-3-5 mb-2">
+              <div class="d-flex justify-content-between mb-1">
+                <span class="pms-text-slate-500 pms-text-11px fw-bold">Guest:</span>
+                <strong class="pms-text-slate-900 pms-text-xs">${escapeHtml(guestName)}</strong>
               </div>
-              <div class="flex justify-between">
-                <span class="text-slate-500 text-[11px] font-bold">Room:</span>
-                <span class="font-extrabold text-indigo-600 text-xs">Room ${escapeHtml(roomNo)}</span>
+              <div class="d-flex justify-content-between">
+                <span class="pms-text-slate-500 pms-text-11px fw-bold">Room:</span>
+                <span class="fw-bold pms-text-indigo-600 pms-text-xs">Room ${escapeHtml(roomNo)}</span>
               </div>
             </div>
-            <p class="m-0 text-[11px] text-slate-400"><i class="fa-solid fa-broom text-amber-500 mr-1"></i> Room will be marked as Dirty and scheduled for housekeeping.</p>
+            <p class="m-0 pms-text-11px pms-text-slate-400"><i class="fa-solid fa-broom pms-text-amber-500 me-1"></i> Room will be marked as Dirty and scheduled for housekeeping.</p>
           </div>
         `,
         icon: 'question',
         showCancelButton: true,
         confirmButtonColor: '#4f46e5',
         cancelButtonColor: '#94a3b8',
-        confirmButtonText: '<i class="fa-solid fa-right-from-bracket mr-1.5"></i> Yes, Check Out',
+        confirmButtonText: '<i class="fa-solid fa-right-from-bracket pms-mr-1-5"></i> Yes, Check Out',
         cancelButtonText: 'Cancel',
         reverseButtons: true,
         heightAuto: false,
@@ -2073,62 +2073,62 @@
     const formatINR = num => '₹ ' + Number(num || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
     printArea.innerHTML = `
-      <div class="p-10 font-sans text-slate-800">
-        <div class="border-b-2 border-indigo-600 pb-4 mb-6 flex justify-between">
+      <div class="pms-p-10 pms-font-sans pms-text-slate-800">
+        <div class="pms-border-b-2 pms-border-indigo-600 pb-3 mb-4 d-flex justify-content-between">
           <div>
-            <h1 class="text-indigo-600 m-0 text-2xl font-black tracking-wide">HOTEL SAGAR SONNET</h1>
-            <p class="mt-1.5 text-xs text-slate-500">Luxury Sea Beach Resort & Suites | Phone: +91 98765 43210</p>
+            <h1 class="pms-text-indigo-600 m-0 pms-text-2xl fw-bolder pms-tracking-wide">HOTEL SAGAR SONNET</h1>
+            <p class="pms-mt-1-5 pms-text-xs pms-text-slate-500">Luxury Sea Beach Resort & Suites | Phone: +91 98765 43210</p>
           </div>
-          <div class="text-right">
-            <h2 class="m-0 text-base text-slate-800 font-bold">TAX INVOICE / FOLIO</h2>
-            <p class="mt-1 text-xs"><strong>Folio:</strong> ${escapeHtml(folio)}</p>
-            <p class="mt-0.5 text-xs"><strong>Date:</strong> ${new Date().toLocaleDateString()}</p>
+          <div class="text-end">
+            <h2 class="m-0 pms-text-base pms-text-slate-800 fw-bold">TAX INVOICE / FOLIO</h2>
+            <p class="mt-1 pms-text-xs"><strong>Folio:</strong> ${escapeHtml(folio)}</p>
+            <p class="pms-mt-0-5 pms-text-xs"><strong>Date:</strong> ${new Date().toLocaleDateString()}</p>
           </div>
         </div>
-        <div class="mb-6 bg-slate-50 p-3.5 border border-slate-200 rounded-lg text-xs">
+        <div class="mb-4 pms-bg-slate-50 pms-p-3-5 border pms-border-slate-200 rounded-2 pms-text-xs">
           <p class="mb-1"><strong>Guest Name:</strong> ${escapeHtml(guestName)}</p>
           <p class="mb-1"><strong>Room:</strong> ${escapeHtml(roomNo)}</p>
           <p class="m-0"><strong>GSTIN:</strong> 19AAGCS7712K1Z9</p>
         </div>
-        <table class="w-full border-collapse mb-6 text-xs">
+        <table class="w-100 pms-border-collapse mb-4 pms-text-xs">
           <thead>
-            <tr class="bg-indigo-600 text-white">
-              <th class="p-2.5 px-3 text-left">Item / Description</th>
-              <th class="p-2.5 px-3 text-right">Amount</th>
+            <tr class="pms-bg-indigo-600 text-white">
+              <th class="pms-p-2-5 pms-px-3 text-start">Item / Description</th>
+              <th class="pms-p-2-5 pms-px-3 text-end">Amount</th>
             </tr>
           </thead>
           <tbody>
-            <tr class="border-b border-slate-200">
-              <td class="p-2.5 px-3">Room Stay Charges</td>
-              <td class="p-2.5 px-3 text-right font-mono font-bold">${formatINR(grossVal)}</td>
+            <tr class="border-bottom pms-border-slate-200">
+              <td class="pms-p-2-5 pms-px-3">Room Stay Charges</td>
+              <td class="pms-p-2-5 pms-px-3 text-end font-monospace fw-bold">${formatINR(grossVal)}</td>
             </tr>
             ${discVal > 0 ? `
-            <tr class="border-b border-slate-200 text-emerald-600">
-              <td class="p-2.5 px-3">Less: Discount (${discPct}%)</td>
-              <td class="p-2.5 px-3 text-right font-mono font-bold">- ${formatINR(discVal)}</td>
+            <tr class="border-bottom pms-border-slate-200 pms-text-emerald-600">
+              <td class="pms-p-2-5 pms-px-3">Less: Discount (${discPct}%)</td>
+              <td class="pms-p-2-5 pms-px-3 text-end font-monospace fw-bold">- ${formatINR(discVal)}</td>
             </tr>` : ''}
             ${gstVal > 0 ? `
-            <tr class="border-b border-slate-200 text-indigo-600">
-              <td class="p-2.5 px-3">GST / Tax (${gstPct}% ${gstType === 'inclusive' ? 'Incl.' : 'Added'})</td>
-              <td class="p-2.5 px-3 text-right font-mono font-bold">${gstType === 'inclusive' ? 'Incl. ' : '+ '}${formatINR(gstVal)}</td>
+            <tr class="border-bottom pms-border-slate-200 pms-text-indigo-600">
+              <td class="pms-p-2-5 pms-px-3">GST / Tax (${gstPct}% ${gstType === 'inclusive' ? 'Incl.' : 'Added'})</td>
+              <td class="pms-p-2-5 pms-px-3 text-end font-monospace fw-bold">${gstType === 'inclusive' ? 'Incl. ' : '+ '}${formatINR(gstVal)}</td>
             </tr>` : ''}
-            <tr class="border-b border-slate-200 font-extrabold bg-slate-50">
-              <td class="p-2.5 px-3">Net Payable Amount</td>
-              <td class="p-2.5 px-3 text-right font-mono font-extrabold">${formatINR(payableVal)}</td>
+            <tr class="border-bottom pms-border-slate-200 fw-bold pms-bg-slate-50">
+              <td class="pms-p-2-5 pms-px-3">Net Payable Amount</td>
+              <td class="pms-p-2-5 pms-px-3 text-end font-monospace fw-bold">${formatINR(payableVal)}</td>
             </tr>
-            <tr class="border-b border-slate-200 text-emerald-600">
-              <td class="p-2.5 px-3">Less: Advance Deposit Paid</td>
-              <td class="p-2.5 px-3 text-right font-mono font-bold">- ${formatINR(advVal)}</td>
+            <tr class="border-bottom pms-border-slate-200 pms-text-emerald-600">
+              <td class="pms-p-2-5 pms-px-3">Less: Advance Deposit Paid</td>
+              <td class="pms-p-2-5 pms-px-3 text-end font-monospace fw-bold">- ${formatINR(advVal)}</td>
             </tr>
           </tbody>
           <tfoot>
-            <tr class="text-sm font-bold bg-slate-100">
-              <td class="p-2.5 px-3">Net Balance Payable:</td>
-              <td class="p-2.5 px-3 text-right ${balVal > 0 ? 'text-rose-600' : 'text-emerald-600'} font-mono">${formatINR(balVal)}</td>
+            <tr class="pms-text-sm fw-bold pms-bg-slate-100">
+              <td class="pms-p-2-5 pms-px-3">Net Balance Payable:</td>
+              <td class="pms-p-2-5 pms-px-3 text-end ${balVal > 0 ? 'pms-text-rose-600' : 'pms-text-emerald-600'} font-monospace">${formatINR(balVal)}</td>
             </tr>
           </tfoot>
         </table>
-        <div class="mt-10 flex justify-between text-xs text-slate-600">
+        <div class="pms-mt-10 d-flex justify-content-between pms-text-xs pms-text-slate-600">
           <div>Guest Signature: __________________</div>
           <div>Cashier Signature: __________________</div>
         </div>
@@ -2159,11 +2159,11 @@
       const roomTotal = roomRate * nights;
       roomRowsHtml += `
         <tr>
-          <td class="p-2 border border-slate-200 font-bold">${esc(r.room_number)} (Floor ${esc(r.floor)})</td>
-          <td class="p-2 border border-slate-200">${esc(r.category)} &bull; ${esc(r.bedding)}</td>
-          <td class="p-2 border border-slate-200">${esc(occupantNames || pg.name || 'Primary Guest')}</td>
-          <td class="p-2 border border-slate-200 text-right font-mono">${formatINR(roomRate)} &times; ${nights}N</td>
-          <td class="p-2 border border-slate-200 text-right font-mono font-bold">${formatINR(roomTotal)}</td>
+          <td class="p-2 border pms-border-slate-200 fw-bold">${esc(r.room_number)} (Floor ${esc(r.floor)})</td>
+          <td class="p-2 border pms-border-slate-200">${esc(r.category)} &bull; ${esc(r.bedding)}</td>
+          <td class="p-2 border pms-border-slate-200">${esc(occupantNames || pg.name || 'Primary Guest')}</td>
+          <td class="p-2 border pms-border-slate-200 text-end font-monospace">${formatINR(roomRate)} &times; ${nights}N</td>
+          <td class="p-2 border pms-border-slate-200 text-end font-monospace fw-bold">${formatINR(roomTotal)}</td>
         </tr>
       `;
     });
@@ -2178,24 +2178,24 @@
         const dest = ro.table_number ? `Table: ${esc(ro.table_number)}` : (ro.room_number ? `Room ${esc(ro.room_number)}` : 'POS Dining');
         serviceRowsHtml += `
           <tr>
-            <td class="p-1.5 px-2 border border-slate-200 font-mono font-bold text-slate-800">${esc(ro.order_number)}</td>
-            <td class="p-1.5 px-2 border border-slate-200 text-slate-600">${esc(ro.date || '-')}</td>
-            <td class="p-1.5 px-2 border border-slate-200 font-semibold text-slate-700">${dest}</td>
-            <td class="p-1.5 px-2 border border-slate-200 text-slate-800">${itemsList || 'Kitchen Provision'}</td>
-            <td class="p-1.5 px-2 border border-slate-200 text-right font-mono font-bold">${formatINR(ro.total_amount)}</td>
+            <td class="pms-p-1-5 px-2 border pms-border-slate-200 font-monospace fw-bold pms-text-slate-800">${esc(ro.order_number)}</td>
+            <td class="pms-p-1-5 px-2 border pms-border-slate-200 pms-text-slate-600">${esc(ro.date || '-')}</td>
+            <td class="pms-p-1-5 px-2 border pms-border-slate-200 fw-semibold pms-text-slate-700">${dest}</td>
+            <td class="pms-p-1-5 px-2 border pms-border-slate-200 pms-text-slate-800">${itemsList || 'Kitchen Provision'}</td>
+            <td class="pms-p-1-5 px-2 border pms-border-slate-200 text-end font-monospace fw-bold">${formatINR(ro.total_amount)}</td>
           </tr>
         `;
       });
       serviceTableHtml = `
         <div class="section-title">2. In-Room Dining, Restaurant POS &amp; Extra Services (${serviceOrders.length} Order(s))</div>
-        <table class="data-table mb-3">
+        <table class="data-table pms-mb-3">
           <thead>
             <tr>
               <th style="width: 110px;">Order #</th>
               <th style="width: 140px;">Date &amp; Time</th>
               <th style="width: 120px;">Destination</th>
               <th>Ordered Items &amp; Service</th>
-              <th style="width: 110px;" class="text-right">Amount</th>
+              <th style="width: 110px;" class="text-end">Amount</th>
             </tr>
           </thead>
           <tbody>${serviceRowsHtml}</tbody>
@@ -2213,11 +2213,11 @@
         <div class="food-adv-card">
           <div class="food-adv-header">
             <strong><i class="fa-solid fa-utensils"></i> Company Pre-Allocated Food Advance Allowance</strong>
-            <span class="font-mono font-bold">${formatINR(fa.advance_amount)}</span>
+            <span class="font-monospace fw-bold">${formatINR(fa.advance_amount)}</span>
           </div>
           <div class="food-adv-body">
             <div>Total Food Consumed: <strong>${formatINR(fa.total_food_subtotal)}</strong></div>
-            <div>Covered by Food Advance: <strong class="text-emerald-700 font-mono">- ${formatINR(fa.used_amount)}</strong></div>
+            <div>Covered by Food Advance: <strong class="pms-text-emerald-700 font-monospace">- ${formatINR(fa.used_amount)}</strong></div>
             ${fa.unused_advance > 0 ? `<div class="food-adv-note credit">✓ Unused Food Advance Credit of <strong>${formatINR(fa.unused_advance)}</strong> will be deducted from remaining settlement bill.</div>` : ''}
             ${fa.excess_total > 0 ? `<div class="food-adv-note excess">! Excess Food of ${formatINR(fa.excess_food)} + CGST 2.5% (${formatINR(faCgst)}) &amp; SGST 2.5% (${formatINR(faSgst)}) = <strong>+ ${formatINR(fa.excess_total)}</strong> added to Room Folio.</div>` : ''}
           </div>
@@ -2246,24 +2246,24 @@
       f.settlements_history.forEach(s => {
         sRows += `
           <tr>
-            <td class="p-1 px-2 border border-slate-200 font-mono font-bold">${esc(s.settlement_number || s.id)}</td>
-            <td class="p-1 px-2 border border-slate-200">${esc(s.date || '')} ${esc(s.time || '')}</td>
-            <td class="p-1 px-2 border border-slate-200">${esc(s.payment_mode || 'Cash')}</td>
-            <td class="p-1 px-2 border border-slate-200 font-mono">${esc(s.txn_id || '-')}</td>
-            <td class="p-1 px-2 border border-slate-200 text-right font-mono font-bold">${formatINR(s.amount || s.paid_amount)}</td>
+            <td class="p-1 px-2 border pms-border-slate-200 font-monospace fw-bold">${esc(s.settlement_number || s.id)}</td>
+            <td class="p-1 px-2 border pms-border-slate-200">${esc(s.date || '')} ${esc(s.time || '')}</td>
+            <td class="p-1 px-2 border pms-border-slate-200">${esc(s.payment_mode || 'Cash')}</td>
+            <td class="p-1 px-2 border pms-border-slate-200 font-monospace">${esc(s.txn_id || '-')}</td>
+            <td class="p-1 px-2 border pms-border-slate-200 text-end font-monospace fw-bold">${formatINR(s.amount || s.paid_amount)}</td>
           </tr>
         `;
       });
       settlementsHtml = `
         <div class="section-title">Settlement &amp; Partial Payment History</div>
-        <table class="data-table mb-3">
+        <table class="data-table pms-mb-3">
           <thead>
             <tr>
               <th style="width: 120px;">Settlement #</th>
               <th style="width: 140px;">Date &amp; Time</th>
               <th style="width: 120px;">Payment Mode</th>
               <th>Txn Reference</th>
-              <th style="width: 120px;" class="text-right">Amount Paid</th>
+              <th style="width: 120px;" class="text-end">Amount Paid</th>
             </tr>
           </thead>
           <tbody>${sRows}</tbody>
@@ -2323,14 +2323,14 @@
   </div>
 
   <div class="section-title">1. Room Stay Charges</div>
-  <table class="data-table mb-3">
+  <table class="data-table pms-mb-3">
     <thead>
       <tr>
         <th>Room / Floor</th>
         <th>Category &amp; Bedding</th>
         <th>Occupants</th>
-        <th class="text-right">Tariff &times; Nights</th>
-        <th class="text-right">Room Total</th>
+        <th class="text-end">Tariff &times; Nights</th>
+        <th class="text-end">Room Total</th>
       </tr>
     </thead>
     <tbody class="bill-table">${roomRowsHtml}</tbody>
@@ -2346,53 +2346,53 @@
         <tr class="s-head"><td colspan="2">Financial Summary Breakdown</td></tr>
         <tr>
           <td>Gross Room Tariff</td>
-          <td class="text-right font-mono">${formatINR(grossRoom)}</td>
+          <td class="text-end font-monospace">${formatINR(grossRoom)}</td>
         </tr>
         ${serviceChrg > 0 ? `
         <tr>
           <td>In-Room Dining &amp; Restaurant Services</td>
-          <td class="text-right font-mono">+ ${formatINR(rawServiceChrg)}</td>
+          <td class="text-end font-monospace">+ ${formatINR(rawServiceChrg)}</td>
         </tr>` : ''}
         ${f.food_advance && f.food_advance.has_food_advance && f.food_advance.used_amount > 0 ? `
         <tr style="color: #047857; font-weight: bold;">
           <td>Less: Company Food Advance Covered</td>
-          <td class="text-right font-mono">- ${formatINR(f.food_advance.used_amount)}</td>
+          <td class="text-end font-monospace">- ${formatINR(f.food_advance.used_amount)}</td>
         </tr>` : ''}
         ${f.food_advance && f.food_advance.has_food_advance && f.food_advance.unused_advance > 0 ? `
         <tr style="color: #047857; font-weight: bold;">
           <td>Less: Unused Food Credit Adjustment</td>
-          <td class="text-right font-mono">- ${formatINR(f.food_advance.unused_advance)}</td>
+          <td class="text-end font-monospace">- ${formatINR(f.food_advance.unused_advance)}</td>
         </tr>` : ''}
         ${discAmt > 0 ? `
         <tr style="color: #059669;">
           <td>Less: Special Discount (${discPct}%)</td>
-          <td class="text-right font-mono">- ${formatINR(discAmt)}</td>
+          <td class="text-end font-monospace">- ${formatINR(discAmt)}</td>
         </tr>` : ''}
         ${gstAmt > 0 ? `
         <tr style="color: #4338ca;">
           <td>Taxes (Room GST ${gstPct}%)</td>
-          <td class="text-right font-mono">+ ${formatINR(gstAmt)}</td>
+          <td class="text-end font-monospace">+ ${formatINR(gstAmt)}</td>
         </tr>` : ''}
         <tr class="s-total">
           <td>Net Payable Amount</td>
-          <td class="text-right font-mono font-bold">${formatINR(netPayable)}</td>
+          <td class="text-end font-monospace fw-bold">${formatINR(netPayable)}</td>
         </tr>
         <tr class="s-paid">
           <td>Less: Advance Deposit Paid (Check-in)</td>
-          <td class="text-right font-mono">- ${formatINR(advancePaid)}</td>
+          <td class="text-end font-monospace">- ${formatINR(advancePaid)}</td>
         </tr>
         ${settlePaid > 0 ? `
         <tr class="s-paid">
           <td>Less: Previous Settlements Paid</td>
-          <td class="text-right font-mono">- ${formatINR(settlePaid)}</td>
+          <td class="text-end font-monospace">- ${formatINR(settlePaid)}</td>
         </tr>` : ''}
         <tr class="s-paid">
           <td>Total Amount Paid So Far</td>
-          <td class="text-right font-mono font-bold">${formatINR(totalPaid)}</td>
+          <td class="text-end font-monospace fw-bold">${formatINR(totalPaid)}</td>
         </tr>
         <tr class="s-bal">
           <td>Net Balance Due (To Pay)</td>
-          <td class="text-right font-mono font-black">${formatINR(balance)}</td>
+          <td class="text-end font-monospace fw-bolder">${formatINR(balance)}</td>
         </tr>
       </table>
     </div>
@@ -2431,8 +2431,8 @@
       .data-table thead tr { background: #f1f5f9; }
       .data-table th { padding: 6px 8px; border: 1px solid #cbd5e1; text-align: left; font-size: 10px; font-weight: 800; color: #334155; text-transform: uppercase; }
       .data-table td { padding: 5px 8px; border: 1px solid #e2e8f0; }
-      .text-right { text-align: right; }
-      .font-mono { font-family: monospace, Courier, monospace; }
+      .text-end { text-align: right; }
+      .font-monospace { font-family: monospace, Courier, monospace; }
       .food-adv-card { background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 8px; padding: 8px 12px; margin-bottom: 10px; font-size: 10.5px; page-break-inside: avoid; }
       .food-adv-header { display: flex; justify-content: space-between; font-size: 11px; color: #065f46; border-bottom: 1px dashed #6ee7b7; padding-bottom: 4px; margin-bottom: 6px; }
       .food-adv-body { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; color: #047857; }
@@ -2581,8 +2581,8 @@
     if (shareBtn) {
       const isIconOnly = !shareBtn.textContent.trim();
       shareBtn.innerHTML = isIconOnly
-        ? '<i class="fa-solid fa-spinner fa-spin text-xs"></i>'
-        : '<i class="fa-solid fa-spinner fa-spin text-xs"></i> <span>Loading...</span>';
+        ? '<i class="fa-solid fa-spinner fa-spin pms-text-xs"></i>'
+        : '<i class="fa-solid fa-spinner fa-spin pms-text-xs"></i> <span>Loading...</span>';
       shareBtn.disabled = true;
     }
 
@@ -2645,7 +2645,7 @@
     if (roomEl) roomEl.textContent = roomNo === 'Unassigned' ? 'Room Unassigned' : `Room ${roomNo}`;
     if (balEl) {
       balEl.textContent = `Balance Due: ₹ ${balance.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-      balEl.className = `text-xs font-black font-mono ${balance > 0.01 ? 'text-rose-600' : 'text-emerald-600'}`;
+      balEl.className = `pms-text-xs fw-bolder font-monospace ${balance > 0.01 ? 'pms-text-rose-600' : 'pms-text-emerald-600'}`;
     }
     if (fileEl) fileEl.textContent = filename;
     if (phoneInp) phoneInp.value = cleanField(pg.mobile) || (useModalContext ? cleanField(window.currentModalRoomGuest?.mobile) : '');
@@ -2656,12 +2656,12 @@
     if (nativeBtn) {
       try {
         if (navigator.share && lastGeneratedPdfBlob && navigator.canShare && navigator.canShare({ files: [new File([lastGeneratedPdfBlob], filename, { type: 'application/pdf' })] })) {
-          nativeBtn.classList.remove('hidden');
+          nativeBtn.classList.remove('d-none');
         } else {
-          nativeBtn.classList.add('hidden');
+          nativeBtn.classList.add('d-none');
         }
       } catch (e) {
-        nativeBtn.classList.add('hidden');
+        nativeBtn.classList.add('d-none');
       }
     }
 
@@ -3330,7 +3330,7 @@
       const privMsg = block.querySelector('.privilege-status-msg');
       if (privMsg) {
         privMsg.textContent = '';
-        privMsg.className = 'privilege-status-msg text-[10px] font-bold mt-1 hidden';
+        privMsg.className = 'privilege-status-msg pms-text-10px fw-bold mt-1 d-none';
       }
       const gstBox = block.querySelector('.gst-fields-container');
       if (gstBox) gstBox.style.display = 'none';
@@ -3557,9 +3557,9 @@
       if (chkPriv) chkPriv.checked = true;
       if (labelText) labelText.textContent = 'Has Privilege Card';
       if (badgeText) badgeText.textContent = 'Privilege Member';
-      if (cardLabel) cardLabel.innerHTML = 'Privilege Card Number <span class="text-rose-500">*</span>';
+      if (cardLabel) cardLabel.innerHTML = 'Privilege Card Number <span class="pms-text-rose-500">*</span>';
       if (applyBtn) {
-        applyBtn.classList.remove('hidden');
+        applyBtn.classList.remove('d-none');
         applyBtn.style.display = 'inline-flex';
       }
       if (cardInp) {
@@ -3585,16 +3585,16 @@
       }
 
       if (statusMsg && opts.privilegeNo) {
-        statusMsg.className = 'privilege-status-msg text-[10px] font-bold mt-1 text-emerald-700 block';
+        statusMsg.className = 'privilege-status-msg pms-text-10px fw-bold mt-1 pms-text-emerald-700 d-block';
         statusMsg.innerHTML = `<i class="fa-solid fa-circle-check"></i> Existing Privilege Member (${opts.privilegeNo})${rVal > 0 ? ' • Room Disc: <strong>' + (rType === 'amount' ? '₹' : '') + rVal + (rType === 'percentage' ? '%' : '') + '</strong>' : ''}${fVal > 0 ? ' • Food Disc: <strong>' + (fType === 'amount' ? '₹' : '') + fVal + (fType === 'percentage' ? '%' : '') + '</strong>' : ''}`;
       }
     } else {
       if (chkPriv) chkPriv.checked = false;
       if (labelText) labelText.textContent = 'Make Privilege';
       if (badgeText) badgeText.textContent = 'New Membership';
-      if (cardLabel) cardLabel.innerHTML = 'Privilege Card Number <span class="text-slate-400 font-normal">(Auto if blank)</span>';
+      if (cardLabel) cardLabel.innerHTML = 'Privilege Card Number <span class="pms-text-slate-400 fw-normal">(Auto if blank)</span>';
       if (applyBtn) {
-        applyBtn.classList.add('hidden');
+        applyBtn.classList.add('d-none');
         applyBtn.style.display = 'none';
       }
       if (cardInp) {
@@ -3609,7 +3609,7 @@
       if (fValInp) fValInp.value = 0;
       if (statusMsg) {
         statusMsg.textContent = '';
-        statusMsg.className = 'privilege-status-msg text-[10px] font-bold mt-1 hidden';
+        statusMsg.className = 'privilege-status-msg pms-text-10px fw-bold mt-1 d-none';
       }
       if (privInput) privInput.style.display = 'none';
 
@@ -3622,8 +3622,8 @@
         if (pctInp) pctInp.value = 0;
         if (amtInp) amtInp.value = 0;
         if (appliedText) {
-          appliedText.classList.add('hidden');
-          appliedText.classList.remove('flex');
+          appliedText.classList.add('d-none');
+          appliedText.classList.remove('d-flex');
         }
         noteSpan.textContent = '';
       }
@@ -3661,7 +3661,7 @@
     if (!block) return;
     const histBar = block.querySelector('.regular-history-bar');
     if (histBar) {
-      histBar.classList.add('hidden');
+      histBar.classList.add('d-none');
       delete histBar.dataset.guestId;
       delete histBar.dataset.guestName;
     }
@@ -3762,7 +3762,7 @@
     const hasPersonalGst = d.hasGst === '1';
     if (chkGst) chkGst.checked = hasPersonalGst;
     if (gstFields) {
-      gstFields.classList.remove('hidden');
+      gstFields.classList.remove('d-none');
       gstFields.style.display = hasPersonalGst ? 'flex' : 'none';
     }
     setExact('.guest-company-name', hasPersonalGst ? d.companyName : '');
@@ -3777,9 +3777,9 @@
     if (rmSel && !rmSel.disabled) {
       const assignGrid = block.querySelector('.room-assignment-grid');
       const unassignNotice = block.querySelector('.unassigned-room-notice');
-      if (assignGrid && assignGrid.classList.contains('hidden')) {
-        assignGrid.classList.remove('hidden');
-        if (unassignNotice) unassignNotice.classList.add('hidden');
+      if (assignGrid && assignGrid.classList.contains('d-none')) {
+        assignGrid.classList.remove('d-none');
+        if (unassignNotice) unassignNotice.classList.add('d-none');
       }
 
       const catSel = block.querySelector('.select-room-category');
@@ -3856,21 +3856,21 @@
     }
 
     if (!stays.length) {
-      if (emptyEl) emptyEl.classList.remove('hidden');
-      if (wrapEl) wrapEl.classList.add('hidden');
+      if (emptyEl) emptyEl.classList.remove('d-none');
+      if (wrapEl) wrapEl.classList.add('d-none');
       if (tbody) tbody.innerHTML = '';
       return;
     }
 
-    if (emptyEl) emptyEl.classList.add('hidden');
-    if (wrapEl) wrapEl.classList.remove('hidden');
+    if (emptyEl) emptyEl.classList.add('d-none');
+    if (wrapEl) wrapEl.classList.remove('d-none');
 
     const statusBadgeClass = (st) => {
       const s = String(st || '').toLowerCase();
-      if (s.includes('out') || s.includes('settle')) return 'bg-slate-100 text-slate-700 border-slate-300';
-      if (s.includes('in')) return 'bg-emerald-50 text-emerald-700 border-emerald-200';
-      if (s.includes('cancel') || s.includes('no show')) return 'bg-rose-50 text-rose-700 border-rose-200';
-      return 'bg-indigo-50 text-indigo-700 border-indigo-200';
+      if (s.includes('out') || s.includes('settle')) return 'pms-bg-slate-100 pms-text-slate-700 pms-border-slate-300';
+      if (s.includes('in')) return 'pms-bg-emerald-50 pms-text-emerald-700 pms-border-emerald-200';
+      if (s.includes('cancel') || s.includes('no show')) return 'pms-bg-rose-50 pms-text-rose-700 pms-border-rose-200';
+      return 'pms-bg-indigo-50 pms-text-indigo-700 pms-border-indigo-200';
     };
 
     if (tbody) {
@@ -3879,49 +3879,49 @@
         const rateNum = Number(st.room_rate || 0);
         const payableNum = Number(st.payable_amount || st.total_amount || 0);
         const tariffHtml = st.tariff_note
-          ? `<div class="text-[10px] text-amber-700 font-semibold mt-0.5">${escapeHistHtml(st.tariff_note)}</div>`
+          ? `<div class="pms-text-10px pms-text-amber-700 fw-semibold pms-mt-0-5">${escapeHistHtml(st.tariff_note)}</div>`
           : '';
         const catPlan = [st.category_name, st.plan_name].filter(Boolean).join(' • ');
         const compLine = st.company_name
-          ? `<div class="text-[10px] text-emerald-700 font-semibold mt-0.5"><i class="fa-solid fa-building mr-0.5"></i> ${escapeHistHtml(st.company_name)}</div>`
+          ? `<div class="pms-text-10px pms-text-emerald-700 fw-semibold pms-mt-0-5"><i class="fa-solid fa-building pms-mr-0-5"></i> ${escapeHistHtml(st.company_name)}</div>`
           : '';
         return `
-          <tr class="hover:bg-indigo-50/30 transition-colors">
-            <td class="px-3 py-2.5 align-top">
-              <div class="font-bold text-slate-800">${idx + 1}</div>
-              <div class="text-[10px] font-mono text-slate-400">${escapeHistHtml(st.reserve_id || '')}</div>
+          <tr class="pms-hover-bg-indigo-50-30 pms-transition-colors">
+            <td class="pms-px-3 pms-py-2-5 align-top">
+              <div class="fw-bold pms-text-slate-800">${idx + 1}</div>
+              <div class="pms-text-10px font-monospace pms-text-slate-400">${escapeHistHtml(st.reserve_id || '')}</div>
             </td>
-            <td class="px-3 py-2.5 align-top">
-              <div class="font-bold text-slate-900">${escapeHistHtml(st.checkin_date || '-')}</div>
-              ${st.checkin_time ? `<div class="text-[10px] text-slate-500">${escapeHistHtml(st.checkin_time)}</div>` : ''}
+            <td class="pms-px-3 pms-py-2-5 align-top">
+              <div class="fw-bold pms-text-slate-900">${escapeHistHtml(st.checkin_date || '-')}</div>
+              ${st.checkin_time ? `<div class="pms-text-10px pms-text-slate-500">${escapeHistHtml(st.checkin_time)}</div>` : ''}
             </td>
-            <td class="px-3 py-2.5 align-top">
-              <div class="font-bold text-slate-900">${escapeHistHtml(st.checkout_date || '-')}</div>
-              ${st.checkout_time ? `<div class="text-[10px] text-slate-500">${escapeHistHtml(st.checkout_time)}</div>` : ''}
+            <td class="pms-px-3 pms-py-2-5 align-top">
+              <div class="fw-bold pms-text-slate-900">${escapeHistHtml(st.checkout_date || '-')}</div>
+              ${st.checkout_time ? `<div class="pms-text-10px pms-text-slate-500">${escapeHistHtml(st.checkout_time)}</div>` : ''}
             </td>
-            <td class="px-3 py-2.5 text-center align-top">
-              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200">
+            <td class="pms-px-3 pms-py-2-5 text-center align-top">
+              <span class="d-inline-flex align-items-center px-2 pms-py-0-5 rounded-pill pms-text-11px fw-bold pms-bg-indigo-50 pms-text-indigo-700 border pms-border-indigo-200">
                 ${nightsNum} Night${nightsNum === 1 ? '' : 's'}
               </span>
             </td>
-            <td class="px-3 py-2.5 align-top">
-              <div class="font-bold text-slate-900">${escapeHistHtml(st.room_number || 'Unassigned')}</div>
-              ${catPlan ? `<div class="text-[10px] text-slate-500">${escapeHistHtml(catPlan)}</div>` : ''}
+            <td class="pms-px-3 pms-py-2-5 align-top">
+              <div class="fw-bold pms-text-slate-900">${escapeHistHtml(st.room_number || 'Unassigned')}</div>
+              ${catPlan ? `<div class="pms-text-10px pms-text-slate-500">${escapeHistHtml(catPlan)}</div>` : ''}
               ${compLine}
             </td>
-            <td class="px-3 py-2.5 text-right align-top font-mono">
-              <div class="font-bold text-emerald-700">₹ ${rateNum.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+            <td class="pms-px-3 pms-py-2-5 text-end align-top font-monospace">
+              <div class="fw-bold pms-text-emerald-700">₹ ${rateNum.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
               ${tariffHtml}
             </td>
-            <td class="px-3 py-2.5 text-right align-top font-mono font-bold text-slate-900">
+            <td class="pms-px-3 pms-py-2-5 text-end align-top font-monospace fw-bold pms-text-slate-900">
               ₹ ${payableNum.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </td>
-            <td class="px-3 py-2.5 text-center align-top">
-              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${statusBadgeClass(st.status)}">
+            <td class="pms-px-3 pms-py-2-5 text-center align-top">
+              <span class="d-inline-flex align-items-center px-2 pms-py-0-5 rounded-pill pms-text-10px fw-bold border ${statusBadgeClass(st.status)}">
                 ${escapeHistHtml(st.status || 'Confirmed')}
               </span>
             </td>
-            <td class="px-3 py-2.5 text-center align-middle">
+            <td class="pms-px-3 pms-py-2-5 text-center align-middle">
               <button type="button"
                       onclick="pickUpTariffFromHistory(${idx})"
                       title="Pick up room tariff ₹ ${rateNum.toLocaleString('en-IN')}"
@@ -3941,9 +3941,9 @@
     if (modal.parentNode !== document.body) document.body.appendChild(modal);
     const titleEl = document.getElementById('reg-hist-modal-title');
     if (titleEl) titleEl.textContent = `Previous Stay History — ${guestName || 'Guest'}`;
-    document.getElementById('reg-hist-loading')?.classList.remove('hidden');
-    document.getElementById('reg-hist-empty')?.classList.add('hidden');
-    document.getElementById('reg-hist-table-wrap')?.classList.add('hidden');
+    document.getElementById('reg-hist-loading')?.classList.remove('d-none');
+    document.getElementById('reg-hist-empty')?.classList.add('d-none');
+    document.getElementById('reg-hist-table-wrap')?.classList.add('d-none');
     modal.classList.add('is-open');
     modal.style.display = 'flex';
   }
@@ -3954,7 +3954,7 @@
     if (modal.parentNode !== document.body) document.body.appendChild(modal);
     window.pmsCurrentHistoryData = data;
     if (scopeEl) window.pmsActiveHistoryScopeEl = scopeEl;
-    document.getElementById('reg-hist-loading')?.classList.add('hidden');
+    document.getElementById('reg-hist-loading')?.classList.add('d-none');
     renderRegularHistoryModalContent(data, fallbackName);
     modal.classList.add('is-open');
     modal.style.display = 'flex';
@@ -4019,7 +4019,7 @@
     if (!bar) return;
     bar.dataset.guestId = String(guestId || '');
     bar.dataset.guestName = String(guestName || '');
-    bar.classList.remove('hidden');
+    bar.classList.remove('d-none');
     const summaryEl = bar.querySelector('.regular-history-summary span');
     const stays = Array.isArray(data?.stays) ? data.stays : [];
     if (!stays.length) {
@@ -4051,7 +4051,7 @@
     if (bar) {
       bar.dataset.guestId = cacheKey;
       bar.dataset.guestName = guestName || 'Regular Guest';
-      bar.classList.remove('hidden');
+      bar.classList.remove('d-none');
       const summaryEl = bar.querySelector('.regular-history-summary span');
       if (summaryEl) summaryEl.textContent = 'Loading previous stay history...';
     }
@@ -4173,9 +4173,9 @@
             histSummary.textContent = stays > 0
               ? `${stays} previous stay(s)${lastRoom ? ' • Last: ' + lastRoom : ''}${lastDate ? ' (' + lastDate + ')' : ''}`
               : 'No previous stay history yet';
-            histBar.classList.remove('hidden');
+            histBar.classList.remove('d-none');
           } else if (histBar) {
-            histBar.classList.add('hidden');
+            histBar.classList.add('d-none');
           }
         }
       });
@@ -4328,10 +4328,10 @@
 
     if (compFields) {
       if (type === 'company' || keepRegularCompany) {
-        compFields.classList.remove('hidden');
+        compFields.classList.remove('d-none');
         compFields.style.display = 'block';
       } else {
-        compFields.classList.add('hidden');
+        compFields.classList.add('d-none');
         compFields.style.display = 'none';
       }
     }
@@ -4339,11 +4339,11 @@
     const regSearchCard = document.getElementById('section-regular-search-card');
     if (regSearchCard) {
       if (type === 'regular') {
-        regSearchCard.classList.remove('hidden');
+        regSearchCard.classList.remove('d-none');
         regSearchCard.style.display = 'flex';
         try { initRegularGuestSelect2(regSearchCard); } catch (e) { console.error(e); }
       } else {
-        regSearchCard.classList.add('hidden');
+        regSearchCard.classList.add('d-none');
         regSearchCard.style.display = 'none';
       }
     }
@@ -4359,7 +4359,7 @@
         const faCard = document.getElementById('calc-food-advance-card');
         if (faCard) faCard.style.display = 'none';
         const foodDiscCard = document.getElementById('company-food-discount-card');
-        if (foodDiscCard) foodDiscCard.classList.add('hidden');
+        if (foodDiscCard) foodDiscCard.classList.add('d-none');
         if (typeof refreshPlanSelectDisplay === 'function') refreshPlanSelectDisplay();
         calculateReservationBilling();
       }
@@ -4405,9 +4405,9 @@
           privContainer.style.order = '-1';
           if (labelText) labelText.textContent = 'Has Privilege Card';
           if (badgeText) badgeText.textContent = 'Privilege Member';
-          if (cardLabel) cardLabel.innerHTML = 'Privilege Card Number <span class="text-rose-500">*</span>';
+          if (cardLabel) cardLabel.innerHTML = 'Privilege Card Number <span class="pms-text-rose-500">*</span>';
           if (applyBtn) {
-            applyBtn.classList.remove('hidden');
+            applyBtn.classList.remove('d-none');
             applyBtn.style.display = 'inline-flex';
           }
           if (cardInp) {
@@ -4425,16 +4425,16 @@
           privContainer.style.order = '0';
           if (labelText) labelText.textContent = 'Make Privilege';
           if (badgeText) badgeText.textContent = 'New Membership';
-          if (cardLabel) cardLabel.innerHTML = 'Privilege Card Number <span class="text-slate-400 font-normal">(Auto if blank)</span>';
+          if (cardLabel) cardLabel.innerHTML = 'Privilege Card Number <span class="pms-text-slate-400 fw-normal">(Auto if blank)</span>';
           if (applyBtn) {
-            applyBtn.classList.add('hidden');
+            applyBtn.classList.add('d-none');
             applyBtn.style.display = 'none';
           }
           if (cardInp) {
             cardInp.placeholder = 'Auto-generated (e.g. PRV-1001) or enter custom';
             cardInp.dataset.mode = 'make';
           }
-          if (statusMsg) statusMsg.classList.add('hidden');
+          if (statusMsg) statusMsg.classList.add('d-none');
           if (privInput) privInput.style.display = (chkPriv && chkPriv.checked) ? 'block' : 'none';
         }
       }
@@ -4449,7 +4449,7 @@
     const privInput = block.querySelector('.privilege-input-container');
     
     if (privInput) {
-      privInput.classList.remove('hidden');
+      privInput.classList.remove('d-none');
       if (type === 'privilege') {
         privInput.style.display = 'block';
       } else {
@@ -4471,7 +4471,7 @@
     if (!block) return;
     const gstFields = block.querySelector('.gst-fields-container');
     if (gstFields) {
-      gstFields.classList.remove('hidden');
+      gstFields.classList.remove('d-none');
       gstFields.style.display = checkboxElem.checked ? 'block' : 'none';
       if (!checkboxElem.checked) {
         gstFields.querySelectorAll('input').forEach(i => i.value = '');
@@ -4504,14 +4504,14 @@
 
     if (!code && !mobile) {
       if (statusMsg) {
-        statusMsg.className = 'privilege-status-msg text-[10px] font-bold mt-1 text-amber-700 block';
+        statusMsg.className = 'privilege-status-msg pms-text-10px fw-bold mt-1 pms-text-amber-700 d-block';
         statusMsg.textContent = 'Please enter a Privilege Number or Mobile number to search.';
       }
       return;
     }
 
     if (statusMsg) {
-      statusMsg.className = 'privilege-status-msg text-[10px] font-bold mt-1 text-slate-500 block';
+      statusMsg.className = 'privilege-status-msg pms-text-10px fw-bold mt-1 pms-text-slate-500 d-block';
       statusMsg.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Checking Privilege Card...';
     }
 
@@ -4552,7 +4552,7 @@
         const fDiscLabel = `${d.food_discount_type === 'amount' ? '₹' : ''}${d.food_discount_value || 0}${d.food_discount_type === 'percentage' ? '%' : ''}`;
 
         if (statusMsg) {
-          statusMsg.className = 'privilege-status-msg text-[10px] font-bold mt-1 text-emerald-700 block';
+          statusMsg.className = 'privilege-status-msg pms-text-10px fw-bold mt-1 pms-text-emerald-700 d-block';
           statusMsg.innerHTML = `<i class="fa-solid fa-circle-check"></i> Verified: <strong>${escapeHtml(d.guest_name || '')}</strong> • Room: <strong>${rDiscLabel}</strong> &bull; Food: <strong>${fDiscLabel}</strong>`;
         }
 
@@ -4565,7 +4565,7 @@
       } else {
         const errText = res.message || 'Privilege Card not found or inactive.';
         if (statusMsg) {
-          statusMsg.className = 'privilege-status-msg text-[10px] font-bold mt-1 text-rose-600 block';
+          statusMsg.className = 'privilege-status-msg pms-text-10px fw-bold mt-1 pms-text-rose-600 d-block';
           statusMsg.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> ${errText}`;
         }
         if (typeof PmsAlert !== 'undefined' && PmsAlert.toast) {
@@ -4576,7 +4576,7 @@
     .catch((err) => {
       console.error('Privilege lookup error:', err);
       if (statusMsg) {
-        statusMsg.className = 'privilege-status-msg text-[10px] font-bold mt-1 text-rose-600 block';
+        statusMsg.className = 'privilege-status-msg pms-text-10px fw-bold mt-1 pms-text-rose-600 d-block';
         statusMsg.textContent = 'Could not verify privilege card.';
       }
       if (typeof PmsAlert !== 'undefined' && PmsAlert.toast) {
@@ -4606,8 +4606,8 @@
     const appliedText = document.getElementById('company-discount-applied-text');
     const noteSpan = document.getElementById('company-discount-note');
     if (appliedText && noteSpan) {
-      appliedText.classList.remove('hidden');
-      appliedText.classList.add('flex');
+      appliedText.classList.remove('d-none');
+      appliedText.classList.add('d-flex');
       noteSpan.textContent = `Privilege Club discount auto-applied (${privNo})`;
     }
 
@@ -4672,7 +4672,7 @@
       sel.value = '';
     }
     const histBar = card?.querySelector('.regular-history-bar');
-    if (histBar) histBar.classList.add('hidden');
+    if (histBar) histBar.classList.add('d-none');
     const rowIdx = Array.from(document.querySelectorAll('#guests-container .guest-block')).indexOf(targetBlock) + 1;
     if (typeof PmsAlert !== 'undefined' && PmsAlert.toast) {
       PmsAlert.toast(`${opt.dataset.name || 'Guest'} added to Row #${rowIdx}!`, 'success');
@@ -4695,7 +4695,7 @@
       if (typeof $ !== 'undefined' && $(sel).hasClass('select2-hidden-accessible')) $(sel).val('').trigger('change.select2');
       else sel.value = '';
     }
-    if (histBar) histBar.classList.add('hidden');
+    if (histBar) histBar.classList.add('d-none');
   }
 
   window.addSearchedRegularGuestToTable = addSearchedRegularGuestToTable;
@@ -4755,7 +4755,7 @@
       if (actionCell) actionCell.innerHTML = '';
       let removeBtn = document.createElement('button');
       removeBtn.type = 'button';
-      removeBtn.className = 'btn-remove-guest px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 text-[10px] font-bold cursor-pointer inline-flex items-center gap-1';
+      removeBtn.className = 'btn-remove-guest px-2 py-1 rounded-1 pms-bg-rose-50 pms-hover-bg-rose-100 border pms-border-rose-200 pms-text-rose-600 pms-text-10px fw-bold pms-cursor-pointer d-inline-flex align-items-center gap-1';
       removeBtn.innerHTML = '<i class="fa-solid fa-trash"></i>';
       removeBtn.title = 'Remove Guest';
       removeBtn.onclick = function() { newBlock.remove(); updateGuestHeadings(); calculateReservationBilling(); };
@@ -4773,7 +4773,7 @@
     const statusMsg = newBlock.querySelector('.privilege-status-msg');
     if (statusMsg) {
       statusMsg.textContent = '';
-      statusMsg.className = 'privilege-status-msg text-[10px] font-bold mt-1 hidden';
+      statusMsg.className = 'privilege-status-msg pms-text-10px fw-bold mt-1 d-none';
     }
 
     const chkGst = newBlock.querySelector('.chk-has-gst');
@@ -4794,7 +4794,7 @@
     if (regSec) {
       const histBar = regSec.querySelector('.regular-history-bar');
       if (histBar) {
-        histBar.classList.add('hidden');
+        histBar.classList.add('d-none');
         delete histBar.dataset.guestId;
         delete histBar.dataset.guestName;
       }
@@ -4885,16 +4885,16 @@
     }
     const qrModal = document.getElementById('guest-qr-modal');
     if (qrModal) {
-      qrModal.classList.remove('hidden');
-      qrModal.classList.add('flex');
+      qrModal.classList.remove('d-none');
+      qrModal.classList.add('d-flex');
     }
   }
 
   function closeGuestQrModal() {
     const qrModal = document.getElementById('guest-qr-modal');
     if (qrModal) {
-      qrModal.classList.add('hidden');
-      qrModal.classList.remove('flex');
+      qrModal.classList.add('d-none');
+      qrModal.classList.remove('d-flex');
     }
   }
 
@@ -4913,7 +4913,7 @@
       }
       const sameRoomWrap = block.querySelector('.same-room-checkbox-wrapper');
       if (sameRoomWrap) {
-        sameRoomWrap.style.display = (index === 0) ? 'none' : 'inline-flex';
+        sameRoomWrap.style.display = (index === 0) ? 'none' : 'd-inline-flex';
       }
     });
     updateAddGuestButtonState();
@@ -5009,11 +5009,11 @@
       const checkedRadio = document.querySelector('input[name="res_type"]:checked');
       const isCompany = (checkedRadio?.dataset?.slug || checkedRadio?.value || '').toLowerCase() === 'company';
       if (isCompany && numVal > 0) {
-        card.classList.remove('hidden');
+        card.classList.remove('d-none');
         if (badge) badge.textContent = type === 'amount' ? `₹ ${numVal.toFixed(2)}` : `${numVal}% OFF`;
         if (text) text.textContent = type === 'amount' ? `₹ ${numVal.toFixed(2)} deduction on POS bills` : `${numVal}% off on all POS food orders`;
       } else {
-        card.classList.add('hidden');
+        card.classList.add('d-none');
       }
     }
   }
@@ -5148,9 +5148,9 @@
         if (document.getElementById('sel-comp-phone')) document.getElementById('sel-comp-phone').textContent = cPhone;
         if (document.getElementById('sel-comp-address')) document.getElementById('sel-comp-address').textContent = cAddr;
         if (document.getElementById('sel-comp-disc-badge')) document.getElementById('sel-comp-disc-badge').textContent = `${rText} • ${fText}`;
-        selCard.classList.remove('hidden');
+        selCard.classList.remove('d-none');
       } else {
-        selCard.classList.add('hidden');
+        selCard.classList.add('d-none');
       }
     }
 
@@ -5274,18 +5274,18 @@
 
     if (badge) {
       if (isTodayOrPast) {
-        badge.className = 'px-2.5 py-1 rounded-full text-xs font-bold inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-800 border border-emerald-300';
+        badge.className = 'pms-px-2-5 py-1 rounded-pill pms-text-xs fw-bold d-inline-flex align-items-center pms-gap-1-5 pms-bg-emerald-100 pms-text-emerald-800 border pms-border-emerald-300';
         badge.innerHTML = '<i class="fa-solid fa-key"></i> Status: Checked In';
       } else {
-        badge.className = 'px-2.5 py-1 rounded-full text-xs font-bold inline-flex items-center gap-1.5 bg-blue-50 text-blue-700 border border-blue-200';
+        badge.className = 'pms-px-2-5 py-1 rounded-pill pms-text-xs fw-bold d-inline-flex align-items-center pms-gap-1-5 pms-bg-blue-50 pms-text-blue-700 border pms-border-blue-200';
         badge.innerHTML = '<i class="fa-solid fa-calendar-check"></i> Status: Confirmed';
       }
     }
 
     if (modalTitle) {
       modalTitle.innerHTML = isTodayOrPast 
-        ? '<i class="fa-solid fa-key mr-1.5"></i> Guest Check-In' 
-        : '<i class="fa-solid fa-calendar-plus mr-1.5"></i> Advance Reservation';
+        ? '<i class="fa-solid fa-key pms-mr-1-5"></i> Guest Check-In' 
+        : '<i class="fa-solid fa-calendar-plus pms-mr-1-5"></i> Advance Reservation';
     }
 
     if (modalSub) {
@@ -5357,8 +5357,8 @@
     if (reqC) reqC.value = '0';
     if (reqR) reqR.value = '1';
     if (typeof updateAddGuestButtonState === 'function') updateAddGuestButtonState();
-    if (wrap) wrap.classList.add('hidden');
-    if (errBox) errBox.classList.add('hidden');
+    if (wrap) wrap.classList.add('d-none');
+    if (errBox) errBox.classList.add('d-none');
     if (cntLbl) cntLbl.textContent = '0';
     if (maxPickLbl) maxPickLbl.textContent = '1';
   }
@@ -5366,7 +5366,7 @@
   function toggleMultiRoomPicker() {
     const wrap = document.getElementById('reserve-multi-rooms-wrap');
     if (!wrap) return;
-    wrap.classList.toggle('hidden');
+    wrap.classList.toggle('d-none');
     renderReserveMultiRoomChips();
   }
 
@@ -5405,29 +5405,29 @@
 
     if (maxAvail === null || maxAvail === undefined) {
       if (pill) pill.textContent = 'Checking...';
-      if (errBox) errBox.classList.add('hidden');
+      if (errBox) errBox.classList.add('d-none');
       return true;
     }
 
     if (roomsWanted > maxAvail) {
       if (pill) {
-        pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-50 text-rose-700 border border-rose-300';
+        pill.className = 'px-2 pms-py-0-5 rounded-pill pms-text-10px fw-bold pms-bg-rose-50 pms-text-rose-700 border pms-border-rose-300';
         pill.textContent = `Max ${maxAvail} Available`;
       }
       if (errBox && errText) {
         errText.textContent = maxAvail > 0
           ? `Only ${maxAvail} room(s) available for these dates! You requested ${roomsWanted} room(s) — maximum you can take is ${maxAvail} room(s).`
           : `No rooms are available for these dates (0 room(s) available). You cannot book ${roomsWanted} room(s).`;
-        errBox.classList.remove('hidden');
+        errBox.classList.remove('d-none');
       }
       return false;
     }
 
     if (pill) {
-      pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200';
+      pill.className = 'px-2 pms-py-0-5 rounded-pill pms-text-10px fw-bold pms-bg-emerald-50 pms-text-emerald-700 border pms-border-emerald-200';
       pill.textContent = `${maxAvail} Room(s) Available`;
     }
-    if (errBox) errBox.classList.add('hidden');
+    if (errBox) errBox.classList.add('d-none');
     return true;
   }
 
@@ -5466,19 +5466,19 @@
     if (!grid) return;
     const rooms = Array.isArray(window.reserveAvailableRoomsCache) ? window.reserveAvailableRoomsCache : [];
     if (rooms.length === 0) {
-      grid.innerHTML = '<div class="col-span-full text-center text-xs font-semibold text-rose-600 py-3">0 vacant rooms available for selected dates.</div>';
+      grid.innerHTML = '<div class="pms-col-span-full text-center pms-text-xs fw-semibold pms-text-rose-600 pms-py-3">0 vacant rooms available for selected dates.</div>';
       return;
     }
     grid.innerHTML = rooms.map(r => {
       const checked = window.reservePreSelectedRoomIds.some(x => String(x) === String(r.id));
       return `
         <label onclick="event.preventDefault(); togglePreAssignedRoomChip('${r.id}')"
-               class="flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-lg border text-[11px] cursor-pointer transition-all select-none ${checked ? 'bg-indigo-600 text-white border-indigo-700 shadow-xs font-bold' : 'bg-slate-50 hover:bg-indigo-50 text-slate-800 border-slate-200 font-semibold'}">
-          <div class="flex items-center gap-1.5 min-w-0">
-            <input type="checkbox" ${checked ? 'checked' : ''} class="pointer-events-none accent-white m-0">
-            <span class="font-mono font-extrabold truncate">R${escapeHtml(r.room)}</span>
+               class="d-flex align-items-center justify-content-between pms-gap-1-5 pms-px-2-5 py-2 rounded-2 border pms-text-11px pms-cursor-pointer pms-transition-all user-select-none ${checked ? 'pms-bg-indigo-600 text-white pms-border-indigo-700 shadow-sm fw-bold' : 'pms-bg-slate-50 pms-hover-bg-indigo-50 pms-text-slate-800 pms-border-slate-200 fw-semibold'}">
+          <div class="d-flex align-items-center pms-gap-1-5 pms-min-w-0">
+            <input type="checkbox" ${checked ? 'checked' : ''} class="pe-none pms-accent-white m-0">
+            <span class="font-monospace fw-bold text-truncate">R${escapeHtml(r.room)}</span>
           </div>
-          <span class="text-[9.5px] font-mono ${checked ? 'text-indigo-100' : 'text-slate-500'}">₹${Math.round(Number(r.rate || 0))}</span>
+          <span class="pms-text-9-5px font-monospace ${checked ? 'pms-text-indigo-100' : 'pms-text-slate-500'}">₹${Math.round(Number(r.rate || 0))}</span>
         </label>
       `;
     }).join('');
@@ -5603,7 +5603,7 @@
       if (mealCard) mealCard.style.display = 'block';
       if (mealNameEl) {
         if (pricing.hasDiscount) {
-          mealNameEl.innerHTML = `${escapeHtml(planName)} <span class="text-[8px] font-extrabold bg-emerald-100 text-emerald-800 px-1 py-0.5 rounded border border-emerald-200 uppercase"><i class="fa-solid fa-tag"></i> ${pricing.discountText}</span>`;
+          mealNameEl.innerHTML = `${escapeHtml(planName)} <span class="pms-text-8px fw-bold pms-bg-emerald-100 pms-text-emerald-800 px-1 pms-py-0-5 rounded-1 border pms-border-emerald-200 text-uppercase"><i class="fa-solid fa-tag"></i> ${pricing.discountText}</span>`;
         } else {
           mealNameEl.textContent = planName;
         }
@@ -5611,7 +5611,7 @@
       if (mealRateLabel) {
         const rmStr = roomCount > 1 ? ` (${roomCount} Rooms)` : '';
         if (pricing.hasDiscount) {
-          mealRateLabel.innerHTML = `<span class="line-through opacity-65 mr-1 font-medium">₹ ${pricing.originalPrice.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span><strong class="text-emerald-600 font-extrabold">₹ ${pricing.effectivePrice.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong> x ${nights} ${nights === 1 ? 'Night' : 'Nights'}${rmStr}`;
+          mealRateLabel.innerHTML = `<span class="text-decoration-line-through pms-opacity-65 me-1 fw-medium">₹ ${pricing.originalPrice.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span><strong class="pms-text-emerald-600 fw-bold">₹ ${pricing.effectivePrice.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong> x ${nights} ${nights === 1 ? 'Night' : 'Nights'}${rmStr}`;
         } else if (planPrice > 0) {
           mealRateLabel.textContent = `₹ ${planPrice.toLocaleString('en-IN')} x ${nights} ${nights === 1 ? 'Night' : 'Nights'}${rmStr}`;
         } else {
@@ -5621,7 +5621,7 @@
       if (mealDisplay) {
         if (pricing.hasDiscount) {
           const origTotal = pricing.originalPrice * nights * roomCount;
-          mealDisplay.innerHTML = `<span class="line-through text-[11px] opacity-60 mr-1.5 font-semibold">+ ₹ ${origTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span><span class="text-emerald-600 font-black">+ ₹ ${totalMealPlan.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>`;
+          mealDisplay.innerHTML = `<span class="text-decoration-line-through pms-text-11px pms-opacity-60 pms-mr-1-5 fw-semibold">+ ₹ ${origTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span><span class="pms-text-emerald-600 fw-bolder">+ ₹ ${totalMealPlan.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>`;
         } else {
           mealDisplay.textContent = planPrice > 0 
             ? `+ ₹ ${totalMealPlan.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
@@ -5895,7 +5895,7 @@
         const roomNoText = opt ? (opt.dataset.roomNo || opt.textContent.trim()) : `Room #${data.room}`;
 
         if (msgEl) {
-          msgEl.innerHTML = `<span class="text-xs font-black text-rose-700"><i class="fa-solid fa-ban mr-1"></i> Room #${escapeHtml(data.room)} is already booked</span> from <strong class="text-rose-800 underline">${escapeHtml(data.conflict.checkin_date)}</strong> to <strong class="text-rose-800 underline">${escapeHtml(data.conflict.checkout_date)}</strong> by <strong>${escapeHtml(data.conflict.guest_name)}</strong> (Status: <strong>${escapeHtml(data.conflict.status)}</strong> • Dossier: <strong>${escapeHtml(data.conflict.reserve_id)}</strong>).`;
+          msgEl.innerHTML = `<span class="pms-text-xs fw-bolder pms-text-rose-700"><i class="fa-solid fa-ban me-1"></i> Room #${escapeHtml(data.room)} is already booked</span> from <strong class="pms-text-rose-800 text-decoration-underline">${escapeHtml(data.conflict.checkin_date)}</strong> to <strong class="pms-text-rose-800 text-decoration-underline">${escapeHtml(data.conflict.checkout_date)}</strong> by <strong>${escapeHtml(data.conflict.guest_name)}</strong> (Status: <strong>${escapeHtml(data.conflict.status)}</strong> • Dossier: <strong>${escapeHtml(data.conflict.reserve_id)}</strong>).`;
         }
 
         if (subEl) {
@@ -5907,7 +5907,7 @@
         const datesAlertText = document.getElementById('dates-conflict-text');
         if (datesAlert && datesAlertText) {
           datesAlert.style.display = 'block';
-          datesAlertText.innerHTML = `Room #${escapeHtml(data.room)} is already booked from <strong class="underline">${escapeHtml(data.conflict.checkin_date)}</strong> to <strong class="underline">${escapeHtml(data.conflict.checkout_date)}</strong> by <strong>${escapeHtml(data.conflict.guest_name)}</strong>! Please change stay dates or select an alternative room.`;
+          datesAlertText.innerHTML = `Room #${escapeHtml(data.room)} is already booked from <strong class="text-decoration-underline">${escapeHtml(data.conflict.checkin_date)}</strong> to <strong class="text-decoration-underline">${escapeHtml(data.conflict.checkout_date)}</strong> by <strong>${escapeHtml(data.conflict.guest_name)}</strong>! Please change stay dates or select an alternative room.`;
         }
 
         // Render matching alternative rooms grouped floor-wise
@@ -5946,30 +5946,30 @@
                 : `Floor ${floorKey}`;
 
               return `
-                <div class="conflict-floor-group bg-slate-50 border border-slate-200 rounded-xl p-3">
-                  <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-dashed border-slate-300">
-                    <div class="text-[11px] font-black text-slate-800 uppercase tracking-wide flex items-center gap-1.5">
-                      <i class="fa-solid fa-layer-group text-indigo-500 text-xs"></i>
+                <div class="conflict-floor-group pms-bg-slate-50 border pms-border-slate-200 rounded-3 pms-p-3">
+                  <div class="d-flex align-items-center justify-content-between mb-2 pms-pb-1-5 border-bottom pms-border-dashed pms-border-slate-300">
+                    <div class="pms-text-11px fw-bolder pms-text-slate-800 text-uppercase pms-tracking-wide d-flex align-items-center pms-gap-1-5">
+                      <i class="fa-solid fa-layer-group pms-text-indigo-500 pms-text-xs"></i>
                       <span>${escapeHtml(floorTitle)}</span>
                     </div>
-                    <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                    <span class="pms-text-10px fw-bold pms-text-emerald-700 pms-bg-emerald-50 border pms-border-emerald-200 px-2 pms-py-0-5 rounded-pill">
                       ${rooms.length} ${rooms.length === 1 ? 'Room' : 'Rooms'} Available
                     </span>
                   </div>
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div class="bs-grid pms-grid-cols-1 pms-sm-grid-cols-2 gap-2">
                     ${rooms.map(r => `
-                      <div class="flex items-center justify-between bg-white border border-slate-200 rounded-xl p-2.5 shadow-2xs transition-all">
-                        <div class="min-w-0 flex-1 pr-2">
-                          <div class="font-extrabold text-slate-900 text-xs flex items-center gap-1.5">
-                            <i class="fa-solid fa-door-open text-emerald-600 text-[11px]"></i>
+                      <div class="d-flex align-items-center justify-content-between bg-white border pms-border-slate-200 rounded-3 pms-p-2-5 shadow-sm pms-transition-all">
+                        <div class="pms-min-w-0 pms-flex-1 pe-2">
+                          <div class="fw-bold pms-text-slate-900 pms-text-xs d-flex align-items-center pms-gap-1-5">
+                            <i class="fa-solid fa-door-open pms-text-emerald-600 pms-text-11px"></i>
                             <span>Room #${escapeHtml(r.room)}</span>
-                            <span class="text-[9px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200 px-1.5 py-0.5 rounded">${escapeHtml(r.category)}</span>
+                            <span class="pms-text-9px fw-bold pms-bg-indigo-50 pms-text-indigo-700 border pms-border-indigo-200 pms-px-1-5 pms-py-0-5 rounded-1">${escapeHtml(r.category)}</span>
                           </div>
-                          <div class="text-[10px] text-slate-500 mt-0.5">
+                          <div class="pms-text-10px pms-text-slate-500 pms-mt-0-5">
                             ₹${Number(r.rate).toLocaleString()}/night • Max ${r.max_pax} Pax
                           </div>
                         </div>
-                        <button type="button" class="h-7 px-3 text-[10px] font-extrabold rounded-lg whitespace-nowrap shrink-0 cursor-pointer bg-indigo-600 hover:bg-indigo-700 text-white transition-all shadow-xs" onclick="selectAlternativeRoom('${r.id}', '${r.room}', '${r.category_id}', '${r.floor_id}', this)">
+                        <button type="button" class="pms-h-7 pms-px-3 pms-text-10px fw-bold rounded-2 text-nowrap flex-shrink-0 pms-cursor-pointer pms-bg-indigo-600 pms-hover-bg-indigo-700 text-white pms-transition-all shadow-sm" onclick="selectAlternativeRoom('${r.id}', '${r.room}', '${r.category_id}', '${r.floor_id}', this)">
                           <i class="fa-solid fa-check"></i> Select
                         </button>
                       </div>
@@ -5980,8 +5980,8 @@
             }).join('');
           } else {
             altContainer.innerHTML = `
-              <div class="p-3.5 text-xs font-bold text-slate-400 text-center bg-slate-50 rounded-xl border border-dashed border-slate-200">
-                <i class="fa-solid fa-circle-exclamation mr-1"></i> No other alternative rooms are completely free for this date range.
+              <div class="pms-p-3-5 pms-text-xs fw-bold pms-text-slate-400 text-center pms-bg-slate-50 rounded-3 border pms-border-dashed pms-border-slate-200">
+                <i class="fa-solid fa-circle-exclamation me-1"></i> No other alternative rooms are completely free for this date range.
               </div>
             `;
           }
@@ -5998,17 +5998,17 @@
         const subEl = conflictBox.querySelector('.conflict-sub-text');
         const altContainer = conflictBox.querySelector('.conflict-alt-rooms-list');
         if (msgEl) {
-          msgEl.innerHTML = `<span class="text-xs font-black text-amber-700"><i class="fa-solid fa-shield-halved mr-1"></i> Inventory Protection Active</span> &bull; All remaining vacant rooms are held for <strong>${data.unassigned_arrivals_count}</strong> confirmed arrival(s) today.`;
+          msgEl.innerHTML = `<span class="pms-text-xs fw-bolder pms-text-amber-700"><i class="fa-solid fa-shield-halved me-1"></i> Inventory Protection Active</span> &bull; All remaining vacant rooms are held for <strong>${data.unassigned_arrivals_count}</strong> confirmed arrival(s) today.`;
         }
         if (subEl) {
-          subEl.innerHTML = `No additional walk-in rooms can be booked. Please assign rooms to the pending arrivals in <a href="/front-office/arrivals" class="underline font-bold text-indigo-600">Guest Arrivals</a> or cancel them to free up rooms.`;
+          subEl.innerHTML = `No additional walk-in rooms can be booked. Please assign rooms to the pending arrivals in <a href="/front-office/arrivals" class="text-decoration-underline fw-bold pms-text-indigo-600">Guest Arrivals</a> or cancel them to free up rooms.`;
         }
         if (altContainer) altContainer.innerHTML = '';
         const datesAlert = document.getElementById('dates-conflict-alert');
         const datesAlertText = document.getElementById('dates-conflict-text');
         if (datesAlert && datesAlertText) {
           datesAlert.style.display = 'block';
-          datesAlertText.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-amber-600 mr-1"></i> All remaining rooms are reserved for <strong>${data.unassigned_arrivals_count} confirmed arrival(s)</strong>.`;
+          datesAlertText.innerHTML = `<i class="fa-solid fa-triangle-exclamation pms-text-amber-600 me-1"></i> All remaining rooms are reserved for <strong>${data.unassigned_arrivals_count} confirmed arrival(s)</strong>.`;
         }
         if (typeof PmsAlert !== 'undefined' && PmsAlert.toast) {
           PmsAlert.toast(`All remaining vacant rooms are held for ${data.unassigned_arrivals_count} confirmed arrival(s)!`, 'warning');
@@ -6368,12 +6368,12 @@
             Swal.fire({
               icon: 'success',
               title: isCheckInSuccess ? 'Guest Checked In Successfully!' : 'Reservation Confirmed!',
-              html: `<b>Reserve ID:</b> <code class="text-base text-indigo-600 font-bold">${escapeHtml(resId)}</code><br><br>${escapeHtml(data.message)}`,
+              html: `<b>Reserve ID:</b> <code class="pms-text-base pms-text-indigo-600 fw-bold">${escapeHtml(resId)}</code><br><br>${escapeHtml(data.message)}`,
               confirmButtonColor: '#10b981',
               confirmButtonText: '<i class="fa-solid fa-check"></i> Great',
               showDenyButton: !!primaryBookingId,
               denyButtonColor: '#4f46e5',
-              denyButtonText: '<i class="fa-solid fa-share-nodes mr-1"></i> Share (Mail / WhatsApp)',
+              denyButtonText: '<i class="fa-solid fa-share-nodes me-1"></i> Share (Mail / WhatsApp)',
               heightAuto: false,
               scrollbarPadding: false,
               allowOutsideClick: false,
@@ -6418,8 +6418,8 @@
                 const mid = card.querySelector('.rack-card-mid');
                 if (mid) {
                   mid.innerHTML = `
-                    <div class="guest-name text-xs font-black text-white truncate">${escapeHtml(g.guest_name)}</div>
-                    <div class="guest-state text-[10px] text-white/85 truncate">${escapeHtml(g.status || 'Confirmed')}</div>
+                    <div class="guest-name pms-text-xs fw-bolder text-white text-truncate">${escapeHtml(g.guest_name)}</div>
+                    <div class="guest-state pms-text-10px pms-text-white-85 text-truncate">${escapeHtml(g.status || 'Confirmed')}</div>
                   `;
                 }
                 const badge = card.querySelector('.rack-badge');
@@ -6542,32 +6542,32 @@
 
     if (basePrice <= 0) {
       return $(`
-        <div class="flex justify-between items-center py-0.5 w-full text-xs">
-          <span class="font-bold text-slate-800">${escapeHtml(planName)}</span>
-          <span class="text-[10px] font-bold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">Complimentary</span>
+        <div class="d-flex justify-content-between align-items-center pms-py-0-5 w-100 pms-text-xs">
+          <span class="fw-bold pms-text-slate-800">${escapeHtml(planName)}</span>
+          <span class="pms-text-10px fw-bold pms-text-slate-500 pms-bg-slate-100 pms-px-1-5 pms-py-0-5 rounded-1">Complimentary</span>
         </div>
       `);
     }
 
     if (pricing.hasDiscount) {
       return $(`
-        <div class="flex justify-between items-center py-0.5 w-full text-xs">
-          <div class="flex items-center gap-1.5">
-            <span class="font-bold text-slate-800">${escapeHtml(planName)}</span>
-            <span class="text-[9px] font-extrabold bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded border border-emerald-200">${pricing.discountText}</span>
+        <div class="d-flex justify-content-between align-items-center pms-py-0-5 w-100 pms-text-xs">
+          <div class="d-flex align-items-center pms-gap-1-5">
+            <span class="fw-bold pms-text-slate-800">${escapeHtml(planName)}</span>
+            <span class="pms-text-9px fw-bold pms-bg-emerald-50 pms-text-emerald-700 pms-px-1-5 pms-py-0-5 rounded-1 border pms-border-emerald-200">${pricing.discountText}</span>
           </div>
-          <div class="flex items-center gap-1.5 font-mono">
-            <span class="text-[11px] text-slate-400 line-through">₹ ${pricing.originalPrice.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
-            <strong class="text-xs text-emerald-600 font-extrabold">₹ ${pricing.effectivePrice.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong>
+          <div class="d-flex align-items-center pms-gap-1-5 font-monospace">
+            <span class="pms-text-11px pms-text-slate-400 text-decoration-line-through">₹ ${pricing.originalPrice.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
+            <strong class="pms-text-xs pms-text-emerald-600 fw-bold">₹ ${pricing.effectivePrice.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong>
           </div>
         </div>
       `);
     }
 
     return $(`
-      <div class="flex justify-between items-center py-0.5 w-full text-xs">
-        <span class="font-bold text-slate-800">${escapeHtml(planName)}</span>
-        <strong class="text-xs text-slate-600 font-extrabold font-mono">₹ ${pricing.originalPrice.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong>
+      <div class="d-flex justify-content-between align-items-center pms-py-0-5 w-100 pms-text-xs">
+        <span class="fw-bold pms-text-slate-800">${escapeHtml(planName)}</span>
+        <strong class="pms-text-xs pms-text-slate-600 fw-bold font-monospace">₹ ${pricing.originalPrice.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong>
       </div>
     `);
   }
@@ -6582,21 +6582,21 @@
     const pricing = getEffectivePlanPricing(opt.id, basePrice);
 
     if (basePrice <= 0) {
-      return $('<span>' + escapeHtml(planName) + ' <span class="text-slate-500 text-[11px] font-semibold">(Complimentary)</span></span>');
+      return $('<span>' + escapeHtml(planName) + ' <span class="pms-text-slate-500 pms-text-11px fw-semibold">(Complimentary)</span></span>');
     }
 
     if (pricing.hasDiscount) {
       return $(`
-        <span class="inline-flex items-center gap-1.5 font-bold text-xs">
+        <span class="d-inline-flex align-items-center pms-gap-1-5 fw-bold pms-text-xs">
           <span>${escapeHtml(planName)}</span>
-          <span class="font-mono text-[11px] text-slate-400 line-through ml-0.5">₹ ${pricing.originalPrice.toFixed(2)}</span>
-          <strong class="font-mono text-xs text-emerald-600 font-extrabold">₹ ${pricing.effectivePrice.toFixed(2)}</strong>
-          <span class="text-[9px] font-extrabold bg-emerald-50 text-emerald-700 px-1 py-0.5 rounded border border-emerald-200">${pricing.discountText}</span>
+          <span class="font-monospace pms-text-11px pms-text-slate-400 text-decoration-line-through pms-ml-0-5">₹ ${pricing.originalPrice.toFixed(2)}</span>
+          <strong class="font-monospace pms-text-xs pms-text-emerald-600 fw-bold">₹ ${pricing.effectivePrice.toFixed(2)}</strong>
+          <span class="pms-text-9px fw-bold pms-bg-emerald-50 pms-text-emerald-700 px-1 pms-py-0-5 rounded-1 border pms-border-emerald-200">${pricing.discountText}</span>
         </span>
       `);
     }
 
-    return $('<span>' + escapeHtml(planName) + ' <span class="font-mono font-extrabold text-slate-700 text-xs">(₹ ' + pricing.originalPrice.toFixed(2) + ')</span></span>');
+    return $('<span>' + escapeHtml(planName) + ' <span class="font-monospace fw-bold pms-text-slate-700 pms-text-xs">(₹ ' + pricing.originalPrice.toFixed(2) + ')</span></span>');
   }
 
   function initPlanSelect2() {
@@ -6736,17 +6736,17 @@
     if (!box) return;
     if (!window.arrivalExtraServices || window.arrivalExtraServices.length === 0) {
       box.innerHTML = '';
-      box.classList.add('hidden');
+      box.classList.add('d-none');
       return;
     }
-    box.classList.remove('hidden');
+    box.classList.remove('d-none');
     box.innerHTML = window.arrivalExtraServices.map((s, idx) => `
-      <div class="flex items-center justify-between gap-1.5 bg-white border border-emerald-200 rounded-lg px-2 py-1.5 text-[11px]">
-        <div class="min-w-0 flex-1 font-bold text-slate-800 truncate" title="${escapeHtml(s.service_name)}">${escapeHtml(s.service_name)}</div>
-        <input type="number" min="1" value="${s.quantity}" onchange="updateArrivalExtraServiceQty(${idx}, this.value)" class="w-11 h-6 px-1 text-center font-mono font-bold border border-slate-200 rounded text-[11px]" title="Qty">
-        <input type="number" min="0" step="any" value="${s.price}" onchange="updateArrivalExtraServicePrice(${idx}, this.value)" class="w-16 h-6 px-1 text-right font-mono font-bold border border-slate-200 rounded text-[11px]" title="Price">
-        <span class="font-mono font-extrabold text-emerald-700 w-16 text-right shrink-0">₹${Number(s.total_amount || 0).toLocaleString('en-IN')}</span>
-        <button type="button" onclick="removeArrivalExtraService(${idx})" class="text-rose-500 hover:text-rose-700 font-black px-1 cursor-pointer bg-transparent border-none">&times;</button>
+      <div class="d-flex align-items-center justify-content-between pms-gap-1-5 bg-white border pms-border-emerald-200 rounded-2 px-2 pms-py-1-5 pms-text-11px">
+        <div class="pms-min-w-0 pms-flex-1 fw-bold pms-text-slate-800 text-truncate" title="${escapeHtml(s.service_name)}">${escapeHtml(s.service_name)}</div>
+        <input type="number" min="1" value="${s.quantity}" onchange="updateArrivalExtraServiceQty(${idx}, this.value)" class="pms-w-11 pms-h-6 px-1 text-center font-monospace fw-bold border pms-border-slate-200 rounded-1 pms-text-11px" title="Qty">
+        <input type="number" min="0" step="any" value="${s.price}" onchange="updateArrivalExtraServicePrice(${idx}, this.value)" class="pms-w-16 pms-h-6 px-1 text-end font-monospace fw-bold border pms-border-slate-200 rounded-1 pms-text-11px" title="Price">
+        <span class="font-monospace fw-bold pms-text-emerald-700 pms-w-16 text-end flex-shrink-0">₹${Number(s.total_amount || 0).toLocaleString('en-IN')}</span>
+        <button type="button" onclick="removeArrivalExtraService(${idx})" class="pms-text-rose-500 pms-hover-text-rose-700 fw-bolder px-1 pms-cursor-pointer bg-transparent pms-border-none">&times;</button>
       </div>
     `).join('');
   }
@@ -6780,12 +6780,12 @@
 
     // Reset card UI
     const overlay = document.getElementById('qr-expired-overlay');
-    if (overlay) overlay.classList.add('hidden');
+    if (overlay) overlay.classList.add('d-none');
     const timerText = document.getElementById('qr-countdown-text');
     if (timerText) timerText.textContent = '05:00';
     const statusPill = document.getElementById('qr-live-status-pill');
     if (statusPill) {
-      statusPill.className = 'text-[10px] font-extrabold text-emerald-700 bg-emerald-100/80 px-2 py-0.5 rounded-full inline-flex items-center gap-1';
+      statusPill.className = 'pms-text-10px fw-bold pms-text-emerald-700 pms-bg-emerald-100-80 px-2 pms-py-0-5 rounded-pill d-inline-flex align-items-center gap-1';
       statusPill.innerHTML = '<i class="fa-solid fa-circle-check"></i> Live Ready';
     }
 
@@ -6842,10 +6842,10 @@
       window.guestUploadCountdownInterval = setInterval(() => {
         if (secondsLeft <= 0) {
           stopGuestUploadSession(false);
-          if (overlay) overlay.classList.remove('hidden');
+          if (overlay) overlay.classList.remove('d-none');
           if (timerText) timerText.textContent = '00:00 (Expired)';
           if (statusPill) {
-            statusPill.className = 'text-[10px] font-extrabold text-amber-700 bg-amber-100/80 px-2 py-0.5 rounded-full inline-flex items-center gap-1';
+            statusPill.className = 'pms-text-10px fw-bold pms-text-amber-700 pms-bg-amber-100-80 px-2 pms-py-0-5 rounded-pill d-inline-flex align-items-center gap-1';
             statusPill.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Link Expired';
           }
           return;
@@ -6870,7 +6870,7 @@
 
           if (pollData.status === 'expired') {
             stopGuestUploadSession(false);
-            if (overlay) overlay.classList.remove('hidden');
+            if (overlay) overlay.classList.remove('d-none');
             if (timerText) timerText.textContent = '00:00 (Expired)';
             return;
           }
@@ -6947,7 +6947,7 @@
     // 2. Update status badge
     const statusPill = document.getElementById('qr-live-status-pill');
     if (statusPill) {
-      statusPill.className = 'text-[10px] font-extrabold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full inline-flex items-center gap-1';
+      statusPill.className = 'pms-text-10px fw-bold pms-text-emerald-800 pms-bg-emerald-100 px-2 pms-py-0-5 rounded-pill d-inline-flex align-items-center gap-1';
       statusPill.innerHTML = `<i class="fa-solid fa-circle-check"></i> KYC Received (${data.documents_count})`;
     }
 
@@ -6957,7 +6957,7 @@
     const countLabel = document.getElementById('uploaded-docs-count');
 
     if (section && grid) {
-      section.classList.remove('hidden');
+      section.classList.remove('d-none');
       if (countLabel) countLabel.textContent = data.documents_count;
 
       grid.innerHTML = data.documents.map(doc => {
@@ -6969,11 +6969,11 @@
               : (("{{ rtrim(config('app.image_path') ?: asset(''), '/') }}/") + rawUrl.replace(/^\/+/, '')));
 
         return `
-        <div class="relative group rounded-lg overflow-hidden border border-emerald-300 bg-white p-1 text-center shadow-2xs">
+        <div class="position-relative group rounded-2 overflow-hidden border pms-border-emerald-300 bg-white p-1 text-center shadow-sm">
           <a href="${imgUrl}" target="_blank" title="View Full Document">
-            <img src="${imgUrl}" class="w-full h-14 object-cover rounded hover:opacity-90 transition-opacity">
+            <img src="${imgUrl}" class="w-100 pms-h-14 pms-object-cover rounded-1 pms-hover-opacity-90 pms-transition-opacity">
           </a>
-          <div class="text-[9px] font-bold text-slate-700 truncate mt-1" title="${doc.name || doc.type}">
+          <div class="pms-text-9px fw-bold pms-text-slate-700 text-truncate mt-1" title="${doc.name || doc.type}">
             ${doc.type || 'Document'}
           </div>
         </div>

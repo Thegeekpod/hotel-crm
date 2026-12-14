@@ -3,72 +3,72 @@
 <!-- Real-Time Conflict Detection, Alternative Room Referral & Tariff Updates  -->
 <!-- ========================================================================= -->
 
-<div class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden" id="extend-stay-modal">
-  <div class="bg-white rounded-2xl shadow-2xl border border-slate-100 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+<div class="position-fixed pms-inset-0 pms-z-50 pms-bg-slate-900-60 pms-backdrop-blur-xs d-flex align-items-center justify-content-center p-3 d-none" id="extend-stay-modal">
+  <div class="bg-white rounded-4 shadow-lg border pms-border-slate-100 w-100 pms-max-w-2xl pms-max-h-90vh d-flex flex-column overflow-hidden pms-animate-in pms-fade-in pms-zoom-in pms-duration-150">
     
     <!-- Modal Header -->
-    <div class="bg-linear-to-r from-indigo-600 to-indigo-700 text-white px-6 py-4 flex justify-between items-center shrink-0">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-lg text-white shadow-xs">
-          <i class="fa-solid fa-calendar-plus text-amber-300"></i>
+    <div class="pms-bg-linear-to-r pms-from-indigo-600 pms-to-indigo-700 text-white px-4 py-3 d-flex justify-content-between align-items-center flex-shrink-0">
+      <div class="d-flex align-items-center pms-gap-3">
+        <div class="pms-w-10 pms-h-10 rounded-3 pms-bg-white-20 d-flex align-items-center justify-content-center pms-text-lg text-white shadow-sm">
+          <i class="fa-solid fa-calendar-plus pms-text-amber-300"></i>
         </div>
         <div>
-          <h4 class="text-base font-black text-white tracking-tight">Extend Guest Stay</h4>
-          <p class="text-xs text-indigo-100 font-medium mt-0.5">Booking Dossier &amp; Real-Time Room Availability Check</p>
+          <h4 class="pms-text-base fw-bolder text-white pms-tracking-tight">Extend Guest Stay</h4>
+          <p class="pms-text-xs pms-text-indigo-100 fw-medium pms-mt-0-5">Booking Dossier &amp; Real-Time Room Availability Check</p>
         </div>
       </div>
-      <button type="button" onclick="closeExtendStayModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-xl transition-all cursor-pointer leading-none">&times;</button>
+      <button type="button" onclick="closeExtendStayModal()" class="pms-w-8 pms-h-8 rounded-2 pms-bg-white-10 pms-hover-bg-white-20 text-white d-flex align-items-center justify-content-center pms-text-xl pms-transition-all pms-cursor-pointer lh-1">&times;</button>
     </div>
 
     <!-- Modal Body (Scrollable) -->
-    <div class="p-6 overflow-y-auto flex-1 flex flex-col gap-4 bg-slate-50">
+    <div class="p-4 overflow-y-auto pms-flex-1 d-flex flex-column gap-3 pms-bg-slate-50">
       
       <!-- Card 1: Current Booking & Stay Summary -->
-      <div class="bg-white border border-slate-200/80 rounded-xl p-4.5 shadow-xs">
-        <div class="flex justify-between items-start mb-3 border-b border-slate-100 pb-2.5">
+      <div class="bg-white border pms-border-slate-200-80 rounded-3 pms-p-4-5 shadow-sm">
+        <div class="d-flex justify-content-between align-items-start pms-mb-3 border-bottom pms-border-slate-100 pms-pb-2-5">
           <div>
-            <div class="text-sm font-extrabold text-slate-800 flex items-center gap-2">
+            <div class="pms-text-sm fw-bold pms-text-slate-800 d-flex align-items-center gap-2">
               <span id="esm-guest-name">Loading...</span>
-              <span id="esm-status-badge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">Active</span>
+              <span id="esm-status-badge" class="pms-text-10px fw-bold px-2 pms-py-0-5 rounded-pill pms-bg-indigo-50 pms-text-indigo-700 border pms-border-indigo-200">Active</span>
             </div>
-            <div class="text-xs text-slate-500 mt-1 flex items-center gap-2">
-              <span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-phone text-emerald-600 text-[10px]"></i> <span id="esm-guest-phone">-</span></span>
-              <span class="text-slate-300">•</span>
-              <span class="inline-flex items-center gap-1.5 font-mono font-bold text-indigo-600"><i class="fa-solid fa-receipt text-[10px]"></i> <span id="esm-reserve-id">-</span></span>
+            <div class="pms-text-xs pms-text-slate-500 mt-1 d-flex align-items-center gap-2">
+              <span class="d-inline-flex align-items-center pms-gap-1-5"><i class="fa-solid fa-phone pms-text-emerald-600 pms-text-10px"></i> <span id="esm-guest-phone">-</span></span>
+              <span class="pms-text-slate-300">•</span>
+              <span class="d-inline-flex align-items-center pms-gap-1-5 font-monospace fw-bold pms-text-indigo-600"><i class="fa-solid fa-receipt pms-text-10px"></i> <span id="esm-reserve-id">-</span></span>
             </div>
           </div>
-          <div class="text-right">
-            <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Current Stay Duration</div>
-            <div class="text-xs font-black text-slate-800 mt-0.5">
-              <span id="esm-current-nights" class="text-indigo-600">1</span> Night(s)
+          <div class="text-end">
+            <div class="pms-text-10px fw-bold pms-text-slate-400 text-uppercase pms-tracking-wider">Current Stay Duration</div>
+            <div class="pms-text-xs fw-bolder pms-text-slate-800 pms-mt-0-5">
+              <span id="esm-current-nights" class="pms-text-indigo-600">1</span> Night(s)
             </div>
           </div>
         </div>
 
         <!-- Room(s) & Stay Dates Grid -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-          <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3">
-            <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1 flex items-center gap-1.5">
-              <i class="fa-solid fa-door-open text-indigo-500"></i> Allocated Room(s)
+        <div class="bs-grid pms-grid-cols-1 pms-sm-grid-cols-2 pms-gap-3 pms-text-xs">
+          <div class="pms-bg-slate-50 border pms-border-slate-200-80 rounded-3 pms-p-3">
+            <div class="pms-text-10px fw-bold pms-text-slate-500 text-uppercase pms-tracking-wider mb-1 d-flex align-items-center pms-gap-1-5">
+              <i class="fa-solid fa-door-open pms-text-indigo-500"></i> Allocated Room(s)
             </div>
-            <div id="esm-rooms-list" class="font-extrabold text-slate-800 text-sm">
+            <div id="esm-rooms-list" class="fw-bold pms-text-slate-800 pms-text-sm">
               -
             </div>
-            <div id="esm-rooms-tariff" class="text-xs text-indigo-600 font-bold mt-0.5">
+            <div id="esm-rooms-tariff" class="pms-text-xs pms-text-indigo-600 fw-bold pms-mt-0-5">
               ₹ 0.00 / night
             </div>
           </div>
 
-          <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3">
-            <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1 flex items-center gap-1.5">
-              <i class="fa-regular fa-calendar-days text-indigo-500"></i> Current Stay Dates
+          <div class="pms-bg-slate-50 border pms-border-slate-200-80 rounded-3 pms-p-3">
+            <div class="pms-text-10px fw-bold pms-text-slate-500 text-uppercase pms-tracking-wider mb-1 d-flex align-items-center pms-gap-1-5">
+              <i class="fa-regular fa-calendar-days pms-text-indigo-500"></i> Current Stay Dates
             </div>
-            <div class="font-extrabold text-slate-800 text-xs flex items-center gap-1.5">
+            <div class="fw-bold pms-text-slate-800 pms-text-xs d-flex align-items-center pms-gap-1-5">
               <span id="esm-current-checkin">-</span>
-              <span class="text-slate-400">&rarr;</span>
-              <span id="esm-current-checkout" class="text-rose-600 underline">-</span>
+              <span class="pms-text-slate-400">&rarr;</span>
+              <span id="esm-current-checkout" class="pms-text-rose-600 text-decoration-underline">-</span>
             </div>
-            <div class="text-[10px] font-semibold text-slate-400 mt-0.5">
+            <div class="pms-text-10px fw-semibold pms-text-slate-400 pms-mt-0-5">
               Standard Checkout: 11:00 AM
             </div>
           </div>
@@ -76,74 +76,74 @@
       </div>
 
       <!-- Card 2: Date Selector & Quick Pills -->
-      <div class="bg-white border border-slate-200/80 rounded-xl p-4.5 shadow-xs">
-        <label class="block text-xs font-bold text-slate-700 mb-2">
-          <i class="fa-solid fa-calendar-check text-indigo-600 mr-1"></i> Select New Check-Out Date:
+      <div class="bg-white border pms-border-slate-200-80 rounded-3 pms-p-4-5 shadow-sm">
+        <label class="d-block pms-text-xs fw-bold pms-text-slate-700 mb-2">
+          <i class="fa-solid fa-calendar-check pms-text-indigo-600 me-1"></i> Select New Check-Out Date:
         </label>
         
-        <div class="flex gap-3 items-center flex-wrap">
+        <div class="d-flex pms-gap-3 align-items-center flex-wrap">
           <input type="date" 
                  id="esm-new-checkout-input" 
-                 class="h-10 text-xs font-bold px-3.5 border border-indigo-400 rounded-xl text-slate-800 bg-white flex-1 min-w-[200px] focus:outline-none focus:ring-2 focus:ring-indigo-500/20" 
+                 class="pms-h-10 pms-text-xs fw-bold pms-px-3-5 border pms-border-indigo-400 rounded-3 pms-text-slate-800 bg-white pms-flex-1 pms-min-w-200px pms-focus-outline-none pms-focus-ring-2 pms-focus-ring-indigo-500-20" 
                  onchange="onExtendStayDateChanged(this.value)">
 
           <!-- Quick Extension Pills -->
-          <div class="flex gap-1.5 items-center flex-wrap">
-            <button type="button" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 hover:border-slate-300 text-xs font-bold text-slate-700 cursor-pointer transition-all" onclick="quickSetExtendNights(1)">
+          <div class="d-flex pms-gap-1-5 align-items-center flex-wrap">
+            <button type="button" class="pms-px-3 py-2 rounded-3 border pms-border-slate-200 pms-bg-slate-50 pms-hover-bg-slate-100 pms-hover-border-slate-300 pms-text-xs fw-bold pms-text-slate-700 pms-cursor-pointer pms-transition-all" onclick="quickSetExtendNights(1)">
               +1 Night
             </button>
-            <button type="button" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 hover:border-slate-300 text-xs font-bold text-slate-700 cursor-pointer transition-all" onclick="quickSetExtendNights(2)">
+            <button type="button" class="pms-px-3 py-2 rounded-3 border pms-border-slate-200 pms-bg-slate-50 pms-hover-bg-slate-100 pms-hover-border-slate-300 pms-text-xs fw-bold pms-text-slate-700 pms-cursor-pointer pms-transition-all" onclick="quickSetExtendNights(2)">
               +2 Nights
             </button>
-            <button type="button" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 hover:border-slate-300 text-xs font-bold text-slate-700 cursor-pointer transition-all" onclick="quickSetExtendNights(3)">
+            <button type="button" class="pms-px-3 py-2 rounded-3 border pms-border-slate-200 pms-bg-slate-50 pms-hover-bg-slate-100 pms-hover-border-slate-300 pms-text-xs fw-bold pms-text-slate-700 pms-cursor-pointer pms-transition-all" onclick="quickSetExtendNights(3)">
               +3 Nights
             </button>
-            <button type="button" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 hover:border-slate-300 text-xs font-bold text-slate-700 cursor-pointer transition-all" onclick="quickSetExtendNights(5)">
+            <button type="button" class="pms-px-3 py-2 rounded-3 border pms-border-slate-200 pms-bg-slate-50 pms-hover-bg-slate-100 pms-hover-border-slate-300 pms-text-xs fw-bold pms-text-slate-700 pms-cursor-pointer pms-transition-all" onclick="quickSetExtendNights(5)">
               +5 Nights
             </button>
           </div>
         </div>
 
-        <div class="text-[11px] text-slate-400 mt-1.5">
+        <div class="pms-text-11px pms-text-slate-400 pms-mt-1-5">
           Choose the extended date to check live room availability and financial adjustments.
         </div>
       </div>
 
       <!-- Card 3: Live Availability & Conflict Box -->
-      <div id="esm-availability-container" class="hidden">
+      <div id="esm-availability-container" class="d-none">
         
         <!-- State 1: Available (Green) -->
-        <div id="esm-available-box" class="hidden bg-emerald-50/80 border border-emerald-300 rounded-xl p-4 shadow-xs">
-          <div class="flex items-start gap-3">
-            <div class="w-9 h-9 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-base shrink-0">
+        <div id="esm-available-box" class="d-none pms-bg-emerald-50-80 border pms-border-emerald-300 rounded-3 p-3 shadow-sm">
+          <div class="d-flex align-items-start pms-gap-3">
+            <div class="pms-w-9 pms-h-9 rounded-pill pms-bg-emerald-100 pms-text-emerald-700 d-flex align-items-center justify-content-center pms-text-base flex-shrink-0">
               <i class="fa-solid fa-circle-check"></i>
             </div>
-            <div class="flex-1">
-              <div class="text-xs font-black text-emerald-900 flex items-center gap-2">
+            <div class="pms-flex-1">
+              <div class="pms-text-xs fw-bolder pms-text-emerald-900 d-flex align-items-center gap-2">
                 <span>Room Available For Stay Extension!</span>
-                <span id="esm-avail-nights-badge" class="bg-emerald-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full">+1 Night</span>
+                <span id="esm-avail-nights-badge" class="pms-bg-emerald-600 text-white pms-text-10px fw-bold px-2 pms-py-0-5 rounded-pill">+1 Night</span>
               </div>
-              <div id="esm-available-msg" class="text-xs text-emerald-700 mt-1 leading-relaxed">
+              <div id="esm-available-msg" class="pms-text-xs pms-text-emerald-700 mt-1 lh-lg">
                 Room is completely available for the extended stay dates.
               </div>
 
               <!-- Financial Breakdown Preview -->
-              <div class="mt-3 bg-white border border-emerald-200 rounded-xl p-3">
-                <div class="text-[10px] font-black text-emerald-700 uppercase tracking-wider mb-1.5">
+              <div class="pms-mt-3 bg-white border pms-border-emerald-200 rounded-3 pms-p-3">
+                <div class="pms-text-10px fw-bolder pms-text-emerald-700 text-uppercase pms-tracking-wider pms-mb-1-5">
                   Billing Adjustment Preview:
                 </div>
-                <div class="grid grid-cols-3 gap-3 text-xs">
+                <div class="bs-grid pms-grid-cols-3 pms-gap-3 pms-text-xs">
                   <div>
-                    <span class="text-slate-400 text-[10px] block">Additional Tariff:</span>
-                    <div id="esm-prev-add-tariff" class="font-mono font-black text-emerald-600 text-xs sm:text-sm">+ ₹ 0.00</div>
+                    <span class="pms-text-slate-400 pms-text-10px d-block">Additional Tariff:</span>
+                    <div id="esm-prev-add-tariff" class="font-monospace fw-bolder pms-text-emerald-600 pms-text-xs pms-sm-text-sm">+ ₹ 0.00</div>
                   </div>
                   <div>
-                    <span class="text-slate-400 text-[10px] block">New Total Gross:</span>
-                    <div id="esm-prev-new-gross" class="font-mono font-black text-slate-800 text-xs sm:text-sm">₹ 0.00</div>
+                    <span class="pms-text-slate-400 pms-text-10px d-block">New Total Gross:</span>
+                    <div id="esm-prev-new-gross" class="font-monospace fw-bolder pms-text-slate-800 pms-text-xs pms-sm-text-sm">₹ 0.00</div>
                   </div>
                   <div>
-                    <span class="text-slate-400 text-[10px] block">Estimated Balance Due:</span>
-                    <div id="esm-prev-new-balance" class="font-mono font-black text-rose-600 text-xs sm:text-sm">₹ 0.00</div>
+                    <span class="pms-text-slate-400 pms-text-10px d-block">Estimated Balance Due:</span>
+                    <div id="esm-prev-new-balance" class="font-monospace fw-bolder pms-text-rose-600 pms-text-xs pms-sm-text-sm">₹ 0.00</div>
                   </div>
                 </div>
               </div>
@@ -153,37 +153,37 @@
         </div>
 
         <!-- State 2: Conflict Detected (Red/Orange) -->
-        <div id="esm-conflict-box" class="hidden bg-rose-50/70 border border-rose-300 rounded-xl overflow-hidden shadow-xs">
-          <div class="bg-linear-to-r from-rose-500 to-rose-600 text-white px-4 py-2.5 flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <i class="fa-solid fa-triangle-exclamation text-sm"></i>
-              <span class="text-xs font-black uppercase tracking-wider">Current Room Conflict / Already Booked!</span>
+        <div id="esm-conflict-box" class="d-none pms-bg-rose-50-70 border pms-border-rose-300 rounded-3 overflow-hidden shadow-sm">
+          <div class="pms-bg-linear-to-r pms-from-rose-500 pms-to-rose-600 text-white px-3 pms-py-2-5 d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center gap-2">
+              <i class="fa-solid fa-triangle-exclamation pms-text-sm"></i>
+              <span class="pms-text-xs fw-bolder text-uppercase pms-tracking-wider">Current Room Conflict / Already Booked!</span>
             </div>
-            <span class="bg-white/20 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full uppercase">Not Available</span>
+            <span class="pms-bg-white-20 text-white pms-text-10px fw-bold px-2 pms-py-0-5 rounded-pill text-uppercase">Not Available</span>
           </div>
 
-          <div class="p-3.5 text-rose-800 text-xs leading-relaxed">
-            <div id="esm-conflict-msg" class="font-bold mb-1">
+          <div class="pms-p-3-5 pms-text-rose-800 pms-text-xs lh-lg">
+            <div id="esm-conflict-msg" class="fw-bold mb-1">
               Room is already booked for these dates.
             </div>
-            <div class="text-[11px] text-rose-700">
+            <div class="pms-text-11px pms-text-rose-700">
               The current room cannot be extended further. Please select one of the available alternative rooms below for the extended stay:
             </div>
           </div>
 
           <!-- Alternative Rooms List -->
-          <div class="bg-white border-t border-rose-200 p-3.5">
-            <div class="text-[11px] font-black text-slate-800 uppercase tracking-wider flex items-center justify-between mb-2">
-              <div class="flex items-center gap-1.5">
-                <i class="fa-solid fa-wand-magic-sparkles text-indigo-600"></i>
+          <div class="bg-white border-top pms-border-rose-200 pms-p-3-5">
+            <div class="pms-text-11px fw-bolder pms-text-slate-800 text-uppercase pms-tracking-wider d-flex align-items-center justify-content-between mb-2">
+              <div class="d-flex align-items-center pms-gap-1-5">
+                <i class="fa-solid fa-wand-magic-sparkles pms-text-indigo-600"></i>
                 <span>Available Alternative Rooms for this Extended Period:</span>
               </div>
-              <span id="esm-alt-count-badge" class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+              <span id="esm-alt-count-badge" class="pms-text-10px fw-bold pms-text-emerald-700 pms-bg-emerald-50 border pms-border-emerald-200 px-2 pms-py-0-5 rounded-pill">
                 0 Available
               </span>
             </div>
 
-            <div id="esm-alt-rooms-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-48 overflow-y-auto pr-1">
+            <div id="esm-alt-rooms-list" class="bs-grid pms-grid-cols-1 pms-sm-grid-cols-2 gap-2 pms-max-h-48 overflow-y-auto pe-1">
               <!-- Injected dynamically -->
             </div>
           </div>
@@ -191,19 +191,19 @@
         </div>
 
         <!-- Selected Alternative Room Display -->
-        <div id="esm-selected-alt-display" class="hidden mt-2.5 bg-emerald-50 border border-emerald-300 rounded-xl p-3 flex justify-between items-center">
-          <div class="flex items-center gap-2.5">
-            <i class="fa-solid fa-circle-check text-emerald-600 text-base"></i>
+        <div id="esm-selected-alt-display" class="d-none pms-mt-2-5 pms-bg-emerald-50 border pms-border-emerald-300 rounded-3 pms-p-3 d-flex justify-content-between align-items-center">
+          <div class="d-flex align-items-center pms-gap-2-5">
+            <i class="fa-solid fa-circle-check pms-text-emerald-600 pms-text-base"></i>
             <div>
-              <div class="text-xs font-extrabold text-emerald-800">
+              <div class="pms-text-xs fw-bold pms-text-emerald-800">
                 Alternative Room Selected: <span id="esm-selected-alt-text">Room #-</span>
               </div>
-              <div class="text-[10px] font-medium text-emerald-700" id="esm-selected-alt-sub">
+              <div class="pms-text-10px fw-medium pms-text-emerald-700" id="esm-selected-alt-sub">
                 Guest will shift to this room for the extended period.
               </div>
             </div>
           </div>
-          <button type="button" onclick="clearSelectedAltRoom()" class="px-2.5 py-1 text-[10px] font-bold rounded-lg border border-emerald-300 bg-white text-emerald-700 hover:bg-emerald-50 cursor-pointer transition-all">
+          <button type="button" onclick="clearSelectedAltRoom()" class="pms-px-2-5 py-1 pms-text-10px fw-bold rounded-2 border pms-border-emerald-300 bg-white pms-text-emerald-700 pms-hover-bg-emerald-50 pms-cursor-pointer pms-transition-all">
             Change
           </button>
         </div>
@@ -211,32 +211,32 @@
       </div>
 
       <!-- Remarks / Extension Reason -->
-      <div class="bg-white border border-slate-200/80 rounded-xl p-3.5 shadow-xs">
-        <label class="block text-xs font-bold text-slate-700 mb-1.5">
+      <div class="bg-white border pms-border-slate-200-80 rounded-3 pms-p-3-5 shadow-sm">
+        <label class="d-block pms-text-xs fw-bold pms-text-slate-700 pms-mb-1-5">
           Extension Remarks / Special Notes (Optional):
         </label>
         <input type="text" 
                id="esm-remarks-input" 
-               class="w-full px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 placeholder:text-slate-400" 
+               class="w-100 pms-px-3 py-2 pms-text-xs fw-medium pms-text-slate-700 bg-white border pms-border-slate-200 rounded-3 pms-focus-outline-none pms-focus-ring-2 pms-focus-ring-indigo-500-20 pms-focus-border-indigo-500 pms-placeholder-text-slate-400" 
                placeholder="e.g. Guest requested 2 additional nights stay...">
       </div>
 
     </div>
 
     <!-- Modal Footer -->
-    <div class="px-6 py-4 bg-white border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
-      <div class="text-[11px] text-slate-500 flex items-center gap-1.5">
-        <i class="fa-solid fa-shield-halved text-indigo-500"></i> Master Ledger &amp; Housekeeping updated automatically.
+    <div class="px-4 py-3 bg-white border-top pms-border-slate-100 d-flex flex-column flex-sm-row align-items-center justify-content-between pms-gap-3 flex-shrink-0">
+      <div class="pms-text-11px pms-text-slate-500 d-flex align-items-center pms-gap-1-5">
+        <i class="fa-solid fa-shield-halved pms-text-indigo-500"></i> Master Ledger &amp; Housekeeping updated automatically.
       </div>
 
-      <div class="flex items-center gap-2.5 w-full sm:w-auto justify-end">
-        <button type="button" onclick="closeExtendStayModal()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-600 transition-all cursor-pointer">
+      <div class="d-flex align-items-center pms-gap-2-5 w-100 pms-sm-w-auto justify-content-end">
+        <button type="button" onclick="closeExtendStayModal()" class="px-3 py-2 rounded-3 border pms-border-slate-200 bg-white pms-hover-bg-slate-50 pms-text-xs fw-bold pms-text-slate-600 pms-transition-all pms-cursor-pointer">
           Cancel
         </button>
         <button type="button" 
                 id="esm-btn-confirm" 
                 onclick="submitExtendStay()" 
-                class="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed" 
+                class="d-inline-flex align-items-center gap-2 pms-px-5 py-2 rounded-3 pms-bg-indigo-600 pms-hover-bg-indigo-700 text-white pms-text-xs fw-bold shadow-sm pms-transition-all pms-cursor-pointer pms-disabled-opacity-50 pms-disabled-cursor-not-allowed" 
                 disabled>
           <i class="fa-solid fa-check"></i> Confirm &amp; Extend Stay
         </button>
@@ -275,9 +275,9 @@
     document.getElementById('esm-remarks-input').value = '';
 
     const availContainer = document.getElementById('esm-availability-container');
-    if (availContainer) availContainer.classList.add('hidden');
+    if (availContainer) availContainer.classList.add('d-none');
     const selAltDisplay = document.getElementById('esm-selected-alt-display');
-    if (selAltDisplay) selAltDisplay.classList.add('hidden');
+    if (selAltDisplay) selAltDisplay.classList.add('d-none');
 
     const confirmBtn = document.getElementById('esm-btn-confirm');
     if (confirmBtn) {
@@ -285,7 +285,7 @@
       confirmBtn.innerHTML = '<i class="fa-solid fa-check"></i> Confirm &amp; Extend Stay';
     }
 
-    modal.classList.remove('hidden');
+    modal.classList.remove('d-none');
 
     // Fetch initial dossier
     const url = `{{ route('frontoffice.extend-stay.info') }}?booking_id=${bookingId}`;
@@ -336,7 +336,7 @@
 
   function closeExtendStayModal() {
     const modal = document.getElementById('extend-stay-modal');
-    if (modal) modal.classList.add('hidden');
+    if (modal) modal.classList.add('d-none');
     if (extendStayAbortController) {
       extendStayAbortController.abort();
     }
@@ -372,7 +372,7 @@
 
     selectedAlternativeRoomId = null;
     const selAltDisplay = document.getElementById('esm-selected-alt-display');
-    if (selAltDisplay) selAltDisplay.classList.add('hidden');
+    if (selAltDisplay) selAltDisplay.classList.add('d-none');
 
     if (extendStayAbortController) {
       extendStayAbortController.abort();
@@ -400,12 +400,12 @@
       if (!data) return;
       activeExtendStayAvailability = data;
 
-      if (availContainer) availContainer.classList.remove('hidden');
+      if (availContainer) availContainer.classList.remove('d-none');
 
       if (data.available) {
         // Available!
-        if (availBox) availBox.classList.remove('hidden');
-        if (confBox) confBox.classList.add('hidden');
+        if (availBox) availBox.classList.remove('d-none');
+        if (confBox) confBox.classList.add('d-none');
 
         const nightBadge = document.getElementById('esm-avail-nights-badge');
         if (nightBadge) nightBadge.textContent = `+${data.additional_nights} Night${data.additional_nights > 1 ? 's' : ''}`;
@@ -426,8 +426,8 @@
 
       } else {
         // Conflict!
-        if (availBox) availBox.classList.add('hidden');
-        if (confBox) confBox.classList.remove('hidden');
+        if (availBox) availBox.classList.add('d-none');
+        if (confBox) confBox.classList.remove('d-none');
 
         const confMsgEl = document.getElementById('esm-conflict-msg');
         if (confMsgEl) confMsgEl.textContent = data.message;
@@ -439,19 +439,19 @@
         if (altListEl) {
           if (data.available_rooms && data.available_rooms.length > 0) {
             altListEl.innerHTML = data.available_rooms.map(r => `
-              <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+              <div class="d-flex align-items-center justify-content-between pms-bg-slate-50 border pms-border-slate-200 rounded-3 pms-p-2-5">
                 <div>
-                  <div class="font-extrabold text-slate-800 text-xs flex items-center gap-1.5">
-                    <i class="fa-solid fa-door-open text-emerald-600 text-[11px]"></i>
+                  <div class="fw-bold pms-text-slate-800 pms-text-xs d-flex align-items-center pms-gap-1-5">
+                    <i class="fa-solid fa-door-open pms-text-emerald-600 pms-text-11px"></i>
                     <span>Room #${r.room_number}</span>
-                    <span class="text-[9px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200 px-1.5 py-0.5 rounded">${r.category}</span>
+                    <span class="pms-text-9px fw-bold pms-bg-indigo-50 pms-text-indigo-700 border pms-border-indigo-200 pms-px-1-5 pms-py-0-5 rounded-1">${r.category}</span>
                   </div>
-                  <div class="text-[10px] text-slate-500 mt-0.5">
+                  <div class="pms-text-10px pms-text-slate-500 pms-mt-0-5">
                     Floor ${r.floor} • ₹${Number(r.rate).toLocaleString()}/night
                   </div>
                 </div>
                 <button type="button" 
-                        class="h-7 px-2.5 text-[10px] font-extrabold rounded-lg whitespace-nowrap cursor-pointer bg-indigo-600 hover:bg-indigo-700 text-white transition-all shadow-xs"
+                        class="pms-h-7 pms-px-2-5 pms-text-10px fw-bold rounded-2 text-nowrap pms-cursor-pointer pms-bg-indigo-600 pms-hover-bg-indigo-700 text-white pms-transition-all shadow-sm"
                         onclick="selectAlternativeExtendRoom(${r.id}, '${r.room_number}', '${r.category}', ${r.rate})">
                   <i class="fa-solid fa-check"></i> Select
                 </button>
@@ -459,8 +459,8 @@
             `).join('');
           } else {
             altListEl.innerHTML = `
-              <div class="col-span-full p-4 text-xs font-bold text-slate-400 text-center bg-white rounded-xl border border-dashed border-slate-200">
-                <i class="fa-solid fa-circle-exclamation mr-1"></i> No alternative rooms are completely free for this extended window.
+              <div class="pms-col-span-full p-3 pms-text-xs fw-bold pms-text-slate-400 text-center bg-white rounded-3 border pms-border-dashed pms-border-slate-200">
+                <i class="fa-solid fa-circle-exclamation me-1"></i> No alternative rooms are completely free for this extended window.
               </div>
             `;
           }
@@ -486,7 +486,7 @@
 
     if (selText) selText.textContent = `Room #${roomNo} (${category} • ₹${Number(rate).toLocaleString()}/night)`;
     if (selSub) selSub.textContent = `Guest will shift to Room #${roomNo} for the extended period.`;
-    if (selDisplay) selDisplay.classList.remove('hidden');
+    if (selDisplay) selDisplay.classList.remove('d-none');
 
     if (confirmBtn) confirmBtn.disabled = false;
 
@@ -498,7 +498,7 @@
   function clearSelectedAltRoom() {
     selectedAlternativeRoomId = null;
     const selDisplay = document.getElementById('esm-selected-alt-display');
-    if (selDisplay) selDisplay.classList.add('hidden');
+    if (selDisplay) selDisplay.classList.add('d-none');
 
     const confirmBtn = document.getElementById('esm-btn-confirm');
     if (confirmBtn && activeExtendStayAvailability && !activeExtendStayAvailability.available) {
@@ -561,7 +561,7 @@
         }
 
         // Refresh active views / modals
-        if (typeof openFolioModalById === 'function' && document.getElementById('folio-modal')?.classList.contains('hidden') === false) {
+        if (typeof openFolioModalById === 'function' && document.getElementById('folio-modal')?.classList.contains('d-none') === false) {
           openFolioModalById(activeExtendStayData.master_booking_id || activeExtendStayData.booking_id);
         }
 

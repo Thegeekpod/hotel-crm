@@ -3,100 +3,100 @@
 @section('title', 'Invoice Number Configuration - Hotel Sagar Sonnet PMS')
 
 @section('content')
-<main class="flex-1 p-4 lg:p-6 space-y-6">
+<main class="pms-flex-1 p-3 pms-lg-p-6 pms-space-y-6">
 
   <!-- Page Header -->
-  <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-    <div class="flex items-center gap-3">
-      <span class="w-2.5 h-2.5 rounded-full bg-indigo-500 ring-4 ring-indigo-50"></span>
+  <div class="bg-white rounded-4 border pms-border-slate-200-80 shadow-sm pms-p-5 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
+    <div class="d-flex align-items-center pms-gap-3">
+      <span class="pms-w-2-5 pms-h-2-5 rounded-pill pms-bg-indigo-500 pms-ring-4 pms-ring-indigo-50"></span>
       <div>
-        <h1 class="text-base font-extrabold text-slate-900 tracking-tight">Administrator • Invoice Number Configuration</h1>
-        <p class="text-xs text-slate-500 font-medium">Customize dynamic Invoice Number format, sequence position, starting number &amp; zero-padding.</p>
+        <h1 class="pms-text-base fw-bold pms-text-slate-900 pms-tracking-tight">Administrator • Invoice Number Configuration</h1>
+        <p class="pms-text-xs pms-text-slate-500 fw-medium">Customize dynamic Invoice Number format, sequence position, starting number &amp; zero-padding.</p>
       </div>
     </div>
-    <div class="flex items-center gap-2">
-      <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
-        <i class="fa-solid fa-hashtag"></i> Next Sequence: <span id="inv-next-seq-badge" class="font-mono font-black">#{{ $nextSeq }}</span>
+    <div class="d-flex align-items-center gap-2">
+      <span class="d-inline-flex align-items-center pms-gap-1-5 pms-px-3 pms-py-1-5 rounded-3 pms-text-xs fw-bold pms-bg-indigo-50 pms-text-indigo-700 border pms-border-indigo-200">
+        <i class="fa-solid fa-hashtag"></i> Next Sequence: <span id="inv-next-seq-badge" class="font-monospace fw-bolder">#{{ $nextSeq }}</span>
       </span>
     </div>
   </div>
 
-  <div class="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-6 items-start">
+  <div class="bs-grid pms-grid-cols-1 pms-lg-grid-cols-280px_1fr gap-4 align-items-start">
     @include('admin.includes.sidebar')
 
-    <section class="min-w-0 space-y-6">
+    <section class="pms-min-w-0 pms-space-y-6">
 
       <!-- Live Preview + Quick Presets Card -->
-      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
-        <div class="p-5 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-r from-indigo-50/60 to-slate-50">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-base shadow-xs">
+      <div class="bg-white rounded-4 border pms-border-slate-200-80 shadow-sm overflow-hidden">
+        <div class="pms-p-5 border-bottom pms-border-slate-200-80 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between pms-gap-3 pms-bg-gradient-to-r pms-from-indigo-50-60 pms-to-slate-50">
+          <div class="d-flex align-items-center pms-gap-3">
+            <div class="pms-w-10 pms-h-10 rounded-3 pms-bg-indigo-600 text-white d-flex align-items-center justify-content-center pms-text-base shadow-sm">
               <i class="fa-solid fa-file-invoice"></i>
             </div>
             <div>
-              <h2 class="text-sm font-extrabold text-slate-900 tracking-tight">Live Format Preview &amp; Split Sequence</h2>
-              <p class="text-xs text-slate-500 font-medium mt-0.5">Preview updates live as you configure tokens, separators, and padding.</p>
+              <h2 class="pms-text-sm fw-bold pms-text-slate-900 pms-tracking-tight">Live Format Preview &amp; Split Sequence</h2>
+              <p class="pms-text-xs pms-text-slate-500 fw-medium pms-mt-0-5">Preview updates live as you configure tokens, separators, and padding.</p>
             </div>
           </div>
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <button type="button" onclick="applyInvoicePreset('inv_dash')" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 text-xs font-bold text-slate-700 cursor-pointer">
+          <div class="d-flex align-items-center pms-gap-1-5 flex-wrap">
+            <button type="button" onclick="applyInvoicePreset('inv_dash')" class="pms-px-2-5 pms-py-1-5 rounded-2 bg-white pms-hover-bg-indigo-50 border pms-border-slate-200 pms-hover-border-indigo-300 pms-text-xs fw-bold pms-text-slate-700 pms-cursor-pointer">
               INV-2026-001
             </button>
-            <button type="button" onclick="applyInvoicePreset('seq_first')" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 text-xs font-bold text-slate-700 cursor-pointer">
+            <button type="button" onclick="applyInvoicePreset('seq_first')" class="pms-px-2-5 pms-py-1-5 rounded-2 bg-white pms-hover-bg-indigo-50 border pms-border-slate-200 pms-hover-border-indigo-300 pms-text-xs fw-bold pms-text-slate-700 pms-cursor-pointer">
               001/INV/2026
             </button>
-            <button type="button" onclick="applyInvoicePreset('hotel_mid')" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 text-xs font-bold text-slate-700 cursor-pointer">
+            <button type="button" onclick="applyInvoicePreset('hotel_mid')" class="pms-px-2-5 pms-py-1-5 rounded-2 bg-white pms-hover-bg-indigo-50 border pms-border-slate-200 pms-hover-border-indigo-300 pms-text-xs fw-bold pms-text-slate-700 pms-cursor-pointer">
               HOTEL/001/2026
             </button>
           </div>
         </div>
 
-        <div class="p-5 grid grid-cols-1 md:grid-cols-3 gap-4 bg-slate-50/40">
-          <div class="bg-white border-2 border-indigo-200 rounded-xl p-4 flex flex-col justify-between">
-            <div class="text-[10px] font-black uppercase tracking-wider text-indigo-600">Next Generated Invoice</div>
-            <div id="inv-preview-next" class="text-lg font-mono font-black text-slate-900 mt-1 break-all">{{ $nextPreview }}</div>
-            <div class="text-[11px] text-slate-500 mt-1">Used when generating next bill</div>
+        <div class="pms-p-5 bs-grid pms-grid-cols-1 pms-md-grid-cols-3 gap-3 pms-bg-slate-50-40">
+          <div class="bg-white border border-2 pms-border-indigo-200 rounded-3 p-3 d-flex flex-column justify-content-between">
+            <div class="pms-text-10px fw-bolder text-uppercase pms-tracking-wider pms-text-indigo-600">Next Generated Invoice</div>
+            <div id="inv-preview-next" class="pms-text-lg font-monospace fw-bolder pms-text-slate-900 mt-1 text-break">{{ $nextPreview }}</div>
+            <div class="pms-text-11px pms-text-slate-500 mt-1">Used when generating next bill</div>
           </div>
 
-          <div class="bg-white border border-slate-200 rounded-xl p-4 flex flex-col justify-between">
-            <div class="text-[10px] font-black uppercase tracking-wider text-slate-500">Split Bill Sequence Sample</div>
-            <div id="inv-preview-split" class="text-xs font-mono font-bold text-slate-800 mt-1 space-y-0.5"></div>
+          <div class="bg-white border pms-border-slate-200 rounded-3 p-3 d-flex flex-column justify-content-between">
+            <div class="pms-text-10px fw-bolder text-uppercase pms-tracking-wider pms-text-slate-500">Split Bill Sequence Sample</div>
+            <div id="inv-preview-split" class="pms-text-xs font-monospace fw-bold pms-text-slate-800 mt-1 pms-space-y-0-5"></div>
           </div>
 
-          <div class="bg-white border border-slate-200 rounded-xl p-4 flex flex-col justify-between">
-            <div class="text-[10px] font-black uppercase tracking-wider text-slate-500">Starting Number Sample</div>
-            <div id="inv-preview-start" class="text-base font-mono font-black text-emerald-700 mt-1 break-all">{{ $previewStart }}</div>
-            <div class="text-[11px] text-slate-500 mt-1">Starting at #<span id="inv-preview-start-num">{{ $config['starting_number'] }}</span></div>
+          <div class="bg-white border pms-border-slate-200 rounded-3 p-3 d-flex flex-column justify-content-between">
+            <div class="pms-text-10px fw-bolder text-uppercase pms-tracking-wider pms-text-slate-500">Starting Number Sample</div>
+            <div id="inv-preview-start" class="pms-text-base font-monospace fw-bolder pms-text-emerald-700 mt-1 text-break">{{ $previewStart }}</div>
+            <div class="pms-text-11px pms-text-slate-500 mt-1">Starting at #<span id="inv-preview-start-num">{{ $config['starting_number'] }}</span></div>
           </div>
         </div>
       </div>
 
       <!-- Configuration Form -->
-      <form id="invoice-config-form" onsubmit="saveInvoiceConfig(event)" class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+      <form id="invoice-config-form" onsubmit="saveInvoiceConfig(event)" class="bg-white rounded-4 border pms-border-slate-200-80 shadow-sm overflow-hidden">
         @csrf
-        <div class="p-5 border-b border-slate-100 flex items-center justify-between">
-          <h3 class="text-sm font-extrabold text-slate-900 m-0">Customize Format Structure</h3>
-          <button type="submit" id="btn-save-inv-cfg" class="inline-flex items-center gap-2 h-9 px-4 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-xs cursor-pointer">
+        <div class="pms-p-5 border-bottom pms-border-slate-100 d-flex align-items-center justify-content-between">
+          <h3 class="pms-text-sm fw-bold pms-text-slate-900 m-0">Customize Format Structure</h3>
+          <button type="submit" id="btn-save-inv-cfg" class="d-inline-flex align-items-center gap-2 pms-h-9 px-3 pms-text-xs fw-bold text-white pms-bg-indigo-600 pms-hover-bg-indigo-700 rounded-3 shadow-sm pms-cursor-pointer">
             <i class="fa-solid fa-floppy-disk"></i> Save Configuration
           </button>
         </div>
 
-        <div class="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="pms-p-5 bs-grid pms-grid-cols-1 pms-sm-grid-cols-2 pms-lg-grid-cols-3 gap-3">
           <div>
-            <label for="cfg-prefix" class="block text-[11px] font-black text-slate-600 uppercase tracking-wider mb-1.5">Prefix</label>
-            <input type="text" id="cfg-prefix" name="prefix" value="{{ $config['prefix'] }}" maxlength="20" oninput="updateInvoicePreview()" placeholder="e.g. INV or HOTEL" class="w-full h-10 px-3 text-xs font-mono font-bold rounded-xl border border-slate-200 bg-white text-slate-900 focus:border-indigo-500 outline-none">
-            <p class="text-[10px] text-slate-400 mt-1">Leave blank for no prefix.</p>
+            <label for="cfg-prefix" class="d-block pms-text-11px fw-bolder pms-text-slate-600 text-uppercase pms-tracking-wider pms-mb-1-5">Prefix</label>
+            <input type="text" id="cfg-prefix" name="prefix" value="{{ $config['prefix'] }}" maxlength="20" oninput="updateInvoicePreview()" placeholder="e.g. INV or HOTEL" class="w-100 pms-h-10 pms-px-3 pms-text-xs font-monospace fw-bold rounded-3 border pms-border-slate-200 bg-white pms-text-slate-900 pms-focus-border-indigo-500 pms-outline-none">
+            <p class="pms-text-10px pms-text-slate-400 mt-1">Leave blank for no prefix.</p>
           </div>
 
           <div>
-            <label for="cfg-suffix" class="block text-[11px] font-black text-slate-600 uppercase tracking-wider mb-1.5">Suffix (Optional)</label>
-            <input type="text" id="cfg-suffix" name="suffix" value="{{ $config['suffix'] }}" maxlength="20" oninput="updateInvoicePreview()" placeholder="e.g. GST or HSS" class="w-full h-10 px-3 text-xs font-mono font-bold rounded-xl border border-slate-200 bg-white text-slate-900 focus:border-indigo-500 outline-none">
-            <p class="text-[10px] text-slate-400 mt-1">Appended token if non-empty.</p>
+            <label for="cfg-suffix" class="d-block pms-text-11px fw-bolder pms-text-slate-600 text-uppercase pms-tracking-wider pms-mb-1-5">Suffix (Optional)</label>
+            <input type="text" id="cfg-suffix" name="suffix" value="{{ $config['suffix'] }}" maxlength="20" oninput="updateInvoicePreview()" placeholder="e.g. GST or HSS" class="w-100 pms-h-10 pms-px-3 pms-text-xs font-monospace fw-bold rounded-3 border pms-border-slate-200 bg-white pms-text-slate-900 pms-focus-border-indigo-500 pms-outline-none">
+            <p class="pms-text-10px pms-text-slate-400 mt-1">Appended token if non-empty.</p>
           </div>
 
           <div>
-            <label for="cfg-separator" class="block text-[11px] font-black text-slate-600 uppercase tracking-wider mb-1.5">Separator</label>
-            <select id="cfg-separator" name="separator" onchange="updateInvoicePreview()" class="w-full h-10 px-3 text-xs font-mono font-bold rounded-xl border border-slate-200 bg-white text-slate-900 focus:border-indigo-500 outline-none cursor-pointer">
+            <label for="cfg-separator" class="d-block pms-text-11px fw-bolder pms-text-slate-600 text-uppercase pms-tracking-wider pms-mb-1-5">Separator</label>
+            <select id="cfg-separator" name="separator" onchange="updateInvoicePreview()" class="w-100 pms-h-10 pms-px-3 pms-text-xs font-monospace fw-bold rounded-3 border pms-border-slate-200 bg-white pms-text-slate-900 pms-focus-border-indigo-500 pms-outline-none pms-cursor-pointer">
               <option value="-" {{ $config['separator'] === '-' ? 'selected' : '' }}>Hyphen (-)</option>
               <option value="/" {{ $config['separator'] === '/' ? 'selected' : '' }}>Slash (/)</option>
               <option value="_" {{ $config['separator'] === '_' ? 'selected' : '' }}>Underscore (_)</option>
@@ -105,10 +105,10 @@
           </div>
 
           <div>
-            <label for="cfg-year-mode" class="block text-[11px] font-black text-slate-600 uppercase tracking-wider mb-1.5">Year</label>
+            <label for="cfg-year-mode" class="d-block pms-text-11px fw-bolder pms-text-slate-600 text-uppercase pms-tracking-wider pms-mb-1-5">Year</label>
             <input type="hidden" id="cfg-include-year" name="include_year" value="{{ $config['include_year'] ? '1' : '0' }}">
             <input type="hidden" id="cfg-year-format" name="year_format" value="{{ $config['year_format'] }}">
-            <select id="cfg-year-mode" onchange="onYearModeChange(this.value)" class="w-full h-10 px-3 text-xs font-bold rounded-xl border border-slate-200 bg-white text-slate-900 focus:border-indigo-500 outline-none cursor-pointer">
+            <select id="cfg-year-mode" onchange="onYearModeChange(this.value)" class="w-100 pms-h-10 pms-px-3 pms-text-xs fw-bold rounded-3 border pms-border-slate-200 bg-white pms-text-slate-900 pms-focus-border-indigo-500 pms-outline-none pms-cursor-pointer">
               <option value="YYYY" {{ $config['include_year'] && $config['year_format'] === 'YYYY' ? 'selected' : '' }}>Full Year ({{ date('Y') }})</option>
               <option value="YY" {{ $config['include_year'] && $config['year_format'] === 'YY' ? 'selected' : '' }}>Short Year ({{ date('y') }})</option>
               <option value="NONE" {{ !$config['include_year'] ? 'selected' : '' }}>Do Not Include Year</option>
@@ -116,10 +116,10 @@
           </div>
 
           <div>
-            <label for="cfg-month-mode" class="block text-[11px] font-black text-slate-600 uppercase tracking-wider mb-1.5">Month</label>
+            <label for="cfg-month-mode" class="d-block pms-text-11px fw-bolder pms-text-slate-600 text-uppercase pms-tracking-wider pms-mb-1-5">Month</label>
             <input type="hidden" id="cfg-include-month" name="include_month" value="{{ $config['include_month'] ? '1' : '0' }}">
             <input type="hidden" id="cfg-month-format" name="month_format" value="{{ $config['month_format'] }}">
-            <select id="cfg-month-mode" onchange="onMonthModeChange(this.value)" class="w-full h-10 px-3 text-xs font-bold rounded-xl border border-slate-200 bg-white text-slate-900 focus:border-indigo-500 outline-none cursor-pointer">
+            <select id="cfg-month-mode" onchange="onMonthModeChange(this.value)" class="w-100 pms-h-10 pms-px-3 pms-text-xs fw-bold rounded-3 border pms-border-slate-200 bg-white pms-text-slate-900 pms-focus-border-indigo-500 pms-outline-none pms-cursor-pointer">
               <option value="NONE" {{ !$config['include_month'] ? 'selected' : '' }}>Do Not Include Month</option>
               <option value="MM" {{ $config['include_month'] && $config['month_format'] === 'MM' ? 'selected' : '' }}>Numeric Month ({{ date('m') }})</option>
               <option value="MMM" {{ $config['include_month'] && $config['month_format'] === 'MMM' ? 'selected' : '' }}>Short Name ({{ strtoupper(date('M')) }})</option>
@@ -127,8 +127,8 @@
           </div>
 
           <div>
-            <label for="cfg-seq-pos" class="block text-[11px] font-black text-slate-600 uppercase tracking-wider mb-1.5">Sequence Position</label>
-            <select id="cfg-seq-pos" name="sequence_position" onchange="updateInvoicePreview()" class="w-full h-10 px-3 text-xs font-bold rounded-xl border border-slate-200 bg-white text-slate-900 focus:border-indigo-500 outline-none cursor-pointer">
+            <label for="cfg-seq-pos" class="d-block pms-text-11px fw-bolder pms-text-slate-600 text-uppercase pms-tracking-wider pms-mb-1-5">Sequence Position</label>
+            <select id="cfg-seq-pos" name="sequence_position" onchange="updateInvoicePreview()" class="w-100 pms-h-10 pms-px-3 pms-text-xs fw-bold rounded-3 border pms-border-slate-200 bg-white pms-text-slate-900 pms-focus-border-indigo-500 pms-outline-none pms-cursor-pointer">
               <option value="end" {{ $config['sequence_position'] === 'end' ? 'selected' : '' }}>End (Prefix - Year - Seq) e.g. INV-2026-001</option>
               <option value="middle" {{ $config['sequence_position'] === 'middle' ? 'selected' : '' }}>Middle (Prefix - Seq - Year) e.g. HOTEL/001/2026</option>
               <option value="start" {{ $config['sequence_position'] === 'start' ? 'selected' : '' }}>Start (Seq - Prefix - Year) e.g. 001/INV/2026</option>
@@ -137,15 +137,15 @@
           </div>
 
           <div>
-            <label for="cfg-starting-number" class="block text-[11px] font-black text-slate-600 uppercase tracking-wider mb-1.5">Starting Number</label>
-            <input type="number" id="cfg-starting-number" name="starting_number" value="{{ $config['starting_number'] }}" min="1" max="9999999" oninput="updateInvoicePreview()" class="w-full h-10 px-3 text-xs font-mono font-bold rounded-xl border border-slate-200 bg-white text-slate-900 focus:border-indigo-500 outline-none">
-            <p class="text-[10px] text-slate-400 mt-1">Minimum sequence seed (next issued = max(starting, current max + 1)).</p>
+            <label for="cfg-starting-number" class="d-block pms-text-11px fw-bolder pms-text-slate-600 text-uppercase pms-tracking-wider pms-mb-1-5">Starting Number</label>
+            <input type="number" id="cfg-starting-number" name="starting_number" value="{{ $config['starting_number'] }}" min="1" max="9999999" oninput="updateInvoicePreview()" class="w-100 pms-h-10 pms-px-3 pms-text-xs font-monospace fw-bold rounded-3 border pms-border-slate-200 bg-white pms-text-slate-900 pms-focus-border-indigo-500 pms-outline-none">
+            <p class="pms-text-10px pms-text-slate-400 mt-1">Minimum sequence seed (next issued = max(starting, current max + 1)).</p>
           </div>
 
           <div>
-            <label for="cfg-padding" class="block text-[11px] font-black text-slate-600 uppercase tracking-wider mb-1.5">Number Padding (Digits)</label>
-            <input type="number" id="cfg-padding" name="padding" value="{{ $config['padding'] }}" min="1" max="8" oninput="updateInvoicePreview()" class="w-full h-10 px-3 text-xs font-mono font-bold rounded-xl border border-slate-200 bg-white text-slate-900 focus:border-indigo-500 outline-none">
-            <p class="text-[10px] text-slate-400 mt-1">e.g. 3 produces 001, 4 produces 0001.</p>
+            <label for="cfg-padding" class="d-block pms-text-11px fw-bolder pms-text-slate-600 text-uppercase pms-tracking-wider pms-mb-1-5">Number Padding (Digits)</label>
+            <input type="number" id="cfg-padding" name="padding" value="{{ $config['padding'] }}" min="1" max="8" oninput="updateInvoicePreview()" class="w-100 pms-h-10 pms-px-3 pms-text-xs font-monospace fw-bold rounded-3 border pms-border-slate-200 bg-white pms-text-slate-900 pms-focus-border-indigo-500 pms-outline-none">
+            <p class="pms-text-10px pms-text-slate-400 mt-1">e.g. 3 produces 001, 4 produces 0001.</p>
           </div>
         </div>
       </form>
@@ -232,9 +232,9 @@
     if (badgeEl) badgeEl.textContent = '#' + nextSeq;
     if (splitEl) {
       splitEl.innerHTML = `
-        <div>Room Tariff: <span class="text-indigo-700">${formatInvoiceSample(nextSeq)}</span></div>
-        <div>Food: <span class="text-amber-700">${formatInvoiceSample(nextSeq + 1)}</span></div>
-        <div>Extra Services: <span class="text-emerald-700">${formatInvoiceSample(nextSeq + 2)}</span></div>
+        <div>Room Tariff: <span class="pms-text-indigo-700">${formatInvoiceSample(nextSeq)}</span></div>
+        <div>Food: <span class="pms-text-amber-700">${formatInvoiceSample(nextSeq + 1)}</span></div>
+        <div>Extra Services: <span class="pms-text-emerald-700">${formatInvoiceSample(nextSeq + 2)}</span></div>
       `;
     }
   }

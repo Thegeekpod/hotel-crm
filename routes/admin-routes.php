@@ -55,6 +55,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // Night Audit History Master in Admin
         Route::prefix('nightaudit')->name('nightaudit.')->group(function () {
             Route::get('/', [AdminNightAuditController::class, 'index'])->name('index');
+            Route::get('/export', [AdminNightAuditController::class, 'exportExcel'])->name('export');
+            Route::get('/{id}/export', [AdminNightAuditController::class, 'exportAuditExcel'])->name('export-single');
             Route::get('/{id}', [AdminNightAuditController::class, 'show'])->name('show');
         });
         Route::get('/night-audit', function () {

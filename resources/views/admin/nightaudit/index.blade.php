@@ -145,6 +145,10 @@
               <i class="fa-solid fa-rotate-left pms-text-11px"></i> Reset
             </a>
           @endif
+
+          <a href="{{ route('admin.nightaudit.export', request()->query()) }}" class="d-inline-flex align-items-center pms-gap-1-5 pms-h-9-5 px-3 pms-text-xs fw-bolder text-white pms-bg-emerald-600 pms-hover-bg-emerald-700 rounded-3 pms-transition-all shadow-sm text-decoration-none" title="Export Filtered Audits to Excel">
+            <i class="fa-solid fa-file-excel pms-text-11px"></i> Export Excel
+          </a>
         </form>
 
         <div class="pms-text-xs fw-semibold pms-text-slate-500 text-nowrap align-self-center">
@@ -269,6 +273,9 @@
                       <button type="button" class="pms-w-8 pms-h-8 rounded-2 pms-bg-slate-100 pms-hover-bg-slate-200 pms-text-slate-700 d-flex align-items-center justify-content-center pms-transition-all pms-cursor-pointer shadow-sm" onclick="printAuditById({{ $a->id }})" title="Print or Save Night Audit PDF">
                         <i class="fa-solid fa-file-pdf pms-text-rose-600 pms-text-xs"></i>
                       </button>
+                      <a href="{{ route('admin.nightaudit.export-single', $a->id) }}" class="pms-w-8 pms-h-8 rounded-2 pms-bg-emerald-50 pms-hover-bg-emerald-100 pms-text-emerald-700 d-flex align-items-center justify-content-center pms-transition-all shadow-sm text-decoration-none" title="Export Night Audit Excel">
+                        <i class="fa-solid fa-file-excel pms-text-xs"></i>
+                      </a>
                       @if($isTodayAudit)
                         <a href="{{ route('frontoffice.nightaudit') }}" class="pms-w-8 pms-h-8 rounded-2 pms-bg-emerald-50 pms-hover-bg-emerald-100 pms-text-emerald-600 d-flex align-items-center justify-content-center pms-transition-all shadow-sm" title="Re-Run Today's Audit">
                           <i class="fa-solid fa-rotate pms-text-xs"></i>
@@ -345,9 +352,12 @@
 
     <!-- Modal Footer -->
     <div class="px-4 pms-py-3-5 bg-white border-top pms-border-slate-200 d-flex justify-content-end align-items-center pms-gap-2-5 flex-shrink-0">
-      <button type="button" id="btn-print-dossier" class="d-inline-flex align-items-center pms-gap-1-5 pms-h-9 px-3 pms-text-xs fw-bold text-white pms-bg-indigo-600 pms-hover-bg-indigo-700 rounded-3 pms-transition-all shadow-sm pms-cursor-pointer">
+      <button type="button" id="btn-print-dossier" class="d-inline-flex align-items-center pms-gap-1-5 pms-h-9 px-3 pms-text-xs fw-bold text-white pms-bg-indigo-600 pms-hover-bg-indigo-700 rounded-3 pms-transition-all shadow-sm pms-cursor-pointer border-0">
         <i class="fa-solid fa-file-pdf pms-text-rose-300"></i> Print / PDF Dossier
       </button>
+      <a id="btn-export-dossier-excel" href="#" class="d-inline-flex align-items-center pms-gap-1-5 pms-h-9 px-3 pms-text-xs fw-bolder text-white pms-bg-emerald-600 pms-hover-bg-emerald-700 rounded-3 pms-transition-all shadow-sm text-decoration-none">
+        <i class="fa-solid fa-file-excel"></i> Export Excel
+      </a>
       <button type="button" onclick="closeAuditModal()" class="d-inline-flex align-items-center pms-h-9 px-3 pms-text-xs fw-bold pms-text-slate-700 bg-white pms-hover-bg-slate-50 border pms-border-slate-200-80 rounded-3 pms-transition-all shadow-sm pms-cursor-pointer">
         Close
       </button>
@@ -371,6 +381,10 @@
     const title = document.getElementById('md-title');
     const subtitle = document.getElementById('md-subtitle');
     const printBtn = document.getElementById('btn-print-dossier');
+    const exportBtn = document.getElementById('btn-export-dossier-excel');
+    if (exportBtn) {
+      exportBtn.href = `{{ url('admin/nightaudit') }}/${auditId}/export`;
+    }
 
     if (modal) {
       modal.classList.remove('d-none');
@@ -963,6 +977,10 @@
         `;
         if (printBtn) {
           printBtn.onclick = () => printAuditObject(a);
+        }
+        const exportBtn = document.getElementById('btn-export-dossier-excel');
+        if (exportBtn) {
+          exportBtn.href = `{{ url('admin/nightaudit') }}/${a.id}/export`;
         }
       })
       .catch(err => {

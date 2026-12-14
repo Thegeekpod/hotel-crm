@@ -24,7 +24,13 @@
       main table:not(.no-table-border):not(.a4-no-border) td,
       .admin-content-area table:not(.no-table-border):not(.a4-no-border) th,
       .admin-content-area table:not(.no-table-border):not(.a4-no-border) td {
+        display: table-cell !important;
+        vertical-align: middle !important;
         border: 1px solid #cbd5e1 !important;
+      }
+      main table:not(.no-table-border):not(.a4-no-border) td.flex > i:first-child,
+      .admin-content-area table:not(.no-table-border):not(.a4-no-border) td.flex > i:first-child {
+        margin-right: 0.45rem;
       }
       main table:not(.no-table-border):not(.a4-no-border) thead th,
       .admin-content-area table:not(.no-table-border):not(.a4-no-border) thead th {

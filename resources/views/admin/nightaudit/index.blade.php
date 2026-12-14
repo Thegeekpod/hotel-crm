@@ -4,38 +4,39 @@
 
 
 @section('content')
-<div class="pms-page-container">
+<main class="pms-flex-1 p-3 pms-lg-p-6 pms-space-y-6">
 
-  <!-- Top App Breadcrumb Header -->
-  <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 pms-pb-5 pms-mb-5 border-bottom pms-border-slate-200-80">
+  <!-- Page Title Header (Matching Administrator Master Pages) -->
+  <div class="bg-white rounded-4 border pms-border-slate-200-80 shadow-sm pms-p-5 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
     <div class="d-flex align-items-center pms-gap-3">
-      <div class="pms-w-3 pms-h-3 rounded-pill pms-bg-emerald-500 pms-ring-4 pms-ring-emerald-100 flex-shrink-0"></div>
+      <span class="pms-w-2-5 pms-h-2-5 rounded-pill pms-bg-indigo-500 pms-ring-4 pms-ring-indigo-50 flex-shrink-0"></span>
       <div>
-        <h1 class="pms-text-xl fw-bolder pms-text-slate-900 pms-tracking-tight">Administrator • Master Data Management</h1>
-        <div class="pms-text-xs pms-text-slate-500 fw-medium pms-mt-0-5">Configure, review, and inspect permanent archives of daily hotel night audits.</div>
+        <h1 class="pms-text-base fw-bold pms-text-slate-900 pms-tracking-tight m-0">Administrator • Master Data Management</h1>
+        <p class="pms-text-xs pms-text-slate-500 fw-medium pms-mt-0-5 m-0">Configure, review, and inspect permanent archives of daily hotel night audits.</p>
       </div>
     </div>
     <div class="d-flex align-items-center pms-gap-2-5">
-      <a href="{{ route('frontoffice.nightaudit') }}" class="d-inline-flex align-items-center gap-2 pms-h-9-5 px-3 pms-text-xs fw-bold pms-text-slate-700 bg-white border pms-border-slate-200-80 rounded-3 pms-hover-bg-slate-50 pms-hover-text-indigo-600 pms-transition-all shadow-sm" title="Open Front Desk Night Audit Screen">
+      <a href="{{ route('frontoffice.nightaudit') }}" class="d-inline-flex align-items-center gap-2 pms-h-9-5 px-3 pms-text-xs fw-bold pms-text-slate-700 bg-white border pms-border-slate-200-80 rounded-3 pms-hover-bg-slate-50 pms-hover-text-indigo-600 pms-transition-all shadow-sm text-decoration-none" title="Open Front Desk Night Audit Screen">
         <i class="fa-solid fa-table-cells-large pms-text-indigo-600"></i> Front Desk Live Audit
       </a>
     </div>
   </div>
 
-  <div class="admin-layout">
+  <!-- Admin Split Layout: Sidebar + Content -->
+  <div class="bs-grid pms-grid-cols-1 pms-lg-grid-cols-280px_1fr gap-4 align-items-start">
 
     <!-- Administrator Master Sidebar -->
     @include('admin.includes.sidebar')
 
     <!-- Main Content Pane -->
-    <section class="admin-content-pane">
+    <section class="pms-min-w-0 pms-space-y-6">
 
       <!-- Module Top Card -->
-      <div class="bg-white rounded-4 border pms-border-slate-200-80 shadow-sm pms-p-5 pms-mb-5">
+      <div class="bg-white rounded-4 border pms-border-slate-200-80 shadow-sm pms-p-5">
         <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between pms-gap-3">
           <div>
             <div class="d-flex align-items-center pms-gap-2-5 flex-wrap">
-              <h2 class="pms-text-base fw-bold pms-text-slate-900 d-flex align-items-center gap-2">
+              <h2 class="pms-text-base fw-bold pms-text-slate-900 d-flex align-items-center gap-2 m-0">
                 <i class="fa-solid fa-moon pms-text-indigo-600"></i> Night Audit History &amp; Reports
               </h2>
               <span class="d-inline-flex align-items-center pms-gap-1-5 pms-px-2-5 pms-py-0-5 rounded-pill pms-text-xs fw-bold pms-bg-indigo-50 pms-text-indigo-700 border pms-border-indigo-200-80" id="audit-count">
@@ -50,7 +51,7 @@
       </div>
 
       <!-- Top 4 KPI Metrics Row -->
-      <div class="bs-grid pms-grid-cols-1 pms-sm-grid-cols-2 pms-xl-grid-cols-4 gap-3 mb-4">
+      <div class="bs-grid pms-grid-cols-1 pms-sm-grid-cols-2 pms-xl-grid-cols-4 gap-3">
         <!-- Card 1: Completed Audits -->
         <div class="bg-white p-3 pms-sm-p-5 rounded-4 border pms-border-slate-200-80 shadow-sm d-flex align-items-center justify-content-between pms-gap-3 pms-hover-shadow-md pms-transition-all pms-min-w-0">
           <div class="pms-min-w-0">
@@ -109,7 +110,7 @@
       </div>
 
       <!-- Control Toolbar & Filter Form -->
-      <div class="bg-white rounded-4 border pms-border-slate-200-80 pms-p-3-5 shadow-sm mb-4 d-flex flex-column flex-md-row align-items-md-center justify-content-between pms-gap-3">
+      <div class="bg-white rounded-4 border pms-border-slate-200-80 pms-p-3-5 shadow-sm d-flex flex-column flex-md-row align-items-md-center justify-content-between pms-gap-3">
         <form action="{{ route('admin.nightaudit.index') }}" method="GET" class="d-flex align-items-center pms-gap-2-5 flex-wrap">
           
           <!-- From Date Chip -->
@@ -135,13 +136,13 @@
           </div>
 
           <!-- Submit Filter Button -->
-          <button type="submit" class="d-inline-flex align-items-center pms-gap-1-5 pms-h-9-5 px-3 pms-text-xs fw-bold text-white pms-bg-indigo-600 pms-hover-bg-indigo-700 rounded-3 pms-transition-all shadow-sm pms-cursor-pointer">
+          <button type="submit" class="d-inline-flex align-items-center pms-gap-1-5 pms-h-9-5 px-3 pms-text-xs fw-bold text-white pms-bg-indigo-600 pms-hover-bg-indigo-700 rounded-3 pms-transition-all shadow-sm pms-cursor-pointer border-0">
             <i class="fa-solid fa-filter pms-text-11px"></i> Filter
           </button>
 
           <!-- Reset Filter Button -->
           @if($fromDate || $toDate || $search)
-            <a href="{{ route('admin.nightaudit.index') }}" class="d-inline-flex align-items-center pms-gap-1-5 pms-h-9-5 pms-px-3-5 pms-text-xs fw-bold pms-text-slate-700 bg-white pms-hover-bg-slate-50 border pms-border-slate-200-80 rounded-3 pms-transition-all shadow-sm" title="Clear Filters">
+            <a href="{{ route('admin.nightaudit.index') }}" class="d-inline-flex align-items-center pms-gap-1-5 pms-h-9-5 pms-px-3-5 pms-text-xs fw-bold pms-text-slate-700 bg-white pms-hover-bg-slate-50 border pms-border-slate-200-80 rounded-3 pms-transition-all shadow-sm text-decoration-none" title="Clear Filters">
               <i class="fa-solid fa-rotate-left pms-text-11px"></i> Reset
             </a>
           @endif
@@ -157,7 +158,7 @@
       </div>
 
       <!-- Master Audits Table Card -->
-      <div class="bg-white rounded-4 border pms-border-slate-200-80 shadow-sm overflow-hidden mb-4">
+      <div class="bg-white rounded-4 border pms-border-slate-200-80 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-100 text-start pms-border-collapse pms-text-xs">
             <thead>
@@ -267,10 +268,10 @@
                   <!-- Actions -->
                   <td class="pms-px-3-5 pms-py-3 text-center">
                     <div class="d-inline-flex align-items-center pms-gap-1-5 justify-content-center">
-                      <button type="button" class="pms-w-8 pms-h-8 rounded-2 pms-bg-indigo-50 pms-hover-bg-indigo-100 pms-text-indigo-600 d-flex align-items-center justify-content-center pms-transition-all pms-cursor-pointer shadow-sm" onclick="viewAuditDossier({{ $a->id }})" title="View Details">
+                      <button type="button" class="pms-w-8 pms-h-8 rounded-2 pms-bg-indigo-50 pms-hover-bg-indigo-100 pms-text-indigo-600 d-flex align-items-center justify-content-center pms-transition-all pms-cursor-pointer shadow-sm border-0" onclick="viewAuditDossier({{ $a->id }})" title="View Details">
                         <i class="fa-solid fa-eye pms-text-xs"></i>
                       </button>
-                      <button type="button" class="pms-w-8 pms-h-8 rounded-2 pms-bg-slate-100 pms-hover-bg-slate-200 pms-text-slate-700 d-flex align-items-center justify-content-center pms-transition-all pms-cursor-pointer shadow-sm" onclick="printAuditById({{ $a->id }})" title="Print or Save Night Audit PDF">
+                      <button type="button" class="pms-w-8 pms-h-8 rounded-2 pms-bg-slate-100 pms-hover-bg-slate-200 pms-text-slate-700 d-flex align-items-center justify-content-center pms-transition-all pms-cursor-pointer shadow-sm border-0" onclick="printAuditById({{ $a->id }})" title="Print or Save Night Audit PDF">
                         <i class="fa-solid fa-file-pdf pms-text-rose-600 pms-text-xs"></i>
                       </button>
                       <a href="{{ route('admin.nightaudit.export-single', $a->id) }}" class="pms-w-8 pms-h-8 rounded-2 pms-bg-emerald-50 pms-hover-bg-emerald-100 pms-text-emerald-700 d-flex align-items-center justify-content-center pms-transition-all shadow-sm text-decoration-none" title="Export Night Audit Excel">
@@ -322,7 +323,7 @@
 
     </section>
   </div>
-</div>
+</main>
 
 <!-- AUDIT DOSSIER MODAL -->
 <div class="position-fixed pms-inset-0 pms-z-60 pms-bg-slate-900-60 pms-backdrop-blur-xs d-flex align-items-center justify-content-center p-2 pms-sm-p-5 d-none" id="audit-dossier-modal">

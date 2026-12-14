@@ -6,236 +6,235 @@
 <main class="flex-1 w-full p-3 sm:p-4 lg:p-5 flex flex-col gap-4 pms-main-viewport">
   <div class="w-full flex flex-col gap-4 pms-page-container print:hidden">
 
-  <!-- 1. Header & Date Range Filter Bar -->
-  <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5">
+  <!-- 1. Header & Quick Date Pills -->
+  <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4 sm:p-5">
     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
       <div>
-        <h1 class="text-lg font-black text-slate-900 tracking-tight flex items-center gap-2.5">
+        <h1 class="text-lg font-black text-slate-900 tracking-tight flex items-center gap-2.5 m-0">
           <span class="w-8 h-8 rounded-xl bg-indigo-50 border border-indigo-200/60 flex items-center justify-center text-indigo-600 shadow-xs">
             <i class="fa-solid fa-file-invoice-dollar text-sm"></i>
           </span>
           <span>Accounts Summary</span>
         </h1>
-        <p class="text-xs text-slate-500 font-medium mt-1">
-          Simple view of money collected, room &amp; food bills, and kitchen expenses
+        <p class="text-xs text-slate-500 font-medium mt-1 m-0">
+          Click any KPI below to view its live Bar Chart &amp; related bordered ledger table
         </p>
       </div>
 
       <!-- Quick Preset Date Pills -->
       <div class="flex items-center gap-1.5 p-1 bg-slate-100/80 border border-slate-200/70 rounded-xl flex-wrap">
-        <a href="{{ route('accounts.index', ['date_filter' => 'today', 'search' => $search]) }}"
+        <a href="{{ route('accounts.index', ['date_filter' => 'today', 'search' => $search, 'company' => $companyFilter]) }}"
            class="px-3 py-1.5 text-xs font-bold rounded-lg transition-all {{ $filterType === 'today' ? 'bg-white text-indigo-600 shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-white/50' }}">
           Today
         </a>
-        <a href="{{ route('accounts.index', ['date_filter' => 'yesterday', 'search' => $search]) }}"
+        <a href="{{ route('accounts.index', ['date_filter' => 'yesterday', 'search' => $search, 'company' => $companyFilter]) }}"
            class="px-3 py-1.5 text-xs font-bold rounded-lg transition-all {{ $filterType === 'yesterday' ? 'bg-white text-indigo-600 shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-white/50' }}">
           Yesterday
         </a>
-        <a href="{{ route('accounts.index', ['date_filter' => 'this_week', 'search' => $search]) }}"
+        <a href="{{ route('accounts.index', ['date_filter' => 'this_week', 'search' => $search, 'company' => $companyFilter]) }}"
            class="px-3 py-1.5 text-xs font-bold rounded-lg transition-all {{ $filterType === 'this_week' ? 'bg-white text-indigo-600 shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-white/50' }}">
           This Week
         </a>
-        <a href="{{ route('accounts.index', ['date_filter' => 'this_month', 'search' => $search]) }}"
+        <a href="{{ route('accounts.index', ['date_filter' => 'this_month', 'search' => $search, 'company' => $companyFilter]) }}"
            class="px-3 py-1.5 text-xs font-bold rounded-lg transition-all {{ $filterType === 'this_month' ? 'bg-white text-indigo-600 shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-white/50' }}">
           This Month
         </a>
-        <a href="{{ route('accounts.index', ['date_filter' => 'all', 'search' => $search]) }}"
+        <a href="{{ route('accounts.index', ['date_filter' => 'all', 'search' => $search, 'company' => $companyFilter]) }}"
            class="px-3 py-1.5 text-xs font-bold rounded-lg transition-all {{ $filterType === 'all' ? 'bg-white text-indigo-600 shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-white/50' }}">
           All Time
         </a>
       </div>
     </div>
-
-    <!-- Custom Date Range & Search Form -->
-    <form method="GET" action="{{ route('accounts.index') }}" class="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center gap-3">
-      <input type="hidden" name="date_filter" value="custom">
-      <div class="flex items-center gap-2">
-        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">From:</span>
-        <input type="date" name="start_date" value="{{ $startDate->format('Y-m-d') }}"
-               class="h-9.5 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-indigo-500">
-      </div>
-      <div class="flex items-center gap-2">
-        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">To:</span>
-        <input type="date" name="end_date" value="{{ $endDate->format('Y-m-d') }}"
-               class="h-9.5 px-3 text-xs font-medium rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-indigo-500">
-      </div>
-      <div class="relative flex-1 min-w-[200px] max-w-xs">
-        <i class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-        <input type="text" name="search" value="{{ $search }}" placeholder="Search guest, company, order, vendor..."
-               class="h-9.5 pl-8 pr-3 text-xs font-medium rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-indigo-500 w-full">
-      </div>
-      <div class="flex items-center gap-2 ml-auto flex-wrap">
-        <button type="submit"
-                class="inline-flex items-center gap-1.5 h-9.5 px-4 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition-all shadow-xs cursor-pointer">
-          <i class="fa-solid fa-filter"></i> Apply Filter
-        </button>
-        <a href="{{ route('accounts.export', request()->query()) }}"
-           class="inline-flex items-center gap-1.5 h-9.5 px-3.5 text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition-all shadow-xs"
-           title="Export current view to Excel">
-          <i class="fa-solid fa-file-excel text-emerald-600"></i> Export Excel
-        </a>
-      </div>
-    </form>
   </div>
 
-  <!-- Active Date Filter Pill Banner -->
-  <div class="flex flex-wrap items-center justify-between gap-3 px-1">
-    <div class="flex items-center gap-2 text-xs font-semibold text-slate-600 flex-wrap">
-      <i class="fa-regular fa-calendar-check text-indigo-500"></i>
-      <span>Showing Period:</span>
-      <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80">{{ $filterLabel }}</span>
-      @if($search)
-        <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200/80">Search: "{{ $search }}"</span>
-        <a href="{{ route('accounts.index', ['date_filter' => $filterType]) }}" class="text-xs font-bold text-rose-600 hover:text-rose-700 hover:underline">Clear &times;</a>
-      @endif
-    </div>
-  </div>
-
-  <!-- 2. Top Summary Cards — Strictly Separated (No Mixing) -->
-  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+  <!-- 2. Top Compact KPI Cards — Single Row, Clickable -->
+  <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
 
     <!-- 1. Front Office -->
-    <div onclick="switchAccTab('tab-frontoffice', document.getElementById('acc-btn-frontoffice'))" class="bg-white rounded-2xl border border-slate-200/80 hover:border-indigo-300 shadow-2xs p-4 flex flex-col justify-between cursor-pointer transition-all">
-      <div class="flex items-start justify-between gap-2">
-        <div>
-          <span class="text-xs font-bold text-slate-700 block">Front Office</span>
-          <span class="text-[10.5px] text-slate-400 font-medium">Room &amp; Stay Bills</span>
-        </div>
-        <span class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xs shrink-0">
+    <div onclick="switchAccTab('tab-frontoffice', document.getElementById('acc-btn-frontoffice'))" class="bg-white rounded-xl border border-slate-200 hover:border-indigo-400 shadow-2xs p-3 flex flex-col justify-between cursor-pointer transition-all">
+      <div class="flex items-center justify-between gap-1.5">
+        <span class="text-[11px] font-extrabold text-slate-700 truncate">Front Office</span>
+        <span class="w-6 h-6 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center text-[10px] shrink-0">
           <i class="fa-solid fa-hotel"></i>
         </span>
       </div>
-      <div class="text-xl font-black font-mono text-slate-900 mt-2.5">
-        ₹ {{ number_format($foTotalGrossBill, 2) }}
+      <div class="text-sm sm:text-base font-black font-mono text-slate-900 mt-1.5">
+        ₹ {{ number_format($foTotalGrossBill, 0) }}
       </div>
-      <div class="text-[11px] text-slate-500 font-medium mt-2 pt-2 border-t border-slate-100 truncate">
-        {{ count($foBookingsLedger) }} Booking(s) &bull; Paid: ₹{{ number_format($foTotalPaidOverall, 0) }}
+      <div class="text-[10px] text-slate-500 font-semibold mt-1 pt-1 border-t border-slate-100 truncate">
+        {{ count($foBookingsLedger) }} Bookings
       </div>
     </div>
 
     <!-- 2. POS -->
-    <div onclick="switchAccTab('tab-pos', document.getElementById('acc-btn-pos'))" class="bg-white rounded-2xl border border-slate-200/80 hover:border-cyan-300 shadow-2xs p-4 flex flex-col justify-between cursor-pointer transition-all">
-      <div class="flex items-start justify-between gap-2">
-        <div>
-          <span class="text-xs font-bold text-slate-700 block">POS Sales</span>
-          <span class="text-[10.5px] text-slate-400 font-medium">Restaurant, Room Food &amp; Takeaway</span>
-        </div>
-        <span class="w-8 h-8 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center text-xs shrink-0">
+    <div onclick="switchAccTab('tab-pos', document.getElementById('acc-btn-pos'))" class="bg-white rounded-xl border border-slate-200 hover:border-cyan-400 shadow-2xs p-3 flex flex-col justify-between cursor-pointer transition-all">
+      <div class="flex items-center justify-between gap-1.5">
+        <span class="text-[11px] font-extrabold text-slate-700 truncate">POS Sales</span>
+        <span class="w-6 h-6 rounded-lg bg-cyan-50 text-cyan-600 flex items-center justify-center text-[10px] shrink-0">
           <i class="fa-solid fa-utensils"></i>
         </span>
       </div>
-      <div class="text-xl font-black font-mono text-slate-900 mt-2.5">
-        ₹ {{ number_format($posGrossSales, 2) }}
+      <div class="text-sm sm:text-base font-black font-mono text-slate-900 mt-1.5">
+        ₹ {{ number_format($posGrossSales, 0) }}
       </div>
-      <div class="text-[11px] text-slate-500 font-medium mt-2 pt-2 border-t border-slate-100 truncate">
-        RF: {{ count($posRfOrdersList) }} (₹{{ number_format($posRfGrossSales, 0) }}) &bull; RMF: {{ count($posRmfOrdersList) }} (₹{{ number_format($posRmfGrossSales, 0) }})
+      <div class="text-[10px] text-slate-500 font-semibold mt-1 pt-1 border-t border-slate-100 truncate">
+        RF: {{ count($posRfOrdersList) }} • RMF: {{ count($posRmfOrdersList) }}
       </div>
     </div>
 
     <!-- 3. Stock Entry (Store) -->
-    <div onclick="switchAccTab('tab-stores', document.getElementById('acc-btn-stores'))" class="bg-white rounded-2xl border border-slate-200/80 hover:border-amber-300 shadow-2xs p-4 flex flex-col justify-between cursor-pointer transition-all">
-      <div class="flex items-start justify-between gap-2">
-        <div>
-          <span class="text-xs font-bold text-slate-700 block">Stock Entry (Store)</span>
-          <span class="text-[10.5px] text-slate-400 font-medium">Raw Material &amp; Inward Purchases</span>
-        </div>
-        <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xs shrink-0">
+    <div onclick="switchAccTab('tab-stores', document.getElementById('acc-btn-stores'))" class="bg-white rounded-xl border border-slate-200 hover:border-amber-400 shadow-2xs p-3 flex flex-col justify-between cursor-pointer transition-all">
+      <div class="flex items-center justify-between gap-1.5">
+        <span class="text-[11px] font-extrabold text-slate-700 truncate">Store Stock</span>
+        <span class="w-6 h-6 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-[10px] shrink-0">
           <i class="fa-solid fa-boxes-stacked"></i>
         </span>
       </div>
-      <div class="text-xl font-black font-mono text-slate-900 mt-2.5">
-        ₹ {{ number_format($storeTotalPurchases, 2) }}
+      <div class="text-sm sm:text-base font-black font-mono text-slate-900 mt-1.5">
+        ₹ {{ number_format($storeTotalPurchases, 0) }}
       </div>
-      <div class="text-[11px] text-slate-500 font-medium mt-2 pt-2 border-t border-slate-100 truncate">
-        {{ $storeInwardCount }} Stock Entry (+{{ $storeTotalPlatesInward }} Plates)
+      <div class="text-[10px] text-slate-500 font-semibold mt-1 pt-1 border-t border-slate-100 truncate">
+        {{ $storeInwardCount }} Entries
       </div>
     </div>
 
-  </div>
-
-  <!-- 2B. Separated Settlement Cards (Settled vs Unsettled vs Company Settled vs Company Unsettled) -->
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-
     <!-- 4. Settled Only -->
-    <div onclick="switchAccTab('tab-settled', document.getElementById('acc-btn-settled'))" class="bg-white rounded-2xl border border-emerald-200/80 hover:border-emerald-400 shadow-2xs p-4 flex flex-col justify-between cursor-pointer transition-all">
-      <div class="flex items-start justify-between gap-2">
-        <div>
-          <span class="text-xs font-bold text-emerald-800 block">Settled Bills</span>
-          <span class="text-[10.5px] text-slate-400 font-medium">Cleared Front Office &amp; POS</span>
-        </div>
-        <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs shrink-0">
+    <div onclick="switchAccTab('tab-settled', document.getElementById('acc-btn-settled'))" class="bg-white rounded-xl border border-emerald-200 hover:border-emerald-400 shadow-2xs p-3 flex flex-col justify-between cursor-pointer transition-all">
+      <div class="flex items-center justify-between gap-1.5">
+        <span class="text-[11px] font-extrabold text-emerald-800 truncate">Settled Bills</span>
+        <span class="w-6 h-6 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-[10px] shrink-0">
           <i class="fa-solid fa-circle-check"></i>
         </span>
       </div>
-      <div class="text-xl font-black font-mono text-emerald-700 mt-2.5">
-        ₹ {{ number_format($settledTotalAmt, 2) }}
+      <div class="text-sm sm:text-base font-black font-mono text-emerald-700 mt-1.5">
+        ₹ {{ number_format($settledTotalAmt, 0) }}
       </div>
-      <div class="text-[11px] text-emerald-700 font-semibold mt-2 pt-2 border-t border-slate-100 truncate">
-        FO: {{ count($foSettledList) }} (₹{{ number_format($settledFoTotalAmt, 0) }}) &bull; POS: {{ count($posSettledList) }} (₹{{ number_format($settledPosTotalAmt, 0) }})
+      <div class="text-[10px] text-emerald-700 font-semibold mt-1 pt-1 border-t border-slate-100 truncate">
+        FO: {{ count($foSettledList) }} • POS: {{ count($posSettledList) }}
       </div>
     </div>
 
     <!-- 5. Unsettled Only -->
-    <div onclick="switchAccTab('tab-unsettled', document.getElementById('acc-btn-unsettled'))" class="bg-white rounded-2xl border border-rose-200/80 hover:border-rose-400 shadow-2xs p-4 flex flex-col justify-between cursor-pointer transition-all">
-      <div class="flex items-start justify-between gap-2">
-        <div>
-          <span class="text-xs font-bold text-rose-800 block">Unsettled Bills</span>
-          <span class="text-[10.5px] text-slate-400 font-medium">Pending / Due Front Office &amp; POS</span>
-        </div>
-        <span class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-xs shrink-0">
+    <div onclick="switchAccTab('tab-unsettled', document.getElementById('acc-btn-unsettled'))" class="bg-white rounded-xl border border-rose-200 hover:border-rose-400 shadow-2xs p-3 flex flex-col justify-between cursor-pointer transition-all">
+      <div class="flex items-center justify-between gap-1.5">
+        <span class="text-[11px] font-extrabold text-rose-800 truncate">Unsettled</span>
+        <span class="w-6 h-6 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center text-[10px] shrink-0">
           <i class="fa-solid fa-clock"></i>
         </span>
       </div>
-      <div class="text-xl font-black font-mono text-rose-600 mt-2.5">
-        ₹ {{ number_format($unsettledTotalAmt, 2) }}
+      <div class="text-sm sm:text-base font-black font-mono text-rose-600 mt-1.5">
+        ₹ {{ number_format($unsettledTotalAmt, 0) }}
       </div>
-      <div class="text-[11px] text-rose-600 font-semibold mt-2 pt-2 border-t border-slate-100 truncate">
-        FO: {{ count($foUnsettledList) }} (₹{{ number_format($unsettledFoDueAmt, 0) }}) &bull; POS: {{ count($posUnsettledList) }} (₹{{ number_format($unsettledPosDueAmt, 0) }})
+      <div class="text-[10px] text-rose-600 font-semibold mt-1 pt-1 border-t border-slate-100 truncate">
+        FO: {{ count($foUnsettledList) }} • POS: {{ count($posUnsettledList) }}
       </div>
     </div>
 
-    <!-- 6. Company Settled Only -->
-    <div onclick="switchAccTab('tab-company-settled', document.getElementById('acc-btn-company-settled'))" class="bg-white rounded-2xl border border-teal-200/80 hover:border-teal-400 shadow-2xs p-4 flex flex-col justify-between cursor-pointer transition-all">
-      <div class="flex items-start justify-between gap-2">
-        <div>
-          <span class="text-xs font-bold text-teal-800 block">Company Settled</span>
-          <span class="text-[10.5px] text-slate-400 font-medium">Cleared Corporate Folios</span>
-        </div>
-        <span class="w-8 h-8 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center text-xs shrink-0">
+    <!-- 6. Company Settled -->
+    <div onclick="switchAccTab('tab-company-settled', document.getElementById('acc-btn-company-settled'))" class="bg-white rounded-xl border border-teal-200 hover:border-teal-400 shadow-2xs p-3 flex flex-col justify-between cursor-pointer transition-all">
+      <div class="flex items-center justify-between gap-1.5">
+        <span class="text-[11px] font-extrabold text-teal-800 truncate">Co. Settled</span>
+        <span class="w-6 h-6 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center text-[10px] shrink-0">
           <i class="fa-solid fa-building-circle-check"></i>
         </span>
       </div>
-      <div class="text-xl font-black font-mono text-teal-700 mt-2.5">
-        ₹ {{ number_format($companySettledTotalAmt, 2) }}
+      <div class="text-sm sm:text-base font-black font-mono text-teal-700 mt-1.5">
+        ₹ {{ number_format($companySettledTotalAmt, 0) }}
       </div>
-      <div class="text-[11px] text-teal-700 font-semibold mt-2 pt-2 border-t border-slate-100 truncate">
-        {{ count($companySettledList) }} Settled Company Folio(s)
+      <div class="text-[10px] text-teal-700 font-semibold mt-1 pt-1 border-t border-slate-100 truncate">
+        {{ count($companySettledList) }} Folios
       </div>
     </div>
 
-    <!-- 7. Company Unsettled Only -->
-    <div onclick="switchAccTab('tab-company-unsettled', document.getElementById('acc-btn-company-unsettled'))" class="bg-white rounded-2xl border border-amber-200/80 hover:border-amber-400 shadow-2xs p-4 flex flex-col justify-between cursor-pointer transition-all">
-      <div class="flex items-start justify-between gap-2">
-        <div>
-          <span class="text-xs font-bold text-amber-800 block">Company Unsettled</span>
-          <span class="text-[10.5px] text-slate-400 font-medium">Pending Corporate Dues</span>
-        </div>
-        <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xs shrink-0">
+    <!-- 7. Company Unsettled -->
+    <div onclick="switchAccTab('tab-company-unsettled', document.getElementById('acc-btn-company-unsettled'))" class="bg-white rounded-xl border border-amber-200 hover:border-amber-400 shadow-2xs p-3 flex flex-col justify-between cursor-pointer transition-all">
+      <div class="flex items-center justify-between gap-1.5">
+        <span class="text-[11px] font-extrabold text-amber-800 truncate">Co. Unsettled</span>
+        <span class="w-6 h-6 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-[10px] shrink-0">
           <i class="fa-solid fa-building-circle-exclamation"></i>
         </span>
       </div>
-      <div class="text-xl font-black font-mono text-amber-700 mt-2.5">
-        ₹ {{ number_format($companyUnsettledDueAmt, 2) }}
+      <div class="text-sm sm:text-base font-black font-mono text-amber-700 mt-1.5">
+        ₹ {{ number_format($companyUnsettledDueAmt, 0) }}
       </div>
-      <div class="text-[11px] text-amber-700 font-semibold mt-2 pt-2 border-t border-slate-100 truncate">
-        {{ count($companyUnsettledList) }} Unsettled Company Folio(s)
+      <div class="text-[10px] text-amber-700 font-semibold mt-1 pt-1 border-t border-slate-100 truncate">
+        {{ count($companyUnsettledList) }} Folios
       </div>
     </div>
 
   </div>
 
+  <!-- 2C. Dynamic Bar Chart Card (Updates on KPI Click & Company Filter) -->
+  <div id="acc-bar-chart-card" class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5">
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100">
+      <div class="flex items-center gap-2">
+        <span class="w-7 h-7 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-600 flex items-center justify-center text-xs">
+          <i class="fa-solid fa-chart-column"></i>
+        </span>
+        <div>
+          <h3 id="acc-chart-title" class="text-xs sm:text-sm font-black text-slate-900 m-0">Front Office Revenue Breakdown</h3>
+          <p class="text-[11px] text-slate-500 m-0">Exact live figures for selected KPI &amp; filters ({{ $filterLabel }})</p>
+        </div>
+      </div>
+      <div id="acc-chart-legend" class="flex flex-wrap items-center gap-2 text-[11px] font-bold"></div>
+    </div>
+    <div id="acc-bar-chart-container" class="w-full min-h-[220px] flex items-end justify-around gap-3 pt-6 pb-2 px-2 overflow-x-auto border border-slate-100 rounded-xl bg-slate-50/40"></div>
+  </div>
+
+  <!-- 2D. Filters Bar (Below Bar Chart, Above Table — matching wireframe) -->
+  <form method="GET" action="{{ route('accounts.index') }}" class="bg-white rounded-2xl border border-slate-200 shadow-xs p-3.5 sm:p-4 flex flex-wrap items-end gap-3">
+    <input type="hidden" name="date_filter" value="custom">
+    <div>
+      <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">From</label>
+      <input type="date" name="start_date" value="{{ $startDate->format('Y-m-d') }}"
+             class="h-9 px-3 text-xs font-medium rounded-lg border border-slate-300 bg-white focus:outline-none focus:border-indigo-500">
+    </div>
+    <div>
+      <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">To</label>
+      <input type="date" name="end_date" value="{{ $endDate->format('Y-m-d') }}"
+             class="h-9 px-3 text-xs font-medium rounded-lg border border-slate-300 bg-white focus:outline-none focus:border-indigo-500">
+    </div>
+    <div>
+      <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Company Filter</label>
+      <select name="company" id="acc-global-company-filter" onchange="this.form.submit()"
+              class="h-9 px-3 text-xs font-bold rounded-lg border border-indigo-300 bg-white text-slate-800 focus:outline-none focus:border-indigo-500 min-w-[180px]">
+        <option value="">All Companies</option>
+        @foreach($companyFilterOptions as $cOpt)
+          <option value="{{ $cOpt }}" {{ strcasecmp((string)$companyFilter, (string)$cOpt) === 0 ? 'selected' : '' }}>{{ $cOpt }}</option>
+        @endforeach
+      </select>
+    </div>
+    <div class="flex-1 min-w-[180px]">
+      <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Search</label>
+      <input type="text" name="search" value="{{ $search }}" placeholder="Search guest, company, order, vendor..."
+             class="h-9 px-3 text-xs font-medium rounded-lg border border-slate-300 bg-white focus:outline-none focus:border-indigo-500 w-full">
+    </div>
+    <div class="flex items-center gap-2 flex-wrap">
+      <button type="submit" class="inline-flex items-center gap-1.5 h-9 px-4 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg cursor-pointer border-0">
+        <i class="fa-solid fa-filter"></i> Apply
+      </button>
+      @if($companyFilter || $search)
+        <a href="{{ route('accounts.index', ['date_filter' => $filterType]) }}" class="inline-flex items-center h-9 px-3 text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg no-underline">Reset</a>
+      @endif
+      <a href="{{ route('accounts.export', request()->query()) }}"
+         class="inline-flex items-center gap-1.5 h-9 px-3 text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg no-underline">
+        <i class="fa-solid fa-file-excel text-emerald-600"></i> Export
+      </a>
+      <button type="button" id="btn-generate-company-bill" onclick="openCombinedCompanyBill()" disabled
+              class="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-extrabold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg cursor-pointer border-0 disabled:opacity-45 disabled:cursor-not-allowed">
+        <i class="fa-solid fa-file-invoice"></i> Combined Company Bill (<span id="acc-selected-count">0</span>)
+      </button>
+    </div>
+  </form>
+
+  <style>
+    .acc-bordered-table { border-collapse: collapse !important; width: 100%; }
+    .acc-bordered-table th, .acc-bordered-table td { border: 1px solid #cbd5e1 !important; }
+    .acc-bordered-table thead th { background: #eef4ff; color: #0f172a; }
+  </style>
+
   <!-- 3. Main Workspace Tabbed Container (7 Separated Tabs) -->
-  <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+  <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden acc-tables-wrapper">
     
     <!-- Tab Navigation Ribbon -->
     <div class="p-3 bg-slate-50/80 border-b border-slate-200/80 flex items-center gap-2 overflow-x-auto">
@@ -300,9 +299,10 @@
       </div>
 
       <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-xs">
+        <table class="w-full text-left border-collapse text-xs acc-bordered-table">
           <thead>
             <tr class="bg-slate-50/80 border-b border-slate-200/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+              <th class="py-3 px-2 text-center w-9"><input type="checkbox" onchange="toggleAllAccRows(this, '#tab-frontoffice')" class="accent-indigo-600 cursor-pointer"></th>
               <th class="py-3 px-3 text-center w-10">SL</th>
               <th class="py-3 px-3">Booking #</th>
               <th class="py-3 px-3">Guest</th>
@@ -318,6 +318,7 @@
           <tbody class="divide-y divide-slate-100">
             @forelse($foBookingsLedger as $idx => $fb)
               <tr class="hover:bg-slate-50/60 transition-colors">
+                <td class="py-3 px-2 text-center"><input type="checkbox" class="acc-row-chk accent-indigo-600 cursor-pointer" data-bill-b64="{{ base64_encode(json_encode($fb)) }}" onchange="updateCompanyBillButtonState()"></td>
                 <td class="py-3 px-3 text-center font-bold text-slate-400 font-mono">{{ $idx + 1 }}</td>
                 <td class="py-3 px-3 font-extrabold text-indigo-700 font-mono text-xs whitespace-nowrap">{{ $fb['booking_number'] }}</td>
                 <td class="py-3 px-3 font-bold text-slate-900">{{ $fb['guest_name'] }}</td>
@@ -347,7 +348,8 @@
                 </td>
                 <td class="py-3 px-3 text-center whitespace-nowrap">
                   <button type="button"
-                          onclick='openAccDetailModal("fo", @json($fb))'
+                          data-item-b64="{{ base64_encode(json_encode($fb)) }}"
+                          onclick="openAccDetailModalFromBtn('fo', this)"
                           class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-indigo-700 text-white text-[11px] font-bold transition-colors cursor-pointer">
                     <i class="fa-solid fa-eye text-[10px]"></i> View
                   </button>
@@ -506,7 +508,8 @@
                       </td>
                       <td class="py-3 px-3 text-center whitespace-nowrap">
                         <button type="button"
-                                onclick='openAccDetailModal("pos", @json($po))'
+                                data-item-b64="{{ base64_encode(json_encode($po)) }}"
+                                onclick="openAccDetailModalFromBtn('pos', this)"
                                 class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-cyan-700 text-white text-[11px] font-bold transition-colors cursor-pointer">
                           <i class="fa-solid fa-eye text-[10px]"></i> View
                         </button>
@@ -605,7 +608,8 @@
                 </td>
                 <td class="py-3 px-3 text-center whitespace-nowrap">
                   <button type="button"
-                          onclick='openAccDetailModal("store", @json($sm))'
+                          data-item-b64="{{ base64_encode(json_encode($sm)) }}"
+                          onclick="openAccDetailModalFromBtn('store', this)"
                           class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-amber-700 text-white text-[11px] font-bold transition-colors cursor-pointer">
                     <i class="fa-solid fa-eye text-[10px]"></i> View
                   </button>
@@ -698,7 +702,8 @@
                     </td>
                     <td class="py-2.5 px-3 text-center whitespace-nowrap">
                       <button type="button"
-                              onclick='openAccDetailModal("fo", @json($fs))'
+                              data-item-b64="{{ base64_encode(json_encode($fs)) }}"
+                              onclick="openAccDetailModalFromBtn('fo', this)"
                               class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-indigo-700 text-white text-[11px] font-bold transition-colors cursor-pointer">
                         <i class="fa-solid fa-eye text-[10px]"></i> View
                       </button>
@@ -755,7 +760,8 @@
                     </td>
                     <td class="py-2.5 px-3 text-center whitespace-nowrap">
                       <button type="button"
-                              onclick='openAccDetailModal("pos", @json($ps))'
+                              data-item-b64="{{ base64_encode(json_encode($ps)) }}"
+                              onclick="openAccDetailModalFromBtn('pos', this)"
                               class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-cyan-700 text-white text-[11px] font-bold transition-colors cursor-pointer">
                         <i class="fa-solid fa-eye text-[10px]"></i> View
                       </button>
@@ -886,7 +892,8 @@
                     </td>
                     <td class="py-2.5 px-3 text-center whitespace-nowrap">
                       <button type="button"
-                              onclick='openAccDetailModal("pos", @json($pu))'
+                              data-item-b64="{{ base64_encode(json_encode($pu)) }}"
+                              onclick="openAccDetailModalFromBtn('pos', this)"
                               class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-cyan-700 text-white text-[11px] font-bold transition-colors cursor-pointer">
                         <i class="fa-solid fa-eye text-[10px]"></i> View
                       </button>
@@ -939,9 +946,10 @@
       </div>
 
       <div class="overflow-x-auto p-3 sm:p-4">
-        <table class="w-full text-left border-collapse text-xs border border-slate-200">
+        <table class="w-full text-left border-collapse text-xs border border-slate-200 acc-bordered-table">
           <thead>
             <tr class="bg-slate-100/80 text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+              <th class="py-2.5 px-2 border border-slate-200 text-center w-9"><input type="checkbox" onchange="toggleAllAccRows(this, '#tab-company-settled')" class="accent-teal-600 cursor-pointer"></th>
               <th class="py-2.5 px-3 border border-slate-200 text-center w-10">SL</th>
               <th class="py-2.5 px-3 border border-slate-200">Company Name</th>
               <th class="py-2.5 px-3 border border-slate-200">Booking #</th>
@@ -961,6 +969,7 @@
                   data-booking="{{ strtolower((string)($cs['booking_number'] ?? '')) }}"
                   data-room="{{ strtolower((string)($cs['room_number'] ?? '')) }}"
                   data-amount="{{ (float)($cs['paid_amount'] ?? 0) }}">
+                <td class="py-2.5 px-2 border border-slate-200 text-center"><input type="checkbox" class="acc-row-chk accent-teal-600 cursor-pointer" data-bill-b64="{{ base64_encode(json_encode($cs)) }}" onchange="updateCompanyBillButtonState()"></td>
                 <td class="py-2.5 px-3 border border-slate-200 text-center font-mono text-slate-500 company-row-sl">{{ $idx + 1 }}</td>
                 <td class="py-2.5 px-3 border border-slate-200 font-extrabold text-amber-800 whitespace-nowrap">{{ $cs['company_name'] }}</td>
                 <td class="py-2.5 px-3 border border-slate-200 font-mono font-bold text-indigo-700 whitespace-nowrap">{{ $cs['booking_number'] }}</td>
@@ -1025,9 +1034,10 @@
       </div>
 
       <div class="overflow-x-auto p-3 sm:p-4">
-        <table class="w-full text-left border-collapse text-xs border border-slate-200">
+        <table class="w-full text-left border-collapse text-xs border border-slate-200 acc-bordered-table">
           <thead>
             <tr class="bg-slate-100/80 text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+              <th class="py-2.5 px-2 border border-slate-200 text-center w-9"><input type="checkbox" onchange="toggleAllAccRows(this, '#tab-company-unsettled')" class="accent-amber-600 cursor-pointer"></th>
               <th class="py-2.5 px-3 border border-slate-200 text-center w-10">SL</th>
               <th class="py-2.5 px-3 border border-slate-200">Company Name</th>
               <th class="py-2.5 px-3 border border-slate-200">Booking #</th>
@@ -1047,6 +1057,7 @@
                   data-booking="{{ strtolower((string)($cu['booking_number'] ?? '')) }}"
                   data-room="{{ strtolower((string)($cu['room_number'] ?? '')) }}"
                   data-amount="{{ (float)($cu['remaining_amount'] ?? 0) }}">
+                <td class="py-2.5 px-2 border border-slate-200 text-center"><input type="checkbox" class="acc-row-chk accent-amber-600 cursor-pointer" data-bill-b64="{{ base64_encode(json_encode($cu)) }}" onchange="updateCompanyBillButtonState()"></td>
                 <td class="py-2.5 px-3 border border-slate-200 text-center font-mono text-slate-500 company-row-sl">{{ $idx + 1 }}</td>
                 <td class="py-2.5 px-3 border border-slate-200 font-extrabold text-amber-800 whitespace-nowrap">{{ $cu['company_name'] }}</td>
                 <td class="py-2.5 px-3 border border-slate-200 font-mono font-bold text-indigo-700 whitespace-nowrap">{{ $cu['booking_number'] }}</td>
@@ -1261,7 +1272,205 @@
     }
     const pane = document.getElementById(tabId);
     if (pane) pane.classList.remove('hidden');
+    if (typeof renderAccBarChart === 'function') renderAccBarChart(tabId);
   }
+
+  const accChartDatasets = @json($chartDatasets ?? []);
+  const accCompanyDetailsMap = @json($companyDetailsMap ?? []);
+
+  function renderAccBarChart(tabId) {
+    const ds = accChartDatasets[tabId] || accChartDatasets['tab-frontoffice'];
+    const titleEl = document.getElementById('acc-chart-title');
+    const container = document.getElementById('acc-bar-chart-container');
+    const legendEl = document.getElementById('acc-chart-legend');
+    if (!ds || !container) return;
+
+    if (titleEl) titleEl.textContent = ds.title || 'Accounts Breakdown';
+    const bars = Array.isArray(ds.bars) ? ds.bars : [];
+    const maxVal = Math.max(1, ...bars.map(b => Number(b.value || 0)));
+
+    if (legendEl) {
+      legendEl.innerHTML = bars.map(b => `
+        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-slate-100 text-slate-700">
+          <span class="w-2.5 h-2.5 rounded-xs inline-block" style="background:${b.color || '#4f46e5'}"></span>
+          <span>${accEsc(b.label)}</span>
+        </span>
+      `).join('');
+    }
+
+    if (bars.length === 0) {
+      container.innerHTML = '<div class="text-xs text-slate-400 font-semibold py-12">No chart data available for this selection.</div>';
+      return;
+    }
+
+    container.innerHTML = bars.map(b => {
+      const val = Number(b.value || 0);
+      const pct = Math.max(4, Math.round((val / maxVal) * 150));
+      return `
+        <div class="flex flex-col items-center justify-end min-w-[90px] flex-1 max-w-[150px] group">
+          <div class="text-[11px] font-mono font-black text-slate-800 mb-1.5 whitespace-nowrap">₹${val.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</div>
+          <div class="w-12 sm:w-14 rounded-t-lg transition-all duration-300 shadow-xs group-hover:opacity-85"
+               style="height:${pct}px; background:${b.color || '#4f46e5'};"
+               title="${accEsc(b.label)}: ${accInr(val)}"></div>
+          <div class="mt-2 text-[11px] font-bold text-slate-600 text-center leading-tight">${accEsc(b.label)}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function toggleAllAccRows(masterChk, scopeSelector) {
+    const root = scopeSelector ? document.querySelector(scopeSelector) : document;
+    if (!root) return;
+    root.querySelectorAll('.acc-row-chk').forEach(chk => {
+      const tr = chk.closest('tr');
+      if (tr && tr.classList.contains('hidden')) return;
+      chk.checked = masterChk.checked;
+    });
+    updateCompanyBillButtonState();
+  }
+
+  function updateCompanyBillButtonState() {
+    const checked = document.querySelectorAll('.acc-row-chk:checked').length;
+    const btn = document.getElementById('btn-generate-company-bill');
+    const cnt = document.getElementById('acc-selected-count');
+    if (cnt) cnt.textContent = String(checked);
+    if (btn) btn.disabled = checked === 0;
+  }
+
+  function openCombinedCompanyBill() {
+    const checkedBoxes = Array.from(document.querySelectorAll('.acc-row-chk:checked'));
+    if (checkedBoxes.length === 0) return;
+
+    const rows = [];
+    const seenIds = new Set();
+    checkedBoxes.forEach(chk => {
+      try {
+        const b64 = chk.getAttribute('data-bill-b64') || '';
+        const item = b64 ? JSON.parse(decodeURIComponent(escape(atob(b64)))) : {};
+        const key = String(item.id || item.booking_number || Math.random());
+        if (!seenIds.has(key)) {
+          seenIds.add(key);
+          rows.push(item);
+        }
+      } catch (e) {}
+    });
+    if (rows.length === 0) return;
+
+    const selectedCompFilter = document.getElementById('acc-global-company-filter')?.value?.trim() || '';
+    const compName = selectedCompFilter || (rows.find(r => r.company_name && r.company_name !== '-')?.company_name || 'Corporate / Consolidated Bill');
+    const compMeta = accCompanyDetailsMap[compName.toLowerCase()] || {};
+
+    let sumRoom = 0, sumExtra = 0, sumTotal = 0, sumPaid = 0, sumDue = 0;
+    const rowsHtml = rows.map((r, i) => {
+      const rm = Number(r.room_charges || 0);
+      const ex = Number(r.extra_charged || 0);
+      const tot = Number(r.total_bill || 0);
+      const pd = Number(r.paid_amount || 0);
+      const due = Number(r.remaining_amount || 0);
+      sumRoom += rm; sumExtra += ex; sumTotal += tot; sumPaid += pd; sumDue += due;
+      return `
+        <tr>
+          <td style="border:1px solid #cbd5e1;padding:6px;text-align:center;">${i + 1}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px;font-family:monospace;font-weight:700;">${accEsc(r.booking_number)}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px;">${accEsc(r.guest_name)}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px;text-align:center;">${accEsc(r.room_number)}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px;font-size:10px;">${accEsc(r.checkin_date)} &rarr; ${accEsc(r.checkout_date)}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px;text-align:right;font-family:monospace;">${accInr(rm)}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px;text-align:right;font-family:monospace;">${accInr(ex)}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px;text-align:right;font-family:monospace;font-weight:700;">${accInr(tot)}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px;text-align:right;font-family:monospace;">${accInr(pd)}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px;text-align:right;font-family:monospace;font-weight:700;">${accInr(due)}</td>
+        </tr>
+      `;
+    }).join('');
+
+    const billHtml = `
+      <div id="acc-combined-bill-printable" style="font-family:sans-serif;color:#0f172a;padding:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #1e293b;padding-bottom:10px;margin-bottom:12px;">
+          <div>
+            <h2 style="margin:0;font-size:18px;font-weight:900;">HOTEL SAGAR SONNET</h2>
+            <div style="font-size:11px;color:#475569;">Consolidated Corporate / Multi-Date Bill</div>
+          </div>
+          <div style="text-align:right;font-size:11px;">
+            <div><strong>Bill Date:</strong> ${new Date().toLocaleDateString('en-IN')}</div>
+            <div><strong>Total Records:</strong> ${rows.length}</div>
+          </div>
+        </div>
+        <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin-bottom:12px;font-size:12px;">
+          <div><strong>Company / Billed To:</strong> ${accEsc(compName)}</div>
+          <div><strong>GSTIN:</strong> ${accEsc(compMeta.gstin || 'N/A')} &nbsp;&bull;&nbsp; <strong>Address:</strong> ${accEsc(compMeta.address || 'N/A')}</div>
+        </div>
+        <table style="width:100%;border-collapse:collapse;font-size:11px;">
+          <thead>
+            <tr style="background:#eef4ff;">
+              <th style="border:1px solid #cbd5e1;padding:6px;">SL</th>
+              <th style="border:1px solid #cbd5e1;padding:6px;">Booking #</th>
+              <th style="border:1px solid #cbd5e1;padding:6px;">Guest</th>
+              <th style="border:1px solid #cbd5e1;padding:6px;">Room</th>
+              <th style="border:1px solid #cbd5e1;padding:6px;">Stay Dates</th>
+              <th style="border:1px solid #cbd5e1;padding:6px;text-align:right;">Room</th>
+              <th style="border:1px solid #cbd5e1;padding:6px;text-align:right;">Extra/Food</th>
+              <th style="border:1px solid #cbd5e1;padding:6px;text-align:right;">Total Bill</th>
+              <th style="border:1px solid #cbd5e1;padding:6px;text-align:right;">Paid</th>
+              <th style="border:1px solid #cbd5e1;padding:6px;text-align:right;">Balance Due</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+          </tbody>
+          <tfoot>
+            <tr style="background:#f1f5f9;font-weight:900;">
+              <td colspan="5" style="border:1px solid #cbd5e1;padding:7px;text-align:right;">GRAND TOTAL:</td>
+              <td style="border:1px solid #cbd5e1;padding:7px;text-align:right;font-family:monospace;">${accInr(sumRoom)}</td>
+              <td style="border:1px solid #cbd5e1;padding:7px;text-align:right;font-family:monospace;">${accInr(sumExtra)}</td>
+              <td style="border:1px solid #cbd5e1;padding:7px;text-align:right;font-family:monospace;">${accInr(sumTotal)}</td>
+              <td style="border:1px solid #cbd5e1;padding:7px;text-align:right;font-family:monospace;">${accInr(sumPaid)}</td>
+              <td style="border:1px solid #cbd5e1;padding:7px;text-align:right;font-family:monospace;color:#be123c;">${accInr(sumDue)}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    `;
+
+    const w = window.open('', '_blank', 'width=960,height=720');
+    if (!w) return;
+    w.document.open();
+    w.document.write('<!DOCTYPE html><html><head><title>Combined Company Bill - ' + accEsc(compName) + '</title></head><body>' + billHtml + '</body></html>');
+    w.document.close();
+    setTimeout(function() { try { w.focus(); w.print(); } catch (e) {} }, 250);
+  }
+
+  try {
+    renderAccBarChart('tab-frontoffice');
+    updateCompanyBillButtonState();
+  } catch (e) { console.error('Accounts chart init error:', e); }
+  document.addEventListener('DOMContentLoaded', function() {
+    try {
+      renderAccBarChart('tab-frontoffice');
+      updateCompanyBillButtonState();
+    } catch (e) { console.error('Accounts chart init error:', e); }
+  });
+
+  function openAccDetailModalFromBtn(type, btn) {
+    try {
+      const b64 = btn ? (btn.getAttribute('data-item-b64') || '') : '';
+      const item = b64 ? JSON.parse(decodeURIComponent(escape(atob(b64)))) : {};
+      openAccDetailModal(type, item);
+    } catch (e) {
+      console.error('Detail modal parse error:', e);
+    }
+  }
+
+  window.filterCompanyTabTable = filterCompanyTabTable;
+  window.switchAccPosGroup = switchAccPosGroup;
+  window.switchAccTab = switchAccTab;
+  window.renderAccBarChart = renderAccBarChart;
+  window.toggleAllAccRows = toggleAllAccRows;
+  window.updateCompanyBillButtonState = updateCompanyBillButtonState;
+  window.openCombinedCompanyBill = openCombinedCompanyBill;
+  window.openAccDetailModal = openAccDetailModal;
+  window.openAccDetailModalFromBtn = openAccDetailModalFromBtn;
+  window.closeAccDetailModal = closeAccDetailModal;
 
   function accEsc(v) {
     if (v === null || v === undefined) return '-';

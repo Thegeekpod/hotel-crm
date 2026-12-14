@@ -14,6 +14,24 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css">
   @stack('styles')
+  <style>
+    @media screen {
+      main table:not(.no-table-border):not(.a4-no-border),
+      .admin-content-area table:not(.no-table-border):not(.a4-no-border) {
+        border-collapse: collapse !important;
+      }
+      main table:not(.no-table-border):not(.a4-no-border) th,
+      main table:not(.no-table-border):not(.a4-no-border) td,
+      .admin-content-area table:not(.no-table-border):not(.a4-no-border) th,
+      .admin-content-area table:not(.no-table-border):not(.a4-no-border) td {
+        border: 1px solid #cbd5e1 !important;
+      }
+      main table:not(.no-table-border):not(.a4-no-border) thead th,
+      .admin-content-area table:not(.no-table-border):not(.a4-no-border) thead th {
+        border-bottom: 1.5px solid #94a3b8 !important;
+      }
+    }
+  </style>
 </head>
 <body class="min-h-full flex flex-col font-sans text-slate-800 bg-slate-100 antialiased overflow-x-hidden">
 

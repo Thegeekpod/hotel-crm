@@ -22,6 +22,7 @@ use App\Http\Controllers\Admin\Utilities\OperationalStatusController;
 use App\Http\Controllers\Admin\RoomManagementController;
 use App\Http\Controllers\Admin\RoomMaintainController;
 use App\Http\Controllers\Admin\NightAuditController as AdminNightAuditController;
+use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\HotelServiceController;
 use App\Http\Controllers\Admin\ServiceCategoryController;
 use App\Http\Controllers\Admin\UserController;
@@ -59,6 +60,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/night-audit', function () {
             return redirect()->route('admin.nightaudit.index');
         });
+
+        // System Activity Logs (Store, POS & Audit Trail)
+        Route::get('/logs', [ActivityLogController::class, 'index'])->name('logs.index');
 
     // Room Management Core CRUD & Operations
     Route::prefix('room-management')->name('roommanagement.')->group(function () {

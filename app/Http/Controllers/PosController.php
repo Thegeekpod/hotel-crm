@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use App\Models\ActivityLog;
 use App\Models\PosItem;
 use App\Models\AppSetting;
 use App\Models\PaymentMode;
@@ -1168,6 +1169,17 @@ class PosController extends Controller
             $twSessions = $this->buildTakeawaySessionsMap();
             $unsettledList = $this->buildUnsettledBillsList($tSessions, $rSessions, $twSessions);
 
+            ActivityLog::record('POS', $isKot ? 'kot_created' : 'order_created', $successMsg, $orderNumber, $posOrder, null, [
+                'order_number' => $orderNumber,
+                'order_type' => $validated['order_type'] ?? null,
+                'table' => $finalTableString ?: null,
+                'room' => $roomNumber ?: null,
+                'customer_name' => $customerName,
+                'billing_type' => $billingType,
+                'total_amount' => (float)$totalAmount,
+                'items_count' => $posOrder->items()->count(),
+            ]);
+
             return response()->json([
                 'success' => true,
                 'message' => $successMsg,
@@ -1695,6 +1707,17 @@ class PosController extends Controller
             $rSessions = $this->buildRoomSessionsMap();
             $twSessions = $this->buildTakeawaySessionsMap();
 
+            ActivityLog::record('POS', $isGenerateOnly ? 'table_bill_generated' : 'table_bill_settled', $successMsg, $billNumber, $masterBill, [
+                'kots_count' => $allKots->count(),
+                'table' => $table->table_number,
+                'prev_payment_status' => 'Unsettled',
+            ], [
+                'bill_number' => $billNumber,
+                'billing_type' => $billingType,
+                'total_amount' => (float)$totalAmount,
+                'payment_status' => $masterBill->payment_status,
+            ]);
+
             return response()->json([
                 'success' => true,
                 'is_billed_only' => $isGenerateOnly,
@@ -1783,6 +1806,7 @@ class PosController extends Controller
                 'status' => 'required|in:Received,In Kitchen,Completed,Cancelled',
             ]);
 
+            $oldStatus = $order->status;
             $order->update(['status' => $validated['status']]);
 
             // Sync to room service order if applicable
@@ -1795,6 +1819,12 @@ class PosController extends Controller
                 };
                 $order->roomServiceOrder->update(['order_status' => $rsStatus]);
             }
+
+            ActivityLog::record('POS', 'order_status_updated', "Order #{$order->order_number} status changed from '{$oldStatus}' to '{$validated['status']}'.", $order->order_number, $order, [
+                'status' => $oldStatus,
+            ], [
+                'status' => $validated['status'],
+            ]);
 
             return response()->json([
                 'success' => true,
@@ -1849,10 +1879,13 @@ class PosController extends Controller
                     : null;
             }
 
+            $oldGuestVals = $order->only(['customer_name', 'customer_phone', 'company_name', 'customer_gstin']);
             $order->update($payload);
 
             // Keep child KOTs in sync with edited guest/GST info
             PosOrder::where('parent_order_id', $order->id)->update($payload);
+
+            ActivityLog::record('POS', 'order_guest_updated', "Guest/GST details updated for {$order->order_number}.", $order->order_number, $order, $oldGuestVals, $order->only(['customer_name', 'customer_phone', 'company_name', 'customer_gstin']));
 
             return response()->json([
                 'success' => true,
@@ -1897,9 +1930,16 @@ class PosController extends Controller
             'status' => 'required|in:available,booked,inactive',
         ]);
 
+        $oldTableStatus = $table->status;
         $status = $validated['status'];
 
         $table->update([
+            'status' => $status,
+        ]);
+
+        ActivityLog::record('POS', 'table_status_updated', "Table {$table->table_number} status changed from '{$oldTableStatus}' to '{$status}'.", $table->table_number, $table, [
+            'status' => $oldTableStatus,
+        ], [
             'status' => $status,
         ]);
 
@@ -1934,6 +1974,8 @@ class PosController extends Controller
 
         $item = PosItem::create($validated);
 
+        ActivityLog::record('POS', 'menu_item_created', "POS menu item '{$item->name}' created.", $item->code ?: $item->name, $item, null, $item->only(['name', 'code', 'category', 'price', 'status']));
+
         return response()->json([
             'success' => true,
             'message' => 'Menu item added successfully!',
@@ -1956,7 +1998,10 @@ class PosController extends Controller
             'status' => 'required|in:Active,Inactive,Out of Stock',
         ]);
 
+        $oldItemVals = $item->only(['name', 'code', 'category', 'price', 'status']);
         $item->update($validated);
+
+        ActivityLog::record('POS', 'menu_item_updated', "POS menu item '{$item->name}' updated.", $item->code ?: $item->name, $item, $oldItemVals, $item->only(['name', 'code', 'category', 'price', 'status']));
 
         return response()->json([
             'success' => true,
@@ -1970,7 +2015,9 @@ class PosController extends Controller
      */
     public function deleteItem(PosItem $item)
     {
+        $oldItemVals = $item->only(['id', 'name', 'code', 'category', 'price', 'status']);
         $item->delete();
+        ActivityLog::record('POS', 'menu_item_deleted', "POS menu item '{$oldItemVals['name']}' deleted.", $oldItemVals['code'] ?? $oldItemVals['name'], null, $oldItemVals, null);
         return response()->json([
             'success' => true,
             'message' => 'Menu item deleted successfully.',
@@ -2690,6 +2737,17 @@ class PosController extends Controller
             $rSessions = $this->buildRoomSessionsMap();
             $twSessions = $this->buildTakeawaySessionsMap();
 
+            ActivityLog::record('POS', $isGenerateOnly ? 'room_bill_generated' : 'room_bill_settled', $successMsg, $billNumber, $masterBill, [
+                'kots_count' => $allKots->count(),
+                'room' => $roomNumber,
+                'prev_payment_status' => 'Unsettled',
+            ], [
+                'bill_number' => $billNumber,
+                'billing_type' => $billingType,
+                'total_amount' => (float)$totalAmount,
+                'payment_status' => $masterBill->payment_status,
+            ]);
+
             return response()->json([
                 'success' => true,
                 'is_billed_only' => $isGenerateOnly,
@@ -3267,6 +3325,16 @@ class PosController extends Controller
                 ? "Takeaway Bill {$billNumber} (₹" . number_format($totalAmount, 2) . ") generated! Pending Settlement."
                 : "Takeaway Bill {$billNumber} (₹" . number_format($totalAmount, 2) . ") settled via {$billingType}!";
 
+            ActivityLog::record('POS', $isGenerateOnly ? 'takeaway_bill_generated' : 'takeaway_bill_settled', $successMsg, $billNumber, $masterBill, [
+                'kots_count' => $allKots->count(),
+                'session_key' => $sessionKey,
+            ], [
+                'bill_number' => $billNumber,
+                'billing_type' => $billingType,
+                'total_amount' => (float)$totalAmount,
+                'payment_status' => $masterBill->payment_status,
+            ]);
+
             return response()->json([
                 'success' => true,
                 'is_billed_only' => $isGenerateOnly,
@@ -3350,6 +3418,14 @@ class PosController extends Controller
             $tableSessions = $this->buildTableSessionsMap($allTables);
             $roomSessions = $this->buildRoomSessionsMap();
             $takeawaySessions = $this->buildTakeawaySessionsMap();
+
+            ActivityLog::record('POS', 'table_shifted', "Table shifted from {$table->table_number} to {$targetTable->table_number}.", $targetTable->table_number, $targetTable, [
+                'table_number' => $table->table_number,
+                'table_name' => $table->table_name,
+            ], [
+                'table_number' => $targetTable->table_number,
+                'table_name' => $targetTable->table_name,
+            ]);
 
             return response()->json([
                 'success' => true,
@@ -3507,6 +3583,14 @@ class PosController extends Controller
             $roomSessions = $this->buildRoomSessionsMap();
             $takeawaySessions = $this->buildTakeawaySessionsMap();
 
+            ActivityLog::record('POS', 'kot_item_cancelled', "Item '{$itemName}' cancelled from KOT #{$order->order_number}.", $order->order_number, $order, [
+                'cancelled_item' => $itemName,
+                'order_status' => 'Active',
+            ], [
+                'order_cancelled' => $remainingItems->isEmpty(),
+                'total_amount' => (float)$order->fresh()?->total_amount,
+            ]);
+
             return response()->json([
                 'success' => true,
                 'message' => "Item '{$itemName}' cancelled from KOT #{$order->order_number}." . ($remainingItems->isEmpty() ? ' (KOT cancelled as no items remain)' : ''),
@@ -3623,6 +3707,15 @@ class PosController extends Controller
             $roomSessions = $this->buildRoomSessionsMap();
             $takeawaySessions = $this->buildTakeawaySessionsMap();
 
+            ActivityLog::record('POS', 'kot_deleted', "KOT #{$order->order_number} deleted. Remark: {$remarks}", $order->order_number, $order, [
+                'order_number' => $order->order_number,
+                'total_amount' => (float)$order->total_amount,
+                'items' => $order->items->map(fn($i) => $i->item_name . ' x' . $i->quantity)->values()->all(),
+            ], [
+                'status' => 'Cancelled',
+                'remarks' => $remarks,
+            ]);
+
             return response()->json([
                 'success' => true,
                 'message' => "KOT #{$order->order_number} deleted. Stock restored.",
@@ -3661,6 +3754,12 @@ class PosController extends Controller
 
         return DB::transaction(function () use ($order, $validated) {
             $existingItems = $order->items()->get()->keyBy('id');
+            $oldSnapshot = [
+                'subtotal' => (float)$order->subtotal,
+                'tax_amount' => (float)$order->tax_amount,
+                'total_amount' => (float)$order->total_amount,
+                'items' => $existingItems->map(fn($i) => $i->item_name . ' x' . $i->quantity . ' (₹' . $i->price . ')')->values()->all(),
+            ];
             $submittedItemIds = collect($validated['items'])->pluck('id')->filter()->all();
 
             // Handle deleted items
@@ -3748,6 +3847,13 @@ class PosController extends Controller
             $takeawaySessions = $this->buildTakeawaySessionsMap();
 
             $order->load(['items', 'room', 'booking.guest', 'tableManage']);
+
+            ActivityLog::record('POS', 'kot_items_updated', "KOT #{$order->order_number} items updated.", $order->order_number, $order, $oldSnapshot, [
+                'subtotal' => (float)$order->subtotal,
+                'tax_amount' => (float)$order->tax_amount,
+                'total_amount' => (float)$order->total_amount,
+                'items' => $order->items->map(fn($i) => $i->item_name . ' x' . $i->quantity . ' (₹' . $i->price . ')')->values()->all(),
+            ]);
 
             return response()->json([
                 'success' => true,
@@ -4247,6 +4353,11 @@ class PosController extends Controller
             }
 
             // 4. Zero-out original /RF bill and mark as cancelled/transferred (shown in RED)
+            $oldRfVals = [
+                'order_number' => $order->order_number,
+                'total_amount' => (float)$transferAmt,
+                'payment_status' => $order->getOriginal('payment_status'),
+            ];
             $order->update([
                 'subtotal' => 0.00,
                 'discount_amount' => 0.00,
@@ -4254,6 +4365,13 @@ class PosController extends Controller
                 'total_amount' => 0.00,
                 'payment_status' => 'Transferred to Room',
                 'special_instructions' => $rfRemark,
+            ]);
+
+            ActivityLog::record('POS', 'transfer_to_room', "RF Bill {$order->order_number} transferred to Room #{$room->room_number} ({$rmfNumber}).", $rmfNumber, $order, $oldRfVals, [
+                'rmf_bill_no' => $rmfNumber,
+                'room_number' => $room->room_number,
+                'transferred_amount' => (float)$transferAmt,
+                'payment_status' => 'Transferred to Room',
             ]);
 
             return response()->json([
@@ -4368,6 +4486,11 @@ class PosController extends Controller
             }
 
             // 3. Zero-out original /RMF bill and mark as cancelled/transferred (shown in RED)
+            $oldRmfVals = [
+                'order_number' => $order->order_number,
+                'total_amount' => (float)$order->total_amount,
+                'payment_status' => $order->getOriginal('payment_status'),
+            ];
             $order->update([
                 'subtotal' => 0.00,
                 'discount_amount' => 0.00,
@@ -4375,6 +4498,11 @@ class PosController extends Controller
                 'total_amount' => 0.00,
                 'payment_status' => 'Transferred to RF',
                 'special_instructions' => $rmfRemark,
+            ]);
+
+            ActivityLog::record('POS', 'transfer_to_rf', "RMF Bill {$order->order_number} transferred to Restaurant ({$rfNumber}).", $rfNumber, $order, $oldRmfVals, [
+                'rf_bill_no' => $rfNumber,
+                'payment_status' => 'Transferred to RF',
             ]);
 
             return response()->json([

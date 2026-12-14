@@ -285,6 +285,17 @@
       <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded {{ request()->routeIs('admin.nightaudit.*') ? 'bg-white/20 text-white' : 'bg-purple-50 text-purple-700 border border-purple-200/60' }}">Dossier</span>
     </a>
 
+    <!-- Main Item: System Activity Logs -->
+    <a href="{{ route('admin.logs.index') }}" class="flex items-center justify-between px-3 py-2.5 text-xs font-bold rounded-xl transition-all border border-slate-100 select-none admin-nav-flat group {{ request()->routeIs('admin.logs.*') ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs active' : 'bg-slate-50/60 text-slate-700 hover:bg-indigo-50/60 hover:text-indigo-700 hover:border-indigo-100' }}">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-7 h-7 rounded-lg flex items-center justify-center text-xs shrink-0 group-hover:scale-105 transition-transform shadow-2xs {{ request()->routeIs('admin.logs.*') ? 'bg-white/20 text-white' : 'bg-emerald-100/80 text-emerald-600' }}">
+          <i class="fa-solid fa-clock-rotate-left"></i>
+        </div>
+        <span class="truncate font-bold">Activity Logs</span>
+      </div>
+      <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded {{ request()->routeIs('admin.logs.*') ? 'bg-white/20 text-white' : 'bg-emerald-50 text-emerald-700 border border-emerald-200/60' }}">Audit</span>
+    </a>
+
     <!-- Main Item: User & Employee Management CRUD -->
     <a href="{{ route('admin.users.index') }}" class="flex items-center justify-between px-3 py-2.5 text-xs font-bold rounded-xl transition-all border border-slate-100 select-none admin-nav-flat group {{ request()->routeIs('admin.users.*') ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs active' : 'bg-slate-50/60 text-slate-700 hover:bg-indigo-50/60 hover:text-indigo-700 hover:border-indigo-100' }}">
       <div class="flex items-center gap-2.5 min-w-0">

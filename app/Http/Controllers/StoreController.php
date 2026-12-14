@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\ActivityLog;
 use App\Models\PosItem;
 use App\Models\PosItemIngredient;
 use App\Models\StoreCategory;
@@ -217,6 +218,8 @@ class StoreController extends Controller
 
         $cat = StoreCategory::create($validated);
 
+        ActivityLog::record('Store', 'category_created', "Store menu category '{$cat->name}' created.", $cat->name, $cat, null, $cat->only(['name', 'code', 'description']));
+
         return response()->json([
             'success' => true,
             'message' => "Menu category '{$cat->name}' created successfully.",
@@ -233,12 +236,15 @@ class StoreController extends Controller
             'status' => 'required|in:Active,Inactive',
         ]);
 
+        $oldVals = $category->only(['name', 'code', 'description', 'status']);
         $oldName = $category->name;
         $category->update($validated);
 
         if ($oldName !== $validated['name']) {
             PosItem::where('category', $oldName)->update(['category' => $validated['name']]);
         }
+
+        ActivityLog::record('Store', 'category_updated', "Store menu category '{$oldName}' updated.", $category->name, $category, $oldVals, $category->only(['name', 'code', 'description', 'status']));
 
         return response()->json([
             'success' => true,
@@ -257,8 +263,11 @@ class StoreController extends Controller
             ], 422);
         }
 
+        $oldVals = $category->only(['id', 'name', 'code', 'description', 'status']);
         $name = $category->name;
         $category->delete();
+
+        ActivityLog::record('Store', 'category_deleted', "Store menu category '{$name}' deleted.", $name, null, $oldVals, null);
 
         return response()->json([
             'success' => true,
@@ -310,6 +319,14 @@ class StoreController extends Controller
 
             KitchenStockService::recalculateDishPlates($item);
 
+            ActivityLog::record('Store', 'dish_created', "Store food dish '{$item->name}' created.", $item->code ?: $item->name, $item, null, [
+                'name' => $item->name,
+                'category' => $item->category,
+                'price' => $item->price,
+                'available_plates' => $item->available_plates,
+                'ingredients_count' => count($validated['ingredients']),
+            ]);
+
             return response()->json([
                 'success' => true,
                 'message' => "Food dish '{$item->name}' added! Ready plates calculated from raw stock: {$item->available_plates} plates.",
@@ -347,6 +364,15 @@ class StoreController extends Controller
         ]);
 
         return DB::transaction(function () use ($validated, $item) {
+            $oldVals = [
+                'name' => $item->name,
+                'code' => $item->code,
+                'category' => $item->category,
+                'price' => $item->price,
+                'min_alert_plates' => $item->min_alert_plates,
+                'status' => $item->status,
+                'available_plates' => $item->available_plates,
+            ];
             $item->update([
                 'name' => $validated['name'],
                 'code' => $validated['code'] ?? null,
@@ -370,6 +396,16 @@ class StoreController extends Controller
 
             KitchenStockService::recalculateDishPlates($item);
 
+            ActivityLog::record('Store', 'dish_updated', "Store food dish '{$item->name}' updated.", $item->code ?: $item->name, $item, $oldVals, [
+                'name' => $item->name,
+                'code' => $item->code,
+                'category' => $item->category,
+                'price' => $item->price,
+                'min_alert_plates' => $item->min_alert_plates,
+                'status' => $item->status,
+                'available_plates' => $item->available_plates,
+            ]);
+
             return response()->json([
                 'success' => true,
                 'message' => "Food dish '{$item->name}' updated! Available: {$item->available_plates} plates.",
@@ -380,9 +416,12 @@ class StoreController extends Controller
 
     public function deleteItem(PosItem $item)
     {
+        $oldVals = $item->only(['id', 'name', 'code', 'category', 'price', 'available_plates', 'status']);
         $name = $item->name;
         PosItemIngredient::where('pos_item_id', $item->id)->delete();
         $item->delete();
+
+        ActivityLog::record('Store', 'dish_deleted', "Store food dish '{$name}' deleted.", $name, null, $oldVals, null);
 
         return response()->json([
             'success' => true,
@@ -436,6 +475,15 @@ class StoreController extends Controller
                 ]);
             }
 
+            ActivityLog::record('Store', 'raw_material_created', "Raw material '{$raw->name}' ({$qty} {$raw->unit}) added.", $raw->sku, $raw, null, [
+                'name' => $raw->name,
+                'unit' => $raw->unit,
+                'current_stock' => $raw->current_stock,
+                'min_threshold' => $raw->min_threshold,
+                'unit_cost' => $raw->unit_cost,
+                'status' => $raw->status,
+            ]);
+
             return response()->json([
                 'success' => true,
                 'message' => "Raw material '{$raw->name}' ({$qty} {$raw->unit}) added to Kitchen Store.",
@@ -456,6 +504,7 @@ class StoreController extends Controller
         ]);
 
         return DB::transaction(function () use ($validated, $rawMaterial) {
+            $oldVals = $rawMaterial->only(['name', 'unit', 'current_stock', 'min_threshold', 'unit_cost', 'status']);
             $oldStock = (float) $rawMaterial->current_stock;
             $newStock = round((float) $validated['current_stock'], 3);
             $min = (float) $validated['min_threshold'];
@@ -487,6 +536,8 @@ class StoreController extends Controller
 
             KitchenStockService::recalculateDishesForStoreItem($rawMaterial->id);
 
+            ActivityLog::record('Store', 'raw_material_updated', "Raw material '{$rawMaterial->name}' updated (stock: {$oldStock} -> {$newStock} {$rawMaterial->unit}).", $rawMaterial->sku, $rawMaterial, $oldVals, $rawMaterial->only(['name', 'unit', 'current_stock', 'min_threshold', 'unit_cost', 'status']));
+
             return response()->json([
                 'success' => true,
                 'message' => "Raw material '{$rawMaterial->name}' updated! Current stock: {$newStock} {$rawMaterial->unit}.",
@@ -505,8 +556,11 @@ class StoreController extends Controller
             ], 422);
         }
 
+        $oldVals = $rawMaterial->only(['id', 'sku', 'name', 'unit', 'current_stock', 'unit_cost', 'status']);
         $name = $rawMaterial->name;
         $rawMaterial->delete();
+
+        ActivityLog::record('Store', 'raw_material_deleted', "Raw material '{$name}' deleted.", $oldVals['sku'] ?? $name, null, $oldVals, null);
 
         return response()->json([
             'success' => true,
@@ -571,6 +625,17 @@ class StoreController extends Controller
                 'performed_by' => auth()->user()?->name ?: 'Chef / F&B Store Keeper',
             ]);
 
+            ActivityLog::record('Store', 'stock_inward', "Stock inward +{$qtyIn} {$raw->unit} for '{$raw->name}' (Ref: {$refNo}).", $refNo, $raw, [
+                'current_stock' => $stockBefore,
+                'unit_cost' => $raw->getOriginal('unit_cost'),
+            ], [
+                'added_qty' => $qtyIn,
+                'current_stock' => $stockAfter,
+                'unit_cost' => $raw->unit_cost,
+                'purchase_price' => $purchasePrice,
+                'vendor_name' => $validated['vendor_name'] ?? null,
+            ]);
+
             return response()->json([
                 'success' => true,
                 'message' => "Added +{$qtyIn} {$raw->unit} of {$raw->name} (Total: {$stockAfter} {$raw->unit}). Linked menu plates updated automatically.",
@@ -589,17 +654,28 @@ class StoreController extends Controller
 
         return DB::transaction(function () use ($validated) {
             $item = PosItem::lockForUpdate()->findOrFail($validated['pos_item_id']);
+            $oldPlates = $item->available_plates;
+            $ref = 'MANUAL-' . date('Ymd-His');
             KitchenStockService::deductStockForOrderItem(
                 $item,
                 (int) $validated['quantity'],
-                'MANUAL-' . date('Ymd-His'),
+                $ref,
                 auth()->user()?->name ?: 'Store Manager'
             );
+            $fresh = $item->fresh();
+
+            ActivityLog::record('Store', 'stock_issue', "Issued/deducted {$validated['quantity']} plate(s) of '{$item->name}'.", $ref, $item, [
+                'available_plates' => $oldPlates,
+            ], [
+                'issued_qty' => (int) $validated['quantity'],
+                'available_plates' => $fresh?->available_plates,
+                'remarks' => $validated['remarks'] ?? null,
+            ]);
 
             return response()->json([
                 'success' => true,
                 'message' => "Deducted {$validated['quantity']} plates of '{$item->name}' from kitchen stock.",
-                'item' => $item->fresh(),
+                'item' => $fresh,
             ]);
         });
     }

@@ -33,7 +33,7 @@ class AccountsController extends Controller
      */
     protected function buildAccountsData(Request $request): array
     {
-        $filterType = $request->input('date_filter', 'today');
+        $filterType = $request->input('date_filter', 'all');
         $search = trim($request->input('search', ''));
         $companyFilter = trim($request->input('company', ''));
         $today = Carbon::today();
@@ -578,8 +578,28 @@ class AccountsController extends Controller
             $matchComp = fn($r) => str_contains(mb_strtolower((string)($r['company_name'] ?? '')), $cfLower)
                 || str_contains(mb_strtolower((string)($r['guest_name'] ?? '')), $cfLower)
                 || str_contains(mb_strtolower((string)($r['booking_number'] ?? '')), $cfLower);
+            $foBookingsLedger = array_values(array_filter($foBookingsLedger, $matchComp));
+            $foSettledList = array_values(array_filter($foSettledList, $matchComp));
+            $foUnsettledList = array_values(array_filter($foUnsettledList, $matchComp));
             $companySettledList = array_values(array_filter($companySettledList, $matchComp));
             $companyUnsettledList = array_values(array_filter($companyUnsettledList, $matchComp));
+
+            $foTotalGrossBill = round((float)collect($foBookingsLedger)->sum('total_bill'), 2);
+            $foTotalPaidOverall = round((float)collect($foBookingsLedger)->sum('paid_amount'), 2);
+            $foTotalReceivables = round((float)collect($foBookingsLedger)->sum('remaining_amount'), 2);
+            $foTotalRoomTariffs = round((float)collect($foBookingsLedger)->sum('room_charges'), 2);
+            $foTotalExtraCharged = round((float)collect($foBookingsLedger)->sum('extra_charged'), 2);
+
+            $matchPosComp = fn($r) => str_contains(mb_strtolower((string)($r['customer_name'] ?? '')), $cfLower)
+                || str_contains(mb_strtolower((string)($r['company_name'] ?? '')), $cfLower);
+            $posOrdersList = array_values(array_filter($posOrdersList, $matchPosComp));
+            $posRfOrdersList = array_values(array_filter($posRfOrdersList, $matchPosComp));
+            $posRmfOrdersList = array_values(array_filter($posRmfOrdersList, $matchPosComp));
+            $posSettledList = array_values(array_filter($posSettledList, $matchPosComp));
+            $posUnsettledList = array_values(array_filter($posUnsettledList, $matchPosComp));
+            $posGrossSales = round((float)collect($posOrdersList)->sum('total_amount'), 2);
+            $posRfGrossSales = round((float)collect($posRfOrdersList)->sum('total_amount'), 2);
+            $posRmfGrossSales = round((float)collect($posRmfOrdersList)->sum('total_amount'), 2);
         }
 
         $settledFoTotalAmt = round((float)collect($foSettledList)->sum('paid_amount'), 2);
@@ -598,6 +618,92 @@ class AccountsController extends Controller
         $companySettledTotalAmt = round((float)collect($companySettledList)->sum('paid_amount'), 2);
         $companyUnsettledDueAmt = round((float)collect($companyUnsettledList)->sum('remaining_amount'), 2);
 
+        $companyDetailsMap = Company::all()->mapWithKeys(function ($c) {
+            return [strtolower(trim((string)$c->name)) => [
+                'id' => $c->id,
+                'name' => $c->name,
+                'gstin' => $c->gstin ?: 'N/A',
+                'address' => $c->address ?: 'N/A',
+                'phone' => $c->phone ?: 'N/A',
+            ]];
+        })->all();
+
+        // Precompute exact Bar Chart datasets for each KPI tab
+        $chartDatasets = [
+            'tab-frontoffice' => [
+                'title' => 'Front Office Revenue Breakdown' . ($companyFilter ? " ({$companyFilter})" : ''),
+                'bars' => [
+                    ['label' => 'Room Tariffs', 'value' => round($foTotalRoomTariffs, 2), 'color' => '#4f46e5'],
+                    ['label' => 'Extra / Food', 'value' => round($foTotalExtraCharged, 2), 'color' => '#0891b2'],
+                    ['label' => 'Gross Billed', 'value' => round($foTotalGrossBill, 2), 'color' => '#334155'],
+                    ['label' => 'Total Paid', 'value' => round($foTotalPaidOverall, 2), 'color' => '#059669'],
+                    ['label' => 'Balance Due', 'value' => round($foTotalReceivables, 2), 'color' => '#e11d48'],
+                ],
+            ],
+            'tab-pos' => [
+                'title' => 'POS Sales Breakdown' . ($companyFilter ? " ({$companyFilter})" : ''),
+                'bars' => [
+                    ['label' => 'RF (Restaurant)', 'value' => round($posRfGrossSales, 2), 'color' => '#0284c7'],
+                    ['label' => 'RMF (Room Food)', 'value' => round($posRmfGrossSales, 2), 'color' => '#7c3aed'],
+                    ['label' => 'Cash Sales', 'value' => round($posCashSales, 2), 'color' => '#059669'],
+                    ['label' => 'UPI / Card', 'value' => round($posUpiSales, 2), 'color' => '#2563eb'],
+                    ['label' => 'Folio Charged', 'value' => round($posFolioCharged, 2), 'color' => '#d97706'],
+                ],
+            ],
+            'tab-stores' => [
+                'title' => 'Store Stock Inward vs Consumption',
+                'bars' => collect($storeMovementsList)->take(8)->groupBy('item_name')->map(function ($rows, $name) {
+                    return [
+                        'label' => \Illuminate\Support\Str::limit((string)$name, 14),
+                        'value' => round((float)$rows->sum('total_cost'), 2),
+                        'color' => '#d97706',
+                    ];
+                })->values()->all() ?: [
+                    ['label' => 'Total Purchases', 'value' => round($storeTotalPurchases, 2), 'color' => '#d97706'],
+                ],
+            ],
+            'tab-settled' => [
+                'title' => 'Settled Bills Breakdown' . ($companyFilter ? " ({$companyFilter})" : ''),
+                'bars' => [
+                    ['label' => 'Front Office Settled', 'value' => round($settledFoTotalAmt, 2), 'color' => '#059669'],
+                    ['label' => 'POS Direct Settled', 'value' => round($posDirectSettledAmt, 2), 'color' => '#0891b2'],
+                    ['label' => 'Total Realized', 'value' => round($settledTotalAmt, 2), 'color' => '#047857'],
+                ],
+            ],
+            'tab-unsettled' => [
+                'title' => 'Unsettled / Pending Dues' . ($companyFilter ? " ({$companyFilter})" : ''),
+                'bars' => [
+                    ['label' => 'FO Balance Due', 'value' => round($unsettledFoDueAmt, 2), 'color' => '#e11d48'],
+                    ['label' => 'POS Standalone Due', 'value' => round($posStandaloneUnsettledAmt, 2), 'color' => '#f59e0b'],
+                    ['label' => 'Total Pending', 'value' => round($unsettledTotalAmt, 2), 'color' => '#be123c'],
+                ],
+            ],
+            'tab-company-settled' => [
+                'title' => 'Company Settled by Corporate' . ($companyFilter ? " ({$companyFilter})" : ''),
+                'bars' => collect($companySettledList)->groupBy('company_name')->map(function ($rows, $cName) {
+                    return [
+                        'label' => \Illuminate\Support\Str::limit((string)$cName, 16),
+                        'value' => round((float)$rows->sum('paid_amount'), 2),
+                        'color' => '#0d9488',
+                    ];
+                })->values()->take(8)->all() ?: [
+                    ['label' => 'Company Settled', 'value' => round($companySettledTotalAmt, 2), 'color' => '#0d9488'],
+                ],
+            ],
+            'tab-company-unsettled' => [
+                'title' => 'Company Unsettled Dues by Corporate' . ($companyFilter ? " ({$companyFilter})" : ''),
+                'bars' => collect($companyUnsettledList)->groupBy('company_name')->map(function ($rows, $cName) {
+                    return [
+                        'label' => \Illuminate\Support\Str::limit((string)$cName, 16),
+                        'value' => round((float)$rows->sum('remaining_amount'), 2),
+                        'color' => '#d97706',
+                    ];
+                })->values()->take(8)->all() ?: [
+                    ['label' => 'Company Unsettled', 'value' => round($companyUnsettledDueAmt, 2), 'color' => '#d97706'],
+                ],
+            ],
+        ];
+
         return compact(
             'filterType',
             'filterLabel',
@@ -606,6 +712,8 @@ class AccountsController extends Controller
             'search',
             'companyFilter',
             'companyFilterOptions',
+            'companyDetailsMap',
+            'chartDatasets',
             // Front Office Metrics & Lists
             'foTotalPayments',
             'foAdvance',

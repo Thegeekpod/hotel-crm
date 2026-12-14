@@ -24,6 +24,20 @@
     };
   </script>
   @stack('styles')
+  <style>
+    @media screen {
+      main table:not(.no-table-border):not(.a4-no-border) {
+        border-collapse: collapse !important;
+      }
+      main table:not(.no-table-border):not(.a4-no-border) th,
+      main table:not(.no-table-border):not(.a4-no-border) td {
+        border: 1px solid #cbd5e1 !important;
+      }
+      main table:not(.no-table-border):not(.a4-no-border) thead th {
+        border-bottom: 1.5px solid #94a3b8 !important;
+      }
+    }
+  </style>
 </head>
 <body class="min-h-full flex flex-col font-sans text-slate-800 bg-slate-100 antialiased overflow-x-hidden">
 
@@ -115,7 +129,11 @@
     @endif
 
     @if($canAdmin)
-      <a href="{{ route('admin.dashboard') }}" class="{{ $tabBase }} {{ (request()->routeIs('admin.*') && !request()->routeIs('admin.nightaudit*')) ? $tabActive : $tabInactive }}">
+      <a href="{{ route('admin.logs.index') }}" class="{{ $tabBase }} {{ request()->routeIs('admin.logs.*') ? $tabActive : $tabInactive }}">
+        <i class="fa-solid fa-clock-rotate-left text-emerald-600 tab-ico"></i> Logs
+      </a>
+
+      <a href="{{ route('admin.dashboard') }}" class="{{ $tabBase }} {{ (request()->routeIs('admin.*') && !request()->routeIs('admin.nightaudit*') && !request()->routeIs('admin.logs*')) ? $tabActive : $tabInactive }}">
         <i class="fa-solid fa-user-gear text-slate-500 tab-ico"></i> Administrator
       </a>
     @endif

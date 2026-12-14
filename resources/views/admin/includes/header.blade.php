@@ -78,7 +78,11 @@
   @endif
 
   @if($canAdmin)
-    <a href="{{ route('admin.dashboard') }}" class="{{ $tabBase }} {{ ((request()->routeIs('admin.utilities.*') || request()->routeIs('admin.roommanagement.*') || request()->routeIs('admin.roommaintain.*') || request()->routeIs('admin.services.*') || request()->routeIs('admin.users.*') || request()->routeIs('admin.dashboard')) && !request()->routeIs('admin.nightaudit*')) ? $tabActive : $tabInactive }}">
+    <a href="{{ route('admin.logs.index') }}" class="{{ $tabBase }} {{ request()->routeIs('admin.logs.*') ? $tabActive : $tabInactive }}">
+      <i class="fa-solid fa-clock-rotate-left text-emerald-600 tab-ico"></i> Logs
+    </a>
+
+    <a href="{{ route('admin.dashboard') }}" class="{{ $tabBase }} {{ ((request()->routeIs('admin.utilities.*') || request()->routeIs('admin.roommanagement.*') || request()->routeIs('admin.roommaintain.*') || request()->routeIs('admin.services.*') || request()->routeIs('admin.users.*') || request()->routeIs('admin.dashboard')) && !request()->routeIs('admin.nightaudit*') && !request()->routeIs('admin.logs*')) ? $tabActive : $tabInactive }}">
       <i class="fa-solid fa-user-gear text-slate-500 tab-ico"></i> Administrator
     </a>
   @endif
@@ -86,7 +90,7 @@
 
 <!-- Dynamic Action Sub-Ribbon (Hidden when Administrator tab is active) -->
 @php
-  $isAdminTabActive = request()->routeIs('admin.utilities.*') || request()->routeIs('admin.roommanagement.*') || request()->routeIs('admin.roommaintain.*') || request()->routeIs('admin.nightaudit.*') || request()->routeIs('admin.services.*') || request()->routeIs('admin.dashboard');
+  $isAdminTabActive = request()->routeIs('admin.utilities.*') || request()->routeIs('admin.roommanagement.*') || request()->routeIs('admin.roommaintain.*') || request()->routeIs('admin.nightaudit.*') || request()->routeIs('admin.logs.*') || request()->routeIs('admin.services.*') || request()->routeIs('admin.dashboard');
 @endphp
 
 @if(!$isAdminTabActive)

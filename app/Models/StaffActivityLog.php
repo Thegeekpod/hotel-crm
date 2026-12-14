@@ -33,6 +33,7 @@ class StaffActivityLog extends Model
         'extra_services' => 'Extra Services',
         'extended_date'  => 'Extended Date',
         'pos'            => 'POS',
+        'store'          => 'Store',
         'settlement'     => 'Settlement',
         'guest_edit'     => 'Guest Edit',
         'checkout'       => 'Checkout',

@@ -52,6 +52,26 @@ class ActivityLog extends Model
                 'user_name' => $user?->name ?? 'System',
                 'ip_address' => request()?->ip(),
             ]);
+
+            if (class_exists(\App\Services\StaffLogService::class)) {
+                $modKey = strtolower($module) === 'store' ? 'store' : (strtolower($module) === 'pos' ? 'pos' : strtolower($module));
+                $diffParts = [];
+                if (!empty($oldValues)) {
+                    $diffParts[] = 'Old: ' . json_encode($oldValues, JSON_UNESCAPED_UNICODE);
+                }
+                if (!empty($newValues)) {
+                    $diffParts[] = 'Updated: ' . json_encode($newValues, JSON_UNESCAPED_UNICODE);
+                }
+                $fullDetails = $description . (!empty($diffParts) ? ' | ' . implode(' | ', $diffParts) : '');
+                $amtVal = $newValues['total_amount'] ?? ($newValues['purchase_price'] ?? ($newValues['transferred_amount'] ?? ($newValues['price'] ?? null)));
+                \App\Services\StaffLogService::record($modKey, $action, [
+                    'reference_no' => $reference,
+                    'room_number'  => $newValues['room_number'] ?? ($newValues['room'] ?? ($newValues['table'] ?? null)),
+                    'guest_name'   => $newValues['customer_name'] ?? ($newValues['vendor_name'] ?? null),
+                    'amount'       => is_numeric($amtVal) ? (float)$amtVal : null,
+                    'details'      => $fullDetails,
+                ]);
+            }
         } catch (\Throwable $e) {
             // Do not break primary operations if activity logging fails
         }

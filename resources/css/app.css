@@ -228,11 +228,11 @@ button {
 }
 
 .admin-nav-flat {
-    font-size: 0.6875rem !important;
-    font-weight: 800 !important;
+    font-size: 0.75rem !important;
+    font-weight: 700 !important;
     color: #334155 !important;
-    text-transform: uppercase !important;
-    letter-spacing: 0.05em !important;
+    text-transform: none !important;
+    letter-spacing: 0.01em !important;
     padding: 0.625rem 0.75rem !important;
     display: flex !important;
     align-items: center !important;
@@ -254,10 +254,10 @@ button {
 }
 
 .admin-nav-flat.active {
-    background: rgba(99, 102, 241, 0.08) !important;
-    color: #4f46e5 !important;
-    border-color: rgba(99, 102, 241, 0.3) !important;
-    font-weight: 900 !important;
+    background: #4f46e5 !important;
+    color: #ffffff !important;
+    border-color: #4f46e5 !important;
+    font-weight: 800 !important;
 }
 
 .admin-sub-list {

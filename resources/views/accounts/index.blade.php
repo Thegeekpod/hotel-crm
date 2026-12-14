@@ -1393,6 +1393,24 @@
     if (btn) btn.disabled = checked === 0;
   }
 
+  function accNumberToWordsINR(num) {
+    const n = Math.round(Number(num || 0));
+    if (n <= 0) return 'Rupees Zero Only';
+    const a = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+    const b = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+    const two = (v) => v < 20 ? a[v] : b[Math.floor(v / 10)] + (v % 10 ? ' ' + a[v % 10] : '');
+    const three = (v) => (Math.floor(v / 100) ? a[Math.floor(v / 100)] + ' Hundred' + (v % 100 ? ' ' : '') : '') + (v % 100 ? two(v % 100) : '');
+    let rem = n, parts = [];
+    const crore = Math.floor(rem / 10000000); rem %= 10000000;
+    const lakh = Math.floor(rem / 100000); rem %= 100000;
+    const thou = Math.floor(rem / 1000); rem %= 1000;
+    if (crore) parts.push(three(crore) + ' Crore');
+    if (lakh) parts.push(two(lakh) + ' Lakh');
+    if (thou) parts.push(two(thou) + ' Thousand');
+    if (rem) parts.push(three(rem));
+    return 'Rupees ' + parts.join(' ').trim() + ' and Zero Paise Only';
+  }
+
   function openCombinedCompanyBill() {
     const checkedBoxes = Array.from(document.querySelectorAll('.acc-row-chk:checked'));
     if (checkedBoxes.length === 0) return;
@@ -1415,8 +1433,17 @@
     const selectedCompFilter = document.getElementById('acc-global-company-filter')?.value?.trim() || '';
     const compName = selectedCompFilter || (rows.find(r => r.company_name && r.company_name !== '-')?.company_name || 'Corporate / Consolidated Bill');
     const compMeta = accCompanyDetailsMap[compName.toLowerCase()] || {};
+    const logoUrl = @json(asset('bill-logo.png'));
+    const preparedBy = @json(auth()->user()->name ?? 'Accounts Desk');
+    const now = new Date();
+    const invDate = now.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    const invNo = `CB-${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${rows.length}`;
 
     let sumRoom = 0, sumExtra = 0, sumTotal = 0, sumPaid = 0, sumDue = 0;
+    const uniqueRooms = new Set();
+    const uniqueGuests = new Set();
+    const payModes = new Set();
+
     const rowsHtml = rows.map((r, i) => {
       const rm = Number(r.room_charges || 0);
       const ex = Number(r.extra_charged || 0);
@@ -1424,74 +1451,197 @@
       const pd = Number(r.paid_amount || 0);
       const due = Number(r.remaining_amount || 0);
       sumRoom += rm; sumExtra += ex; sumTotal += tot; sumPaid += pd; sumDue += due;
+      if (r.room_number && r.room_number !== '-') uniqueRooms.add(r.room_number);
+      if (r.guest_name && r.guest_name !== '-') uniqueGuests.add(r.guest_name);
+      if (r.payment_mode && r.payment_mode !== '-' && r.payment_mode !== 'Pending') payModes.add(r.payment_mode);
+
+      const extrasNote = Array.isArray(r.extra_orders_detailed) && r.extra_orders_detailed.length > 0
+        ? `<div style="font-size:9px;color:#334155;margin-top:2px;">Extras: ${r.extra_orders_detailed.map(e => accEsc(e.items_summary || e.order_number)).join('; ')}</div>`
+        : '';
+
       return `
         <tr>
-          <td style="border:1px solid #cbd5e1;padding:6px;text-align:center;">${i + 1}</td>
-          <td style="border:1px solid #cbd5e1;padding:6px;font-family:monospace;font-weight:700;">${accEsc(r.booking_number)}</td>
-          <td style="border:1px solid #cbd5e1;padding:6px;">${accEsc(r.guest_name)}</td>
-          <td style="border:1px solid #cbd5e1;padding:6px;text-align:center;">${accEsc(r.room_number)}</td>
-          <td style="border:1px solid #cbd5e1;padding:6px;font-size:10px;">${accEsc(r.checkin_date)} &rarr; ${accEsc(r.checkout_date)}</td>
-          <td style="border:1px solid #cbd5e1;padding:6px;text-align:right;font-family:monospace;">${accInr(rm)}</td>
-          <td style="border:1px solid #cbd5e1;padding:6px;text-align:right;font-family:monospace;">${accInr(ex)}</td>
-          <td style="border:1px solid #cbd5e1;padding:6px;text-align:right;font-family:monospace;font-weight:700;">${accInr(tot)}</td>
-          <td style="border:1px solid #cbd5e1;padding:6px;text-align:right;font-family:monospace;">${accInr(pd)}</td>
-          <td style="border:1px solid #cbd5e1;padding:6px;text-align:right;font-family:monospace;font-weight:700;">${accInr(due)}</td>
+          <td style="text-align:center;">${i + 1}</td>
+          <td>
+            <strong>${accEsc(r.booking_number)}</strong>
+            <div style="font-size:9px;color:#475569;">Folio: ${accEsc(r.folio_number || '-')}</div>
+          </td>
+          <td>
+            <strong>${accEsc(r.guest_name)}</strong>
+            ${r.mobile && r.mobile !== '-' ? `<div style="font-size:9px;color:#475569;">${accEsc(r.mobile)}</div>` : ''}
+            ${extrasNote}
+          </td>
+          <td style="text-align:center;">${accEsc(r.room_number || '-')}</td>
+          <td style="font-size:9.5px;">${accEsc(r.checkin_date || '-')} &rarr; ${accEsc(r.checkout_date || '-')}</td>
+          <td class="num">996311</td>
+          <td class="num">${accInr(rm)}</td>
+          <td class="num">${accInr(ex)}</td>
+          <td class="num"><strong>${accInr(tot)}</strong></td>
+          <td class="num">${accInr(pd)}</td>
+          <td class="num"><strong>${accInr(due)}</strong></td>
         </tr>
       `;
     }).join('');
 
-    const billHtml = `
-      <div id="acc-combined-bill-printable" style="font-family:sans-serif;color:#0f172a;padding:12px;">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #1e293b;padding-bottom:10px;margin-bottom:12px;">
+    const periodText = rows.length === 1
+      ? `${rows[0].checkin_date || '-'} to ${rows[0].checkout_date || '-'}`
+      : `${rows[rows.length - 1].checkin_date || '-'} to ${rows[0].checkout_date || '-'}`;
+    const primaryPhone = compMeta.phone && compMeta.phone !== 'N/A' ? compMeta.phone : (rows.find(r => r.mobile && r.mobile !== '-')?.mobile || '-');
+
+    const renderA4Copy = (recipientTag) => `
+      <div class="a4-wrap">
+        <div class="a4-header">
+          <div class="a4-logo-box">
+            <img src="${logoUrl}" alt="Hotel Sagar Sonnet Logo">
+          </div>
+          <div class="a4-hotel-info">
+            <div class="h-name">HOTEL SAGAR SONNET</div>
+            <div class="h-unit">A unit of Narshima Infrastructure Inn Pvt.Ltd</div>
+            <div>H.P.L.Link Road, Manjushree, Basudevpur, Haldia</div>
+            <div>Purba Medinipur, West Bengal - 721602</div>
+            <div>Phone : 9564900677 / 377 / 277</div>
+            <div>www.hotelsagarsonnet.com</div>
+            <div>Email : hotelsagarsonnet777@gmail.com</div>
+          </div>
+          <div class="a4-logo-spacer"></div>
+        </div>
+
+        <div class="a4-title-bar">
+          <div>GST # 19AAHCN4907F1ZD</div>
+          <div class="t-center">CONSOLIDATED TAX INVOICE</div>
+          <div class="t-right">${recipientTag}</div>
+        </div>
+
+        <div class="a4-meta-box">
+          <table class="a4-meta-left">
+            <tr><td class="lbl">Company / Billed To</td><td>: <strong>${accEsc(compName)}</strong></td></tr>
+            <tr><td class="lbl">Address</td><td>: ${accEsc(compMeta.address || '-')}</td></tr>
+            <tr><td class="lbl">Phone</td><td>: ${accEsc(primaryPhone)}</td></tr>
+            <tr><td class="lbl">GST #</td><td>: ${accEsc(compMeta.gstin || '-')}</td></tr>
+            <tr><td class="lbl">Place of supply</td><td>: WEST BENGAL - 19</td></tr>
+            <tr><td class="lbl">Billing Period</td><td>: ${accEsc(periodText)}</td></tr>
+          </table>
+          <table class="a4-meta-right">
+            <tr><td class="lbl">Invoice No.</td><td>: <strong>${accEsc(invNo)}</strong></td></tr>
+            <tr><td class="lbl">Invoice Date</td><td>: ${accEsc(invDate)}</td></tr>
+            <tr><td class="lbl">Total Bookings</td><td>: <strong>${rows.length}</strong></td></tr>
+            <tr><td class="lbl">Rooms Covered</td><td>: ${accEsc(Array.from(uniqueRooms).join(', ') || '-')}</td></tr>
+            <tr><td class="lbl">Total Guests</td><td>: ${uniqueGuests.size || rows.length}</td></tr>
+            <tr><td class="lbl">Payment Status</td><td>: <strong>${sumDue <= 0.01 ? 'Settled' : (sumPaid > 0 ? 'Partially Paid' : 'Unsettled / Due')}</strong></td></tr>
+          </table>
+        </div>
+
+        <div class="a4-ledger-box">
+          <table class="a4-ledger">
+            <thead>
+              <tr>
+                <th style="width:28px;text-align:center;">SL</th>
+                <th style="width:105px;">Booking / Folio</th>
+                <th>Guest &amp; Details</th>
+                <th style="width:52px;text-align:center;">Room</th>
+                <th style="width:118px;">Stay Dates</th>
+                <th class="num" style="width:52px;">HSN/SAC</th>
+                <th class="num" style="width:68px;">Room</th>
+                <th class="num" style="width:68px;">Extra/Food</th>
+                <th class="num" style="width:74px;">Total Bill</th>
+                <th class="num" style="width:68px;">Paid</th>
+                <th class="num" style="width:74px;">Balance</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="a4-summary-box">
+          <div class="a4-sum-left">
+            <div class="a4-settle">
+              <strong>Settlement &amp; Payment Summary:</strong><br>
+              Records Included: ${rows.length} Booking(s)<br>
+              Payment Modes: ${accEsc(Array.from(payModes).join(', ') || (sumPaid > 0 ? 'Paid' : 'Pending Settlement'))}<br>
+              Total Realized: ${accInr(sumPaid)} &nbsp;|&nbsp; Net Due: <strong>${accInr(sumDue)}</strong>
+            </div>
+          </div>
+          <div class="a4-sum-right">
+            <table class="a4-tot-tbl">
+              <tr><td>Room Tariff Total</td><td class="num">${accInr(sumRoom)}</td></tr>
+              <tr><td>Extra Services &amp; Food Total</td><td class="num">${accInr(sumExtra)}</td></tr>
+              <tr class="bold-row" style="border-top:1px solid #000;"><td>Gross Invoice Amount</td><td class="num">${accInr(sumTotal)}</td></tr>
+              <tr><td>Less: Total Paid / Advance</td><td class="num">- ${accInr(sumPaid)}</td></tr>
+              <tr class="bold-row" style="border-top:1px solid #000;"><td>Net Balance Due</td><td class="num">${accInr(sumDue)}</td></tr>
+            </table>
+          </div>
+        </div>
+
+        <div class="a4-words">
+          <strong>Amount in Words :</strong> ${accEsc(accNumberToWordsINR(sumTotal))}
+        </div>
+
+        <div class="a4-decl">
+          <div>Prepared By: ${accEsc(preparedBy)}</div>
+          <div style="font-size:9px; margin-top:3px; line-height:1.35;">
+            I AGREE THAT I AM RESPONSIBLE FOR THE FULL PAYMENT OF THIS CONSOLIDATED INVOICE, IN THE EVENT IT IS NOT PAID BY THE COMPANY, ORGANISATION OR PERSON INDICATED ABOVE.
+          </div>
+        </div>
+
+        <div class="a4-sign-row">
           <div>
-            <h2 style="margin:0;font-size:18px;font-weight:900;">HOTEL SAGAR SONNET</h2>
-            <div style="font-size:11px;color:#475569;">Consolidated Corporate / Multi-Date Bill</div>
+            <div>COMPANY / GUEST SIGNATURE</div>
+            <div style="font-size:9.5px; font-weight:600; margin-top:4px;">Date: ${accEsc(invDate)}</div>
           </div>
-          <div style="text-align:right;font-size:11px;">
-            <div><strong>Bill Date:</strong> ${new Date().toLocaleDateString('en-IN')}</div>
-            <div><strong>Total Records:</strong> ${rows.length}</div>
-          </div>
+          <div style="font-weight:700; font-size:12px;">Thank you for staying with us.</div>
+          <div>CASHIER / ACCOUNTS SIGNATURE</div>
         </div>
-        <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin-bottom:12px;font-size:12px;">
-          <div><strong>Company / Billed To:</strong> ${accEsc(compName)}</div>
-          <div><strong>GSTIN:</strong> ${accEsc(compMeta.gstin || 'N/A')} &nbsp;&bull;&nbsp; <strong>Address:</strong> ${accEsc(compMeta.address || 'N/A')}</div>
-        </div>
-        <table style="width:100%;border-collapse:collapse;font-size:11px;">
-          <thead>
-            <tr style="background:#eef4ff;">
-              <th style="border:1px solid #cbd5e1;padding:6px;">SL</th>
-              <th style="border:1px solid #cbd5e1;padding:6px;">Booking #</th>
-              <th style="border:1px solid #cbd5e1;padding:6px;">Guest</th>
-              <th style="border:1px solid #cbd5e1;padding:6px;">Room</th>
-              <th style="border:1px solid #cbd5e1;padding:6px;">Stay Dates</th>
-              <th style="border:1px solid #cbd5e1;padding:6px;text-align:right;">Room</th>
-              <th style="border:1px solid #cbd5e1;padding:6px;text-align:right;">Extra/Food</th>
-              <th style="border:1px solid #cbd5e1;padding:6px;text-align:right;">Total Bill</th>
-              <th style="border:1px solid #cbd5e1;padding:6px;text-align:right;">Paid</th>
-              <th style="border:1px solid #cbd5e1;padding:6px;text-align:right;">Balance Due</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${rowsHtml}
-          </tbody>
-          <tfoot>
-            <tr style="background:#f1f5f9;font-weight:900;">
-              <td colspan="5" style="border:1px solid #cbd5e1;padding:7px;text-align:right;">GRAND TOTAL:</td>
-              <td style="border:1px solid #cbd5e1;padding:7px;text-align:right;font-family:monospace;">${accInr(sumRoom)}</td>
-              <td style="border:1px solid #cbd5e1;padding:7px;text-align:right;font-family:monospace;">${accInr(sumExtra)}</td>
-              <td style="border:1px solid #cbd5e1;padding:7px;text-align:right;font-family:monospace;">${accInr(sumTotal)}</td>
-              <td style="border:1px solid #cbd5e1;padding:7px;text-align:right;font-family:monospace;">${accInr(sumPaid)}</td>
-              <td style="border:1px solid #cbd5e1;padding:7px;text-align:right;font-family:monospace;color:#be123c;">${accInr(sumDue)}</td>
-            </tr>
-          </tfoot>
-        </table>
       </div>
     `;
 
-    const w = window.open('', '_blank', 'width=960,height=720');
+    const styles = `
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      @page { size: A4 portrait; margin: 0; }
+      body { font-family: Arial, Helvetica, sans-serif; color: #000; background: #fff; font-size: 10.5px; line-height: 1.38; margin: 0; }
+      .page-break { page-break-before: always; break-before: page; height: 0; }
+      .a4-wrap { width: 100%; max-width: 794px; margin: 0 auto; padding: 10mm 12mm; color: #000; }
+      .a4-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 6px; }
+      .a4-logo-box { width: 85px; flex-shrink: 0; }
+      .a4-logo-box img { width: 76px; height: 76px; object-fit: contain; display: block; }
+      .a4-logo-spacer { width: 85px; flex-shrink: 0; }
+      .a4-hotel-info { flex: 1; text-align: center; font-size: 10.5px; line-height: 1.35; }
+      .a4-hotel-info .h-name { font-size: 15px; font-weight: 700; letter-spacing: 0.4px; }
+      .a4-hotel-info .h-unit { font-weight: 700; }
+      .a4-title-bar { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #000; border-bottom: 1px solid #000; padding: 3px 4px; font-size: 10.5px; font-weight: 700; }
+      .a4-title-bar .t-center { font-size: 12px; text-align: center; }
+      .a4-title-bar .t-right { text-align: right; }
+      .a4-meta-box { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; border-left: 1px solid #000; border-right: 1px solid #000; border-bottom: 1px solid #000; padding: 6px 8px; }
+      .a4-meta-left { width: 52%; border-collapse: collapse; font-size: 10.5px; }
+      .a4-meta-right { width: 46%; border-collapse: collapse; font-size: 10.5px; }
+      .a4-meta-left td, .a4-meta-right td { padding: 1.5px 2px; vertical-align: top; }
+      .a4-meta-left td.lbl { width: 118px; white-space: nowrap; }
+      .a4-meta-right td.lbl { width: 105px; white-space: nowrap; }
+      .a4-ledger-box { border-left: 1px solid #000; border-right: 1px solid #000; border-bottom: 1px solid #000; min-height: 220px; }
+      .a4-ledger { width: 100%; border-collapse: collapse; font-size: 10px; }
+      .a4-ledger th { border-bottom: 1px solid #000; border-right: 1px solid #cbd5e1; padding: 4px 5px; text-align: left; font-weight: 700; background: #f8fafc; }
+      .a4-ledger th:last-child { border-right: none; }
+      .a4-ledger td { padding: 4px 5px; vertical-align: top; border-bottom: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0; }
+      .a4-ledger td:last-child { border-right: none; }
+      .a4-ledger th.num, .a4-ledger td.num, .num { text-align: right; font-variant-numeric: tabular-nums; }
+      .a4-summary-box { display: flex; justify-content: space-between; border-left: 1px solid #000; border-right: 1px solid #000; border-bottom: 1px solid #000; padding: 6px 8px; gap: 16px; }
+      .a4-sum-left { width: 52%; display: flex; flex-direction: column; justify-content: space-between; }
+      .a4-sum-right { width: 46%; }
+      .a4-settle { font-size: 10.5px; line-height: 1.5; }
+      .a4-tot-tbl { width: 100%; border-collapse: collapse; font-size: 10.5px; }
+      .a4-tot-tbl td { padding: 2.5px 4px; }
+      .a4-tot-tbl tr.bold-row td { font-weight: 700; }
+      .a4-words { border-left: 1px solid #000; border-right: 1px solid #000; border-bottom: 1px solid #000; padding: 4px 8px; font-size: 10.5px; }
+      .a4-decl { padding: 6px 4px; font-size: 10px; }
+      .a4-sign-row { display: flex; justify-content: space-between; align-items: flex-start; margin-top: 28px; padding: 0 4px; font-size: 10px; font-weight: 700; }
+    `;
+
+    const billHtml = renderA4Copy('ORIGINAL') + '<div class="page-break"></div>' + renderA4Copy('DUPLICATE');
+    const w = window.open('', '_blank', 'width=960,height=820');
     if (!w) return;
     w.document.open();
-    w.document.write('<!DOCTYPE html><html><he' + 'ad><title>Combined Company Bill - ' + accEsc(compName) + '</title></he' + 'ad><bo' + 'dy>' + billHtml + '</bo' + 'dy></html>');
+    w.document.write('<!DOCTYPE html><html><he' + 'ad><title>Consolidated Tax Invoice - ' + accEsc(compName) + '</title><style>' + styles + '</style></he' + 'ad><bo' + 'dy>' + billHtml + '</bo' + 'dy></html>');
     w.document.close();
     setTimeout(function() { try { w.focus(); w.print(); } catch (e) {} }, 250);
   }

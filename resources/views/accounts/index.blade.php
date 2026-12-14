@@ -1174,7 +1174,6 @@
     </div>
   </div>
 </div>
-@endsection
 
 <!-- Accounts Detail Modal (View Full Details) -->
 <div id="acc-detail-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4" onclick="if(event.target===this) closeAccDetailModal()">
@@ -1195,6 +1194,7 @@
     </div>
   </div>
 </div>
+@endsection
 
 @push('scripts')
 <script>
@@ -1275,8 +1275,8 @@
     if (typeof renderAccBarChart === 'function') renderAccBarChart(tabId);
   }
 
-  const accChartDatasets = @json($chartDatasets ?? []);
-  const accCompanyDetailsMap = @json($companyDetailsMap ?? []);
+  const accChartDatasets = @json($chartDatasets ?? [], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
+  const accCompanyDetailsMap = @json($companyDetailsMap ?? [], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
 
   function renderAccBarChart(tabId) {
     const ds = accChartDatasets[tabId] || accChartDatasets['tab-frontoffice'];
@@ -1435,7 +1435,7 @@
     const w = window.open('', '_blank', 'width=960,height=720');
     if (!w) return;
     w.document.open();
-    w.document.write('<!DOCTYPE html><html><head><title>Combined Company Bill - ' + accEsc(compName) + '</title></head><body>' + billHtml + '</body></html>');
+    w.document.write('<!DOCTYPE html><html><he' + 'ad><title>Combined Company Bill - ' + accEsc(compName) + '</title></he' + 'ad><bo' + 'dy>' + billHtml + '</bo' + 'dy></html>');
     w.document.close();
     setTimeout(function() { try { w.focus(); w.print(); } catch (e) {} }, 250);
   }

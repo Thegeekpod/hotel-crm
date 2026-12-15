@@ -23,9 +23,9 @@
             <i class="fa-solid fa-sliders pms-text-slate-500"></i> Manage Halls (Admin)
           </a>
         @endif
-        <button type="button" onclick="openBookHallModal()" class="d-inline-flex align-items-center pms-gap-1-5 pms-h-9 px-3 pms-text-xs fw-bold text-white pms-bg-indigo-600 pms-hover-bg-indigo-700 rounded-3 shadow-sm border-0 pms-cursor-pointer">
+        <a href="{{ route('banquet.hall-bookings.create') }}" class="d-inline-flex align-items-center pms-gap-1-5 pms-h-9 px-3 pms-text-xs fw-bold text-white pms-bg-indigo-600 pms-hover-bg-indigo-700 rounded-3 shadow-sm text-decoration-none">
           <i class="fa-solid fa-plus"></i> New Hall Booking
-        </button>
+        </a>
       </div>
     </div>
 
@@ -128,14 +128,17 @@
 
                     <div class="d-flex gap-1 pt-1">
                       @if(!$isOcc && !$isMaint)
-                        <button type="button" onclick="openBookHallModal({{ $hall->id }})" class="btn btn-primary btn-sm flex-grow-1 fw-bold">
+                        <a href="{{ route('banquet.hall-bookings.create', ['hall_id' => $hall->id]) }}" class="btn btn-primary btn-sm flex-grow-1 fw-bold text-decoration-none">
                           <i class="fa-solid fa-calendar-plus me-1"></i> Book Hall
-                        </button>
+                        </a>
                       @elseif($isOcc && $activeB)
+                        <a href="{{ route('banquet.hall-bookings.show', $activeB->id) }}" class="btn btn-dark btn-sm fw-bold text-decoration-none" title="View Booking">
+                          <i class="fa-solid fa-eye"></i>
+                        </a>
                         <button type="button" onclick="openMenuModal({{ $activeB->id }})" class="btn btn-warning btn-sm flex-grow-1 fw-bold">
                           + Menu
                         </button>
-                        <button type="button" onclick="openBillChoiceModal({{ $activeB->id }})" class="btn btn-dark btn-sm" title="Print Bills">
+                        <button type="button" onclick="openBillChoiceModal({{ $activeB->id }})" class="btn btn-outline-dark btn-sm" title="Print Bills">
                           <i class="fa-solid fa-print"></i>
                         </button>
                         <button type="button" onclick="openCheckoutModal({{ $activeB->id }})" class="btn btn-success btn-sm flex-grow-1 fw-bold">
@@ -257,10 +260,13 @@
                 </td>
                 <td class="text-end text-nowrap">
                   <div class="btn-group btn-group-sm">
+                    <a href="{{ route('banquet.hall-bookings.show', $b->id) }}" class="btn btn-outline-primary fw-bold text-decoration-none" title="View Booking, Advances & Receipts">
+                      <i class="fa-solid fa-eye me-1"></i>View
+                    </a>
                     @if($b->status !== 'Checked Out')
                       <button type="button" onclick="openMenuModal({{ $b->id }})" class="btn btn-warning fw-bold">+ Menu</button>
                     @endif
-                    <button type="button" onclick="openBillChoiceModal({{ $b->id }})" class="btn btn-dark fw-bold">
+                    <button type="button" onclick="openBillChoiceModal({{ $b->id }})" class="btn btn-dark fw-bold" title="Overall / Hall / Menu Bills">
                       <i class="fa-solid fa-file-invoice me-1"></i>Bills
                     </button>
                     @if($b->status !== 'Checked Out')

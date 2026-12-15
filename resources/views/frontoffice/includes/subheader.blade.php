@@ -23,10 +23,10 @@
         <span class="pms-w-5 pms-h-5 rounded-1 pms-bg-amber-50 pms-text-amber-600 d-flex align-items-center justify-content-center pms-text-xs ico-box"><i class="fa-solid fa-champagne-glasses"></i></span>
         <span class="lbl-box">Banquet &amp; Events</span>
       </a>
-      <button type="button" class="{{ $btnBase }} {{ $btnDefault }}" onclick="openNewBanquetModal()">
+      <a href="{{ route('banquet.hall-bookings.create') }}" class="{{ $btnBase }} {{ request()->routeIs('banquet.hall-bookings.create') ? $btnActive : $btnDefault }}">
         <span class="pms-w-5 pms-h-5 rounded-1 pms-bg-amber-50 pms-text-amber-600 d-flex align-items-center justify-content-center pms-text-xs ico-box"><i class="fa-solid fa-calendar-plus"></i></span>
         <span class="lbl-box">Book Event Hall</span>
-      </button>
+      </a>
       <button type="button" class="{{ $btnBase }} {{ $btnDefault }}" onclick="switchBanquetTab('bookings')">
         <span class="pms-w-5 pms-h-5 rounded-1 pms-bg-indigo-50 pms-text-indigo-600 d-flex align-items-center justify-content-center pms-text-xs ico-box"><i class="fa-solid fa-calendar-days"></i></span>
         <span class="lbl-box">Event Bookings</span>

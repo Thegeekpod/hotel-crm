@@ -64,4 +64,9 @@ class BanquateHallBooking extends Model
     {
         return $this->hasMany(BanquateBookingMenu::class, 'banquate_hall_booking_id');
     }
+
+    public function payments()
+    {
+        return $this->hasMany(BanquateBookingPayment::class, 'banquate_hall_booking_id')->orderBy('id', 'asc');
+    }
 }

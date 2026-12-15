@@ -10,6 +10,9 @@ use App\Models\BanquetHall;
 use App\Models\BanquetBooking;
 use App\Models\BanquateHallBooking;
 use App\Models\BanquateBookingMenu;
+use App\Models\BanquateBookingPayment;
+use App\Models\Company;
+use App\Models\GstPercentage;
 use App\Models\PosItem;
 use App\Models\PaymentMode;
 use App\Models\HotelService;
@@ -28,7 +31,7 @@ class BanquetController extends Controller
     {
         $halls = BanquetHall::with(['activeHallBooking.menuItems'])->orderBy('id', 'asc')->get();
 
-        $bookingsQuery = BanquateHallBooking::with(['hall', 'menuItems'])->latest();
+        $bookingsQuery = BanquateHallBooking::with(['hall', 'menuItems', 'payments'])->latest();
 
         if ($request->filled('status') && $request->status !== 'all') {
             $bookingsQuery->where('status', $request->status);
@@ -69,12 +72,14 @@ class BanquetController extends Controller
         })->sum('total_amount');
         $totalBanquetRevenue = round($totalHallRev + $totalMenuRev, 2);
         $defaultGstBanquet = (float) AppSetting::get('default_gst_banquet', 18.00);
+        $gstOptions = GstPercentage::where('status', 'Active')->orderBy('gst_percentage')->pluck('gst_percentage')->all();
 
         return view('banquet.index', compact(
             'halls',
             'hallBookings',
             'posItems',
             'banquetPaymentModes',
+            'gstOptions',
             'totalHalls',
             'availableHalls',
             'occupiedHalls',
@@ -82,6 +87,105 @@ class BanquetController extends Controller
             'totalBanquetRevenue',
             'defaultGstBanquet'
         ));
+    }
+
+    /**
+     * Dedicated page for creating a new Banquet Hall Booking.
+     */
+    public function createHallBooking(Request $request)
+    {
+        $halls = BanquetHall::orderBy('id', 'asc')->get();
+        $selectedHallId = $request->query('hall_id');
+        $gstOptions = GstPercentage::where('status', 'Active')->orderBy('gst_percentage')->pluck('gst_percentage')->all();
+        if (empty($gstOptions)) {
+            $gstOptions = [0, 5, 12, 18, 28];
+        }
+        $banquetPaymentModes = PaymentMode::where('status', 'Active')->orderBy('id')->pluck('name')->all();
+        if (empty($banquetPaymentModes)) {
+            $banquetPaymentModes = ['Cash', 'UPI', 'Card', 'Bank Transfer'];
+        }
+        $companies = Company::where('status', 'Active')->orderBy('name')->get(['id', 'name', 'gstin', 'address', 'phone']);
+        $defaultGstBanquet = (float) AppSetting::get('default_gst_banquet', 18.00);
+
+        return view('banquet.create', compact(
+            'halls',
+            'selectedHallId',
+            'gstOptions',
+            'banquetPaymentModes',
+            'companies',
+            'defaultGstBanquet'
+        ));
+    }
+
+    /**
+     * Dedicated Booking View Page (all details, menu items, advance payments + receipts, 3-type bills, checkout).
+     */
+    public function showHallBooking(BanquateHallBooking $booking)
+    {
+        $booking->load(['hall', 'menuItems', 'payments']);
+        $posItems = PosItem::where('status', 'Active')->orderBy('name')->get(['id', 'name', 'category', 'price']);
+        $gstOptions = GstPercentage::where('status', 'Active')->orderBy('gst_percentage')->pluck('gst_percentage')->all();
+        if (empty($gstOptions)) {
+            $gstOptions = [0, 5, 12, 18, 28];
+        }
+        $banquetPaymentModes = PaymentMode::where('status', 'Active')->orderBy('id')->pluck('name')->all();
+        if (empty($banquetPaymentModes)) {
+            $banquetPaymentModes = ['Cash', 'UPI', 'Card', 'Bank Transfer'];
+        }
+
+        return view('banquet.show', compact('booking', 'posItems', 'gstOptions', 'banquetPaymentModes'));
+    }
+
+    /**
+     * Record an additional Advance / Partial Payment on a Banquet Hall Booking.
+     */
+    public function storePayment(Request $request, BanquateHallBooking $booking)
+    {
+        $validated = $request->validate([
+            'amount' => 'required|numeric|min:1',
+            'payment_mode' => 'required|string|max:60',
+            'reference_no' => 'nullable|string|max:120',
+            'remarks' => 'nullable|string|max:250',
+        ]);
+
+        $amt = round((float) $validated['amount'], 2);
+        $payment = DB::transaction(function () use ($booking, $validated, $amt) {
+            $seq = BanquateBookingPayment::count() + 1;
+            $rcp = 'BNQ-RCP-' . date('Y') . '-' . str_pad((string) $seq, 4, '0', STR_PAD_LEFT);
+
+            $p = BanquateBookingPayment::create([
+                'banquate_hall_booking_id' => $booking->id,
+                'receipt_number' => $rcp,
+                'payment_type' => $booking->status === 'Checked Out' ? 'Settlement' : 'Advance',
+                'amount' => $amt,
+                'payment_mode' => $validated['payment_mode'],
+                'reference_no' => $validated['reference_no'] ?? null,
+                'remarks' => $validated['remarks'] ?? null,
+                'received_by' => auth()->user()->name ?? 'Banquet Desk',
+                'paid_at' => now(),
+            ]);
+
+            $booking->update([
+                'advance_amount' => round((float) $booking->advance_amount + $amt, 2),
+                'paid_amount' => round((float) $booking->paid_amount + $amt, 2),
+                'payment_mode' => $validated['payment_mode'],
+            ]);
+
+            return $p;
+        });
+
+        StaffLogService::record('banquet', 'Advance Payment Received', [
+            'reference_no' => $payment->receipt_number,
+            'guest_name' => $booking->guest_name,
+            'amount' => $amt,
+            'details' => "Booking: {$booking->booking_number} | Mode: {$validated['payment_mode']}",
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => "Advance payment ₹" . number_format($amt, 2) . " recorded ({$payment->receipt_number}).",
+            'payment' => $payment,
+        ]);
     }
 
     /**
@@ -175,6 +279,22 @@ class BanquetController extends Controller
             ]);
 
             $hall->update(['status' => 'Occupied']);
+
+            if ($advance > 0) {
+                $rcpSeq = BanquateBookingPayment::count() + 1;
+                BanquateBookingPayment::create([
+                    'banquate_hall_booking_id' => $b->id,
+                    'receipt_number' => 'BNQ-RCP-' . date('Y') . '-' . str_pad((string) $rcpSeq, 4, '0', STR_PAD_LEFT),
+                    'payment_type' => 'Advance',
+                    'amount' => $advance,
+                    'payment_mode' => $validated['payment_mode'] ?? 'Cash',
+                    'reference_no' => $request->input('payment_reference'),
+                    'remarks' => 'Initial Advance at Booking',
+                    'received_by' => auth()->user()->name ?? 'Banquet Desk',
+                    'paid_at' => now(),
+                ]);
+            }
+
             return $b;
         });
 
@@ -296,7 +416,8 @@ class BanquetController extends Controller
         ]);
 
         DB::transaction(function () use ($validated, $booking) {
-            $newPaid = round((float) $booking->paid_amount + (float) $validated['final_payment'], 2);
+            $finalAmt = round((float) $validated['final_payment'], 2);
+            $newPaid = round((float) $booking->paid_amount + $finalAmt, 2);
             $invNo = $booking->invoice_number ?: ('BNQ-INV-' . date('Y') . '-' . str_pad((string) $booking->id, 4, '0', STR_PAD_LEFT));
 
             $booking->update([
@@ -307,6 +428,20 @@ class BanquetController extends Controller
                 'status' => 'Checked Out',
                 'checked_out_at' => now(),
             ]);
+
+            if ($finalAmt > 0) {
+                $rcpSeq = BanquateBookingPayment::count() + 1;
+                BanquateBookingPayment::create([
+                    'banquate_hall_booking_id' => $booking->id,
+                    'receipt_number' => 'BNQ-RCP-' . date('Y') . '-' . str_pad((string) $rcpSeq, 4, '0', STR_PAD_LEFT),
+                    'payment_type' => 'Settlement',
+                    'amount' => $finalAmt,
+                    'payment_mode' => $validated['payment_mode'],
+                    'remarks' => $validated['remarks'] ?: 'Final Checkout Settlement',
+                    'received_by' => auth()->user()->name ?? 'Banquet Desk',
+                    'paid_at' => now(),
+                ]);
+            }
 
             if ($booking->hall) {
                 $booking->hall->update(['status' => 'Available']);

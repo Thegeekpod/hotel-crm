@@ -6,8 +6,11 @@ use App\Http\Controllers\BanquetController;
 Route::prefix('banquet')->name('banquet.')->middleware('section:banquet')->group(function () {
     Route::get('/', [BanquetController::class, 'index'])->name('index');
 
-    // Banquet Hall Bookings (banquate_hall_bookings)
+    // Dedicated Create & View Pages + Payments
+    Route::get('/hall-bookings/create', [BanquetController::class, 'createHallBooking'])->name('hall-bookings.create');
     Route::post('/hall-bookings', [BanquetController::class, 'storeHallBooking'])->name('hall-bookings.store');
+    Route::get('/hall-bookings/{booking}', [BanquetController::class, 'showHallBooking'])->name('hall-bookings.show');
+    Route::post('/hall-bookings/{booking}/payments', [BanquetController::class, 'storePayment'])->name('hall-bookings.payments.store');
     Route::post('/hall-bookings/{booking}/menu-items', [BanquetController::class, 'addMenuItems'])->name('hall-bookings.menu.store');
     Route::delete('/hall-bookings/{booking}/menu-items/{menuItem}', [BanquetController::class, 'removeMenuItem'])->name('hall-bookings.menu.destroy');
     Route::post('/hall-bookings/{booking}/checkout', [BanquetController::class, 'checkoutHallBooking'])->name('hall-bookings.checkout');

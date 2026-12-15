@@ -32,4 +32,9 @@ class BanquateBookingPayment extends Model
     {
         return $this->belongsTo(BanquateHallBooking::class, 'banquate_hall_booking_id');
     }
+
+    public function booking()
+    {
+        return $this->belongsTo(BanquateHallBooking::class, 'banquate_hall_booking_id');
+    }
 }

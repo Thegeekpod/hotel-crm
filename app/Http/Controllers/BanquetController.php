@@ -453,7 +453,16 @@ class BanquetController extends Controller
             abort(404);
         }
 
+        $itemName = $menuItem->item_name;
+        $itemAmt = (float) $menuItem->total_amount;
         $menuItem->delete();
+
+        StaffLogService::record('banquet', 'Removed Menu Item', [
+            'reference_no' => $booking->booking_number,
+            'guest_name' => $booking->guest_name,
+            'amount' => $itemAmt,
+            'details' => "Removed {$itemName} (₹" . number_format($itemAmt, 2) . ") from " . ($booking->hall->name ?? 'Hall'),
+        ]);
 
         return response()->json([
             'success' => true,

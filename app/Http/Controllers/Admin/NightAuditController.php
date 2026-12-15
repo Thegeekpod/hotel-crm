@@ -180,6 +180,43 @@ class NightAuditController extends Controller
             ];
         }
 
+        // 1c. Banquet Payments (Advance & Final Settlements)
+        $banquetPayments = \App\Models\BanquateBookingPayment::with(['booking.hall', 'booking.menuItems'])
+            ->where(function ($q) use ($auditDate) {
+                $q->whereDate('paid_at', $auditDate)
+                  ->orWhere(function ($sub) use ($auditDate) {
+                      $sub->whereNull('paid_at')->whereDate('created_at', $auditDate);
+                  });
+            })
+            ->orderBy('id', 'asc')
+            ->get();
+
+        foreach ($banquetPayments as $bp) {
+            $b = $bp->booking;
+            $menuTot = $b ? (float)$b->menuItems->sum('total_amount') : 0;
+            $discAmt = $b ? (float)($b->discount_amount ?? 0) : 0;
+            $totalBill = $b ? max(0, round((float)$b->hall_total + $menuTot - $discAmt, 2)) : (float)$bp->amount;
+            $paid = $b ? (float)$b->paid_amount : (float)$bp->amount;
+            $rem = max(0, round($totalBill - $paid, 2));
+            $dt = $bp->paid_at ?: $bp->created_at;
+
+            $paymentsListItems[] = [
+                'id' => 'bnq_pay_' . $bp->id,
+                'time' => $dt ? $dt->format('h:i A') : '-',
+                'guest_name' => $b ? ($b->guest_name . ' [Banquet]') : 'Banquet Guest',
+                'room_number' => $b?->hall?->name ?: 'Banquet Hall',
+                'settle_number' => $bp->receipt_number,
+                'folio_number' => $b?->booking_number ?? $bp->receipt_number,
+                'total_bill' => $totalBill,
+                'paid_amount' => $paid,
+                'remaining_amount' => $rem,
+                'is_settled' => ($b && $b->status === 'Checked Out') || ($rem <= 0.01),
+                'mode' => $bp->payment_mode ?: 'Cash',
+                'type' => 'Banquet ' . ($bp->payment_type ?: 'Advance'),
+                'amount' => (float)$bp->amount,
+            ];
+        }
+
         // 2. Occupied Rooms List
         $allRoomsList = Room::with(['categoryRelation', 'floorRelation', 'beddingConfigRelation', 'operationalHistories.operationalStatus', 'housekeepingHistories.housekeepingStatus'])->get();
         $activeBookings = Booking::with(['guest.title', 'room.categoryRelation', 'plan', 'payments'])

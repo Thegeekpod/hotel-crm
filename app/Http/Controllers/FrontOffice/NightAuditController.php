@@ -179,6 +179,46 @@ class NightAuditController extends Controller
             ];
         }
 
+        // 2c. Banquet Payments (Advance & Final Settlements)
+        $banquetPayments = \App\Models\BanquateBookingPayment::with(['booking.hall'])
+            ->when(!$isAllFilter, function ($q) use ($fromDate, $toDate) {
+                $q->where(function ($sub) use ($fromDate, $toDate) {
+                    $sub->whereDate('paid_at', '>=', $fromDate)->whereDate('paid_at', '<=', $toDate)
+                        ->orWhere(function ($sub2) use ($fromDate, $toDate) {
+                            $sub2->whereNull('paid_at')
+                                 ->whereDate('created_at', '>=', $fromDate)
+                                 ->whereDate('created_at', '<=', $toDate);
+                        });
+                });
+            })
+            ->orderBy('id', 'desc')
+            ->get();
+
+        foreach ($banquetPayments as $bp) {
+            $amt = (float)$bp->amount;
+            $totalPayments += $amt;
+            if ($bp->payment_type === 'Advance') {
+                $advancePayments += $amt;
+            } elseif ($bp->payment_type === 'Settlement') {
+                $settlementPayments += $amt;
+            } else {
+                $runningPayments += $amt;
+            }
+            $m = strtolower((string)($bp->payment_mode ?? ''));
+            if (str_contains($m, 'cash')) { $cashCollection += $amt; }
+            elseif (str_contains($m, 'upi') || str_contains($m, 'gpay') || str_contains($m, 'phonepe') || str_contains($m, 'paytm') || str_contains($m, 'qr')) { $upiCollection += $amt; }
+            elseif (str_contains($m, 'card') || str_contains($m, 'pos')) { $cardCollection += $amt; }
+            elseif (str_contains($m, 'bank') || str_contains($m, 'neft') || str_contains($m, 'rtgs')) { $bankCollection += $amt; }
+            else { $otherCollection += $amt; }
+        }
+        if ($banquetPayments->count() > 0) {
+            $modeBreakdown[] = [
+                'name' => 'Banquet Collections',
+                'amount' => (float)$banquetPayments->sum('amount'),
+                'count' => $banquetPayments->count(),
+            ];
+        }
+
         // 3. ROOMS & INVENTORY DATA (Rooms Data)
         $allRooms = Room::with(['categoryRelation', 'floorRelation', 'beddingConfigRelation', 'operationalHistories.operationalStatus', 'housekeepingHistories.housekeepingStatus'])->get();
         $totalRoomsCount = $allRooms->count();
@@ -719,6 +759,7 @@ class NightAuditController extends Controller
             'settlementPayments',
             'runningPayments',
             'paymentsList',
+            'banquetPayments',
             'modeBreakdown',
             'cashCollection',
             'upiCollection',
@@ -1723,6 +1764,82 @@ class NightAuditController extends Controller
                 'remaining_amount' => 0.00,
                 'remaining_balance' => 0.00,
                 'is_settled' => true,
+            ];
+        }
+
+        // 5b. Banquet Hall Bookings
+        $banquetBookings = \App\Models\BanquateHallBooking::with(['hall', 'menuItems', 'payments'])
+            ->when(!$isAll, function ($q) use ($fromDate, $toDate) {
+                $q->where(function ($sub) use ($fromDate, $toDate) {
+                    $sub->whereDate('booking_date', '>=', $fromDate)->whereDate('booking_date', '<=', $toDate)
+                        ->orWhere(function ($sub2) use ($fromDate, $toDate) {
+                            $sub2->whereDate('created_at', '>=', $fromDate)->whereDate('created_at', '<=', $toDate);
+                        })
+                        ->orWhere(function ($sub3) use ($fromDate, $toDate) {
+                            $sub3->whereDate('checked_out_at', '>=', $fromDate)->whereDate('checked_out_at', '<=', $toDate);
+                        });
+                });
+            })
+            ->orderBy('id', 'desc')
+            ->get();
+
+        foreach ($banquetBookings as $bq) {
+            $hallTot = round((float)$bq->hall_total, 2);
+            $menuTot = round((float)$bq->menuItems->sum('total_amount'), 2);
+            $discAmt = round((float)($bq->discount_amount ?? 0), 2);
+            $grandTot = max(0, round($hallTot + $menuTot - $discAmt, 2));
+            $paidAmt = round((float)$bq->paid_amount, 2);
+            $remAmt = max(0, round($grandTot - $paidAmt, 2));
+            $isSettled = ($bq->status === 'Checked Out') || ($remAmt <= 0.01);
+
+            if ($isSettled) {
+                $settledBookingsCount++;
+            } else {
+                $unsettledBookingsCount++;
+            }
+
+            $totalRoomChargesAll += $hallTot;
+            $totalExtraChargesAll += $menuTot;
+            $totalGrandBillAll += $grandTot;
+            $totalPaidAll += $paidAmt;
+            $totalRemainingAll += $remAmt;
+
+            $menuSummaries = $bq->menuItems->map(fn($m) => "{$m->quantity}x {$m->item_name}")->all();
+            $bookingLedgers[] = [
+                'id' => 'bnq_' . $bq->id,
+                'booking_id' => null,
+                'banquet_booking_id' => $bq->id,
+                'booking_number' => $bq->booking_number,
+                'settle_number' => $bq->invoice_number ?: $bq->booking_number,
+                'folio_number' => $bq->booking_number,
+                'primary_guest_name' => $bq->guest_name,
+                'guest_name' => $bq->guest_name,
+                'customer_gstin' => $bq->gst_number,
+                'primary_mobile' => $bq->guest_phone ?: 'N/A',
+                'mobile_no' => $bq->guest_phone ?: 'N/A',
+                'occupants_names' => [$bq->guest_name],
+                'total_occupants' => (int)($bq->guest_capacity ?: 1),
+                'rooms' => [],
+                'room_number' => $bq->hall?->name ?: 'Banquet Hall',
+                'category' => 'Banquet Hall',
+                'checkin_date' => $bq->booking_date ? $bq->booking_date->format('d M Y') : '-',
+                'checkout_date' => $bq->checked_out_at ? $bq->checked_out_at->format('d M Y') : '-',
+                'transfers' => [],
+                'stay_status' => 'Banquet (' . $bq->status . ')',
+                'status' => 'Banquet (' . $bq->status . ')',
+                'room_charges' => $hallTot,
+                'extra_service_charges' => $menuTot,
+                'extra_paid_charges' => $bq->status === 'Checked Out' ? $menuTot : 0.00,
+                'extra_orders_count' => $bq->menuItems->count(),
+                'extra_orders_detailed' => [],
+                'extra_items_list' => $menuSummaries,
+                'grand_total_bill' => $grandTot,
+                'total_bill' => $grandTot,
+                'paid_amount' => $paidAmt,
+                'total_paid' => $paidAmt,
+                'remaining_amount' => $remAmt,
+                'remaining_balance' => $remAmt,
+                'is_settled' => $isSettled,
             ];
         }
 

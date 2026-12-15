@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use App\Models\BanquateBookingPayment;
+use App\Models\BanquateHallBooking;
 use App\Models\Booking;
 use App\Models\Company;
 use App\Models\Payment;
@@ -466,13 +468,93 @@ class AccountsController extends Controller
         })->values()->all();
 
         // ==========================================
+        // 4B. BANQUET & HALL BOOKINGS FINANCIAL DATA
+        // ==========================================
+        $banquetBookingsQuery = BanquateHallBooking::with(['hall', 'menuItems', 'payments'])
+            ->where(function ($q) use ($startDateStr, $endDateStr, $startDate, $endDate) {
+                $q->whereBetween('booking_date', [$startDateStr, $endDateStr])
+                  ->orWhereBetween('created_at', [$startDate, $endDate])
+                  ->orWhereBetween('checked_out_at', [$startDate, $endDate]);
+            });
+        if ($search) {
+            $banquetBookingsQuery->where(function ($q) use ($search) {
+                $q->where('booking_number', 'like', "%{$search}%")
+                  ->orWhere('invoice_number', 'like', "%{$search}%")
+                  ->orWhere('guest_name', 'like', "%{$search}%")
+                  ->orWhere('guest_phone', 'like', "%{$search}%")
+                  ->orWhere('company_name', 'like', "%{$search}%");
+            });
+        }
+        $banquetBookingsRaw = $banquetBookingsQuery->orderByDesc('id')->get();
+
+        $banquetPaymentsQuery = BanquateBookingPayment::with(['booking.hall'])
+            ->where(function ($q) use ($startDate, $endDate) {
+                $q->whereBetween('paid_at', [$startDate, $endDate])
+                  ->orWhere(function ($sub) use ($startDate, $endDate) {
+                      $sub->whereNull('paid_at')->whereBetween('created_at', [$startDate, $endDate]);
+                  });
+            });
+        if ($search) {
+            $banquetPaymentsQuery->whereHas('booking', function ($q) use ($search) {
+                $q->where('booking_number', 'like', "%{$search}%")
+                  ->orWhere('guest_name', 'like', "%{$search}%")
+                  ->orWhere('company_name', 'like', "%{$search}%");
+            });
+        }
+        $banquetPayments = $banquetPaymentsQuery->orderByDesc('id')->get();
+
+        $banquetPaymentsTotal = round((float)$banquetPayments->sum('amount'), 2);
+        $banquetCash = 0; $banquetUpi = 0; $banquetCard = 0; $banquetBank = 0; $banquetOther = 0;
+        foreach ($banquetPayments as $bp) {
+            $m = strtolower((string)($bp->payment_mode ?? ''));
+            $amt = (float)$bp->amount;
+            if (str_contains($m, 'cash')) $banquetCash += $amt;
+            elseif (str_contains($m, 'upi') || str_contains($m, 'gpay') || str_contains($m, 'phonepe') || str_contains($m, 'paytm') || str_contains($m, 'qr')) $banquetUpi += $amt;
+            elseif (str_contains($m, 'card') || str_contains($m, 'pos')) $banquetCard += $amt;
+            elseif (str_contains($m, 'bank') || str_contains($m, 'neft') || str_contains($m, 'rtgs')) $banquetBank += $amt;
+            else $banquetOther += $amt;
+        }
+
+        $banquetList = $banquetBookingsRaw->map(function ($b) {
+            $menuTot = round((float)$b->menuItems->sum('total_amount'), 2);
+            $discAmt = round((float)($b->discount_amount ?? 0), 2);
+            $grandTot = max(0, round((float)$b->hall_total + $menuTot - $discAmt, 2));
+            $paidAmt = round((float)$b->paid_amount, 2);
+            $dueAmt = max(0, round($grandTot - $paidAmt, 2));
+            $isSettled = ($b->status === 'Checked Out') || $dueAmt <= 0.01;
+            return [
+                'id' => $b->id,
+                'booking_number' => $b->booking_number,
+                'invoice_number' => $b->invoice_number ?: '-',
+                'hall_name' => $b->hall?->name ?: '-',
+                'guest_name' => $b->guest_name,
+                'guest_phone' => $b->guest_phone ?: '-',
+                'company_name' => $b->company_name ?: '-',
+                'is_company' => !empty($b->company_name),
+                'hall_total' => round((float)$b->hall_total, 2),
+                'menu_total' => $menuTot,
+                'discount_amount' => $discAmt,
+                'total_bill' => $grandTot,
+                'paid_amount' => $paidAmt,
+                'remaining_amount' => $dueAmt,
+                'is_settled' => $isSettled,
+                'status' => $b->status,
+                'created_at' => $b->booking_date ? $b->booking_date->format('d M Y') : ($b->created_at ? $b->created_at->format('d M Y') : '-'),
+            ];
+        })->values()->all();
+
+        $banquetGrossTotal = round((float)collect($banquetList)->sum('total_bill'), 2);
+        $banquetPaidTotal = round((float)collect($banquetList)->sum('paid_amount'), 2);
+        $banquetDueTotal = round((float)collect($banquetList)->sum('remaining_amount'), 2);
+
+        // ==========================================
         // 5. CONSOLIDATED FINANCIAL P&L & CASH FLOW
         // ==========================================
-        // Total Direct Inflow Realized in Cash & Bank (Front Office payments + POS direct payments)
-        $totalRealizedCollections = round($foTotalPayments + $posDirectSales, 2);
+        // Total Direct Inflow Realized in Cash & Bank (Front Office payments + POS direct payments + Banquet payments)
+        $totalRealizedCollections = round($foTotalPayments + $posDirectSales + $banquetPaymentsTotal, 2);
 
-        // Total Gross Billings (Room Tariffs + Folio Extras + POS All Orders)
-        $totalGrossRevenue = round($foTotalRoomTariffs + $posGrossSales, 2);
+        // Total Gross Billings (Room Tariffs + Folio Extras + POS All Orders + Banquet Gross)
+        $totalGrossRevenue = round($foTotalRoomTariffs + $posGrossSales + $banquetGrossTotal, 2);
 
         // Total Direct Procurement Expenses (Store IN Purchases)
         $totalOperatingExpenses = round($storeTotalPurchases, 2);
@@ -481,11 +563,11 @@ class AccountsController extends Controller
         $netOperatingPosition = round($totalRealizedCollections - $totalOperatingExpenses, 2);
 
         // Consolidated Payment Mode Totals
-        $consolidatedCash = round($foCash + $posCashSales, 2);
-        $consolidatedUpi = round($foUpi + $posUpiSales, 2);
-        $consolidatedCard = round($foCard, 2);
-        $consolidatedBank = round($foBank, 2);
-        $consolidatedOther = round($foOther, 2);
+        $consolidatedCash = round($foCash + $posCashSales + $banquetCash, 2);
+        $consolidatedUpi = round($foUpi + $posUpiSales + $banquetUpi, 2);
+        $consolidatedCard = round($foCard + $banquetCard, 2);
+        $consolidatedBank = round($foBank + $banquetBank, 2);
+        $consolidatedOther = round($foOther + $banquetOther, 2);
 
         // Unified Transaction Receipts List (For Payment Audit Trail)
         $unifiedReceipts = [];
@@ -534,6 +616,21 @@ class AccountsController extends Controller
                     'timestamp' => $im->created_at ? $im->created_at->timestamp : 0,
                 ];
             }
+        }
+
+        foreach ($banquetPayments as $bp) {
+            $dt = $bp->paid_at ?: $bp->created_at;
+            $unifiedReceipts[] = [
+                'type' => 'Banquet',
+                'ref_no' => $bp->receipt_number ?: ($bp->booking?->booking_number ?? '#BNQ-' . $bp->id),
+                'party' => $bp->booking?->guest_name ? ($bp->booking->guest_name . ' (' . ($bp->booking->hall?->name ?? 'Hall') . ')') : 'Banquet Guest',
+                'mode' => $bp->payment_mode ?: 'Cash',
+                'category' => 'Banquet ' . ($bp->payment_type ?: 'Advance'),
+                'amount' => (float)$bp->amount,
+                'is_inflow' => true,
+                'date_time' => $dt ? $dt->format('d M Y, h:i A') : '-',
+                'timestamp' => $dt ? $dt->timestamp : 0,
+            ];
         }
 
         // Sort unified receipts by timestamp descending
@@ -600,20 +697,30 @@ class AccountsController extends Controller
             $posGrossSales = round((float)collect($posOrdersList)->sum('total_amount'), 2);
             $posRfGrossSales = round((float)collect($posRfOrdersList)->sum('total_amount'), 2);
             $posRmfGrossSales = round((float)collect($posRmfOrdersList)->sum('total_amount'), 2);
+
+            $banquetList = array_values(array_filter($banquetList, $matchComp));
+            $banquetGrossTotal = round((float)collect($banquetList)->sum('total_bill'), 2);
+            $banquetPaidTotal = round((float)collect($banquetList)->sum('paid_amount'), 2);
+            $banquetDueTotal = round((float)collect($banquetList)->sum('remaining_amount'), 2);
         }
+
+        $banquetSettledList = array_values(array_filter($banquetList, fn($b) => !empty($b['is_settled'])));
+        $banquetUnsettledList = array_values(array_filter($banquetList, fn($b) => empty($b['is_settled'])));
 
         $settledFoTotalAmt = round((float)collect($foSettledList)->sum('paid_amount'), 2);
         $settledPosTotalAmt = round((float)collect($posSettledList)->sum('total_amount'), 2);
+        $settledBanquetTotalAmt = round((float)collect($banquetSettledList)->sum('paid_amount'), 2);
         // For summary card total, avoid double-counting POS orders already settled inside Front Office folios
         $posDirectSettledAmt = round((float)collect($posSettledList)->filter(fn($o) => strtolower((string)($o['payment_status'] ?? '')) !== 'settled in folio')->sum('total_amount'), 2);
-        $settledTotalAmt = round($settledFoTotalAmt + $posDirectSettledAmt, 2);
-        $settledTotalCount = count($foSettledList) + count($posSettledList);
+        $settledTotalAmt = round($settledFoTotalAmt + $posDirectSettledAmt + $settledBanquetTotalAmt, 2);
+        $settledTotalCount = count($foSettledList) + count($posSettledList) + count($banquetSettledList);
 
         $unsettledFoDueAmt = round((float)collect($foUnsettledList)->sum('remaining_amount'), 2);
         $unsettledPosDueAmt = round((float)collect($posUnsettledList)->sum('total_amount'), 2);
+        $unsettledBanquetDueAmt = round((float)collect($banquetUnsettledList)->sum('remaining_amount'), 2);
         $posStandaloneUnsettledAmt = round((float)collect($posUnsettledList)->filter(fn($o) => !in_array(strtolower((string)($o['payment_status'] ?? '')), ['charged to room folio', 'transferred to room', 'transferred to rf']))->sum('total_amount'), 2);
-        $unsettledTotalAmt = round($unsettledFoDueAmt + $posStandaloneUnsettledAmt, 2);
-        $unsettledTotalCount = count($foUnsettledList) + count($posUnsettledList);
+        $unsettledTotalAmt = round($unsettledFoDueAmt + $posStandaloneUnsettledAmt + $unsettledBanquetDueAmt, 2);
+        $unsettledTotalCount = count($foUnsettledList) + count($posUnsettledList) + count($banquetUnsettledList);
 
         $companySettledTotalAmt = round((float)collect($companySettledList)->sum('paid_amount'), 2);
         $companyUnsettledDueAmt = round((float)collect($companyUnsettledList)->sum('remaining_amount'), 2);
@@ -711,6 +818,22 @@ class AccountsController extends Controller
                         'name' => 'Consumed (Out)',
                         'color' => '#d97706',
                         'data' => $buildMonthlySeries($storeMovementsList, fn($m) => $m['total_cost'] ?? 0, fn($m) => ($m['type'] ?? '') !== 'IN'),
+                    ],
+                ],
+            ],
+            'tab-banquet' => [
+                'title' => "Banquet & Halls — Monthly Settled vs Unsettled ({$chartYear}){$companySuffix}",
+                'months' => $chartMonthLabels,
+                'series' => [
+                    [
+                        'name' => 'Paid (Banquet)',
+                        'color' => '#4f46e5',
+                        'data' => $buildMonthlySeries($banquetList, fn($b) => $b['paid_amount'] ?? 0),
+                    ],
+                    [
+                        'name' => 'Unsettled Due',
+                        'color' => '#e11d48',
+                        'data' => $buildMonthlySeries($banquetList, fn($b) => $b['remaining_amount'] ?? 0),
                     ],
                 ],
             ],
@@ -839,6 +962,15 @@ class AccountsController extends Controller
             'foUnsettledList',
             'posSettledList',
             'posUnsettledList',
+            'banquetList',
+            'banquetSettledList',
+            'banquetUnsettledList',
+            'banquetGrossTotal',
+            'banquetPaidTotal',
+            'banquetDueTotal',
+            'banquetPaymentsTotal',
+            'settledBanquetTotalAmt',
+            'unsettledBanquetDueAmt',
             'companySettledList',
             'companyUnsettledList',
             'settledFoTotalAmt',

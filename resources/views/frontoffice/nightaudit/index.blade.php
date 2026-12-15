@@ -307,6 +307,12 @@
                          title="View Complete Details">
                         <i class="fa-solid fa-eye pms-text-10px"></i> View
                       </a>
+                    @elseif(!empty($b['banquet_booking_id']))
+                      <a href="{{ route('banquet.hall-bookings.show', $b['banquet_booking_id']) }}"
+                         class="d-inline-flex align-items-center gap-1 pms-px-2-5 py-1 rounded-1 pms-bg-indigo-600 pms-hover-bg-indigo-700 text-white pms-text-11px fw-bold text-decoration-none pms-transition-colors"
+                         title="View Banquet Booking">
+                        <i class="fa-solid fa-eye pms-text-10px"></i> View
+                      </a>
                     @else
                       <span class="pms-text-slate-400 pms-text-11px">-</span>
                     @endif

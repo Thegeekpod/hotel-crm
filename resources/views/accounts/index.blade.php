@@ -47,8 +47,8 @@
     </div>
   </div>
 
-  <!-- 2. Top Compact KPI Cards — Single Row, Clickable -->
-  <div class="bs-grid pms-grid-cols-2 pms-sm-grid-cols-4 pms-lg-grid-cols-7 pms-gap-2-5">
+  <!-- 2. Top Compact KPI Cards — Clickable -->
+  <div class="bs-grid pms-grid-cols-2 pms-sm-grid-cols-4 pms-lg-grid-cols-4 pms-gap-2-5">
 
     <!-- 1. Front Office -->
     <div onclick="switchAccTab('tab-frontoffice', document.getElementById('acc-btn-frontoffice'))" class="bg-white rounded-3 border pms-border-slate-200 pms-hover-border-indigo-400 shadow-sm pms-p-3 d-flex flex-column justify-content-between pms-cursor-pointer pms-transition-all">
@@ -98,6 +98,22 @@
       </div>
     </div>
 
+    <!-- 3B. Banquet -->
+    <div onclick="switchAccTab('tab-banquet', document.getElementById('acc-btn-banquet'))" class="bg-white rounded-3 border pms-border-indigo-200 pms-hover-border-indigo-400 shadow-sm pms-p-3 d-flex flex-column justify-content-between pms-cursor-pointer pms-transition-all">
+      <div class="d-flex align-items-center justify-content-between pms-gap-1-5">
+        <span class="pms-text-11px fw-bold pms-text-indigo-800 text-truncate">Banquet</span>
+        <span class="pms-w-6 pms-h-6 rounded-2 pms-bg-indigo-50 pms-text-indigo-600 d-flex align-items-center justify-content-center pms-text-10px flex-shrink-0">
+          <i class="fa-solid fa-champagne-glasses"></i>
+        </span>
+      </div>
+      <div class="pms-text-sm pms-sm-text-base fw-bolder font-monospace pms-text-indigo-700 pms-mt-1-5">
+        ₹ {{ number_format($banquetGrossTotal, 0) }}
+      </div>
+      <div class="pms-text-10px pms-text-indigo-700 fw-semibold mt-1 pt-1 border-top pms-border-slate-100 text-truncate">
+        {{ count($banquetList) }} Bookings • Paid ₹{{ number_format($banquetPaidTotal, 0) }}
+      </div>
+    </div>
+
     <!-- 4. Settled Only -->
     <div onclick="switchAccTab('tab-settled', document.getElementById('acc-btn-settled'))" class="bg-white rounded-3 border pms-border-emerald-200 pms-hover-border-emerald-400 shadow-sm pms-p-3 d-flex flex-column justify-content-between pms-cursor-pointer pms-transition-all">
       <div class="d-flex align-items-center justify-content-between pms-gap-1-5">
@@ -110,7 +126,7 @@
         ₹ {{ number_format($settledTotalAmt, 0) }}
       </div>
       <div class="pms-text-10px pms-text-emerald-700 fw-semibold mt-1 pt-1 border-top pms-border-slate-100 text-truncate">
-        FO: {{ count($foSettledList) }} • POS: {{ count($posSettledList) }}
+        FO: {{ count($foSettledList) }} • POS: {{ count($posSettledList) }} • BNQ: {{ count($banquetSettledList) }}
       </div>
     </div>
 
@@ -126,7 +142,7 @@
         ₹ {{ number_format($unsettledTotalAmt, 0) }}
       </div>
       <div class="pms-text-10px pms-text-rose-600 fw-semibold mt-1 pt-1 border-top pms-border-slate-100 text-truncate">
-        FO: {{ count($foUnsettledList) }} • POS: {{ count($posUnsettledList) }}
+        FO: {{ count($foUnsettledList) }} • POS: {{ count($posUnsettledList) }} • BNQ: {{ count($banquetUnsettledList) }}
       </div>
     </div>
 
@@ -255,6 +271,12 @@
               onclick="switchAccTab('tab-stores', this)">
         <i class="fa-solid fa-boxes-stacked"></i> Stock Entry (Store)
         <span class="pms-px-1-5 pms-py-0-5 rounded-pill pms-text-10px fw-bold pms-bg-slate-100 pms-text-slate-700">{{ count($storeMovementsList) }}</span>
+      </button>
+      <button type="button" id="acc-btn-banquet"
+              class="acc-tab-btn d-inline-flex align-items-center gap-2 px-3 py-2 rounded-3 pms-text-xs fw-semibold pms-text-indigo-700 pms-bg-indigo-50-60 border pms-border-indigo-200-80 pms-hover-bg-indigo-50 pms-transition-all pms-cursor-pointer text-nowrap shadow-sm" 
+              onclick="switchAccTab('tab-banquet', this)">
+        <i class="fa-solid fa-champagne-glasses"></i> Banquet
+        <span class="pms-px-1-5 pms-py-0-5 rounded-pill pms-text-10px fw-bold pms-bg-indigo-100 pms-text-indigo-800">{{ count($banquetList) }}</span>
       </button>
       <button type="button" id="acc-btn-settled"
               class="acc-tab-btn d-inline-flex align-items-center gap-2 px-3 py-2 rounded-3 pms-text-xs fw-semibold pms-text-emerald-700 pms-bg-emerald-50-60 border pms-border-emerald-200-80 pms-hover-bg-emerald-50 pms-transition-all pms-cursor-pointer text-nowrap shadow-sm" 
@@ -636,6 +658,70 @@
               </tr>
             </tfoot>
           @endif
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 3B: BANQUET & HALL BOOKINGS -->
+    <div id="tab-banquet" class="acc-tab-pane d-none">
+      <div class="px-4 py-3 pms-bg-indigo-50-60 border-bottom pms-border-indigo-200-80 d-flex flex-wrap align-items-center justify-content-between pms-gap-3">
+        <div>
+          <h3 class="pms-text-xs fw-bold pms-text-indigo-900 d-flex align-items-center pms-gap-1-5">
+            <i class="fa-solid fa-champagne-glasses pms-text-indigo-600"></i> Banquet &amp; Hall Bookings Ledger
+          </h3>
+          <p class="pms-text-11px pms-text-indigo-700 fw-medium pms-mt-0-5">Hall tariff, menu food charges, overall discount, payments &amp; dues</p>
+        </div>
+        <span class="pms-px-3 py-1 rounded-2 pms-text-xs fw-bolder font-monospace bg-white pms-text-indigo-700 border pms-border-indigo-200 shadow-sm">
+          {{ count($banquetList) }} Booking(s)
+        </span>
+      </div>
+      <div class="p-3 overflow-x-auto">
+        <table class="w-100 pms-text-xs pms-border-collapse" style="border-collapse:collapse;">
+          <thead>
+            <tr class="pms-bg-slate-50 pms-text-slate-600 pms-text-11px fw-bold text-uppercase">
+              <th class="p-2 border pms-border-slate-200 text-center" style="width:42px;">SL</th>
+              <th class="p-2 border pms-border-slate-200 text-start">Booking #</th>
+              <th class="p-2 border pms-border-slate-200 text-start">Hall</th>
+              <th class="p-2 border pms-border-slate-200 text-start">Guest &amp; Company</th>
+              <th class="p-2 border pms-border-slate-200 text-start">Date</th>
+              <th class="p-2 border pms-border-slate-200 text-end">Hall Total</th>
+              <th class="p-2 border pms-border-slate-200 text-end">Menu Food</th>
+              <th class="p-2 border pms-border-slate-200 text-end">Discount</th>
+              <th class="p-2 border pms-border-slate-200 text-end">Grand Total</th>
+              <th class="p-2 border pms-border-slate-200 text-end">Paid</th>
+              <th class="p-2 border pms-border-slate-200 text-end">Due</th>
+              <th class="p-2 border pms-border-slate-200 text-center">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @forelse($banquetList as $i => $bnq)
+              <tr>
+                <td class="p-2 border pms-border-slate-200 text-center font-monospace pms-text-slate-500 fw-bold">{{ $i + 1 }}</td>
+                <td class="p-2 border pms-border-slate-200 font-monospace fw-bold">
+                  <a href="{{ route('banquet.hall-bookings.show', $bnq['id']) }}" class="pms-text-indigo-700 text-decoration-none">{{ $bnq['booking_number'] }}</a>
+                </td>
+                <td class="p-2 border pms-border-slate-200 fw-semibold">{{ $bnq['hall_name'] }}</td>
+                <td class="p-2 border pms-border-slate-200">
+                  <div class="fw-bold pms-text-slate-900">{{ $bnq['guest_name'] }}</div>
+                  <div class="pms-text-10px pms-text-slate-500">{{ $bnq['guest_phone'] }}{{ $bnq['company_name'] !== '-' ? ' • ' . $bnq['company_name'] : '' }}</div>
+                </td>
+                <td class="p-2 border pms-border-slate-200">{{ $bnq['created_at'] }}</td>
+                <td class="p-2 border pms-border-slate-200 text-end font-monospace">₹ {{ number_format($bnq['hall_total'], 2) }}</td>
+                <td class="p-2 border pms-border-slate-200 text-end font-monospace pms-text-amber-700">₹ {{ number_format($bnq['menu_total'], 2) }}</td>
+                <td class="p-2 border pms-border-slate-200 text-end font-monospace pms-text-rose-600">- ₹ {{ number_format($bnq['discount_amount'], 2) }}</td>
+                <td class="p-2 border pms-border-slate-200 text-end font-monospace fw-bold">₹ {{ number_format($bnq['total_bill'], 2) }}</td>
+                <td class="p-2 border pms-border-slate-200 text-end font-monospace fw-bold pms-text-emerald-700">₹ {{ number_format($bnq['paid_amount'], 2) }}</td>
+                <td class="p-2 border pms-border-slate-200 text-end font-monospace fw-bold {{ $bnq['remaining_amount'] > 0 ? 'pms-text-rose-600' : 'pms-text-slate-400' }}">₹ {{ number_format($bnq['remaining_amount'], 2) }}</td>
+                <td class="p-2 border pms-border-slate-200 text-center">
+                  <span class="pms-px-2 pms-py-0-5 rounded-pill pms-text-10px fw-bold {{ $bnq['is_settled'] ? 'pms-bg-emerald-50 pms-text-emerald-700' : 'pms-bg-rose-50 pms-text-rose-700' }}">
+                    {{ $bnq['status'] }}
+                  </span>
+                </td>
+              </tr>
+            @empty
+              <tr><td colspan="12" class="p-4 text-center pms-text-slate-400 border pms-border-slate-200">No banquet bookings found for this period.</td></tr>
+            @endforelse
+          </tbody>
         </table>
       </div>
     </div>

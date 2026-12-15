@@ -17,6 +17,7 @@ class BanquateBookingMenu extends Model
         'item_name',
         'quantity',
         'unit_price',
+        'gst_mode',
         'gst_percentage',
         'subtotal',
         'gst_amount',

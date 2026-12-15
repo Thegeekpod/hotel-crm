@@ -11,6 +11,7 @@ Route::prefix('banquet')->name('banquet.')->middleware('section:banquet')->group
     Route::post('/hall-bookings', [BanquetController::class, 'storeHallBooking'])->name('hall-bookings.store');
     Route::get('/hall-bookings/{booking}', [BanquetController::class, 'showHallBooking'])->name('hall-bookings.show');
     Route::post('/hall-bookings/{booking}/payments', [BanquetController::class, 'storePayment'])->name('hall-bookings.payments.store');
+    Route::get('/hall-bookings/{booking}/menu', [BanquetController::class, 'menuBuilder'])->name('hall-bookings.menu');
     Route::post('/hall-bookings/{booking}/menu-items', [BanquetController::class, 'addMenuItems'])->name('hall-bookings.menu.store');
     Route::delete('/hall-bookings/{booking}/menu-items/{menuItem}', [BanquetController::class, 'removeMenuItem'])->name('hall-bookings.menu.destroy');
     Route::post('/hall-bookings/{booking}/checkout', [BanquetController::class, 'checkoutHallBooking'])->name('hall-bookings.checkout');

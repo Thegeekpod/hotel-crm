@@ -314,7 +314,30 @@ class BanquetController extends Controller
     }
 
     /**
-     * Add multiple menu/food items to a Banquet Hall Booking.
+     * Dedicated 20% / 40% / 40% Dynamic Menu Selection & Billing Page for a Banquet Booking.
+     */
+    public function menuBuilder(BanquateHallBooking $booking)
+    {
+        $booking->load(['hall', 'menuItems', 'payments']);
+        $posItems = PosItem::where('status', 'Active')
+            ->orderBy('category')
+            ->orderBy('name')
+            ->get(['id', 'name', 'category', 'price', 'emoji']);
+        $menuCategories = $posItems->pluck('category')->filter()->unique()->values()->all();
+        $gstOptions = GstPercentage::where('status', 'Active')->orderBy('gst_percentage')->pluck('gst_percentage')->all();
+        if (empty($gstOptions)) {
+            $gstOptions = [0, 5, 12, 18, 28];
+        }
+        $banquetPaymentModes = PaymentMode::where('status', 'Active')->orderBy('id')->pluck('name')->all();
+        if (empty($banquetPaymentModes)) {
+            $banquetPaymentModes = ['Cash', 'UPI', 'Card', 'Bank Transfer'];
+        }
+
+        return view('banquet.menu', compact('booking', 'posItems', 'menuCategories', 'gstOptions', 'banquetPaymentModes'));
+    }
+
+    /**
+     * Add multiple menu/food items to a Banquet Hall Booking (supports including/excluding GST + optional advance).
      */
     public function addMenuItems(Request $request, BanquateHallBooking $booking)
     {
@@ -332,17 +355,36 @@ class BanquetController extends Controller
             'items.*.quantity' => 'required|integer|min:1',
             'items.*.unit_price' => 'required|numeric|min:0',
             'items.*.gst_percentage' => 'required|numeric|min:0|max:100',
+            'items.*.gst_mode' => 'nullable|in:including,excluding',
+            'gst_mode' => 'nullable|in:including,excluding',
+            'advance_amount' => 'nullable|numeric|min:0',
+            'payment_mode' => 'nullable|string|max:60',
+            'payment_reference' => 'nullable|string|max:120',
         ]);
 
+        $defaultMode = $validated['gst_mode'] ?? 'excluding';
+        $advAmt = round((float) ($validated['advance_amount'] ?? 0), 2);
+        $payMode = $validated['payment_mode'] ?? 'Cash';
+        $payRef = $validated['payment_reference'] ?? null;
+
         $addedTotal = 0;
-        DB::transaction(function () use ($validated, $booking, &$addedTotal) {
+        DB::transaction(function () use ($validated, $booking, $defaultMode, $advAmt, $payMode, $payRef, &$addedTotal) {
             foreach ($validated['items'] as $item) {
                 $qty = (int) $item['quantity'];
                 $unit = round((float) $item['unit_price'], 2);
                 $gstPct = round((float) $item['gst_percentage'], 2);
-                $sub = round($qty * $unit, 2);
-                $gstAmt = round($sub * ($gstPct / 100), 2);
-                $tot = round($sub + $gstAmt, 2);
+                $mode = $item['gst_mode'] ?? $defaultMode;
+                $lineGross = round($qty * $unit, 2);
+
+                if ($mode === 'including') {
+                    $tot = $lineGross;
+                    $sub = $gstPct > 0 ? round($tot / (1 + $gstPct / 100), 2) : $tot;
+                    $gstAmt = round($tot - $sub, 2);
+                } else {
+                    $sub = $lineGross;
+                    $gstAmt = round($sub * ($gstPct / 100), 2);
+                    $tot = round($sub + $gstAmt, 2);
+                }
                 $addedTotal += $tot;
 
                 BanquateBookingMenu::create([
@@ -351,10 +393,32 @@ class BanquetController extends Controller
                     'item_name' => trim($item['item_name']),
                     'quantity' => $qty,
                     'unit_price' => $unit,
+                    'gst_mode' => $mode,
                     'gst_percentage' => $gstPct,
                     'subtotal' => $sub,
                     'gst_amount' => $gstAmt,
                     'total_amount' => $tot,
+                ]);
+            }
+
+            if ($advAmt > 0) {
+                $rcpSeq = BanquateBookingPayment::count() + 1;
+                BanquateBookingPayment::create([
+                    'banquate_hall_booking_id' => $booking->id,
+                    'receipt_number' => 'BNQ-RCP-' . date('Y') . '-' . str_pad((string) $rcpSeq, 4, '0', STR_PAD_LEFT),
+                    'payment_type' => 'Advance',
+                    'amount' => $advAmt,
+                    'payment_mode' => $payMode,
+                    'reference_no' => $payRef,
+                    'remarks' => 'Advance during Menu Addition',
+                    'received_by' => auth()->user()->name ?? 'Banquet Desk',
+                    'paid_at' => now(),
+                ]);
+
+                $booking->update([
+                    'advance_amount' => round((float) $booking->advance_amount + $advAmt, 2),
+                    'paid_amount' => round((float) $booking->paid_amount + $advAmt, 2),
+                    'payment_mode' => $payMode,
                 ]);
             }
         });
@@ -363,13 +427,13 @@ class BanquetController extends Controller
             'reference_no' => $booking->booking_number,
             'guest_name' => $booking->guest_name,
             'amount' => round($addedTotal, 2),
-            'details' => 'Added ' . count($validated['items']) . ' food/menu item(s) to banquet booking.',
+            'details' => 'Added ' . count($validated['items']) . ' food/menu item(s) (' . $defaultMode . ' GST)' . ($advAmt > 0 ? " + Advance ₹{$advAmt}" : ''),
         ]);
 
         return response()->json([
             'success' => true,
             'message' => count($validated['items']) . ' menu item(s) added successfully.',
-            'data' => $booking->fresh(['hall', 'menuItems']),
+            'data' => $booking->fresh(['hall', 'menuItems', 'payments']),
         ]);
     }
 

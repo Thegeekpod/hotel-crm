@@ -313,6 +313,17 @@
       <span class="pms-text-9px fw-bold text-uppercase pms-px-1-5 pms-py-0-5 rounded-1 {{ request()->routeIs('admin.users.*') ? 'pms-bg-white-20 text-white' : 'pms-bg-indigo-50 pms-text-indigo-700 border pms-border-indigo-200-60' }}">Access</span>
     </a>
 
+    <!-- Main Item: Banquet Halls CRUD -->
+    <a href="{{ route('admin.utilities.banquet-halls.index') }}" class="d-flex align-items-center justify-content-between pms-px-3 pms-py-2-5 pms-text-xs fw-bold rounded-3 pms-transition-all border pms-border-slate-100 user-select-none admin-nav-flat group {{ request()->routeIs('admin.utilities.banquet-halls.*') ? 'pms-bg-indigo-600 text-white pms-border-indigo-600 shadow-sm active' : 'pms-bg-slate-50-60 pms-text-slate-700 pms-hover-bg-indigo-50-60 pms-hover-text-indigo-700 pms-hover-border-indigo-100' }}">
+      <div class="d-flex align-items-center pms-gap-2-5 pms-min-w-0">
+        <div class="pms-w-7 pms-h-7 rounded-2 d-flex align-items-center justify-content-center pms-text-xs flex-shrink-0 pms-group-hover-scale-105 pms-transition-transform shadow-sm {{ request()->routeIs('admin.utilities.banquet-halls.*') ? 'pms-bg-white-20 text-white' : 'pms-bg-amber-100-80 pms-text-amber-600' }}">
+          <i class="fa-solid fa-champagne-glasses"></i>
+        </div>
+        <span class="text-truncate fw-bold">Banquet Halls</span>
+      </div>
+      <span class="pms-text-9px fw-bold text-uppercase pms-px-1-5 pms-py-0-5 rounded-1 {{ request()->routeIs('admin.utilities.banquet-halls.*') ? 'pms-bg-white-20 text-white' : 'pms-bg-amber-50 pms-text-amber-700 border pms-border-amber-200-60' }}">Banquet</span>
+    </a>
+
   </div>
 
   <!-- Micro Footer -->

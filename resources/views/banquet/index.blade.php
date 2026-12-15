@@ -284,225 +284,252 @@
   </div>
 </main>
 
-<!-- Modal 1: Book Banquet Hall -->
-<div id="book-hall-modal" class="d-none position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3" style="z-index:1055;background:rgba(15,23,42,0.55);" onclick="if(event.target===this) closeBookHallModal()">
-  <div class="card border shadow-lg rounded-3 w-100" style="max-width:720px;max-height:92vh;overflow:hidden;">
-    <div class="card-header bg-light py-2.5 px-3 d-flex align-items-center justify-content-between">
-      <h5 class="mb-0 fs-6 fw-bold text-dark"><i class="fa-solid fa-champagne-glasses text-warning me-1"></i> New Banquet Hall Booking</h5>
-      <button type="button" class="btn-close" onclick="closeBookHallModal()"></button>
+<!-- Modal 1: Book Banquet Hall (F-Desk Style) -->
+<div id="book-hall-modal" class="position-fixed pms-inset-0 pms-z-50 pms-bg-slate-900-60 pms-backdrop-blur-xs d-flex align-items-center justify-content-center p-3 d-none" onclick="if(event.target===this) closeBookHallModal()">
+  <div class="bg-white rounded-4 shadow-lg border pms-border-slate-100 w-100 pms-max-w-2xl pms-max-h-90vh d-flex flex-column overflow-hidden pms-animate-in pms-fade-in pms-zoom-in pms-duration-150">
+    <div class="pms-bg-linear-to-r pms-from-indigo-600 pms-to-indigo-700 text-white px-4 py-3 d-flex justify-content-between align-items-center flex-shrink-0">
+      <div class="d-flex align-items-center pms-gap-3">
+        <div class="pms-w-10 pms-h-10 rounded-3 pms-bg-white-20 d-flex align-items-center justify-content-center pms-text-lg text-white shadow-sm">
+          <i class="fa-solid fa-champagne-glasses pms-text-amber-300"></i>
+        </div>
+        <div>
+          <h4 class="pms-text-base fw-bolder text-white pms-tracking-tight mb-0">New Banquet Hall Booking</h4>
+          <p class="pms-text-xs pms-text-indigo-100 fw-medium pms-mt-0-5 mb-0">Assign Hall, Guest Capacity, Duration &amp; GST Billing</p>
+        </div>
+      </div>
+      <button type="button" onclick="closeBookHallModal()" class="pms-w-8 pms-h-8 rounded-2 pms-bg-white-10 pms-hover-bg-white-20 text-white d-flex align-items-center justify-content-center pms-text-xl pms-cursor-pointer border-0 lh-1">&times;</button>
     </div>
-    <form id="book-hall-form" onsubmit="submitHallBooking(event)" class="overflow-auto p-3" style="max-height:calc(92vh - 52px);">
-      <div class="row g-2.5">
-        <div class="col-md-6">
-          <label class="form-label small fw-bold mb-1">Select Hall <span class="text-danger">*</span></label>
-          <select id="bk-hall-id" required onchange="onHallSelectChange()" class="form-select form-select-sm">
-            <option value="">-- Choose Available Hall --</option>
-            @foreach($halls as $h)
-              <option value="{{ $h->id }}" data-capacity="{{ $h->capacity_pax }}" data-price="{{ $h->base_tariff }}" {{ $h->status !== 'Available' ? 'disabled' : '' }}>
-                {{ $h->name }} ({{ $h->capacity_pax }} Pax • ₹{{ number_format((float)$h->base_tariff, 0) }}) — {{ $h->status }}
-              </option>
-            @endforeach
-          </select>
-        </div>
-        <div class="col-md-6">
-          <label class="form-label small fw-bold mb-1">Event Type</label>
-          <input type="text" id="bk-event-type" placeholder="e.g. Wedding, Conference, Birthday" class="form-control form-control-sm">
-        </div>
 
-        <div class="col-md-4">
-          <label class="form-label small fw-bold mb-1">Guest Name <span class="text-danger">*</span></label>
-          <input type="text" id="bk-guest-name" required placeholder="Full Guest Name" class="form-control form-control-sm">
-        </div>
-        <div class="col-md-4">
-          <label class="form-label small fw-bold mb-1">Phone</label>
-          <input type="text" id="bk-guest-phone" placeholder="Mobile Number" class="form-control form-control-sm">
-        </div>
-        <div class="col-md-4">
-          <label class="form-label small fw-bold mb-1">Guest Capacity (Pax) <span class="text-danger">*</span></label>
-          <input type="number" id="bk-capacity" min="1" required placeholder="No. of Guests" class="form-control form-control-sm">
-        </div>
-
-        <div class="col-md-4">
-          <label class="form-label small fw-bold mb-1">Company Name</label>
-          <input type="text" id="bk-company" placeholder="Optional" class="form-control form-control-sm">
-        </div>
-        <div class="col-md-4">
-          <label class="form-label small fw-bold mb-1">Company GST #</label>
-          <input type="text" id="bk-gst-no" placeholder="Optional" class="form-control form-control-sm">
-        </div>
-        <div class="col-md-4">
-          <label class="form-label small fw-bold mb-1">Address</label>
-          <input type="text" id="bk-address" placeholder="Guest / Company Address" class="form-control form-control-sm">
-        </div>
-
-        <div class="col-md-4">
-          <label class="form-label small fw-bold mb-1">Booking Date <span class="text-danger">*</span></label>
-          <input type="date" id="bk-date" required value="{{ date('Y-m-d') }}" class="form-control form-control-sm">
-        </div>
-        <div class="col-md-4">
-          <label class="form-label small fw-bold mb-1">Start Time <span class="text-danger">*</span></label>
-          <input type="time" id="bk-start-time" required value="10:00" class="form-control form-control-sm">
-        </div>
-        <div class="col-md-4">
-          <label class="form-label small fw-bold mb-1">Duration (Hours) <span class="text-danger">*</span></label>
-          <input type="number" id="bk-hours" min="0.5" step="0.5" required value="4" class="form-control form-control-sm">
-        </div>
-
-        <div class="col-12">
-          <div class="p-3 rounded bg-light border">
-            <div class="row g-2">
-              <div class="col-md-4">
-                <label class="form-label small fw-bold mb-1">Hall Price (₹) <span class="text-danger">*</span></label>
-                <input type="number" id="bk-price" min="0" step="0.01" required oninput="recalcHallBookingPreview()" class="form-control form-control-sm font-monospace fw-bold">
-              </div>
-              <div class="col-md-5">
-                <label class="form-label small fw-bold mb-1">GST Mode <span class="text-danger">*</span></label>
-                <select id="bk-gst-mode" onchange="recalcHallBookingPreview()" class="form-select form-select-sm fw-bold">
-                  <option value="excluding">Excluding GST (+ GST Extra)</option>
-                  <option value="including">Including GST (GST Included)</option>
-                </select>
-              </div>
-              <div class="col-md-3">
-                <label class="form-label small fw-bold mb-1">GST %</label>
-                <input type="number" id="bk-gst-pct" min="0" max="100" step="0.01" value="{{ $defaultGstBanquet }}" oninput="recalcHallBookingPreview()" class="form-control form-control-sm font-monospace">
-              </div>
-            </div>
-            <div class="d-flex flex-wrap justify-content-between border-top pt-2 mt-2 small">
-              <span>Taxable: <strong id="bk-prev-sub" class="font-monospace">₹0.00</strong></span>
-              <span>GST: <strong id="bk-prev-gst" class="font-monospace">₹0.00</strong></span>
-              <span>Hall Total: <strong id="bk-prev-total" class="font-monospace text-primary">₹0.00</strong></span>
-            </div>
+    <form id="book-hall-form" onsubmit="submitHallBooking(event)" class="p-4 overflow-y-auto pms-flex-1 d-flex flex-column gap-3 pms-bg-slate-50">
+      <div class="bg-white border pms-border-slate-200-80 rounded-3 pms-p-4-5 shadow-sm">
+        <div class="pms-text-10px fw-bold pms-text-indigo-600 text-uppercase pms-tracking-wider mb-2"><i class="fa-solid fa-user-check me-1"></i> Hall &amp; Guest Details</div>
+        <div class="row g-2.5">
+          <div class="col-md-6">
+            <label class="form-label pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Select Hall <span class="text-danger">*</span></label>
+            <select id="bk-hall-id" required onchange="onHallSelectChange()" class="form-select form-select-sm rounded-3">
+              <option value="">-- Choose Available Hall --</option>
+              @foreach($halls as $h)
+                <option value="{{ $h->id }}" data-capacity="{{ $h->capacity_pax }}" data-price="{{ $h->base_tariff }}" {{ $h->status !== 'Available' ? 'disabled' : '' }}>
+                  {{ $h->name }} ({{ $h->capacity_pax }} Pax • ₹{{ number_format((float)$h->base_tariff, 0) }}) — {{ $h->status }}
+                </option>
+              @endforeach
+            </select>
           </div>
-        </div>
+          <div class="col-md-6">
+            <label class="form-label pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Event Type</label>
+            <input type="text" id="bk-event-type" placeholder="e.g. Wedding, Conference, Birthday" class="form-control form-control-sm rounded-3">
+          </div>
 
-        <div class="col-md-4">
-          <label class="form-label small fw-bold mb-1">Advance Paid (₹)</label>
-          <input type="number" id="bk-advance" min="0" step="0.01" value="0" class="form-control form-control-sm font-monospace">
-        </div>
-        <div class="col-md-4">
-          <label class="form-label small fw-bold mb-1">Payment Mode</label>
-          <select id="bk-pay-mode" class="form-select form-select-sm">
-            @foreach($banquetPaymentModes as $pm)
-              <option value="{{ $pm }}">{{ $pm }}</option>
-            @endforeach
-          </select>
-        </div>
-        <div class="col-md-4">
-          <label class="form-label small fw-bold mb-1">Remarks</label>
-          <input type="text" id="bk-remarks" placeholder="Notes..." class="form-control form-control-sm">
+          <div class="col-md-4">
+            <label class="form-label pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Guest Name <span class="text-danger">*</span></label>
+            <input type="text" id="bk-guest-name" required placeholder="Full Guest Name" class="form-control form-control-sm rounded-3">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Phone</label>
+            <input type="text" id="bk-guest-phone" placeholder="Mobile Number" class="form-control form-control-sm rounded-3">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Guest Capacity (Pax) <span class="text-danger">*</span></label>
+            <input type="number" id="bk-capacity" min="1" required placeholder="No. of Guests" class="form-control form-control-sm rounded-3">
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Company Name</label>
+            <input type="text" id="bk-company" placeholder="Optional" class="form-control form-control-sm rounded-3">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Company GST #</label>
+            <input type="text" id="bk-gst-no" placeholder="Optional" class="form-control form-control-sm rounded-3">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Address</label>
+            <input type="text" id="bk-address" placeholder="Guest / Company Address" class="form-control form-control-sm rounded-3">
+          </div>
         </div>
       </div>
 
-      <div class="d-flex justify-content-end gap-2 border-top pt-3 mt-3">
-        <button type="button" onclick="closeBookHallModal()" class="btn btn-outline-secondary btn-sm fw-semibold">Cancel</button>
-        <button type="submit" class="btn btn-primary btn-sm fw-bold">Confirm Hall Booking</button>
+      <div class="bg-white border pms-border-slate-200-80 rounded-3 pms-p-4-5 shadow-sm">
+        <div class="pms-text-10px fw-bold pms-text-indigo-600 text-uppercase pms-tracking-wider mb-2"><i class="fa-solid fa-clock me-1"></i> Schedule &amp; Tariff Breakdown</div>
+        <div class="row g-2.5">
+          <div class="col-md-4">
+            <label class="form-label pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Booking Date <span class="text-danger">*</span></label>
+            <input type="date" id="bk-date" required value="{{ date('Y-m-d') }}" class="form-control form-control-sm rounded-3">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Start Time <span class="text-danger">*</span></label>
+            <input type="time" id="bk-start-time" required value="10:00" class="form-control form-control-sm rounded-3">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Duration (Hours) <span class="text-danger">*</span></label>
+            <input type="number" id="bk-hours" min="0.5" step="0.5" required value="4" class="form-control form-control-sm rounded-3">
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Hall Price (₹) <span class="text-danger">*</span></label>
+            <input type="number" id="bk-price" min="0" step="0.01" required oninput="recalcHallBookingPreview()" class="form-control form-control-sm font-monospace fw-bold rounded-3">
+          </div>
+          <div class="col-md-5">
+            <label class="form-label pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">GST Mode <span class="text-danger">*</span></label>
+            <select id="bk-gst-mode" onchange="recalcHallBookingPreview()" class="form-select form-select-sm fw-bold rounded-3">
+              <option value="excluding">Excluding GST (+ GST Extra)</option>
+              <option value="including">Including GST (GST Included)</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">GST %</label>
+            <input type="number" id="bk-gst-pct" min="0" max="100" step="0.01" value="{{ $defaultGstBanquet }}" oninput="recalcHallBookingPreview()" class="form-control form-control-sm font-monospace rounded-3">
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-between pms-bg-indigo-50 border pms-border-indigo-200 rounded-3 px-3 py-2 mt-3 pms-text-xs">
+          <span>Taxable: <strong id="bk-prev-sub" class="font-monospace">₹0.00</strong></span>
+          <span>GST: <strong id="bk-prev-gst" class="font-monospace">₹0.00</strong></span>
+          <span>Hall Total: <strong id="bk-prev-total" class="font-monospace pms-text-indigo-700">₹0.00</strong></span>
+        </div>
+      </div>
+
+      <div class="bg-white border pms-border-slate-200-80 rounded-3 pms-p-4-5 shadow-sm">
+        <div class="row g-2.5">
+          <div class="col-md-4">
+            <label class="form-label pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Advance Paid (₹)</label>
+            <input type="number" id="bk-advance" min="0" step="0.01" value="0" class="form-control form-control-sm font-monospace rounded-3">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Payment Mode</label>
+            <select id="bk-pay-mode" class="form-select form-select-sm rounded-3">
+              @foreach($banquetPaymentModes as $pm)
+                <option value="{{ $pm }}">{{ $pm }}</option>
+              @endforeach
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Remarks</label>
+            <input type="text" id="bk-remarks" placeholder="Notes..." class="form-control form-control-sm rounded-3">
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-end gap-2 pt-1">
+        <button type="button" onclick="closeBookHallModal()" class="pms-h-9 px-4 pms-text-xs fw-bold pms-text-slate-700 bg-white border pms-border-slate-200-80 rounded-3 pms-cursor-pointer">Cancel</button>
+        <button type="submit" class="pms-h-9 px-4 pms-text-xs fw-bold text-white pms-bg-indigo-600 pms-hover-bg-indigo-700 rounded-3 border-0 shadow-sm pms-cursor-pointer">Confirm Hall Booking</button>
       </div>
     </form>
   </div>
 </div>
 
-<!-- Modal 2: Add Multiple Menu Food Items -->
-<div id="menu-items-modal" class="d-none position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3" style="z-index:1055;background:rgba(15,23,42,0.55);" onclick="if(event.target===this) closeMenuModal()">
-  <div class="card border shadow-lg rounded-3 w-100" style="max-width:820px;max-height:92vh;overflow:hidden;">
-    <div class="card-header bg-light py-2.5 px-3 d-flex align-items-center justify-content-between">
-      <div>
-        <h5 class="mb-0 fs-6 fw-bold text-dark">Banquet Menu / Food Items</h5>
-        <div id="menu-mdl-sub" class="text-muted" style="font-size:11px;"></div>
+<!-- Modal 2: Add Multiple Menu Food Items (F-Desk Style) -->
+<div id="menu-items-modal" class="position-fixed pms-inset-0 pms-z-50 pms-bg-slate-900-60 pms-backdrop-blur-xs d-flex align-items-center justify-content-center p-3 d-none" onclick="if(event.target===this) closeMenuModal()">
+  <div class="bg-white rounded-4 shadow-lg border pms-border-slate-100 w-100 pms-max-w-3xl pms-max-h-90vh d-flex flex-column overflow-hidden pms-animate-in pms-fade-in pms-zoom-in pms-duration-150">
+    <div class="pms-bg-linear-to-r pms-from-indigo-600 pms-to-indigo-700 text-white px-4 py-3 d-flex justify-content-between align-items-center flex-shrink-0">
+      <div class="d-flex align-items-center pms-gap-3">
+        <div class="pms-w-10 pms-h-10 rounded-3 pms-bg-white-20 d-flex align-items-center justify-content-center pms-text-lg text-white shadow-sm">
+          <i class="fa-solid fa-utensils pms-text-amber-300"></i>
+        </div>
+        <div>
+          <h4 class="pms-text-base fw-bolder text-white pms-tracking-tight mb-0">Banquet Menu / Food Items</h4>
+          <div id="menu-mdl-sub" class="pms-text-xs pms-text-indigo-100 fw-medium"></div>
+        </div>
       </div>
-      <button type="button" class="btn-close" onclick="closeMenuModal()"></button>
+      <button type="button" onclick="closeMenuModal()" class="pms-w-8 pms-h-8 rounded-2 pms-bg-white-10 pms-hover-bg-white-20 text-white d-flex align-items-center justify-content-center pms-text-xl pms-cursor-pointer border-0 lh-1">&times;</button>
     </div>
-    <div class="card-body p-3 overflow-auto" style="max-height:calc(92vh - 110px);">
-      <div class="fw-bold text-muted text-uppercase mb-2" style="font-size:11px;">Added Menu Items</div>
-      <div id="menu-existing-list" class="mb-3"></div>
+    <div class="p-4 overflow-y-auto pms-flex-1 d-flex flex-column gap-3 pms-bg-slate-50">
+      <div class="bg-white border pms-border-slate-200-80 rounded-3 pms-p-4 shadow-sm">
+        <div class="pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-2">Added Menu Items</div>
+        <div id="menu-existing-list"></div>
+      </div>
 
-      <div class="d-flex align-items-center justify-content-between mb-2">
-        <span class="fw-bold text-muted text-uppercase" style="font-size:11px;">Add Multiple Food / Menu Items</span>
-        <button type="button" onclick="appendMenuDraftRow()" class="btn btn-outline-primary btn-sm fw-bold">+ Add Row</button>
+      <div class="bg-white border pms-border-slate-200-80 rounded-3 pms-p-4 shadow-sm">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <span class="pms-text-10px fw-bold pms-text-indigo-600 text-uppercase">Add Multiple Food / Menu Items</span>
+          <button type="button" onclick="appendMenuDraftRow()" class="pms-h-7 px-2.5 pms-text-xs fw-bold pms-text-indigo-700 pms-bg-indigo-50 border pms-border-indigo-200 rounded-3 pms-cursor-pointer">+ Add Row</button>
+        </div>
+        <div id="menu-draft-rows" class="d-flex flex-column gap-2"></div>
       </div>
-      <div id="menu-draft-rows" class="d-flex flex-column gap-2"></div>
     </div>
-    <div class="card-footer bg-light py-2.5 px-3 d-flex justify-content-end gap-2">
-      <button type="button" onclick="closeMenuModal()" class="btn btn-outline-secondary btn-sm fw-semibold">Close</button>
-      <button type="button" onclick="saveMenuItems()" class="btn btn-warning btn-sm fw-bold">Save Menu Items</button>
+    <div class="px-4 py-3 bg-white border-top pms-border-slate-200-80 d-flex justify-content-end gap-2">
+      <button type="button" onclick="closeMenuModal()" class="pms-h-9 px-4 pms-text-xs fw-bold pms-text-slate-700 bg-white border pms-border-slate-200-80 rounded-3 pms-cursor-pointer">Close</button>
+      <button type="button" onclick="saveMenuItems()" class="pms-h-9 px-4 pms-text-xs fw-bold text-white pms-bg-indigo-600 pms-hover-bg-indigo-700 rounded-3 border-0 shadow-sm pms-cursor-pointer">Save Menu Items</button>
     </div>
   </div>
 </div>
 
-<!-- Modal 3: Bill Type Choice -->
-<div id="bill-choice-modal" class="d-none position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3" style="z-index:1055;background:rgba(15,23,42,0.55);" onclick="if(event.target===this) closeBillChoiceModal()">
-  <div class="card border shadow-lg rounded-3 w-100" style="max-width:460px;">
-    <div class="card-header bg-light py-2.5 px-3 d-flex align-items-center justify-content-between">
+<!-- Modal 3: Bill Type Choice (F-Desk Style) -->
+<div id="bill-choice-modal" class="position-fixed pms-inset-0 pms-z-50 pms-bg-slate-900-60 pms-backdrop-blur-xs d-flex align-items-center justify-content-center p-3 d-none" onclick="if(event.target===this) closeBillChoiceModal()">
+  <div class="bg-white rounded-4 shadow-lg border pms-border-slate-100 w-100 overflow-hidden" style="max-width:460px;">
+    <div class="pms-bg-linear-to-r pms-from-indigo-600 pms-to-indigo-700 text-white px-4 py-3 d-flex justify-content-between align-items-center">
       <div>
-        <h5 class="mb-0 fs-6 fw-bold text-dark">Print Banquet Bill</h5>
-        <div id="bill-choice-sub" class="text-muted" style="font-size:11px;"></div>
+        <h4 class="pms-text-base fw-bolder text-white mb-0">Print Banquet Bill</h4>
+        <div id="bill-choice-sub" class="pms-text-xs pms-text-indigo-100 fw-medium"></div>
       </div>
-      <button type="button" class="btn-close" onclick="closeBillChoiceModal()"></button>
+      <button type="button" onclick="closeBillChoiceModal()" class="pms-w-8 pms-h-8 rounded-2 pms-bg-white-10 pms-hover-bg-white-20 text-white d-flex align-items-center justify-content-center pms-text-xl pms-cursor-pointer border-0 lh-1">&times;</button>
     </div>
-    <div class="card-body p-3 d-flex flex-column gap-2">
-      <button type="button" onclick="printBanquetBill('overall')" class="btn btn-outline-primary text-start p-3 d-flex align-items-center justify-content-between">
+    <div class="p-4 pms-bg-slate-50 d-flex flex-column gap-2.5">
+      <button type="button" onclick="printBanquetBill('overall')" class="bg-white border pms-border-indigo-200 pms-hover-bg-indigo-50 rounded-3 p-3 d-flex align-items-center justify-content-between text-start pms-cursor-pointer shadow-sm">
         <div>
-          <div class="fw-bold">1. Overall Bill (Hall + Menu Food)</div>
-          <div class="small text-muted">Combined 2-Page A4 Original &amp; Duplicate Invoice</div>
+          <div class="pms-text-xs fw-bold pms-text-indigo-700">1. Overall Bill (Hall + Menu Food)</div>
+          <div class="pms-text-10px pms-text-slate-500">Combined 2-Page A4 Original &amp; Duplicate Invoice</div>
         </div>
-        <i class="fa-solid fa-print fs-5"></i>
+        <i class="fa-solid fa-print pms-text-indigo-600"></i>
       </button>
-      <button type="button" onclick="printBanquetBill('hall')" class="btn btn-outline-dark text-start p-3 d-flex align-items-center justify-content-between">
+      <button type="button" onclick="printBanquetBill('hall')" class="bg-white border pms-border-slate-200-80 pms-hover-bg-slate-50 rounded-3 p-3 d-flex align-items-center justify-content-between text-start pms-cursor-pointer shadow-sm">
         <div>
-          <div class="fw-bold">2. Hall Bill Only</div>
-          <div class="small text-muted">Hall rental, duration, capacity &amp; GST breakdown</div>
+          <div class="pms-text-xs fw-bold pms-text-slate-900">2. Hall Bill Only</div>
+          <div class="pms-text-10px pms-text-slate-500">Hall rental, duration, capacity &amp; GST breakdown</div>
         </div>
-        <i class="fa-solid fa-building-columns fs-5"></i>
+        <i class="fa-solid fa-building-columns pms-text-slate-600"></i>
       </button>
-      <button type="button" onclick="printBanquetBill('menu')" class="btn btn-outline-warning text-dark text-start p-3 d-flex align-items-center justify-content-between">
+      <button type="button" onclick="printBanquetBill('menu')" class="bg-white border pms-border-amber-200-80 pms-hover-bg-amber-50 rounded-3 p-3 d-flex align-items-center justify-content-between text-start pms-cursor-pointer shadow-sm">
         <div>
-          <div class="fw-bold">3. Menu (Food) Bill Only</div>
-          <div class="small text-muted">Itemized food &amp; menu charges with CGST / SGST</div>
+          <div class="pms-text-xs fw-bold pms-text-amber-700">3. Menu (Food) Bill Only</div>
+          <div class="pms-text-10px pms-text-slate-500">Itemized food &amp; menu charges with CGST / SGST</div>
         </div>
-        <i class="fa-solid fa-utensils fs-5"></i>
+        <i class="fa-solid fa-utensils pms-text-amber-600"></i>
       </button>
     </div>
   </div>
 </div>
 
-<!-- Modal 4: Hall Checkout -->
-<div id="checkout-hall-modal" class="d-none position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3" style="z-index:1055;background:rgba(15,23,42,0.55);" onclick="if(event.target===this) closeCheckoutModal()">
-  <div class="card border shadow-lg rounded-3 w-100" style="max-width:460px;">
-    <div class="card-header bg-light py-2.5 px-3 d-flex align-items-center justify-content-between">
+<!-- Modal 4: Hall Checkout (F-Desk Style) -->
+<div id="checkout-hall-modal" class="position-fixed pms-inset-0 pms-z-50 pms-bg-slate-900-60 pms-backdrop-blur-xs d-flex align-items-center justify-content-center p-3 d-none" onclick="if(event.target===this) closeCheckoutModal()">
+  <div class="bg-white rounded-4 shadow-lg border pms-border-slate-100 w-100 overflow-hidden" style="max-width:460px;">
+    <div class="pms-bg-linear-to-r pms-from-indigo-600 pms-to-indigo-700 text-white px-4 py-3 d-flex justify-content-between align-items-center">
       <div>
-        <h5 class="mb-0 fs-6 fw-bold text-dark">Checkout Banquet Hall</h5>
-        <div id="co-sub" class="text-muted" style="font-size:11px;"></div>
+        <h4 class="pms-text-base fw-bolder text-white mb-0">Checkout Banquet Hall</h4>
+        <div id="co-sub" class="pms-text-xs pms-text-indigo-100 fw-medium"></div>
       </div>
-      <button type="button" class="btn-close" onclick="closeCheckoutModal()"></button>
+      <button type="button" onclick="closeCheckoutModal()" class="pms-w-8 pms-h-8 rounded-2 pms-bg-white-10 pms-hover-bg-white-20 text-white d-flex align-items-center justify-content-center pms-text-xl pms-cursor-pointer border-0 lh-1">&times;</button>
     </div>
-    <form onsubmit="submitHallCheckout(event)" class="card-body p-3 d-flex flex-column gap-3">
-      <div class="p-3 rounded bg-light border small d-flex flex-column gap-1">
+    <form onsubmit="submitHallCheckout(event)" class="p-4 pms-bg-slate-50 d-flex flex-column gap-3">
+      <div class="p-3 rounded-3 bg-white border pms-border-slate-200-80 pms-text-xs d-flex flex-column gap-1.5 shadow-sm">
         <div class="d-flex justify-content-between"><span>Hall Total:</span><strong id="co-hall-tot" class="font-monospace">₹0.00</strong></div>
         <div class="d-flex justify-content-between"><span>Menu Food Total:</span><strong id="co-menu-tot" class="font-monospace">₹0.00</strong></div>
-        <div class="d-flex justify-content-between border-top pt-1"><span>Grand Total:</span><strong id="co-grand-tot" class="font-monospace">₹0.00</strong></div>
-        <div class="d-flex justify-content-between text-success"><span>Already Paid:</span><strong id="co-paid" class="font-monospace">₹0.00</strong></div>
-        <div class="d-flex justify-content-between text-danger fw-bold fs-6 border-top pt-1"><span>Balance Due:</span><strong id="co-due" class="font-monospace">₹0.00</strong></div>
+        <div class="d-flex justify-content-between border-top pt-1.5"><span>Grand Total:</span><strong id="co-grand-tot" class="font-monospace">₹0.00</strong></div>
+        <div class="d-flex justify-content-between pms-text-emerald-700"><span>Already Paid:</span><strong id="co-paid" class="font-monospace">₹0.00</strong></div>
+        <div class="d-flex justify-content-between pms-text-rose-700 fw-bold pms-text-sm border-top pt-1.5"><span>Balance Due:</span><strong id="co-due" class="font-monospace">₹0.00</strong></div>
       </div>
 
-      <div>
-        <label class="form-label small fw-bold mb-1">Final Payment Receiving (₹) <span class="text-danger">*</span></label>
-        <input type="number" id="co-final-pay" min="0" step="0.01" required class="form-control form-control-sm font-monospace fw-bold">
-      </div>
-      <div>
-        <label class="form-label small fw-bold mb-1">Payment Mode <span class="text-danger">*</span></label>
-        <select id="co-pay-mode" required class="form-select form-select-sm">
-          @foreach($banquetPaymentModes as $pm)
-            <option value="{{ $pm }}">{{ $pm }}</option>
-          @endforeach
-        </select>
-      </div>
-      <div>
-        <label class="form-label small fw-bold mb-1">Checkout Remarks</label>
-        <input type="text" id="co-remarks" placeholder="Optional settlement note" class="form-control form-control-sm">
+      <div class="bg-white border pms-border-slate-200-80 rounded-3 p-3 d-flex flex-column gap-2.5 shadow-sm">
+        <div>
+          <label class="form-label pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Final Payment Receiving (₹) <span class="text-danger">*</span></label>
+          <input type="number" id="co-final-pay" min="0" step="0.01" required class="form-control form-control-sm font-monospace fw-bold rounded-3">
+        </div>
+        <div>
+          <label class="form-label pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Payment Mode <span class="text-danger">*</span></label>
+          <select id="co-pay-mode" required class="form-select form-select-sm rounded-3">
+            @foreach($banquetPaymentModes as $pm)
+              <option value="{{ $pm }}">{{ $pm }}</option>
+            @endforeach
+          </select>
+        </div>
+        <div>
+          <label class="form-label pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Checkout Remarks</label>
+          <input type="text" id="co-remarks" placeholder="Optional settlement note" class="form-control form-control-sm rounded-3">
+        </div>
       </div>
 
-      <div class="d-flex justify-content-end gap-2 pt-2 border-top">
-        <button type="button" onclick="closeCheckoutModal()" class="btn btn-outline-secondary btn-sm fw-semibold">Cancel</button>
-        <button type="submit" class="btn btn-success btn-sm fw-bold">Confirm Checkout &amp; Free Hall</button>
+      <div class="d-flex justify-content-end gap-2 pt-1">
+        <button type="button" onclick="closeCheckoutModal()" class="pms-h-9 px-4 pms-text-xs fw-bold pms-text-slate-700 bg-white border pms-border-slate-200-80 rounded-3 pms-cursor-pointer">Cancel</button>
+        <button type="submit" class="pms-h-9 px-4 pms-text-xs fw-bold text-white pms-bg-emerald-600 pms-hover-bg-emerald-700 rounded-3 border-0 shadow-sm pms-cursor-pointer">Confirm Checkout &amp; Free Hall</button>
       </div>
     </form>
   </div>

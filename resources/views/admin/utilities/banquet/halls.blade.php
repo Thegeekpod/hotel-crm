@@ -123,15 +123,17 @@
 
 </main>
 
-<!-- Add/Edit Banquet Hall Modal -->
-<div id="hall-modal" class="d-none position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3" style="z-index:1055;background:rgba(15,23,42,0.55);" onclick="if(event.target===this) closeHallModal()">
-  <div class="bg-white w-100 rounded-4 shadow-lg border pms-border-slate-200 overflow-hidden" style="max-width:480px;">
-    <div class="pms-bg-slate-50-80 px-4 py-3 border-bottom pms-border-slate-200-80 d-flex align-items-center justify-content-between">
-      <h5 class="pms-text-sm fw-bold pms-text-slate-900 mb-0 d-flex align-items-center gap-2">
-        <i class="fa-solid fa-champagne-glasses pms-text-amber-600"></i>
-        <span id="hall-modal-title">Add Banquet Hall</span>
-      </h5>
-      <button type="button" class="pms-w-7 pms-h-7 rounded-3 pms-bg-slate-100 pms-text-slate-600 border-0 d-flex align-items-center justify-content-center pms-cursor-pointer" onclick="closeHallModal()">&times;</button>
+<!-- Add/Edit Banquet Hall Modal (F-Desk Style) -->
+<div id="hall-modal" class="position-fixed pms-inset-0 pms-z-50 pms-bg-slate-900-60 pms-backdrop-blur-xs d-flex align-items-center justify-content-center p-3 d-none" onclick="if(event.target===this) closeHallModal()">
+  <div class="bg-white rounded-4 shadow-lg border pms-border-slate-100 w-100 overflow-hidden pms-animate-in pms-fade-in pms-zoom-in pms-duration-150" style="max-width:480px;">
+    <div class="pms-bg-linear-to-r pms-from-indigo-600 pms-to-indigo-700 text-white px-4 py-3 d-flex justify-content-between align-items-center">
+      <div class="d-flex align-items-center pms-gap-2-5">
+        <div class="pms-w-9 pms-h-9 rounded-3 pms-bg-white-20 d-flex align-items-center justify-content-center text-white shadow-sm">
+          <i class="fa-solid fa-champagne-glasses pms-text-amber-300"></i>
+        </div>
+        <h5 class="pms-text-base fw-bolder text-white mb-0" id="hall-modal-title">Add Banquet Hall</h5>
+      </div>
+      <button type="button" class="pms-w-8 pms-h-8 rounded-2 pms-bg-white-10 pms-hover-bg-white-20 text-white d-flex align-items-center justify-content-center pms-text-xl pms-cursor-pointer border-0 lh-1" onclick="closeHallModal()">&times;</button>
     </div>
     <form id="hall-form" onsubmit="saveHall(event)" class="p-4 d-flex flex-column gap-3 pms-text-xs">
       <input type="hidden" id="hall-id">

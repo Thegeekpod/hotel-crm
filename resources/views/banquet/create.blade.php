@@ -29,7 +29,7 @@
 
         <!-- 1. Hall & Guest Details (3 fields per row) -->
         <div class="bg-white rounded-4 border pms-border-slate-200-80 shadow-sm overflow-hidden">
-          <div class="px-4 py-2.5 pms-bg-slate-50-80 border-bottom pms-border-slate-200-80 d-flex align-items-center gap-2">
+          <div class="px-4 py-3 pms-bg-slate-50-80 border-bottom pms-border-slate-200-80 d-flex align-items-center gap-2">
             <i class="fa-solid fa-building-columns pms-text-indigo-600"></i>
             <span class="pms-text-xs fw-bold pms-text-slate-800 text-uppercase pms-tracking-wider">1. Hall &amp; Guest Details</span>
           </div>
@@ -76,7 +76,7 @@
 
         <!-- 2. Corporate / Company Details (3 fields in 1 row) -->
         <div class="bg-white rounded-4 border pms-border-slate-200-80 shadow-sm overflow-hidden">
-          <div class="px-4 py-2.5 pms-bg-slate-50-80 border-bottom pms-border-slate-200-80 d-flex align-items-center gap-2">
+          <div class="px-4 py-3 pms-bg-slate-50-80 border-bottom pms-border-slate-200-80 d-flex align-items-center gap-2">
             <i class="fa-solid fa-building pms-text-indigo-600"></i>
             <span class="pms-text-xs fw-bold pms-text-slate-800 text-uppercase pms-tracking-wider">2. Corporate / Company Details (Optional)</span>
           </div>
@@ -103,7 +103,7 @@
 
         <!-- 3. Event Schedule, Hall Tariff & Dynamic GST (3 fields per row) -->
         <div class="bg-white rounded-4 border pms-border-slate-200-80 shadow-sm overflow-hidden">
-          <div class="px-4 py-2.5 pms-bg-slate-50-80 border-bottom pms-border-slate-200-80 d-flex align-items-center gap-2">
+          <div class="px-4 py-3 pms-bg-slate-50-80 border-bottom pms-border-slate-200-80 d-flex align-items-center gap-2">
             <i class="fa-solid fa-clock pms-text-indigo-600"></i>
             <span class="pms-text-xs fw-bold pms-text-slate-800 text-uppercase pms-tracking-wider">3. Event Schedule, Hall Tariff &amp; Dynamic GST</span>
           </div>
@@ -148,7 +148,7 @@
 
         <!-- 4. Advance Payment & Remarks (3 fields per row) -->
         <div class="bg-white rounded-4 border pms-border-slate-200-80 shadow-sm overflow-hidden">
-          <div class="px-4 py-2.5 pms-bg-slate-50-80 border-bottom pms-border-slate-200-80 d-flex align-items-center gap-2">
+          <div class="px-4 py-3 pms-bg-slate-50-80 border-bottom pms-border-slate-200-80 d-flex align-items-center gap-2">
             <i class="fa-solid fa-indian-rupee-sign pms-text-emerald-600"></i>
             <span class="pms-text-xs fw-bold pms-text-slate-800 text-uppercase pms-tracking-wider">4. Advance Payment &amp; Remarks</span>
           </div>

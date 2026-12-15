@@ -154,33 +154,33 @@
       <table class="w-100 text-start pms-border-collapse pms-text-xs">
         <thead>
           <tr class="pms-bg-slate-50-80 border-bottom pms-border-slate-200-80 pms-text-11px fw-bold pms-text-slate-500 text-uppercase">
-            <th class="py-2.5 px-3 text-center" style="width:45px;">SL</th>
-            <th class="py-2.5 px-3">Receipt #</th>
-            <th class="py-2.5 px-3">Date &amp; Time</th>
-            <th class="py-2.5 px-3">Type</th>
-            <th class="py-2.5 px-3">Payment Mode</th>
-            <th class="py-2.5 px-3">Ref / Remarks</th>
-            <th class="py-2.5 px-3">Received By</th>
-            <th class="py-2.5 px-3 text-end">Amount (₹)</th>
-            <th class="py-2.5 px-3 text-end">Receipt</th>
+            <th class="py-3 px-3 text-center" style="width:45px;">SL</th>
+            <th class="py-3 px-3">Receipt #</th>
+            <th class="py-3 px-3">Date &amp; Time</th>
+            <th class="py-3 px-3">Type</th>
+            <th class="py-3 px-3">Payment Mode</th>
+            <th class="py-3 px-3">Ref / Remarks</th>
+            <th class="py-3 px-3">Received By</th>
+            <th class="py-3 px-3 text-end">Amount (₹)</th>
+            <th class="py-3 px-3 text-end">Receipt</th>
           </tr>
         </thead>
         <tbody class="pms-divide-y pms-divide-slate-100">
           @forelse($booking->payments as $i => $pay)
             <tr>
-              <td class="py-2.5 px-3 text-center font-monospace pms-text-slate-400 fw-bold">{{ $i + 1 }}</td>
-              <td class="py-2.5 px-3 font-monospace fw-bold pms-text-indigo-700">{{ $pay->receipt_number }}</td>
-              <td class="py-2.5 px-3">{{ $pay->paid_at ? $pay->paid_at->format('d M Y, h:i A') : $pay->created_at->format('d M Y, h:i A') }}</td>
-              <td class="py-2.5 px-3">
+              <td class="py-3 px-3 text-center font-monospace pms-text-slate-400 fw-bold">{{ $i + 1 }}</td>
+              <td class="py-3 px-3 font-monospace fw-bold pms-text-indigo-700">{{ $pay->receipt_number }}</td>
+              <td class="py-3 px-3">{{ $pay->paid_at ? $pay->paid_at->format('d M Y, h:i A') : $pay->created_at->format('d M Y, h:i A') }}</td>
+              <td class="py-3 px-3">
                 <span class="pms-px-2 pms-py-0-5 rounded-pill pms-text-10px fw-bold {{ $pay->payment_type === 'Settlement' ? 'pms-bg-emerald-50 pms-text-emerald-700' : 'pms-bg-indigo-50 pms-text-indigo-700' }}">
                   {{ $pay->payment_type }}
                 </span>
               </td>
-              <td class="py-2.5 px-3 fw-semibold">{{ $pay->payment_mode }}</td>
-              <td class="py-2.5 px-3 pms-text-slate-600">{{ $pay->reference_no ? $pay->reference_no . ' • ' : '' }}{{ $pay->remarks ?: '-' }}</td>
-              <td class="py-2.5 px-3">{{ $pay->received_by ?: '-' }}</td>
-              <td class="py-2.5 px-3 text-end font-monospace fw-bold pms-text-emerald-700">₹ {{ number_format((float)$pay->amount, 2) }}</td>
-              <td class="py-2.5 px-3 text-end">
+              <td class="py-3 px-3 fw-semibold">{{ $pay->payment_mode }}</td>
+              <td class="py-3 px-3 pms-text-slate-600">{{ $pay->reference_no ? $pay->reference_no . ' • ' : '' }}{{ $pay->remarks ?: '-' }}</td>
+              <td class="py-3 px-3">{{ $pay->received_by ?: '-' }}</td>
+              <td class="py-3 px-3 text-end font-monospace fw-bold pms-text-emerald-700">₹ {{ number_format((float)$pay->amount, 2) }}</td>
+              <td class="py-3 px-3 text-end">
                 <button type="button" onclick='printAdvanceReceipt(@json($pay))' class="pms-h-7 px-2.5 pms-text-xs fw-bold pms-text-slate-700 bg-white border pms-border-slate-200-80 rounded-3 pms-cursor-pointer">
                   <i class="fa-solid fa-print me-1"></i> Print Receipt
                 </button>
@@ -224,30 +224,30 @@
       <table class="w-100 text-start pms-border-collapse pms-text-xs">
         <thead>
           <tr class="pms-bg-slate-50-80 border-bottom pms-border-slate-200-80 pms-text-11px fw-bold pms-text-slate-500 text-uppercase">
-            <th class="py-2.5 px-3 text-center" style="width:45px;">SL</th>
-            <th class="py-2.5 px-3">Menu / Food Item</th>
-            <th class="py-2.5 px-3 text-center">Qty</th>
-            <th class="py-2.5 px-3 text-end">Rate (₹)</th>
-            <th class="py-2.5 px-3 text-end">Subtotal</th>
-            <th class="py-2.5 px-3 text-end">GST</th>
-            <th class="py-2.5 px-3 text-end">Total (₹)</th>
+            <th class="py-3 px-3 text-center" style="width:45px;">SL</th>
+            <th class="py-3 px-3">Menu / Food Item</th>
+            <th class="py-3 px-3 text-center">Qty</th>
+            <th class="py-3 px-3 text-end">Rate (₹)</th>
+            <th class="py-3 px-3 text-end">Subtotal</th>
+            <th class="py-3 px-3 text-end">GST</th>
+            <th class="py-3 px-3 text-end">Total (₹)</th>
             @if($booking->status !== 'Checked Out')
-              <th class="py-2.5 px-3 text-center" style="width:65px;">Del</th>
+              <th class="py-3 px-3 text-center" style="width:65px;">Del</th>
             @endif
           </tr>
         </thead>
         <tbody class="pms-divide-y pms-divide-slate-100">
           @forelse($booking->menuItems as $i => $m)
             <tr>
-              <td class="py-2.5 px-3 text-center font-monospace pms-text-slate-400 fw-bold">{{ $i + 1 }}</td>
-              <td class="py-2.5 px-3 fw-bold pms-text-slate-900">{{ $m->item_name }}</td>
-              <td class="py-2.5 px-3 text-center font-monospace">{{ $m->quantity }}</td>
-              <td class="py-2.5 px-3 text-end font-monospace">₹ {{ number_format((float)$m->unit_price, 2) }}</td>
-              <td class="py-2.5 px-3 text-end font-monospace">₹ {{ number_format((float)$m->subtotal, 2) }}</td>
-              <td class="py-2.5 px-3 text-end font-monospace">{{ number_format((float)$m->gst_percentage, 0) }}% (₹{{ number_format((float)$m->gst_amount, 2) }})</td>
-              <td class="py-2.5 px-3 text-end font-monospace fw-bold pms-text-amber-700">₹ {{ number_format((float)$m->total_amount, 2) }}</td>
+              <td class="py-3 px-3 text-center font-monospace pms-text-slate-400 fw-bold">{{ $i + 1 }}</td>
+              <td class="py-3 px-3 fw-bold pms-text-slate-900">{{ $m->item_name }}</td>
+              <td class="py-3 px-3 text-center font-monospace">{{ $m->quantity }}</td>
+              <td class="py-3 px-3 text-end font-monospace">₹ {{ number_format((float)$m->unit_price, 2) }}</td>
+              <td class="py-3 px-3 text-end font-monospace">₹ {{ number_format((float)$m->subtotal, 2) }}</td>
+              <td class="py-3 px-3 text-end font-monospace">{{ number_format((float)$m->gst_percentage, 0) }}% (₹{{ number_format((float)$m->gst_amount, 2) }})</td>
+              <td class="py-3 px-3 text-end font-monospace fw-bold pms-text-amber-700">₹ {{ number_format((float)$m->total_amount, 2) }}</td>
               @if($booking->status !== 'Checked Out')
-                <td class="py-2.5 px-3 text-center">
+                <td class="py-3 px-3 text-center">
                   <button type="button" onclick="deleteMenuItem({{ $m->id }})" class="pms-w-7 pms-h-7 rounded-3 pms-bg-rose-50 pms-text-rose-600 border-0 pms-cursor-pointer"><i class="fa-solid fa-trash pms-text-xs"></i></button>
                 </td>
               @endif

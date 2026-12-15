@@ -3,181 +3,210 @@
 @section('title', 'Banquet & Hall Bookings - Hotel Sagar Sonnet')
 
 @section('content')
-<main class="flex-1 w-full p-3 sm:p-4 lg:p-5 flex flex-col gap-4 pms-main-viewport">
-  <div class="w-full flex flex-col gap-4 pms-page-container">
+<main class="flex-grow-1 w-100 p-3 p-md-4 pms-main-viewport">
+  <div class="container-fluid px-0 d-flex flex-column gap-3">
 
-    <!-- 1. Header & Quick Action -->
-    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
-      <div>
-        <h1 class="text-lg font-black text-slate-900 tracking-tight flex items-center gap-2.5 m-0">
-          <span class="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200/70 flex items-center justify-center text-amber-600 shadow-xs">
-            <i class="fa-solid fa-champagne-glasses text-sm"></i>
-          </span>
-          <span>Banquet &amp; Hall Management</span>
-        </h1>
-        <p class="text-xs text-slate-500 font-medium mt-1 m-0">
-          Book banquet halls, manage multiple food menus, generate Hall / Menu / Overall bills, and checkout halls
-        </p>
-      </div>
-
-      <div class="flex items-center gap-2">
-        @if(auth()->user() && auth()->user()->role === 'admin')
-          <a href="{{ route('admin.utilities.banquet-halls.index') }}" class="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold no-underline">
-            <i class="fa-solid fa-sliders text-slate-500"></i> Manage Halls (Admin)
-          </a>
-        @endif
-        <button type="button" onclick="openBookHallModal()" class="inline-flex items-center gap-1.5 h-9 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs cursor-pointer">
-          <i class="fa-solid fa-plus"></i> New Hall Booking
-        </button>
+    <!-- 1. Page Header -->
+    <div class="card border shadow-sm rounded-3">
+      <div class="card-body py-3 px-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div class="d-flex align-items-center gap-3">
+          <div class="rounded-3 bg-warning-subtle text-warning-emphasis border border-warning-subtle d-flex align-items-center justify-content-center" style="width:40px;height:40px;">
+            <i class="fa-solid fa-champagne-glasses"></i>
+          </div>
+          <div>
+            <h1 class="h5 fw-bold text-dark mb-0">Banquet &amp; Hall Management</h1>
+            <p class="text-muted small mb-0">Book banquet halls, add multiple food menus, print Hall / Menu / Overall bills, and checkout halls</p>
+          </div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          @if(auth()->user() && auth()->user()->role === 'admin')
+            <a href="{{ route('admin.utilities.banquet-halls.index') }}" class="btn btn-outline-secondary btn-sm fw-semibold">
+              <i class="fa-solid fa-sliders me-1"></i> Manage Halls (Admin)
+            </a>
+          @endif
+          <button type="button" onclick="openBookHallModal()" class="btn btn-primary btn-sm fw-bold">
+            <i class="fa-solid fa-plus me-1"></i> New Hall Booking
+          </button>
+        </div>
       </div>
     </div>
 
     <!-- 2. KPI Strip -->
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-      <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-2xs">
-        <div class="text-[11px] font-bold text-slate-500 uppercase">Total Halls</div>
-        <div class="text-xl font-black text-slate-900 mt-1 font-mono">{{ $totalHalls }}</div>
-      </div>
-      <div class="bg-white rounded-xl border border-emerald-200 p-3 shadow-2xs">
-        <div class="text-[11px] font-bold text-emerald-700 uppercase">Available Halls</div>
-        <div class="text-xl font-black text-emerald-700 mt-1 font-mono">{{ $availableHalls }}</div>
-      </div>
-      <div class="bg-white rounded-xl border border-rose-200 p-3 shadow-2xs">
-        <div class="text-[11px] font-bold text-rose-700 uppercase">Occupied Halls</div>
-        <div class="text-xl font-black text-rose-700 mt-1 font-mono">{{ $occupiedHalls }}</div>
-      </div>
-      <div class="bg-white rounded-xl border border-indigo-200 p-3 shadow-2xs">
-        <div class="text-[11px] font-bold text-indigo-700 uppercase">Active Bookings</div>
-        <div class="text-xl font-black text-indigo-700 mt-1 font-mono">{{ $activeBookingsCount }}</div>
-      </div>
-      <div class="bg-white rounded-xl border border-amber-200 p-3 shadow-2xs col-span-2 sm:col-span-1">
-        <div class="text-[11px] font-bold text-amber-700 uppercase">Banquet Revenue</div>
-        <div class="text-xl font-black text-amber-700 mt-1 font-mono">₹ {{ number_format($totalBanquetRevenue, 2) }}</div>
-      </div>
-    </div>
-
-    <!-- 3. Banquet Halls Grid -->
-    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4">
-      <div class="flex items-center justify-between mb-3">
-        <h2 class="text-xs font-extrabold text-slate-700 uppercase tracking-wider m-0 flex items-center gap-2">
-          <i class="fa-solid fa-building-columns text-amber-600"></i> Banquet Halls Live Status
-        </h2>
-        <span class="text-[11px] text-slate-400 font-medium">Occupied halls automatically unlock after Checkout</span>
-      </div>
-
-      @if($halls->isEmpty())
-        <div class="text-center py-8 text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl">
-          No banquet halls configured yet. Ask Admin to add halls in <strong>Admin &rarr; Banquet Halls Master</strong>.
-        </div>
-      @else
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          @foreach($halls as $hall)
-            @php
-              $isOcc = $hall->status === 'Occupied';
-              $isMaint = $hall->status === 'Maintenance';
-              $activeB = $hall->activeHallBooking;
-            @endphp
-            <div class="rounded-xl border p-3.5 flex flex-col justify-between gap-2.5 {{ $isOcc ? 'border-rose-300 bg-rose-50/40' : ($isMaint ? 'border-amber-300 bg-amber-50/40' : 'border-emerald-200 bg-emerald-50/20') }}">
-              <div>
-                <div class="flex items-start justify-between gap-2">
-                  <div>
-                    <div class="text-sm font-black text-slate-900">{{ $hall->name }}</div>
-                    <div class="text-[11px] text-slate-500">{{ $hall->type ?? 'Banquet Hall' }}{{ $hall->location ? ' • ' . $hall->location : '' }}</div>
-                  </div>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold {{ $isOcc ? 'bg-rose-100 text-rose-700 border border-rose-200' : ($isMaint ? 'bg-amber-100 text-amber-700 border border-amber-200' : 'bg-emerald-100 text-emerald-700 border border-emerald-200') }}">
-                    {{ $hall->status }}
-                  </span>
-                </div>
-
-                <div class="mt-2.5 flex items-center justify-between text-xs border-t border-slate-200/70 pt-2">
-                  <span class="text-slate-600 font-semibold"><i class="fa-solid fa-users text-slate-400 mr-1"></i>{{ $hall->capacity_pax }} Pax</span>
-                  <span class="font-mono font-black text-indigo-700">₹ {{ number_format((float)$hall->base_tariff, 2) }}</span>
-                </div>
-
-                @if($isOcc && $activeB)
-                  <div class="mt-2 p-2 rounded-lg bg-white border border-rose-200 text-[11px]">
-                    <div class="font-bold text-slate-800 truncate">{{ $activeB->guest_name }}</div>
-                    <div class="text-slate-500 font-mono text-[10px]">{{ $activeB->booking_number }} • {{ $activeB->duration_hours }}h</div>
-                  </div>
-                @endif
-              </div>
-
-              <div class="flex items-center gap-1.5 pt-1">
-                @if(!$isOcc && !$isMaint)
-                  <button type="button" onclick="openBookHallModal({{ $hall->id }})" class="flex-1 h-8 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold cursor-pointer">
-                    <i class="fa-solid fa-calendar-plus mr-1"></i> Book Hall
-                  </button>
-                @elseif($isOcc && $activeB)
-                  <button type="button" onclick="openMenuModal({{ $activeB->id }})" class="flex-1 h-8 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold cursor-pointer">
-                    + Menu
-                  </button>
-                  <button type="button" onclick="openBillChoiceModal({{ $activeB->id }})" class="h-8 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-bold cursor-pointer" title="Print Bills">
-                    <i class="fa-solid fa-print"></i>
-                  </button>
-                  <button type="button" onclick="openCheckoutModal({{ $activeB->id }})" class="flex-1 h-8 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold cursor-pointer">
-                    Checkout
-                  </button>
-                @else
-                  <button type="button" disabled class="flex-1 h-8 rounded-lg bg-slate-200 text-slate-500 text-[11px] font-bold cursor-not-allowed">
-                    Under Maintenance
-                  </button>
-                @endif
-              </div>
-            </div>
-          @endforeach
-        </div>
-      @endif
-    </div>
-
-    <!-- 4. Filters & Hall Bookings Table -->
-    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
-      <form method="GET" action="{{ route('banquet.index') }}" class="p-3.5 sm:p-4 bg-slate-50/70 border-b border-slate-200 flex flex-wrap items-end justify-between gap-3">
-        <div class="flex flex-wrap items-end gap-2.5">
-          <div>
-            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Search</label>
-            <input type="text" name="search" value="{{ request('search') }}" placeholder="Booking #, Guest, Hall..." class="h-8 px-3 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:border-indigo-500 w-52">
+    <div class="row g-3">
+      <div class="col-6 col-md-4 col-lg">
+        <div class="card border shadow-sm rounded-3 h-100">
+          <div class="card-body p-3">
+            <div class="text-uppercase text-muted fw-bold" style="font-size:11px;">Total Halls</div>
+            <div class="fs-4 fw-bold text-dark font-monospace mt-1">{{ $totalHalls }}</div>
           </div>
-          <div>
-            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Hall</label>
-            <select name="hall_id" class="h-8 px-2.5 text-xs rounded-lg border border-slate-300 bg-white">
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-lg">
+        <div class="card border border-success-subtle shadow-sm rounded-3 h-100">
+          <div class="card-body p-3">
+            <div class="text-uppercase text-success fw-bold" style="font-size:11px;">Available Halls</div>
+            <div class="fs-4 fw-bold text-success font-monospace mt-1">{{ $availableHalls }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 col-lg">
+        <div class="card border border-danger-subtle shadow-sm rounded-3 h-100">
+          <div class="card-body p-3">
+            <div class="text-uppercase text-danger fw-bold" style="font-size:11px;">Occupied Halls</div>
+            <div class="fs-4 fw-bold text-danger font-monospace mt-1">{{ $occupiedHalls }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-6 col-lg">
+        <div class="card border border-primary-subtle shadow-sm rounded-3 h-100">
+          <div class="card-body p-3">
+            <div class="text-uppercase text-primary fw-bold" style="font-size:11px;">Active Bookings</div>
+            <div class="fs-4 fw-bold text-primary font-monospace mt-1">{{ $activeBookingsCount }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-md-6 col-lg">
+        <div class="card border border-warning-subtle shadow-sm rounded-3 h-100">
+          <div class="card-body p-3">
+            <div class="text-uppercase text-warning-emphasis fw-bold" style="font-size:11px;">Banquet Revenue</div>
+            <div class="fs-4 fw-bold text-warning-emphasis font-monospace mt-1">₹ {{ number_format($totalBanquetRevenue, 2) }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Banquet Halls Live Status -->
+    <div id="banquet-venues-section" class="card border shadow-sm rounded-3">
+      <div class="card-header bg-light py-2.5 px-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <span class="fw-bold text-dark small text-uppercase">
+          <i class="fa-solid fa-building-columns text-warning me-1"></i> Banquet Halls Live Status
+        </span>
+        <span class="text-muted" style="font-size:11px;">Occupied halls automatically become Available after Checkout</span>
+      </div>
+      <div class="card-body p-3">
+        @if($halls->isEmpty())
+          <div class="alert alert-light border text-center mb-0 small text-muted">
+            No banquet halls configured yet.
+            @if(auth()->user() && auth()->user()->role === 'admin')
+              <a href="{{ route('admin.utilities.banquet-halls.index') }}" class="fw-bold ms-1">Add Halls in Admin &rarr;</a>
+            @else
+              Ask Admin to add halls in <strong>Admin &rarr; Banquet Halls</strong>.
+            @endif
+          </div>
+        @else
+          <div class="row g-3">
+            @foreach($halls as $hall)
+              @php
+                $isOcc = $hall->status === 'Occupied';
+                $isMaint = $hall->status === 'Maintenance';
+                $activeB = $hall->activeHallBooking;
+              @endphp
+              <div class="col-12 col-sm-6 col-lg-3">
+                <div class="card h-100 border {{ $isOcc ? 'border-danger bg-danger-subtle bg-opacity-10' : ($isMaint ? 'border-warning bg-warning-subtle bg-opacity-10' : 'border-success') }}">
+                  <div class="card-body p-3 d-flex flex-column justify-content-between gap-2">
+                    <div>
+                      <div class="d-flex align-items-start justify-content-between gap-2">
+                        <div>
+                          <div class="fw-bold text-dark">{{ $hall->name }}</div>
+                          <div class="text-muted" style="font-size:11px;">{{ $hall->type ?? 'Banquet Hall' }}{{ $hall->location ? ' • ' . $hall->location : '' }}</div>
+                        </div>
+                        <span class="badge {{ $isOcc ? 'text-bg-danger' : ($isMaint ? 'text-bg-warning' : 'text-bg-success') }}">
+                          {{ $hall->status }}
+                        </span>
+                      </div>
+
+                      <div class="d-flex justify-content-between align-items-center border-top pt-2 mt-2 small">
+                        <span class="text-secondary fw-semibold"><i class="fa-solid fa-users me-1"></i>{{ $hall->capacity_pax }} Pax</span>
+                        <span class="font-monospace fw-bold text-primary">₹ {{ number_format((float)$hall->base_tariff, 2) }}</span>
+                      </div>
+
+                      @if($isOcc && $activeB)
+                        <div class="mt-2 p-2 rounded bg-white border border-danger-subtle" style="font-size:11px;">
+                          <div class="fw-bold text-dark text-truncate">{{ $activeB->guest_name }}</div>
+                          <div class="text-muted font-monospace">{{ $activeB->booking_number }} • {{ $activeB->duration_hours }} hrs</div>
+                        </div>
+                      @endif
+                    </div>
+
+                    <div class="d-flex gap-1 pt-1">
+                      @if(!$isOcc && !$isMaint)
+                        <button type="button" onclick="openBookHallModal({{ $hall->id }})" class="btn btn-primary btn-sm flex-grow-1 fw-bold">
+                          <i class="fa-solid fa-calendar-plus me-1"></i> Book Hall
+                        </button>
+                      @elseif($isOcc && $activeB)
+                        <button type="button" onclick="openMenuModal({{ $activeB->id }})" class="btn btn-warning btn-sm flex-grow-1 fw-bold">
+                          + Menu
+                        </button>
+                        <button type="button" onclick="openBillChoiceModal({{ $activeB->id }})" class="btn btn-dark btn-sm" title="Print Bills">
+                          <i class="fa-solid fa-print"></i>
+                        </button>
+                        <button type="button" onclick="openCheckoutModal({{ $activeB->id }})" class="btn btn-success btn-sm flex-grow-1 fw-bold">
+                          Checkout
+                        </button>
+                      @else
+                        <button type="button" disabled class="btn btn-secondary btn-sm flex-grow-1">Maintenance</button>
+                      @endif
+                    </div>
+                  </div>
+                </div>
+              </div>
+            @endforeach
+          </div>
+        @endif
+      </div>
+    </div>
+
+    <!-- 4. Bookings Filter & Table -->
+    <div id="banquet-bookings-section" class="card border shadow-sm rounded-3 overflow-hidden">
+      <div class="card-header bg-light py-2.5 px-3">
+        <form method="GET" action="{{ route('banquet.index') }}" class="row g-2 align-items-end">
+          <div class="col-12 col-sm-4 col-md-3">
+            <label class="form-label mb-1 fw-bold text-muted text-uppercase" style="font-size:10px;">Search</label>
+            <input type="text" name="search" value="{{ request('search') }}" placeholder="Booking #, Guest, Hall..." class="form-control form-control-sm">
+          </div>
+          <div class="col-6 col-sm-3 col-md-2">
+            <label class="form-label mb-1 fw-bold text-muted text-uppercase" style="font-size:10px;">Hall</label>
+            <select name="hall_id" class="form-select form-select-sm">
               <option value="all">All Halls</option>
               @foreach($halls as $h)
                 <option value="{{ $h->id }}" {{ request('hall_id') == $h->id ? 'selected' : '' }}>{{ $h->name }}</option>
               @endforeach
             </select>
           </div>
-          <div>
-            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Status</label>
-            <select name="status" class="h-8 px-2.5 text-xs rounded-lg border border-slate-300 bg-white">
+          <div class="col-6 col-sm-3 col-md-2">
+            <label class="form-label mb-1 fw-bold text-muted text-uppercase" style="font-size:10px;">Status</label>
+            <select name="status" class="form-select form-select-sm">
               <option value="all">All Statuses</option>
               <option value="Booked" {{ request('status') === 'Booked' ? 'selected' : '' }}>Booked (Occupied)</option>
               <option value="Checked Out" {{ request('status') === 'Checked Out' ? 'selected' : '' }}>Checked Out</option>
             </select>
           </div>
-          <button type="submit" class="h-8 px-3.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">
-            Filter
-          </button>
-          <a href="{{ route('banquet.index') }}" class="h-8 px-3 rounded-lg border border-slate-300 bg-white text-slate-600 text-xs font-bold inline-flex items-center no-underline">Reset</a>
-        </div>
-        <div class="text-xs font-bold text-slate-500">{{ $hallBookings->count() }} Booking(s)</div>
-      </form>
+          <div class="col-12 col-md-auto d-flex gap-2">
+            <button type="submit" class="btn btn-primary btn-sm fw-bold">Filter</button>
+            <a href="{{ route('banquet.index') }}" class="btn btn-outline-secondary btn-sm fw-semibold">Reset</a>
+          </div>
+          <div class="col text-end text-muted small fw-bold">
+            {{ $hallBookings->count() }} Booking(s)
+          </div>
+        </form>
+      </div>
 
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-xs pms-table">
-          <thead>
-            <tr class="bg-slate-50 text-[11px] font-bold text-slate-600 uppercase">
-              <th class="py-2.5 px-2.5 text-center w-10">SL</th>
-              <th class="py-2.5 px-3">Booking #</th>
-              <th class="py-2.5 px-3">Hall Name</th>
-              <th class="py-2.5 px-3">Guest Details</th>
-              <th class="py-2.5 px-3">Date / Time / Hours</th>
-              <th class="py-2.5 px-2.5 text-center">Capacity</th>
-              <th class="py-2.5 px-3 text-right">Hall Total</th>
-              <th class="py-2.5 px-3 text-right">Menu Food</th>
-              <th class="py-2.5 px-3 text-right">Grand Total</th>
-              <th class="py-2.5 px-3 text-right">Paid / Due</th>
-              <th class="py-2.5 px-2.5 text-center">Status</th>
-              <th class="py-2.5 px-3 text-right">Actions</th>
+      <div class="table-responsive">
+        <table class="table table-bordered table-hover table-sm align-middle mb-0" style="font-size:12px;">
+          <thead class="table-light text-uppercase" style="font-size:11px;">
+            <tr>
+              <th class="text-center" style="width:42px;">SL</th>
+              <th>Booking #</th>
+              <th>Hall Name</th>
+              <th>Guest Details</th>
+              <th>Date / Time / Hours</th>
+              <th class="text-center">Capacity</th>
+              <th class="text-end">Hall Total</th>
+              <th class="text-end">Menu Food</th>
+              <th class="text-end">Grand Total</th>
+              <th class="text-end">Paid / Due</th>
+              <th class="text-center">Status</th>
+              <th class="text-end">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -187,68 +216,64 @@
                 $grandTotal = round((float)$b->hall_total + $menuTotal, 2);
                 $due = max(0, round($grandTotal - (float)$b->paid_amount, 2));
               @endphp
-              <tr class="hover:bg-slate-50/70">
-                <td class="py-2.5 px-2.5 text-center font-mono text-slate-400 font-bold">{{ $idx + 1 }}</td>
-                <td class="py-2.5 px-3">
-                  <div class="font-mono font-black text-indigo-700">{{ $b->booking_number }}</div>
+              <tr>
+                <td class="text-center font-monospace text-muted fw-bold">{{ $idx + 1 }}</td>
+                <td>
+                  <div class="font-monospace fw-bold text-primary">{{ $b->booking_number }}</div>
                   @if($b->invoice_number)
-                    <div class="text-[10px] font-mono text-slate-500">{{ $b->invoice_number }}</div>
+                    <div class="font-monospace text-muted" style="font-size:10px;">{{ $b->invoice_number }}</div>
                   @endif
                 </td>
-                <td class="py-2.5 px-3 font-bold text-slate-900">{{ $b->hall->name ?? '-' }}</td>
-                <td class="py-2.5 px-3">
-                  <div class="font-bold text-slate-900">{{ $b->guest_name }}</div>
-                  <div class="text-[10px] text-slate-500">{{ $b->guest_phone ?? '-' }}{{ $b->company_name ? ' • ' . $b->company_name : '' }}</div>
+                <td class="fw-bold text-dark">{{ $b->hall->name ?? '-' }}</td>
+                <td>
+                  <div class="fw-bold text-dark">{{ $b->guest_name }}</div>
+                  <div class="text-muted" style="font-size:10px;">{{ $b->guest_phone ?? '-' }}{{ $b->company_name ? ' • ' . $b->company_name : '' }}</div>
                 </td>
-                <td class="py-2.5 px-3">
-                  <div class="font-semibold text-slate-800">{{ $b->booking_date ? $b->booking_date->format('d M Y') : '-' }}</div>
-                  <div class="text-[10px] text-slate-500 font-mono">
+                <td>
+                  <div class="fw-semibold">{{ $b->booking_date ? $b->booking_date->format('d M Y') : '-' }}</div>
+                  <div class="font-monospace text-muted" style="font-size:10px;">
                     {{ $b->start_time ?? '-' }}{{ $b->end_time ? ' → ' . $b->end_time : '' }} ({{ number_format((float)$b->duration_hours, 1) }} hrs)
                   </div>
                 </td>
-                <td class="py-2.5 px-2.5 text-center font-mono font-bold">{{ $b->guest_capacity }}</td>
-                <td class="py-2.5 px-3 text-right font-mono">
-                  <div class="font-bold text-slate-800">₹{{ number_format((float)$b->hall_total, 2) }}</div>
-                  <div class="text-[10px] text-slate-400">{{ ucfirst($b->gst_mode) }} {{ number_format((float)$b->gst_percentage, 0) }}%</div>
+                <td class="text-center font-monospace fw-bold">{{ $b->guest_capacity }}</td>
+                <td class="text-end font-monospace">
+                  <div class="fw-bold">₹{{ number_format((float)$b->hall_total, 2) }}</div>
+                  <div class="text-muted" style="font-size:10px;">{{ ucfirst($b->gst_mode) }} {{ number_format((float)$b->gst_percentage, 0) }}%</div>
                 </td>
-                <td class="py-2.5 px-3 text-right font-mono">
-                  <div class="font-bold text-amber-700">₹{{ number_format($menuTotal, 2) }}</div>
-                  <div class="text-[10px] text-slate-400">{{ $b->menuItems->count() }} item(s)</div>
+                <td class="text-end font-monospace">
+                  <div class="fw-bold text-warning-emphasis">₹{{ number_format($menuTotal, 2) }}</div>
+                  <div class="text-muted" style="font-size:10px;">{{ $b->menuItems->count() }} item(s)</div>
                 </td>
-                <td class="py-2.5 px-3 text-right font-mono font-black text-slate-900">₹{{ number_format($grandTotal, 2) }}</td>
-                <td class="py-2.5 px-3 text-right font-mono">
-                  <div class="text-emerald-700 font-bold">₹{{ number_format((float)$b->paid_amount, 2) }}</div>
-                  <div class="text-[10px] {{ $due > 0 ? 'text-rose-600 font-bold' : 'text-slate-400' }}">Due: ₹{{ number_format($due, 2) }}</div>
+                <td class="text-end font-monospace fw-bold text-dark">₹{{ number_format($grandTotal, 2) }}</td>
+                <td class="text-end font-monospace">
+                  <div class="text-success fw-bold">₹{{ number_format((float)$b->paid_amount, 2) }}</div>
+                  <div class="{{ $due > 0 ? 'text-danger fw-bold' : 'text-muted' }}" style="font-size:10px;">Due: ₹{{ number_format($due, 2) }}</div>
                 </td>
-                <td class="py-2.5 px-2.5 text-center">
+                <td class="text-center">
                   @if($b->status === 'Checked Out')
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Checked Out</span>
+                    <span class="badge text-bg-success">Checked Out</span>
                   @else
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">Booked</span>
+                    <span class="badge text-bg-danger">Booked</span>
                   @endif
                 </td>
-                <td class="py-2.5 px-3 text-right whitespace-nowrap">
-                  <div class="inline-flex items-center gap-1">
+                <td class="text-end text-nowrap">
+                  <div class="btn-group btn-group-sm">
                     @if($b->status !== 'Checked Out')
-                      <button type="button" onclick="openMenuModal({{ $b->id }})" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-[11px] font-bold cursor-pointer" title="Add Menu Food">
-                        + Menu
-                      </button>
+                      <button type="button" onclick="openMenuModal({{ $b->id }})" class="btn btn-warning fw-bold">+ Menu</button>
                     @endif
-                    <button type="button" onclick="openBillChoiceModal({{ $b->id }})" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-bold cursor-pointer" title="Overall / Hall / Menu Bills">
-                      <i class="fa-solid fa-file-invoice mr-1"></i>Bills
+                    <button type="button" onclick="openBillChoiceModal({{ $b->id }})" class="btn btn-dark fw-bold">
+                      <i class="fa-solid fa-file-invoice me-1"></i>Bills
                     </button>
                     @if($b->status !== 'Checked Out')
-                      <button type="button" onclick="openCheckoutModal({{ $b->id }})" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold cursor-pointer">
-                        Checkout
-                      </button>
+                      <button type="button" onclick="openCheckoutModal({{ $b->id }})" class="btn btn-success fw-bold">Checkout</button>
                     @endif
                   </div>
                 </td>
               </tr>
             @empty
               <tr>
-                <td colspan="12" class="py-10 text-center text-slate-400 font-medium">
-                  No banquet hall bookings found. Click "+ New Hall Booking" to create one.
+                <td colspan="12" class="text-center py-4 text-muted">
+                  No banquet hall bookings found. Click <strong>"+ New Hall Booking"</strong> to create one.
                 </td>
               </tr>
             @endforelse
@@ -256,257 +281,229 @@
         </table>
       </div>
     </div>
+
   </div>
 </main>
 
 <!-- Modal 1: Book Banquet Hall -->
-<div id="book-hall-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4" onclick="if(event.target===this) closeBookHallModal()">
-  <div class="bg-white w-full max-w-2xl max-h-[92vh] rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
-    <div class="bg-slate-50 px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
-      <h3 class="text-sm font-extrabold text-slate-900 m-0 flex items-center gap-2">
-        <i class="fa-solid fa-champagne-glasses text-amber-600"></i> New Banquet Hall Booking
-      </h3>
-      <button type="button" onclick="closeBookHallModal()" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 cursor-pointer">&times;</button>
+<div id="book-hall-modal" class="d-none position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3" style="z-index:1055;background:rgba(15,23,42,0.55);" onclick="if(event.target===this) closeBookHallModal()">
+  <div class="card border shadow-lg rounded-3 w-100" style="max-width:720px;max-height:92vh;overflow:hidden;">
+    <div class="card-header bg-light py-2.5 px-3 d-flex align-items-center justify-content-between">
+      <h5 class="mb-0 fs-6 fw-bold text-dark"><i class="fa-solid fa-champagne-glasses text-warning me-1"></i> New Banquet Hall Booking</h5>
+      <button type="button" class="btn-close" onclick="closeBookHallModal()"></button>
     </div>
-
-    <form id="book-hall-form" onsubmit="submitHallBooking(event)" class="overflow-y-auto p-5 space-y-4 text-xs">
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div>
-          <label class="block font-bold text-slate-600 uppercase mb-1">Select Hall <span class="text-rose-500">*</span></label>
-          <select id="bk-hall-id" required onchange="onHallSelectChange()" class="w-full h-9 px-3 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-indigo-500">
+    <form id="book-hall-form" onsubmit="submitHallBooking(event)" class="overflow-auto p-3" style="max-height:calc(92vh - 52px);">
+      <div class="row g-2.5">
+        <div class="col-md-6">
+          <label class="form-label small fw-bold mb-1">Select Hall <span class="text-danger">*</span></label>
+          <select id="bk-hall-id" required onchange="onHallSelectChange()" class="form-select form-select-sm">
             <option value="">-- Choose Available Hall --</option>
             @foreach($halls as $h)
-              <option value="{{ $h->id }}"
-                      data-capacity="{{ $h->capacity_pax }}"
-                      data-price="{{ $h->base_tariff }}"
-                      {{ $h->status !== 'Available' ? 'disabled' : '' }}>
+              <option value="{{ $h->id }}" data-capacity="{{ $h->capacity_pax }}" data-price="{{ $h->base_tariff }}" {{ $h->status !== 'Available' ? 'disabled' : '' }}>
                 {{ $h->name }} ({{ $h->capacity_pax }} Pax • ₹{{ number_format((float)$h->base_tariff, 0) }}) — {{ $h->status }}
               </option>
             @endforeach
           </select>
         </div>
-        <div>
-          <label class="block font-bold text-slate-600 uppercase mb-1">Event Type</label>
-          <input type="text" id="bk-event-type" placeholder="e.g. Wedding, Conference, Birthday" class="w-full h-9 px-3 rounded-xl border border-slate-200">
+        <div class="col-md-6">
+          <label class="form-label small fw-bold mb-1">Event Type</label>
+          <input type="text" id="bk-event-type" placeholder="e.g. Wedding, Conference, Birthday" class="form-control form-control-sm">
         </div>
-      </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div>
-          <label class="block font-bold text-slate-600 uppercase mb-1">Guest Name <span class="text-rose-500">*</span></label>
-          <input type="text" id="bk-guest-name" required placeholder="Full Guest Name" class="w-full h-9 px-3 rounded-xl border border-slate-200">
+        <div class="col-md-4">
+          <label class="form-label small fw-bold mb-1">Guest Name <span class="text-danger">*</span></label>
+          <input type="text" id="bk-guest-name" required placeholder="Full Guest Name" class="form-control form-control-sm">
         </div>
-        <div>
-          <label class="block font-bold text-slate-600 uppercase mb-1">Phone</label>
-          <input type="text" id="bk-guest-phone" placeholder="Mobile Number" class="w-full h-9 px-3 rounded-xl border border-slate-200">
+        <div class="col-md-4">
+          <label class="form-label small fw-bold mb-1">Phone</label>
+          <input type="text" id="bk-guest-phone" placeholder="Mobile Number" class="form-control form-control-sm">
         </div>
-        <div>
-          <label class="block font-bold text-slate-600 uppercase mb-1">Guest Capacity (Pax) <span class="text-rose-500">*</span></label>
-          <input type="number" id="bk-capacity" min="1" required placeholder="No. of Guests" class="w-full h-9 px-3 rounded-xl border border-slate-200">
+        <div class="col-md-4">
+          <label class="form-label small fw-bold mb-1">Guest Capacity (Pax) <span class="text-danger">*</span></label>
+          <input type="number" id="bk-capacity" min="1" required placeholder="No. of Guests" class="form-control form-control-sm">
         </div>
-      </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div>
-          <label class="block font-bold text-slate-600 uppercase mb-1">Company Name</label>
-          <input type="text" id="bk-company" placeholder="Optional" class="w-full h-9 px-3 rounded-xl border border-slate-200">
+        <div class="col-md-4">
+          <label class="form-label small fw-bold mb-1">Company Name</label>
+          <input type="text" id="bk-company" placeholder="Optional" class="form-control form-control-sm">
         </div>
-        <div>
-          <label class="block font-bold text-slate-600 uppercase mb-1">Company GST #</label>
-          <input type="text" id="bk-gst-no" placeholder="Optional" class="w-full h-9 px-3 rounded-xl border border-slate-200">
+        <div class="col-md-4">
+          <label class="form-label small fw-bold mb-1">Company GST #</label>
+          <input type="text" id="bk-gst-no" placeholder="Optional" class="form-control form-control-sm">
         </div>
-        <div>
-          <label class="block font-bold text-slate-600 uppercase mb-1">Address</label>
-          <input type="text" id="bk-address" placeholder="Guest / Company Address" class="w-full h-9 px-3 rounded-xl border border-slate-200">
+        <div class="col-md-4">
+          <label class="form-label small fw-bold mb-1">Address</label>
+          <input type="text" id="bk-address" placeholder="Guest / Company Address" class="form-control form-control-sm">
         </div>
-      </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div>
-          <label class="block font-bold text-slate-600 uppercase mb-1">Booking Date <span class="text-rose-500">*</span></label>
-          <input type="date" id="bk-date" required value="{{ date('Y-m-d') }}" class="w-full h-9 px-3 rounded-xl border border-slate-200">
+        <div class="col-md-4">
+          <label class="form-label small fw-bold mb-1">Booking Date <span class="text-danger">*</span></label>
+          <input type="date" id="bk-date" required value="{{ date('Y-m-d') }}" class="form-control form-control-sm">
         </div>
-        <div>
-          <label class="block font-bold text-slate-600 uppercase mb-1">Start Time <span class="text-rose-500">*</span></label>
-          <input type="time" id="bk-start-time" required value="10:00" class="w-full h-9 px-3 rounded-xl border border-slate-200">
+        <div class="col-md-4">
+          <label class="form-label small fw-bold mb-1">Start Time <span class="text-danger">*</span></label>
+          <input type="time" id="bk-start-time" required value="10:00" class="form-control form-control-sm">
         </div>
-        <div>
-          <label class="block font-bold text-slate-600 uppercase mb-1">Duration (Hours) <span class="text-rose-500">*</span></label>
-          <input type="number" id="bk-hours" min="0.5" step="0.5" required value="4" class="w-full h-9 px-3 rounded-xl border border-slate-200">
+        <div class="col-md-4">
+          <label class="form-label small fw-bold mb-1">Duration (Hours) <span class="text-danger">*</span></label>
+          <input type="number" id="bk-hours" min="0.5" step="0.5" required value="4" class="form-control form-control-sm">
         </div>
-      </div>
 
-      <!-- Pricing & GST Mode -->
-      <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label class="block font-bold text-slate-600 uppercase mb-1">Hall Price (₹) <span class="text-rose-500">*</span></label>
-            <input type="number" id="bk-price" min="0" step="0.01" required oninput="recalcHallBookingPreview()" class="w-full h-9 px-3 rounded-xl border border-slate-300 bg-white font-mono font-bold">
+        <div class="col-12">
+          <div class="p-3 rounded bg-light border">
+            <div class="row g-2">
+              <div class="col-md-4">
+                <label class="form-label small fw-bold mb-1">Hall Price (₹) <span class="text-danger">*</span></label>
+                <input type="number" id="bk-price" min="0" step="0.01" required oninput="recalcHallBookingPreview()" class="form-control form-control-sm font-monospace fw-bold">
+              </div>
+              <div class="col-md-5">
+                <label class="form-label small fw-bold mb-1">GST Mode <span class="text-danger">*</span></label>
+                <select id="bk-gst-mode" onchange="recalcHallBookingPreview()" class="form-select form-select-sm fw-bold">
+                  <option value="excluding">Excluding GST (+ GST Extra)</option>
+                  <option value="including">Including GST (GST Included)</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-bold mb-1">GST %</label>
+                <input type="number" id="bk-gst-pct" min="0" max="100" step="0.01" value="{{ $defaultGstBanquet }}" oninput="recalcHallBookingPreview()" class="form-control form-control-sm font-monospace">
+              </div>
+            </div>
+            <div class="d-flex flex-wrap justify-content-between border-top pt-2 mt-2 small">
+              <span>Taxable: <strong id="bk-prev-sub" class="font-monospace">₹0.00</strong></span>
+              <span>GST: <strong id="bk-prev-gst" class="font-monospace">₹0.00</strong></span>
+              <span>Hall Total: <strong id="bk-prev-total" class="font-monospace text-primary">₹0.00</strong></span>
+            </div>
           </div>
-          <div>
-            <label class="block font-bold text-slate-600 uppercase mb-1">GST Mode <span class="text-rose-500">*</span></label>
-            <select id="bk-gst-mode" onchange="recalcHallBookingPreview()" class="w-full h-9 px-3 rounded-xl border border-slate-300 bg-white font-bold">
-              <option value="excluding">Excluding GST (+ GST Extra)</option>
-              <option value="including">Including GST (GST Included)</option>
-            </select>
-          </div>
-          <div>
-            <label class="block font-bold text-slate-600 uppercase mb-1">GST %</label>
-            <input type="number" id="bk-gst-pct" min="0" max="100" step="0.01" value="{{ $defaultGstBanquet }}" oninput="recalcHallBookingPreview()" class="w-full h-9 px-3 rounded-xl border border-slate-300 bg-white font-mono">
-          </div>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200 text-xs">
-          <div>Taxable: <strong id="bk-prev-sub" class="font-mono">₹0.00</strong></div>
-          <div>GST: <strong id="bk-prev-gst" class="font-mono">₹0.00</strong></div>
-          <div class="text-sm">Hall Total: <strong id="bk-prev-total" class="font-mono text-indigo-700">₹0.00</strong></div>
+        <div class="col-md-4">
+          <label class="form-label small fw-bold mb-1">Advance Paid (₹)</label>
+          <input type="number" id="bk-advance" min="0" step="0.01" value="0" class="form-control form-control-sm font-monospace">
         </div>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div>
-          <label class="block font-bold text-slate-600 uppercase mb-1">Advance Paid (₹)</label>
-          <input type="number" id="bk-advance" min="0" step="0.01" value="0" class="w-full h-9 px-3 rounded-xl border border-slate-200 font-mono">
-        </div>
-        <div>
-          <label class="block font-bold text-slate-600 uppercase mb-1">Payment Mode</label>
-          <select id="bk-pay-mode" class="w-full h-9 px-3 rounded-xl border border-slate-200 bg-white">
+        <div class="col-md-4">
+          <label class="form-label small fw-bold mb-1">Payment Mode</label>
+          <select id="bk-pay-mode" class="form-select form-select-sm">
             @foreach($banquetPaymentModes as $pm)
               <option value="{{ $pm }}">{{ $pm }}</option>
             @endforeach
           </select>
         </div>
-        <div>
-          <label class="block font-bold text-slate-600 uppercase mb-1">Remarks</label>
-          <input type="text" id="bk-remarks" placeholder="Notes..." class="w-full h-9 px-3 rounded-xl border border-slate-200">
+        <div class="col-md-4">
+          <label class="form-label small fw-bold mb-1">Remarks</label>
+          <input type="text" id="bk-remarks" placeholder="Notes..." class="form-control form-control-sm">
         </div>
       </div>
 
-      <div class="pt-3 border-t border-slate-200 flex items-center justify-end gap-2">
-        <button type="button" onclick="closeBookHallModal()" class="h-9 px-4 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold cursor-pointer">Cancel</button>
-        <button type="submit" class="h-9 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold cursor-pointer">Confirm Hall Booking</button>
+      <div class="d-flex justify-content-end gap-2 border-top pt-3 mt-3">
+        <button type="button" onclick="closeBookHallModal()" class="btn btn-outline-secondary btn-sm fw-semibold">Cancel</button>
+        <button type="submit" class="btn btn-primary btn-sm fw-bold">Confirm Hall Booking</button>
       </div>
     </form>
   </div>
 </div>
 
 <!-- Modal 2: Add Multiple Menu Food Items -->
-<div id="menu-items-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4" onclick="if(event.target===this) closeMenuModal()">
-  <div class="bg-white w-full max-w-3xl max-h-[92vh] rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
-    <div class="bg-slate-50 px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+<div id="menu-items-modal" class="d-none position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3" style="z-index:1055;background:rgba(15,23,42,0.55);" onclick="if(event.target===this) closeMenuModal()">
+  <div class="card border shadow-lg rounded-3 w-100" style="max-width:820px;max-height:92vh;overflow:hidden;">
+    <div class="card-header bg-light py-2.5 px-3 d-flex align-items-center justify-content-between">
       <div>
-        <h3 class="text-sm font-extrabold text-slate-900 m-0">Banquet Menu / Food Items</h3>
-        <p id="menu-mdl-sub" class="text-[11px] text-slate-500 m-0"></p>
+        <h5 class="mb-0 fs-6 fw-bold text-dark">Banquet Menu / Food Items</h5>
+        <div id="menu-mdl-sub" class="text-muted" style="font-size:11px;"></div>
       </div>
-      <button type="button" onclick="closeMenuModal()" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 cursor-pointer">&times;</button>
+      <button type="button" class="btn-close" onclick="closeMenuModal()"></button>
     </div>
+    <div class="card-body p-3 overflow-auto" style="max-height:calc(92vh - 110px);">
+      <div class="fw-bold text-muted text-uppercase mb-2" style="font-size:11px;">Added Menu Items</div>
+      <div id="menu-existing-list" class="mb-3"></div>
 
-    <div class="p-5 overflow-y-auto space-y-4 text-xs">
-      <!-- Existing Menu Items -->
-      <div>
-        <div class="text-[11px] font-bold text-slate-500 uppercase mb-2">Added Menu Items</div>
-        <div id="menu-existing-list" class="border border-slate-200 rounded-xl overflow-hidden"></div>
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <span class="fw-bold text-muted text-uppercase" style="font-size:11px;">Add Multiple Food / Menu Items</span>
+        <button type="button" onclick="appendMenuDraftRow()" class="btn btn-outline-primary btn-sm fw-bold">+ Add Row</button>
       </div>
-
-      <!-- Add Multiple New Rows -->
-      <div>
-        <div class="flex items-center justify-between mb-2">
-          <div class="text-[11px] font-bold text-slate-500 uppercase">Add Multiple Food / Menu Items</div>
-          <button type="button" onclick="appendMenuDraftRow()" class="h-7 px-3 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold border border-indigo-200 cursor-pointer">
-            + Add Row
-          </button>
-        </div>
-        <div id="menu-draft-rows" class="space-y-2"></div>
-      </div>
+      <div id="menu-draft-rows" class="d-flex flex-column gap-2"></div>
     </div>
-
-    <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2">
-      <button type="button" onclick="closeMenuModal()" class="h-9 px-4 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold cursor-pointer">Close</button>
-      <button type="button" onclick="saveMenuItems()" class="h-9 px-5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold cursor-pointer">Save Menu Items</button>
+    <div class="card-footer bg-light py-2.5 px-3 d-flex justify-content-end gap-2">
+      <button type="button" onclick="closeMenuModal()" class="btn btn-outline-secondary btn-sm fw-semibold">Close</button>
+      <button type="button" onclick="saveMenuItems()" class="btn btn-warning btn-sm fw-bold">Save Menu Items</button>
     </div>
   </div>
 </div>
 
-<!-- Modal 3: Bill Type Choice (Overall / Hall / Menu Food) -->
-<div id="bill-choice-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeBillChoiceModal()">
-  <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
-    <div class="bg-slate-50 px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+<!-- Modal 3: Bill Type Choice -->
+<div id="bill-choice-modal" class="d-none position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3" style="z-index:1055;background:rgba(15,23,42,0.55);" onclick="if(event.target===this) closeBillChoiceModal()">
+  <div class="card border shadow-lg rounded-3 w-100" style="max-width:460px;">
+    <div class="card-header bg-light py-2.5 px-3 d-flex align-items-center justify-content-between">
       <div>
-        <h3 class="text-sm font-extrabold text-slate-900 m-0">Print Banquet Bill</h3>
-        <p id="bill-choice-sub" class="text-[11px] text-slate-500 m-0"></p>
+        <h5 class="mb-0 fs-6 fw-bold text-dark">Print Banquet Bill</h5>
+        <div id="bill-choice-sub" class="text-muted" style="font-size:11px;"></div>
       </div>
-      <button type="button" onclick="closeBillChoiceModal()" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 cursor-pointer">&times;</button>
+      <button type="button" class="btn-close" onclick="closeBillChoiceModal()"></button>
     </div>
-    <div class="p-5 space-y-2.5 text-xs">
-      <button type="button" onclick="printBanquetBill('overall')" class="w-full p-3.5 rounded-xl border border-indigo-200 bg-indigo-50/50 hover:bg-indigo-100/70 flex items-center justify-between cursor-pointer text-left">
+    <div class="card-body p-3 d-flex flex-column gap-2">
+      <button type="button" onclick="printBanquetBill('overall')" class="btn btn-outline-primary text-start p-3 d-flex align-items-center justify-content-between">
         <div>
-          <div class="font-black text-indigo-900">1. Overall Bill (Hall + Menu Food)</div>
-          <div class="text-[11px] text-indigo-700">Combined 2-Page A4 Original &amp; Duplicate Invoice</div>
+          <div class="fw-bold">1. Overall Bill (Hall + Menu Food)</div>
+          <div class="small text-muted">Combined 2-Page A4 Original &amp; Duplicate Invoice</div>
         </div>
-        <i class="fa-solid fa-print text-indigo-700 text-base"></i>
+        <i class="fa-solid fa-print fs-5"></i>
       </button>
-
-      <button type="button" onclick="printBanquetBill('hall')" class="w-full p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-100 flex items-center justify-between cursor-pointer text-left">
+      <button type="button" onclick="printBanquetBill('hall')" class="btn btn-outline-dark text-start p-3 d-flex align-items-center justify-content-between">
         <div>
-          <div class="font-black text-slate-900">2. Hall Bill Only</div>
-          <div class="text-[11px] text-slate-600">Hall rental, duration, capacity &amp; GST breakdown</div>
+          <div class="fw-bold">2. Hall Bill Only</div>
+          <div class="small text-muted">Hall rental, duration, capacity &amp; GST breakdown</div>
         </div>
-        <i class="fa-solid fa-building-columns text-slate-700 text-base"></i>
+        <i class="fa-solid fa-building-columns fs-5"></i>
       </button>
-
-      <button type="button" onclick="printBanquetBill('menu')" class="w-full p-3.5 rounded-xl border border-amber-200 bg-amber-50/50 hover:bg-amber-100/70 flex items-center justify-between cursor-pointer text-left">
+      <button type="button" onclick="printBanquetBill('menu')" class="btn btn-outline-warning text-dark text-start p-3 d-flex align-items-center justify-content-between">
         <div>
-          <div class="font-black text-amber-900">3. Menu (Food) Bill Only</div>
-          <div class="text-[11px] text-amber-700">Itemized food &amp; menu charges with CGST / SGST</div>
+          <div class="fw-bold">3. Menu (Food) Bill Only</div>
+          <div class="small text-muted">Itemized food &amp; menu charges with CGST / SGST</div>
         </div>
-        <i class="fa-solid fa-utensils text-amber-700 text-base"></i>
+        <i class="fa-solid fa-utensils fs-5"></i>
       </button>
     </div>
   </div>
 </div>
 
-<!-- Modal 4: Hall Checkout & Settlement -->
-<div id="checkout-hall-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeCheckoutModal()">
-  <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
-    <div class="bg-slate-50 px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+<!-- Modal 4: Hall Checkout -->
+<div id="checkout-hall-modal" class="d-none position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3" style="z-index:1055;background:rgba(15,23,42,0.55);" onclick="if(event.target===this) closeCheckoutModal()">
+  <div class="card border shadow-lg rounded-3 w-100" style="max-width:460px;">
+    <div class="card-header bg-light py-2.5 px-3 d-flex align-items-center justify-content-between">
       <div>
-        <h3 class="text-sm font-extrabold text-slate-900 m-0">Checkout Banquet Hall</h3>
-        <p id="co-sub" class="text-[11px] text-slate-500 m-0"></p>
+        <h5 class="mb-0 fs-6 fw-bold text-dark">Checkout Banquet Hall</h5>
+        <div id="co-sub" class="text-muted" style="font-size:11px;"></div>
       </div>
-      <button type="button" onclick="closeCheckoutModal()" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 cursor-pointer">&times;</button>
+      <button type="button" class="btn-close" onclick="closeCheckoutModal()"></button>
     </div>
-
-    <form onsubmit="submitHallCheckout(event)" class="p-5 space-y-3.5 text-xs">
-      <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
-        <div class="flex justify-between"><span>Hall Total:</span><strong id="co-hall-tot" class="font-mono">₹0.00</strong></div>
-        <div class="flex justify-between"><span>Menu Food Total:</span><strong id="co-menu-tot" class="font-mono">₹0.00</strong></div>
-        <div class="flex justify-between border-t border-slate-200 pt-1.5"><span>Grand Total:</span><strong id="co-grand-tot" class="font-mono text-slate-900">₹0.00</strong></div>
-        <div class="flex justify-between text-emerald-700"><span>Already Paid:</span><strong id="co-paid" class="font-mono">₹0.00</strong></div>
-        <div class="flex justify-between text-rose-700 font-black text-sm border-t border-slate-200 pt-1.5"><span>Balance Due:</span><strong id="co-due" class="font-mono">₹0.00</strong></div>
+    <form onsubmit="submitHallCheckout(event)" class="card-body p-3 d-flex flex-column gap-3">
+      <div class="p-3 rounded bg-light border small d-flex flex-column gap-1">
+        <div class="d-flex justify-content-between"><span>Hall Total:</span><strong id="co-hall-tot" class="font-monospace">₹0.00</strong></div>
+        <div class="d-flex justify-content-between"><span>Menu Food Total:</span><strong id="co-menu-tot" class="font-monospace">₹0.00</strong></div>
+        <div class="d-flex justify-content-between border-top pt-1"><span>Grand Total:</span><strong id="co-grand-tot" class="font-monospace">₹0.00</strong></div>
+        <div class="d-flex justify-content-between text-success"><span>Already Paid:</span><strong id="co-paid" class="font-monospace">₹0.00</strong></div>
+        <div class="d-flex justify-content-between text-danger fw-bold fs-6 border-top pt-1"><span>Balance Due:</span><strong id="co-due" class="font-monospace">₹0.00</strong></div>
       </div>
 
       <div>
-        <label class="block font-bold text-slate-600 uppercase mb-1">Final Payment Receiving (₹) <span class="text-rose-500">*</span></label>
-        <input type="number" id="co-final-pay" min="0" step="0.01" required class="w-full h-9 px-3 rounded-xl border border-slate-300 font-mono font-bold">
+        <label class="form-label small fw-bold mb-1">Final Payment Receiving (₹) <span class="text-danger">*</span></label>
+        <input type="number" id="co-final-pay" min="0" step="0.01" required class="form-control form-control-sm font-monospace fw-bold">
       </div>
-
       <div>
-        <label class="block font-bold text-slate-600 uppercase mb-1">Payment Mode <span class="text-rose-500">*</span></label>
-        <select id="co-pay-mode" required class="w-full h-9 px-3 rounded-xl border border-slate-300 bg-white">
+        <label class="form-label small fw-bold mb-1">Payment Mode <span class="text-danger">*</span></label>
+        <select id="co-pay-mode" required class="form-select form-select-sm">
           @foreach($banquetPaymentModes as $pm)
             <option value="{{ $pm }}">{{ $pm }}</option>
           @endforeach
         </select>
       </div>
-
       <div>
-        <label class="block font-bold text-slate-600 uppercase mb-1">Checkout Remarks</label>
-        <input type="text" id="co-remarks" placeholder="Optional settlement note" class="w-full h-9 px-3 rounded-xl border border-slate-200">
+        <label class="form-label small fw-bold mb-1">Checkout Remarks</label>
+        <input type="text" id="co-remarks" placeholder="Optional settlement note" class="form-control form-control-sm">
       </div>
 
-      <div class="pt-2 flex items-center justify-end gap-2">
-        <button type="button" onclick="closeCheckoutModal()" class="h-9 px-4 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold cursor-pointer">Cancel</button>
-        <button type="submit" class="h-9 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer">Confirm Checkout &amp; Free Hall</button>
+      <div class="d-flex justify-content-end gap-2 pt-2 border-top">
+        <button type="button" onclick="closeCheckoutModal()" class="btn btn-outline-secondary btn-sm fw-semibold">Cancel</button>
+        <button type="submit" class="btn btn-success btn-sm fw-bold">Confirm Checkout &amp; Free Hall</button>
       </div>
     </form>
   </div>
@@ -546,7 +543,6 @@
     return 'Rupees ' + parts.join(' ').trim() + ' and Zero Paise Only';
   }
 
-  // --- 1. Book Hall Modal ---
   function openBookHallModal(preselectHallId = null) {
     document.getElementById('book-hall-form').reset();
     document.getElementById('bk-date').value = @json(date('Y-m-d'));
@@ -559,12 +555,21 @@
     } else {
       recalcHallBookingPreview();
     }
-    document.getElementById('book-hall-modal').classList.remove('hidden');
+    document.getElementById('book-hall-modal').classList.remove('d-none');
   }
 
   function closeBookHallModal() {
-    document.getElementById('book-hall-modal').classList.add('hidden');
+    document.getElementById('book-hall-modal').classList.add('d-none');
   }
+
+  // Subheader button compatibility
+  window.openNewBanquetModal = function () { openBookHallModal(); };
+  window.switchBanquetTab = function (tab) {
+    const el = tab === 'venues'
+      ? document.getElementById('banquet-venues-section')
+      : document.getElementById('banquet-bookings-section');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   function onHallSelectChange() {
     const sel = document.getElementById('bk-hall-id');
@@ -636,7 +641,6 @@
     }
   }
 
-  // --- 2. Multiple Menu Items Modal ---
   function openMenuModal(bookingId) {
     activeMenuBookingId = bookingId;
     const b = BANQUET_BOOKINGS[bookingId];
@@ -645,42 +649,42 @@
     renderExistingMenuItems(b);
     document.getElementById('menu-draft-rows').innerHTML = '';
     appendMenuDraftRow();
-    document.getElementById('menu-items-modal').classList.remove('hidden');
+    document.getElementById('menu-items-modal').classList.remove('d-none');
   }
 
   function closeMenuModal() {
-    document.getElementById('menu-items-modal').classList.add('hidden');
+    document.getElementById('menu-items-modal').classList.add('d-none');
   }
 
   function renderExistingMenuItems(b) {
     const items = Array.isArray(b.menu_items) ? b.menu_items : [];
     const wrap = document.getElementById('menu-existing-list');
     if (items.length === 0) {
-      wrap.innerHTML = '<div class="p-3 text-center text-slate-400">No menu items added yet.</div>';
+      wrap.innerHTML = '<div class="p-3 text-center text-muted border rounded small">No menu items added yet.</div>';
       return;
     }
     wrap.innerHTML = `
-      <table class="w-full text-left border-collapse text-xs">
-        <thead>
-          <tr class="bg-slate-50 text-[10px] font-bold text-slate-500 uppercase">
-            <th class="py-2 px-3 border-b border-slate-200">Item</th>
-            <th class="py-2 px-2 border-b border-slate-200 text-center">Qty</th>
-            <th class="py-2 px-2 border-b border-slate-200 text-right">Rate</th>
-            <th class="py-2 px-2 border-b border-slate-200 text-right">GST</th>
-            <th class="py-2 px-3 border-b border-slate-200 text-right">Total</th>
-            <th class="py-2 px-2 border-b border-slate-200 text-center">Del</th>
+      <table class="table table-bordered table-sm mb-0 align-middle" style="font-size:12px;">
+        <thead class="table-light">
+          <tr>
+            <th>Item</th>
+            <th class="text-center">Qty</th>
+            <th class="text-end">Rate</th>
+            <th class="text-end">GST</th>
+            <th class="text-end">Total</th>
+            <th class="text-center">Del</th>
           </tr>
         </thead>
         <tbody>
           ${items.map(it => `
-            <tr class="border-b border-slate-100">
-              <td class="py-2 px-3 font-semibold">${bEsc(it.item_name)}</td>
-              <td class="py-2 px-2 text-center font-mono">${it.quantity}</td>
-              <td class="py-2 px-2 text-right font-mono">${bInr(it.unit_price)}</td>
-              <td class="py-2 px-2 text-right font-mono">${Number(it.gst_percentage)}% (${bInr(it.gst_amount)})</td>
-              <td class="py-2 px-3 text-right font-mono font-bold">${bInr(it.total_amount)}</td>
-              <td class="py-2 px-2 text-center">
-                <button type="button" onclick="deleteMenuItem(${b.id}, ${it.id})" class="text-rose-600 hover:text-rose-800 cursor-pointer"><i class="fa-solid fa-trash"></i></button>
+            <tr>
+              <td class="fw-semibold">${bEsc(it.item_name)}</td>
+              <td class="text-center font-monospace">${it.quantity}</td>
+              <td class="text-end font-monospace">${bInr(it.unit_price)}</td>
+              <td class="text-end font-monospace">${Number(it.gst_percentage)}% (${bInr(it.gst_amount)})</td>
+              <td class="text-end font-monospace fw-bold">${bInr(it.total_amount)}</td>
+              <td class="text-center">
+                <button type="button" onclick="deleteMenuItem(${b.id}, ${it.id})" class="btn btn-outline-danger btn-sm py-0 px-1.5"><i class="fa-solid fa-trash"></i></button>
               </td>
             </tr>
           `).join('')}
@@ -695,26 +699,26 @@
       BANQUET_POS_ITEMS.map(p => `<option value="${p.id}" data-name="${bEsc(p.name)}" data-price="${p.price}">${bEsc(p.name)} (₹${p.price})</option>`).join('');
 
     const row = document.createElement('div');
-    row.className = 'menu-draft-row grid grid-cols-12 gap-2 items-center p-2 rounded-xl bg-slate-50 border border-slate-200';
+    row.className = 'menu-draft-row row g-2 align-items-center p-2 rounded bg-light border mx-0';
     row.innerHTML = `
-      <div class="col-span-12 sm:col-span-4">
-        <select onchange="onPosItemPick(this)" class="w-full h-8 px-2 rounded-lg border border-slate-200 bg-white text-xs">${optionsHtml}</select>
+      <div class="col-12 col-sm-4">
+        <select onchange="onPosItemPick(this)" class="form-select form-select-sm">${optionsHtml}</select>
       </div>
-      <div class="col-span-6 sm:col-span-3">
-        <input type="text" class="md-name w-full h-8 px-2.5 rounded-lg border border-slate-200 bg-white text-xs" placeholder="Item Name *" required>
+      <div class="col-6 col-sm-3">
+        <input type="text" class="md-name form-control form-control-sm" placeholder="Item Name *" required>
         <input type="hidden" class="md-pos-id" value="">
       </div>
-      <div class="col-span-3 sm:col-span-1">
-        <input type="number" class="md-qty w-full h-8 px-2 rounded-lg border border-slate-200 bg-white text-xs font-mono text-center" min="1" value="1" placeholder="Qty">
+      <div class="col-3 col-sm-1">
+        <input type="number" class="md-qty form-control form-control-sm font-monospace text-center" min="1" value="1" placeholder="Qty">
       </div>
-      <div class="col-span-3 sm:col-span-2">
-        <input type="number" class="md-price w-full h-8 px-2 rounded-lg border border-slate-200 bg-white text-xs font-mono" min="0" step="0.01" placeholder="Rate ₹">
+      <div class="col-3 col-sm-2">
+        <input type="number" class="md-price form-control form-control-sm font-monospace" min="0" step="0.01" placeholder="Rate ₹">
       </div>
-      <div class="col-span-4 sm:col-span-1">
-        <input type="number" class="md-gst w-full h-8 px-1.5 rounded-lg border border-slate-200 bg-white text-xs font-mono text-center" min="0" max="100" step="0.01" value="5" title="GST %">
+      <div class="col-8 col-sm-1">
+        <input type="number" class="md-gst form-control form-control-sm font-monospace text-center" min="0" max="100" step="0.01" value="5" title="GST %">
       </div>
-      <div class="col-span-2 sm:col-span-1 text-right">
-        <button type="button" onclick="this.closest('.menu-draft-row').remove()" class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+      <div class="col-4 col-sm-1 text-end">
+        <button type="button" onclick="this.closest('.menu-draft-row').remove()" class="btn btn-outline-danger btn-sm"><i class="fa-solid fa-xmark"></i></button>
       </div>
     `;
     container.appendChild(row);
@@ -783,17 +787,16 @@
     } catch (err) {}
   }
 
-  // --- 3. Three-Type Bills (Overall / Hall / Menu Food) ---
   function openBillChoiceModal(bookingId) {
     activeBillBookingId = bookingId;
     const b = BANQUET_BOOKINGS[bookingId];
     if (!b) return;
     document.getElementById('bill-choice-sub').textContent = `${b.booking_number} • ${b.hall?.name || ''} • ${b.guest_name}`;
-    document.getElementById('bill-choice-modal').classList.remove('hidden');
+    document.getElementById('bill-choice-modal').classList.remove('d-none');
   }
 
   function closeBillChoiceModal() {
-    document.getElementById('bill-choice-modal').classList.add('hidden');
+    document.getElementById('bill-choice-modal').classList.add('d-none');
   }
 
   function printBanquetBill(mode) {
@@ -834,7 +837,7 @@
     }
 
     if (mode === 'menu' || mode === 'overall') {
-      menuItems.forEach((m, i) => {
+      menuItems.forEach(m => {
         rowsHtml += `
           <tr>
             <td>${bEsc(bDate)}</td>
@@ -994,7 +997,6 @@
     w.document.close();
   }
 
-  // --- 4. Hall Checkout Modal ---
   function openCheckoutModal(bookingId) {
     activeCheckoutBookingId = bookingId;
     const b = BANQUET_BOOKINGS[bookingId];
@@ -1013,11 +1015,11 @@
     document.getElementById('co-due').textContent = bInr(due);
     document.getElementById('co-final-pay').value = due.toFixed(2);
     document.getElementById('co-remarks').value = '';
-    document.getElementById('checkout-hall-modal').classList.remove('hidden');
+    document.getElementById('checkout-hall-modal').classList.remove('d-none');
   }
 
   function closeCheckoutModal() {
-    document.getElementById('checkout-hall-modal').classList.add('hidden');
+    document.getElementById('checkout-hall-modal').classList.add('d-none');
   }
 
   async function submitHallCheckout(e) {

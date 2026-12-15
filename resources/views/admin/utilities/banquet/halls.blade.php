@@ -3,105 +3,88 @@
 @section('title', 'Banquet Halls Master - Admin')
 
 @section('content')
-<main class="flex-1 w-full p-4 sm:p-6 flex gap-6 pms-main-viewport">
+<main class="flex-grow-1 w-100 p-3 p-md-4 d-flex gap-3 pms-main-viewport">
   @include('admin.includes.sidebar')
 
-  <div class="flex-1 min-w-0 flex flex-col gap-5 admin-content-area">
+  <div class="flex-grow-1 min-w-0 d-flex flex-column gap-3 admin-content-area">
     <!-- Page Header -->
-    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 flex flex-wrap items-center justify-between gap-4">
-      <div>
-        <h1 class="text-lg font-black text-slate-900 tracking-tight flex items-center gap-2.5 m-0">
-          <span class="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200/70 flex items-center justify-center text-amber-600 shadow-xs">
-            <i class="fa-solid fa-champagne-glasses text-sm"></i>
-          </span>
-          <span>Banquet Halls Master</span>
-        </h1>
-        <p class="text-xs text-slate-500 font-medium mt-1 m-0">
-          Create and manage banquet hall rooms, guest capacity, base prices, and availability status
-        </p>
+    <div class="card border shadow-sm rounded-3">
+      <div class="card-body py-3 px-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div class="d-flex align-items-center gap-3">
+          <div class="rounded-3 bg-warning-subtle text-warning-emphasis border border-warning-subtle d-flex align-items-center justify-content-center" style="width:40px;height:40px;">
+            <i class="fa-solid fa-champagne-glasses"></i>
+          </div>
+          <div>
+            <h1 class="h5 fw-bold text-dark mb-0">Banquet Halls Master</h1>
+            <p class="text-muted small mb-0">Create and manage banquet hall rooms, guest capacity, base prices, and availability</p>
+          </div>
+        </div>
+        <button type="button" onclick="openHallModal()" class="btn btn-primary btn-sm fw-bold">
+          <i class="fa-solid fa-plus me-1"></i> Add Banquet Hall
+        </button>
       </div>
-
-      <button type="button" onclick="openHallModal()" class="inline-flex items-center gap-2 h-9 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs cursor-pointer transition-all">
-        <i class="fa-solid fa-plus"></i> Add Banquet Hall
-      </button>
     </div>
 
     <!-- Halls Table -->
-    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
-      <div class="px-5 py-3.5 bg-slate-50/70 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
-        <div class="text-xs font-extrabold text-slate-700 uppercase tracking-wider">
-          All Banquet Halls (<span id="hall-count">{{ $halls->count() }}</span>)
-        </div>
-        <div class="relative">
-          <i class="fa-solid fa-search text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
-          <input type="text" id="hall-search" oninput="filterHallsTable(this.value)" placeholder="Search hall name..." class="h-8 pl-8 pr-3 text-xs rounded-lg border border-slate-200 bg-white focus:outline-none focus:border-indigo-500">
-        </div>
+    <div class="card border shadow-sm rounded-3 overflow-hidden">
+      <div class="card-header bg-light py-2.5 px-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <span class="fw-bold text-dark small text-uppercase">All Banquet Halls (<span id="hall-count">{{ $halls->count() }}</span>)</span>
+        <input type="text" id="hall-search" oninput="filterHallsTable(this.value)" placeholder="Search hall name..." class="form-control form-control-sm" style="max-width:240px;">
       </div>
 
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-xs">
-          <thead>
-            <tr class="bg-slate-50 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-              <th class="py-3 px-3 w-14 text-center">#</th>
-              <th class="py-3 px-3">Hall Name</th>
-              <th class="py-3 px-3">Type / Location</th>
-              <th class="py-3 px-3 text-right">Guest Capacity</th>
-              <th class="py-3 px-3 text-right">Base Price (₹)</th>
-              <th class="py-3 px-3 text-center">Status</th>
-              <th class="py-3 px-3 text-right w-32">Actions</th>
+      <div class="table-responsive">
+        <table class="table table-bordered table-hover table-sm align-middle mb-0" style="font-size:12px;">
+          <thead class="table-light text-uppercase" style="font-size:11px;">
+            <tr>
+              <th class="text-center" style="width:50px;">#</th>
+              <th>Hall Name</th>
+              <th>Type / Location</th>
+              <th class="text-end">Guest Capacity</th>
+              <th class="text-end">Base Price (₹)</th>
+              <th class="text-center">Status</th>
+              <th class="text-end" style="width:110px;">Actions</th>
             </tr>
           </thead>
           <tbody id="halls-tbody">
             @forelse($halls as $idx => $hall)
-            <tr class="hall-row hover:bg-slate-50/70 transition-colors" data-name="{{ strtolower($hall->name) }}">
-              <td class="py-3 px-3 text-center font-mono font-bold text-slate-400">{{ $idx + 1 }}</td>
-              <td class="py-3 px-3 font-bold text-slate-900">
-                <i class="fa-solid fa-building-columns text-amber-600 mr-1.5"></i>{{ $hall->name }}
-                @if($hall->amenities)
-                  <div class="text-[10px] font-normal text-slate-400 mt-0.5">{{ $hall->amenities }}</div>
-                @endif
-              </td>
-              <td class="py-3 px-3 text-slate-600">
-                <span class="font-semibold">{{ $hall->type ?? 'Banquet Hall' }}</span>
-                @if($hall->location)
-                  <div class="text-[10px] text-slate-400">{{ $hall->location }}</div>
-                @endif
-              </td>
-              <td class="py-3 px-3 text-right font-mono font-bold text-slate-800">{{ number_format($hall->capacity_pax) }} Pax</td>
-              <td class="py-3 px-3 text-right font-mono font-bold text-indigo-700">₹ {{ number_format((float)$hall->base_tariff, 2) }}</td>
-              <td class="py-3 px-3 text-center">
-                @if($hall->status === 'Occupied')
-                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
-                    <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> Occupied
-                  </span>
-                @elseif($hall->status === 'Maintenance')
-                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
-                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Maintenance
-                  </span>
-                @else
-                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Available
-                  </span>
-                @endif
-              </td>
-              <td class="py-3 px-3 text-right">
-                <div class="inline-flex items-center justify-end gap-1">
-                  <button type="button" onclick='openHallModal(@json($hall))' class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 flex items-center justify-center cursor-pointer" title="Edit Hall">
-                    <i class="fa-solid fa-pen text-xs"></i>
-                  </button>
-                  <button type="button" onclick="deleteHall({{ $hall->id }}, @json($hall->name))" class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 flex items-center justify-center cursor-pointer" title="Delete Hall">
-                    <i class="fa-solid fa-trash text-xs"></i>
-                  </button>
-                </div>
-              </td>
-            </tr>
+              <tr class="hall-row" data-name="{{ strtolower($hall->name) }}">
+                <td class="text-center font-monospace text-muted fw-bold">{{ $idx + 1 }}</td>
+                <td class="fw-bold text-dark">
+                  <i class="fa-solid fa-building-columns text-warning me-1"></i>{{ $hall->name }}
+                  @if($hall->amenities)
+                    <div class="fw-normal text-muted" style="font-size:10px;">{{ $hall->amenities }}</div>
+                  @endif
+                </td>
+                <td class="text-secondary">
+                  <span class="fw-semibold">{{ $hall->type ?? 'Banquet Hall' }}</span>
+                  @if($hall->location)
+                    <div class="text-muted" style="font-size:10px;">{{ $hall->location }}</div>
+                  @endif
+                </td>
+                <td class="text-end font-monospace fw-bold">{{ number_format($hall->capacity_pax) }} Pax</td>
+                <td class="text-end font-monospace fw-bold text-primary">₹ {{ number_format((float)$hall->base_tariff, 2) }}</td>
+                <td class="text-center">
+                  @if($hall->status === 'Occupied')
+                    <span class="badge text-bg-danger">Occupied</span>
+                  @elseif($hall->status === 'Maintenance')
+                    <span class="badge text-bg-warning">Maintenance</span>
+                  @else
+                    <span class="badge text-bg-success">Available</span>
+                  @endif
+                </td>
+                <td class="text-end">
+                  <div class="btn-group btn-group-sm">
+                    <button type="button" onclick='openHallModal(@json($hall))' class="btn btn-outline-primary" title="Edit Hall"><i class="fa-solid fa-pen"></i></button>
+                    <button type="button" onclick="deleteHall({{ $hall->id }}, @json($hall->name))" class="btn btn-outline-danger" title="Delete Hall"><i class="fa-solid fa-trash"></i></button>
+                  </div>
+                </td>
+              </tr>
             @empty
-            <tr>
-              <td colspan="7" class="py-10 text-center text-slate-400 font-medium">
-                <i class="fa-solid fa-champagne-glasses text-2xl mb-2 block text-slate-300"></i>
-                No banquet halls added yet. Click "+ Add Banquet Hall" to create one.
-              </td>
-            </tr>
+              <tr>
+                <td colspan="7" class="text-center py-4 text-muted">
+                  No banquet halls added yet. Click <strong>"+ Add Banquet Hall"</strong> to create one.
+                </td>
+              </tr>
             @endforelse
           </tbody>
         </table>
@@ -111,58 +94,56 @@
 </main>
 
 <!-- Add/Edit Banquet Hall Modal -->
-<div id="hall-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeHallModal()">
-  <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
-    <div class="bg-slate-50 px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
-      <h3 class="text-sm font-extrabold text-slate-900 m-0 flex items-center gap-2">
-        <i class="fa-solid fa-champagne-glasses text-amber-600"></i>
+<div id="hall-modal" class="d-none position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3" style="z-index:1055;background:rgba(15,23,42,0.55);" onclick="if(event.target===this) closeHallModal()">
+  <div class="card border shadow-lg rounded-3 w-100" style="max-width:480px;">
+    <div class="card-header bg-light py-2.5 px-3 d-flex align-items-center justify-content-between">
+      <h5 class="mb-0 fs-6 fw-bold text-dark">
+        <i class="fa-solid fa-champagne-glasses text-warning me-1"></i>
         <span id="hall-modal-title">Add Banquet Hall</span>
-      </h3>
-      <button type="button" onclick="closeHallModal()" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center cursor-pointer">&times;</button>
+      </h5>
+      <button type="button" class="btn-close" onclick="closeHallModal()"></button>
     </div>
-    <form id="hall-form" onsubmit="saveHall(event)">
+    <form id="hall-form" onsubmit="saveHall(event)" class="card-body p-3 d-flex flex-column gap-2.5">
       <input type="hidden" id="hall-id">
-      <div class="p-5 space-y-3.5 text-xs">
-        <div>
-          <label class="block font-bold text-slate-600 uppercase tracking-wider mb-1">Hall Name <span class="text-rose-500">*</span></label>
-          <input type="text" id="hall-name" required placeholder="e.g. Crystal Ballroom, Royal Lawn" class="w-full h-9 px-3 rounded-xl border border-slate-200 focus:outline-none focus:border-indigo-500">
+      <div>
+        <label class="form-label small fw-bold mb-1">Hall Name <span class="text-danger">*</span></label>
+        <input type="text" id="hall-name" required placeholder="e.g. Crystal Ballroom, Royal Lawn" class="form-control form-control-sm">
+      </div>
+      <div class="row g-2">
+        <div class="col-6">
+          <label class="form-label small fw-bold mb-1">Guest Capacity <span class="text-danger">*</span></label>
+          <input type="number" id="hall-capacity" min="1" required placeholder="e.g. 200" class="form-control form-control-sm">
         </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block font-bold text-slate-600 uppercase tracking-wider mb-1">Guest Capacity <span class="text-rose-500">*</span></label>
-            <input type="number" id="hall-capacity" min="1" required placeholder="e.g. 200" class="w-full h-9 px-3 rounded-xl border border-slate-200 focus:outline-none focus:border-indigo-500">
-          </div>
-          <div>
-            <label class="block font-bold text-slate-600 uppercase tracking-wider mb-1">Base Price (₹) <span class="text-rose-500">*</span></label>
-            <input type="number" id="hall-price" min="0" step="0.01" required placeholder="e.g. 25000" class="w-full h-9 px-3 rounded-xl border border-slate-200 focus:outline-none focus:border-indigo-500">
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block font-bold text-slate-600 uppercase tracking-wider mb-1">Hall Type</label>
-            <input type="text" id="hall-type" placeholder="Ballroom / Lawn / Conference" class="w-full h-9 px-3 rounded-xl border border-slate-200 focus:outline-none focus:border-indigo-500">
-          </div>
-          <div>
-            <label class="block font-bold text-slate-600 uppercase tracking-wider mb-1">Status</label>
-            <select id="hall-status" class="w-full h-9 px-3 rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-indigo-500">
-              <option value="Available">Available</option>
-              <option value="Occupied">Occupied</option>
-              <option value="Maintenance">Maintenance</option>
-            </select>
-          </div>
-        </div>
-        <div>
-          <label class="block font-bold text-slate-600 uppercase tracking-wider mb-1">Location / Floor</label>
-          <input type="text" id="hall-location" placeholder="e.g. Ground Floor, Main Wing" class="w-full h-9 px-3 rounded-xl border border-slate-200 focus:outline-none focus:border-indigo-500">
-        </div>
-        <div>
-          <label class="block font-bold text-slate-600 uppercase tracking-wider mb-1">Amenities / Notes</label>
-          <input type="text" id="hall-amenities" placeholder="e.g. AC, Stage, Sound System, Projector" class="w-full h-9 px-3 rounded-xl border border-slate-200 focus:outline-none focus:border-indigo-500">
+        <div class="col-6">
+          <label class="form-label small fw-bold mb-1">Base Price (₹) <span class="text-danger">*</span></label>
+          <input type="number" id="hall-price" min="0" step="0.01" required placeholder="e.g. 25000" class="form-control form-control-sm">
         </div>
       </div>
-      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2">
-        <button type="button" onclick="closeHallModal()" class="h-9 px-4 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold cursor-pointer">Cancel</button>
-        <button type="submit" class="h-9 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">Save Hall</button>
+      <div class="row g-2">
+        <div class="col-6">
+          <label class="form-label small fw-bold mb-1">Hall Type</label>
+          <input type="text" id="hall-type" placeholder="Ballroom / Lawn" class="form-control form-control-sm">
+        </div>
+        <div class="col-6">
+          <label class="form-label small fw-bold mb-1">Status</label>
+          <select id="hall-status" class="form-select form-select-sm">
+            <option value="Available">Available</option>
+            <option value="Occupied">Occupied</option>
+            <option value="Maintenance">Maintenance</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="form-label small fw-bold mb-1">Location / Floor</label>
+        <input type="text" id="hall-location" placeholder="e.g. Ground Floor, Main Wing" class="form-control form-control-sm">
+      </div>
+      <div>
+        <label class="form-label small fw-bold mb-1">Amenities / Notes</label>
+        <input type="text" id="hall-amenities" placeholder="e.g. AC, Stage, Sound System" class="form-control form-control-sm">
+      </div>
+      <div class="d-flex justify-content-end gap-2 pt-2 border-top mt-1">
+        <button type="button" onclick="closeHallModal()" class="btn btn-outline-secondary btn-sm fw-semibold">Cancel</button>
+        <button type="submit" class="btn btn-primary btn-sm fw-bold">Save Hall</button>
       </div>
     </form>
   </div>
@@ -176,7 +157,7 @@
   function filterHallsTable(q) {
     const val = (q || '').trim().toLowerCase();
     document.querySelectorAll('.hall-row').forEach(tr => {
-      tr.classList.toggle('hidden', val && !(tr.dataset.name || '').includes(val));
+      tr.classList.toggle('d-none', Boolean(val && !(tr.dataset.name || '').includes(val)));
     });
   }
 
@@ -190,11 +171,11 @@
     document.getElementById('hall-location').value = hall ? (hall.location || '') : '';
     document.getElementById('hall-amenities').value = hall ? (hall.amenities || '') : '';
     document.getElementById('hall-modal-title').textContent = hall ? 'Edit Banquet Hall' : 'Add Banquet Hall';
-    document.getElementById('hall-modal').classList.remove('hidden');
+    document.getElementById('hall-modal').classList.remove('d-none');
   }
 
   function closeHallModal() {
-    document.getElementById('hall-modal').classList.add('hidden');
+    document.getElementById('hall-modal').classList.add('d-none');
   }
 
   async function saveHall(e) {

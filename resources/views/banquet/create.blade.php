@@ -3,7 +3,7 @@
 @section('title', 'New Banquet Hall Booking - Hotel Sagar Sonnet')
 
 @section('content')
-<main class="pms-flex-1 p-3 pms-lg-p-5 pms-space-y-4">
+<main class="pms-flex-1 p-3 pms-lg-p-6 pms-space-y-4">
 
   <!-- Top Header -->
   <div class="bg-white rounded-4 border pms-border-slate-200-80 shadow-sm px-4 py-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
@@ -17,180 +17,165 @@
       </div>
     </div>
     <a href="{{ route('banquet.index') }}" class="d-inline-flex align-items-center pms-gap-1-5 pms-h-8-5 px-3 pms-text-xs fw-bold pms-text-slate-700 bg-white pms-hover-bg-slate-50 border pms-border-slate-200-80 rounded-3 shadow-sm text-decoration-none">
-      <i class="fa-solid fa-list pms-text-slate-500"></i> All Bookings
+      <i class="fa-solid fa-list pms-text-slate-500"></i> Back to Banquet
     </a>
   </div>
 
   <form id="create-banquet-form" onsubmit="submitCreateBooking(event)">
     <div class="d-flex flex-column flex-lg-row gap-4 align-items-start">
 
-      <!-- Left 80% Compact 2-Column Sections -->
+      <!-- Left 80% Normal Sections (3 fields per row) -->
       <div class="pms-flex-1 pms-min-w-0 w-100 d-flex flex-column gap-4">
 
-        <!-- Row 1: Hall & Guest (50%) + Schedule & Company (50%) -->
-        <div class="bs-grid pms-grid-cols-1 pms-lg-grid-cols-2 pms-gap-4">
-
-          <!-- Card A: Hall & Guest Information -->
-          <div class="bg-white rounded-4 border pms-border-slate-200-80 shadow-sm overflow-hidden d-flex flex-column">
-            <div class="px-4 py-2.5 pms-bg-slate-50-80 border-bottom pms-border-slate-200-80 d-flex align-items-center gap-2">
-              <span class="pms-w-6 pms-h-6 rounded-2 pms-bg-indigo-50 pms-text-indigo-600 d-flex align-items-center justify-content-center pms-text-10px">
-                <i class="fa-solid fa-user-check"></i>
-              </span>
-              <span class="pms-text-11px fw-bolder pms-text-slate-800 text-uppercase pms-tracking-wider">Hall &amp; Guest Details</span>
+        <!-- 1. Hall & Guest Details (3 fields per row) -->
+        <div class="bg-white rounded-4 border pms-border-slate-200-80 shadow-sm overflow-hidden">
+          <div class="px-4 py-2.5 pms-bg-slate-50-80 border-bottom pms-border-slate-200-80 d-flex align-items-center gap-2">
+            <i class="fa-solid fa-building-columns pms-text-indigo-600"></i>
+            <span class="pms-text-xs fw-bold pms-text-slate-800 text-uppercase pms-tracking-wider">1. Hall &amp; Guest Details</span>
+          </div>
+          <div class="p-4 bs-grid pms-grid-cols-1 pms-sm-grid-cols-2 pms-lg-grid-cols-3 pms-gap-3">
+            <div>
+              <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Banquet Hall <span class="pms-text-rose-500">*</span></label>
+              <select id="bk-hall-id" required onchange="onHallSelectChange()" class="pms-h-9-5 px-3 pms-text-xs fw-bold rounded-3 border pms-border-slate-200 bg-white w-100">
+                <option value="">-- Choose Available Hall --</option>
+                @foreach($halls as $h)
+                  <option value="{{ $h->id }}" data-capacity="{{ $h->capacity_pax }}" data-price="{{ $h->base_tariff }}" {{ (string)$selectedHallId === (string)$h->id ? 'selected' : '' }} {{ $h->status !== 'Available' ? 'disabled' : '' }}>
+                    {{ $h->name }} ({{ $h->capacity_pax }} Pax • ₹{{ number_format((float)$h->base_tariff, 0) }}) — {{ $h->status }}
+                  </option>
+                @endforeach
+              </select>
             </div>
-            <div class="p-3.5 bs-grid pms-grid-cols-1 pms-sm-grid-cols-2 pms-gap-3">
-              <div class="pms-col-span-full">
-                <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Banquet Hall <span class="pms-text-rose-500">*</span></label>
-                <select id="bk-hall-id" required onchange="onHallSelectChange()" class="pms-h-9 px-2.5 pms-text-xs fw-bold rounded-3 border pms-border-slate-200 bg-white w-100">
-                  <option value="">-- Choose Available Hall --</option>
-                  @foreach($halls as $h)
-                    <option value="{{ $h->id }}" data-capacity="{{ $h->capacity_pax }}" data-price="{{ $h->base_tariff }}" {{ (string)$selectedHallId === (string)$h->id ? 'selected' : '' }} {{ $h->status !== 'Available' ? 'disabled' : '' }}>
-                      {{ $h->name }} ({{ $h->capacity_pax }} Pax • ₹{{ number_format((float)$h->base_tariff, 0) }}) — {{ $h->status }}
-                    </option>
-                  @endforeach
-                </select>
-              </div>
-              <div>
-                <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Guest Name <span class="pms-text-rose-500">*</span></label>
-                <input type="text" id="bk-guest-name" required placeholder="Full Guest Name" class="pms-h-9 px-2.5 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white w-100">
-              </div>
-              <div>
-                <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Mobile / Phone</label>
-                <input type="text" id="bk-guest-phone" placeholder="10-digit mobile" class="pms-h-9 px-2.5 pms-text-xs font-monospace rounded-3 border pms-border-slate-200 bg-white w-100">
-              </div>
-              <div>
-                <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Guest Capacity (Pax) <span class="pms-text-rose-500">*</span></label>
-                <input type="number" id="bk-capacity" min="1" required placeholder="Pax" class="pms-h-9 px-2.5 pms-text-xs font-monospace fw-bold rounded-3 border pms-border-slate-200 bg-white w-100">
-              </div>
-              <div>
-                <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Event Type</label>
-                <input type="text" id="bk-event-type" placeholder="Wedding / Conference" class="pms-h-9 px-2.5 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white w-100">
-              </div>
-              <div>
-                <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Email</label>
-                <input type="email" id="bk-guest-email" placeholder="guest@email.com" class="pms-h-9 px-2.5 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white w-100">
-              </div>
-              <div>
-                <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Address</label>
-                <input type="text" id="bk-address" placeholder="Full address" class="pms-h-9 px-2.5 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white w-100">
-              </div>
+            <div>
+              <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Guest Name <span class="pms-text-rose-500">*</span></label>
+              <input type="text" id="bk-guest-name" required placeholder="Full Guest Name" class="pms-h-9-5 px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white w-100">
+            </div>
+            <div>
+              <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Mobile / Phone</label>
+              <input type="text" id="bk-guest-phone" placeholder="10-digit mobile" class="pms-h-9-5 px-3 pms-text-xs font-monospace rounded-3 border pms-border-slate-200 bg-white w-100">
+            </div>
+
+            <div>
+              <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Guest Capacity (Pax) <span class="pms-text-rose-500">*</span></label>
+              <input type="number" id="bk-capacity" min="1" required placeholder="No. of Guests" class="pms-h-9-5 px-3 pms-text-xs font-monospace fw-bold rounded-3 border pms-border-slate-200 bg-white w-100">
+            </div>
+            <div>
+              <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Event Type</label>
+              <input type="text" id="bk-event-type" placeholder="Wedding / Conference / Birthday" class="pms-h-9-5 px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white w-100">
+            </div>
+            <div>
+              <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Email</label>
+              <input type="email" id="bk-guest-email" placeholder="guest@email.com" class="pms-h-9-5 px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white w-100">
+            </div>
+
+            <div class="pms-col-span-full">
+              <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Guest / Billing Address</label>
+              <input type="text" id="bk-address" placeholder="Full address" class="pms-h-9-5 px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white w-100">
             </div>
           </div>
-
-          <!-- Card B: Event Schedule & Corporate Details -->
-          <div class="bg-white rounded-4 border pms-border-slate-200-80 shadow-sm overflow-hidden d-flex flex-column">
-            <div class="px-4 py-2.5 pms-bg-slate-50-80 border-bottom pms-border-slate-200-80 d-flex align-items-center gap-2">
-              <span class="pms-w-6 pms-h-6 rounded-2 pms-bg-amber-50 pms-text-amber-600 d-flex align-items-center justify-content-center pms-text-10px">
-                <i class="fa-solid fa-calendar-days"></i>
-              </span>
-              <span class="pms-text-11px fw-bolder pms-text-slate-800 text-uppercase pms-tracking-wider">Schedule &amp; Company Details</span>
-            </div>
-            <div class="p-3.5 bs-grid pms-grid-cols-1 pms-sm-grid-cols-2 pms-gap-3">
-              <div>
-                <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Booking Date <span class="pms-text-rose-500">*</span></label>
-                <input type="date" id="bk-date" required value="{{ date('Y-m-d') }}" class="pms-h-9 px-2.5 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white w-100">
-              </div>
-              <div>
-                <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Start Time <span class="pms-text-rose-500">*</span></label>
-                <input type="time" id="bk-start-time" required value="10:00" oninput="recalcPreview()" class="pms-h-9 px-2.5 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white w-100">
-              </div>
-              <div>
-                <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Duration (Hours) <span class="pms-text-rose-500">*</span></label>
-                <input type="number" id="bk-hours" min="0.5" step="0.5" required value="4" oninput="recalcPreview()" class="pms-h-9 px-2.5 pms-text-xs font-monospace fw-bold rounded-3 border pms-border-slate-200 bg-white w-100">
-              </div>
-              <div>
-                <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">End Time (Auto)</label>
-                <input type="text" id="bk-end-time-preview" readonly class="pms-h-9 px-2.5 pms-text-xs font-monospace fw-bold rounded-3 border pms-border-slate-200 pms-bg-slate-50 w-100">
-              </div>
-              <div class="pms-col-span-full border-top pms-border-slate-100 pt-2">
-                <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Registered Company (Admin Master)</label>
-                <select id="bk-company-select" onchange="onCompanyPick(this)" class="pms-h-9 px-2.5 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white w-100">
-                  <option value="">-- Walk-in / Manual Entry --</option>
-                  @foreach($companies as $c)
-                    <option value="{{ $c->id }}" data-name="{{ $c->name }}" data-gst="{{ $c->gstin }}" data-addr="{{ $c->address }}">{{ $c->name }}</option>
-                  @endforeach
-                </select>
-              </div>
-              <div>
-                <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Company Name</label>
-                <input type="text" id="bk-company" placeholder="Optional" class="pms-h-9 px-2.5 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white w-100">
-              </div>
-              <div>
-                <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Company GSTIN #</label>
-                <input type="text" id="bk-gst-no" placeholder="GSTIN" class="pms-h-9 px-2.5 pms-text-xs font-monospace rounded-3 border pms-border-slate-200 bg-white w-100">
-              </div>
-            </div>
-          </div>
-
         </div>
 
-        <!-- Row 2: Hall Tariff & GST (50%) + Advance Payment (50%) -->
-        <div class="bs-grid pms-grid-cols-1 pms-lg-grid-cols-2 pms-gap-4">
-
-          <!-- Card C: Hall Tariff & Dynamic GST -->
-          <div class="bg-white rounded-4 border pms-border-slate-200-80 shadow-sm overflow-hidden d-flex flex-column">
-            <div class="px-4 py-2.5 pms-bg-slate-50-80 border-bottom pms-border-slate-200-80 d-flex align-items-center gap-2">
-              <span class="pms-w-6 pms-h-6 rounded-2 pms-bg-purple-50 pms-text-purple-600 d-flex align-items-center justify-content-center pms-text-10px">
-                <i class="fa-solid fa-percent"></i>
-              </span>
-              <span class="pms-text-11px fw-bolder pms-text-slate-800 text-uppercase pms-tracking-wider">Hall Tariff &amp; Dynamic GST</span>
+        <!-- 2. Corporate / Company Details (3 fields in 1 row) -->
+        <div class="bg-white rounded-4 border pms-border-slate-200-80 shadow-sm overflow-hidden">
+          <div class="px-4 py-2.5 pms-bg-slate-50-80 border-bottom pms-border-slate-200-80 d-flex align-items-center gap-2">
+            <i class="fa-solid fa-building pms-text-indigo-600"></i>
+            <span class="pms-text-xs fw-bold pms-text-slate-800 text-uppercase pms-tracking-wider">2. Corporate / Company Details (Optional)</span>
+          </div>
+          <div class="p-4 bs-grid pms-grid-cols-1 pms-sm-grid-cols-2 pms-lg-grid-cols-3 pms-gap-3">
+            <div>
+              <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Registered Company (Admin Master)</label>
+              <select id="bk-company-select" onchange="onCompanyPick(this)" class="pms-h-9-5 px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white w-100">
+                <option value="">-- Walk-in / Manual Entry --</option>
+                @foreach($companies as $c)
+                  <option value="{{ $c->id }}" data-name="{{ $c->name }}" data-gst="{{ $c->gstin }}" data-addr="{{ $c->address }}">{{ $c->name }}</option>
+                @endforeach
+              </select>
             </div>
-            <div class="p-3.5 bs-grid pms-grid-cols-1 pms-sm-grid-cols-2 pms-gap-3">
-              <div>
-                <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Hall Price (₹) <span class="pms-text-rose-500">*</span></label>
-                <input type="number" id="bk-price" min="0" step="0.01" required oninput="recalcPreview()" class="pms-h-9 px-2.5 pms-text-xs font-monospace fw-bold rounded-3 border pms-border-slate-200 bg-white w-100">
-              </div>
-              <div>
-                <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">GST Mode <span class="pms-text-rose-500">*</span></label>
-                <select id="bk-gst-mode" onchange="recalcPreview()" class="pms-h-9 px-2.5 pms-text-xs fw-bold rounded-3 border pms-border-slate-200 bg-white w-100">
-                  <option value="excluding">Excluding GST (+ Extra)</option>
-                  <option value="including">Including GST (Included)</option>
-                </select>
-              </div>
-              <div class="pms-col-span-full">
-                <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">GST Rate (Admin Master) <span class="pms-text-rose-500">*</span></label>
-                <select id="bk-gst-pct" onchange="recalcPreview()" class="pms-h-9 px-2.5 pms-text-xs font-monospace fw-bold rounded-3 border pms-border-slate-200 bg-white w-100">
-                  @foreach($gstOptions as $gp)
-                    <option value="{{ $gp }}" {{ (float)$gp === (float)$defaultGstBanquet ? 'selected' : '' }}>{{ number_format((float)$gp, 0) }}% GST ({{ number_format((float)$gp / 2, 2) }}% CGST + {{ number_format((float)$gp / 2, 2) }}% SGST)</option>
-                  @endforeach
-                </select>
-              </div>
+            <div>
+              <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Company Name</label>
+              <input type="text" id="bk-company" placeholder="Company Name" class="pms-h-9-5 px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white w-100">
+            </div>
+            <div>
+              <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Company GSTIN #</label>
+              <input type="text" id="bk-gst-no" placeholder="e.g. 19AAHCN4907F1ZD" class="pms-h-9-5 px-3 pms-text-xs font-monospace rounded-3 border pms-border-slate-200 bg-white w-100">
             </div>
           </div>
-
-          <!-- Card D: Advance Payment -->
-          <div class="bg-white rounded-4 border pms-border-slate-200-80 shadow-sm overflow-hidden d-flex flex-column">
-            <div class="px-4 py-2.5 pms-bg-slate-50-80 border-bottom pms-border-slate-200-80 d-flex align-items-center gap-2">
-              <span class="pms-w-6 pms-h-6 rounded-2 pms-bg-emerald-50 pms-text-emerald-600 d-flex align-items-center justify-content-center pms-text-10px">
-                <i class="fa-solid fa-indian-rupee-sign"></i>
-              </span>
-              <span class="pms-text-11px fw-bolder pms-text-slate-800 text-uppercase pms-tracking-wider">Advance Payment &amp; Notes</span>
-            </div>
-            <div class="p-3.5 bs-grid pms-grid-cols-1 pms-sm-grid-cols-2 pms-gap-3">
-              <div>
-                <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Advance Paid (₹)</label>
-                <input type="number" id="bk-advance" min="0" step="0.01" value="0" oninput="recalcPreview()" class="pms-h-9 px-2.5 pms-text-xs font-monospace fw-bold rounded-3 border pms-border-slate-200 bg-white w-100">
-              </div>
-              <div>
-                <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Payment Mode</label>
-                <select id="bk-pay-mode" class="pms-h-9 px-2.5 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white w-100">
-                  @foreach($banquetPaymentModes as $pm)
-                    <option value="{{ $pm }}">{{ $pm }}</option>
-                  @endforeach
-                </select>
-              </div>
-              <div>
-                <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Transaction / Ref #</label>
-                <input type="text" id="bk-pay-ref" placeholder="UPI / Cheque / Ref #" class="pms-h-9 px-2.5 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white w-100">
-              </div>
-              <div>
-                <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Remarks</label>
-                <input type="text" id="bk-remarks" placeholder="Special notes..." class="pms-h-9 px-2.5 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white w-100">
-              </div>
-            </div>
-          </div>
-
         </div>
+
+        <!-- 3. Event Schedule, Hall Tariff & Dynamic GST (3 fields per row) -->
+        <div class="bg-white rounded-4 border pms-border-slate-200-80 shadow-sm overflow-hidden">
+          <div class="px-4 py-2.5 pms-bg-slate-50-80 border-bottom pms-border-slate-200-80 d-flex align-items-center gap-2">
+            <i class="fa-solid fa-clock pms-text-indigo-600"></i>
+            <span class="pms-text-xs fw-bold pms-text-slate-800 text-uppercase pms-tracking-wider">3. Event Schedule, Hall Tariff &amp; Dynamic GST</span>
+          </div>
+          <div class="p-4 bs-grid pms-grid-cols-1 pms-sm-grid-cols-2 pms-lg-grid-cols-3 pms-gap-3">
+            <div>
+              <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Booking Date <span class="pms-text-rose-500">*</span></label>
+              <input type="date" id="bk-date" required value="{{ date('Y-m-d') }}" class="pms-h-9-5 px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white w-100">
+            </div>
+            <div>
+              <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Start Time <span class="pms-text-rose-500">*</span></label>
+              <input type="time" id="bk-start-time" required value="10:00" oninput="recalcPreview()" class="pms-h-9-5 px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white w-100">
+            </div>
+            <div>
+              <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Duration (Hours) &amp; End Time <span class="pms-text-rose-500">*</span></label>
+              <div class="d-flex gap-2">
+                <input type="number" id="bk-hours" min="0.5" step="0.5" required value="4" oninput="recalcPreview()" class="pms-h-9-5 px-3 pms-text-xs font-monospace fw-bold rounded-3 border pms-border-slate-200 bg-white w-50">
+                <input type="text" id="bk-end-time-preview" readonly class="pms-h-9-5 px-3 pms-text-xs font-monospace fw-bold rounded-3 border pms-border-slate-200 pms-bg-slate-50 w-50" title="Calculated End Time">
+              </div>
+            </div>
+
+            <div>
+              <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Hall Price (₹) <span class="pms-text-rose-500">*</span></label>
+              <input type="number" id="bk-price" min="0" step="0.01" required oninput="recalcPreview()" class="pms-h-9-5 px-3 pms-text-xs font-monospace fw-bold rounded-3 border pms-border-slate-200 bg-white w-100">
+            </div>
+            <div>
+              <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">GST Mode <span class="pms-text-rose-500">*</span></label>
+              <select id="bk-gst-mode" onchange="recalcPreview()" class="pms-h-9-5 px-3 pms-text-xs fw-bold rounded-3 border pms-border-slate-200 bg-white w-100">
+                <option value="excluding">Excluding GST (+ GST Extra)</option>
+                <option value="including">Including GST (GST Included)</option>
+              </select>
+            </div>
+            <div>
+              <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">GST Rate (Admin Master) <span class="pms-text-rose-500">*</span></label>
+              <select id="bk-gst-pct" onchange="recalcPreview()" class="pms-h-9-5 px-3 pms-text-xs font-monospace fw-bold rounded-3 border pms-border-slate-200 bg-white w-100">
+                @foreach($gstOptions as $gp)
+                  <option value="{{ $gp }}" {{ (float)$gp === (float)$defaultGstBanquet ? 'selected' : '' }}>{{ number_format((float)$gp, 0) }}% GST ({{ number_format((float)$gp / 2, 2) }}% CGST + {{ number_format((float)$gp / 2, 2) }}% SGST)</option>
+                @endforeach
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Advance Payment & Remarks (3 fields per row) -->
+        <div class="bg-white rounded-4 border pms-border-slate-200-80 shadow-sm overflow-hidden">
+          <div class="px-4 py-2.5 pms-bg-slate-50-80 border-bottom pms-border-slate-200-80 d-flex align-items-center gap-2">
+            <i class="fa-solid fa-indian-rupee-sign pms-text-emerald-600"></i>
+            <span class="pms-text-xs fw-bold pms-text-slate-800 text-uppercase pms-tracking-wider">4. Advance Payment &amp; Remarks</span>
+          </div>
+          <div class="p-4 bs-grid pms-grid-cols-1 pms-sm-grid-cols-2 pms-lg-grid-cols-3 pms-gap-3">
+            <div>
+              <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Advance Amount (₹)</label>
+              <input type="number" id="bk-advance" min="0" step="0.01" value="0" oninput="recalcPreview()" class="pms-h-9-5 px-3 pms-text-xs font-monospace fw-bold rounded-3 border pms-border-slate-200 bg-white w-100">
+            </div>
+            <div>
+              <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Payment Mode</label>
+              <select id="bk-pay-mode" class="pms-h-9-5 px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white w-100">
+                @foreach($banquetPaymentModes as $pm)
+                  <option value="{{ $pm }}">{{ $pm }}</option>
+                @endforeach
+              </select>
+            </div>
+            <div>
+              <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Transaction / Ref #</label>
+              <input type="text" id="bk-pay-ref" placeholder="UPI / Cheque / Ref #" class="pms-h-9-5 px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white w-100">
+            </div>
+            <div class="pms-col-span-full">
+              <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Remarks</label>
+              <input type="text" id="bk-remarks" placeholder="Special instructions..." class="pms-h-9-5 px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white w-100">
+            </div>
+          </div>
+        </div>
+
       </div>
 
       <!-- Right 20% Live Billing Summary -->

@@ -246,10 +246,11 @@ class BanquetController extends Controller
         }
 
         $advance = round((float) ($validated['advance_amount'] ?? 0), 2);
+        $paymentReference = $request->input('payment_reference');
         $nextSeq = BanquateHallBooking::count() + 1;
         $bookingNumber = 'BNQ-' . date('Y') . '-' . str_pad((string) $nextSeq, 4, '0', STR_PAD_LEFT);
 
-        $booking = DB::transaction(function () use ($validated, $hall, $hallSubtotal, $hallGstAmount, $hallTotal, $endTime, $advance, $bookingNumber, $price, $gstPct, $gstMode) {
+        $booking = DB::transaction(function () use ($validated, $hall, $hallSubtotal, $hallGstAmount, $hallTotal, $endTime, $advance, $paymentReference, $bookingNumber, $price, $gstPct, $gstMode) {
             $b = BanquateHallBooking::create([
                 'booking_number' => $bookingNumber,
                 'banquet_hall_id' => $hall->id,
@@ -288,7 +289,7 @@ class BanquetController extends Controller
                     'payment_type' => 'Advance',
                     'amount' => $advance,
                     'payment_mode' => $validated['payment_mode'] ?? 'Cash',
-                    'reference_no' => $request->input('payment_reference'),
+                    'reference_no' => $paymentReference,
                     'remarks' => 'Initial Advance at Booking',
                     'received_by' => auth()->user()->name ?? 'Banquet Desk',
                     'paid_at' => now(),

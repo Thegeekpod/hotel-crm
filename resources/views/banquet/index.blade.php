@@ -3,31 +3,29 @@
 @section('title', 'Banquet & Hall Bookings - Hotel Sagar Sonnet')
 
 @section('content')
-<main class="flex-grow-1 w-100 p-3 p-md-4 pms-main-viewport">
-  <div class="container-fluid px-0 d-flex flex-column gap-3">
+<main class="pms-flex-1 p-3 pms-lg-p-6 pms-space-y-6">
+  <div class="container-fluid px-0 d-flex flex-column gap-4">
 
     <!-- 1. Page Header -->
-    <div class="card border shadow-sm rounded-3">
-      <div class="card-body py-3 px-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
-        <div class="d-flex align-items-center gap-3">
-          <div class="rounded-3 bg-warning-subtle text-warning-emphasis border border-warning-subtle d-flex align-items-center justify-content-center" style="width:40px;height:40px;">
-            <i class="fa-solid fa-champagne-glasses"></i>
-          </div>
-          <div>
-            <h1 class="h5 fw-bold text-dark mb-0">Banquet &amp; Hall Management</h1>
-            <p class="text-muted small mb-0">Book banquet halls, add multiple food menus, print Hall / Menu / Overall bills, and checkout halls</p>
-          </div>
+    <div class="bg-white rounded-4 border pms-border-slate-200-80 shadow-sm pms-p-5 d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div class="d-flex align-items-center pms-gap-3">
+        <div class="pms-w-10 pms-h-10 rounded-3 pms-bg-amber-50 pms-text-amber-600 border pms-border-amber-200-80 d-flex align-items-center justify-content-center">
+          <i class="fa-solid fa-champagne-glasses"></i>
         </div>
-        <div class="d-flex align-items-center gap-2">
-          @if(auth()->user() && auth()->user()->role === 'admin')
-            <a href="{{ route('admin.utilities.banquet-halls.index') }}" class="btn btn-outline-secondary btn-sm fw-semibold">
-              <i class="fa-solid fa-sliders me-1"></i> Manage Halls (Admin)
-            </a>
-          @endif
-          <button type="button" onclick="openBookHallModal()" class="btn btn-primary btn-sm fw-bold">
-            <i class="fa-solid fa-plus me-1"></i> New Hall Booking
-          </button>
+        <div>
+          <h1 class="pms-text-base fw-bold pms-text-slate-900 pms-tracking-tight mb-0">Banquet &amp; Hall Management</h1>
+          <p class="pms-text-xs pms-text-slate-500 fw-medium mb-0">Book banquet halls, add multiple food menus, print Hall / Menu / Overall bills, and checkout halls</p>
         </div>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        @if(auth()->user() && auth()->user()->role === 'admin')
+          <a href="{{ route('admin.utilities.banquet-halls.index') }}" class="d-inline-flex align-items-center pms-gap-1-5 pms-h-9 px-3 pms-text-xs fw-bold pms-text-slate-700 bg-white pms-hover-bg-slate-50 border pms-border-slate-200-80 rounded-3 shadow-sm text-decoration-none">
+            <i class="fa-solid fa-sliders pms-text-slate-500"></i> Manage Halls (Admin)
+          </a>
+        @endif
+        <button type="button" onclick="openBookHallModal()" class="d-inline-flex align-items-center pms-gap-1-5 pms-h-9 px-3 pms-text-xs fw-bold text-white pms-bg-indigo-600 pms-hover-bg-indigo-700 rounded-3 shadow-sm border-0 pms-cursor-pointer">
+          <i class="fa-solid fa-plus"></i> New Hall Booking
+        </button>
       </div>
     </div>
 
@@ -157,16 +155,16 @@
     </div>
 
     <!-- 4. Bookings Filter & Table -->
-    <div id="banquet-bookings-section" class="card border shadow-sm rounded-3 overflow-hidden">
-      <div class="card-header bg-light py-2.5 px-3">
+    <div id="banquet-bookings-section" class="bg-white rounded-4 border pms-border-slate-200-80 shadow-sm overflow-hidden">
+      <div class="p-3 pms-bg-slate-50-70 border-bottom pms-border-slate-200-80">
         <form method="GET" action="{{ route('banquet.index') }}" class="row g-2 align-items-end">
           <div class="col-12 col-sm-4 col-md-3">
-            <label class="form-label mb-1 fw-bold text-muted text-uppercase" style="font-size:10px;">Search</label>
-            <input type="text" name="search" value="{{ request('search') }}" placeholder="Booking #, Guest, Hall..." class="form-control form-control-sm">
+            <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Search</label>
+            <input type="text" name="search" value="{{ request('search') }}" placeholder="Booking #, Guest, Hall..." class="form-control form-control-sm rounded-3">
           </div>
           <div class="col-6 col-sm-3 col-md-2">
-            <label class="form-label mb-1 fw-bold text-muted text-uppercase" style="font-size:10px;">Hall</label>
-            <select name="hall_id" class="form-select form-select-sm">
+            <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Hall</label>
+            <select name="hall_id" class="form-select form-select-sm rounded-3">
               <option value="all">All Halls</option>
               @foreach($halls as $h)
                 <option value="{{ $h->id }}" {{ request('hall_id') == $h->id ? 'selected' : '' }}>{{ $h->name }}</option>
@@ -174,26 +172,27 @@
             </select>
           </div>
           <div class="col-6 col-sm-3 col-md-2">
-            <label class="form-label mb-1 fw-bold text-muted text-uppercase" style="font-size:10px;">Status</label>
-            <select name="status" class="form-select form-select-sm">
+            <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Status</label>
+            <select name="status" class="form-select form-select-sm rounded-3">
               <option value="all">All Statuses</option>
               <option value="Booked" {{ request('status') === 'Booked' ? 'selected' : '' }}>Booked (Occupied)</option>
               <option value="Checked Out" {{ request('status') === 'Checked Out' ? 'selected' : '' }}>Checked Out</option>
             </select>
           </div>
           <div class="col-12 col-md-auto d-flex gap-2">
-            <button type="submit" class="btn btn-primary btn-sm fw-bold">Filter</button>
-            <a href="{{ route('banquet.index') }}" class="btn btn-outline-secondary btn-sm fw-semibold">Reset</a>
+            <button type="submit" class="pms-h-8 px-3 pms-text-xs fw-bold text-white pms-bg-indigo-600 pms-hover-bg-indigo-700 rounded-3 border-0 pms-cursor-pointer">Filter</button>
+            <a href="{{ route('banquet.index') }}" class="pms-h-8 px-3 pms-text-xs fw-bold pms-text-slate-700 bg-white border pms-border-slate-200-80 rounded-3 d-inline-flex align-items-center text-decoration-none">Reset</a>
           </div>
-          <div class="col text-end text-muted small fw-bold">
+          <div class="col text-end pms-text-xs fw-bold pms-text-slate-500">
             {{ $hallBookings->count() }} Booking(s)
           </div>
         </form>
       </div>
 
       <div class="table-responsive">
-        <table class="table table-bordered table-hover table-sm align-middle mb-0" style="font-size:12px;">
-          <thead class="table-light text-uppercase" style="font-size:11px;">
+        <table class="w-100 text-start pms-border-collapse pms-text-xs mb-0">
+          <thead>
+            <tr class="pms-bg-slate-50-80 border-bottom pms-border-slate-200-80 pms-text-11px fw-bold pms-text-slate-500 text-uppercase">
             <tr>
               <th class="text-center" style="width:42px;">SL</th>
               <th>Booking #</th>

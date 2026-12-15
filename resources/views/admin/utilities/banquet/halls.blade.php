@@ -10,13 +10,13 @@
     <div class="d-flex align-items-center pms-gap-3">
       <span class="pms-w-2-5 pms-h-2-5 rounded-pill pms-bg-emerald-500 pms-ring-4 pms-ring-emerald-50"></span>
       <div>
-        <h1 class="pms-text-base fw-bold pms-text-slate-900 pms-tracking-tight mb-0">Administrator • Banquet Halls Master</h1>
-        <p class="pms-text-xs pms-text-slate-500 fw-medium mb-0">Create and manage banquet hall rooms, guest capacity, base prices, and availability.</p>
+        <h1 class="pms-text-base fw-bold pms-text-slate-900 pms-tracking-tight mb-0">Administrator • Master Data Management</h1>
+        <p class="pms-text-xs pms-text-slate-500 fw-medium mb-0">Configure and manage live banquet hall rooms, guest capacity, and pricing.</p>
       </div>
     </div>
     <div>
-      <button type="button" onclick="openHallModal()" class="btn btn-primary btn-sm fw-bold">
-        <i class="fa-solid fa-plus me-1"></i> Add Banquet Hall
+      <button type="button" onclick="openHallModal()" class="d-inline-flex align-items-center pms-gap-1-5 pms-h-9 px-3 pms-text-xs fw-bold text-white pms-bg-indigo-600 pms-hover-bg-indigo-700 rounded-3 pms-transition-all shadow-sm pms-cursor-pointer border-0">
+        <i class="fa-solid fa-plus"></i> Add Banquet Hall
       </button>
     </div>
   </div>
@@ -35,68 +35,80 @@
               <span class="pms-px-2-5 pms-py-0-5 rounded-pill pms-text-xs fw-bold pms-bg-amber-50 pms-text-amber-700 border pms-border-amber-200-80" id="hall-count">{{ $halls->count() }} Records</span>
             </div>
             <p class="pms-text-xs pms-text-slate-500 fw-medium pms-mt-0-5 mb-0">
-              Manage hall names, capacity, base prices, and live occupied status.
+              Manage hall names, guest capacity, base tariffs, and live occupancy status.
             </p>
           </div>
-          <div class="d-flex align-items-center gap-2">
-            <input type="text" id="hall-search" oninput="filterHallsTable(this.value)" placeholder="Search hall name..." class="form-control form-control-sm" style="width:210px;">
-            <button type="button" onclick="openHallModal()" class="btn btn-primary btn-sm fw-bold text-nowrap">
-              <i class="fa-solid fa-plus me-1"></i> Add Entry
-            </button>
+          <button type="button" onclick="openHallModal()" class="d-inline-flex align-items-center pms-gap-1-5 pms-h-9 px-3 pms-text-xs fw-bold text-white pms-bg-indigo-600 pms-hover-bg-indigo-700 rounded-3 pms-transition-all shadow-sm pms-cursor-pointer flex-shrink-0 border-0">
+            <i class="fa-solid fa-plus"></i> Add Entry
+          </button>
+        </div>
+
+        <!-- Toolbar -->
+        <div class="p-3 pms-bg-slate-50-70 border-bottom pms-border-slate-200-80 d-flex flex-wrap align-items-center justify-content-between pms-gap-3">
+          <div class="position-relative" style="max-width:300px;width:100%;">
+            <i class="fa-solid fa-magnifying-glass position-absolute pms-left-3 pms-top-1-2 pms-neg-translate-y-1-2 pms-text-slate-400 pms-text-xs"></i>
+            <input type="text" id="hall-search" oninput="filterHallsTable(this.value)" class="pms-h-9-5 pms-pl-8 pms-pr-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white pms-focus-outline-none pms-focus-border-indigo-500 w-100" placeholder="Search hall name...">
           </div>
+          <div class="pms-text-xs fw-semibold pms-text-slate-500">{{ $halls->count() }} Total Hall(s)</div>
         </div>
 
         <!-- Table -->
-        <div class="table-responsive">
+        <div class="overflow-x-auto">
           <table class="w-100 text-start pms-border-collapse pms-text-xs mb-0">
             <thead>
-              <tr class="pms-bg-slate-50-80 pms-text-11px fw-bold pms-text-slate-500 text-uppercase">
-                <th class="py-2.5 px-3 text-center" style="width:55px;">#</th>
-                <th class="py-2.5 px-3">Hall Name</th>
-                <th class="py-2.5 px-3">Type / Location</th>
-                <th class="py-2.5 px-3 text-end">Guest Capacity</th>
-                <th class="py-2.5 px-3 text-end">Base Price (₹)</th>
-                <th class="py-2.5 px-3 text-center">Status</th>
-                <th class="py-2.5 px-3 text-end" style="width:110px;">Actions</th>
+              <tr class="pms-bg-slate-50-80 border-bottom pms-border-slate-200-80 pms-text-11px fw-bold pms-text-slate-500 text-uppercase pms-tracking-wider">
+                <th class="py-3 px-3 text-center" style="width:55px;">#</th>
+                <th class="py-3 px-3">Hall Name</th>
+                <th class="py-3 px-3">Type / Location</th>
+                <th class="py-3 px-3 text-end">Guest Capacity</th>
+                <th class="py-3 px-3 text-end">Base Price (₹)</th>
+                <th class="py-3 px-3 text-center">Status</th>
+                <th class="py-3 px-3 text-end" style="width:110px;">Actions</th>
               </tr>
             </thead>
             <tbody id="halls-tbody">
               @forelse($halls as $idx => $hall)
-                <tr class="hall-row" data-name="{{ strtolower($hall->name) }}">
-                  <td class="py-2.5 px-3 text-center font-monospace fw-bold text-muted">{{ $idx + 1 }}</td>
-                  <td class="py-2.5 px-3 fw-bold text-dark">
-                    <i class="fa-solid fa-building-columns text-warning me-1"></i>{{ $hall->name }}
+                <tr class="hall-row pms-hover-bg-slate-50-60 pms-transition-colors" data-name="{{ strtolower($hall->name) }}">
+                  <td class="py-3 px-3 text-center font-monospace fw-bold pms-text-slate-400 pms-text-xs">{{ $idx + 1 }}</td>
+                  <td class="py-3 px-3 fw-bold pms-text-slate-900">
+                    <i class="fa-solid fa-building-columns pms-text-amber-600 pms-text-xs me-1"></i>{{ $hall->name }}
                     @if($hall->amenities)
-                      <div class="fw-normal text-muted" style="font-size:10px;">{{ $hall->amenities }}</div>
+                      <div class="fw-normal pms-text-slate-400" style="font-size:10px;">{{ $hall->amenities }}</div>
                     @endif
                   </td>
-                  <td class="py-2.5 px-3 text-secondary">
+                  <td class="py-3 px-3 pms-text-slate-600">
                     <span class="fw-semibold">{{ $hall->type ?? 'Banquet Hall' }}</span>
                     @if($hall->location)
-                      <div class="text-muted" style="font-size:10px;">{{ $hall->location }}</div>
+                      <div class="pms-text-slate-400" style="font-size:10px;">{{ $hall->location }}</div>
                     @endif
                   </td>
-                  <td class="py-2.5 px-3 text-end font-monospace fw-bold">{{ number_format($hall->capacity_pax) }} Pax</td>
-                  <td class="py-2.5 px-3 text-end font-monospace fw-bold text-primary">₹ {{ number_format((float)$hall->base_tariff, 2) }}</td>
-                  <td class="py-2.5 px-3 text-center">
+                  <td class="py-3 px-3 text-end font-monospace fw-bold pms-text-slate-800">{{ number_format($hall->capacity_pax) }} Pax</td>
+                  <td class="py-3 px-3 text-end font-monospace fw-bold pms-text-indigo-700">₹ {{ number_format((float)$hall->base_tariff, 2) }}</td>
+                  <td class="py-3 px-3 text-center">
                     @if($hall->status === 'Occupied')
-                      <span class="badge text-bg-danger">Occupied</span>
+                      <span class="d-inline-flex align-items-center pms-gap-1-5 pms-px-2-5 pms-py-0-5 rounded-pill pms-text-xs fw-bold pms-bg-rose-50 pms-text-rose-700 border pms-border-rose-200-80">
+                        <span class="pms-w-1-5 pms-h-1-5 rounded-pill pms-bg-rose-500"></span> Occupied
+                      </span>
                     @elseif($hall->status === 'Maintenance')
-                      <span class="badge text-bg-warning">Maintenance</span>
+                      <span class="d-inline-flex align-items-center pms-gap-1-5 pms-px-2-5 pms-py-0-5 rounded-pill pms-text-xs fw-bold pms-bg-amber-50 pms-text-amber-700 border pms-border-amber-200-80">
+                        <span class="pms-w-1-5 pms-h-1-5 rounded-pill pms-bg-amber-500"></span> Maintenance
+                      </span>
                     @else
-                      <span class="badge text-bg-success">Available</span>
+                      <span class="d-inline-flex align-items-center pms-gap-1-5 pms-px-2-5 pms-py-0-5 rounded-pill pms-text-xs fw-bold pms-bg-emerald-50 pms-text-emerald-700 border pms-border-emerald-200-80">
+                        <span class="pms-w-1-5 pms-h-1-5 rounded-pill pms-bg-emerald-500"></span> Available
+                      </span>
                     @endif
                   </td>
-                  <td class="py-2.5 px-3 text-end">
-                    <div class="btn-group btn-group-sm">
-                      <button type="button" onclick='openHallModal(@json($hall))' class="btn btn-outline-primary" title="Edit Hall"><i class="fa-solid fa-pen"></i></button>
-                      <button type="button" onclick="deleteHall({{ $hall->id }}, @json($hall->name))" class="btn btn-outline-danger" title="Delete Hall"><i class="fa-solid fa-trash"></i></button>
+                  <td class="py-3 px-3 text-end">
+                    <div class="d-inline-flex align-items-center justify-content-end gap-1">
+                      <button type="button" onclick='openHallModal(@json($hall))' class="pms-w-7 pms-h-7 rounded-3 pms-bg-indigo-50 pms-text-indigo-600 pms-hover-bg-indigo-100 pms-transition-colors d-flex align-items-center justify-content-center pms-cursor-pointer border-0" title="Edit Hall"><i class="fa-solid fa-pen pms-text-xs"></i></button>
+                      <button type="button" onclick="deleteHall({{ $hall->id }}, @json($hall->name))" class="pms-w-7 pms-h-7 rounded-3 pms-bg-rose-50 pms-text-rose-600 pms-hover-bg-rose-100 pms-transition-colors d-flex align-items-center justify-content-center pms-cursor-pointer border-0" title="Delete Hall"><i class="fa-solid fa-trash pms-text-xs"></i></button>
                     </div>
                   </td>
                 </tr>
               @empty
                 <tr>
-                  <td colspan="7" class="py-4 text-center text-muted">
+                  <td colspan="7" class="py-5 text-center pms-text-slate-400 fw-medium">
                     No banquet halls added yet. Click <strong>"+ Add Entry"</strong> to create one.
                   </td>
                 </tr>
@@ -113,38 +125,38 @@
 
 <!-- Add/Edit Banquet Hall Modal -->
 <div id="hall-modal" class="d-none position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3" style="z-index:1055;background:rgba(15,23,42,0.55);" onclick="if(event.target===this) closeHallModal()">
-  <div class="card border shadow-lg rounded-4 w-100 overflow-hidden" style="max-width:480px;">
-    <div class="card-header bg-light py-3 px-4 d-flex align-items-center justify-content-between">
-      <h5 class="mb-0 fs-6 fw-bold text-dark">
-        <i class="fa-solid fa-champagne-glasses text-warning me-1"></i>
+  <div class="bg-white w-100 rounded-4 shadow-lg border pms-border-slate-200 overflow-hidden" style="max-width:480px;">
+    <div class="pms-bg-slate-50-80 px-4 py-3 border-bottom pms-border-slate-200-80 d-flex align-items-center justify-content-between">
+      <h5 class="pms-text-sm fw-bold pms-text-slate-900 mb-0 d-flex align-items-center gap-2">
+        <i class="fa-solid fa-champagne-glasses pms-text-amber-600"></i>
         <span id="hall-modal-title">Add Banquet Hall</span>
       </h5>
-      <button type="button" class="btn-close" onclick="closeHallModal()"></button>
+      <button type="button" class="pms-w-7 pms-h-7 rounded-3 pms-bg-slate-100 pms-text-slate-600 border-0 d-flex align-items-center justify-content-center pms-cursor-pointer" onclick="closeHallModal()">&times;</button>
     </div>
-    <form id="hall-form" onsubmit="saveHall(event)" class="card-body p-4 d-flex flex-column gap-3">
+    <form id="hall-form" onsubmit="saveHall(event)" class="p-4 d-flex flex-column gap-3 pms-text-xs">
       <input type="hidden" id="hall-id">
       <div>
-        <label class="form-label small fw-bold mb-1">Hall Name <span class="text-danger">*</span></label>
-        <input type="text" id="hall-name" required placeholder="e.g. Crystal Ballroom, Royal Lawn" class="form-control form-control-sm">
+        <label class="d-block pms-text-xs fw-bold pms-text-slate-600 text-uppercase mb-1">Hall Name <span class="pms-text-rose-500">*</span></label>
+        <input type="text" id="hall-name" required placeholder="e.g. Crystal Ballroom, Royal Lawn" class="pms-h-9-5 px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white w-100">
       </div>
       <div class="row g-2">
         <div class="col-6">
-          <label class="form-label small fw-bold mb-1">Guest Capacity <span class="text-danger">*</span></label>
-          <input type="number" id="hall-capacity" min="1" required placeholder="e.g. 200" class="form-control form-control-sm">
+          <label class="d-block pms-text-xs fw-bold pms-text-slate-600 text-uppercase mb-1">Guest Capacity <span class="pms-text-rose-500">*</span></label>
+          <input type="number" id="hall-capacity" min="1" required placeholder="e.g. 200" class="pms-h-9-5 px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white w-100">
         </div>
         <div class="col-6">
-          <label class="form-label small fw-bold mb-1">Base Price (₹) <span class="text-danger">*</span></label>
-          <input type="number" id="hall-price" min="0" step="0.01" required placeholder="e.g. 25000" class="form-control form-control-sm">
+          <label class="d-block pms-text-xs fw-bold pms-text-slate-600 text-uppercase mb-1">Base Price (₹) <span class="pms-text-rose-500">*</span></label>
+          <input type="number" id="hall-price" min="0" step="0.01" required placeholder="e.g. 25000" class="pms-h-9-5 px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white w-100">
         </div>
       </div>
       <div class="row g-2">
         <div class="col-6">
-          <label class="form-label small fw-bold mb-1">Hall Type</label>
-          <input type="text" id="hall-type" placeholder="Ballroom / Lawn" class="form-control form-control-sm">
+          <label class="d-block pms-text-xs fw-bold pms-text-slate-600 text-uppercase mb-1">Hall Type</label>
+          <input type="text" id="hall-type" placeholder="Ballroom / Lawn" class="pms-h-9-5 px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white w-100">
         </div>
         <div class="col-6">
-          <label class="form-label small fw-bold mb-1">Status</label>
-          <select id="hall-status" class="form-select form-select-sm">
+          <label class="d-block pms-text-xs fw-bold pms-text-slate-600 text-uppercase mb-1">Status</label>
+          <select id="hall-status" class="pms-h-9-5 px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white w-100">
             <option value="Available">Available</option>
             <option value="Occupied">Occupied</option>
             <option value="Maintenance">Maintenance</option>
@@ -152,16 +164,16 @@
         </div>
       </div>
       <div>
-        <label class="form-label small fw-bold mb-1">Location / Floor</label>
-        <input type="text" id="hall-location" placeholder="e.g. Ground Floor, Main Wing" class="form-control form-control-sm">
+        <label class="d-block pms-text-xs fw-bold pms-text-slate-600 text-uppercase mb-1">Location / Floor</label>
+        <input type="text" id="hall-location" placeholder="e.g. Ground Floor, Main Wing" class="pms-h-9-5 px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white w-100">
       </div>
       <div>
-        <label class="form-label small fw-bold mb-1">Amenities / Notes</label>
-        <input type="text" id="hall-amenities" placeholder="e.g. AC, Stage, Sound System" class="form-control form-control-sm">
+        <label class="d-block pms-text-xs fw-bold pms-text-slate-600 text-uppercase mb-1">Amenities / Notes</label>
+        <input type="text" id="hall-amenities" placeholder="e.g. AC, Stage, Sound System" class="pms-h-9-5 px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white w-100">
       </div>
-      <div class="d-flex justify-content-end gap-2 pt-2 border-top mt-1">
-        <button type="button" onclick="closeHallModal()" class="btn btn-outline-secondary btn-sm fw-semibold">Cancel</button>
-        <button type="submit" class="btn btn-primary btn-sm fw-bold">Save Hall</button>
+      <div class="d-flex justify-content-end gap-2 pt-3 border-top pms-border-slate-200-80 mt-1">
+        <button type="button" onclick="closeHallModal()" class="pms-h-9 px-4 pms-text-xs fw-bold pms-text-slate-700 bg-white border pms-border-slate-200-80 rounded-3 pms-cursor-pointer">Cancel</button>
+        <button type="submit" class="pms-h-9 px-4 pms-text-xs fw-bold text-white pms-bg-indigo-600 pms-hover-bg-indigo-700 rounded-3 border-0 pms-cursor-pointer">Save Hall</button>
       </div>
     </form>
   </div>

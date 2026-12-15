@@ -5,8 +5,8 @@
 @push('styles')
 <style>
   .bnq-table { width: 100%; border-collapse: collapse; }
-  .bnq-table th, .bnq-table td { border: 1px solid #cbd5e1 !important; vertical-align: middle; }
-  .bnq-table thead th { background: #f8fafc; border-bottom: 1.5px solid #94a3b8 !important; }
+  .bnq-table th, .bnq-table td { border: 1px solid #e2e8f0; vertical-align: middle; }
+  .bnq-table thead th { background: #f8fafc; }
   .bnq-table tbody tr:hover { background: #f8fafc; }
 </style>
 @endpush
@@ -116,19 +116,23 @@
                 @endif
               </div>
 
-              <div class="d-flex align-items-center gap-1 pt-1">
+              <div class="d-flex align-items-center gap-2 pt-2">
                 @if(!$isOcc && !$isMaint)
-                  <a href="{{ route('banquet.hall-bookings.create', ['hall_id' => $hall->id]) }}" class="pms-flex-1 pms-h-8 pms-text-xs fw-bold text-white pms-bg-indigo-600 pms-hover-bg-indigo-700 rounded-3 d-flex align-items-center justify-content-center text-decoration-none">
+                  <a href="{{ route('banquet.hall-bookings.create', ['hall_id' => $hall->id]) }}" class="pms-flex-1 pms-h-8 px-3 pms-text-xs fw-bold text-white pms-bg-indigo-600 pms-hover-bg-indigo-700 rounded-3 d-flex align-items-center justify-content-center text-decoration-none shadow-sm">
                     <i class="fa-solid fa-calendar-plus me-1"></i> Book Hall
                   </a>
                 @elseif($isOcc && $activeB)
-                  <a href="{{ route('banquet.hall-bookings.show', $activeB->id) }}" class="pms-flex-1 pms-h-8 pms-text-xs fw-bold pms-text-indigo-700 pms-bg-indigo-50 border pms-border-indigo-200 rounded-3 d-flex align-items-center justify-content-center text-decoration-none">
+                  <a href="{{ route('banquet.hall-bookings.show', $activeB->id) }}" class="pms-flex-1 pms-h-8 px-2 pms-text-xs fw-bold pms-text-indigo-700 pms-bg-indigo-50 border pms-border-indigo-200 rounded-3 d-inline-flex align-items-center justify-content-center text-decoration-none">
                     <i class="fa-solid fa-eye me-1"></i> View
                   </a>
-                  <a href="{{ route('banquet.hall-bookings.menu', $activeB->id) }}" class="pms-h-8 px-2.5 pms-text-xs fw-bold pms-text-amber-700 pms-bg-amber-50 border pms-border-amber-200-80 rounded-3 d-inline-flex align-items-center text-decoration-none">+ Menu</a>
-                  <button type="button" onclick="openCheckoutModal({{ $activeB->id }})" class="pms-h-8 px-2.5 pms-text-xs fw-bold text-white pms-bg-emerald-600 pms-hover-bg-emerald-700 rounded-3 border-0 pms-cursor-pointer">Checkout</button>
+                  <a href="{{ route('banquet.hall-bookings.menu', $activeB->id) }}" class="pms-flex-1 pms-h-8 px-2 pms-text-xs fw-bold pms-text-amber-700 pms-bg-amber-50 border pms-border-amber-200-80 rounded-3 d-inline-flex align-items-center justify-content-center text-decoration-none">
+                    <i class="fa-solid fa-utensils me-1"></i> Menu
+                  </a>
+                  <button type="button" onclick="openCheckoutModal({{ $activeB->id }})" class="pms-flex-1 pms-h-8 px-2 pms-text-xs fw-bold text-white pms-bg-emerald-600 pms-hover-bg-emerald-700 rounded-3 border-0 d-inline-flex align-items-center justify-content-center pms-cursor-pointer shadow-sm">
+                    <i class="fa-solid fa-check me-1"></i> Checkout
+                  </button>
                 @else
-                  <button type="button" disabled class="pms-flex-1 pms-h-8 pms-text-xs fw-bold pms-text-slate-400 pms-bg-slate-100 rounded-3 border-0">Maintenance</button>
+                  <button type="button" disabled class="pms-flex-1 pms-h-8 px-3 pms-text-xs fw-bold pms-text-slate-400 pms-bg-slate-100 rounded-3 border-0">Maintenance</button>
                 @endif
               </div>
             </div>
@@ -192,22 +196,22 @@
       </div>
     </div>
 
-    <div class="overflow-x-auto">
-      <table class="bnq-table pms-text-xs">
+    <div class="p-3 overflow-x-auto">
+      <table class="bnq-table w-100 pms-text-xs pms-border-collapse">
         <thead>
-          <tr class="pms-text-11px fw-bold pms-text-slate-600 text-uppercase pms-tracking-wider">
-            <th class="py-2-5 px-2 text-center" style="width:44px;">SL</th>
-            <th class="py-2-5 px-3">Booking #</th>
-            <th class="py-2-5 px-3">Hall Name</th>
-            <th class="py-2-5 px-3">Guest &amp; Company</th>
-            <th class="py-2-5 px-3">Event Date &amp; Time</th>
-            <th class="py-2-5 px-2 text-center">Pax</th>
-            <th class="py-2-5 px-3 text-end">Hall Total</th>
-            <th class="py-2-5 px-3 text-end">Menu Food</th>
-            <th class="py-2-5 px-3 text-end">Grand Total</th>
-            <th class="py-2-5 px-3 text-end">Paid / Due</th>
-            <th class="py-2-5 px-2 text-center">Status</th>
-            <th class="py-2-5 px-3 text-center" style="width:190px;">Actions</th>
+          <tr class="pms-bg-slate-50 pms-text-slate-600 pms-text-11px fw-bold text-uppercase">
+            <th class="p-2 text-center" style="width:44px;">SL</th>
+            <th class="p-2 text-start">Booking #</th>
+            <th class="p-2 text-start">Hall Name</th>
+            <th class="p-2 text-start">Guest &amp; Company</th>
+            <th class="p-2 text-start">Event Date &amp; Time</th>
+            <th class="p-2 text-center">Pax</th>
+            <th class="p-2 text-end">Hall Total</th>
+            <th class="p-2 text-end">Menu Food</th>
+            <th class="p-2 text-end">Grand Total</th>
+            <th class="p-2 text-end">Paid / Due</th>
+            <th class="p-2 text-center">Status</th>
+            <th class="p-2 text-center" style="width:190px;">Actions</th>
           </tr>
         </thead>
         <tbody id="bnq-tbody">
@@ -222,38 +226,38 @@
                 data-search="{{ $searchBlob }}"
                 data-hall="{{ strtolower($b->hall->name ?? '') }}"
                 data-status="{{ strtolower($b->status) }}">
-              <td class="py-2-5 px-2 text-center font-monospace pms-text-slate-500 fw-bold bnq-sl">{{ $idx + 1 }}</td>
-              <td class="py-2-5 px-3">
+              <td class="p-2 text-center font-monospace pms-text-slate-500 fw-bold bnq-sl">{{ $idx + 1 }}</td>
+              <td class="p-2">
                 <a href="{{ route('banquet.hall-bookings.show', $b->id) }}" class="font-monospace fw-bold pms-text-indigo-700 text-decoration-none">{{ $b->booking_number }}</a>
                 @if($b->invoice_number)
                   <div class="font-monospace pms-text-slate-400 pms-text-10px">{{ $b->invoice_number }}</div>
                 @endif
               </td>
-              <td class="py-2-5 px-3 fw-bold pms-text-slate-900">{{ $b->hall->name ?? '-' }}</td>
-              <td class="py-2-5 px-3">
+              <td class="p-2 fw-bold pms-text-slate-900">{{ $b->hall->name ?? '-' }}</td>
+              <td class="p-2">
                 <div class="fw-bold pms-text-slate-900">{{ $b->guest_name }}</div>
                 <div class="pms-text-slate-500 pms-text-10px">{{ $b->guest_phone ?? '-' }}{{ $b->company_name ? ' • ' . $b->company_name : '' }}</div>
               </td>
-              <td class="py-2-5 px-3">
+              <td class="p-2">
                 <div class="fw-semibold pms-text-slate-800">{{ $b->booking_date ? $b->booking_date->format('d M Y') : '-' }}</div>
                 <div class="font-monospace pms-text-slate-500 pms-text-10px">{{ $b->start_time ?? '-' }}{{ $b->end_time ? ' → ' . $b->end_time : '' }} ({{ number_format((float)$b->duration_hours, 1) }}h)</div>
               </td>
-              <td class="py-2-5 px-2 text-center font-monospace fw-bold">{{ $b->guest_capacity }}</td>
-              <td class="py-2-5 px-3 text-end font-monospace">₹{{ number_format((float)$b->hall_total, 2) }}</td>
-              <td class="py-2-5 px-3 text-end font-monospace pms-text-amber-700 fw-semibold">₹{{ number_format($menuTotal, 2) }}</td>
-              <td class="py-2-5 px-3 text-end font-monospace fw-bold pms-text-slate-900">₹{{ number_format($grandTotal, 2) }}</td>
-              <td class="py-2-5 px-3 text-end font-monospace">
+              <td class="p-2 text-center font-monospace fw-bold">{{ $b->guest_capacity }}</td>
+              <td class="p-2 text-end font-monospace">₹{{ number_format((float)$b->hall_total, 2) }}</td>
+              <td class="p-2 text-end font-monospace pms-text-amber-700 fw-semibold">₹{{ number_format($menuTotal, 2) }}</td>
+              <td class="p-2 text-end font-monospace fw-bold pms-text-slate-900">₹{{ number_format($grandTotal, 2) }}</td>
+              <td class="p-2 text-end font-monospace">
                 <div class="pms-text-emerald-700 fw-bold">₹{{ number_format((float)$b->paid_amount, 2) }}</div>
                 <div class="pms-text-10px {{ $due > 0 ? 'pms-text-rose-600 fw-bold' : 'pms-text-slate-400' }}">Due: ₹{{ number_format($due, 2) }}</div>
               </td>
-              <td class="py-2-5 px-2 text-center">
+              <td class="p-2 text-center">
                 @if($b->status === 'Checked Out')
                   <span class="d-inline-flex align-items-center pms-px-2 pms-py-0-5 rounded-pill pms-text-10px fw-bold pms-bg-emerald-50 pms-text-emerald-700 border pms-border-emerald-200-80">Checked Out</span>
                 @else
                   <span class="d-inline-flex align-items-center pms-px-2 pms-py-0-5 rounded-pill pms-text-10px fw-bold pms-bg-rose-50 pms-text-rose-700 border pms-border-rose-200-80">Booked</span>
                 @endif
               </td>
-              <td class="py-2-5 px-2 text-center text-nowrap">
+              <td class="p-2 text-center text-nowrap">
                 <div class="d-inline-flex align-items-center gap-1">
                   <a href="{{ route('banquet.hall-bookings.show', $b->id) }}" class="pms-w-7 pms-h-7 rounded-2 pms-bg-indigo-50 pms-text-indigo-700 border pms-border-indigo-200 d-inline-flex align-items-center justify-content-center text-decoration-none" title="View Booking, Advances & Receipts">
                     <i class="fa-solid fa-eye pms-text-11px"></i>

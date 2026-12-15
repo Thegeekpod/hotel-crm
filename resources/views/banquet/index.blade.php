@@ -2,18 +2,27 @@
 
 @section('title', 'Banquet & Hall Bookings - Hotel Sagar Sonnet')
 
+@push('styles')
+<style>
+  .bnq-table { width: 100%; border-collapse: collapse; }
+  .bnq-table th, .bnq-table td { border: 1px solid #cbd5e1 !important; vertical-align: middle; }
+  .bnq-table thead th { background: #f8fafc; border-bottom: 1.5px solid #94a3b8 !important; }
+  .bnq-table tbody tr:hover { background: #f8fafc; }
+</style>
+@endpush
+
 @section('content')
-<main class="pms-flex-1 p-3 pms-lg-p-6 pms-space-y-6">
+<main class="pms-flex-1 p-3 pms-lg-p-6 pms-space-y-4">
 
   <!-- 1. Page Header -->
-  <div class="bg-white rounded-4 border pms-border-slate-200-80 shadow-sm pms-p-5 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
+  <div class="bg-white rounded-4 border pms-border-slate-200-80 shadow-sm px-4 py-3 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
     <div class="d-flex align-items-center pms-gap-3">
       <div class="pms-w-10 pms-h-10 rounded-3 pms-bg-amber-50 pms-text-amber-600 border pms-border-amber-200-80 d-flex align-items-center justify-content-center flex-shrink-0">
         <i class="fa-solid fa-champagne-glasses"></i>
       </div>
       <div>
         <h1 class="pms-text-base fw-bold pms-text-slate-900 pms-tracking-tight m-0">Banquet &amp; Hall Management</h1>
-        <p class="pms-text-xs pms-text-slate-500 fw-medium m-0">Book banquet halls, add multiple food menus, manage advances &amp; receipts, print bills, and checkout halls.</p>
+        <p class="pms-text-xs pms-text-slate-500 fw-medium m-0">Manage banquet halls, bookings, multiple food menus, advances &amp; bills.</p>
       </div>
     </div>
     <div class="d-flex align-items-center gap-2">
@@ -52,9 +61,9 @@
     </div>
   </div>
 
-  <!-- 3. Banquet Halls Live Rack (F-Desk Style) -->
+  <!-- 3. Banquet Halls Live Rack -->
   <div id="banquet-venues-section" class="bg-white rounded-4 border pms-border-slate-200-80 shadow-sm overflow-hidden">
-    <div class="pms-p-4 border-bottom pms-border-slate-200-80 pms-bg-slate-50-70 d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <div class="px-4 py-3 border-bottom pms-border-slate-200-80 pms-bg-slate-50-70 d-flex flex-wrap align-items-center justify-content-between gap-2">
       <div class="d-flex align-items-center gap-2">
         <i class="fa-solid fa-building-columns pms-text-indigo-600"></i>
         <h2 class="pms-text-sm fw-bold pms-text-slate-900 m-0">Banquet Halls Live Rack</h2>
@@ -86,11 +95,11 @@
                     <div class="pms-text-11px pms-text-slate-500">{{ $hall->type ?? 'Banquet Hall' }}{{ $hall->location ? ' • ' . $hall->location : '' }}</div>
                   </div>
                   @if($isOcc)
-                    <span class="d-inline-flex align-items-center pms-gap-1 pms-px-2 pms-py-0-5 rounded-pill pms-text-10px fw-bold pms-bg-rose-50 pms-text-rose-700 border pms-border-rose-200-80">Occupied</span>
+                    <span class="d-inline-flex align-items-center pms-px-2 pms-py-0-5 rounded-pill pms-text-10px fw-bold pms-bg-rose-50 pms-text-rose-700 border pms-border-rose-200-80">Occupied</span>
                   @elseif($isMaint)
-                    <span class="d-inline-flex align-items-center pms-gap-1 pms-px-2 pms-py-0-5 rounded-pill pms-text-10px fw-bold pms-bg-amber-50 pms-text-amber-700 border pms-border-amber-200-80">Maintenance</span>
+                    <span class="d-inline-flex align-items-center pms-px-2 pms-py-0-5 rounded-pill pms-text-10px fw-bold pms-bg-amber-50 pms-text-amber-700 border pms-border-amber-200-80">Maintenance</span>
                   @else
-                    <span class="d-inline-flex align-items-center pms-gap-1 pms-px-2 pms-py-0-5 rounded-pill pms-text-10px fw-bold pms-bg-emerald-50 pms-text-emerald-700 border pms-border-emerald-200-80">Available</span>
+                    <span class="d-inline-flex align-items-center pms-px-2 pms-py-0-5 rounded-pill pms-text-10px fw-bold pms-bg-emerald-50 pms-text-emerald-700 border pms-border-emerald-200-80">Available</span>
                   @endif
                 </div>
 
@@ -129,126 +138,162 @@
     </div>
   </div>
 
-  <!-- 4. Bookings Table -->
+  <!-- 4. Banquet Bookings Table (Bordered + Live Filter + Pagination) -->
   <div id="banquet-bookings-section" class="bg-white rounded-4 border pms-border-slate-200-80 shadow-sm overflow-hidden">
-    <div class="p-3 pms-bg-slate-50-70 border-bottom pms-border-slate-200-80">
-      <form method="GET" action="{{ route('banquet.index') }}" class="d-flex flex-wrap align-items-end justify-content-between gap-2">
-        <div class="d-flex flex-wrap align-items-end gap-2">
-          <div>
-            <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Search</label>
-            <input type="text" name="search" value="{{ request('search') }}" placeholder="Booking #, Guest, Hall..." class="pms-h-8-5 px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white" style="width:210px;">
+    <div class="px-4 py-3 border-bottom pms-border-slate-200-80 d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <div class="d-flex align-items-center gap-2">
+        <i class="fa-solid fa-table-list pms-text-indigo-600"></i>
+        <h2 class="pms-text-sm fw-bold pms-text-slate-900 m-0">Banquet Hall Bookings</h2>
+        <span id="bnq-count-pill" class="pms-px-2-5 pms-py-0-5 rounded-pill pms-text-xs fw-bold pms-bg-indigo-50 pms-text-indigo-700 border pms-border-indigo-200">{{ $hallBookings->count() }} Records</span>
+      </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="p-3 pms-bg-slate-50-70 border-bottom pms-border-slate-200-80 d-flex flex-wrap align-items-end justify-content-between gap-3">
+      <div class="d-flex flex-wrap align-items-end gap-2">
+        <div>
+          <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Search</label>
+          <div class="position-relative">
+            <i class="fa-solid fa-magnifying-glass position-absolute pms-left-3 pms-top-1-2 pms-neg-translate-y-1-2 pms-text-slate-400 pms-text-xs"></i>
+            <input type="text" id="bnq-search" oninput="applyBnqFilters()" placeholder="Booking #, Guest, Hall, Phone..." class="pms-h-8-5 pms-pl-8 px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white" style="width:220px;">
           </div>
-          <div>
-            <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Hall</label>
-            <select name="hall_id" class="pms-h-8-5 px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white">
-              <option value="all">All Halls</option>
-              @foreach($halls as $h)
-                <option value="{{ $h->id }}" {{ request('hall_id') == $h->id ? 'selected' : '' }}>{{ $h->name }}</option>
-              @endforeach
-            </select>
-          </div>
-          <div>
-            <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Status</label>
-            <select name="status" class="pms-h-8-5 px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white">
-              <option value="all">All Statuses</option>
-              <option value="Booked" {{ request('status') === 'Booked' ? 'selected' : '' }}>Booked (Occupied)</option>
-              <option value="Checked Out" {{ request('status') === 'Checked Out' ? 'selected' : '' }}>Checked Out</option>
-            </select>
-          </div>
-          <button type="submit" class="pms-h-8-5 px-3 pms-text-xs fw-bold text-white pms-bg-indigo-600 pms-hover-bg-indigo-700 rounded-3 border-0 pms-cursor-pointer">Filter</button>
-          <a href="{{ route('banquet.index') }}" class="pms-h-8-5 px-3 pms-text-xs fw-bold pms-text-slate-700 bg-white border pms-border-slate-200-80 rounded-3 d-inline-flex align-items-center text-decoration-none">Reset</a>
         </div>
-        <div class="pms-text-xs fw-bold pms-text-slate-500">{{ $hallBookings->count() }} Booking(s)</div>
-      </form>
+        <div>
+          <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Hall</label>
+          <select id="bnq-hall-filter" onchange="applyBnqFilters()" class="pms-h-8-5 px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white">
+            <option value="">All Halls</option>
+            @foreach($halls as $h)
+              <option value="{{ strtolower($h->name) }}">{{ $h->name }}</option>
+            @endforeach
+          </select>
+        </div>
+        <div>
+          <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Status</label>
+          <select id="bnq-status-filter" onchange="applyBnqFilters()" class="pms-h-8-5 px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white">
+            <option value="">All Statuses</option>
+            <option value="booked">Booked (Occupied)</option>
+            <option value="checked out">Checked Out</option>
+          </select>
+        </div>
+        <button type="button" onclick="resetBnqFilters()" class="pms-h-8-5 px-3 pms-text-xs fw-bold pms-text-slate-700 bg-white border pms-border-slate-200-80 rounded-3 pms-cursor-pointer">
+          <i class="fa-solid fa-rotate-left me-1"></i> Reset
+        </button>
+      </div>
+
+      <div class="d-flex align-items-center gap-2 pms-text-xs pms-text-slate-600 fw-semibold">
+        <span>Show</span>
+        <select id="bnq-page-size" onchange="changeBnqPageSize(this.value)" class="pms-h-8 px-2 pms-text-xs fw-bold rounded-3 border pms-border-slate-200 bg-white">
+          <option value="10" selected>10</option>
+          <option value="25">25</option>
+          <option value="50">50</option>
+          <option value="all">All</option>
+        </select>
+        <span>entries</span>
+      </div>
     </div>
 
     <div class="overflow-x-auto">
-      <table class="w-100 text-start pms-border-collapse pms-text-xs">
+      <table class="bnq-table pms-text-xs">
         <thead>
-          <tr class="pms-bg-slate-50-80 border-bottom pms-border-slate-200-80 pms-text-11px fw-bold pms-text-slate-500 text-uppercase pms-tracking-wider">
-            <th class="py-3 px-2 text-center" style="width:42px;">SL</th>
-            <th class="py-3 px-3">Booking #</th>
-            <th class="py-3 px-3">Hall Name</th>
-            <th class="py-3 px-3">Guest Details</th>
-            <th class="py-3 px-3">Date / Time / Hours</th>
-            <th class="py-3 px-2 text-center">Capacity</th>
-            <th class="py-3 px-3 text-end">Hall Total</th>
-            <th class="py-3 px-3 text-end">Menu Food</th>
-            <th class="py-3 px-3 text-end">Grand Total</th>
-            <th class="py-3 px-3 text-end">Paid / Due</th>
-            <th class="py-3 px-2 text-center">Status</th>
-            <th class="py-3 px-3 text-end">Actions</th>
+          <tr class="pms-text-11px fw-bold pms-text-slate-600 text-uppercase pms-tracking-wider">
+            <th class="py-2-5 px-2 text-center" style="width:44px;">SL</th>
+            <th class="py-2-5 px-3">Booking #</th>
+            <th class="py-2-5 px-3">Hall Name</th>
+            <th class="py-2-5 px-3">Guest &amp; Company</th>
+            <th class="py-2-5 px-3">Event Date &amp; Time</th>
+            <th class="py-2-5 px-2 text-center">Pax</th>
+            <th class="py-2-5 px-3 text-end">Hall Total</th>
+            <th class="py-2-5 px-3 text-end">Menu Food</th>
+            <th class="py-2-5 px-3 text-end">Grand Total</th>
+            <th class="py-2-5 px-3 text-end">Paid / Due</th>
+            <th class="py-2-5 px-2 text-center">Status</th>
+            <th class="py-2-5 px-3 text-center" style="width:190px;">Actions</th>
           </tr>
         </thead>
-        <tbody class="pms-divide-y pms-divide-slate-100">
+        <tbody id="bnq-tbody">
           @forelse($hallBookings as $idx => $b)
             @php
               $menuTotal = round((float)$b->menuItems->sum('total_amount'), 2);
               $grandTotal = round((float)$b->hall_total + $menuTotal, 2);
               $due = max(0, round($grandTotal - (float)$b->paid_amount, 2));
+              $searchBlob = strtolower($b->booking_number . ' ' . $b->guest_name . ' ' . ($b->guest_phone ?? '') . ' ' . ($b->company_name ?? '') . ' ' . ($b->hall->name ?? ''));
             @endphp
-            <tr class="pms-hover-bg-slate-50-60 pms-transition-colors">
-              <td class="py-3 px-2 text-center font-monospace pms-text-slate-400 fw-bold">{{ $idx + 1 }}</td>
-              <td class="py-3 px-3">
-                <div class="font-monospace fw-bold pms-text-indigo-700">{{ $b->booking_number }}</div>
+            <tr class="bnq-data-row"
+                data-search="{{ $searchBlob }}"
+                data-hall="{{ strtolower($b->hall->name ?? '') }}"
+                data-status="{{ strtolower($b->status) }}">
+              <td class="py-2-5 px-2 text-center font-monospace pms-text-slate-500 fw-bold bnq-sl">{{ $idx + 1 }}</td>
+              <td class="py-2-5 px-3">
+                <a href="{{ route('banquet.hall-bookings.show', $b->id) }}" class="font-monospace fw-bold pms-text-indigo-700 text-decoration-none">{{ $b->booking_number }}</a>
                 @if($b->invoice_number)
                   <div class="font-monospace pms-text-slate-400 pms-text-10px">{{ $b->invoice_number }}</div>
                 @endif
               </td>
-              <td class="py-3 px-3 fw-bold pms-text-slate-900">{{ $b->hall->name ?? '-' }}</td>
-              <td class="py-3 px-3">
+              <td class="py-2-5 px-3 fw-bold pms-text-slate-900">{{ $b->hall->name ?? '-' }}</td>
+              <td class="py-2-5 px-3">
                 <div class="fw-bold pms-text-slate-900">{{ $b->guest_name }}</div>
                 <div class="pms-text-slate-500 pms-text-10px">{{ $b->guest_phone ?? '-' }}{{ $b->company_name ? ' • ' . $b->company_name : '' }}</div>
               </td>
-              <td class="py-3 px-3">
+              <td class="py-2-5 px-3">
                 <div class="fw-semibold pms-text-slate-800">{{ $b->booking_date ? $b->booking_date->format('d M Y') : '-' }}</div>
-                <div class="font-monospace pms-text-slate-500 pms-text-10px">{{ $b->start_time ?? '-' }}{{ $b->end_time ? ' → ' . $b->end_time : '' }} ({{ number_format((float)$b->duration_hours, 1) }} hrs)</div>
+                <div class="font-monospace pms-text-slate-500 pms-text-10px">{{ $b->start_time ?? '-' }}{{ $b->end_time ? ' → ' . $b->end_time : '' }} ({{ number_format((float)$b->duration_hours, 1) }}h)</div>
               </td>
-              <td class="py-3 px-2 text-center font-monospace fw-bold">{{ $b->guest_capacity }}</td>
-              <td class="py-3 px-3 text-end font-monospace">
-                <div class="fw-bold">₹{{ number_format((float)$b->hall_total, 2) }}</div>
-                <div class="pms-text-slate-400 pms-text-10px">{{ ucfirst($b->gst_mode) }} {{ number_format((float)$b->gst_percentage, 0) }}%</div>
-              </td>
-              <td class="py-3 px-3 text-end font-monospace">
-                <div class="fw-bold pms-text-amber-700">₹{{ number_format($menuTotal, 2) }}</div>
-                <div class="pms-text-slate-400 pms-text-10px">{{ $b->menuItems->count() }} item(s)</div>
-              </td>
-              <td class="py-3 px-3 text-end font-monospace fw-bold pms-text-slate-900">₹{{ number_format($grandTotal, 2) }}</td>
-              <td class="py-3 px-3 text-end font-monospace">
+              <td class="py-2-5 px-2 text-center font-monospace fw-bold">{{ $b->guest_capacity }}</td>
+              <td class="py-2-5 px-3 text-end font-monospace">₹{{ number_format((float)$b->hall_total, 2) }}</td>
+              <td class="py-2-5 px-3 text-end font-monospace pms-text-amber-700 fw-semibold">₹{{ number_format($menuTotal, 2) }}</td>
+              <td class="py-2-5 px-3 text-end font-monospace fw-bold pms-text-slate-900">₹{{ number_format($grandTotal, 2) }}</td>
+              <td class="py-2-5 px-3 text-end font-monospace">
                 <div class="pms-text-emerald-700 fw-bold">₹{{ number_format((float)$b->paid_amount, 2) }}</div>
                 <div class="pms-text-10px {{ $due > 0 ? 'pms-text-rose-600 fw-bold' : 'pms-text-slate-400' }}">Due: ₹{{ number_format($due, 2) }}</div>
               </td>
-              <td class="py-3 px-2 text-center">
+              <td class="py-2-5 px-2 text-center">
                 @if($b->status === 'Checked Out')
-                  <span class="d-inline-flex align-items-center pms-px-2-5 pms-py-0-5 rounded-pill pms-text-10px fw-bold pms-bg-emerald-50 pms-text-emerald-700 border pms-border-emerald-200-80">Checked Out</span>
+                  <span class="d-inline-flex align-items-center pms-px-2 pms-py-0-5 rounded-pill pms-text-10px fw-bold pms-bg-emerald-50 pms-text-emerald-700 border pms-border-emerald-200-80">Checked Out</span>
                 @else
-                  <span class="d-inline-flex align-items-center pms-px-2-5 pms-py-0-5 rounded-pill pms-text-10px fw-bold pms-bg-rose-50 pms-text-rose-700 border pms-border-rose-200-80">Booked</span>
+                  <span class="d-inline-flex align-items-center pms-px-2 pms-py-0-5 rounded-pill pms-text-10px fw-bold pms-bg-rose-50 pms-text-rose-700 border pms-border-rose-200-80">Booked</span>
                 @endif
               </td>
-              <td class="py-3 px-3 text-end text-nowrap">
+              <td class="py-2-5 px-2 text-center text-nowrap">
                 <div class="d-inline-flex align-items-center gap-1">
-                  <a href="{{ route('banquet.hall-bookings.show', $b->id) }}" class="pms-h-7 px-2.5 pms-text-xs fw-bold pms-text-indigo-700 pms-bg-indigo-50 border pms-border-indigo-200 rounded-3 d-inline-flex align-items-center text-decoration-none">
-                    <i class="fa-solid fa-eye me-1"></i>View
+                  <a href="{{ route('banquet.hall-bookings.show', $b->id) }}" class="pms-w-7 pms-h-7 rounded-2 pms-bg-indigo-50 pms-text-indigo-700 border pms-border-indigo-200 d-inline-flex align-items-center justify-content-center text-decoration-none" title="View Booking, Advances & Receipts">
+                    <i class="fa-solid fa-eye pms-text-11px"></i>
                   </a>
                   @if($b->status !== 'Checked Out')
-                    <button type="button" onclick="openMenuModal({{ $b->id }})" class="pms-h-7 px-2 pms-text-xs fw-bold pms-text-amber-700 pms-bg-amber-50 border pms-border-amber-200-80 rounded-3 pms-cursor-pointer">+ Menu</button>
+                    <button type="button" onclick="openMenuModal({{ $b->id }})" class="pms-w-7 pms-h-7 rounded-2 pms-bg-amber-50 pms-text-amber-700 border pms-border-amber-200-80 d-inline-flex align-items-center justify-content-center pms-cursor-pointer" title="Add Menu Items">
+                      <i class="fa-solid fa-utensils pms-text-11px"></i>
+                    </button>
                   @endif
-                  <button type="button" onclick="openBillChoiceModal({{ $b->id }})" class="pms-h-7 px-2 pms-text-xs fw-bold pms-text-slate-700 bg-white border pms-border-slate-200-80 rounded-3 pms-cursor-pointer">Bills</button>
+                  <button type="button" onclick="openBillChoiceModal({{ $b->id }})" class="pms-w-7 pms-h-7 rounded-2 pms-bg-slate-100 pms-text-slate-700 border pms-border-slate-300 d-inline-flex align-items-center justify-content-center pms-cursor-pointer" title="Print Bills (Overall / Hall / Menu)">
+                    <i class="fa-solid fa-print pms-text-11px"></i>
+                  </button>
                   @if($b->status !== 'Checked Out')
-                    <button type="button" onclick="openCheckoutModal({{ $b->id }})" class="pms-h-7 px-2.5 pms-text-xs fw-bold text-white pms-bg-emerald-600 pms-hover-bg-emerald-700 rounded-3 border-0 pms-cursor-pointer">Checkout</button>
+                    <button type="button" onclick="openCheckoutModal({{ $b->id }})" class="pms-h-7 px-2 rounded-2 pms-bg-emerald-600 pms-hover-bg-emerald-700 text-white pms-text-10px fw-bold border-0 pms-cursor-pointer" title="Checkout Hall">
+                      Checkout
+                    </button>
                   @endif
                 </div>
               </td>
             </tr>
           @empty
-            <tr>
+            <tr id="bnq-empty-db-row">
               <td colspan="12" class="py-5 text-center pms-text-slate-400 fw-medium">
                 No banquet hall bookings found. Click <strong>"+ New Hall Booking"</strong> to create one.
               </td>
             </tr>
           @endforelse
+          <tr id="bnq-empty-filter-row" class="d-none">
+            <td colspan="12" class="py-5 text-center pms-text-slate-400 fw-medium">
+              No matching banquet bookings found for the selected filters.
+            </td>
+          </tr>
         </tbody>
       </table>
+    </div>
+
+    <!-- Pagination Footer -->
+    <div class="px-4 py-3 pms-bg-slate-50-70 border-top pms-border-slate-200-80 d-flex flex-wrap align-items-center justify-content-between gap-3 pms-text-xs">
+      <div id="bnq-page-info" class="pms-text-slate-500 fw-semibold">Showing 0 to 0 of 0 entries</div>
+      <div id="bnq-page-nav" class="d-flex align-items-center gap-1"></div>
     </div>
   </div>
 
@@ -272,7 +317,10 @@
       <div class="bg-white border pms-border-slate-200-80 rounded-3 p-3 shadow-sm">
         <div class="d-flex align-items-center justify-content-between mb-2">
           <span class="pms-text-10px fw-bold pms-text-indigo-600 text-uppercase">Add Multiple Food / Menu Items</span>
-          <button type="button" onclick="appendMenuDraftRow()" class="pms-h-7 px-2.5 pms-text-xs fw-bold pms-text-indigo-700 pms-bg-indigo-50 border pms-border-indigo-200 rounded-3 pms-cursor-pointer">+ Add Row</button>
+          <div class="d-flex align-items-center gap-3">
+            <span class="pms-text-xs fw-bold pms-text-slate-700">Draft Total: <span id="menu-draft-grand-total" class="font-monospace pms-text-amber-700">₹ 0.00</span></span>
+            <button type="button" onclick="appendMenuDraftRow()" class="pms-h-7 px-2.5 pms-text-xs fw-bold pms-text-indigo-700 pms-bg-indigo-50 border pms-border-indigo-200 rounded-3 pms-cursor-pointer">+ Add Row</button>
+          </div>
         </div>
         <div id="menu-draft-rows" class="d-flex flex-column gap-2"></div>
       </div>
@@ -374,6 +422,8 @@
   const BANQUET_LOGO = @json(asset('bill-logo.png'));
   const BANQUET_USER = @json(auth()->user()->name ?? 'Banquet Desk');
 
+  let bnqCurrentPage = 1;
+  let bnqPageSize = 10;
   let activeMenuBookingId = null;
   let activeBillBookingId = null;
   let activeCheckoutBookingId = null;
@@ -383,11 +433,85 @@
 
   window.openNewBanquetModal = function () { window.location.href = BANQUET_CREATE_PAGE; };
   window.switchBanquetTab = function (tab) {
-    const el = tab === 'venues'
-      ? document.getElementById('banquet-venues-section')
-      : document.getElementById('banquet-bookings-section');
+    const el = tab === 'venues' ? document.getElementById('banquet-venues-section') : document.getElementById('banquet-bookings-section');
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
+
+  // --- Client-Side Filter + Pagination ---
+  function applyBnqFilters(resetPage = true) {
+    if (resetPage) bnqCurrentPage = 1;
+    const q = (document.getElementById('bnq-search')?.value || '').trim().toLowerCase();
+    const hall = (document.getElementById('bnq-hall-filter')?.value || '').trim().toLowerCase();
+    const status = (document.getElementById('bnq-status-filter')?.value || '').trim().toLowerCase();
+
+    const allRows = Array.from(document.querySelectorAll('.bnq-data-row'));
+    const matched = allRows.filter(tr => {
+      const mSearch = !q || (tr.dataset.search || '').includes(q);
+      const mHall = !hall || (tr.dataset.hall || '') === hall;
+      const mStatus = !status || (tr.dataset.status || '') === status;
+      return mSearch && mHall && mStatus;
+    });
+
+    const total = matched.length;
+    const perPage = bnqPageSize === 'all' ? Math.max(1, total) : Number(bnqPageSize);
+    const totalPages = Math.max(1, Math.ceil(total / perPage));
+    if (bnqCurrentPage > totalPages) bnqCurrentPage = totalPages;
+
+    const startIdx = (bnqCurrentPage - 1) * perPage;
+    const endIdx = startIdx + perPage;
+
+    allRows.forEach(tr => tr.classList.add('d-none'));
+    matched.forEach((tr, i) => {
+      if (i >= startIdx && i < endIdx) {
+        tr.classList.remove('d-none');
+        const sl = tr.querySelector('.bnq-sl');
+        if (sl) sl.textContent = String(i + 1);
+      }
+    });
+
+    const emptyFilterRow = document.getElementById('bnq-empty-filter-row');
+    if (emptyFilterRow) emptyFilterRow.classList.toggle('d-none', allRows.length === 0 || total > 0);
+    const pill = document.getElementById('bnq-count-pill');
+    if (pill) pill.textContent = `${total} Records`;
+
+    const info = document.getElementById('bnq-page-info');
+    if (info) {
+      info.textContent = total === 0
+        ? 'Showing 0 to 0 of 0 entries'
+        : `Showing ${startIdx + 1} to ${Math.min(endIdx, total)} of ${total} entries`;
+    }
+
+    const nav = document.getElementById('bnq-page-nav');
+    if (nav) {
+      let btns = '';
+      btns += `<button type="button" onclick="goBnqPage(${bnqCurrentPage - 1})" ${bnqCurrentPage <= 1 ? 'disabled' : ''} class="pms-h-7 px-2.5 pms-text-xs fw-bold rounded-2 border pms-border-slate-200 bg-white pms-cursor-pointer">Prev</button>`;
+      for (let p = 1; p <= totalPages; p++) {
+        const activeCls = p === bnqCurrentPage ? 'pms-bg-indigo-600 text-white pms-border-indigo-600' : 'bg-white pms-text-slate-700 pms-border-slate-200';
+        btns += `<button type="button" onclick="goBnqPage(${p})" class="pms-h-7 px-2.5 pms-text-xs fw-bold rounded-2 border ${activeCls} pms-cursor-pointer">${p}</button>`;
+      }
+      btns += `<button type="button" onclick="goBnqPage(${bnqCurrentPage + 1})" ${bnqCurrentPage >= totalPages ? 'disabled' : ''} class="pms-h-7 px-2.5 pms-text-xs fw-bold rounded-2 border pms-border-slate-200 bg-white pms-cursor-pointer">Next</button>`;
+      nav.innerHTML = btns;
+    }
+  }
+
+  function goBnqPage(p) {
+    bnqCurrentPage = Math.max(1, p);
+    applyBnqFilters(false);
+  }
+
+  function changeBnqPageSize(val) {
+    bnqPageSize = val;
+    applyBnqFilters(true);
+  }
+
+  function resetBnqFilters() {
+    document.getElementById('bnq-search').value = '';
+    document.getElementById('bnq-hall-filter').value = '';
+    document.getElementById('bnq-status-filter').value = '';
+    applyBnqFilters(true);
+  }
+
+  document.addEventListener('DOMContentLoaded', () => { applyBnqFilters(true); });
 
   function bNumToWords(num) {
     const n = Math.round(Number(num || 0));
@@ -426,7 +550,30 @@
       wrap.innerHTML = '<div class="p-3 text-center pms-text-slate-400 pms-text-xs">No menu items added yet.</div>';
       return;
     }
-    wrap.innerHTML = `<table class="w-100 text-start pms-border-collapse pms-text-xs"><thead><tr class="pms-bg-slate-50-80 border-bottom pms-border-slate-200-80"><th class="py-2 px-2">Item</th><th class="py-2 px-2 text-center">Qty</th><th class="py-2 px-2 text-end">Rate</th><th class="py-2 px-2 text-end">GST</th><th class="py-2 px-2 text-end">Total</th><th class="py-2 px-2 text-center">Del</th></tr></thead><tbody>${items.map(it => `<tr class="border-bottom pms-border-slate-100"><td class="py-2 px-2 fw-semibold">${bEsc(it.item_name)}</td><td class="py-2 px-2 text-center font-monospace">${it.quantity}</td><td class="py-2 px-2 text-end font-monospace">${bInr(it.unit_price)}</td><td class="py-2 px-2 text-end font-monospace">${Number(it.gst_percentage)}%</td><td class="py-2 px-2 text-end font-monospace fw-bold">${bInr(it.total_amount)}</td><td class="py-2 px-2 text-center"><button type="button" onclick="deleteMenuItem(${b.id}, ${it.id})" class="pms-w-6 pms-h-6 rounded-2 pms-bg-rose-50 pms-text-rose-600 border-0 pms-cursor-pointer"><i class="fa-solid fa-trash pms-text-10px"></i></button></td></tr>`).join('')}</tbody></table>`;
+    wrap.innerHTML = `<table class="bnq-table pms-text-xs"><thead><tr><th class="py-2 px-2">Item</th><th class="py-2 px-2 text-center">Qty</th><th class="py-2 px-2 text-end">Rate</th><th class="py-2 px-2 text-end">GST</th><th class="py-2 px-2 text-end">Total</th><th class="py-2 px-2 text-center">Del</th></tr></thead><tbody>${items.map(it => `<tr><td class="py-2 px-2 fw-semibold">${bEsc(it.item_name)}</td><td class="py-2 px-2 text-center font-monospace">${it.quantity}</td><td class="py-2 px-2 text-end font-monospace">${bInr(it.unit_price)}</td><td class="py-2 px-2 text-end font-monospace">${Number(it.gst_percentage)}%</td><td class="py-2 px-2 text-end font-monospace fw-bold">${bInr(it.total_amount)}</td><td class="py-2 px-2 text-center"><button type="button" onclick="deleteMenuItem(${b.id}, ${it.id})" class="pms-w-6 pms-h-6 rounded-2 pms-bg-rose-50 pms-text-rose-600 border-0 pms-cursor-pointer"><i class="fa-solid fa-trash pms-text-10px"></i></button></td></tr>`).join('')}</tbody></table>`;
+  }
+
+  function recalcMenuDraftRow(el) {
+    const row = el ? el.closest('.menu-draft-row') : null;
+    if (row) {
+      const qty = Number(row.querySelector('.md-qty')?.value || 0);
+      const price = Number(row.querySelector('.md-price')?.value || 0);
+      const gst = Number(row.querySelector('.md-gst')?.value || 0);
+      const sub = qty * price;
+      const tot = sub + (sub * (gst / 100));
+      const out = row.querySelector('.md-line-total');
+      if (out) out.textContent = bInr(tot);
+    }
+    let grand = 0;
+    document.querySelectorAll('#menu-draft-rows .menu-draft-row').forEach(r => {
+      const q = Number(r.querySelector('.md-qty')?.value || 0);
+      const p = Number(r.querySelector('.md-price')?.value || 0);
+      const g = Number(r.querySelector('.md-gst')?.value || 0);
+      const s = q * p;
+      grand += s + (s * (g / 100));
+    });
+    const grandEl = document.getElementById('menu-draft-grand-total');
+    if (grandEl) grandEl.textContent = bInr(grand);
   }
 
   function appendMenuDraftRow() {
@@ -434,17 +581,19 @@
     const optionsHtml = '<option value="">-- Custom / Pick POS Item --</option>' +
       BANQUET_POS_ITEMS.map(p => `<option value="${p.id}" data-name="${bEsc(p.name)}" data-price="${p.price}">${bEsc(p.name)} (₹${p.price})</option>`).join('');
     const row = document.createElement('div');
-    row.className = 'menu-draft-row bs-grid pms-grid-cols-1 pms-sm-grid-cols-6 pms-gap-2 align-items-center p-2 rounded-3 pms-bg-slate-50 border pms-border-slate-200-80';
+    row.className = 'menu-draft-row bs-grid pms-grid-cols-1 pms-lg-grid-cols-7 pms-gap-2 align-items-center p-2 rounded-3 pms-bg-slate-50 border pms-border-slate-200-80';
     row.innerHTML = `
       <select onchange="onPosItemPick(this)" class="pms-h-8 px-2 pms-text-xs rounded-3 border pms-border-slate-200 bg-white">${optionsHtml}</select>
       <input type="text" class="md-name pms-h-8 px-2 pms-text-xs rounded-3 border pms-border-slate-200 bg-white" placeholder="Item Name *" required>
       <input type="hidden" class="md-pos-id" value="">
-      <input type="number" class="md-qty pms-h-8 px-2 pms-text-xs font-monospace text-center rounded-3 border pms-border-slate-200 bg-white" min="1" value="1" placeholder="Qty">
-      <input type="number" class="md-price pms-h-8 px-2 pms-text-xs font-monospace rounded-3 border pms-border-slate-200 bg-white" min="0" step="0.01" placeholder="Rate ₹">
-      <input type="number" class="md-gst pms-h-8 px-2 pms-text-xs font-monospace text-center rounded-3 border pms-border-slate-200 bg-white" min="0" max="100" step="0.01" value="5" title="GST %">
-      <button type="button" onclick="this.closest('.menu-draft-row').remove()" class="pms-h-8 px-2 rounded-3 pms-bg-rose-50 pms-text-rose-600 border-0 pms-cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+      <input type="number" oninput="recalcMenuDraftRow(this)" onchange="recalcMenuDraftRow(this)" class="md-qty pms-h-8 px-2 pms-text-xs font-monospace text-center rounded-3 border pms-border-slate-200 bg-white" min="1" value="1" placeholder="Qty">
+      <input type="number" oninput="recalcMenuDraftRow(this)" onchange="recalcMenuDraftRow(this)" class="md-price pms-h-8 px-2 pms-text-xs font-monospace rounded-3 border pms-border-slate-200 bg-white" min="0" step="0.01" placeholder="Rate ₹">
+      <input type="number" oninput="recalcMenuDraftRow(this)" onchange="recalcMenuDraftRow(this)" class="md-gst pms-h-8 px-2 pms-text-xs font-monospace text-center rounded-3 border pms-border-slate-200 bg-white" min="0" max="100" step="0.01" value="5" title="GST %">
+      <div class="md-line-total pms-h-8 px-2 d-flex align-items-center justify-content-end pms-text-xs font-monospace fw-bold pms-text-amber-700 pms-bg-amber-50 rounded-3 border pms-border-amber-200-80">₹ 0.00</div>
+      <button type="button" onclick="this.closest('.menu-draft-row').remove(); recalcMenuDraftRow(null);" class="pms-h-8 px-2 rounded-3 pms-bg-rose-50 pms-text-rose-600 border-0 pms-cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
     `;
     container.appendChild(row);
+    recalcMenuDraftRow(row.querySelector('.md-qty'));
   }
 
   function onPosItemPick(sel) {
@@ -457,6 +606,7 @@
     } else {
       row.querySelector('.md-pos-id').value = '';
     }
+    recalcMenuDraftRow(sel);
   }
 
   async function saveMenuItems() {

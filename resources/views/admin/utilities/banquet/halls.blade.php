@@ -10,8 +10,8 @@
     <div class="d-flex align-items-center pms-gap-3">
       <span class="pms-w-2-5 pms-h-2-5 rounded-pill pms-bg-emerald-500 pms-ring-4 pms-ring-emerald-50"></span>
       <div>
-        <h1 class="pms-text-base fw-bold pms-text-slate-900 pms-tracking-tight mb-0">Administrator • Master Data Management</h1>
-        <p class="pms-text-xs pms-text-slate-500 fw-medium mb-0">Configure and manage live banquet hall rooms, guest capacity, and pricing.</p>
+        <h1 class="pms-text-base fw-bold pms-text-slate-900 pms-tracking-tight m-0">Administrator • Master Data Management</h1>
+        <p class="pms-text-xs pms-text-slate-500 fw-medium m-0">Configure and manage live banquet hall rooms, guest capacity, and pricing.</p>
       </div>
     </div>
     <div>
@@ -31,10 +31,10 @@
         <div class="pms-p-5 border-bottom pms-border-slate-200-80 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between pms-gap-3">
           <div>
             <div class="d-flex align-items-center pms-gap-2-5">
-              <h2 class="pms-text-sm fw-bold pms-text-slate-900 pms-tracking-tight mb-0">Banquet Halls</h2>
+              <h2 class="pms-text-sm fw-bold pms-text-slate-900 pms-tracking-tight m-0">Banquet Halls</h2>
               <span class="pms-px-2-5 pms-py-0-5 rounded-pill pms-text-xs fw-bold pms-bg-amber-50 pms-text-amber-700 border pms-border-amber-200-80" id="hall-count">{{ $halls->count() }} Records</span>
             </div>
-            <p class="pms-text-xs pms-text-slate-500 fw-medium pms-mt-0-5 mb-0">
+            <p class="pms-text-xs pms-text-slate-500 fw-medium pms-mt-0-5 m-0">
               Manage hall names, guest capacity, base tariffs, and live occupancy status.
             </p>
           </div>
@@ -45,7 +45,7 @@
 
         <!-- Toolbar -->
         <div class="p-3 pms-bg-slate-50-70 border-bottom pms-border-slate-200-80 d-flex flex-wrap align-items-center justify-content-between pms-gap-3">
-          <div class="position-relative" style="max-width:300px;width:100%;">
+          <div class="position-relative pms-flex-1 pms-max-w-sm">
             <i class="fa-solid fa-magnifying-glass position-absolute pms-left-3 pms-top-1-2 pms-neg-translate-y-1-2 pms-text-slate-400 pms-text-xs"></i>
             <input type="text" id="hall-search" oninput="filterHallsTable(this.value)" class="pms-h-9-5 pms-pl-8 pms-pr-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white pms-focus-outline-none pms-focus-border-indigo-500 w-100" placeholder="Search hall name...">
           </div>
@@ -54,7 +54,7 @@
 
         <!-- Table -->
         <div class="overflow-x-auto">
-          <table class="w-100 text-start pms-border-collapse pms-text-xs mb-0">
+          <table class="w-100 text-start pms-border-collapse pms-text-xs" id="crud-table">
             <thead>
               <tr class="pms-bg-slate-50-80 border-bottom pms-border-slate-200-80 pms-text-11px fw-bold pms-text-slate-500 text-uppercase pms-tracking-wider">
                 <th class="py-3 px-3 text-center" style="width:55px;">#</th>
@@ -66,20 +66,20 @@
                 <th class="py-3 px-3 text-end" style="width:110px;">Actions</th>
               </tr>
             </thead>
-            <tbody id="halls-tbody">
+            <tbody id="halls-tbody" class="pms-divide-y pms-divide-slate-100">
               @forelse($halls as $idx => $hall)
                 <tr class="hall-row pms-hover-bg-slate-50-60 pms-transition-colors" data-name="{{ strtolower($hall->name) }}">
                   <td class="py-3 px-3 text-center font-monospace fw-bold pms-text-slate-400 pms-text-xs">{{ $idx + 1 }}</td>
                   <td class="py-3 px-3 fw-bold pms-text-slate-900">
                     <i class="fa-solid fa-building-columns pms-text-amber-600 pms-text-xs me-1"></i>{{ $hall->name }}
                     @if($hall->amenities)
-                      <div class="fw-normal pms-text-slate-400" style="font-size:10px;">{{ $hall->amenities }}</div>
+                      <div class="fw-normal pms-text-slate-400 pms-text-10px">{{ $hall->amenities }}</div>
                     @endif
                   </td>
                   <td class="py-3 px-3 pms-text-slate-600">
                     <span class="fw-semibold">{{ $hall->type ?? 'Banquet Hall' }}</span>
                     @if($hall->location)
-                      <div class="pms-text-slate-400" style="font-size:10px;">{{ $hall->location }}</div>
+                      <div class="pms-text-slate-400 pms-text-10px">{{ $hall->location }}</div>
                     @endif
                   </td>
                   <td class="py-3 px-3 text-end font-monospace fw-bold pms-text-slate-800">{{ number_format($hall->capacity_pax) }} Pax</td>
@@ -123,59 +123,58 @@
 
 </main>
 
-<!-- Add/Edit Banquet Hall Modal (F-Desk Style) -->
-<div id="hall-modal" class="position-fixed pms-inset-0 pms-z-50 pms-bg-slate-900-60 pms-backdrop-blur-xs d-flex align-items-center justify-content-center p-3 d-none" onclick="if(event.target===this) closeHallModal()">
-  <div class="bg-white rounded-4 shadow-lg border pms-border-slate-100 w-100 overflow-hidden pms-animate-in pms-fade-in pms-zoom-in pms-duration-150" style="max-width:480px;">
-    <div class="pms-bg-linear-to-r pms-from-indigo-600 pms-to-indigo-700 text-white px-4 py-3 d-flex justify-content-between align-items-center">
-      <div class="d-flex align-items-center pms-gap-2-5">
-        <div class="pms-w-9 pms-h-9 rounded-3 pms-bg-white-20 d-flex align-items-center justify-content-center text-white shadow-sm">
-          <i class="fa-solid fa-champagne-glasses pms-text-amber-300"></i>
-        </div>
-        <h5 class="pms-text-base fw-bolder text-white mb-0" id="hall-modal-title">Add Banquet Hall</h5>
-      </div>
-      <button type="button" class="pms-w-8 pms-h-8 rounded-2 pms-bg-white-10 pms-hover-bg-white-20 text-white d-flex align-items-center justify-content-center pms-text-xl pms-cursor-pointer border-0 lh-1" onclick="closeHallModal()">&times;</button>
+<!-- Modal (Exact category.blade.php style) -->
+<div class="position-fixed pms-inset-0 pms-z-50 pms-bg-slate-900-60 pms-backdrop-blur-xs d-flex align-items-center justify-content-center p-3 d-none" id="hall-modal" onclick="if(event.target===this) closeHallModal()">
+  <div class="bg-white w-100 pms-max-w-md rounded-4 shadow-lg border pms-border-slate-200 overflow-hidden d-flex flex-column">
+    <div class="pms-bg-slate-50-80 px-4 py-3 border-bottom pms-border-slate-200-80 d-flex align-items-center justify-content-between">
+      <h3 class="pms-text-sm fw-bolder pms-text-slate-900 d-flex align-items-center gap-2 m-0">
+        <i class="fa-solid fa-champagne-glasses pms-text-indigo-600"></i> <span id="hall-modal-title">Add Banquet Hall</span>
+      </h3>
+      <button type="button" class="pms-w-7 pms-h-7 rounded-3 pms-bg-slate-100 pms-hover-bg-slate-200 pms-text-slate-600 d-flex align-items-center justify-content-center pms-text-base pms-cursor-pointer border-0" onclick="closeHallModal()">&times;</button>
     </div>
-    <form id="hall-form" onsubmit="saveHall(event)" class="p-4 d-flex flex-column gap-3 pms-text-xs">
+    <form id="hall-form" onsubmit="saveHall(event)">
       <input type="hidden" id="hall-id">
-      <div>
-        <label class="d-block pms-text-xs fw-bold pms-text-slate-600 text-uppercase mb-1">Hall Name <span class="pms-text-rose-500">*</span></label>
-        <input type="text" id="hall-name" required placeholder="e.g. Crystal Ballroom, Royal Lawn" class="pms-h-9-5 px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white w-100">
-      </div>
-      <div class="row g-2">
-        <div class="col-6">
-          <label class="d-block pms-text-xs fw-bold pms-text-slate-600 text-uppercase mb-1">Guest Capacity <span class="pms-text-rose-500">*</span></label>
-          <input type="number" id="hall-capacity" min="1" required placeholder="e.g. 200" class="pms-h-9-5 px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white w-100">
+      <div class="p-4 d-flex flex-column gap-3">
+        <div>
+          <label class="d-block pms-text-xs fw-bold pms-text-slate-600 text-uppercase pms-tracking-wider mb-1">Hall Name <span class="pms-text-rose-500">*</span></label>
+          <input type="text" id="hall-name" required placeholder="e.g. Crystal Ballroom, Royal Lawn" class="pms-h-9-5 px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white pms-focus-outline-none pms-focus-border-indigo-500 w-100">
         </div>
-        <div class="col-6">
-          <label class="d-block pms-text-xs fw-bold pms-text-slate-600 text-uppercase mb-1">Base Price (₹) <span class="pms-text-rose-500">*</span></label>
-          <input type="number" id="hall-price" min="0" step="0.01" required placeholder="e.g. 25000" class="pms-h-9-5 px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white w-100">
+        <div class="bs-grid pms-grid-cols-2 pms-gap-3">
+          <div>
+            <label class="d-block pms-text-xs fw-bold pms-text-slate-600 text-uppercase pms-tracking-wider mb-1">Guest Capacity <span class="pms-text-rose-500">*</span></label>
+            <input type="number" id="hall-capacity" min="1" required placeholder="e.g. 200" class="pms-h-9-5 px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white pms-focus-outline-none pms-focus-border-indigo-500 w-100">
+          </div>
+          <div>
+            <label class="d-block pms-text-xs fw-bold pms-text-slate-600 text-uppercase pms-tracking-wider mb-1">Base Price (₹) <span class="pms-text-rose-500">*</span></label>
+            <input type="number" id="hall-price" min="0" step="0.01" required placeholder="e.g. 25000" class="pms-h-9-5 px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white pms-focus-outline-none pms-focus-border-indigo-500 w-100">
+          </div>
+        </div>
+        <div class="bs-grid pms-grid-cols-2 pms-gap-3">
+          <div>
+            <label class="d-block pms-text-xs fw-bold pms-text-slate-600 text-uppercase pms-tracking-wider mb-1">Hall Type</label>
+            <input type="text" id="hall-type" placeholder="Ballroom / Lawn" class="pms-h-9-5 px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white pms-focus-outline-none pms-focus-border-indigo-500 w-100">
+          </div>
+          <div>
+            <label class="d-block pms-text-xs fw-bold pms-text-slate-600 text-uppercase pms-tracking-wider mb-1">Status</label>
+            <select id="hall-status" class="pms-h-9-5 px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white pms-focus-outline-none pms-focus-border-indigo-500 w-100 pms-cursor-pointer">
+              <option value="Available">Available</option>
+              <option value="Occupied">Occupied</option>
+              <option value="Maintenance">Maintenance</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="d-block pms-text-xs fw-bold pms-text-slate-600 text-uppercase pms-tracking-wider mb-1">Location / Floor</label>
+          <input type="text" id="hall-location" placeholder="e.g. Ground Floor, Main Wing" class="pms-h-9-5 px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white pms-focus-outline-none pms-focus-border-indigo-500 w-100">
+        </div>
+        <div>
+          <label class="d-block pms-text-xs fw-bold pms-text-slate-600 text-uppercase pms-tracking-wider mb-1">Amenities / Notes</label>
+          <input type="text" id="hall-amenities" placeholder="e.g. AC, Stage, Sound System" class="pms-h-9-5 px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white pms-focus-outline-none pms-focus-border-indigo-500 w-100">
         </div>
       </div>
-      <div class="row g-2">
-        <div class="col-6">
-          <label class="d-block pms-text-xs fw-bold pms-text-slate-600 text-uppercase mb-1">Hall Type</label>
-          <input type="text" id="hall-type" placeholder="Ballroom / Lawn" class="pms-h-9-5 px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white w-100">
-        </div>
-        <div class="col-6">
-          <label class="d-block pms-text-xs fw-bold pms-text-slate-600 text-uppercase mb-1">Status</label>
-          <select id="hall-status" class="pms-h-9-5 px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white w-100">
-            <option value="Available">Available</option>
-            <option value="Occupied">Occupied</option>
-            <option value="Maintenance">Maintenance</option>
-          </select>
-        </div>
-      </div>
-      <div>
-        <label class="d-block pms-text-xs fw-bold pms-text-slate-600 text-uppercase mb-1">Location / Floor</label>
-        <input type="text" id="hall-location" placeholder="e.g. Ground Floor, Main Wing" class="pms-h-9-5 px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white w-100">
-      </div>
-      <div>
-        <label class="d-block pms-text-xs fw-bold pms-text-slate-600 text-uppercase mb-1">Amenities / Notes</label>
-        <input type="text" id="hall-amenities" placeholder="e.g. AC, Stage, Sound System" class="pms-h-9-5 px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white w-100">
-      </div>
-      <div class="d-flex justify-content-end gap-2 pt-3 border-top pms-border-slate-200-80 mt-1">
-        <button type="button" onclick="closeHallModal()" class="pms-h-9 px-4 pms-text-xs fw-bold pms-text-slate-700 bg-white border pms-border-slate-200-80 rounded-3 pms-cursor-pointer">Cancel</button>
-        <button type="submit" class="pms-h-9 px-4 pms-text-xs fw-bold text-white pms-bg-indigo-600 pms-hover-bg-indigo-700 rounded-3 border-0 pms-cursor-pointer">Save Hall</button>
+      <div class="px-4 py-3 pms-bg-slate-50-80 border-top pms-border-slate-200-80 d-flex align-items-center justify-content-end gap-2">
+        <button type="button" class="d-inline-flex align-items-center pms-h-9 px-3 pms-text-xs fw-bold pms-text-slate-700 bg-white pms-hover-bg-slate-50 border pms-border-slate-200-80 rounded-3 shadow-sm pms-cursor-pointer" onclick="closeHallModal()">Cancel</button>
+        <button type="submit" class="d-inline-flex align-items-center pms-h-9 px-3 pms-text-xs fw-bold text-white pms-bg-indigo-600 pms-hover-bg-indigo-700 rounded-3 shadow-sm pms-cursor-pointer border-0">Save Hall</button>
       </div>
     </form>
   </div>
@@ -229,11 +228,7 @@
     try {
       const res = await fetch(url, {
         method,
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-          'X-CSRF-TOKEN': CSRF_TOKEN,
-        },
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': CSRF_TOKEN },
         body: JSON.stringify(payload),
       });
       const json = await res.json();
@@ -263,10 +258,7 @@
     try {
       const res = await fetch(`${HALLS_BASE_URL}/${id}`, {
         method: 'DELETE',
-        headers: {
-          'Accept': 'application/json',
-          'X-CSRF-TOKEN': CSRF_TOKEN,
-        },
+        headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': CSRF_TOKEN },
       });
       const json = await res.json();
       if (!res.ok || !json.success) {

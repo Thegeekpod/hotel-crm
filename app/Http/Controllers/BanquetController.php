@@ -20,6 +20,7 @@ use App\Models\RoomServiceOrder;
 use App\Models\RoomServiceOrderItem;
 use App\Models\Room;
 use App\Models\Booking;
+use App\Services\KitchenStockService;
 use App\Services\StaffLogService;
 
 class BanquetController extends Controller
@@ -319,10 +320,11 @@ class BanquetController extends Controller
     public function menuBuilder(BanquateHallBooking $booking)
     {
         $booking->load(['hall', 'menuItems', 'payments']);
-        $posItems = PosItem::where('status', 'Active')
+        $posItems = PosItem::with(['ingredients.storeItem', 'storeItem'])
+            ->whereIn('status', ['Active', 'Out of Stock'])
             ->orderBy('category')
             ->orderBy('name')
-            ->get(['id', 'name', 'category', 'price', 'emoji']);
+            ->get(['id', 'name', 'category', 'price', 'emoji', 'available_plates', 'status', 'raw_stock_qty', 'raw_stock_unit', 'ingredient_name', 'per_plate_qty']);
         $menuCategories = $posItems->pluck('category')->filter()->unique()->values()->all();
         $gstOptions = GstPercentage::where('status', 'Active')->orderBy('gst_percentage')->pluck('gst_percentage')->all();
         if (empty($gstOptions)) {
@@ -368,60 +370,101 @@ class BanquetController extends Controller
         $payRef = $validated['payment_reference'] ?? null;
 
         $addedTotal = 0;
-        DB::transaction(function () use ($validated, $booking, $defaultMode, $advAmt, $payMode, $payRef, &$addedTotal) {
-            foreach ($validated['items'] as $item) {
-                $qty = (int) $item['quantity'];
-                $unit = round((float) $item['unit_price'], 2);
-                $gstPct = round((float) $item['gst_percentage'], 2);
-                $mode = $item['gst_mode'] ?? $defaultMode;
-                $lineGross = round($qty * $unit, 2);
-
-                if ($mode === 'including') {
-                    $tot = $lineGross;
-                    $sub = $gstPct > 0 ? round($tot / (1 + $gstPct / 100), 2) : $tot;
-                    $gstAmt = round($tot - $sub, 2);
-                } else {
-                    $sub = $lineGross;
-                    $gstAmt = round($sub * ($gstPct / 100), 2);
-                    $tot = round($sub + $gstAmt, 2);
+        try {
+            DB::transaction(function () use ($validated, $booking, $defaultMode, $advAmt, $payMode, $payRef, &$addedTotal) {
+                // Aggregate total requested qty per pos_item_id for accurate stock validation
+                $reqQtyByPosId = [];
+                foreach ($validated['items'] as $item) {
+                    if (!empty($item['pos_item_id'])) {
+                        $pid = (int) $item['pos_item_id'];
+                        $reqQtyByPosId[$pid] = ($reqQtyByPosId[$pid] ?? 0) + (int) $item['quantity'];
+                    }
                 }
-                $addedTotal += $tot;
 
-                BanquateBookingMenu::create([
-                    'banquate_hall_booking_id' => $booking->id,
-                    'pos_item_id' => $item['pos_item_id'] ?? null,
-                    'item_name' => trim($item['item_name']),
-                    'quantity' => $qty,
-                    'unit_price' => $unit,
-                    'gst_mode' => $mode,
-                    'gst_percentage' => $gstPct,
-                    'subtotal' => $sub,
-                    'gst_amount' => $gstAmt,
-                    'total_amount' => $tot,
-                ]);
-            }
+                foreach ($reqQtyByPosId as $pid => $totalReqQty) {
+                    $posDish = PosItem::with(['ingredients.storeItem', 'storeItem'])->lockForUpdate()->find($pid);
+                    if (!$posDish) {
+                        continue;
+                    }
+                    $available = (int) ($posDish->available_plates ?? 0);
+                    $hasTracking = ($posDish->available_plates !== null) || $posDish->ingredients->isNotEmpty() || ($posDish->storeItem !== null);
+                    if ($hasTracking && $totalReqQty > $available) {
+                        throw new \RuntimeException("Insufficient stock for \"{$posDish->name}\". Available: {$available}, Requested: {$totalReqQty}.");
+                    }
+                }
 
-            if ($advAmt > 0) {
-                $rcpSeq = BanquateBookingPayment::count() + 1;
-                BanquateBookingPayment::create([
-                    'banquate_hall_booking_id' => $booking->id,
-                    'receipt_number' => 'BNQ-RCP-' . date('Y') . '-' . str_pad((string) $rcpSeq, 4, '0', STR_PAD_LEFT),
-                    'payment_type' => 'Advance',
-                    'amount' => $advAmt,
-                    'payment_mode' => $payMode,
-                    'reference_no' => $payRef,
-                    'remarks' => 'Advance during Menu Addition',
-                    'received_by' => auth()->user()->name ?? 'Banquet Desk',
-                    'paid_at' => now(),
-                ]);
+                foreach ($validated['items'] as $item) {
+                    $qty = (int) $item['quantity'];
+                    $unit = round((float) $item['unit_price'], 2);
+                    $gstPct = round((float) $item['gst_percentage'], 2);
+                    $mode = $item['gst_mode'] ?? $defaultMode;
+                    $lineGross = round($qty * $unit, 2);
 
-                $booking->update([
-                    'advance_amount' => round((float) $booking->advance_amount + $advAmt, 2),
-                    'paid_amount' => round((float) $booking->paid_amount + $advAmt, 2),
-                    'payment_mode' => $payMode,
-                ]);
-            }
-        });
+                    if ($mode === 'including') {
+                        $tot = $lineGross;
+                        $sub = $gstPct > 0 ? round($tot / (1 + $gstPct / 100), 2) : $tot;
+                        $gstAmt = round($tot - $sub, 2);
+                    } else {
+                        $sub = $lineGross;
+                        $gstAmt = round($sub * ($gstPct / 100), 2);
+                        $tot = round($sub + $gstAmt, 2);
+                    }
+                    $addedTotal += $tot;
+
+                    BanquateBookingMenu::create([
+                        'banquate_hall_booking_id' => $booking->id,
+                        'pos_item_id' => $item['pos_item_id'] ?? null,
+                        'item_name' => trim($item['item_name']),
+                        'quantity' => $qty,
+                        'unit_price' => $unit,
+                        'gst_mode' => $mode,
+                        'gst_percentage' => $gstPct,
+                        'subtotal' => $sub,
+                        'gst_amount' => $gstAmt,
+                        'total_amount' => $tot,
+                    ]);
+
+                    // Deduct kitchen stock for linked POS item
+                    if (!empty($item['pos_item_id'])) {
+                        $posDish = PosItem::lockForUpdate()->find((int) $item['pos_item_id']);
+                        if ($posDish) {
+                            KitchenStockService::deductStockForOrderItem(
+                                $posDish,
+                                $qty,
+                                $booking->booking_number,
+                                'Banquet Menu Order'
+                            );
+                        }
+                    }
+                }
+
+                if ($advAmt > 0) {
+                    $rcpSeq = BanquateBookingPayment::count() + 1;
+                    BanquateBookingPayment::create([
+                        'banquate_hall_booking_id' => $booking->id,
+                        'receipt_number' => 'BNQ-RCP-' . date('Y') . '-' . str_pad((string) $rcpSeq, 4, '0', STR_PAD_LEFT),
+                        'payment_type' => 'Advance',
+                        'amount' => $advAmt,
+                        'payment_mode' => $payMode,
+                        'reference_no' => $payRef,
+                        'remarks' => 'Advance during Menu Addition',
+                        'received_by' => auth()->user()->name ?? 'Banquet Desk',
+                        'paid_at' => now(),
+                    ]);
+
+                    $booking->update([
+                        'advance_amount' => round((float) $booking->advance_amount + $advAmt, 2),
+                        'paid_amount' => round((float) $booking->paid_amount + $advAmt, 2),
+                        'payment_mode' => $payMode,
+                    ]);
+                }
+            });
+        } catch (\RuntimeException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 422);
+        }
 
         StaffLogService::record('banquet', 'Menu Items Added', [
             'reference_no' => $booking->booking_number,
@@ -438,7 +481,110 @@ class BanquetController extends Controller
     }
 
     /**
-     * Remove a menu item from a Banquet Hall Booking.
+     * Update quantity of an existing Banquet Menu item and adjust kitchen stock accordingly.
+     */
+    public function updateMenuItemQty(Request $request, BanquateHallBooking $booking, BanquateBookingMenu $menuItem)
+    {
+        if ($booking->status === 'Checked Out') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Cannot modify menu quantity after checkout.',
+            ], 422);
+        }
+
+        if ((int) $menuItem->banquate_hall_booking_id !== (int) $booking->id) {
+            abort(404);
+        }
+
+        $validated = $request->validate([
+            'quantity' => 'required|integer|min:1',
+        ]);
+
+        $newQty = (int) $validated['quantity'];
+        $oldQty = (int) $menuItem->quantity;
+        $diff = $newQty - $oldQty;
+
+        if ($diff === 0) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Quantity unchanged.',
+                'data' => $booking->fresh(['hall', 'menuItems']),
+            ]);
+        }
+
+        try {
+            DB::transaction(function () use ($booking, $menuItem, $newQty, $oldQty, $diff) {
+                if ($menuItem->pos_item_id) {
+                    $posDish = PosItem::with(['ingredients.storeItem', 'storeItem'])->lockForUpdate()->find((int) $menuItem->pos_item_id);
+                    if ($posDish) {
+                        if ($diff > 0) {
+                            $available = (int) ($posDish->available_plates ?? 0);
+                            $hasTracking = ($posDish->available_plates !== null) || $posDish->ingredients->isNotEmpty() || ($posDish->storeItem !== null);
+                            if ($hasTracking && $diff > $available) {
+                                throw new \RuntimeException("Insufficient stock for \"{$posDish->name}\". Only {$available} more available (max qty: " . ($oldQty + $available) . ").");
+                            }
+                            KitchenStockService::deductStockForOrderItem(
+                                $posDish,
+                                $diff,
+                                $booking->booking_number,
+                                'Banquet Qty Increase'
+                            );
+                        } else {
+                            KitchenStockService::restoreStockForOrderItem(
+                                $posDish,
+                                abs($diff),
+                                $booking->booking_number,
+                                auth()->user()->name ?? 'Banquet Desk'
+                            );
+                        }
+                    }
+                }
+
+                $unit = (float) $menuItem->unit_price;
+                $gstPct = (float) $menuItem->gst_percentage;
+                $mode = $menuItem->gst_mode ?: 'excluding';
+                $lineGross = round($newQty * $unit, 2);
+
+                if ($mode === 'including') {
+                    $tot = $lineGross;
+                    $sub = $gstPct > 0 ? round($tot / (1 + $gstPct / 100), 2) : $tot;
+                    $gstAmt = round($tot - $sub, 2);
+                } else {
+                    $sub = $lineGross;
+                    $gstAmt = round($sub * ($gstPct / 100), 2);
+                    $tot = round($sub + $gstAmt, 2);
+                }
+
+                $menuItem->update([
+                    'quantity' => $newQty,
+                    'subtotal' => $sub,
+                    'gst_amount' => $gstAmt,
+                    'total_amount' => $tot,
+                ]);
+            });
+        } catch (\RuntimeException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 422);
+        }
+
+        StaffLogService::record('banquet', 'Updated Menu Qty', [
+            'reference_no' => $booking->booking_number,
+            'guest_name' => $booking->guest_name,
+            'amount' => (float) $menuItem->fresh()->total_amount,
+            'details' => "{$menuItem->item_name}: Qty {$oldQty} → {$newQty} (stock adjusted by " . ($diff > 0 ? "-{$diff}" : '+' . abs($diff)) . ')',
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Quantity updated and stock adjusted.',
+            'data' => $booking->fresh(['hall', 'menuItems']),
+        ]);
+    }
+
+    /**
+     * Remove a menu item from a Banquet Hall Booking (and restore kitchen stock).
      */
     public function removeMenuItem(BanquateHallBooking $booking, BanquateBookingMenu $menuItem)
     {
@@ -455,13 +601,28 @@ class BanquetController extends Controller
 
         $itemName = $menuItem->item_name;
         $itemAmt = (float) $menuItem->total_amount;
-        $menuItem->delete();
+        $qtyRestored = (int) $menuItem->quantity;
+
+        DB::transaction(function () use ($booking, $menuItem, $qtyRestored) {
+            if ($menuItem->pos_item_id) {
+                $posDish = PosItem::lockForUpdate()->find((int) $menuItem->pos_item_id);
+                if ($posDish) {
+                    KitchenStockService::restoreStockForOrderItem(
+                        $posDish,
+                        $qtyRestored,
+                        $booking->booking_number,
+                        auth()->user()->name ?? 'Banquet Desk'
+                    );
+                }
+            }
+            $menuItem->delete();
+        });
 
         StaffLogService::record('banquet', 'Removed Menu Item', [
             'reference_no' => $booking->booking_number,
             'guest_name' => $booking->guest_name,
             'amount' => $itemAmt,
-            'details' => "Removed {$itemName} (₹" . number_format($itemAmt, 2) . ") from " . ($booking->hall->name ?? 'Hall'),
+            'details' => "Removed {$qtyRestored}x {$itemName} (₹" . number_format($itemAmt, 2) . ", stock restored) from " . ($booking->hall->name ?? 'Hall'),
         ]);
 
         return response()->json([

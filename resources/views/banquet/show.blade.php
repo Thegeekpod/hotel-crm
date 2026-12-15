@@ -196,7 +196,17 @@
                 <tr>
                   <td class="p-2 text-center font-monospace pms-text-slate-500 fw-bold">{{ $i + 1 }}</td>
                   <td class="p-2 fw-bold pms-text-slate-900">{{ $m->item_name }}</td>
-                  <td class="p-2 text-center font-monospace pms-text-slate-700">{{ $m->quantity }}</td>
+                  <td class="p-2 text-center font-monospace pms-text-slate-700 text-nowrap">
+                    @if($booking->status !== 'Checked Out')
+                      <div class="d-inline-flex align-items-center gap-1">
+                        <button type="button" onclick="updateMenuItemQty({{ $m->id }}, {{ max(1, (int)$m->quantity - 1) }})" class="pms-w-6 pms-h-6 rounded-2 bg-white border pms-border-slate-300 fw-bold pms-cursor-pointer" {{ (int)$m->quantity <= 1 ? 'disabled' : '' }}>-</button>
+                        <input type="number" min="1" value="{{ $m->quantity }}" onchange="updateMenuItemQty({{ $m->id }}, this.value)" class="pms-h-6 px-1 pms-text-xs font-monospace text-center rounded-2 border pms-border-slate-200 bg-white" style="width:46px;">
+                        <button type="button" onclick="updateMenuItemQty({{ $m->id }}, {{ (int)$m->quantity + 1 }})" class="pms-w-6 pms-h-6 rounded-2 bg-white border pms-border-slate-300 fw-bold pms-cursor-pointer">+</button>
+                      </div>
+                    @else
+                      {{ $m->quantity }}
+                    @endif
+                  </td>
                   <td class="p-2 text-end font-monospace pms-text-slate-700">₹{{ number_format((float)$m->unit_price, 2) }}</td>
                   <td class="p-2 text-end font-monospace pms-text-slate-700">₹{{ number_format((float)$m->subtotal, 2) }}</td>
                   <td class="p-2 text-end font-monospace pms-text-slate-600">{{ number_format((float)$m->gst_percentage, 0) }}% (₹{{ number_format((float)$m->gst_amount, 2) }})</td>
@@ -377,6 +387,21 @@
     if (thou) parts.push(two(thou) + ' Thousand');
     if (rem) parts.push(three(rem));
     return 'Rupees ' + parts.join(' ').trim() + ' and Zero Paise Only';
+  }
+
+  async function updateMenuItemQty(menuItemId, newQty) {
+    const qty = Math.max(1, Math.floor(Number(newQty || 1)));
+    const res = await fetch(`${BANQUET_BASE_URL}/hall-bookings/${SHOW_BOOKING.id}/menu-items/${menuItemId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': BANQUET_CSRF },
+      body: JSON.stringify({ quantity: qty }),
+    });
+    const json = await res.json();
+    if (!res.ok || !json.success) {
+      Swal.fire('Stock / Qty Error', json.message || 'Could not update quantity.', 'warning').then(() => window.location.reload());
+      return;
+    }
+    window.location.reload();
   }
 
   async function deleteMenuItem(menuItemId) {

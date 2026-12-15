@@ -79,16 +79,39 @@
       <div class="p-3 pms-flex-1 overflow-y-auto pms-bg-slate-50-50">
         <div class="bs-grid pms-grid-cols-1 pms-sm-grid-cols-2 pms-lg-grid-cols-3 pms-gap-2-5" id="bnq-food-grid">
           @forelse($posItems as $item)
+            @php
+              $hasStockTrack = ($item->available_plates !== null) || $item->ingredients->isNotEmpty() || ($item->storeItem !== null);
+              $availStock = (int) ($item->available_plates ?? 0);
+              $isOut = $hasStockTrack && ($availStock <= 0 || $item->status === 'Out of Stock');
+              $isLow = $hasStockTrack && !$isOut && $availStock <= 5;
+              $itemPayload = [
+                'id' => $item->id,
+                'name' => $item->name,
+                'price' => (float) $item->price,
+                'available_plates' => $hasStockTrack ? $availStock : null,
+                'has_stock_track' => $hasStockTrack,
+                'status' => $item->status,
+              ];
+            @endphp
             <button type="button"
-                    onclick='addFoodToCart(@json($item, JSON_HEX_APOS | JSON_HEX_QUOT))'
-                    class="bnq-food-card text-start p-3 rounded-3 border pms-border-slate-200-80 bg-white pms-hover-bg-indigo-50 pms-hover-border-indigo-300 pms-transition-all pms-cursor-pointer d-flex flex-column justify-content-between gap-2 shadow-sm"
+                    onclick='addFoodToCart(@json($itemPayload, JSON_HEX_APOS | JSON_HEX_QUOT))'
+                    class="bnq-food-card text-start p-3 rounded-3 border {{ $isOut ? 'pms-border-rose-200 pms-bg-rose-50 opacity-75' : 'pms-border-slate-200-80 bg-white pms-hover-bg-indigo-50 pms-hover-border-indigo-300' }} pms-transition-all pms-cursor-pointer d-flex flex-column justify-content-between gap-2 shadow-sm"
                     data-cat="{{ strtolower($item->category ?? '') }}"
                     data-name="{{ strtolower($item->name) }}">
               <div class="d-flex align-items-start justify-content-between gap-1">
                 <div class="pms-text-xs fw-bold pms-text-slate-900">{{ $item->emoji ? $item->emoji . ' ' : '' }}{{ $item->name }}</div>
-                <span class="pms-w-6 pms-h-6 rounded-2 pms-bg-indigo-50 pms-text-indigo-600 d-flex align-items-center justify-content-center flex-shrink-0 pms-text-10px">
-                  <i class="fa-solid fa-plus"></i>
+                <span class="pms-w-6 pms-h-6 rounded-2 {{ $isOut ? 'pms-bg-rose-100 pms-text-rose-600' : 'pms-bg-indigo-50 pms-text-indigo-600' }} d-flex align-items-center justify-content-center flex-shrink-0 pms-text-10px">
+                  <i class="fa-solid {{ $isOut ? 'fa-ban' : 'fa-plus' }}"></i>
                 </span>
+              </div>
+              <div class="d-flex align-items-center justify-content-between gap-1">
+                @if($hasStockTrack)
+                  <span class="pms-px-2 pms-py-0-5 rounded-pill pms-text-10px fw-bold {{ $isOut ? 'pms-bg-rose-100 pms-text-rose-700' : ($isLow ? 'pms-bg-amber-100 pms-text-amber-800' : 'pms-bg-emerald-50 pms-text-emerald-700') }}">
+                    {{ $isOut ? 'Out of Stock' : ($isLow ? 'Low Stock: ' . $availStock : 'Stock: ' . $availStock) }}
+                  </span>
+                @else
+                  <span class="pms-px-2 pms-py-0-5 rounded-pill pms-text-10px fw-semibold pms-bg-slate-100 pms-text-slate-500">Unlimited</span>
+                @endif
               </div>
               <div class="d-flex align-items-center justify-content-between pt-2 border-top pms-border-slate-100">
                 <span class="pms-text-10px pms-text-slate-400 fw-semibold text-truncate">{{ $item->category ?? 'General' }}</span>
@@ -229,8 +252,18 @@
   }
 
   function addFoodToCart(item) {
+    const hasTrack = Boolean(item.has_stock_track);
+    const maxStock = hasTrack ? Number(item.available_plates || 0) : null;
+    if (hasTrack && (maxStock <= 0 || item.status === 'Out of Stock')) {
+      Swal.fire('Out of Stock', `"${item.name}" is currently out of stock.`, 'warning');
+      return;
+    }
     const existing = cart.find(c => c.pos_item_id && Number(c.pos_item_id) === Number(item.id));
     if (existing) {
+      if (hasTrack && existing.quantity + 1 > maxStock) {
+        Swal.fire('Stock Limit Reached', `Only ${maxStock} plate(s) of "${item.name}" available in stock.`, 'warning');
+        return;
+      }
       existing.quantity += 1;
     } else {
       cart.push({
@@ -238,6 +271,7 @@
         item_name: item.name,
         quantity: 1,
         unit_price: Number(item.price || 0),
+        max_stock: maxStock,
       });
     }
     renderCart();
@@ -271,7 +305,13 @@
 
   function updateCartQty(idx, val) {
     if (!cart[idx]) return;
-    cart[idx].quantity = Math.max(1, Number(val || 1));
+    let nextQty = Math.max(1, Math.floor(Number(val || 1)));
+    const maxStock = cart[idx].max_stock;
+    if (maxStock !== null && maxStock !== undefined && nextQty > Number(maxStock)) {
+      Swal.fire('Stock Limit Reached', `Only ${maxStock} plate(s) of "${cart[idx].item_name}" available in stock.`, 'warning');
+      nextQty = Math.max(1, Number(maxStock));
+    }
+    cart[idx].quantity = nextQty;
     renderCart();
   }
 
@@ -319,7 +359,10 @@
           <tbody>
             ${cart.map((c, idx) => `
               <tr>
-                <td class="py-2 px-2 fw-bold pms-text-slate-900" style="word-break:break-word;">${mEsc(c.item_name)}</td>
+                <td class="py-2 px-2 fw-bold pms-text-slate-900" style="word-break:break-word;">
+                  ${mEsc(c.item_name)}
+                  ${(c.max_stock !== null && c.max_stock !== undefined) ? `<div class="pms-text-10px fw-semibold ${Number(c.max_stock) <= 5 ? 'pms-text-amber-700' : 'pms-text-emerald-700'}">Stock: ${c.max_stock}</div>` : ''}
+                </td>
                 <td class="py-2 px-1 text-center text-nowrap">
                   <div class="d-inline-flex align-items-center gap-1">
                     <button type="button" onclick="updateCartQty(${idx}, ${c.quantity - 1})" class="pms-w-6 pms-h-6 rounded-2 bg-white border pms-border-slate-300 fw-bold pms-cursor-pointer">-</button>

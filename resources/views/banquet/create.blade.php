@@ -22,9 +22,9 @@
   </div>
 
   <form id="create-banquet-form" onsubmit="submitCreateBooking(event)">
-    <div class="bs-grid pms-grid-cols-1 pms-lg-grid-cols-12 pms-gap-4 align-items-start">
-      <!-- Left 80% (9 cols) -->
-      <div class="pms-lg-col-span-9 d-flex flex-column gap-4">
+    <div class="d-flex flex-column flex-lg-row gap-4 align-items-start">
+      <!-- Left 80% -->
+      <div class="pms-flex-1 pms-min-w-0 w-100 d-flex flex-column gap-4">
 
         <!-- 1. Hall & Guest Details -->
         <div class="bg-white rounded-4 border pms-border-slate-200-80 shadow-sm overflow-hidden">
@@ -64,7 +64,7 @@
               <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase pms-tracking-wider mb-1">Email</label>
               <input type="email" id="bk-guest-email" placeholder="guest@email.com" class="pms-h-9-5 px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white w-100">
             </div>
-            <div class="pms-sm-col-span-2 pms-lg-col-span-3">
+            <div class="pms-col-span-full">
               <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase pms-tracking-wider mb-1">Guest / Billing Address</label>
               <input type="text" id="bk-address" placeholder="Full address" class="pms-h-9-5 px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white w-100">
             </div>
@@ -132,7 +132,7 @@
                 <option value="including">Including GST (GST Included)</option>
               </select>
             </div>
-            <div class="pms-lg-col-span-2">
+            <div class="pms-col-span-2">
               <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase pms-tracking-wider mb-1">GST Rate (Admin Master) <span class="pms-text-rose-500">*</span></label>
               <select id="bk-gst-pct" onchange="recalcPreview()" class="pms-h-9-5 px-3 pms-text-xs font-monospace fw-bold rounded-3 border pms-border-slate-200 bg-white w-100">
                 @foreach($gstOptions as $gp)
@@ -175,8 +175,8 @@
 
       </div>
 
-      <!-- Right 20% Live Summary (3 cols) -->
-      <div class="pms-lg-col-span-3">
+      <!-- Right 20% Live Summary -->
+      <div class="w-100 flex-shrink-0" style="max-width: 330px;">
         <div class="bg-white rounded-4 border pms-border-slate-200-80 shadow-sm overflow-hidden">
           <div class="pms-bg-linear-to-r pms-from-indigo-600 pms-to-indigo-700 text-white px-4 py-3">
             <div class="pms-text-xs fw-bold text-uppercase pms-tracking-wider">Live Booking Summary</div>

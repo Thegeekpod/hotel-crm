@@ -23,6 +23,7 @@ use App\Http\Controllers\Admin\RoomManagementController;
 use App\Http\Controllers\Admin\RoomMaintainController;
 use App\Http\Controllers\Admin\NightAuditController as AdminNightAuditController;
 use App\Http\Controllers\Admin\ActivityLogController;
+use App\Http\Controllers\Admin\BanquetHallController;
 use App\Http\Controllers\Admin\HotelServiceController;
 use App\Http\Controllers\Admin\ServiceCategoryController;
 use App\Http\Controllers\Admin\UserController;
@@ -89,6 +90,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
     // Master Utilities Group
     Route::prefix('utilities')->name('utilities.')->group(function () {
+        // Banquet Hall CRUD
+        Route::resource('banquet-halls', BanquetHallController::class)->except(['create', 'edit', 'show']);
+
         // Front Office Utilities
         Route::prefix('front-office')->name('frontoffice.')->group(function () {
             Route::post('registration-type/bulk-delete', [RegistrationTypeController::class, 'bulkDestroy'])->name('registration-type.bulk-destroy');

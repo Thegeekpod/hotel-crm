@@ -99,6 +99,7 @@
       
       $canFrontOffice = $isSuperAdmin || ($authUser && $authUser->hasSection('frontoffice'));
       $canPos = $isSuperAdmin || ($authUser && ($authUser->hasSection('pos') || $authUser->hasSection('stores')));
+      $canBanquet = $isSuperAdmin || ($authUser && $authUser->hasSection('banquet'));
       $canAccounts = $isSuperAdmin || ($authUser && $authUser->hasSection('accounts'));
       $canNightAudit = $isSuperAdmin || ($authUser && ($authUser->hasSection('frontoffice') || $authUser->hasSection('accounts')));
       $canLogs = $isSuperAdmin || ($authUser && $authUser->hasSection('logs'));
@@ -106,7 +107,7 @@
     @endphp
 
     @if($canFrontOffice)
-      <a href="{{ route('frontoffice.dashboard') }}" class="{{ $tabBase }} {{ (((request()->routeIs('frontoffice.*') && !request()->routeIs('frontoffice.nightaudit*')) || (request()->is('front-office*') && !request()->is('front-office/night-audit*'))) || request()->routeIs('banquet*')) ? $tabActive : $tabInactive }}">
+      <a href="{{ route('frontoffice.dashboard') }}" class="{{ $tabBase }} {{ ((request()->routeIs('frontoffice.*') && !request()->routeIs('frontoffice.nightaudit*')) || (request()->is('front-office*') && !request()->is('front-office/night-audit*'))) ? $tabActive : $tabInactive }}">
         <i class="fa-solid fa-desktop pms-text-indigo-600 tab-ico"></i> Front Office
       </a>
     @endif
@@ -114,6 +115,12 @@
     @if($canPos)
       <a href="{{ route('pos.index') }}" class="{{ $tabBase }} {{ (request()->routeIs('pos.*') || request()->routeIs('stores.*')) ? $tabActive : $tabInactive }}">
         <i class="fa-solid fa-utensils pms-text-emerald-600 tab-ico"></i> POS Sales
+      </a>
+    @endif
+
+    @if($canBanquet)
+      <a href="{{ route('banquet.index') }}" class="{{ $tabBase }} {{ (request()->routeIs('banquet.*') || request()->is('banquet*')) ? $tabActive : $tabInactive }}">
+        <i class="fa-solid fa-champagne-glasses pms-text-amber-600 tab-ico"></i> Banquet
       </a>
     @endif
 

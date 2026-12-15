@@ -4,28 +4,31 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
 use App\Models\AppSetting;
 use App\Models\BanquetHall;
 use App\Models\BanquetBooking;
+use App\Models\BanquateHallBooking;
+use App\Models\BanquateBookingMenu;
+use App\Models\PosItem;
+use App\Models\PaymentMode;
 use App\Models\HotelService;
 use App\Models\RoomServiceOrder;
 use App\Models\RoomServiceOrderItem;
 use App\Models\Room;
 use App\Models\Booking;
+use App\Services\StaffLogService;
 
 class BanquetController extends Controller
 {
     /**
-     * Display the main Banquet & Events dashboard.
+     * Display the main Banquet & Hall Bookings dashboard.
      */
     public function index(Request $request)
     {
-        $halls = BanquetHall::with(['bookings' => function ($q) {
-            $q->latest();
-        }])->get();
+        $halls = BanquetHall::with(['activeHallBooking.menuItems'])->orderBy('id', 'asc')->get();
 
-        // Banquet Bookings Query with Search & Status filters
-        $bookingsQuery = BanquetBooking::with('hall')->latest();
+        $bookingsQuery = BanquateHallBooking::with(['hall', 'menuItems'])->latest();
 
         if ($request->filled('status') && $request->status !== 'all') {
             $bookingsQuery->where('status', $request->status);
@@ -38,35 +41,293 @@ class BanquetController extends Controller
         if ($request->filled('search')) {
             $s = trim($request->search);
             $bookingsQuery->where(function ($q) use ($s) {
-                $q->where('booking_reference', 'like', "%{$s}%")
-                  ->orWhere('client_name', 'like', "%{$s}%")
-                  ->orWhere('event_name', 'like', "%{$s}%")
-                  ->orWhere('phone', 'like', "%{$s}%")
+                $q->where('booking_number', 'like', "%{$s}%")
+                  ->orWhere('guest_name', 'like', "%{$s}%")
+                  ->orWhere('guest_phone', 'like', "%{$s}%")
                   ->orWhere('company_name', 'like', "%{$s}%")
+                  ->orWhere('event_type', 'like', "%{$s}%")
                   ->orWhereHas('hall', function ($hq) use ($s) {
                       $hq->where('name', 'like', "%{$s}%");
                   });
             });
         }
 
-        $banquetBookings = $bookingsQuery->get();
+        $hallBookings = $bookingsQuery->get();
+        $posItems = PosItem::where('status', 'Active')->orderBy('name')->get(['id', 'name', 'category', 'price']);
+        $banquetPaymentModes = PaymentMode::where('status', 'Active')->pluck('name')->all();
+        if (empty($banquetPaymentModes)) {
+            $banquetPaymentModes = ['Cash', 'UPI', 'Card', 'Bank Transfer'];
+        }
 
-        // Banquet-specific metrics
-        $totalHalls = BanquetHall::count();
-        $totalEventsBooked = BanquetBooking::where('status', 'Confirmed')->count();
-        $totalPaxBooked = (int) BanquetBooking::where('status', '!=', 'Cancelled')->sum('guaranteed_pax');
-        $totalBanquetRevenue = (float) BanquetBooking::where('status', '!=', 'Cancelled')->sum('total_amount');
-        $defaultGstBanquet = (float) AppSetting::get('default_gst_banquet', 5.00);
+        $totalHalls = $halls->count();
+        $occupiedHalls = $halls->where('status', 'Occupied')->count();
+        $availableHalls = $halls->where('status', 'Available')->count();
+        $activeBookingsCount = BanquateHallBooking::where('status', 'Booked')->count();
+        $totalHallRev = (float) BanquateHallBooking::where('status', '!=', 'Cancelled')->sum('hall_total');
+        $totalMenuRev = (float) BanquateBookingMenu::whereHas('hallBooking', function ($q) {
+            $q->where('status', '!=', 'Cancelled');
+        })->sum('total_amount');
+        $totalBanquetRevenue = round($totalHallRev + $totalMenuRev, 2);
+        $defaultGstBanquet = (float) AppSetting::get('default_gst_banquet', 18.00);
 
         return view('banquet.index', compact(
             'halls',
-            'banquetBookings',
+            'hallBookings',
+            'posItems',
+            'banquetPaymentModes',
             'totalHalls',
-            'totalEventsBooked',
-            'totalPaxBooked',
+            'availableHalls',
+            'occupiedHalls',
+            'activeBookingsCount',
             'totalBanquetRevenue',
             'defaultGstBanquet'
         ));
+    }
+
+    /**
+     * Store a new Banquet Hall Booking (marks hall as Occupied).
+     */
+    public function storeHallBooking(Request $request)
+    {
+        $validated = $request->validate([
+            'banquet_hall_id' => 'required|exists:banquet_halls,id',
+            'guest_name' => 'required|string|max:150',
+            'guest_phone' => 'nullable|string|max:30',
+            'guest_email' => 'nullable|email|max:150',
+            'guest_address' => 'nullable|string|max:300',
+            'company_name' => 'nullable|string|max:150',
+            'gst_number' => 'nullable|string|max:40',
+            'guest_capacity' => 'required|integer|min:1',
+            'hall_price' => 'required|numeric|min:0',
+            'gst_mode' => 'required|in:including,excluding',
+            'gst_percentage' => 'required|numeric|min:0|max:100',
+            'booking_date' => 'required|date',
+            'start_time' => 'required|string|max:20',
+            'duration_hours' => 'required|numeric|min:0.5|max:240',
+            'event_type' => 'nullable|string|max:120',
+            'remarks' => 'nullable|string|max:1000',
+            'advance_amount' => 'nullable|numeric|min:0',
+            'payment_mode' => 'nullable|string|max:60',
+        ]);
+
+        $hall = BanquetHall::findOrFail($validated['banquet_hall_id']);
+        if ($hall->status === 'Occupied' || BanquateHallBooking::where('banquet_hall_id', $hall->id)->where('status', 'Booked')->exists()) {
+            return response()->json([
+                'success' => false,
+                'message' => "Hall \"{$hall->name}\" is currently Occupied. Checkout the active booking first.",
+            ], 422);
+        }
+
+        $price = round((float) $validated['hall_price'], 2);
+        $gstPct = round((float) $validated['gst_percentage'], 2);
+        $gstMode = $validated['gst_mode'];
+
+        if ($gstMode === 'including') {
+            $hallTotal = $price;
+            $hallSubtotal = $gstPct > 0 ? round($hallTotal / (1 + $gstPct / 100), 2) : $hallTotal;
+            $hallGstAmount = round($hallTotal - $hallSubtotal, 2);
+        } else {
+            $hallSubtotal = $price;
+            $hallGstAmount = round($hallSubtotal * ($gstPct / 100), 2);
+            $hallTotal = round($hallSubtotal + $hallGstAmount, 2);
+        }
+
+        $endTime = null;
+        try {
+            $startDt = Carbon::parse($validated['booking_date'] . ' ' . $validated['start_time']);
+            $mins = (int) round((float) $validated['duration_hours'] * 60);
+            $endTime = $startDt->copy()->addMinutes($mins)->format('H:i');
+        } catch (\Throwable $e) {
+            $endTime = null;
+        }
+
+        $advance = round((float) ($validated['advance_amount'] ?? 0), 2);
+        $nextSeq = BanquateHallBooking::count() + 1;
+        $bookingNumber = 'BNQ-' . date('Y') . '-' . str_pad((string) $nextSeq, 4, '0', STR_PAD_LEFT);
+
+        $booking = DB::transaction(function () use ($validated, $hall, $hallSubtotal, $hallGstAmount, $hallTotal, $endTime, $advance, $bookingNumber, $price, $gstPct, $gstMode) {
+            $b = BanquateHallBooking::create([
+                'booking_number' => $bookingNumber,
+                'banquet_hall_id' => $hall->id,
+                'guest_name' => trim($validated['guest_name']),
+                'guest_phone' => $validated['guest_phone'] ?? null,
+                'guest_email' => $validated['guest_email'] ?? null,
+                'guest_address' => $validated['guest_address'] ?? null,
+                'company_name' => $validated['company_name'] ?? null,
+                'gst_number' => $validated['gst_number'] ?? null,
+                'guest_capacity' => (int) $validated['guest_capacity'],
+                'hall_price' => $price,
+                'gst_mode' => $gstMode,
+                'gst_percentage' => $gstPct,
+                'hall_subtotal' => $hallSubtotal,
+                'hall_gst_amount' => $hallGstAmount,
+                'hall_total' => $hallTotal,
+                'booking_date' => $validated['booking_date'],
+                'start_time' => $validated['start_time'],
+                'duration_hours' => (float) $validated['duration_hours'],
+                'end_time' => $endTime,
+                'event_type' => $validated['event_type'] ?? null,
+                'remarks' => $validated['remarks'] ?? null,
+                'advance_amount' => $advance,
+                'paid_amount' => $advance,
+                'payment_mode' => $validated['payment_mode'] ?? 'Cash',
+                'status' => 'Booked',
+            ]);
+
+            $hall->update(['status' => 'Occupied']);
+            return $b;
+        });
+
+        StaffLogService::record('banquet', 'Hall Booked', [
+            'reference_no' => $booking->booking_number,
+            'guest_name' => $booking->guest_name,
+            'amount' => $booking->hall_total,
+            'details' => "Hall: {$hall->name} | Pax: {$booking->guest_capacity} | Duration: {$booking->duration_hours} hrs | Mode: {$gstMode} GST",
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => "Hall \"{$hall->name}\" booked ({$booking->booking_number}) and marked Occupied.",
+            'data' => $booking->load(['hall', 'menuItems']),
+        ]);
+    }
+
+    /**
+     * Add multiple menu/food items to a Banquet Hall Booking.
+     */
+    public function addMenuItems(Request $request, BanquateHallBooking $booking)
+    {
+        if ($booking->status === 'Checked Out') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Cannot add menu items to a checked-out booking.',
+            ], 422);
+        }
+
+        $validated = $request->validate([
+            'items' => 'required|array|min:1',
+            'items.*.pos_item_id' => 'nullable|integer',
+            'items.*.item_name' => 'required|string|max:180',
+            'items.*.quantity' => 'required|integer|min:1',
+            'items.*.unit_price' => 'required|numeric|min:0',
+            'items.*.gst_percentage' => 'required|numeric|min:0|max:100',
+        ]);
+
+        $addedTotal = 0;
+        DB::transaction(function () use ($validated, $booking, &$addedTotal) {
+            foreach ($validated['items'] as $item) {
+                $qty = (int) $item['quantity'];
+                $unit = round((float) $item['unit_price'], 2);
+                $gstPct = round((float) $item['gst_percentage'], 2);
+                $sub = round($qty * $unit, 2);
+                $gstAmt = round($sub * ($gstPct / 100), 2);
+                $tot = round($sub + $gstAmt, 2);
+                $addedTotal += $tot;
+
+                BanquateBookingMenu::create([
+                    'banquate_hall_booking_id' => $booking->id,
+                    'pos_item_id' => $item['pos_item_id'] ?? null,
+                    'item_name' => trim($item['item_name']),
+                    'quantity' => $qty,
+                    'unit_price' => $unit,
+                    'gst_percentage' => $gstPct,
+                    'subtotal' => $sub,
+                    'gst_amount' => $gstAmt,
+                    'total_amount' => $tot,
+                ]);
+            }
+        });
+
+        StaffLogService::record('banquet', 'Menu Items Added', [
+            'reference_no' => $booking->booking_number,
+            'guest_name' => $booking->guest_name,
+            'amount' => round($addedTotal, 2),
+            'details' => 'Added ' . count($validated['items']) . ' food/menu item(s) to banquet booking.',
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => count($validated['items']) . ' menu item(s) added successfully.',
+            'data' => $booking->fresh(['hall', 'menuItems']),
+        ]);
+    }
+
+    /**
+     * Remove a menu item from a Banquet Hall Booking.
+     */
+    public function removeMenuItem(BanquateHallBooking $booking, BanquateBookingMenu $menuItem)
+    {
+        if ($booking->status === 'Checked Out') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Cannot remove items after checkout.',
+            ], 422);
+        }
+
+        if ((int) $menuItem->banquate_hall_booking_id !== (int) $booking->id) {
+            abort(404);
+        }
+
+        $menuItem->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Menu item removed.',
+            'data' => $booking->fresh(['hall', 'menuItems']),
+        ]);
+    }
+
+    /**
+     * Settle and Checkout a Banquet Hall Booking (marks hall Available again).
+     */
+    public function checkoutHallBooking(Request $request, BanquateHallBooking $booking)
+    {
+        if ($booking->status === 'Checked Out') {
+            return response()->json([
+                'success' => false,
+                'message' => 'This hall booking is already checked out.',
+            ], 422);
+        }
+
+        $validated = $request->validate([
+            'final_payment' => 'required|numeric|min:0',
+            'payment_mode' => 'required|string|max:60',
+            'remarks' => 'nullable|string|max:1000',
+        ]);
+
+        DB::transaction(function () use ($validated, $booking) {
+            $newPaid = round((float) $booking->paid_amount + (float) $validated['final_payment'], 2);
+            $invNo = $booking->invoice_number ?: ('BNQ-INV-' . date('Y') . '-' . str_pad((string) $booking->id, 4, '0', STR_PAD_LEFT));
+
+            $booking->update([
+                'paid_amount' => $newPaid,
+                'payment_mode' => $validated['payment_mode'],
+                'invoice_number' => $invNo,
+                'remarks' => $validated['remarks'] ? trim(($booking->remarks ? $booking->remarks . ' | ' : '') . $validated['remarks']) : $booking->remarks,
+                'status' => 'Checked Out',
+                'checked_out_at' => now(),
+            ]);
+
+            if ($booking->hall) {
+                $booking->hall->update(['status' => 'Available']);
+            }
+        });
+
+        $menuTotal = (float) $booking->menuItems()->sum('total_amount');
+        $grandTotal = round((float) $booking->hall_total + $menuTotal, 2);
+
+        StaffLogService::record('banquet', 'Hall Checked Out', [
+            'reference_no' => $booking->booking_number,
+            'guest_name' => $booking->guest_name,
+            'amount' => $grandTotal,
+            'details' => "Hall: " . ($booking->hall->name ?? '-') . " | Final Payment: ₹" . number_format((float)$validated['final_payment'], 2) . " ({$validated['payment_mode']})",
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => "Booking {$booking->booking_number} checked out. Hall is now Available.",
+            'data' => $booking->fresh(['hall', 'menuItems']),
+        ]);
     }
 
     /**

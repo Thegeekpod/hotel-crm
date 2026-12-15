@@ -5,13 +5,17 @@ use App\Http\Controllers\BanquetController;
 
 Route::prefix('banquet')->name('banquet.')->middleware('section:banquet')->group(function () {
     Route::get('/', [BanquetController::class, 'index'])->name('index');
-    
-    // Room Service Orders (In-Room dining & guest amenities)
+
+    // Banquet Hall Bookings (banquate_hall_bookings)
+    Route::post('/hall-bookings', [BanquetController::class, 'storeHallBooking'])->name('hall-bookings.store');
+    Route::post('/hall-bookings/{booking}/menu-items', [BanquetController::class, 'addMenuItems'])->name('hall-bookings.menu.store');
+    Route::delete('/hall-bookings/{booking}/menu-items/{menuItem}', [BanquetController::class, 'removeMenuItem'])->name('hall-bookings.menu.destroy');
+    Route::post('/hall-bookings/{booking}/checkout', [BanquetController::class, 'checkoutHallBooking'])->name('hall-bookings.checkout');
+
+    // Legacy / Room Service Orders compatibility
     Route::post('/room-orders', [BanquetController::class, 'storeRoomOrder'])->name('room-orders.store');
     Route::get('/room-orders/{order}', [BanquetController::class, 'getOrderDetails'])->name('room-orders.show');
     Route::post('/room-orders/{order}/status', [BanquetController::class, 'updateOrderStatus'])->name('room-orders.status');
-
-    // Banquet Event Hall Bookings & Function Sheets
     Route::post('/bookings', [BanquetController::class, 'storeBanquetBooking'])->name('bookings.store');
     Route::get('/bookings/{booking}/function-sheet', [BanquetController::class, 'getFunctionSheet'])->name('bookings.function-sheet');
 });

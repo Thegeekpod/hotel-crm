@@ -29,4 +29,16 @@ class BanquetHall extends Model
     {
         return $this->hasMany(BanquetBooking::class);
     }
+
+    public function hallBookings()
+    {
+        return $this->hasMany(BanquateHallBooking::class, 'banquet_hall_id');
+    }
+
+    public function activeHallBooking()
+    {
+        return $this->hasOne(BanquateHallBooking::class, 'banquet_hall_id')
+            ->where('status', 'Booked')
+            ->latestOfMany();
+    }
 }

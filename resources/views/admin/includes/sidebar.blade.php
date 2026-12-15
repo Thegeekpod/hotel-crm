@@ -163,6 +163,12 @@
           </a>
         </li>
         <li>
+          <a href="{{ route('admin.utilities.banquet-halls.index') }}" class="d-flex align-items-center pms-gap-2-5 pms-px-3 py-2 pms-text-xs fw-semibold rounded-2 pms-transition-all admin-sub-item {{ request()->routeIs('admin.utilities.banquet-halls.*') ? 'active' : 'pms-text-slate-600 pms-hover-bg-purple-50 pms-hover-text-purple-700' }}">
+            <i class="fa-solid fa-champagne-glasses pms-text-xs pms-w-4 text-center {{ request()->routeIs('admin.utilities.banquet-halls.*') ? 'pms-text-purple-600' : 'pms-text-slate-400 pms-group-hover-text-purple-600' }}"></i>
+            <span class="text-truncate">Banquet Halls</span>
+          </a>
+        </li>
+        <li>
           <a href="{{ route('admin.utilities.roommanage.floor.index') }}" class="d-flex align-items-center pms-gap-2-5 pms-px-3 py-2 pms-text-xs fw-semibold rounded-2 pms-transition-all admin-sub-item {{ request()->routeIs('admin.utilities.roommanage.floor.*') ? 'active' : 'pms-text-slate-600 pms-hover-bg-purple-50 pms-hover-text-purple-700' }}">
             <i class="fa-solid fa-layer-group pms-text-xs pms-w-4 text-center {{ request()->routeIs('admin.utilities.roommanage.floor.*') ? 'pms-text-purple-600' : 'pms-text-slate-400 pms-group-hover-text-purple-600' }}"></i>
             <span class="text-truncate">Floors Manage</span>

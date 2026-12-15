@@ -4,10 +4,9 @@
 
 @push('styles')
 <style>
-  .bnq-table { width: 100%; border-collapse: collapse; }
-  .bnq-table th, .bnq-table td { border: 1px solid #cbd5e1 !important; vertical-align: middle; }
-  .bnq-table thead th { background: #f8fafc; border-bottom: 1.5px solid #94a3b8 !important; }
-  .bnq-table tbody tr:hover { background: #f8fafc; }
+  .bnq-view-table { width: 100%; border-collapse: collapse; }
+  .bnq-view-table th, .bnq-view-table td { border: 1px solid #e2e8f0; vertical-align: middle; }
+  .bnq-view-table tbody tr:hover { background: #f8fafc; }
 </style>
 @endpush
 
@@ -87,7 +86,7 @@
         </div>
 
         @if($booking->status !== 'Checked Out')
-          <form onsubmit="submitAddAdvance(event)" class="p-3 pms-bg-slate-50-70 border-bottom pms-border-slate-200-80 bs-grid pms-grid-cols-1 pms-sm-grid-cols-2 pms-lg-grid-cols-5 pms-gap-2 align-items-end">
+          <form onsubmit="submitAddAdvance(event)" class="p-3 pms-bg-slate-50-70 border-bottom pms-border-slate-200-80 bs-grid pms-grid-cols-1 pms-sm-grid-cols-2 pms-lg-grid-cols-5 gap-2 align-items-end">
             <div>
               <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Advance (₹) *</label>
               <input type="number" id="adv-amount" min="1" step="0.01" required placeholder="Amount" class="pms-h-8-5 px-2.5 pms-text-xs font-monospace fw-bold rounded-3 border pms-border-slate-200 bg-white w-100">
@@ -116,43 +115,43 @@
           </form>
         @endif
 
-        <div class="overflow-x-auto">
-          <table class="bnq-table pms-text-xs">
+        <div class="p-3 overflow-x-auto">
+          <table class="bnq-view-table w-100 pms-text-xs pms-border-collapse">
             <thead>
-              <tr class="pms-text-11px fw-bold pms-text-slate-600 text-uppercase">
-                <th class="py-2-5 px-2 text-center" style="width:42px;">SL</th>
-                <th class="py-2-5 px-3">Receipt #</th>
-                <th class="py-2-5 px-3">Date &amp; Time</th>
-                <th class="py-2-5 px-3">Type</th>
-                <th class="py-2-5 px-3">Mode</th>
-                <th class="py-2-5 px-3">Ref / Remarks</th>
-                <th class="py-2-5 px-3 text-end">Amount (₹)</th>
-                <th class="py-2-5 px-3 text-center" style="width:110px;">Receipt</th>
+              <tr class="pms-bg-slate-50 pms-text-slate-600 pms-text-11px fw-bold text-uppercase">
+                <th class="p-2 text-center" style="width:42px;">SL</th>
+                <th class="p-2 text-start">Receipt #</th>
+                <th class="p-2 text-start">Date &amp; Time</th>
+                <th class="p-2 text-start">Type</th>
+                <th class="p-2 text-start">Mode</th>
+                <th class="p-2 text-start">Ref / Remarks</th>
+                <th class="p-2 text-end">Amount (₹)</th>
+                <th class="p-2 text-center" style="width:110px;">Receipt</th>
               </tr>
             </thead>
             <tbody>
               @forelse($booking->payments as $i => $pay)
                 <tr>
-                  <td class="py-2-5 px-2 text-center font-monospace pms-text-slate-500 fw-bold">{{ $i + 1 }}</td>
-                  <td class="py-2-5 px-3 font-monospace fw-bold pms-text-indigo-700">{{ $pay->receipt_number }}</td>
-                  <td class="py-2-5 px-3">{{ $pay->paid_at ? $pay->paid_at->format('d M Y, h:i A') : $pay->created_at->format('d M Y, h:i A') }}</td>
-                  <td class="py-2-5 px-3">
+                  <td class="p-2 text-center font-monospace pms-text-slate-500 fw-bold">{{ $i + 1 }}</td>
+                  <td class="p-2 font-monospace fw-bold pms-text-indigo-700">{{ $pay->receipt_number }}</td>
+                  <td class="p-2 pms-text-slate-700">{{ $pay->paid_at ? $pay->paid_at->format('d M Y, h:i A') : $pay->created_at->format('d M Y, h:i A') }}</td>
+                  <td class="p-2">
                     <span class="pms-px-2 pms-py-0-5 rounded-pill pms-text-10px fw-bold {{ $pay->payment_type === 'Settlement' ? 'pms-bg-emerald-50 pms-text-emerald-700' : 'pms-bg-indigo-50 pms-text-indigo-700' }}">
                       {{ $pay->payment_type }}
                     </span>
                   </td>
-                  <td class="py-2-5 px-3 fw-semibold">{{ $pay->payment_mode }}</td>
-                  <td class="py-2-5 px-3 pms-text-slate-600">{{ $pay->reference_no ? $pay->reference_no . ' • ' : '' }}{{ $pay->remarks ?: '-' }}</td>
-                  <td class="py-2-5 px-3 text-end font-monospace fw-bold pms-text-emerald-700">₹ {{ number_format((float)$pay->amount, 2) }}</td>
-                  <td class="py-2-5 px-2 text-center">
-                    <button type="button" onclick='printAdvanceReceipt(@json($pay))' class="pms-h-7 px-2.5 pms-text-11px fw-bold pms-text-slate-700 bg-white border pms-border-slate-300 rounded-2 pms-cursor-pointer">
+                  <td class="p-2 fw-semibold pms-text-slate-700">{{ $pay->payment_mode }}</td>
+                  <td class="p-2 pms-text-slate-600">{{ $pay->reference_no ? $pay->reference_no . ' • ' : '' }}{{ $pay->remarks ?: '-' }}</td>
+                  <td class="p-2 text-end font-monospace fw-bold pms-text-emerald-700">₹ {{ number_format((float)$pay->amount, 2) }}</td>
+                  <td class="p-2 text-center">
+                    <button type="button" onclick='printAdvanceReceipt(@json($pay))' class="pms-h-7 px-2-5 pms-text-11px fw-bold pms-text-slate-700 bg-white border pms-border-slate-300 rounded-2 pms-cursor-pointer">
                       <i class="fa-solid fa-print me-1"></i> Receipt
                     </button>
                   </td>
                 </tr>
               @empty
                 <tr>
-                  <td colspan="8" class="py-4 text-center pms-text-slate-400">No advance or payment records yet.</td>
+                  <td colspan="8" class="p-3 text-center pms-text-slate-400">No advance or payment records yet.</td>
                 </tr>
               @endforelse
             </tbody>
@@ -168,75 +167,47 @@
             <span class="pms-text-xs fw-bold pms-text-slate-800 text-uppercase pms-tracking-wider">Banquet Menu / Food Items ({{ $booking->menuItems->count() }})</span>
           </div>
           @if($booking->status !== 'Checked Out')
-            <div class="d-flex align-items-center gap-2">
-              <a href="{{ route('banquet.hall-bookings.menu', $booking->id) }}" class="pms-h-7 px-3 pms-text-xs fw-bold text-white pms-bg-indigo-600 pms-hover-bg-indigo-700 rounded-3 d-inline-flex align-items-center text-decoration-none">
-                <i class="fa-solid fa-utensils me-1"></i> Open POS Menu Page
-              </a>
-              <button type="button" onclick="appendMenuDraftRow()" class="pms-h-7 px-2.5 pms-text-xs fw-bold pms-text-indigo-700 pms-bg-indigo-50 border pms-border-indigo-200 rounded-3 pms-cursor-pointer">
-                + Add Row
-              </button>
-            </div>
+            <a href="{{ route('banquet.hall-bookings.menu', $booking->id) }}" class="pms-h-8 px-3 pms-text-xs fw-bold text-white pms-bg-indigo-600 pms-hover-bg-indigo-700 rounded-3 d-inline-flex align-items-center text-decoration-none shadow-sm">
+              <i class="fa-solid fa-plus me-1"></i> Add Food / Menu Items
+            </a>
           @endif
         </div>
 
-        @if($booking->status !== 'Checked Out')
-          <div class="p-3 pms-bg-slate-50-70 border-bottom pms-border-slate-200-80">
-            <div class="bs-grid pms-grid-cols-1 pms-lg-grid-cols-7 pms-gap-2 px-2 pb-1 pms-text-10px fw-bold pms-text-slate-500 text-uppercase">
-              <span>POS Menu</span>
-              <span>Item Name *</span>
-              <span class="text-center">Qty *</span>
-              <span>Unit Rate (₹) *</span>
-              <span>GST %</span>
-              <span class="text-end">Line Total (₹)</span>
-              <span class="text-center">Del</span>
-            </div>
-            <div id="menu-draft-rows" class="d-flex flex-column gap-2 mb-2"></div>
-            <div class="d-flex align-items-center justify-content-between pt-1">
-              <div class="pms-text-xs fw-bold pms-text-slate-700">
-                Draft Total: <span id="menu-draft-grand-total" class="font-monospace pms-text-amber-700">₹ 0.00</span>
-              </div>
-              <button type="button" onclick="saveMenuItems()" class="pms-h-8 px-4 pms-text-xs fw-bold text-white pms-bg-indigo-600 pms-hover-bg-indigo-700 rounded-3 border-0 pms-cursor-pointer">
-                Save Added Menu Items
-              </button>
-            </div>
-          </div>
-        @endif
-
-        <div class="overflow-x-auto">
-          <table class="bnq-table pms-text-xs">
+        <div class="p-3 overflow-x-auto">
+          <table class="bnq-view-table w-100 pms-text-xs pms-border-collapse">
             <thead>
-              <tr class="pms-text-11px fw-bold pms-text-slate-600 text-uppercase">
-                <th class="py-2-5 px-2 text-center" style="width:42px;">SL</th>
-                <th class="py-2-5 px-3">Menu / Food Item</th>
-                <th class="py-2-5 px-2 text-center">Qty</th>
-                <th class="py-2-5 px-3 text-end">Rate (₹)</th>
-                <th class="py-2-5 px-3 text-end">Subtotal</th>
-                <th class="py-2-5 px-3 text-end">GST</th>
-                <th class="py-2-5 px-3 text-end">Total (₹)</th>
+              <tr class="pms-bg-slate-50 pms-text-slate-600 pms-text-11px fw-bold text-uppercase">
+                <th class="p-2 text-center" style="width:42px;">SL</th>
+                <th class="p-2 text-start">Menu / Food Item</th>
+                <th class="p-2 text-center">Qty</th>
+                <th class="p-2 text-end">Rate (₹)</th>
+                <th class="p-2 text-end">Subtotal</th>
+                <th class="p-2 text-end">GST</th>
+                <th class="p-2 text-end">Total (₹)</th>
                 @if($booking->status !== 'Checked Out')
-                  <th class="py-2-5 px-2 text-center" style="width:55px;">Del</th>
+                  <th class="p-2 text-center" style="width:55px;">Del</th>
                 @endif
               </tr>
             </thead>
             <tbody>
               @forelse($booking->menuItems as $i => $m)
                 <tr>
-                  <td class="py-2-5 px-2 text-center font-monospace pms-text-slate-500 fw-bold">{{ $i + 1 }}</td>
-                  <td class="py-2-5 px-3 fw-bold pms-text-slate-900">{{ $m->item_name }}</td>
-                  <td class="py-2-5 px-2 text-center font-monospace">{{ $m->quantity }}</td>
-                  <td class="py-2-5 px-3 text-end font-monospace">₹{{ number_format((float)$m->unit_price, 2) }}</td>
-                  <td class="py-2-5 px-3 text-end font-monospace">₹{{ number_format((float)$m->subtotal, 2) }}</td>
-                  <td class="py-2-5 px-3 text-end font-monospace">{{ number_format((float)$m->gst_percentage, 0) }}% (₹{{ number_format((float)$m->gst_amount, 2) }})</td>
-                  <td class="py-2-5 px-3 text-end font-monospace fw-bold pms-text-amber-700">₹{{ number_format((float)$m->total_amount, 2) }}</td>
+                  <td class="p-2 text-center font-monospace pms-text-slate-500 fw-bold">{{ $i + 1 }}</td>
+                  <td class="p-2 fw-bold pms-text-slate-900">{{ $m->item_name }}</td>
+                  <td class="p-2 text-center font-monospace pms-text-slate-700">{{ $m->quantity }}</td>
+                  <td class="p-2 text-end font-monospace pms-text-slate-700">₹{{ number_format((float)$m->unit_price, 2) }}</td>
+                  <td class="p-2 text-end font-monospace pms-text-slate-700">₹{{ number_format((float)$m->subtotal, 2) }}</td>
+                  <td class="p-2 text-end font-monospace pms-text-slate-600">{{ number_format((float)$m->gst_percentage, 0) }}% (₹{{ number_format((float)$m->gst_amount, 2) }})</td>
+                  <td class="p-2 text-end font-monospace fw-bold pms-text-amber-700">₹{{ number_format((float)$m->total_amount, 2) }}</td>
                   @if($booking->status !== 'Checked Out')
-                    <td class="py-2-5 px-2 text-center">
+                    <td class="p-2 text-center">
                       <button type="button" onclick="deleteMenuItem({{ $m->id }})" class="pms-w-7 pms-h-7 rounded-2 pms-bg-rose-50 pms-text-rose-600 border pms-border-rose-200 pms-cursor-pointer"><i class="fa-solid fa-trash pms-text-10px"></i></button>
                     </td>
                   @endif
                 </tr>
               @empty
                 <tr>
-                  <td colspan="{{ $booking->status !== 'Checked Out' ? 8 : 7 }}" class="py-4 text-center pms-text-slate-400">No menu food items added yet.</td>
+                  <td colspan="{{ $booking->status !== 'Checked Out' ? 8 : 7 }}" class="p-3 text-center pms-text-slate-400">No menu food items added yet.</td>
                 </tr>
               @endforelse
             </tbody>
@@ -246,15 +217,15 @@
 
     </div>
 
-    <!-- Right 30%: Financial Summary, 3-Type Bills & Checkout -->
-    <div class="w-100" style="flex: 3 1 0%; min-width: 310px;">
+    <!-- Right 30%: Financial Summary, 3-Type Bills & Inline Bill Settlement -->
+    <div class="w-100 d-flex flex-column gap-4" style="flex: 3 1 0%; min-width: 320px;">
       <div class="bg-white rounded-4 border pms-border-slate-200-80 shadow-sm overflow-hidden">
         <div class="pms-bg-linear-to-r pms-from-indigo-600 pms-to-indigo-700 text-white px-4 py-3">
-          <div class="pms-text-xs fw-bolder text-uppercase pms-tracking-wider">Billing &amp; Settlement</div>
+          <div class="pms-text-xs fw-bolder text-uppercase pms-tracking-wider">Billing Summary</div>
           <div class="pms-text-10px pms-text-indigo-100">{{ ucfirst($booking->gst_mode) }} {{ number_format((float)$booking->gst_percentage, 0) }}% GST</div>
         </div>
 
-        <div class="p-4 pms-text-xs d-flex flex-column gap-2.5">
+        <div class="p-4 pms-text-xs d-flex flex-column gap-2">
           <div class="d-flex justify-content-between"><span class="pms-text-slate-500">Hall Taxable</span><strong class="font-monospace">₹ {{ number_format((float)$booking->hall_subtotal, 2) }}</strong></div>
           <div class="d-flex justify-content-between"><span class="pms-text-slate-500">Hall GST ({{ number_format((float)$booking->gst_percentage, 0) }}%)</span><strong class="font-monospace">₹ {{ number_format((float)$booking->hall_gst_amount, 2) }}</strong></div>
           <div class="d-flex justify-content-between"><span class="fw-semibold pms-text-slate-800">Hall Total</span><strong class="font-monospace">₹ {{ number_format((float)$booking->hall_total, 2) }}</strong></div>
@@ -279,7 +250,7 @@
             <button type="button" onclick="printBanquetBill('overall')" class="w-100 pms-h-9 px-3 pms-text-xs fw-bold text-white pms-bg-indigo-600 pms-hover-bg-indigo-700 rounded-3 border-0 shadow-sm pms-cursor-pointer">
               <i class="fa-solid fa-print me-1"></i> Overall Bill (Hall + Menu)
             </button>
-            <div class="bs-grid pms-grid-cols-2 pms-gap-2">
+            <div class="bs-grid pms-grid-cols-2 gap-2">
               <button type="button" onclick="printBanquetBill('hall')" class="pms-h-8-5 px-2 pms-text-xs fw-bold pms-text-slate-700 bg-white border pms-border-slate-300 rounded-3 pms-cursor-pointer">
                 <i class="fa-solid fa-building-columns me-1"></i> Hall Bill
               </button>
@@ -288,68 +259,70 @@
               </button>
             </div>
           </div>
+        </div>
+      </div>
 
-          @if($booking->status !== 'Checked Out')
-            <button type="button" onclick="openCheckoutModal()" class="w-100 pms-h-10 mt-2 pms-text-xs fw-bold text-white pms-bg-emerald-600 pms-hover-bg-emerald-700 rounded-3 border-0 shadow-sm pms-cursor-pointer">
-              <i class="fa-solid fa-check-double me-1"></i> Checkout &amp; Free Hall
-            </button>
+      <!-- Inline Bill Settlement & Checkout Card -->
+      <div class="bg-white rounded-4 border pms-border-slate-200-80 shadow-sm overflow-hidden">
+        <div class="px-4 py-3 pms-bg-slate-50-80 border-bottom pms-border-slate-200-80 d-flex align-items-center justify-content-between">
+          <div class="d-flex align-items-center gap-2">
+            <i class="fa-solid fa-file-invoice-dollar pms-text-emerald-600"></i>
+            <span class="pms-text-xs fw-bold pms-text-slate-800 text-uppercase pms-tracking-wider">Bill Settlement &amp; Checkout</span>
+          </div>
+          @if($booking->status === 'Checked Out')
+            <span class="pms-px-2 pms-py-0-5 rounded-pill pms-text-10px fw-bold pms-bg-emerald-50 pms-text-emerald-700 border pms-border-emerald-200">Settled</span>
           @endif
         </div>
+
+        @if($booking->status !== 'Checked Out')
+          <form onsubmit="submitHallCheckout(event)" class="p-4 pms-text-xs d-flex flex-column gap-3">
+            <div class="p-3 rounded-3 pms-bg-slate-50 border pms-border-slate-200-80 d-flex justify-content-between align-items-center">
+              <span class="fw-semibold pms-text-slate-600">Payable Balance</span>
+              <strong class="font-monospace pms-text-sm pms-text-rose-700">₹ {{ number_format($balanceDue, 2) }}</strong>
+            </div>
+
+            <div>
+              <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Final Settlement Amount (₹) *</label>
+              <input type="number" id="co-final-pay" min="0" step="0.01" required value="{{ number_format($balanceDue, 2, '.', '') }}" class="pms-h-9 px-3 pms-text-xs font-monospace fw-bold rounded-3 border pms-border-slate-200 bg-white w-100">
+            </div>
+
+            <div>
+              <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Payment Mode *</label>
+              <select id="co-pay-mode" required class="pms-h-9 px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white w-100">
+                @foreach($banquetPaymentModes as $pm)
+                  <option value="{{ $pm }}">{{ $pm }}</option>
+                @endforeach
+              </select>
+            </div>
+
+            <div>
+              <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Settlement Remarks</label>
+              <input type="text" id="co-remarks" placeholder="Optional settlement note..." class="pms-h-9 px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white w-100">
+            </div>
+
+            <button type="submit" class="w-100 pms-h-10 pms-text-xs fw-bold text-white pms-bg-emerald-600 pms-hover-bg-emerald-700 rounded-3 border-0 shadow-sm pms-cursor-pointer">
+              <i class="fa-solid fa-check-double me-1"></i> Settle Bill &amp; Checkout Hall
+            </button>
+          </form>
+        @else
+          <div class="p-4 pms-text-xs d-flex flex-column gap-2">
+            <div class="p-3 rounded-3 pms-bg-emerald-50 border pms-border-emerald-200 pms-text-emerald-800 fw-semibold">
+              <i class="fa-solid fa-circle-check me-1"></i> Bill settled and hall is now Available.
+            </div>
+            <div class="d-flex justify-content-between"><span class="pms-text-slate-500">Invoice #</span><strong class="font-monospace">{{ $booking->invoice_number ?: '-' }}</strong></div>
+            <div class="d-flex justify-content-between"><span class="pms-text-slate-500">Checked Out At</span><strong>{{ $booking->checked_out_at ? $booking->checked_out_at->format('d M Y, h:i A') : '-' }}</strong></div>
+            <div class="d-flex justify-content-between"><span class="pms-text-slate-500">Total Paid</span><strong class="font-monospace pms-text-emerald-700">₹ {{ number_format($paidAmount, 2) }}</strong></div>
+          </div>
+        @endif
       </div>
     </div>
 
   </div>
 </main>
 
-<!-- Checkout Modal -->
-<div id="checkout-hall-modal" class="position-fixed pms-inset-0 pms-z-50 pms-bg-slate-900-60 pms-backdrop-blur-xs d-flex align-items-center justify-content-center p-3 d-none" onclick="if(event.target===this) closeCheckoutModal()">
-  <div class="bg-white rounded-4 shadow-lg border pms-border-slate-100 w-100 pms-max-w-md overflow-hidden">
-    <div class="pms-bg-linear-to-r pms-from-indigo-600 pms-to-indigo-700 text-white px-4 py-3 d-flex justify-content-between align-items-center">
-      <div>
-        <h4 class="pms-text-base fw-bolder text-white m-0">Checkout Banquet Hall</h4>
-        <div class="pms-text-xs pms-text-indigo-100 fw-medium">{{ $booking->booking_number }} • {{ $booking->hall->name ?? '' }}</div>
-      </div>
-      <button type="button" onclick="closeCheckoutModal()" class="pms-w-8 pms-h-8 rounded-2 pms-bg-white-10 text-white border-0 pms-text-xl pms-cursor-pointer lh-1">&times;</button>
-    </div>
-    <form onsubmit="submitHallCheckout(event)" class="p-4 pms-bg-slate-50 d-flex flex-column gap-3">
-      <div class="p-3 rounded-3 bg-white border pms-border-slate-200-80 pms-text-xs d-flex flex-column gap-1.5 shadow-sm">
-        <div class="d-flex justify-content-between"><span>Hall Total:</span><strong class="font-monospace">₹ {{ number_format((float)$booking->hall_total, 2) }}</strong></div>
-        <div class="d-flex justify-content-between"><span>Menu Food Total:</span><strong class="font-monospace">₹ {{ number_format($menuTotal, 2) }}</strong></div>
-        <div class="d-flex justify-content-between border-top pt-1.5"><span>Grand Total:</span><strong class="font-monospace">₹ {{ number_format($grandTotal, 2) }}</strong></div>
-        <div class="d-flex justify-content-between pms-text-emerald-700"><span>Already Paid:</span><strong class="font-monospace">₹ {{ number_format($paidAmount, 2) }}</strong></div>
-        <div class="d-flex justify-content-between pms-text-rose-700 fw-bold pms-text-sm border-top pt-1.5"><span>Balance Due:</span><strong class="font-monospace">₹ {{ number_format($balanceDue, 2) }}</strong></div>
-      </div>
-      <div class="bg-white border pms-border-slate-200-80 rounded-3 p-3 d-flex flex-column gap-2.5 shadow-sm">
-        <div>
-          <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Final Payment Receiving (₹) *</label>
-          <input type="number" id="co-final-pay" min="0" step="0.01" required value="{{ number_format($balanceDue, 2, '.', '') }}" class="pms-h-9-5 px-3 pms-text-xs font-monospace fw-bold rounded-3 border pms-border-slate-200 bg-white w-100">
-        </div>
-        <div>
-          <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Payment Mode *</label>
-          <select id="co-pay-mode" required class="pms-h-9-5 px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white w-100">
-            @foreach($banquetPaymentModes as $pm)
-              <option value="{{ $pm }}">{{ $pm }}</option>
-            @endforeach
-          </select>
-        </div>
-        <div>
-          <label class="d-block pms-text-10px fw-bold pms-text-slate-500 text-uppercase mb-1">Checkout Remarks</label>
-          <input type="text" id="co-remarks" placeholder="Optional settlement note" class="pms-h-9-5 px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white w-100">
-        </div>
-      </div>
-      <div class="d-flex justify-content-end gap-2 pt-1">
-        <button type="button" onclick="closeCheckoutModal()" class="pms-h-9 px-4 pms-text-xs fw-bold pms-text-slate-700 bg-white border pms-border-slate-200-80 rounded-3 pms-cursor-pointer">Cancel</button>
-        <button type="submit" class="pms-h-9 px-4 pms-text-xs fw-bold text-white pms-bg-emerald-600 pms-hover-bg-emerald-700 rounded-3 border-0 shadow-sm pms-cursor-pointer">Confirm Checkout &amp; Free Hall</button>
-      </div>
-    </form>
-  </div>
-</div>
-
 @push('scripts')
 <script>
   const SHOW_BOOKING = @json($booking, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
-  const SHOW_POS_ITEMS = @json($posItems, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
-  const SHOW_GST_OPTIONS = @json($gstOptions, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
   const BANQUET_BASE_URL = @json(url('banquet'));
   const BANQUET_CSRF = @json(csrf_token());
   const BANQUET_LOGO = @json(asset('bill-logo.png'));
@@ -374,88 +347,6 @@
     if (thou) parts.push(two(thou) + ' Thousand');
     if (rem) parts.push(three(rem));
     return 'Rupees ' + parts.join(' ').trim() + ' and Zero Paise Only';
-  }
-
-  function recalcMenuDraftRow(el) {
-    const row = el ? el.closest('.menu-draft-row') : null;
-    if (row) {
-      const qty = Number(row.querySelector('.md-qty')?.value || 0);
-      const price = Number(row.querySelector('.md-price')?.value || 0);
-      const gst = Number(row.querySelector('.md-gst')?.value || 0);
-      const sub = qty * price;
-      const tot = sub + (sub * (gst / 100));
-      const out = row.querySelector('.md-line-total');
-      if (out) out.textContent = bInr(tot);
-    }
-    let grand = 0;
-    document.querySelectorAll('#menu-draft-rows .menu-draft-row').forEach(r => {
-      const q = Number(r.querySelector('.md-qty')?.value || 0);
-      const p = Number(r.querySelector('.md-price')?.value || 0);
-      const g = Number(r.querySelector('.md-gst')?.value || 0);
-      const s = q * p;
-      grand += s + (s * (g / 100));
-    });
-    const grandEl = document.getElementById('menu-draft-grand-total');
-    if (grandEl) grandEl.textContent = bInr(grand);
-  }
-
-  function appendMenuDraftRow() {
-    const container = document.getElementById('menu-draft-rows');
-    if (!container) return;
-    const posOpts = '<option value="">-- Pick POS Item or Custom --</option>' +
-      SHOW_POS_ITEMS.map(p => `<option value="${p.id}" data-name="${bEsc(p.name)}" data-price="${p.price}">${bEsc(p.name)} (₹${p.price})</option>`).join('');
-    const gstOpts = SHOW_GST_OPTIONS.map(g => `<option value="${g}" ${Number(g) === 5 ? 'selected' : ''}>${Number(g)}% GST</option>`).join('');
-    const row = document.createElement('div');
-    row.className = 'menu-draft-row bs-grid pms-grid-cols-1 pms-lg-grid-cols-7 pms-gap-2 align-items-center p-2 rounded-3 bg-white border pms-border-slate-200-80';
-    row.innerHTML = `
-      <select onchange="onPosPick(this)" class="pms-h-8 px-2 pms-text-xs rounded-3 border pms-border-slate-200 bg-white">${posOpts}</select>
-      <input type="text" class="md-name pms-h-8 px-2 pms-text-xs rounded-3 border pms-border-slate-200 bg-white" placeholder="Item Name *" required>
-      <input type="hidden" class="md-pos-id" value="">
-      <input type="number" oninput="recalcMenuDraftRow(this)" onchange="recalcMenuDraftRow(this)" class="md-qty pms-h-8 px-2 pms-text-xs font-monospace text-center rounded-3 border pms-border-slate-200 bg-white" min="1" value="1">
-      <input type="number" oninput="recalcMenuDraftRow(this)" onchange="recalcMenuDraftRow(this)" class="md-price pms-h-8 px-2 pms-text-xs font-monospace rounded-3 border pms-border-slate-200 bg-white" min="0" step="0.01" placeholder="Rate ₹">
-      <select onchange="recalcMenuDraftRow(this)" class="md-gst pms-h-8 px-2 pms-text-xs font-monospace rounded-3 border pms-border-slate-200 bg-white">${gstOpts}</select>
-      <div class="md-line-total pms-h-8 px-2 d-flex align-items-center justify-content-end pms-text-xs font-monospace fw-bold pms-text-amber-700 pms-bg-amber-50 rounded-3 border pms-border-amber-200-80">₹ 0.00</div>
-      <div class="text-center"><button type="button" onclick="const p=this.closest('.menu-draft-row'); p.remove(); recalcMenuDraftRow(null);" class="pms-h-8 px-2 rounded-3 pms-bg-rose-50 pms-text-rose-600 border-0 pms-cursor-pointer"><i class="fa-solid fa-xmark"></i></button></div>
-    `;
-    container.appendChild(row);
-    recalcMenuDraftRow(row.querySelector('.md-qty'));
-  }
-
-  function onPosPick(sel) {
-    const opt = sel.options[sel.selectedIndex];
-    const row = sel.closest('.menu-draft-row');
-    if (opt && opt.value) {
-      row.querySelector('.md-pos-id').value = opt.value;
-      row.querySelector('.md-name').value = opt.dataset.name || '';
-      row.querySelector('.md-price').value = opt.dataset.price || '0';
-    } else {
-      row.querySelector('.md-pos-id').value = '';
-    }
-    recalcMenuDraftRow(sel);
-  }
-
-  document.addEventListener('DOMContentLoaded', () => {
-    if (document.getElementById('menu-draft-rows')) appendMenuDraftRow();
-  });
-
-  async function saveMenuItems() {
-    const rows = Array.from(document.querySelectorAll('#menu-draft-rows .menu-draft-row'));
-    const items = [];
-    rows.forEach(r => {
-      const name = r.querySelector('.md-name').value.trim();
-      const qty = Number(r.querySelector('.md-qty').value || 0);
-      const price = Number(r.querySelector('.md-price').value || 0);
-      const gst = Number(r.querySelector('.md-gst').value || 0);
-      const posId = r.querySelector('.md-pos-id').value || null;
-      if (name && qty > 0) items.push({ pos_item_id: posId ? Number(posId) : null, item_name: name, quantity: qty, unit_price: price, gst_percentage: gst });
-    });
-    if (items.length === 0) { Swal.fire('Info', 'Please enter at least one menu item.', 'info'); return; }
-    const res = await fetch(`${BANQUET_BASE_URL}/hall-bookings/${SHOW_BOOKING.id}/menu-items`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': BANQUET_CSRF }, body: JSON.stringify({ items }),
-    });
-    const json = await res.json();
-    if (!res.ok || !json.success) { Swal.fire('Error', json.message || 'Failed.', 'error'); return; }
-    Swal.fire({ icon: 'success', title: json.message, timer: 1100, showConfirmButton: false }).then(() => window.location.reload());
   }
 
   async function deleteMenuItem(menuItemId) {
@@ -514,9 +405,6 @@
     w.document.write('<!DOCTYPE html><html><he' + 'ad><title>' + bEsc(billTitle) + '</title><style>' + styles + '</style></he' + 'ad><bo' + 'dy>' + renderPage('ORIGINAL') + '<div class="page-break"></div>' + renderPage('DUPLICATE') + '</bo' + 'dy></html>');
     w.document.close();
   }
-
-  function openCheckoutModal() { document.getElementById('checkout-hall-modal').classList.remove('d-none'); }
-  function closeCheckoutModal() { document.getElementById('checkout-hall-modal').classList.add('d-none'); }
 
   async function submitHallCheckout(e) {
     e.preventDefault();

@@ -13,7 +13,9 @@
 @section('content')
 @php
   $menuTotal = round((float)$booking->menuItems->sum('total_amount'), 2);
-  $grandTotal = round((float)$booking->hall_total + $menuTotal, 2);
+  $grossTotal = round((float)$booking->hall_total + $menuTotal, 2);
+  $discountAmt = round((float)($booking->discount_amount ?? 0), 2);
+  $grandTotal = max(0, round($grossTotal - $discountAmt, 2));
   $paidAmount = round((float)$booking->paid_amount, 2);
   $balanceDue = max(0, round($grandTotal - $paidAmount, 2));
 @endphp
@@ -230,6 +232,12 @@
           <div class="d-flex justify-content-between"><span class="pms-text-slate-500">Hall GST ({{ number_format((float)$booking->gst_percentage, 0) }}%)</span><strong class="font-monospace">₹ {{ number_format((float)$booking->hall_gst_amount, 2) }}</strong></div>
           <div class="d-flex justify-content-between"><span class="fw-semibold pms-text-slate-800">Hall Total</span><strong class="font-monospace">₹ {{ number_format((float)$booking->hall_total, 2) }}</strong></div>
           <div class="d-flex justify-content-between"><span class="pms-text-amber-700 fw-semibold">Menu Food Total</span><strong class="font-monospace pms-text-amber-700">₹ {{ number_format($menuTotal, 2) }}</strong></div>
+          @if($discountAmt > 0)
+            <div class="d-flex justify-content-between pms-text-rose-700">
+              <span>Overall Discount ({{ ($booking->discount_type ?? 'amount') === 'percentage' ? number_format((float)$booking->discount_value, 2) . '%' : '₹' }})</span>
+              <strong class="font-monospace">- ₹ {{ number_format($discountAmt, 2) }}</strong>
+            </div>
+          @endif
 
           <div class="d-flex justify-content-between border-top pms-border-slate-200 pt-2 pms-text-sm">
             <span class="fw-bold pms-text-slate-900">Grand Total</span>
@@ -300,6 +308,24 @@
               <input type="text" id="co-remarks" placeholder="Optional settlement note..." class="pms-h-9 px-3 pms-text-xs fw-medium rounded-3 border pms-border-slate-200 bg-white w-100">
             </div>
 
+            <!-- Overall Discount (after Settlement fields) -->
+            <div class="p-3 rounded-3 pms-bg-amber-50 border pms-border-amber-200-80 d-flex flex-column gap-2">
+              <div class="d-flex justify-content-between align-items-center">
+                <label class="pms-text-10px fw-bold pms-text-amber-800 text-uppercase m-0">Overall Discount</label>
+                <span id="co-disc-preview" class="font-monospace pms-text-11px fw-bold pms-text-rose-700">- ₹ {{ number_format($discountAmt, 2) }}</span>
+              </div>
+              <div class="bs-grid pms-grid-cols-2 gap-2">
+                <select id="co-disc-type" onchange="previewBanquetDiscount()" class="pms-h-8-5 px-2 pms-text-xs fw-semibold rounded-3 border pms-border-slate-200 bg-white w-100">
+                  <option value="amount" {{ ($booking->discount_type ?? 'amount') === 'amount' ? 'selected' : '' }}>Rupees (₹)</option>
+                  <option value="percentage" {{ ($booking->discount_type ?? 'amount') === 'percentage' ? 'selected' : '' }}>Percentage (%)</option>
+                </select>
+                <input type="number" id="co-disc-val" min="0" step="0.01" oninput="previewBanquetDiscount()" value="{{ number_format((float)($booking->discount_value ?? 0), 2, '.', '') }}" placeholder="0.00" class="pms-h-8-5 px-2-5 pms-text-xs font-monospace fw-bold rounded-3 border pms-border-slate-200 bg-white w-100">
+              </div>
+              <button type="button" onclick="saveBanquetDiscount()" class="w-100 pms-h-8 pms-text-11px fw-bold pms-text-amber-800 bg-white border pms-border-amber-300 rounded-3 pms-cursor-pointer">
+                <i class="fa-solid fa-tag me-1"></i> Save Discount to Bill
+              </button>
+            </div>
+
             <button type="submit" class="w-100 pms-h-10 pms-text-xs fw-bold text-white pms-bg-emerald-600 pms-hover-bg-emerald-700 rounded-3 border-0 shadow-sm pms-cursor-pointer">
               <i class="fa-solid fa-check-double me-1"></i> Settle Bill &amp; Checkout Hall
             </button>
@@ -311,6 +337,9 @@
             </div>
             <div class="d-flex justify-content-between"><span class="pms-text-slate-500">Invoice #</span><strong class="font-monospace">{{ $booking->invoice_number ?: '-' }}</strong></div>
             <div class="d-flex justify-content-between"><span class="pms-text-slate-500">Checked Out At</span><strong>{{ $booking->checked_out_at ? $booking->checked_out_at->format('d M Y, h:i A') : '-' }}</strong></div>
+            @if($discountAmt > 0)
+              <div class="d-flex justify-content-between"><span class="pms-text-slate-500">Overall Discount</span><strong class="font-monospace pms-text-rose-700">- ₹ {{ number_format($discountAmt, 2) }}</strong></div>
+            @endif
             <div class="d-flex justify-content-between"><span class="pms-text-slate-500">Total Paid</span><strong class="font-monospace pms-text-emerald-700">₹ {{ number_format($paidAmount, 2) }}</strong></div>
           </div>
         @endif
@@ -381,11 +410,50 @@
     window.openBanquetPrintWindow(window.buildBanquetBillDocument(SHOW_BOOKING, mode));
   }
 
+  function previewBanquetDiscount() {
+    const typeEl = document.getElementById('co-disc-type');
+    const valEl = document.getElementById('co-disc-val');
+    const prevEl = document.getElementById('co-disc-preview');
+    const payEl = document.getElementById('co-final-pay');
+    if (!typeEl || !valEl) return;
+
+    const gross = {{ number_format($grossTotal, 2, '.', '') }};
+    const paid = {{ number_format($paidAmount, 2, '.', '') }};
+    const type = typeEl.value;
+    const val = Math.max(0, Number(valEl.value || 0));
+    const discAmt = type === 'percentage'
+      ? Math.round(gross * (Math.min(100, val) / 100) * 100) / 100
+      : Math.round(Math.min(gross, val) * 100) / 100;
+    const due = Math.max(0, Math.round((gross - discAmt - paid) * 100) / 100);
+
+    if (prevEl) prevEl.textContent = '- ' + bInr(discAmt);
+    if (payEl) payEl.value = due.toFixed(2);
+  }
+
+  async function saveBanquetDiscount() {
+    const type = document.getElementById('co-disc-type')?.value || 'amount';
+    const val = Number(document.getElementById('co-disc-val')?.value || 0);
+    const res = await fetch(`${BANQUET_BASE_URL}/hall-bookings/${SHOW_BOOKING.id}/discount`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': BANQUET_CSRF },
+      body: JSON.stringify({ discount_type: type, discount_value: val }),
+    });
+    const json = await res.json();
+    if (!res.ok || !json.success) { Swal.fire('Error', json.message || 'Failed to save discount.', 'error'); return; }
+    Swal.fire({ icon: 'success', title: json.message, timer: 1100, showConfirmButton: false }).then(() => window.location.reload());
+  }
+
   async function submitHallCheckout(e) {
     e.preventDefault();
     const res = await fetch(`${BANQUET_BASE_URL}/hall-bookings/${SHOW_BOOKING.id}/checkout`, {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': BANQUET_CSRF },
-      body: JSON.stringify({ final_payment: document.getElementById('co-final-pay').value || 0, payment_mode: document.getElementById('co-pay-mode').value, remarks: document.getElementById('co-remarks').value.trim() }),
+      body: JSON.stringify({
+        final_payment: document.getElementById('co-final-pay').value || 0,
+        payment_mode: document.getElementById('co-pay-mode').value,
+        remarks: document.getElementById('co-remarks').value.trim(),
+        discount_type: document.getElementById('co-disc-type')?.value || 'amount',
+        discount_value: document.getElementById('co-disc-val')?.value || 0,
+      }),
     });
     const json = await res.json();
     if (!res.ok || !json.success) { Swal.fire('Error', json.message || 'Checkout failed.', 'error'); return; }

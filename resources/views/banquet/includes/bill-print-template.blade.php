@@ -241,7 +241,11 @@
     const totalTaxableSum = r2(taxSlabs.reduce((s, t) => s + t.taxable, 0));
     const totalSgstSum = r2Dec(taxSlabs.reduce((s, t) => s + t.sgst, 0));
     const totalCgstSum = totalSgstSum;
-    const invoiceTotal = mode === 'hall' ? hallTot : r2(hallTot + menuTot);
+    const discountAmt = mode === 'overall' ? r2(b.discount_amount || 0) : 0;
+    const discLabel = (b.discount_type === 'percentage' && Number(b.discount_value || 0) > 0)
+      ? ` (${Number(b.discount_value)}%)`
+      : '';
+    const invoiceTotal = mode === 'hall' ? hallTot : Math.max(0, r2(hallTot + menuTot - discountAmt));
     const totalPaid = r2(b.paid_amount || 0);
     const balanceDue = mode === 'overall' ? Math.max(0, r2(invoiceTotal - totalPaid)) : invoiceTotal;
 
@@ -369,6 +373,7 @@
             <table class="a4-tot-tbl">
               <tr><td>Taxable Amount</td><td class="num">${fmt(totalTaxableSum)}</td></tr>
               ${gstSummaryRowsHtml}
+              ${discountAmt > 0 ? `<tr><td>Less: Overall Discount${esc(discLabel)}</td><td class="num">- ${fmt(discountAmt)}</td></tr>` : ''}
               <tr class="bold-row"><td>${showTaxInvoice ? 'Invoice Amount' : 'Proforma Total'}</td><td class="num">${fmt(invoiceTotal)}</td></tr>
               ${mode === 'overall' ? `
                 <tr><td>Less: Paid / Advance</td><td class="num">- ${fmt(totalPaid)}</td></tr>
@@ -479,7 +484,7 @@
     const preparedBy = @json(auth()->user()->name ?? 'Banquet Desk');
     const paidAmt = r0(pay.amount ?? 0);
     const menuItems = Array.isArray(b.menu_items) ? b.menu_items : [];
-    const totalBill = r0(Number(b.hall_total || 0) + menuItems.reduce((s, m) => s + Number(m.total_amount || 0), 0));
+    const totalBill = Math.max(0, r0(Number(b.hall_total || 0) + menuItems.reduce((s, m) => s + Number(m.total_amount || 0), 0) - Number(b.discount_amount || 0)));
     const remBal = Math.max(0, r0(totalBill - Number(b.paid_amount || 0)));
     const paidDt = pay.paid_at
       ? new Date(pay.paid_at).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })

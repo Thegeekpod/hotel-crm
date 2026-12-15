@@ -14,6 +14,7 @@ Route::prefix('banquet')->name('banquet.')->middleware('section:banquet')->group
     Route::get('/hall-bookings/{booking}/menu', [BanquetController::class, 'menuBuilder'])->name('hall-bookings.menu');
     Route::post('/hall-bookings/{booking}/menu-items', [BanquetController::class, 'addMenuItems'])->name('hall-bookings.menu.store');
     Route::delete('/hall-bookings/{booking}/menu-items/{menuItem}', [BanquetController::class, 'removeMenuItem'])->name('hall-bookings.menu.destroy');
+    Route::post('/hall-bookings/{booking}/discount', [BanquetController::class, 'applyDiscount'])->name('hall-bookings.discount');
     Route::post('/hall-bookings/{booking}/checkout', [BanquetController::class, 'checkoutHallBooking'])->name('hall-bookings.checkout');
 
     // Legacy / Room Service Orders compatibility

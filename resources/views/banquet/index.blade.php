@@ -218,7 +218,7 @@
           @forelse($hallBookings as $idx => $b)
             @php
               $menuTotal = round((float)$b->menuItems->sum('total_amount'), 2);
-              $grandTotal = round((float)$b->hall_total + $menuTotal, 2);
+              $grandTotal = max(0, round((float)$b->hall_total + $menuTotal - (float)($b->discount_amount ?? 0), 2));
               $due = max(0, round($grandTotal - (float)$b->paid_amount, 2));
               $searchBlob = strtolower($b->booking_number . ' ' . $b->guest_name . ' ' . ($b->guest_phone ?? '') . ' ' . ($b->company_name ?? '') . ' ' . ($b->hall->name ?? ''));
             @endphp
@@ -664,7 +664,7 @@
     const b = BANQUET_BOOKINGS[bookingId];
     if (!b) return;
     const hallTot = Number(b.hall_total || 0), menuTot = (Array.isArray(b.menu_items) ? b.menu_items : []).reduce((s, m) => s + Number(m.total_amount || 0), 0);
-    const grand = hallTot + menuTot, paid = Number(b.paid_amount || 0), due = Math.max(0, grand - paid);
+    const grand = Math.max(0, hallTot + menuTot - Number(b.discount_amount || 0)), paid = Number(b.paid_amount || 0), due = Math.max(0, grand - paid);
     document.getElementById('co-sub').textContent = `${b.booking_number} • ${b.hall?.name || ''} • ${b.guest_name}`;
     document.getElementById('co-hall-tot').textContent = bInr(hallTot);
     document.getElementById('co-menu-tot').textContent = bInr(menuTot);

@@ -463,6 +463,64 @@ class BanquetController extends Controller
     }
 
     /**
+     * Compute banquet overall discount in rupees (clamped to gross total).
+     */
+    private function computeBanquetDiscount(BanquateHallBooking $booking, string $type, float $value): float
+    {
+        $menuTotal = (float) $booking->menuItems()->sum('total_amount');
+        $gross = round((float) $booking->hall_total + $menuTotal, 2);
+        $val = max(0.0, $value);
+
+        if ($type === 'percentage') {
+            $pct = min(100.0, $val);
+            return round($gross * ($pct / 100), 2);
+        }
+
+        return round(min($gross, $val), 2);
+    }
+
+    /**
+     * Apply or update overall discount on a Banquet Hall Booking.
+     */
+    public function applyDiscount(Request $request, BanquateHallBooking $booking)
+    {
+        if ($booking->status === 'Checked Out') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Cannot modify discount after checkout.',
+            ], 422);
+        }
+
+        $validated = $request->validate([
+            'discount_type' => 'required|in:amount,percentage',
+            'discount_value' => 'required|numeric|min:0',
+        ]);
+
+        $type = $validated['discount_type'];
+        $val = round((float) $validated['discount_value'], 2);
+        $discAmt = $this->computeBanquetDiscount($booking, $type, $val);
+
+        $booking->update([
+            'discount_type' => $type,
+            'discount_value' => $type === 'percentage' ? min(100.0, $val) : $discAmt,
+            'discount_amount' => $discAmt,
+        ]);
+
+        StaffLogService::record('banquet', 'Overall Discount Applied', [
+            'reference_no' => $booking->booking_number,
+            'guest_name' => $booking->guest_name,
+            'amount' => $discAmt,
+            'details' => "Type: {$type} | Value: {$val} | Discount: ₹" . number_format($discAmt, 2),
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Overall discount updated.',
+            'data' => $booking->fresh(['hall', 'menuItems', 'payments']),
+        ]);
+    }
+
+    /**
      * Settle and Checkout a Banquet Hall Booking (marks hall Available again).
      */
     public function checkoutHallBooking(Request $request, BanquateHallBooking $booking)
@@ -478,6 +536,8 @@ class BanquetController extends Controller
             'final_payment' => 'required|numeric|min:0',
             'payment_mode' => 'required|string|max:60',
             'remarks' => 'nullable|string|max:1000',
+            'discount_type' => 'nullable|in:amount,percentage',
+            'discount_value' => 'nullable|numeric|min:0',
         ]);
 
         DB::transaction(function () use ($validated, $booking) {
@@ -485,14 +545,25 @@ class BanquetController extends Controller
             $newPaid = round((float) $booking->paid_amount + $finalAmt, 2);
             $invNo = $booking->invoice_number ?: ('BNQ-INV-' . date('Y') . '-' . str_pad((string) $booking->id, 4, '0', STR_PAD_LEFT));
 
-            $booking->update([
+            $updateData = [
                 'paid_amount' => $newPaid,
                 'payment_mode' => $validated['payment_mode'],
                 'invoice_number' => $invNo,
                 'remarks' => $validated['remarks'] ? trim(($booking->remarks ? $booking->remarks . ' | ' : '') . $validated['remarks']) : $booking->remarks,
                 'status' => 'Checked Out',
                 'checked_out_at' => now(),
-            ]);
+            ];
+
+            if (isset($validated['discount_type']) && isset($validated['discount_value'])) {
+                $dType = $validated['discount_type'];
+                $dVal = round((float) $validated['discount_value'], 2);
+                $dAmt = $this->computeBanquetDiscount($booking, $dType, $dVal);
+                $updateData['discount_type'] = $dType;
+                $updateData['discount_value'] = $dType === 'percentage' ? min(100.0, $dVal) : $dAmt;
+                $updateData['discount_amount'] = $dAmt;
+            }
+
+            $booking->update($updateData);
 
             if ($finalAmt > 0) {
                 $rcpSeq = BanquateBookingPayment::count() + 1;
@@ -513,8 +584,9 @@ class BanquetController extends Controller
             }
         });
 
+        $booking->refresh();
         $menuTotal = (float) $booking->menuItems()->sum('total_amount');
-        $grandTotal = round((float) $booking->hall_total + $menuTotal, 2);
+        $grandTotal = max(0, round((float) $booking->hall_total + $menuTotal - (float) $booking->discount_amount, 2));
 
         StaffLogService::record('banquet', 'Hall Checked Out', [
             'reference_no' => $booking->booking_number,

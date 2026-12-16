@@ -36,10 +36,67 @@
       .admin-content-area table:not(.no-table-border):not(.a4-no-border) thead th {
         border-bottom: 1.5px solid #94a3b8 !important;
       }
+
+      /* Responsive Scrollable Admin Sidebar */
+      .admin-layout {
+        display: grid !important;
+        grid-template-columns: 280px minmax(0, 1fr) !important;
+        gap: 1.25rem !important;
+        align-items: start !important;
+      }
+      .admin-content-area {
+        min-width: 0 !important;
+        max-width: 100% !important;
+      }
+      .admin-sidebar {
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 1rem !important;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03) !important;
+        padding: 0 !important;
+        position: sticky !important;
+        top: 0.75rem !important;
+        max-height: calc(100vh - 96px) !important;
+        height: calc(100vh - 96px) !important;
+        overflow: hidden !important;
+        display: flex !important;
+        flex-direction: column !important;
+      }
+      .admin-sidebar-toggle-btn {
+        display: none !important;
+      }
+      #admin-sidebar-nav-container {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        overflow-y: auto !important;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+      }
+      @media (max-width: 1024px) {
+        .admin-layout {
+          grid-template-columns: 1fr !important;
+        }
+        .admin-sidebar {
+          position: relative !important;
+          top: auto !important;
+          height: auto !important;
+          max-height: none !important;
+        }
+        .admin-sidebar-toggle-btn {
+          display: inline-flex !important;
+        }
+        .admin-sidebar .admin-sidebar-body {
+          display: none !important;
+        }
+        .admin-sidebar.is-mobile-open .admin-sidebar-body {
+          display: flex !important;
+          max-height: 70vh !important;
+        }
+      }
     }
   </style>
 </head>
-<body class="min-vh-100 d-flex flex-column pms-font-sans pms-text-slate-800 pms-bg-slate-100 pms-antialiased overflow-x-hidden">
+<body class="min-vh-100 d-flex flex-column pms-font-sans pms-text-slate-800 pms-bg-slate-100 pms-antialiased" style="overflow-x: clip;">
 
   <!-- Top PMS App Header & Navigation -->
   @include('admin.includes.header')

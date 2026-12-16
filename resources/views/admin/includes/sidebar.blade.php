@@ -1,9 +1,9 @@
 <!-- Administrator Master Sidebar -->
-<aside class="bg-white border pms-border-slate-200-90 rounded-4 shadow-sm overflow-hidden pms-h-fit position-sticky pms-top-3 pms-max-h-calc-100vh-100px d-flex flex-column w-100 admin-sidebar">
+<aside class="bg-white border pms-border-slate-200-90 rounded-4 shadow-sm d-flex flex-column w-100 admin-sidebar">
   
   <!-- Sidebar Brand / Title Header -->
-  <div class="px-3 pms-py-3-5 border-bottom pms-border-slate-100 d-flex align-items-center justify-content-between pms-gap-3 pms-bg-gradient-to-r pms-from-slate-50-90 pms-via-slate-50-50 pms-to-white">
-    <div class="d-flex align-items-center pms-gap-2-5">
+  <div class="px-3 pms-py-3-5 border-bottom pms-border-slate-100 d-flex align-items-center justify-content-between pms-gap-3 pms-bg-gradient-to-r pms-from-slate-50-90 pms-via-slate-50-50 pms-to-white flex-shrink-0">
+    <div class="d-flex align-items-center pms-gap-2-5 pms-min-w-0">
       <div class="pms-w-8 pms-h-8 rounded-3 pms-bg-gradient-to-br pms-from-indigo-600 pms-to-indigo-700 text-white d-flex align-items-center justify-content-center pms-text-xs shadow-sm fw-bold flex-shrink-0">
         <i class="fa-solid fa-sliders"></i>
       </div>
@@ -12,14 +12,22 @@
         <div class="pms-text-10px pms-text-slate-400 fw-semibold text-truncate">Settings &amp; Utilities</div>
       </div>
     </div>
-    <span class="d-inline-flex align-items-center pms-gap-1-5 px-2 pms-py-0-5 rounded-pill pms-text-9-5px fw-bold pms-bg-emerald-50 pms-text-emerald-700 border pms-border-emerald-200-80 flex-shrink-0">
-      <span class="pms-w-1-5 pms-h-1-5 rounded-pill pms-bg-emerald-500 pms-animate-pulse"></span>
-      Online
-    </span>
+    <div class="d-flex align-items-center gap-2 flex-shrink-0">
+      <span class="d-none d-sm-inline-flex align-items-center pms-gap-1-5 px-2 pms-py-0-5 rounded-pill pms-text-9-5px fw-bold pms-bg-emerald-50 pms-text-emerald-700 border pms-border-emerald-200-80 flex-shrink-0">
+        <span class="pms-w-1-5 pms-h-1-5 rounded-pill pms-bg-emerald-500 pms-animate-pulse"></span>
+        Online
+      </span>
+      <button type="button" id="admin-sidebar-mobile-toggle" onclick="toggleAdminSidebarMobile()" class="admin-sidebar-toggle-btn pms-h-7 px-2-5 rounded-2 border pms-border-slate-200 bg-white pms-text-slate-700 pms-text-11px fw-bold align-items-center gap-1 pms-cursor-pointer">
+        <i class="fa-solid fa-bars"></i> Menu
+      </button>
+    </div>
   </div>
 
+  <!-- Collapsible Body (always open on desktop, toggled on mobile/tablet) -->
+  <div id="admin-sidebar-body" class="admin-sidebar-body d-flex flex-column" style="flex: 1 1 auto; min-height: 0; overflow: hidden;">
+
   <!-- Live Quick Search Filter Bar -->
-  <div class="pms-px-3-5 pms-pt-3 pb-2 border-bottom pms-border-slate-100-80 bg-white">
+  <div class="pms-px-3-5 pms-pt-3 pb-2 border-bottom pms-border-slate-100-80 bg-white flex-shrink-0">
     <div class="position-relative">
       <i class="fa-solid fa-magnifying-glass position-absolute pms-left-3 pms-top-1-2 pms-neg-translate-y-1-2 pms-text-slate-400 pms-text-11px"></i>
       <input type="text" 
@@ -38,7 +46,7 @@
   </div>
 
   <!-- Scrollable Nav Groups Container -->
-  <div class="pms-p-3 pms-space-y-2-5 overflow-y-auto pms-max-h-calc-100vh-250px pms-scrollbar-thin pms-scrollbar-thumb-slate-200-80" id="admin-sidebar-nav-container">
+  <div class="pms-p-3 pms-space-y-2-5 pms-scrollbar-thin pms-scrollbar-thumb-slate-200-80" id="admin-sidebar-nav-container" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;">
 
     <!-- Section Heading -->
     <div class="pms-text-10px fw-bolder text-uppercase pms-tracking-wider pms-text-slate-400 px-2 pms-pt-0-5 d-flex align-items-center justify-content-between user-select-none">
@@ -335,6 +343,7 @@
     <span class="font-monospace pms-text-9-5px fw-bold pms-text-slate-400">PMS v2026.1</span>
   </div>
 
+  </div><!-- /#admin-sidebar-body -->
 </aside>
 
 <script>
@@ -460,6 +469,17 @@
       input.value = '';
       filterAdminSidebar('');
       input.focus();
+    }
+  }
+
+  function toggleAdminSidebarMobile() {
+    const aside = document.querySelector('.admin-sidebar');
+    if (!aside) return;
+    aside.classList.toggle('is-mobile-open');
+    const btn = document.getElementById('admin-sidebar-mobile-toggle');
+    if (btn) {
+      const open = aside.classList.contains('is-mobile-open');
+      btn.innerHTML = open ? '<i class="fa-solid fa-xmark"></i> Close' : '<i class="fa-solid fa-bars"></i> Menu';
     }
   }
 </script>

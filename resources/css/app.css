@@ -170,15 +170,14 @@ button {
 /* Admin Split Layout */
 .admin-layout {
     display: grid !important;
-    grid-template-columns: 280px 1fr !important;
+    grid-template-columns: 280px minmax(0, 1fr) !important;
     gap: 1.25rem !important;
     align-items: start !important;
 }
 
-@media (max-width: 1024px) {
-    .admin-layout {
-        grid-template-columns: 1fr !important;
-    }
+.admin-content-area {
+    min-width: 0 !important;
+    max-width: 100% !important;
 }
 
 .admin-sidebar {
@@ -186,11 +185,40 @@ button {
     border: 1px solid #cbd5e1 !important;
     border-radius: 1rem !important;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03) !important;
-    padding: 0.875rem !important;
+    padding: 0 !important;
     position: sticky !important;
     top: 0.75rem !important;
-    max-height: calc(100vh - 120px) !important;
-    overflow-y: auto !important;
+    max-height: calc(100vh - 96px) !important;
+    height: calc(100vh - 96px) !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+}
+
+.admin-sidebar-toggle-btn {
+    display: none !important;
+}
+
+@media (max-width: 1024px) {
+    .admin-layout {
+        grid-template-columns: 1fr !important;
+    }
+    .admin-sidebar {
+        position: relative !important;
+        top: auto !important;
+        height: auto !important;
+        max-height: none !important;
+    }
+    .admin-sidebar-toggle-btn {
+        display: inline-flex !important;
+    }
+    .admin-sidebar .admin-sidebar-body {
+        display: none !important;
+    }
+    .admin-sidebar.is-mobile-open .admin-sidebar-body {
+        display: flex !important;
+        max-height: 70vh !important;
+    }
 }
 
 .admin-nav-group {
